@@ -5,6 +5,7 @@
     <div class="meal-manage__items-grid fd-grid fd-gap-lg">
         <fd-ai-input-action-bar
             mode="emit"
+            manualActionLabelKey="AI_INPUT_BAR.ADD_PRODUCT"
             [mealType]="selectedMealType()"
             [isProcessing]="isProcessing()"
             (mealRecognized)="mealRecognized.emit($event)"

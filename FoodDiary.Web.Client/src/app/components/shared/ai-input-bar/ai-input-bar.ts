@@ -1,4 +1,5 @@
 import {
+    afterNextRender,
     afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
@@ -44,6 +45,7 @@ import type { AiInputBarMealDetails, AiInputBarMode, AiInputBarResult, AiRecogni
 import { AiPhotoResultComponent } from './ai-photo-result/ai-photo-result';
 import type { AiPhotoEditApplied } from './ai-photo-result/ai-photo-result-lib/ai-photo-result.types';
 
+const SLOT_LABEL_WIDTH = 122;
 const CONTEXT_PLACEHOLDER_WIDTH = 256;
 const EXAMPLE_PLACEHOLDER_WIDTH = 320;
 const MEAL_PLACEHOLDERS: Record<MealTypeOption, { full: string; compact: string }> = {
@@ -103,7 +105,6 @@ export class AiInputBarComponent {
     private pendingRecognitionConsentVersion: number | null = null;
 
     public readonly isProcessing = input<boolean>(false);
-    public readonly showAiPreview = input(false);
     public readonly active = input(true);
     public readonly clearToken = input(0);
     public readonly mode = input<AiInputBarMode>('emit');
@@ -113,8 +114,13 @@ export class AiInputBarComponent {
     public readonly mealRecognized = output<AiInputBarResult>();
     public readonly mealCreateRequested = output<AiInputBarResult>();
 
+    private readonly draftSlot = computed(() => (this.mode() === 'create' ? normalizeMealType(this.mealType()) : null));
     protected readonly isPremium = this.authService.isPremium;
     protected readonly inputFocused = signal(false);
+    protected readonly shortSlotLabel = computed(() => {
+        const width = this.inputWidth();
+        return width > 0 && width < SLOT_LABEL_WIDTH ? this.inlineMeal() : null;
+    });
     protected readonly placeholderKey = computed(() => {
         const width = this.inputWidth();
         const compact = width > 0 && width < CONTEXT_PLACEHOLDER_WIDTH;
@@ -186,7 +192,13 @@ export class AiInputBarComponent {
     );
 
     public constructor() {
-        this.voiceText.set(this.drafts.take(this.authService.getUserId(), this.browserWindow.getPathname()));
+        // Wait for the slot inputs so quick add cannot consume another composer's draft.
+        afterNextRender(() => {
+            const draft = this.drafts.take(this.authService.getUserId(), this.browserWindow.getPathname(), this.draftSlot());
+            if (draft.length > 0) {
+                this.voiceText.set(draft);
+            }
+        });
         this.destroyRef.onDestroy(() => {
             this.speechRecognition.stop(this.speechOwner);
             this.historyDialogRef()?.close();
@@ -584,7 +596,7 @@ export class AiInputBarComponent {
             });
     }
 
-    protected ensurePremium(): boolean {
+    private ensurePremium(): boolean {
         if (this.isPremium()) {
             return true;
         }
@@ -600,7 +612,7 @@ export class AiInputBarComponent {
             .pipe(takeUntilDestroyed(this.destroyRef), finalize(unregisterClose))
             .subscribe(confirmed => {
                 if (confirmed === true) {
-                    this.drafts.save(this.authService.getUserId(), this.browserWindow.getPathname(), this.voiceText());
+                    this.drafts.save(this.authService.getUserId(), this.browserWindow.getPathname(), this.voiceText(), this.draftSlot());
                     void this.navigationService.navigateToPremiumAccessAsync();
                 }
             });

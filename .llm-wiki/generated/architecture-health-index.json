@@ -8145,11 +8145,6 @@
       ],
       "inputs": [
         {
-          "name": "showAiPreview",
-          "type": "",
-          "required": false
-        },
-        {
           "name": "active",
           "type": "",
           "required": false

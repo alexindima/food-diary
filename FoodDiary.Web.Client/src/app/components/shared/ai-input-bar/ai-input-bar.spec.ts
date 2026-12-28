@@ -503,6 +503,9 @@ describe('AiInputBarComponent speech ownership', () => {
         expect(aiFoodService.parseFoodText).not.toHaveBeenCalled();
         fixture.destroy();
         const returned = TestBed.createComponent(AiInputBarComponent);
+        returned.componentRef.setInput('mode', 'create');
+        returned.detectChanges();
+        await returned.whenStable();
         expect(returned.componentInstance['voiceText']()).toBe('  Два яйца и чай  ');
     });
 
@@ -602,43 +605,43 @@ describe('Rendered AI composer entry points', () => {
 
 describe('AiInputActionBarComponent meal entry', () => {
     it.each([
-        { isPremium: false, mode: 'create', label: 'AI_INPUT_BAR.ADD_MANUALLY' },
-        { isPremium: false, mode: 'emit', label: 'AI_INPUT_BAR.ADD_PRODUCT' },
-        { isPremium: true, mode: 'create', label: 'AI_INPUT_BAR.MANUAL_ACTION' },
-        { isPremium: true, mode: 'emit', label: 'AI_INPUT_BAR.MANUAL_ACTION' },
-    ])(
-        'gates AI entry while keeping manual entry and history in $mode mode with isPremium=$isPremium',
-        async ({ isPremium, mode, label }) => {
-            const { dialogService } = await configureAiInputBarAsync({ isPremium, speechSupported: true });
-            const fixture = TestBed.createComponent(AiInputActionBarComponent);
-            fixture.componentRef.setInput('mode', mode);
-            const manualAction = vi.fn();
-            fixture.componentInstance.manualAction.subscribe(manualAction);
-            fixture.detectChanges();
+        { isPremium: false, mode: 'create' },
+        { isPremium: false, mode: 'emit' },
+        { isPremium: true, mode: 'create' },
+        { isPremium: true, mode: 'emit' },
+    ])('shows the same meal entry controls in $mode mode with isPremium=$isPremium', async ({ isPremium, mode }) => {
+        const { dialogService } = await configureAiInputBarAsync({ isPremium, speechSupported: true });
+        const fixture = TestBed.createComponent(AiInputActionBarComponent);
+        fixture.componentRef.setInput('mode', mode);
+        const manualAction = vi.fn();
+        fixture.componentInstance.manualAction.subscribe(manualAction);
+        fixture.detectChanges();
 
-            const input = selectRecognitionControl(fixture, '.ai-input-bar__input', HTMLInputElement);
-            const camera = selectRecognitionControl(fixture, 'button[aria-label="AI_INPUT_BAR.PHOTO_TITLE"]', HTMLButtonElement);
-            const microphone = selectRecognitionControl(fixture, 'button[aria-label="MEAL_LIST.VOICE_MIC_TITLE"]', HTMLButtonElement);
-            for (const control of [input, camera, microphone]) {
-                expect(control.closest('[hidden]') === null).toBe(isPremium);
-            }
-            const manual = selectRecognitionControl(fixture, '.ai-input-bar__manual-actions button', HTMLButtonElement);
-            const history = selectRecognitionControl(fixture, '.ai-input-bar__history button', HTMLButtonElement);
-            expect(manual.closest('[hidden]')).toBeNull();
-            expect(manual.getAttribute('aria-label')).toBe(label);
-            expect(history.closest('[hidden]')).toBeNull();
-            manual.click();
-            expect(manualAction).toHaveBeenCalledOnce();
-            expect(dialogService.open).not.toHaveBeenCalled();
-            history.click();
-            expect(dialogService.open).toHaveBeenCalledExactlyOnceWith(FoodRecognitionHistoryDialogComponent, expect.anything());
+        const input = selectRecognitionControl(fixture, '.ai-input-bar__input', HTMLInputElement);
+        const camera = selectRecognitionControl(fixture, 'button[aria-label="AI_INPUT_BAR.PHOTO_TITLE"]', HTMLButtonElement);
+        const microphone = selectRecognitionControl(fixture, 'button[aria-label="MEAL_LIST.VOICE_MIC_TITLE"]', HTMLButtonElement);
+        for (const control of [input, camera, microphone]) {
+            expect(control.closest('[hidden]')).toBeNull();
+        }
+        const manual = selectRecognitionControl(fixture, '.ai-input-bar__manual-actions button', HTMLButtonElement);
+        const history = selectRecognitionControl(fixture, '.ai-input-bar__history button', HTMLButtonElement);
+        expect(manual.closest('[hidden]')).toBeNull();
+        expect(manual.getAttribute('aria-label')).toBe('AI_INPUT_BAR.MANUAL_ACTION');
+        expect(manual.classList.contains('fd-ui-button--secondary')).toBe(true);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.ai-input-bar__badge') !== null).toBe(!isPremium);
+        expect(history.closest('[hidden]')).toBeNull();
+        manual.click();
+        expect(manualAction).toHaveBeenCalledOnce();
+        expect(dialogService.open).not.toHaveBeenCalled();
+        history.click();
+        expect(dialogService.open).toHaveBeenCalledExactlyOnceWith(FoodRecognitionHistoryDialogComponent, expect.anything());
 
-            fixture.componentRef.setInput('isProcessing', true);
-            fixture.detectChanges();
-            expect(manual.disabled).toBe(true);
-            expect(history.disabled).toBe(true);
-        },
-    );
+        fixture.componentRef.setInput('isProcessing', true);
+        fixture.detectChanges();
+        expect(manual.disabled).toBe(true);
+        expect(history.disabled).toBe(true);
+    });
 
     it('shows the meal context at rest and an example while typing without changing the accessible name', async () => {
         const { fixture } = await setupAiInputBarAsync('create');
@@ -666,6 +669,14 @@ describe('AiInputActionBarComponent meal entry', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         expect(input.placeholder).toBe('AI_INPUT_BAR.COMPACT_LUNCH');
+
+        const smallestInput = 86;
+        inputRect.mockReturnValue(new DOMRect(0, 0, smallestInput));
+        fixture.componentRef.setInput('historyLabelKey', 'MEALS_PREVIEW.HISTORY_ACTION');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(input.placeholder).toBe('Lunch');
+        expect(input.getAttribute('aria-label')).toBe('AI_INPUT_BAR.COMPACT_LUNCH');
         fixture.componentRef.setInput('inlineMeal', null);
         fixture.detectChanges();
         expect(input.placeholder).toBe('AI_INPUT_BAR.EXAMPLE');

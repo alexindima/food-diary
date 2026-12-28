@@ -3820,7 +3820,7 @@
       "role": "Component",
       "selector": "fd-ai-input-bar",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
-      "line": 82
+      "line": 84
     },
     {
       "name": "AiPhotoDetailsPanelComponent",
@@ -8895,7 +8895,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/forms/ai-meal-input-draft.service.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "CalendarDatePipe",
@@ -9967,8 +9967,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5142,
-      "russianProperties": 5142,
+      "englishProperties": 5140,
+      "russianProperties": 5140,
       "countsMatch": true
     },
     {

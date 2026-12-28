@@ -117,7 +117,7 @@ async function approveConsentAsync(dialog: HTMLElement): Promise<TestRequest> {
     return vi.waitFor(() => http.expectOne({ method: 'PUT', url: CONSENT_URL }));
 }
 
-it('offers Premium instead of AI entry without requesting consent and restores the draft when access returns', async () => {
+it('offers Premium on submit without requesting consent and keeps the draft when access returns', async () => {
     const host = fixture.nativeElement as HTMLElement;
     const askHealthConsent = vi.spyOn(TestBed.inject(PrivacyConsentFacade), 'ensureHealthConsentAsync');
     const input = recognitionInput();
@@ -126,13 +126,9 @@ it('offers Premium instead of AI entry without requesting consent and restores t
 
     isPremium.set(false);
     fixture.detectChanges();
-    expect(input.closest('[hidden]')).not.toBeNull();
-    const upgrade = host.querySelector('.ai-input-bar__premium button');
-    if (!(upgrade instanceof HTMLButtonElement)) {
-        throw new Error('Expected the Premium action');
-    }
-    expect(upgrade.closest('[hidden]')).toBeNull();
-    upgrade.click();
+    expect(input.closest('[hidden]')).toBeNull();
+    expect(host.querySelector('.ai-input-bar__badge')).not.toBeNull();
+    submitDraft(DRAFT);
     const cancel = await vi.waitFor(() => {
         const dialog = document.querySelector<HTMLElement>('fd-premium-required-dialog');
         if (dialog === null) {
@@ -151,7 +147,7 @@ it('offers Premium instead of AI entry without requesting consent and restores t
 
     isPremium.set(true);
     fixture.detectChanges();
-    expect(upgrade.closest('[hidden]')).not.toBeNull();
+    expect(host.querySelector('.ai-input-bar__badge')).toBeNull();
     expect(recognitionInput().closest('[hidden]')).toBeNull();
     expect(recognitionInput().value).toBe(DRAFT);
 });

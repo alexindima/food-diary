@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -23,12 +25,16 @@
 
 .meal-timeline__list {
     --node: var(--fd-size-control-sm);
+    --row-end-inset: var(--fd-space-md);
     --node-center: var(--fd-size-control-xxs);
+    --next-node-center: var(--node-center);
     --rail: calc(var(--node) + max(48px, 3rem));
     --rail-gap: calc(var(--fd-space-xs) + var(--fd-space-micro));
     margin: 0;
     list-style: none;
-    padding: var(--fd-space-micro) var(--fd-space-md) var(--fd-space-micro) var(--fd-space-sm);
+    padding-block: var(--fd-space-micro);
+    padding-inline-start: var(--fd-space-sm);
+    padding-inline-end: 0;
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-card);
     background: var(--fd-bg-surface);
@@ -44,6 +50,7 @@
     display: grid;
     grid-template-columns: var(--rail) minmax(0, 1fr);
     column-gap: var(--rail-gap);
+    padding-inline-end: var(--row-end-inset);
     position: relative;
 
     &:not(:last-child)::before {
@@ -51,7 +58,7 @@
         position: absolute;
         inset-inline-start: calc(var(--rail) - var(--node) / 2 - var(--fd-border-width));
         top: calc(var(--node-center) + var(--node) / 2);
-        bottom: calc(var(--node) / 2 - var(--node-center));
+        bottom: calc(var(--node) / 2 - var(--next-node-center));
         width: var(--fd-border-width-strong);
         background: color-mix(in srgb, var(--fd-color-primary-600) 32%, transparent);
     }
@@ -123,7 +130,8 @@
         --node-center: calc(var(--fd-size-control-xs) + var(--fd-space-micro));
         --rail: var(--node);
         --rail-gap: var(--fd-space-xs);
-        padding-inline: var(--fd-space-sm);
+        --row-end-inset: var(--fd-space-sm);
+        padding-inline-start: var(--fd-space-sm);
     }
     .meal-timeline__time {
         display: none;
@@ -133,6 +141,28 @@
 @container meal-timeline (max-width: 330px) {
     .meal-timeline__list {
         --node: var(--fd-size-control-xs);
-        padding-inline: var(--fd-space-xs);
+        --row-end-inset: var(--fd-space-xs);
+        padding-inline-start: var(--fd-space-xs);
+    }
+}
+
+@media #{variables.$media-phone} {
+    // The open composer already provides its own top inset.
+    .meal-timeline__list:has(> .meal-timeline__row--active:first-child) {
+        padding-block-start: 0;
+    }
+
+    .meal-timeline__row--active {
+        --row-end-inset: var(--fd-space-meal-entry-inset);
+    }
+
+    // A collapsed slot can sit beside a full meal or an open editor.
+    .meal-timeline__row--empty:not(.meal-timeline__row--active) {
+        --fd-size-control-xl: var(--fd-size-control-touch);
+        --node-center: calc(var(--fd-size-control-touch) / 2);
+    }
+
+    .meal-timeline__row:has(+ .meal-timeline__row--empty:not(.meal-timeline__row--active)) {
+        --next-node-center: calc(var(--fd-size-control-touch) / 2);
     }
 }

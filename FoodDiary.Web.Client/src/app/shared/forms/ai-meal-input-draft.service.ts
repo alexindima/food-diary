@@ -2,13 +2,14 @@ import { inject, Service } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { SessionEventsService } from '../auth/session-events.service';
+import type { MealTypeOption } from '../lib/meal-type.util';
 import { MS_PER_HOUR } from '../lib/time.constants';
 import { getNumberProperty, getStringProperty } from '../lib/unknown-value.utils';
 import { BrowserStorageService } from '../platform/browser-storage.service';
 
 const STORAGE_KEY = 'ai-meal-input-premium-draft';
 const MAX_DRAFT_AGE_MS = 2 * MS_PER_HOUR;
-type InputDraft = { userId: string; path: string; text: string; savedAt: number };
+type InputDraft = { userId: string; path: string; slot: MealTypeOption | null; text: string; savedAt: number };
 
 /** Preserve a meal description for an account's Premium navigation round trip. */
 @Service()
@@ -24,22 +25,22 @@ export class AiMealInputDraftService {
             });
     }
 
-    public save(userId: string | null, path: string | null, text: string): void {
+    public save(userId: string | null, path: string | null, text: string, slot: MealTypeOption | null = null): void {
         if (userId === null || path === null || text.trim().length === 0) {
             return;
         }
-        this.draft = { userId, path, text, savedAt: Date.now() };
+        this.draft = { userId, path, slot, text, savedAt: Date.now() };
         this.storage.setJson('session', STORAGE_KEY, this.draft);
     }
 
-    public take(userId: string | null, path: string | null): string {
+    public take(userId: string | null, path: string | null, slot: MealTypeOption | null = null): string {
         const draft: unknown = this.draft ?? this.storage.getJson('session', STORAGE_KEY);
         const savedAt = getNumberProperty(draft, 'savedAt');
         if (getStringProperty(draft, 'userId') !== userId || !isFresh(savedAt)) {
             this.clear();
             return '';
         }
-        if (getStringProperty(draft, 'path') !== path) {
+        if (getStringProperty(draft, 'path') !== path || (getStringProperty(draft, 'slot') ?? null) !== slot) {
             return '';
         }
         const text = getStringProperty(draft, 'text') ?? '';

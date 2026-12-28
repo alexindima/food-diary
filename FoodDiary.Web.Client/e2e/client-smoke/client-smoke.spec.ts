@@ -958,7 +958,7 @@ async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESS
     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', /^(?:en|ru)$/u);
     if (route === '/dashboard' || route === '/meals') {
         const entry = page.locator(route === '/dashboard' ? 'fd-dashboard-quick-add' : 'fd-meal-list fd-ai-input-action-bar');
-        await expect(entry.getByRole('button', { name: route === '/dashboard' ? 'Manually' : 'Add manually', exact: true })).toBeVisible();
+        await expect(entry.getByRole('button', { name: 'Manually', exact: true })).toBeVisible();
     }
     if (route === '/meals') {
         const controls = page.locator('fd-meal-list .meal-list__icon-button > button:visible');
@@ -1835,6 +1835,7 @@ test.describe('deterministic authenticated feature fixtures', () => {
 });
 
 const DASHBOARD_NARROW_WIDTH = 360;
+const DESKTOP_MEAL_SLOT_HEIGHT = 56;
 const DASHBOARD_MOBILE_WIDTH = 390;
 const DASHBOARD_DESKTOP_WIDTH = 1440;
 const DASHBOARD_TEST_WIDTHS = [DASHBOARD_NARROW_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH] as const;
@@ -1870,6 +1871,8 @@ const DASHBOARD_ENTRY_INSET = { modern: 6, classic: 8 } as const;
 async function expectEntryInsetsAsync(bar: Locator, inset: number): Promise<void> {
     const row = await dashboardBoundsAsync(bar.locator('.ai-input-bar__row'));
     const capture = await dashboardBoundsAsync(bar.locator('.ai-input-bar__capture button').last());
+    const divider = await dashboardBoundsAsync(bar.locator('.ai-input-bar__actions'));
+    expect(divider.y - capture.y - capture.height).toBeCloseTo(inset);
     const face = await dashboardBoundsAsync(bar.locator('.ai-input-bar__manual-actions .fd-ui-button__content'));
     const bounds = await dashboardBoundsAsync(bar);
     expect(bounds.x).toBeCloseTo(DASHBOARD_PHONE_GUTTER);
@@ -2423,10 +2426,13 @@ for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_NARROW_WIDTH, DASHBOARD_DES
                 const timeline = page.locator('fd-dashboard-meals-block fd-meal-timeline');
                 const slot = timeline.locator('fd-meals-preview-entry').first();
                 const open = slot.getByRole('button', { name: 'Add food: Breakfast', exact: true });
+                const trigger = slot.locator('.meals-preview__placeholder-main');
+                const triggerBounds = await dashboardBoundsAsync(trigger);
+                expect(triggerBounds.height).toBe(mobile ? MOBILE_ACTION_SIZE : DESKTOP_MEAL_SLOT_HEIGHT);
                 const panel = slot.locator('.meals-preview__ai-panel');
                 const close = panel.getByRole('button', { name: 'Collapse food input: Breakfast', exact: true });
                 const premium = role === 'Premium';
-                const manual = panel.getByRole('button', { name: premium ? 'Manually' : 'Add manually', exact: true });
+                const manual = panel.getByRole('button', { name: 'Manually', exact: true });
                 const history = panel.getByRole('button', { name: 'Recognition history', exact: true });
                 const input = panel.getByRole('textbox');
                 if (mobile) {
@@ -2436,7 +2442,7 @@ for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_NARROW_WIDTH, DASHBOARD_DES
                 }
                 await expect(panel.locator('fd-ai-input-action-bar')).toHaveCount(1);
                 await expect(slot.locator('.meals-preview__placeholder-main')).toBeHidden();
-                await expect(slot.getByText('Breakfast', { exact: true }).filter({ visible: true })).toHaveCount(premium ? 0 : 1);
+                await expect(panel.locator('.ai-input-bar__badge')).toBeVisible({ visible: !premium });
                 await expect(close).toBeVisible();
                 await expect(manual).toBeVisible();
                 await expect(history).toBeVisible();
@@ -2444,31 +2450,32 @@ for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_NARROW_WIDTH, DASHBOARD_DES
                 await expectNoHorizontalOverflowAsync(page);
                 await timeline.screenshot({ path: testInfo.outputPath('inline-breakfast.png') });
                 const draft = 'Two eggs and toast';
-                if (premium) {
-                    await expect(input).toHaveAccessibleName(/breakfast/iu);
-                    const capture = await mealCaptureControlsAsync(panel);
-                    const desktopRow = [input, ...capture, manual, history, close];
-                    const mobileActions = [manual, history, ...capture];
-                    await expectInlineMealRowsAsync(slot, mobile ? [[input, close], mobileActions] : [desktopRow]);
-                    await input.fill(draft);
-                    await expect(panel.getByRole('button', { name: 'Add', exact: true })).toBeVisible();
-                    await expectNoHorizontalOverflowAsync(page);
-                    await input.press('Escape');
-                } else {
-                    await expect(input).toBeHidden();
-                    const upgrade = panel.getByRole('button', { name: /Premium/u });
-                    await expect(upgrade).toBeVisible();
-                    const rows = mobile ? [[close], [manual], [upgrade, history]] : [[manual, upgrade, history, close]];
-                    await expectInlineMealRowsAsync(slot, rows);
-                    await manual.press('Escape');
+                await expect(input).toHaveAccessibleName(/breakfast/iu);
+                const capture = await mealCaptureControlsAsync(panel);
+                const tools = [input, ...capture];
+                const actions = [manual, history, close];
+                await expectInlineMealRowsAsync(slot, mobile ? [tools, actions] : [[...tools, ...actions]]);
+                if (mobile) {
+                    await expectInlineEntryInsetsAsync(timeline, panel);
                 }
+                await input.fill(draft);
+                const send = panel.getByRole('button', { name: 'Add', exact: true });
+                await expect(send).toBeVisible();
+                await expectNoHorizontalOverflowAsync(page);
+                if (!premium) {
+                    await send.click();
+                    const dialog = page.locator('fd-premium-required-dialog');
+                    await expect(dialog).toBeVisible();
+                    await page.keyboard.press('Escape');
+                    await expect(dialog).toBeHidden();
+                    await expect(input).toHaveValue(draft);
+                }
+                await input.press('Escape');
                 await expect(panel).toBeHidden();
                 await expect(open).toBeFocused();
                 await open.click();
-                if (premium) {
-                    await expect(input).toBeFocused();
-                    await expect(input).toHaveValue(draft);
-                }
+                await expect(premium ? input : manual).toBeFocused();
+                await expect(input).toHaveValue(draft);
                 await close.click();
                 await expect(panel).toBeHidden();
                 await expect(open).toBeFocused();
@@ -2482,6 +2489,18 @@ for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_NARROW_WIDTH, DASHBOARD_DES
             });
         }
     });
+}
+
+async function expectInlineEntryInsetsAsync(timeline: Locator, panel: Locator): Promise<void> {
+    const list = timeline.locator('.meal-timeline__list');
+    const edge = await dashboardBoundsAsync(list);
+    const border = await list.evaluate(element => Number.parseFloat(getComputedStyle(element).borderRightWidth));
+    const controls = await dashboardBoundsAsync(panel.locator('.ai-input-bar__controls'));
+    const divider = await dashboardBoundsAsync(panel.locator('.ai-input-bar__actions'));
+    const gap = divider.y - controls.y - controls.height;
+    expect(gap).toBeCloseTo(edge.x + edge.width - border - controls.x - controls.width);
+    const row = await dashboardBoundsAsync(panel.locator('.ai-input-bar__row'));
+    expect(gap).toBeCloseTo(controls.y - row.y);
 }
 
 async function mealCaptureControlsAsync(panel: Locator): Promise<Locator[]> {

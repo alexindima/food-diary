@@ -1920,7 +1920,7 @@ describe('Dashboard native meal navigation', () => {
 
         expect(breakfast.hidden).toBe(true);
         expect(breakfast.getAttribute('aria-expanded')).toBe('true');
-        const manual = button(element(harness, '.meals-preview__ai-panel:not([hidden])'), 'AI_INPUT_BAR.ADD_MANUALLY');
+        const manual = button(element(harness, '.meals-preview__ai-panel:not([hidden])'), 'MEALS_PREVIEW.MANUAL_ACTION');
         expect(document.activeElement).toBe(manual);
         manual.click();
         await vi.waitFor(() => {

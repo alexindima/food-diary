@@ -1073,9 +1073,7 @@
     },
     "AI_INPUT_BAR": {
         "MANUAL_ACTION": "Вручную",
-        "ADD_MANUALLY": "Добавить вручную",
         "ADD_PRODUCT": "Добавить продукт",
-        "WITH_AI": "С ИИ",
         "PREMIUM": "Premium",
         "EDITOR_PLACEHOLDER": "Что добавить?",
         "BREAKFAST_PLACEHOLDER": "Что было на завтрак?",

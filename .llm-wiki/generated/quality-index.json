@@ -447,20 +447,20 @@
       "structuralRiskScore": 156.74
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
+      "nonBlankLines": 630,
+      "decisionPoints": 95,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 155.1
+    },
+    {
       "path": ".llm-wiki/tools/Manage-LlmWikiInstructionExperiment.ps1",
       "nonBlankLines": 475,
       "decisionPoints": 94,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 152.5
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
-      "nonBlankLines": 618,
-      "decisionPoints": 92,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 150.36
     },
     {
       "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookContextResolver.cs",
@@ -11610,11 +11610,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.ts",
-      "nonBlankLines": 51,
-      "decisionPoints": 4,
+      "nonBlankLines": 44,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.02
+      "structuralRiskScore": 3.88
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.facade.ts",
@@ -11634,11 +11634,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
-      "nonBlankLines": 618,
-      "decisionPoints": 92,
+      "nonBlankLines": 630,
+      "decisionPoints": 95,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 150.36
+      "structuralRiskScore": 155.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.types.ts",
@@ -23202,11 +23202,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/forms/ai-meal-input-draft.service.ts",
-      "nonBlankLines": 50,
-      "decisionPoints": 12,
+      "nonBlankLines": 51,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19
+      "structuralRiskScore": 22.02
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/forms/editor-unsaved-changes.guard.ts",

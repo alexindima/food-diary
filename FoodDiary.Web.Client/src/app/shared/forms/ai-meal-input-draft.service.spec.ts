@@ -23,6 +23,28 @@ describe('Premium meal input round trip', () => {
         expect(drafts.take('user-1', '/dashboard')).toBe('');
     });
 
+    it('reserves a slot draft until that meal opens, even when quick add renders first after reload', () => {
+        TestBed.inject(AiMealInputDraftService).save('user-1', '/dashboard', 'Toast', 'BREAKFAST');
+        TestBed.resetTestingModule();
+        const drafts = TestBed.inject(AiMealInputDraftService);
+        expect(drafts.take('user-1', '/dashboard')).toBe('');
+        expect(drafts.take('user-1', '/dashboard', 'LUNCH')).toBe('');
+        expect(drafts.take('user-1', '/dashboard', 'BREAKFAST')).toBe('Toast');
+        expect(drafts.take('user-1', '/dashboard', 'BREAKFAST')).toBe('');
+    });
+
+    it('keeps existing drafts without a slot available to quick add only', () => {
+        TestBed.inject(BrowserStorageService).setJson('session', DRAFT_KEY, {
+            userId: 'user-1',
+            path: '/dashboard',
+            text: 'Tea',
+            savedAt: Date.now(),
+        });
+        const drafts = TestBed.inject(AiMealInputDraftService);
+        expect(drafts.take('user-1', '/dashboard', 'BREAKFAST')).toBe('');
+        expect(drafts.take('user-1', '/dashboard')).toBe('Tea');
+    });
+
     it('does not restore another account description and clears the draft on logout', () => {
         const drafts = TestBed.inject(AiMealInputDraftService);
         drafts.save('user-1', '/dashboard', 'Private description');

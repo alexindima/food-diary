@@ -3,11 +3,11 @@
   "summary": {
     "components": 654,
     "componentsWithoutDirectSpecs": 224,
-    "inputs": 2371,
+    "inputs": 2369,
     "outputs": 749,
     "apiCalls": 363,
     "templatesWithTranslations": 479,
-    "translationKeys": 2710,
+    "translationKeys": 2709,
     "consumerEdges": 1780,
     "consumedComponents": 453,
     "unconsumedComponents": 200
@@ -18674,11 +18674,6 @@
       ],
       "inputs": [
         {
-          "name": "showAiPreview",
-          "type": "",
-          "required": false
-        },
-        {
           "name": "active",
           "type": "",
           "required": false
@@ -18763,11 +18758,6 @@
         {
           "name": "isProcessing",
           "type": "boolean",
-          "required": false
-        },
-        {
-          "name": "showAiPreview",
-          "type": "",
           "required": false
         },
         {
@@ -33251,7 +33241,6 @@
         "AI_INPUT_BAR.ADD_ACTION",
         "AI_INPUT_BAR.PHOTO_TITLE",
         "AI_INPUT_BAR.PREMIUM",
-        "AI_INPUT_BAR.WITH_AI",
         "AI_RECOGNITION.ERROR_CONSENT",
         "AI_RECOGNITION.SHOW_RECENT",
         "DISABLED_HINTS.OPERATION_BUSY",
@@ -35726,8 +35715,7 @@
       "inputsUsed": [
         "clearToken",
         "isProcessing",
-        "mode",
-        "showAiPreview"
+        "mode"
       ],
       "outputsHandled": [
         "manualAction",
@@ -35743,6 +35731,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "isProcessing",
+        "manualActionLabelKey",
         "mealType",
         "mode"
       ],
@@ -35782,8 +35771,7 @@
         "inlineMeal",
         "isProcessing",
         "mealType",
-        "mode",
-        "showAiPreview"
+        "mode"
       ],
       "outputsHandled": [
         "mealCreateRequested",
@@ -39983,7 +39971,6 @@
       "inputsUsed": [
         "appearance",
         "ariaLabel",
-        "contentFeedback",
         "disabled",
         "disabledReason",
         "fill",
@@ -39999,12 +39986,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html",
-      "occurrences": 5,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
         "ariaPressed",
-        "contentFeedback",
         "disabled",
         "disabledReason",
         "fill",

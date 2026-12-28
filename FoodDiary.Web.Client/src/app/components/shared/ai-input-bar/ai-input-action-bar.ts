@@ -1,4 +1,4 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, inject, input, output, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, inject, input, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
@@ -18,7 +18,6 @@ export class AiInputActionBarComponent {
     private readonly composer = viewChild.required(AiInputBarComponent);
     private readonly manualButton = viewChild.required(FdUiButtonComponent);
 
-    public readonly showAiPreview = input(false);
     public readonly active = input(true);
     public readonly isProcessing = input(false);
     public readonly clearToken = input(0);
@@ -34,13 +33,6 @@ export class AiInputActionBarComponent {
     public readonly mealRecognized = output<AiInputBarResult>();
     public readonly mealCreateRequested = output<AiInputBarResult>();
     public readonly manualAction = output();
-
-    protected readonly manualLabelKey = computed(() => {
-        if (this.isPremium() || this.showAiPreview()) {
-            return this.manualActionLabelKey();
-        }
-        return this.mode() === 'emit' ? 'AI_INPUT_BAR.ADD_PRODUCT' : 'AI_INPUT_BAR.ADD_MANUALLY';
-    });
 
     // eslint-disable-next-line local/prefer-protected-template-members -- The parent forwards focus when a meal reminder opens the dashboard.
     public focus(): void {

@@ -1109,9 +1109,7 @@
     },
     "AI_INPUT_BAR": {
         "MANUAL_ACTION": "Manually",
-        "ADD_MANUALLY": "Add manually",
         "ADD_PRODUCT": "Add product",
-        "WITH_AI": "Use AI",
         "PREMIUM": "Premium",
         "EDITOR_PLACEHOLDER": "What to add?",
         "BREAKFAST_PLACEHOLDER": "What did you have for breakfast?",
