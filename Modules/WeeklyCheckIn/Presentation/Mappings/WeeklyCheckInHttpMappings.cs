@@ -34,7 +34,17 @@ public static class WeeklyCheckInHttpMappings {
                     model.WaistStart,
                     model.WaistEnd,
                     model.TotalHydrationMl,
-                    model.AvgDailyHydrationMl);
+                    model.AvgDailyHydrationMl) {
+                    AvgLoggedCalories = model.AvgLoggedCalories,
+                    AvgLoggedProteins = model.AvgLoggedProteins,
+                    AvgLoggedFats = model.AvgLoggedFats,
+                    AvgLoggedCarbs = model.AvgLoggedCarbs,
+                    AvgLoggedHydrationMl = model.AvgLoggedHydrationMl,
+                    HydrationDaysLogged = model.HydrationDaysLogged,
+                    Days = [.. model.Days.Select(static day => new WeekDayHttpResponse(
+                        day.Date, day.MealCount, day.Calories, day.BreakfastCalories,
+                        day.LunchCalories, day.DinnerCalories, day.SnackCalories, day.OtherCalories))],
+                };
     }
 
     extension(WeekTrendModel model) {

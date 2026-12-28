@@ -3,6 +3,7 @@ import type { EntityId } from '../../../shared/models/semantics/entity-id';
 
 export type WeeklyAnalysisId = EntityId<'weekly-analysis'>;
 export const ANALYSIS_STATUSES = ['ready', 'pending', 'processing', 'insufficient', 'input_changed', 'unavailable'] as const;
+export const ANALYSIS_AVAILABILITY = ['available', 'disabled', 'consent_required', 'premium_required', 'trial'] as const;
 export const ANALYSIS_METRICS = ['kcal', 'protein_g', 'fat_g', 'carbs_g', 'fiber_g'] as const;
 export type AnalysisPeriod = {
     id: WeeklyAnalysisId;
@@ -16,6 +17,7 @@ export type AnalysisPeriod = {
     viewed: boolean;
 };
 export type AnalysisHistory = {
+    availability: (typeof ANALYSIS_AVAILABILITY)[number];
     selected: AnalysisPeriod | null;
     trial: AnalysisPeriod | null;
     trialLoggedDays: number | null;

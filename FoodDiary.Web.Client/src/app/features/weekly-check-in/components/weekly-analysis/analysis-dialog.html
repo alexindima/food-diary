@@ -1,0 +1,31 @@
+<fd-ui-dialog [title]="title() | translate" [disableClose]="vm.deleting()">
+    <div [class.reader]="reading()">
+        <fd-analysis-history [reportsOnly]="mode() !== 'weeks'" (chooseWeek)="dialog.close($event)" (openReport)="openReport($event)" />
+        @if (reading()) {
+            <div class="article">
+                <fd-ui-button
+                    class="archive"
+                    variant="secondary"
+                    fill="text"
+                    size="sm"
+                    icon="history"
+                    [loading]="vm.deleting()"
+                    (click)="mode.set('reports')"
+                >
+                    {{ 'WEEKLY_CHECK_IN.ANALYSIS.ARCHIVE' | translate }}
+                </fd-ui-button>
+                <fd-analysis-report (chooseWeek)="dialog.close($event)" />
+            </div>
+        }
+    </div>
+    @if (reading() && vm.reading()) {
+        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+            @if (!vm.confirming()) {
+                <fd-ui-button variant="secondary" fill="text" icon="download" (click)="vm.download()">
+                    {{ (mobile() ? 'WEEKLY_CHECK_IN.ANALYSIS.EXPORT_COMPACT' : 'WEEKLY_CHECK_IN.ANALYSIS.EXPORT') | translate }}
+                </fd-ui-button>
+            }
+            <fd-analysis-removal [compact]="mobile()" />
+        </div>
+    }
+</fd-ui-dialog>

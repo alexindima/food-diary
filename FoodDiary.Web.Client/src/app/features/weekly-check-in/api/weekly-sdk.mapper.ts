@@ -17,6 +17,14 @@ export function weeklyGoalFromSdk(response: WeeklyGoalHttpResponse): WeeklyGoal 
     };
 }
 
+function bodyMeasurements(week: WeekSummaryHttpResponse): Pick<WeekSummary, 'weightStart' | 'weightEnd' | 'waistStart' | 'waistEnd'> {
+    return {
+        weightStart: week.weightStart ?? null,
+        weightEnd: week.weightEnd ?? null,
+        waistStart: week.waistStart ?? null,
+        waistEnd: week.waistEnd ?? null,
+    };
+}
 function weekSummaryFromSdk(response: WeekSummaryHttpResponse): WeekSummary {
     const value = requireSdkFields(response, [
         'totalCalories',
@@ -31,10 +39,27 @@ function weekSummaryFromSdk(response: WeekSummaryHttpResponse): WeekSummary {
     ]);
     return {
         ...value,
-        weightStart: value.weightStart ?? null,
-        weightEnd: value.weightEnd ?? null,
-        waistStart: value.waistStart ?? null,
-        waistEnd: value.waistEnd ?? null,
+        // The API also retains elapsed-calendar averages for existing consumers.
+        // This screen compares only recorded food days and recorded water days.
+        avgDailyCalories: value.avgLoggedCalories ?? value.avgDailyCalories,
+        avgProteins: value.avgLoggedProteins ?? value.avgProteins,
+        avgFats: value.avgLoggedFats ?? value.avgFats,
+        avgCarbs: value.avgLoggedCarbs ?? value.avgCarbs,
+        avgDailyHydrationMl: value.avgLoggedHydrationMl ?? value.avgDailyHydrationMl,
+        days: value.days?.map(day => {
+            const item = requireSdkFields(day, [
+                'date',
+                'mealCount',
+                'calories',
+                'breakfastCalories',
+                'lunchCalories',
+                'dinnerCalories',
+                'snackCalories',
+                'otherCalories',
+            ]);
+            return { ...item, date: calendarDate(item.date) };
+        }),
+        ...bodyMeasurements(value),
     };
 }
 

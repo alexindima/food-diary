@@ -10240,6 +10240,44 @@
                 },
                 "type": "object"
             },
+            "WeekDayHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "breakfastCalories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "calories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "dinnerCalories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "lunchCalories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "mealCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "otherCalories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "snackCalories": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
             "WeekSummaryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -10259,11 +10297,46 @@
                         "format": "double",
                         "type": "number"
                     },
+                    "avgLoggedCalories": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "avgLoggedCarbs": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "avgLoggedFats": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "avgLoggedHydrationMl": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
+                    "avgLoggedProteins": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "avgProteins": {
                         "format": "double",
                         "type": "number"
                     },
+                    "days": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeekDayHttpResponse"
+                        },
+                        "type": "array"
+                    },
                     "daysLogged": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "hydrationDaysLogged": {
                         "format": "int32",
                         "type": "integer"
                     },
@@ -10391,6 +10464,9 @@
             "WeeklyAnalysisHistoryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "availability": {
+                        "type": "string"
+                    },
                     "nextBefore": {
                         "format": "date",
                         "nullable": true,

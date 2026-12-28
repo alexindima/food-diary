@@ -17,12 +17,13 @@ export class WeeklyCheckInService {
     protected readonly baseUrl = environment.apiUrls.weeklyCheckIn;
     private readonly sdk = createSdkConnection(WeeklyCheckInSdk, this.baseUrl, this.http);
 
-    public getData(weekStart: CalendarDate): Observable<WeeklyCheckInData> {
-        return this.sdk.client
-            .getWeeklyCheckIn({ version: this.sdk.version, weekStart, timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone })
-            .pipe(
-                map(weeklyCheckInFromSdk),
-                catchError((error: unknown) => rethrowApiError('Get weekly check-in error', error)),
-            );
+    public getData(
+        weekStart: CalendarDate,
+        timeZoneId = new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ): Observable<WeeklyCheckInData> {
+        return this.sdk.client.getWeeklyCheckIn({ version: this.sdk.version, weekStart, timeZoneId }).pipe(
+            map(weeklyCheckInFromSdk),
+            catchError((error: unknown) => rethrowApiError('Get weekly check-in error', error)),
+        );
     }
 }

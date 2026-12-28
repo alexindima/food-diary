@@ -1,12 +1,22 @@
 @if (vm.deleting()) {
-    <p role="status">{{ 'WEEKLY_CHECK_IN.ANALYSIS.STATUS.processing' | translate }}</p>
+    <p role="status">{{ 'WEEKLY_CHECK_IN.ANALYSIS.DELETING' | translate }}</p>
 } @else if (vm.confirming()) {
     <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.CONFIRM' | translate }}</p>
     @if (vm.deleteFailed()) {
         <p role="alert">{{ 'WEEKLY_CHECK_IN.ANALYSIS.DELETE_FAILED' | translate }}</p>
     }
     <fd-ui-button variant="secondary" (click)="vm.confirming.set(false)">{{ 'WEEKLY_CHECK_IN.ANALYSIS.CANCEL' | translate }}</fd-ui-button>
-    <fd-ui-button variant="secondary" (click)="vm.remove()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.ERASE' | translate }}</fd-ui-button>
+    <fd-ui-button variant="danger" (click)="vm.remove()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.ERASE' | translate }}</fd-ui-button>
 } @else {
-    <fd-ui-button variant="secondary" (click)="vm.confirming.set(true)">{{ 'WEEKLY_CHECK_IN.ANALYSIS.DELETE' | translate }}</fd-ui-button>
+    <fd-ui-button
+        variant="danger"
+        fill="text"
+        [icon]="compact() ? 'delete' : undefined"
+        [ariaLabel]="'WEEKLY_CHECK_IN.ANALYSIS.DELETE' | translate"
+        (click)="vm.confirming.set(true)"
+    >
+        @if (!compact()) {
+            {{ 'WEEKLY_CHECK_IN.ANALYSIS.DELETE' | translate }}
+        }
+    </fd-ui-button>
 }

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1979,
+    "contracts": 1980,
     "ambiguousContracts": 36,
-    "consumerEdges": 20421,
-    "productionConsumerEdges": 11426,
-    "testConsumerEdges": 8995,
-    "consumedContracts": 1979,
+    "consumerEdges": 20440,
+    "productionConsumerEdges": 11433,
+    "testConsumerEdges": 9007,
+    "consumedContracts": 1980,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -33162,6 +33162,23 @@
       ],
       "definitionPaths": [
         "Modules/Notifications/Presentation.Contracts/Responses/WebPushSubscriptionHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "WeekDayHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -92814,9 +92831,22 @@
         "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetWeeklyAnalysesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "GetWeeklyAnalysisQuery",
@@ -92998,7 +93028,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.PeriodBounds.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "GetWeeklyCheckInQuery",
@@ -98457,6 +98487,19 @@
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/AnalysisSnapshotTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "IAnalysisMealReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Contracts/Common/IAnalysisMealReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "IAnalysisMealReader",
@@ -116187,6 +116230,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/InvalidCalendarZoneTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -180179,7 +180235,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.PeriodBounds.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 10
     },
     {
       "contract": "ISender",
@@ -187899,6 +187955,19 @@
         "Modules/Users/Contracts/Common/IUserAiProfileReadService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserAiProfileReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserAiProfileReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiValidatorsTests.cs",
       "isTest": true,
       "referenceCount": 11
@@ -187978,6 +188047,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/WeeklyAnalysisServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IUserAiProfileReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserAiProfileReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -194880,6 +194962,19 @@
         "Modules/Users/Contracts/Common/IUserPrivacyStateReader.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserPrivacyStateReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserPrivacyStateReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/HealthConsentMiddlewareTests.cs",
       "isTest": true,
       "referenceCount": 4
@@ -194946,6 +195041,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/PrivacyTestReader.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IUserPrivacyStateReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserPrivacyStateReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -202849,6 +202957,19 @@
         "Modules/Users/Contracts/Common/IWeeklyAnalysisOfferPolicy.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisOfferPolicy",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IWeeklyAnalysisOfferPolicy.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOfferPolicy.cs",
       "isTest": false,
       "referenceCount": 1
@@ -202863,6 +202984,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/PrivacyConsentHandlerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IWeeklyAnalysisOfferPolicy",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IWeeklyAnalysisOfferPolicy.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -202995,6 +203129,19 @@
       "consumerPath": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IWeeklyAnalysisStore",
@@ -212991,7 +213138,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "MealNutritionStatisticsBucket",
@@ -213134,7 +213281,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "MealNutritionStatisticsBucket",
@@ -213160,7 +213307,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.PeriodBounds.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "MealNutritionStatisticsBucket",
@@ -232493,9 +232640,48 @@
         "Modules/Hydration/Contracts/Queries/ReadHydrationByDay/ReadHydrationByDayQuery.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ReadHydrationByDayQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Hydration/Contracts/Queries/ReadHydrationByDay/ReadHydrationByDayQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.cs",
       "isTest": true,
       "referenceCount": 10
+    },
+    {
+      "contract": "ReadHydrationByDayQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Hydration/Contracts/Queries/ReadHydrationByDay/ReadHydrationByDayQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ReadHydrationByDayQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Hydration/Contracts/Queries/ReadHydrationByDay/ReadHydrationByDayQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.PeriodBounds.cs",
+      "isTest": true,
+      "referenceCount": 5
     },
     {
       "contract": "ReadHydrationByDayQuery",
@@ -232665,45 +232851,6 @@
       "consumerPath": "Modules/Hydration/Application/Queries/ReadHydrationInterval/ReadHydrationIntervalQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
-    },
-    {
-      "contract": "ReadHydrationIntervalQuery",
-      "roles": [
-        "Query"
-      ],
-      "definitionPaths": [
-        "Modules/Hydration/Contracts/Queries/ReadHydrationInterval/ReadHydrationIntervalQuery.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ReadHydrationIntervalQuery",
-      "roles": [
-        "Query"
-      ],
-      "definitionPaths": [
-        "Modules/Hydration/Contracts/Queries/ReadHydrationInterval/ReadHydrationIntervalQuery.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.cs",
-      "isTest": true,
-      "referenceCount": 2
-    },
-    {
-      "contract": "ReadHydrationIntervalQuery",
-      "roles": [
-        "Query"
-      ],
-      "definitionPaths": [
-        "Modules/Hydration/Contracts/Queries/ReadHydrationInterval/ReadHydrationIntervalQuery.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.PeriodBounds.cs",
-      "isTest": true,
-      "referenceCount": 3
     },
     {
       "contract": "ReadHydrationIntervalQuery",
@@ -233314,7 +233461,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.PeriodBounds.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "ReadMealNutritionStatisticsQuery",
@@ -264688,6 +264835,19 @@
         "Modules/Users/Contracts/Models/UserAiProfileModel.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserAiProfileModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserAiProfileModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiValidatorsTests.cs",
       "isTest": true,
       "referenceCount": 6
@@ -264782,6 +264942,19 @@
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserProfileProjectionIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "UserAiProfileModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserAiProfileModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "UserAiProfileModel",
@@ -269761,6 +269934,19 @@
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.DesiredGoalIdempotency.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "UserErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "UserErrors",
@@ -284139,7 +284325,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "UserId",
@@ -290793,6 +290979,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisPeriodTests.cs",
       "isTest": true,
       "referenceCount": 2
@@ -294191,6 +294390,19 @@
         "Modules/Users/Contracts/Models/UserPrivacyStateModel.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserPrivacyStateModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserPrivacyStateModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/HealthConsentMiddlewareTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -294272,6 +294484,19 @@
       "consumerPath": "Modules/Wearables/tests/FoodDiary.Modules.Wearables.Infrastructure.Tests/PrivacyTestReader.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "UserPrivacyStateModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserPrivacyStateModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "UserPrivacyStateModel",
@@ -295935,7 +296160,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "WaistEntryModel",
@@ -297132,6 +297357,45 @@
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Presentation.Tests/NotificationPushControllerTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "WeekDayHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyCheckInHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "WeekDayHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Responses/WeekSummaryHttpResponse.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "WeekDayHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Presentation.Tests/WeeklyCheckInHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "WeeklyAnalysisAdviceHttpResponse",
@@ -298600,7 +298864,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "WeightEntryModel",
@@ -303195,6 +303459,14 @@
         "Modules/Notifications/Application/Queries/GetWebPushSubscriptions/GetWebPushSubscriptionsQueryHandler.cs"
       ],
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.WebPush.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetWeeklyAnalysesQueryHandler",
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs"
+      ],
+      "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisHistoryTests.cs",
       "isTest": true
     },
     {

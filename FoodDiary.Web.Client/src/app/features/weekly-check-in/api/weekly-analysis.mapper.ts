@@ -6,6 +6,7 @@ import { requireSdkFields, sdkEnum } from '../../../shared/api/sdk/sdk-response'
 import { calendarDate, optionalCalendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import {
+    ANALYSIS_AVAILABILITY,
     ANALYSIS_METRICS,
     ANALYSIS_STATUSES,
     type AnalysisAdvice,
@@ -40,6 +41,7 @@ function period(response: WeeklyAnalysisSummaryHttpResponse): AnalysisPeriod {
 export function analysisHistoryFromSdk(response: WeeklyAnalysisHistoryHttpResponse): AnalysisHistory {
     const value = requireSdkFields(response, ['weeks']);
     return {
+        availability: sdkEnum(value.availability ?? 'available', ANALYSIS_AVAILABILITY),
         weeks: value.weeks.map(period),
         selected: value.selected !== null && value.selected !== undefined ? period(value.selected) : null,
         trial: value.trial !== null && value.trial !== undefined ? period(value.trial) : null,

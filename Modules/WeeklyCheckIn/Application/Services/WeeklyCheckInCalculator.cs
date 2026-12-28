@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
@@ -7,81 +8,85 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
 public static class WeeklyCheckInCalculator {
     public static WeekSummaryModel BuildSummary(
+        LocalDayIntervals period,
+        TimeZoneInfo timeZone,
         IReadOnlyList<MealNutritionStatisticsBucket> nutritionBuckets,
-        int mealsLogged,
         IReadOnlyList<WeightEntryModel> weights,
         IReadOnlyList<WaistEntryModel> waists,
-        int totalHydration,
-        int daysInPeriod) =>
-        BuildSummaryCore(
-            nutritionBuckets,
-            mealsLogged,
-            [.. weights.Select(static entry => new WeightSample(entry.Date, entry.WeightKg))],
-            [.. waists.Select(static entry => new WaistSample(entry.Date, entry.CircumferenceCm))],
-            totalHydration,
-            daysInPeriod);
-
-    private static WeekSummaryModel BuildSummaryCore(
-        IReadOnlyList<MealNutritionStatisticsBucket> nutritionBuckets,
-        int mealsLogged,
-        IReadOnlyList<WeightSample> weights,
-        IReadOnlyList<WaistSample> waists,
-        int totalHydration,
-        int daysInPeriod) {
-        double totalCalories = nutritionBuckets.Sum(bucket => bucket.TotalCalories);
-        double avgDaily = daysInPeriod > 0 ? totalCalories / daysInPeriod : 0;
-        double avgProteins = daysInPeriod > 0 ? nutritionBuckets.Sum(bucket => bucket.TotalProteins) / daysInPeriod : 0;
-        double avgFats = daysInPeriod > 0 ? nutritionBuckets.Sum(bucket => bucket.TotalFats) / daysInPeriod : 0;
-        double avgCarbs = daysInPeriod > 0 ? nutritionBuckets.Sum(bucket => bucket.TotalCarbs) / daysInPeriod : 0;
-        int daysLogged = nutritionBuckets.Sum(static bucket => {
-            if (bucket.TrackedDayCount > 0) {
-                return bucket.TrackedDayCount;
-            }
-            return bucket.MealCount > 0 || bucket.TotalCalories > 0 ? 1 : 0;
-        });
-
-        var sortedWeights = weights.OrderBy(w => w.Date).ToList();
-        double? weightStart = sortedWeights.FirstOrDefault()?.WeightKg;
-        double? weightEnd = sortedWeights.LastOrDefault()?.WeightKg;
-
-        var sortedWaists = waists.OrderBy(w => w.Date).ToList();
-        double? waistStart = sortedWaists.FirstOrDefault()?.CircumferenceCm;
-        double? waistEnd = sortedWaists.LastOrDefault()?.CircumferenceCm;
-
-        int avgHydration = daysInPeriod > 0 ? totalHydration / daysInPeriod : 0;
+        IReadOnlyDictionary<DateOnly, long> hydration) {
+        IReadOnlyList<WeekDayModel> days = BuildDays(period.FirstDate, timeZone, nutritionBuckets);
+        int daysLogged = days.Count(static day => day.HasMeals);
+        double calories = nutritionBuckets.Sum(static bucket => bucket.TotalCalories);
+        double proteins = nutritionBuckets.Sum(static bucket => bucket.TotalProteins);
+        double fats = nutritionBuckets.Sum(static bucket => bucket.TotalFats);
+        double carbs = nutritionBuckets.Sum(static bucket => bucket.TotalCarbs);
+        int totalHydration = checked((int)hydration.Values.Sum());
+        int hydrationDays = hydration.Values.Count(static amount => amount > 0);
 
         return new WeekSummaryModel(
-            Math.Round(totalCalories, 1, MidpointRounding.ToEven),
-            Math.Round(avgDaily, 1, MidpointRounding.ToEven),
-            Math.Round(avgProteins, 1, MidpointRounding.ToEven),
-            Math.Round(avgFats, 1, MidpointRounding.ToEven),
-            Math.Round(avgCarbs, 1, MidpointRounding.ToEven),
-            mealsLogged,
+            Math.Round(calories, 1, MidpointRounding.ToEven),
+            Math.Round(calories / period.Count, 1, MidpointRounding.ToEven),
+            Math.Round(proteins / period.Count, 1, MidpointRounding.ToEven),
+            Math.Round(fats / period.Count, 1, MidpointRounding.ToEven),
+            Math.Round(carbs / period.Count, 1, MidpointRounding.ToEven),
+            days.Sum(static day => day.MealCount),
             daysLogged,
-            weightStart,
-            weightEnd,
-            waistStart,
-            waistEnd,
+            weights.Count > 1 ? weights.MinBy(static entry => entry.Date)?.WeightKg : null,
+            weights.MaxBy(static entry => entry.Date)?.WeightKg,
+            waists.Count > 1 ? waists.MinBy(static entry => entry.Date)?.CircumferenceCm : null,
+            waists.MaxBy(static entry => entry.Date)?.CircumferenceCm,
             totalHydration,
-            avgHydration);
+            totalHydration / period.Count) {
+            AvgLoggedCalories = LoggedAverage(calories),
+            AvgLoggedProteins = LoggedAverage(proteins),
+            AvgLoggedFats = LoggedAverage(fats),
+            AvgLoggedCarbs = LoggedAverage(carbs),
+            AvgLoggedHydrationMl = hydrationDays > 0 ? (int)Math.Round((double)totalHydration / hydrationDays, MidpointRounding.ToEven) : null,
+            HydrationDaysLogged = hydrationDays,
+            Days = days,
+        };
+
+        double? LoggedAverage(double total) => daysLogged > 0 ? Math.Round(total / daysLogged, 1, MidpointRounding.ToEven) : null;
     }
 
-    private sealed record WeightSample(DateTime Date, double WeightKg);
-
-    private sealed record WaistSample(DateTime Date, double CircumferenceCm);
+    private static IReadOnlyList<WeekDayModel> BuildDays(
+        DateOnly monday,
+        TimeZoneInfo timeZone,
+        IReadOnlyList<MealNutritionStatisticsBucket> nutritionBuckets) {
+        // Key by local date rather than array position. A missing or skipped date
+        // must not move the remaining columns, even across daylight saving changes.
+        ILookup<DateOnly, MealNutritionStatisticsBucket> byDate =
+            nutritionBuckets.ToLookup(bucket => LocalCalendar.DateAt(bucket.DateFrom, timeZone));
+        return [.. Enumerable.Range(0, 7).Select(offset => {
+            DateOnly date = monday.AddDays(offset);
+            IEnumerable<MealNutritionStatisticsBucket> items = byDate[date];
+            return new WeekDayModel(
+                date,
+                items.Sum(static bucket => bucket.MealCount),
+                items.Sum(static bucket => bucket.TotalCalories),
+                items.Sum(static bucket => bucket.BreakfastCalories),
+                items.Sum(static bucket => bucket.LunchCalories),
+                items.Sum(static bucket => bucket.DinnerCalories),
+                items.Sum(static bucket => bucket.SnackCalories),
+                items.Sum(static bucket => bucket.OtherCalories));
+        })];
+    }
 
     public static WeekTrendModel BuildTrends(WeekSummaryModel thisWeek, WeekSummaryModel lastWeek) {
         return new WeekTrendModel(
-            CalorieChange: Math.Round(thisWeek.AvgDailyCalories - lastWeek.AvgDailyCalories, 1, MidpointRounding.ToEven),
-            ProteinChange: Math.Round(thisWeek.AvgProteins - lastWeek.AvgProteins, 1, MidpointRounding.ToEven),
-            FatChange: Math.Round(thisWeek.AvgFats - lastWeek.AvgFats, 1, MidpointRounding.ToEven),
-            CarbChange: Math.Round(thisWeek.AvgCarbs - lastWeek.AvgCarbs, 1, MidpointRounding.ToEven),
+            CalorieChange: Change(thisWeek.AvgLoggedCalories, lastWeek.AvgLoggedCalories),
+            ProteinChange: Change(thisWeek.AvgLoggedProteins, lastWeek.AvgLoggedProteins),
+            FatChange: Change(thisWeek.AvgLoggedFats, lastWeek.AvgLoggedFats),
+            CarbChange: Change(thisWeek.AvgLoggedCarbs, lastWeek.AvgLoggedCarbs),
             WeightChange: thisWeek.WeightEnd.HasValue && lastWeek.WeightEnd.HasValue
                 ? Math.Round(thisWeek.WeightEnd.Value - lastWeek.WeightEnd.Value, 2, MidpointRounding.ToEven) : null,
             WaistChange: thisWeek.WaistEnd.HasValue && lastWeek.WaistEnd.HasValue
                 ? Math.Round(thisWeek.WaistEnd.Value - lastWeek.WaistEnd.Value, 2, MidpointRounding.ToEven) : null,
-            HydrationChange: thisWeek.AvgDailyHydrationMl - lastWeek.AvgDailyHydrationMl,
+            HydrationChange: thisWeek.AvgLoggedHydrationMl - lastWeek.AvgLoggedHydrationMl ?? 0,
             MealsLoggedChange: thisWeek.MealsLogged - lastWeek.MealsLogged);
+
+        static double Change(double? current, double? previous) =>
+            current - previous is { } delta ? Math.Round(delta, 1, MidpointRounding.ToEven) : 0;
     }
 
     public static IReadOnlyList<string> GenerateSuggestions(
@@ -94,8 +99,8 @@ public static class WeeklyCheckInCalculator {
             suggestions.Add("suggestion.log_more_days");
         }
 
-        if (dailyCalorieTarget is > 0) {
-            switch (thisWeek.AvgDailyCalories / dailyCalorieTarget.Value) {
+        if (dailyCalorieTarget is > 0 && thisWeek.AvgLoggedCalories is { } calories) {
+            switch (calories / dailyCalorieTarget.Value) {
                 case > 1.15:
                     suggestions.Add("suggestion.over_calorie_goal");
                     break;
@@ -114,11 +119,11 @@ public static class WeeklyCheckInCalculator {
             suggestions.Add("suggestion.weight_decreasing");
         }
 
-        if (thisWeek.AvgDailyHydrationMl < 1500 && thisWeek.AvgDailyHydrationMl > 0) {
+        if (thisWeek.AvgLoggedHydrationMl is > 0 and < 1500) {
             suggestions.Add("suggestion.drink_more_water");
         }
 
-        if (thisWeek.AvgProteins > 0 && thisWeek.AvgProteins < 50) {
+        if (thisWeek.AvgLoggedProteins is > 0 and < 50) {
             suggestions.Add("suggestion.low_protein");
         }
 

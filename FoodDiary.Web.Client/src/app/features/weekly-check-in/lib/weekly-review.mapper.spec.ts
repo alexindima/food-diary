@@ -4,6 +4,16 @@ import type { WeekSummary, WeekTrend } from '../models/weekly-check-in.data';
 import { buildWeeklyReview } from './weekly-review.mapper';
 
 describe('weekly review mapper', () => {
+    it('recognizes the server low-protein suggestion exactly once alongside its legacy keys', () => {
+        const review = buildWeeklyReview(createWeek(), createTrends(), ['suggestion.low_protein']);
+        expect(review?.insights).toContainEqual(
+            expect.objectContaining({ key: 'protein', labelKey: 'WEEKLY_CHECK_IN.INSIGHTS.PROTEIN_LOW' }),
+        );
+
+        const legacy = buildWeeklyReview(createWeek(), createTrends(), ['suggestion.low_protein', 'suggestion.add_protein', 'ADD_PROTEIN']);
+        expect(legacy?.insights).toEqual(review?.insights);
+    });
+
     it('prioritizes data sufficiency and a logging focus for sparse weeks', () => {
         const review = buildWeeklyReview(createWeek({ daysLogged: 2 }), createTrends({ hydrationChange: 271 }), ['ADD_PROTEIN']);
 

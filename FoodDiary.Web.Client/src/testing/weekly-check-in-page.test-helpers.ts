@@ -17,6 +17,7 @@ import type { UpsertWeeklyGoalPayload, WeeklyGoal } from '../app/features/weekly
 import { WeeklyCheckInPageComponent } from '../app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page';
 import { kilogramsToPounds, MeasurementSystemService } from '../app/shared/measurements/measurement-system.service';
 import { calendarDate } from '../app/shared/models/semantics/date-value';
+import { ViewportService } from '../app/shared/platform/viewport.service';
 import { waitForAsyncTasksAsync } from './async-testing';
 import { provideTranslateTesting } from './translate-testing.module';
 
@@ -69,6 +70,11 @@ type SignalFields = Pick<
     | 'isRefreshing'
     | 'hasDataError'
     | 'thisWeek'
+    | 'today'
+    | 'currentWeekStart'
+    | 'lastWeek'
+    | 'zone'
+    | 'goalWeekStart'
     | 'review'
     | 'weeklyGoal'
     | 'selectedWeekGoal'
@@ -93,6 +99,11 @@ export type WeeklyCheckInFacadeMock = WritableFacadeSignals & {
 
 function createFacadeMock(): WeeklyCheckInFacadeMock {
     return {
+        today: signal(new Date('2026-03-16T12:00:00')),
+        zone: signal('Europe/Berlin'),
+        lastWeek: signal<WeekSummary | undefined>({ ...WEEK, daysLogged: 2 }),
+        currentWeekStart: signal(new Date('2026-03-16T00:00:00')),
+        goalWeekStart: signal(new Date('2026-03-23T00:00:00')),
         isLoading: signal(false),
         isRefreshing: signal(false),
         hasDataError: signal(false),
@@ -136,6 +147,7 @@ export function setupWeeklyPage(): {
         imports: [WeeklyCheckInPageComponent],
         providers: [
             provideTranslateTesting(),
+            { provide: ViewportService, useValue: { isMobile: signal(false) } },
             { provide: WeeklyAnalysisService, useValue: { history: (): Observable<{ weeks: never[] }> => of({ weeks: [] }) } },
             { provide: FdUiDialogService, useValue: dialog },
             { provide: FdTourService, useValue: tour },

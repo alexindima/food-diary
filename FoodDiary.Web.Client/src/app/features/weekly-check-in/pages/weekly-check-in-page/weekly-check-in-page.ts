@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiIconComponent, FdUiWeekPickerComponent } from 'fd-ui-kit';
+import { FdUiHintDirective, FdUiWeekPickerComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -10,13 +11,12 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { ErrorStateComponent } from '../../../../components/shared/error-state/error-state';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
-import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/measurements/measurement-display.pipe';
-import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
-import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { WeeklyAnalysisComponent } from '../../components/weekly-analysis/weekly-analysis';
@@ -24,10 +24,12 @@ import { WeeklyGoalDialogComponent, type WeeklyGoalDialogData } from '../../dial
 import { WeeklyReviewDialogComponent, type WeeklyReviewDialogData } from '../../dialogs/weekly-review-dialog/weekly-review-dialog';
 import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
 import { WeeklyCheckInFacade } from '../../lib/weekly-check-in.facade';
-import type { WeeklyReviewViewModel } from '../../lib/weekly-check-in.types';
+import { addLocalDays, DAYS_PER_WEEK, formatWeekRange } from '../../lib/weekly-dates';
 import type { WeeklyGoal } from '../../models/weekly-goal.data';
 import { WEEKLY_CHECK_IN_TOUR } from './weekly-check-in-tour';
+import { WeeklyDaysComponent } from './weekly-days';
 import { WeeklyGoalContentComponent } from './weekly-goal-content';
+import { WeeklyOverviewComponent } from './weekly-overview';
 
 @Component({
     selector: 'fd-weekly-check-in-page',
@@ -35,11 +37,12 @@ import { WeeklyGoalContentComponent } from './weekly-goal-content';
         TranslatePipe,
         WeeklyAnalysisComponent,
         WeeklyGoalContentComponent,
-        MeasurementUnitPipe,
-        MeasurementValuePipe,
-        LocalizedNumberPipe,
+        WeeklyOverviewComponent,
+        WeeklyDaysComponent,
+        PageSkeletonComponent,
+        SkeletonComponent,
+        NgTemplateOutlet,
         FdUiHintDirective,
-        FdUiIconComponent,
         FdUiButtonComponent,
         FdUiCardComponent,
         FdUiWeekPickerComponent,
@@ -54,67 +57,26 @@ import { WeeklyGoalContentComponent } from './weekly-goal-content';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeeklyCheckInPageComponent {
-    private static readonly SUMMARY_INSIGHT_LIMIT = 3;
-
-    private readonly facade = inject(WeeklyCheckInFacade);
-    private readonly localDay = inject(CurrentLocalDayService);
+    protected readonly vm = inject(WeeklyCheckInFacade);
+    protected readonly mobile = inject(ViewportService).isMobile;
+    protected readonly analysis = inject(WeeklyAnalysisFacade);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
-    protected readonly measurements = inject(MeasurementSystemService);
 
     private readonly route = inject(ActivatedRoute, { optional: true });
     private readonly router = inject(Router, { optional: true });
-    protected readonly analysisReady = inject(WeeklyAnalysisFacade).ready;
-    private readonly review = computed(() => {
-        const review = this.facade.review();
-        return review !== null && this.analysisReady()
-            ? { ...review, insights: review.insights.filter(insight => insight.key !== 'protein' && insight.key !== 'start') }
-            : review;
-    });
-
-    protected readonly isLoading = this.facade.isLoading;
-    protected readonly isRefreshing = this.facade.isRefreshing;
-    protected readonly hasDataError = this.facade.hasDataError;
-    protected readonly thisWeek = this.facade.thisWeek;
-    protected readonly report = computed(() => {
-        const review = this.review();
-        if (review === null) {
-            return null;
-        }
-
-        const limit = WeeklyCheckInPageComponent.SUMMARY_INSIGHT_LIMIT;
-        return {
-            review,
-            summaryInsights: review.insights.slice(0, limit),
-            remainingInsightCount: Math.max(review.insights.length - limit, 0),
-        };
-    });
-    protected readonly weightChange = computed(() => {
-        const week = this.thisWeek();
-        const start = week?.weightStart ?? null;
-        const end = week?.weightEnd ?? null;
-        return start === null || end === null ? null : end - start;
-    });
-    protected readonly weeklyGoal = this.facade.weeklyGoal;
-    protected readonly selectedWeekGoal = this.facade.selectedWeekGoal;
-    protected readonly isGoalLoading = this.facade.isGoalLoading;
-    protected readonly isSelectedWeekGoalLoading = this.facade.isSelectedWeekGoalLoading;
-    protected readonly hasGoalError = this.facade.hasGoalError;
-    protected readonly hasSelectedWeekGoalError = this.facade.hasSelectedWeekGoalError;
-    protected readonly selectedWeek = this.facade.selectedWeek;
-    protected readonly isSelectedWeekPast = this.facade.isSelectedWeekPast;
-    protected readonly isGoalPeriodClosed = this.facade.isGoalPeriodClosed;
-    protected readonly maximumWeek = this.localDay.today;
     protected readonly language = injectCurrentLanguage();
 
     public constructor() {
         const start = this.route?.snapshot.queryParamMap.get('weekStart');
         const date = parseLocalDateInputValue(start);
-        if (date?.getDay() === 1 && date <= this.maximumWeek() && formatDateInputValue(date) === start) {
-            this.selectedWeek.set(date);
+        if (date?.getDay() === 1 && date <= this.vm.today() && formatDateInputValue(date) === start) {
+            this.vm.selectedWeek.set(date);
+        } else {
+            this.vm.selectedWeek.set(addLocalDays(this.vm.currentWeekStart(), -DAYS_PER_WEEK));
         }
-        this.facade.initialize();
+        this.vm.initialize();
     }
     protected selectStart(start: CalendarDate): void {
         const date = parseLocalDateInputValue(start);
@@ -123,7 +85,7 @@ export class WeeklyCheckInPageComponent {
         }
     }
     protected selectWeek(date: Date): void {
-        this.selectedWeek.set(date);
+        this.vm.selectedWeek.set(date);
         void this.router?.navigate([], {
             relativeTo: this.route,
             queryParams: { weekStart: formatDateInputValue(date), analysisId: null },
@@ -133,65 +95,46 @@ export class WeeklyCheckInPageComponent {
     }
 
     protected startWeeklyCheckInTour(force = true): void {
-        if (this.isLoading() || this.report() === null) {
+        if (this.vm.isLoading() || this.vm.thisWeek() === undefined) {
             return;
         }
         this.tourService.start(this.localizedTour.build(WEEKLY_CHECK_IN_TOUR), { force });
     }
 
-    protected openGoalDialog(): void {
-        if (this.isGoalPeriodClosed() || this.hasGoalError() || this.isGoalLoading()) {
+    private cannotEditGoal(selected: boolean): boolean {
+        const vm = this.vm;
+        return selected
+            ? vm.isSelectedWeekPast() || vm.hasSelectedWeekGoalError() || vm.isSelectedWeekGoalLoading()
+            : vm.isGoalPeriodClosed() || vm.hasGoalError() || vm.isGoalLoading();
+    }
+    protected openGoalDialog(selected = false): void {
+        const vm = this.vm;
+        if (this.cannotEditGoal(selected)) {
             return;
         }
-
-        this.openGoalDialogForWeek(this.facade.goalWeekStartIso(), this.weeklyGoal(), 'WEEKLY_CHECK_IN.GOAL.DIALOG_TITLE');
-    }
-
-    protected openSelectedWeekGoalDialog(): void {
-        if (this.isSelectedWeekPast() || this.hasSelectedWeekGoalError() || this.isSelectedWeekGoalLoading()) {
-            return;
-        }
-
-        this.openGoalDialogForWeek(
-            this.facade.selectedWeekStartIso(),
-            this.selectedWeekGoal(),
-            'WEEKLY_CHECK_IN.GOAL.CURRENT_DIALOG_TITLE',
-        );
-    }
-
-    protected retryNextWeekGoal(): void {
-        this.facade.retryNextWeekGoal();
-    }
-
-    protected retryData(): void {
-        this.facade.retryData();
-    }
-
-    protected retrySelectedWeekGoal(): void {
-        this.facade.retrySelectedWeekGoal();
-    }
-
-    protected openDetailedReport(review: WeeklyReviewViewModel): void {
-        const week = this.thisWeek();
-        if (week === undefined) {
-            return;
-        }
-
-        this.dialogService.open<WeeklyReviewDialogComponent, WeeklyReviewDialogData>(WeeklyReviewDialogComponent, {
-            preset: 'detail',
-            data: { review, week, goal: this.weeklyGoal(), ...(this.analysisReady() ? { hasAnalysis: true } : {}) },
-        });
-    }
-
-    private openGoalDialogForWeek(weekStart: CalendarDate, goal: WeeklyGoal | null, titleKey: string): void {
         this.dialogService.open<WeeklyGoalDialogComponent, WeeklyGoalDialogData, WeeklyGoal | null>(WeeklyGoalDialogComponent, {
             preset: 'form',
             data: {
-                weekStart,
-                titleKey,
-                goal,
-                saveGoalAsync: async payload => this.facade.saveGoalAsync(payload),
+                titleKey: 'WEEKLY_CHECK_IN.PAGE.DATED_GOAL',
+                period: formatWeekRange(selected ? vm.selectedWeek() : vm.goalWeekStart(), this.language()),
+                weekStart: selected ? vm.selectedWeekStartIso() : vm.goalWeekStartIso(),
+                timeZoneId: vm.zone(),
+                goal: selected ? vm.selectedWeekGoal() : vm.weeklyGoal(),
+                suggestedDays: vm.review()?.focusTarget,
+                saveGoalAsync: async payload => vm.saveGoalAsync(payload),
             },
+        });
+    }
+
+    protected openDetailedReport(): void {
+        const week = this.vm.thisWeek();
+        const review = this.vm.review();
+        if (week === undefined || review === null) {
+            return;
+        }
+        this.dialogService.open<WeeklyReviewDialogComponent, WeeklyReviewDialogData>(WeeklyReviewDialogComponent, {
+            preset: 'detail',
+            data: { review, week, goal: this.vm.selectedWeekGoal(), period: formatWeekRange(this.vm.selectedWeek(), this.language()) },
         });
     }
 }

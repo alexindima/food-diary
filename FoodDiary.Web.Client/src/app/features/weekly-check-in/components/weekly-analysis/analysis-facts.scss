@@ -1,0 +1,13 @@
+summary {
+    font-weight: var(--fd-font-weight-semibold);
+    color: var(--fd-color-primary);
+    cursor: pointer;
+    padding-block: var(--fd-space-xs);
+}
+p {
+    color: var(--fd-color-text-muted);
+}
+.fact {
+    padding-block: var(--fd-space-sm);
+    border-top: var(--fd-border-muted);
+}

@@ -6,6 +6,8 @@ using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
@@ -14,7 +16,8 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
 
 public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports, ICurrentUserAccessService users,
-    IAnalysisMealReader meals, TimeProvider clock, IReadSnapshotExecutor snapshots)
+    IAnalysisMealReader meals, TimeProvider clock, IReadSnapshotExecutor snapshots,
+    IWeeklyAnalysisOfferPolicy offers, IUserAiProfileReadService profiles, IUserPrivacyStateReader privacy)
     : IQueryHandler<GetWeeklyAnalysesQuery, Result<AnalysisHistory>> {
     private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 12);
 
@@ -38,7 +41,35 @@ public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports,
         IReadOnlyList<AnalysisReadRow> rows = await reports.HistoryAsync(user.Value, query.Before, token);
         return Result.Success(new AnalysisHistory(selected is null ? null : AnalysisSummary.From(selected),
             trial is null ? null : AnalysisSummary.From(trial), await LoggedDaysAsync(user.Value, trial, token),
-            [.. rows.Take(10).Select(AnalysisSummary.From)], rows.Count > 10 ? rows[9].LocalStart : null));
+            [.. rows.Take(10).Select(AnalysisSummary.From)], rows.Count > 10 ? rows[9].LocalStart : null,
+            await AvailabilityAsync(user.Value, token)));
+    }
+
+    // Current setup guides the next report. Previously earned reports keep their own status and access.
+    private async Task<string> AvailabilityAsync(UserId owner, CancellationToken token) {
+        if (!offers.IsAvailable(owner)) {
+            return "disabled";
+        }
+
+        Result<UserAiProfileModel> profile = await profiles.GetAiProfileAsync(owner, token);
+        if (profile.IsFailure || profile.Value.UserId != owner) {
+            return "disabled";
+        }
+
+        DateTime now = clock.GetUtcNow().UtcDateTime;
+        bool trial = profile.Value.PremiumTrialStartedAtUtc <= now && profile.Value.PremiumTrialEndsAtUtc > now;
+        if (!profile.Value.HasAssignedPremium && !trial) {
+            return "premium_required";
+        }
+
+        UserPrivacyStateModel? consents = await privacy.GetAsync(owner, token);
+        if (consents is null) {
+            return "disabled";
+        }
+        if (consents.HealthAcceptedAtUtc is null || consents.AiAcceptedAtUtc is null || consents.WeeklyAnalysisAcceptedAtUtc is null) {
+            return "consent_required";
+        }
+        return profile.Value.HasAssignedPremium ? "available" : "trial";
     }
 
     private async Task<int?> LoggedDaysAsync(UserId owner, AnalysisReadRow? trial, CancellationToken token) {

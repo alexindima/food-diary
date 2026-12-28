@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { UserService } from '../../../shared/api/user.service';
 import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
 import { WeeklyCheckInService } from '../api/weekly-check-in.service';
@@ -19,6 +20,7 @@ const CURRENT_DAY = 18;
 const NOON_HOUR = 12;
 const PREVIOUS_MONDAY = 9;
 const OLD_WEEK_CALORIES = 7000;
+const PROFILE_ZONE = 'Europe/Paris';
 
 const GOAL: WeeklyGoal = {
     id: 'goal',
@@ -53,11 +55,12 @@ function createData(calories = WEEKLY_CALORIES): WeeklyCheckInData {
         waistStart: 85,
         waistEnd: 84,
         totalHydrationMl: 14000,
+        hydrationDaysLogged: 7,
         avgDailyHydrationMl: 2000,
     };
     return {
         thisWeek: week,
-        lastWeek: { ...week },
+        lastWeek: { ...week, totalCalories: OLD_WEEK_CALORIES, avgDailyCalories: OLD_WEEK_CALORIES / DAYS_PER_WEEK },
         suggestions: [],
         trends: {
             calorieChange: 0,
@@ -72,11 +75,12 @@ function createData(calories = WEEKLY_CALORIES): WeeklyCheckInData {
     };
 }
 
-function setup(): {
+function setup(timeZoneId = PROFILE_ZONE): {
     facade: WeeklyCheckInFacade;
     dataService: { getData: ReturnType<typeof vi.fn> };
     goals: { getGoal: ReturnType<typeof vi.fn>; upsertGoal: ReturnType<typeof vi.fn> };
     measurementSystem: ReturnType<typeof signal<'metric' | 'imperial'>>;
+    user: ReturnType<typeof signal<{ timeZoneId: string }>>;
 } {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(TEST_YEAR, 2, CURRENT_DAY, NOON_HOUR));
@@ -87,15 +91,17 @@ function setup(): {
         upsertGoal: vi.fn((_payload: UpsertWeeklyGoalPayload) => of<WeeklyGoal | null>(GOAL)),
     };
     const measurementSystem = signal<'metric' | 'imperial'>('metric');
+    const user = signal({ timeZoneId });
     TestBed.configureTestingModule({
         providers: [
             WeeklyCheckInFacade,
+            { provide: UserService, useValue: { user } },
             { provide: WeeklyCheckInService, useValue: dataService },
             { provide: WeeklyGoalService, useValue: goals },
             { provide: MeasurementSystemService, useValue: { system: measurementSystem } },
         ],
     });
-    return { facade: TestBed.inject(WeeklyCheckInFacade), dataService, goals, measurementSystem };
+    return { facade: TestBed.inject(WeeklyCheckInFacade), dataService, goals, measurementSystem, user };
 }
 
 async function settleAsync(): Promise<void> {
@@ -108,7 +114,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('WeeklyCheckInFacade calendar boundaries', () => {
     it('keeps the selected week and closes editing as Mondays pass while suspended', () => {
-        const { facade } = setup();
+        const { facade } = setup(new Intl.DateTimeFormat().resolvedOptions().timeZone);
         const selected = facade.selectedWeekStartIso();
         const browserDocument = TestBed.inject(DOCUMENT);
         vi.setSystemTime(new Date('2026-03-22T23:59:59'));
@@ -128,6 +134,27 @@ describe('WeeklyCheckInFacade calendar boundaries', () => {
 });
 
 describe('WeeklyCheckInFacade request lifetime', () => {
+    it('discards the previous zone’s cached summary and refreshes both goals after a profile zone change', async () => {
+        const { facade, dataService, goals, user } = setup();
+        await settleAsync();
+        expect(facade.thisWeek()).toBeDefined();
+        const pending = new Subject<WeeklyCheckInData>();
+        dataService.getData.mockReturnValueOnce(pending);
+        goals.getGoal.mockClear();
+        user.set({ timeZoneId: 'Asia/Tokyo' });
+        await settleAsync();
+
+        expect(facade.data()).toBeNull();
+        expect(facade.lastWeek()).toBeUndefined();
+        expect(dataService.getData).toHaveBeenLastCalledWith('2026-03-16', 'Asia/Tokyo');
+        expect(goals.getGoal).toHaveBeenCalledWith('2026-03-16', 'Asia/Tokyo');
+        expect(goals.getGoal).toHaveBeenCalledWith('2026-03-23', 'Asia/Tokyo');
+        pending.next(createData(OLD_WEEK_CALORIES));
+        pending.complete();
+        await settleAsync();
+        expect(facade.thisWeek()?.totalCalories).toBe(OLD_WEEK_CALORIES);
+    });
+
     it('unsubscribes all three resource reads when their owner is destroyed', async () => {
         const { facade, dataService, goals } = setup();
         const data = new Subject<WeeklyCheckInData>();
@@ -181,7 +208,7 @@ describe('WeeklyCheckInFacade request lifetime', () => {
 });
 
 describe('WeeklyCheckInFacade (1)', () => {
-    it('loads the local Monday and separates this week from next week goals', async () => {
+    it('loads both summaries and separates this week from next week goals in the profile zone', async () => {
         const { facade, dataService, goals } = setup();
         expect(facade.selectedWeekStartIso()).toBe('2026-03-16');
         expect(facade.goalWeekStartIso()).toBe('2026-03-23');
@@ -190,10 +217,11 @@ describe('WeeklyCheckInFacade (1)', () => {
         expect(facade.weeklyGoal()).toBeNull();
         facade.initialize();
         await settleAsync();
-        expect(dataService.getData).toHaveBeenCalledWith('2026-03-16');
-        expect(goals.getGoal).toHaveBeenCalledWith('2026-03-16');
-        expect(goals.getGoal).toHaveBeenCalledWith('2026-03-23');
+        expect(dataService.getData).toHaveBeenCalledWith('2026-03-16', PROFILE_ZONE);
+        expect(goals.getGoal).toHaveBeenCalledWith('2026-03-16', PROFILE_ZONE);
+        expect(goals.getGoal).toHaveBeenCalledWith('2026-03-23', PROFILE_ZONE);
         expect(facade.thisWeek()).toEqual(createData().thisWeek);
+        expect(facade.lastWeek()).toEqual(createData().lastWeek);
         expect(facade.trends()).toEqual(createData().trends);
         expect(facade.weeklyGoal()).toEqual(GOAL);
         expect(facade.selectedWeekGoal()).toEqual(GOAL);
@@ -290,7 +318,7 @@ describe('WeeklyCheckInFacade saved goals', () => {
         goals.getGoal.mockClear();
 
         await expect(facade.saveGoalAsync(payload)).resolves.toEqual(savedGoal);
-        expect(goals.upsertGoal).toHaveBeenCalledExactlyOnceWith(payload);
+        expect(goals.upsertGoal).toHaveBeenCalledExactlyOnceWith(payload, PROFILE_ZONE);
         expect(pending.observed).toBe(false);
         expect(otherPending.observed).toBe(true);
 
@@ -343,7 +371,7 @@ describe('WeeklyCheckInFacade (3)', () => {
             facade.retryNextWeekGoal();
         }
         await settleAsync();
-        expect(goals.getGoal).toHaveBeenCalledExactlyOnceWith(weekStart);
+        expect(goals.getGoal).toHaveBeenCalledExactlyOnceWith(weekStart, PROFILE_ZONE);
         expect(facade.hasSelectedWeekGoalError()).toBe(false);
         expect(facade.hasGoalError()).toBe(false);
         expect(facade.selectedWeekGoal()).toEqual(GOAL);

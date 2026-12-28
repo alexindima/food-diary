@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "2978560d6bf0af9d07701c422ffd6045ae0ee8f75bde2605b9d0797b836a50c1",
-          "reviewReason": "Both user and bot SDK exports add optional weeklyAnalysisAvailable and weeklyAnalysisPushAvailable to the existing privacy response. The regenerated clients pass sdk:check and sdk:bot:check. UserService maps missing flags to false using the existing HTTP pipeline. SDK ownership and generation instructions still match the source."
+          "sha256": "e03c9e165a8cc381be88c8bfd649c995fd929615e73a917dc3511ac9f0ebd89a",
+          "reviewReason": "Reviewed the user OpenAPI weekly summary and analysis history with their regenerated Angular models. The weekly feature uses the existing API client and UI kit. The client build, API usage guard and focused tests passed. SDK generation and frontend boundaries remain unchanged."
         }
       ],
-      "reason": "Both user and bot SDK exports add optional weeklyAnalysisAvailable and weeklyAnalysisPushAvailable to the existing privacy response. The regenerated clients pass sdk:check and sdk:bot:check. UserService maps missing flags to false using the existing HTTP pipeline. SDK ownership and generation instructions still match the source.",
-      "baseRef": "00380e648f",
-      "gitHead": "1fceb7def1ae75fa00b23e1f276be1451859ed64",
-      "reviewedAtUtc": "2026-12-27T22:31:30.5043080Z"
+      "reason": "Reviewed the user OpenAPI weekly summary and analysis history with their regenerated Angular models. The weekly feature uses the existing API client and UI kit. The client build, API usage guard and focused tests passed. SDK generation and frontend boundaries remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "63169c1f23b9db21d4143da6ace74845e9e263e9",
+      "reviewedAtUtc": "2026-12-28T13:34:12.4968732Z"
     },
     {
       "pageId": "module.mail-services",
@@ -594,12 +594,17 @@
           "path": ".github/workflows/ci-tests.yml",
           "sha256": "4b1410065dd69dea5ae34db94bc5bf65ebc8a1d7def1fb587078d1043e543a95",
           "reviewReason": "The workflow timeout change applies only to the browser smoke matrix job. Contract baseline selection, contract acceptance and SDK generation remain in their original CI jobs. The approval workflow remains accurate."
+        },
+        {
+          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
+          "sha256": "436586f51d2961564c9311df60a250906d62d8ead219ce96131a3013c120ee50",
+          "reviewReason": "Compared the full snapshot and the weekly response models against HEAD. The original summary and history constructors remain supported. The compatibility guard classified logged averages, daily detail and analysis availability as 18 additive changes with no structural breaks or new restrictions. The snapshot and comparison workflow is unchanged."
         }
       ],
-      "reason": "The workflow timeout change applies only to the browser smoke matrix job. Contract baseline selection, contract acceptance and SDK generation remain in their original CI jobs. The approval workflow remains accurate.",
-      "baseRef": "e0de78905d",
-      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
-      "reviewedAtUtc": "2026-12-28T00:02:13.6089968Z"
+      "reason": "Compared the full snapshot and the weekly response models against HEAD. The original summary and history constructors remain supported. The compatibility guard classified logged averages, daily detail and analysis availability as 18 additive changes with no structural breaks or new restrictions. The snapshot and comparison workflow is unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "63169c1f23b9db21d4143da6ace74845e9e263e9",
+      "reviewedAtUtc": "2026-12-28T13:34:13.7650996Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

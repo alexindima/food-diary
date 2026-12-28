@@ -1,26 +1,30 @@
-@let key = 'WEEKLY_CHECK_IN.ANALYSIS.';
 @if (vm.data()?.trial; as trial) {
-    <fd-ui-card>
-        <section class="analysis">
-            <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.ANALYSIS.TRIAL' | translate }}</h2>
-            <p>
-                {{ trial.localStart | calendarDate: 'mediumDate' : language() }} –
-                {{ trial.localEnd | calendarDate: 'mediumDate' : language() }}
-            </p>
-            <span class="meta">{{ 'WEEKLY_CHECK_IN.ANALYSIS.END' | translate: { date: trialEnd() } }}</span>
-            @if (vm.data()?.trialLoggedDays !== null) {
-                <span>{{ 'WEEKLY_CHECK_IN.ANALYSIS.LOGGED' | translate: { count: vm.data()?.trialLoggedDays } }}</span>
-            }
+    <section class="fd-stack fd-gap-xs fd-ui-body-sm">
+        <strong>{{ 'WEEKLY_CHECK_IN.ANALYSIS.TRIAL' | translate }}</strong>
+        <span
+            >{{ trial.localStart | calendarDate: 'mediumDate' : language() }} –
+            {{ trial.localEnd | calendarDate: 'mediumDate' : language() }}</span
+        >
+        @if (trial.status === 'ready') {
+            <fd-ui-button variant="secondary" size="sm" ariaHasPopup="dialog" (click)="openTrial.emit(trial)">
+                {{ 'WEEKLY_CHECK_IN.ANALYSIS.OPEN' | translate }}
+            </fd-ui-button>
+        } @else {
+            <span [hidden]="trial.status === 'pending' && trialProgress() < 100">{{
+                `WEEKLY_CHECK_IN.ANALYSIS.STATUS.${trial.status}` | translate
+            }}</span>
             @if (trial.status === 'pending') {
-                <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.REQUIREMENTS' | translate }}</p>
+                <span>{{ 'WEEKLY_CHECK_IN.ANALYSIS.END' | translate: { date: trialEnd() } }}</span>
+                <progress
+                    max="100"
+                    [value]="trialProgress()"
+                    [attr.aria-label]="'WEEKLY_CHECK_IN.ANALYSIS.PROGRESS' | translate"
+                ></progress>
+                @if (vm.data()?.trialLoggedDays !== null) {
+                    <span>{{ 'WEEKLY_CHECK_IN.ANALYSIS.LOGGED' | translate: { count: vm.data()?.trialLoggedDays } }}</span>
+                }
+                <span>{{ 'WEEKLY_CHECK_IN.ANALYSIS.REQUIREMENTS' | translate }}</span>
             }
-            <progress max="100" [value]="trialProgress()" [attr.aria-label]="'WEEKLY_CHECK_IN.ANALYSIS.PROGRESS' | translate"></progress>
-            <strong>{{ `WEEKLY_CHECK_IN.ANALYSIS.STATUS.${trial.status}` | translate }}</strong>
-            @if (trial.status === 'ready') {
-                <fd-ui-button variant="secondary" (click)="vm.toggleTrial()">{{
-                    key + (vm.active()?.trial ? 'CLOSE' : 'OPEN') | translate
-                }}</fd-ui-button>
-            }
-        </section>
-    </fd-ui-card>
+        }
+    </section>
 }

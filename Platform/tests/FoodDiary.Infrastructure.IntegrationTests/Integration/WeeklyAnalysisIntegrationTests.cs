@@ -782,6 +782,30 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     }
 
     [RequiresDockerFact]
+    public async Task OwnerRead_CurrentSetupTracksGrantExpiryWithoutReservingAReport() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        User owner = Enroll();
+        DateTime expiry = Monday.AddDays(10);
+        owner.SetManualPremiumGrant(expiry, "Report setup");
+        db.Users.Add(owner);
+        await db.SaveChangesAsync();
+        var clock = new Clock(expiry.AddMinutes(-1));
+        await using ServiceProvider provider = CreateServices(db, clock);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        GetWeeklyAnalysesQueryHandler history = ActivatorUtilities.CreateInstance<GetWeeklyAnalysesQueryHandler>(scope.ServiceProvider);
+        var query = new GetWeeklyAnalysesQuery(owner.Id.Value, Week, Before: null);
+        AnalysisHistory before = (await history.Handle(query, CancellationToken.None)).Value;
+        Assert.Equal("available", before.Availability);
+        Assert.Null(before.Selected);
+
+        clock.Now = expiry;
+        AnalysisHistory after = (await history.Handle(query, CancellationToken.None)).Value;
+        Assert.Equal("premium_required", after.Availability);
+        Assert.Null(after.Selected);
+        Assert.Empty(await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToListAsync());
+    }
+
+    [RequiresDockerFact]
     public async Task OwnerRead_ExpiredTrialIsPrivateAndChangingDiaryOnlyMarksOriginalAsStale() {
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         (User owner, _) = await SeedDiaryAsync(db, trial: true);
@@ -800,6 +824,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         MarkWeeklyAnalysisViewedCommandHandler view = ActivatorUtilities.CreateInstance<MarkWeeklyAnalysisViewedCommandHandler>(scope.ServiceProvider, access);
         CancellationToken token = CancellationToken.None;
         AnalysisHistory page = (await history.Handle(new GetWeeklyAnalysesQuery(owner.Id.Value, Week, Before: null), token)).Value;
+        Assert.Equal("premium_required", page.Availability);
         Assert.Equal(id, page.Trial!.Id);
         Assert.Equal(6, page.TrialLoggedDays);
         Assert.Empty(page.Weeks);

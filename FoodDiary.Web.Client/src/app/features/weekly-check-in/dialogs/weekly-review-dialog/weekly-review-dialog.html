@@ -1,11 +1,12 @@
 <fd-ui-dialog
     class="weekly-review-dialog"
     [title]="'WEEKLY_CHECK_IN.REPORT.TITLE' | translate"
-    [subtitle]="'WEEKLY_CHECK_IN.REPORT.SUBTITLE' | translate"
+    [subtitle]="data.period ?? ('WEEKLY_CHECK_IN.REPORT.SUBTITLE' | translate)"
 >
     <section class="weekly-review-dialog__section">
         <h3 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.REPORT.SUMMARY_TITLE' | translate }}</h3>
         <p class="weekly-review-dialog__summary fd-ui-body-sm">{{ data.review.summaryKey | translate }}</p>
+        <p class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.CALCULATION' | translate }}</p>
     </section>
 
     <section class="weekly-review-dialog__metrics" [attr.aria-label]="'WEEKLY_CHECK_IN.METRICS_ARIA' | translate">
@@ -54,21 +55,27 @@
         </div>
     </section>
 
-    @if (data.goal || !data.hasAnalysis) {
+    <dl class="changes">
+        @for (item of changes; track item.kind) {
+            <div>
+                <dt>{{ item.key | translate }}</dt>
+                <dd>
+                    {{ item.amount === null ? '—' : (item.amount | measurementValue: item.kind | localizedNumber: language() : 0 : 2) }}
+                    <span [hidden]="item.amount === null">{{ item.kind | measurementUnit | translate }}</span>
+                </dd>
+            </div>
+        }
+    </dl>
+    @if (data.goal; as goal) {
         <section class="weekly-review-dialog__focus">
-            <span class="fd-ui-helper-text">{{ 'WEEKLY_CHECK_IN.FOCUS.TITLE' | translate }}</span>
-            @if (data.goal; as goal) {
-                <strong>{{
-                    (goal.targetDays === 3 ? 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_THREE' : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_OTHER')
-                        | translate: { target: goal.targetDays }
-                }}</strong>
-                <p class="fd-ui-body-sm">
-                    {{ 'WEEKLY_CHECK_IN.GOAL.ACTIVE_COPY' | translate: { progress: goal.progressDays, target: goal.targetDays } }}
-                </p>
-            } @else {
-                <strong>{{ data.review.focusTitleKey | translate }}</strong>
-                <p class="fd-ui-body-sm">{{ data.review.focusDescriptionKey | translate }}</p>
-            }
+            <span class="fd-ui-helper-text">{{ 'WEEKLY_CHECK_IN.PAGE.GOAL' | translate }}</span>
+            <strong>{{
+                (goal.targetDays === 3 ? 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_THREE' : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_OTHER')
+                    | translate: { target: goal.targetDays }
+            }}</strong>
+            <p class="fd-ui-body-sm">
+                {{ 'WEEKLY_CHECK_IN.PAGE.PROGRESS' | translate: { progress: goal.progressDays, target: goal.targetDays } }}
+            </p>
         </section>
     }
 </fd-ui-dialog>

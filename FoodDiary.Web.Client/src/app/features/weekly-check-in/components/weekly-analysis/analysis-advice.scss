@@ -1,0 +1,17 @@
+:host,
+section {
+    display: grid;
+    gap: var(--fd-space-sm);
+}
+h3,
+p {
+    margin: 0;
+}
+p {
+    color: var(--fd-color-text-muted);
+}
+.notice {
+    padding: var(--fd-space-md);
+    background: var(--fd-bg-muted-tint-strong);
+    border-radius: var(--fd-radius-md);
+}

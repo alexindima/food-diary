@@ -1,6 +1,6 @@
 using System.Globalization;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationByDay;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Testing;
 using FoodDiary.Mediator;
@@ -117,7 +117,7 @@ public sealed partial class WeeklyCheckInFeatureTests {
         typeof(User).GetProperty(nameof(User.Id))!.SetValue(user, userId);
         DateTime thisWeekStart = Today;
         DateTime lastWeekStart = thisWeekStart.AddDays(-7);
-        DateTime lastWeekEnd = thisWeekStart.AddDays(-1);
+        DateTime lastWeekEnd = Today.AddDays(-7);
         ISender statisticsReadService = Substitute.For<ISender>();
         statisticsReadService
             .Send(Arg.Is<ReadMealNutritionStatisticsQuery>(query => query.UserId == userId && query.DateFrom == thisWeekStart && query.DateTo == Today.Date.AddDays(1).AddTicks(-10) && query.QuantizationDays == 1), Arg.Any<CancellationToken>())
@@ -160,7 +160,7 @@ public sealed partial class WeeklyCheckInFeatureTests {
         typeof(User).GetProperty(nameof(User.Id))!.SetValue(user, userId);
         DateTime thisWeekStart = Today;
         DateTime lastWeekStart = thisWeekStart.AddDays(-7);
-        DateTime lastWeekEnd = thisWeekStart.AddDays(-1);
+        DateTime lastWeekEnd = Today.AddDays(-7);
         MealNutritionStatisticsBucket[] thisWeekBuckets = [
             new(thisWeekStart, thisWeekStart, TotalCalories: 700, AverageProteins: 0, AverageFats: 0, AverageCarbs: 0, AverageFiber: 0, TotalProteins: 35, TotalFats: 20, TotalCarbs: 90, MealCount: 2),
             new(Today, Today, TotalCalories: 900, AverageProteins: 0, AverageFats: 0, AverageCarbs: 0, AverageFiber: 0, TotalProteins: 45, TotalFats: 30, TotalCarbs: 110, MealCount: 1),
@@ -183,7 +183,9 @@ public sealed partial class WeeklyCheckInFeatureTests {
         WeeklyCheckInModel model = ResultAssert.Success(result);
         Assert.Equal(1600, model.ThisWeek.TotalCalories);
         Assert.Equal(3, model.ThisWeek.MealsLogged);
-        Assert.Equal(2, model.ThisWeek.DaysLogged);
+        Assert.Equal(1, model.ThisWeek.DaysLogged);
+        Assert.Equal(1600, model.ThisWeek.Days[0].Calories);
+        Assert.Equal(3, model.ThisWeek.Days[0].MealCount);
         Assert.Equal(80, model.ThisWeek.AvgProteins);
         Assert.Equal(50, model.ThisWeek.AvgFats);
         Assert.Equal(200, model.ThisWeek.AvgCarbs);
@@ -300,6 +302,14 @@ public sealed partial class WeeklyCheckInFeatureTests {
         WeeklyCheckInModel model = ResultAssert.Success(await handler.Handle(new GetWeeklyCheckInQuery(user.Id.Value, week, zone), CancellationToken.None));
         Assert.Equal(2, model.ThisWeek.DaysLogged);
         Assert.Equal(Math.Round(1020d / days, 1, MidpointRounding.ToEven), model.ThisWeek.AvgDailyCalories);
+        Assert.Equal(510, model.ThisWeek.AvgLoggedCalories);
+        Assert.Equal(7, model.ThisWeek.Days.Count);
+        Assert.Equal(week, model.ThisWeek.Days[0].Date);
+        Assert.Equal(300, model.ThisWeek.Days[0].Calories);
+        Assert.Equal(week.AddDays(days - 1), model.ThisWeek.Days[days - 1].Date);
+        Assert.Equal(720, model.ThisWeek.Days[days - 1].Calories);
+        Assert.Equal(week.AddDays(6), model.ThisWeek.Days[^1].Date);
+        Assert.Equal(0, model.ThisWeek.Days[1].Calories);
         await statistics.Received(1).Send(Arg.Is<ReadMealNutritionStatisticsQuery>(query => query.DateFrom == from && query.DateTo == end && query.TimeZoneId == zone), Arg.Any<CancellationToken>());
     }
 
@@ -315,7 +325,7 @@ public sealed partial class WeeklyCheckInFeatureTests {
                 (statisticsReadService ?? CreateStatisticsReadService(), [typeof(ReadMealNutritionStatisticsQuery)]),
                 (weightEntryReadService ?? CreateWeightEntryReadService(), [typeof(ReadWeightEntriesQuery)]),
                 (waistEntryReadService ?? CreateWaistEntryReadService(), [typeof(ReadWaistEntriesQuery)]),
-                (hydrationEntryReadService ?? CreateHydrationEntryReadService(), [typeof(ReadHydrationIntervalQuery)])),
+                (hydrationEntryReadService ?? CreateHydrationEntryReadService(), [typeof(ReadHydrationByDayQuery)])),
             Substitute.For<ICurrentUserAccessService>(),
             profileService ?? CreateProfileService(user: null),
             new StubDateTimeProvider(today), new TestReadSnapshot());
@@ -345,8 +355,8 @@ public sealed partial class WeeklyCheckInFeatureTests {
 
     private static ISender CreateHydrationEntryReadService() {
         ISender service = Substitute.For<ISender>();
-        service.Send(Arg.Any<ReadHydrationIntervalQuery>(), Arg.Any<CancellationToken>())
-            .Returns(0L);
+        service.Send(Arg.Any<ReadHydrationByDayQuery>(), Arg.Any<CancellationToken>())
+            .Returns<IReadOnlyDictionary<DateOnly, long>>(new Dictionary<DateOnly, long>());
         return service;
     }
 

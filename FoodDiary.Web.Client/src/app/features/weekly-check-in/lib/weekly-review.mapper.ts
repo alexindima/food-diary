@@ -36,7 +36,11 @@ function buildInsights(trends: WeekTrend | undefined, suggestions: string[], day
         insights.push(createInsight('hydration', 'water_drop', 'positive', 'WEEKLY_CHECK_IN.INSIGHTS.HYDRATION_IMPROVED'));
     }
 
-    if (suggestions.includes('suggestion.add_protein') || suggestions.includes('ADD_PROTEIN')) {
+    if (
+        suggestions.includes('suggestion.low_protein') ||
+        suggestions.includes('suggestion.add_protein') ||
+        suggestions.includes('ADD_PROTEIN')
+    ) {
         insights.push(createInsight('protein', 'fitness_center', 'attention', 'WEEKLY_CHECK_IN.INSIGHTS.PROTEIN_LOW'));
     }
 

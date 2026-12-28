@@ -38,11 +38,12 @@ afterEach(() => {
     httpMock.verify();
 });
 
-function goalRequest(weekStart: string): (request: HttpRequest<unknown>) => boolean {
+function goalRequest(
+    weekStart: string,
+    zone = new Intl.DateTimeFormat().resolvedOptions().timeZone,
+): (request: HttpRequest<unknown>) => boolean {
     return request =>
-        request.url === BASE_URL &&
-        request.params.get('weekStart') === weekStart &&
-        request.params.get('timeZoneId') === new Intl.DateTimeFormat().resolvedOptions().timeZone;
+        request.url === BASE_URL && request.params.get('weekStart') === weekStart && request.params.get('timeZoneId') === zone;
 }
 
 describe('WeeklyGoalService', () => {
@@ -89,16 +90,17 @@ describe('WeeklyGoalService', () => {
         expect(result).toBeNull();
     });
 
-    it('gets a goal for the requested week', async () => {
-        const pending = firstValueFrom(service.getGoal(calendarDate('2026-08-17')));
+    it('gets a goal for the requested week in the profile zone', async () => {
+        const zone = 'Asia/Dubai';
+        const pending = firstValueFrom(service.getGoal(calendarDate('2026-08-17'), zone));
 
-        const request = httpMock.expectOne(goalRequest('2026-08-17'));
+        const request = httpMock.expectOne(goalRequest('2026-08-17', zone));
         expect(request.request.method).toBe('GET');
         request.flush(GOAL);
         await expect(pending).resolves.toEqual(GOAL);
     });
 
-    it('upserts a weekly goal', async () => {
+    it.each([undefined, 'Asia/Dubai'])('upserts a weekly goal with time zone %s', async zone => {
         const payload: UpsertWeeklyGoalPayload = {
             weekStart: calendarDate('2026-08-17'),
             targetDays: 5,
@@ -107,11 +109,11 @@ describe('WeeklyGoalService', () => {
             timeZoneOffsetMinutes: 240,
         };
 
-        const pending = firstValueFrom(service.upsertGoal(payload));
+        const pending = firstValueFrom(service.upsertGoal(payload, zone));
 
         const request = httpMock.expectOne(BASE_URL);
         expect(request.request.method).toBe('PUT');
-        expect(request.request.body).toEqual({ ...payload, timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone });
+        expect(request.request.body).toEqual({ ...payload, timeZoneId: zone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone });
         request.flush(GOAL);
         await expect(pending).resolves.toEqual(GOAL);
     });

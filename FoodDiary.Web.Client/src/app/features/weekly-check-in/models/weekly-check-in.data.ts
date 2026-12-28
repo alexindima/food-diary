@@ -1,3 +1,16 @@
+import type { CalendarDate } from '../../../shared/models/semantics/date-value';
+
+export type WeeklyFoodDay = {
+    date: CalendarDate;
+    mealCount: number;
+    calories: number;
+    breakfastCalories: number;
+    lunchCalories: number;
+    dinnerCalories: number;
+    snackCalories: number;
+    otherCalories: number;
+};
+
 export type WeeklyCheckInData = {
     thisWeek: WeekSummary;
     lastWeek: WeekSummary;
@@ -6,6 +19,8 @@ export type WeeklyCheckInData = {
 };
 
 export type WeekSummary = {
+    days?: readonly WeeklyFoodDay[];
+    hydrationDaysLogged?: number;
     totalCalories: number;
     avgDailyCalories: number;
     avgProteins: number;

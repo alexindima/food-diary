@@ -19,6 +19,13 @@ type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
 const scenarios: Scenario[] = [
     {
+        path: '/weekly-check-in',
+        sections: [
+            { selector: 'fd-weekly-overview', placeholderSelector: '[data-skeleton="overview"]', tolerance: 48, variableHeight: true },
+            { selector: 'fd-weekly-days', placeholderSelector: '[data-skeleton="days"]', tolerance: 70, variableHeight: true },
+        ],
+    },
+    {
         path: '/fasting',
         apiPath: '/fasting/overview',
         response: {
@@ -316,7 +323,7 @@ for (const scenario of scenarios) {
                 },
             );
 
-            const skeleton = page.locator('fd-page-skeleton');
+            const skeleton = page.locator(scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton');
             const body = page.locator('fd-page-body');
             const before: Array<{ section: Section; placeholder: Bounds | null }> = [];
             try {
@@ -329,7 +336,14 @@ for (const scenario of scenarios) {
                 await expect(skeleton.locator('button, input, select, textarea, a[href], [tabindex="0"]')).toHaveCount(0);
                 await checkWidthAsync(page);
                 for (const section of scenario.sections) {
-                    before.push({ section, placeholder: await measurePlaceholderAsync(skeleton, section, viewport.width) });
+                    before.push({
+                        section,
+                        placeholder: await measurePlaceholderAsync(
+                            scenario.path === '/weekly-check-in' ? body : skeleton,
+                            section,
+                            viewport.width,
+                        ),
+                    });
                 }
             } finally {
                 release();

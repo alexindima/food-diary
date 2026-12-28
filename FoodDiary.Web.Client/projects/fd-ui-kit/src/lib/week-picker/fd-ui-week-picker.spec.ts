@@ -94,6 +94,39 @@ describe('FdUiWeekPickerComponent', () => {
         expect(label?.textContent.trim()).toMatch(expected);
     });
 
+    it('shortens the month and suppresses the second line in compact mode for the profile week', () => {
+        fixture.componentRef.setInput('today', new Date('2026-08-16T22:00:00'));
+        fixture.componentRef.setInput('locale', 'en-US');
+        fixture.detectChanges();
+        const copy = host().querySelector('.fd-ui-week-picker__trigger-copy');
+        expect(copy?.querySelector('small')?.textContent.trim()).toBe('Current week');
+
+        fixture.componentRef.setInput('compact', true);
+        fixture.detectChanges();
+        expect(copy?.querySelector('strong')?.textContent.trim()).toMatch(/^Aug 10\s*[–-]\s*16$/);
+        expect(copy?.querySelector('small')).toBeNull();
+    });
+
+    it('uses the supplied day for the navigation limit and return-to-current-week action', () => {
+        fixture.componentRef.setInput('max', undefined);
+        fixture.componentRef.setInput('today', new Date('2026-08-16T23:59:59'));
+        fixture.detectChanges();
+        const next = host().querySelector<HTMLButtonElement>('button[aria-label="Next week"]');
+        expect(next?.disabled).toBe(true);
+
+        fixture.componentRef.setInput('today', new Date('2026-08-17T00:00:00'));
+        fixture.detectChanges();
+        expect(next?.disabled).toBe(false);
+        expect(component.value().getDate()).toBe(CURRENT_WEEK_DAY);
+        const panel = openCalendar(fixture);
+        const returnButton = [...panel.querySelectorAll('button')].find(button => button.textContent.includes('Return to current week'));
+        returnButton?.click();
+        fixture.detectChanges();
+        expect(component.value()).toEqual(new Date(TEST_YEAR, AUGUST_INDEX, NEXT_WEEK_DAY));
+        expect(next?.disabled).toBe(true);
+        expect(panel.isConnected).toBe(false);
+    });
+
     it('opens the reusable week calendar and closes after selection', () => {
         component['open']();
         fixture.detectChanges();

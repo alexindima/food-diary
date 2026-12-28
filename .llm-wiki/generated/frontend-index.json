@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3392,
-    "symbols": 1064,
+    "typescriptFiles": 3399,
+    "symbols": 1069,
     "routes": 120,
     "features": 47,
     "specs": 1070,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 642,
+      "Component": 647,
       "Directive": 24,
       "Facade": 101,
       "Other": 51,
@@ -1835,9 +1835,12 @@
       "root": "FoodDiary.Web.Client/src/app/features/weekly-check-in",
       "symbols": [
         "AnalysisAdviceComponent",
+        "AnalysisDialogComponent",
+        "AnalysisFactsComponent",
         "AnalysisHistoryComponent",
         "AnalysisRemovalComponent",
         "AnalysisReportComponent",
+        "AnalysisStatusComponent",
         "AnalysisTrialComponent",
         "WeeklyAnalysisComponent",
         "WeeklyAnalysisFacade",
@@ -1847,9 +1850,11 @@
         "WeeklyCheckInService",
         "WeeklyCheckInSuggestionsCardComponent",
         "WeeklyCheckInTrendsComponent",
+        "WeeklyDaysComponent",
         "WeeklyGoalContentComponent",
         "WeeklyGoalDialogComponent",
         "WeeklyGoalService",
+        "WeeklyOverviewComponent",
         "WeeklyReviewDialogComponent"
       ],
       "routes": [
@@ -8051,39 +8056,60 @@
       "line": 12
     },
     {
+      "name": "AnalysisDialogComponent",
+      "role": "Component",
+      "selector": "fd-analysis-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.ts",
+      "line": 30
+    },
+    {
+      "name": "AnalysisFactsComponent",
+      "role": "Component",
+      "selector": "fd-analysis-facts",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-facts.ts",
+      "line": 15
+    },
+    {
       "name": "AnalysisHistoryComponent",
       "role": "Component",
       "selector": "fd-analysis-history",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.ts",
-      "line": 16
+      "line": 30
     },
     {
       "name": "AnalysisRemovalComponent",
       "role": "Component",
       "selector": "fd-analysis-removal",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "AnalysisReportComponent",
       "role": "Component",
       "selector": "fd-analysis-report",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
-      "line": 31
+      "line": 30
+    },
+    {
+      "name": "AnalysisStatusComponent",
+      "role": "Component",
+      "selector": "fd-analysis-status",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.ts",
+      "line": 32
     },
     {
       "name": "AnalysisTrialComponent",
       "role": "Component",
       "selector": "fd-analysis-trial",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.ts",
-      "line": 21
+      "line": 20
     },
     {
       "name": "WeeklyAnalysisComponent",
       "role": "Component",
       "selector": "fd-weekly-analysis",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
-      "line": 17
+      "line": 41
     },
     {
       "name": "WeeklyCheckInSuggestionsCardComponent",
@@ -8104,42 +8130,56 @@
       "role": "Component",
       "selector": "fd-weekly-goal-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-goal-dialog/weekly-goal-dialog.ts",
-      "line": 40
+      "line": 44
     },
     {
       "name": "WeeklyReviewDialogComponent",
       "role": "Component",
       "selector": "fd-weekly-review-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-review-dialog/weekly-review-dialog.ts",
-      "line": 27
+      "line": 28
     },
     {
       "name": "WeeklyAnalysisFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-analysis.facade.ts",
-      "line": 36
+      "line": 25
     },
     {
       "name": "WeeklyCheckInFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-check-in.facade.ts",
-      "line": 21
+      "line": 23
     },
     {
       "name": "WeeklyCheckInPageComponent",
       "role": "Component",
       "selector": "fd-weekly-check-in-page",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.ts",
-      "line": 56
+      "line": 59
+    },
+    {
+      "name": "WeeklyDaysComponent",
+      "role": "Component",
+      "selector": "fd-weekly-days",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-days.ts",
+      "line": 25
     },
     {
       "name": "WeeklyGoalContentComponent",
       "role": "Component",
       "selector": "fd-weekly-goal-content",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.ts",
-      "line": 15
+      "line": 16
+    },
+    {
+      "name": "WeeklyOverviewComponent",
+      "role": "Component",
+      "selector": "fd-weekly-overview",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.ts",
+      "line": 48
     },
     {
       "name": "WeightEntriesService",
@@ -9967,8 +10007,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5140,
-      "russianProperties": 5140,
+      "englishProperties": 5216,
+      "russianProperties": 5216,
       "countsMatch": true
     },
     {

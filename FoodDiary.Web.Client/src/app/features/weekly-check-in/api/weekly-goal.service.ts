@@ -18,20 +18,24 @@ export class WeeklyGoalService {
     protected readonly baseUrl = environment.apiUrls.weeklyGoals;
     private readonly sdk = createSdkConnection(WeeklyGoalsSdk, this.baseUrl, this.http);
 
-    public getGoal(weekStart: CalendarDate): Observable<WeeklyGoal | null> {
-        return this.sdk.client
-            .getWeeklyGoals({ version: this.sdk.version, weekStart, timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone })
-            .pipe(
-                map(value => sdkOptional(value, weeklyGoalFromSdk)),
-                catchError((error: unknown) => rethrowApiError('Get weekly goal error', error)),
-            );
+    public getGoal(
+        weekStart: CalendarDate,
+        timeZoneId = new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ): Observable<WeeklyGoal | null> {
+        return this.sdk.client.getWeeklyGoals({ version: this.sdk.version, weekStart, timeZoneId }).pipe(
+            map(value => sdkOptional(value, weeklyGoalFromSdk)),
+            catchError((error: unknown) => rethrowApiError('Get weekly goal error', error)),
+        );
     }
 
-    public upsertGoal(payload: UpsertWeeklyGoalPayload): Observable<WeeklyGoal> {
+    public upsertGoal(
+        payload: UpsertWeeklyGoalPayload,
+        timeZoneId = new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ): Observable<WeeklyGoal> {
         return this.sdk.client
             .putWeeklyGoals({
                 version: this.sdk.version,
-                upsertWeeklyGoalHttpRequest: { ...payload, timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone },
+                upsertWeeklyGoalHttpRequest: { ...payload, timeZoneId },
             })
             .pipe(
                 map(weeklyGoalFromSdk),

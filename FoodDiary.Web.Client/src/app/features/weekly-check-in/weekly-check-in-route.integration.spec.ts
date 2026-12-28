@@ -1,5 +1,6 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -14,11 +15,14 @@ import { AuthService } from '../../services/auth.service';
 import type { WeekSummaryHttpResponse } from '../../shared/api/sdk/generated/model/week-summary-http-response';
 import type { WeeklyCheckInHttpResponse } from '../../shared/api/sdk/generated/model/weekly-check-in-http-response';
 import type { WeeklyGoalHttpResponse } from '../../shared/api/sdk/generated/model/weekly-goal-http-response';
+import { UserService } from '../../shared/api/user.service';
+import { ViewportService } from '../../shared/platform/viewport.service';
 import weeklyCheckInRoutes from './weekly-check-in.routes';
 
 const CHECK_IN_URL = environment.apiUrls.weeklyCheckIn;
 const GOALS_URL = environment.apiUrls.weeklyGoals;
-const LOCAL_SUNDAY = '2026-03-08T01:55:00';
+const PROFILE_ZONE = 'Asia/Dubai';
+const LOCAL_SUNDAY = '2026-03-08T01:55:00+04:00';
 const CURRENT_WEEK = '2026-03-02';
 const NEXT_WEEK = '2026-03-09';
 const PREVIOUS_WEEK = '2026-02-23';
@@ -65,7 +69,7 @@ async function settleAsync(harness: RouterTestingHarness): Promise<void> {
     redraw(harness);
 }
 
-async function renderWeeklyPageAsync(): Promise<WeeklyFixture> {
+async function renderWeeklyPageAsync(url = `/weekly-check-in?weekStart=${CURRENT_WEEK}`): Promise<WeeklyFixture> {
     vi.stubGlobal(
         'matchMedia',
         vi.fn(() => ({ matches: false })),
@@ -78,11 +82,13 @@ async function renderWeeklyPageAsync(): Promise<WeeklyFixture> {
             provideHttpClient(),
             provideHttpClientTesting(),
             { provide: AuthService, useValue: { isPremium: (): boolean => false } },
+            { provide: UserService, useValue: { user: signal({ timeZoneId: PROFILE_ZONE }) } },
+            { provide: ViewportService, useValue: { isMobile: signal(false) } },
             provideTranslateTesting(),
         ],
     });
     await firstValueFrom(TestBed.inject(TranslateService).use('en'));
-    const harness = await RouterTestingHarness.create('/weekly-check-in');
+    const harness = await RouterTestingHarness.create(url);
     redraw(harness);
     const page = harness.routeNativeElement;
     if (page === null) {
@@ -126,7 +132,7 @@ function expectWeekRead(http: HttpTestingController, url: string, weekStart: str
     const match = http.expectOne(
         request => request.method === 'GET' && request.url === url && request.params.get('weekStart') === weekStart,
     );
-    expect(match.request.params.get('timeZoneId')).toBe(new Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(match.request.params.get('timeZoneId')).toBe(PROFILE_ZONE);
     return match;
 }
 
@@ -175,12 +181,19 @@ function selectWeekInCalendar(fixture: WeeklyFixture, day: string): void {
 }
 
 function expectDaysLogged(page: HTMLElement, days: number): void {
-    expect(page.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(String(days));
+    expect(page.querySelector('fd-weekly-overview h2')?.getAttribute('data-days-logged')).toBe(String(days));
+}
+
+function openDetails(fixture: WeeklyFixture): HTMLElement {
+    queryButton(fixture.page, 'WEEKLY_CHECK_IN.PAGE.DETAILS').click();
+    redraw(fixture.harness);
+    return queryElement(document, 'fd-weekly-review-dialog');
 }
 
 describe('Rendered weekly review for a new diary', () => {
     it('shows Start Logging as the only current-week insight when both weeks have no entries', async () => {
-        const { harness, http, page } = await renderWeeklyPageAsync();
+        const fixture = await renderWeeklyPageAsync();
+        const { harness, http, page } = fixture;
         const [report, selectedGoal, nextGoal] = expectSelectionReads(http, CURRENT_WEEK, NEXT_WEEK);
         const emptyWeek = {
             totalCalories: 0,
@@ -217,13 +230,28 @@ describe('Rendered weekly review for a new diary', () => {
         await settleAsync(harness);
 
         expectDaysLogged(page, 0);
-        const summary = queryElement(page, '[data-tour-id="weekly-check-in-stats"]');
-        const insights = summary.querySelectorAll('.check-in__insight .fd-ui-body-sm');
+        expect(queryElement(page, 'fd-weekly-overview').textContent).toContain('WEEKLY_CHECK_IN.PAGE.EMPTY_HINT');
+        const insights = openDetails(fixture).querySelectorAll('.weekly-review-dialog__insight .fd-ui-body-sm');
         expect(Array.from(insights, insight => insight.textContent.trim())).toEqual(['WEEKLY_CHECK_IN.INSIGHTS.START_LOGGING']);
     });
 });
 
 describe('Rendered weekly selection and report recovery', () => {
+    it.each(['/weekly-check-in', `/weekly-check-in?weekStart=${NEXT_WEEK}`])('opens the last completed week at %s', async url => {
+        const { harness, http, page } = await renderWeeklyPageAsync(url);
+        const [report, selectedGoal, followingGoal] = expectSelectionReads(http, PREVIOUS_WEEK, CURRENT_WEEK);
+        report.flush(makeReport(PREVIOUS_DAYS_LOGGED));
+        selectedGoal.flush(null);
+        followingGoal.flush(null);
+        await settleAsync(harness);
+
+        expectDaysLogged(page, PREVIOUS_DAYS_LOGGED);
+        const overview = queryElement(page, 'fd-weekly-overview');
+        expect(overview.textContent).toContain('WEEKLY_CHECK_IN.PAGE.PREVIOUS');
+        expect(overview.textContent).toContain('WEEKLY_CHECK_IN.PAGE.MORE_MANY');
+        expect(queryButton(page, 'WEEKLY_CHECK_IN.WEEK_PICKER.NEXT').disabled).toBe(false);
+    });
+
     it('switches all three HTTP reads from the local current week to a week selected on the calendar', async () => {
         const fixture = await renderWeeklyPageAsync();
         const obsoleteReads = expectSelectionReads(fixture.http, CURRENT_WEEK, NEXT_WEEK);
@@ -239,9 +267,11 @@ describe('Rendered weekly selection and report recovery', () => {
         await settleAsync(fixture.harness);
 
         expectDaysLogged(fixture.page, 1);
-        expect(fixture.page.textContent).toContain('WEEKLY_CHECK_IN.INSIGHTS.LOGGING_PROGRESS_ONE');
-        expect(queryButton(fixture.page, 'WEEKLY_CHECK_IN.GOAL.CLOSED_ACTION').disabled).toBe(true);
-        expect(queryButton(fixture.page, 'WEEKLY_CHECK_IN.GOAL.CREATE_NEXT').disabled).toBe(false);
+        const closedCard = queryElement(fixture.page, '[data-tour-id="weekly-check-in-current-goal"]');
+        expect(closedCard.textContent).toContain('2 / 5');
+        expect(closedCard.querySelector('button')).toBeNull();
+        expect(queryButton(fixture.page, 'WEEKLY_CHECK_IN.PAGE.CHOOSE').disabled).toBe(false);
+        expect(openDetails(fixture).textContent).toContain('WEEKLY_CHECK_IN.INSIGHTS.LOGGING_PROGRESS_ONE');
     });
 
     it('shows an unavailable selected week and retries its report without flashing the previous result', async () => {
@@ -258,11 +288,11 @@ describe('Rendered weekly selection and report recovery', () => {
         const [pastReport, pastGoal, followingGoal] = expectSelectionReads(fixture.http, PREVIOUS_WEEK, CURRENT_WEEK);
         pastGoal.flush(null);
         followingGoal.flush(null);
-        expect(fixture.page.querySelector('[role="progressbar"]')).toBeNull();
+        expect(fixture.page.querySelector('fd-weekly-overview')).toBeNull();
 
         unavailable(pastReport);
         await settleAsync(fixture.harness);
-        expect(fixture.page.querySelector('[role="progressbar"]')).toBeNull();
+        expect(fixture.page.querySelector('fd-weekly-overview')).toBeNull();
         const error = queryElement(fixture.page, 'div:not([hidden]) > fd-error-state');
         queryButton(error, 'ERRORS.RETRY').click();
         redraw(fixture.harness);
@@ -272,7 +302,7 @@ describe('Rendered weekly selection and report recovery', () => {
 
         expect(fixture.page.querySelector('div:not([hidden]) > fd-error-state')).toBeNull();
         expectDaysLogged(fixture.page, PREVIOUS_DAYS_LOGGED);
-        expect(fixture.page.textContent).toContain('WEEKLY_CHECK_IN.SUMMARY.TITLE');
+        expect(fixture.page.textContent).toContain('WEEKLY_CHECK_IN.PAGE.COVERAGE');
     });
 });
 
@@ -285,8 +315,8 @@ describe('Rendered weekly goal ownership', () => {
         await settleAsync(harness);
 
         const currentCard = queryElement(page, '[data-tour-id="weekly-check-in-current-goal"]');
-        const nextCard = queryElement(page, '[data-tour-id="weekly-check-in-suggestions"]');
-        const pendingAction = queryButton(currentCard, 'WEEKLY_CHECK_IN.GOAL.CREATE_CURRENT');
+        const nextCard = queryElement(page, '[data-tour-id="weekly-check-in-next-goal"]');
+        const pendingAction = queryButton(currentCard, 'WEEKLY_CHECK_IN.PAGE.SET_CURRENT');
         expect(pendingAction.disabled).toBe(true);
         expect(pendingAction.getAttribute('aria-busy')).toBe('true');
         expectDaysLogged(page, CURRENT_DAYS_LOGGED);
@@ -305,8 +335,8 @@ describe('Rendered weekly goal ownership', () => {
     });
 
     it.each([
-        { goal: 'selected', card: 'weekly-check-in-current-goal', label: 'WEEKLY_CHECK_IN.GOAL.CREATE_CURRENT' },
-        { goal: 'next', card: 'weekly-check-in-suggestions', label: 'WEEKLY_CHECK_IN.GOAL.CREATE_NEXT' },
+        { goal: 'selected', card: 'weekly-check-in-current-goal', label: 'WEEKLY_CHECK_IN.PAGE.SET_CURRENT' },
+        { goal: 'next', card: 'weekly-check-in-next-goal', label: 'WEEKLY_CHECK_IN.PAGE.CHOOSE' },
     ])('rejects the previous $goal goal action after choosing a closed week before repaint', async ({ card, label }) => {
         const { harness, http, page } = await renderWeeklyPageAsync();
         const [report, selectedGoal, nextGoal] = expectSelectionReads(http, CURRENT_WEEK, NEXT_WEEK);
@@ -335,8 +365,8 @@ describe('Rendered weekly goal ownership', () => {
         followingGoal.flush(null);
         await settleAsync(harness);
         expectDaysLogged(page, PREVIOUS_DAYS_LOGGED);
-        const closedCard = queryElement(page, `[data-tour-id="${card}"]`);
-        expect(queryButton(closedCard, 'WEEKLY_CHECK_IN.GOAL.CLOSED_ACTION').disabled).toBe(true);
+        expect(page.querySelector('[data-tour-id="weekly-check-in-current-goal"] button')).toBeNull();
+        expect(page.querySelector('fd-weekly-goal-content')).toBeNull();
         expect(document.querySelector('fd-weekly-goal-dialog')).toBeNull();
     });
 });
@@ -348,13 +378,13 @@ describe('Rendered weekly goal recovery', () => {
             failed: CURRENT_WEEK,
             healthy: NEXT_WEEK,
             card: 'weekly-check-in-current-goal',
-            healthyCard: 'weekly-check-in-suggestions',
+            healthyCard: 'weekly-check-in-next-goal',
         },
         {
             name: 'next',
             failed: NEXT_WEEK,
             healthy: CURRENT_WEEK,
-            card: 'weekly-check-in-suggestions',
+            card: 'weekly-check-in-next-goal',
             healthyCard: 'weekly-check-in-current-goal',
         },
     ])('retries the $name goal without reloading the other goal or the report', async ({ failed, healthy, card, healthyCard }) => {
@@ -367,13 +397,13 @@ describe('Rendered weekly goal recovery', () => {
         const failedCard = queryElement(page, `[data-tour-id="${card}"]`);
         const otherCard = queryElement(page, `[data-tour-id="${healthyCard}"]`);
         expect(otherCard.textContent).toContain('2 / 5');
-        queryButton(failedCard, 'ERRORS.RETRY').click();
+        queryButton(failedCard, 'WEEKLY_CHECK_IN.PAGE.RETRY_GOAL').click();
         redraw(harness);
         expectWeekRead(http, GOALS_URL, failed).flush(makeGoal(failed, LONG_GOAL_DAYS));
         http.expectNone(request => request.url === GOALS_URL || request.url === CHECK_IN_URL);
         await settleAsync(harness);
 
-        expect(failedCard.querySelector('fd-error-state')).toBeNull();
+        expect(failedCard.textContent).not.toContain('WEEKLY_CHECK_IN.PAGE.RETRY_GOAL');
         expect(failedCard.textContent).toContain('2 / 7');
         expect(otherCard.textContent).toContain('2 / 5');
         expectDaysLogged(page, CURRENT_DAYS_LOGGED);
@@ -401,7 +431,7 @@ describe('Rendered weekly reminder creation', () => {
         selectedGoal.flush(null);
         nextGoal.flush(null);
         await settleAsync(harness);
-        queryButton(page, 'WEEKLY_CHECK_IN.GOAL.CREATE_NEXT').click();
+        queryButton(page, 'WEEKLY_CHECK_IN.PAGE.CHOOSE').click();
         redraw(harness);
 
         const dialog = queryElement(document, 'fd-weekly-goal-dialog');
@@ -419,8 +449,8 @@ describe('Rendered weekly reminder creation', () => {
             targetDays: LONG_GOAL_DAYS,
             reminderEnabled: true,
             reminderTime: REMINDER_TIME,
-            timeZoneOffsetMinutes: -new Date().getTimezoneOffset(),
-            timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+            timeZoneOffsetMinutes: 240,
+            timeZoneId: PROFILE_ZONE,
         };
         expect(firstSave.request.body).toEqual(wire);
         expect(create.disabled).toBe(true);
@@ -449,7 +479,7 @@ describe('Rendered weekly reminder creation', () => {
         await settleAsync(harness);
         expect(document.querySelector('fd-weekly-goal-dialog')).toBeNull();
         http.expectNone(request => request.method === 'GET' && request.url === GOALS_URL);
-        const goalCard = queryElement(page, '[data-tour-id="weekly-check-in-suggestions"]');
+        const goalCard = queryElement(page, '[data-tour-id="weekly-check-in-next-goal"]');
         expect(goalCard.textContent).toContain('0 / 7');
         expectDaysLogged(page, CURRENT_DAYS_LOGGED);
 

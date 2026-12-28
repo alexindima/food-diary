@@ -316,7 +316,7 @@ async function mockWeeklyReportAsync(page: Page): Promise<{ views: number; monda
     await page.route(`${base}?*`, async route => {
         const params = new URL(route.request().url()).searchParams;
         state.monday = params.get('WeekStart') ?? params.get('weekStart') ?? '';
-        await route.fulfill(jsonResponse({ selected: period(), weeks: [period()] }));
+        await route.fulfill(jsonResponse({ availability: 'available', selected: period(), weeks: [period()] }));
     });
     await page.route(`${base}/${id}`, async route =>
         route.fulfill(
@@ -389,7 +389,9 @@ test('weekly AI link survives sign-in and opens the precise trial period', async
     await page.getByLabel('Password', { exact: true }).fill('SyntheticPassword123!');
     await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(target);
-    const report = page.locator('fd-analysis-report article');
+    const reader = page.locator('fd-analysis-dialog');
+    await expect(reader.getByRole('heading', { name: 'Trial review', exact: true })).toBeVisible();
+    const report = reader.locator('fd-analysis-report article');
     await expect(report).toContainText('Trial report from notification');
     await expect(report).toContainText('Mar 11, 2026');
     await expect(report).toContainText('Mar 18, 2026');
@@ -420,22 +422,38 @@ test.describe('weekly AI', () => {
             const state = await mockWeeklyReportAsync(page);
             await page.goto('/weekly-check-in');
             const panel = page.locator('fd-weekly-analysis');
-            const previous = panel.getByRole('button', {
-                name: language === 'ru' ? 'Готов ИИ-анализ прошлой недели' : 'Last week’s AI analysis is ready',
+            const read = panel.getByRole('button', {
+                name: language === 'ru' ? 'Читать разбор' : 'Read review',
+                exact: true,
             });
-            await expect(previous).toBeVisible();
+            const reader = page.locator('fd-analysis-dialog');
+            await expect(read).toBeVisible();
+            await expect(panel).toContainText('<i>Food Diary</i>');
+            await expect(reader).toHaveCount(0);
             expect(state.views).toBe(0);
-            await previous.focus();
-            await expect(previous).toBeFocused();
-            await page.keyboard.press('Enter');
-            await expect(panel.locator('footer')).toContainText(
+            await page.getByRole('button', { name: language === 'ru' ? 'История' : 'History', exact: true }).press('Enter');
+            await reader.getByRole('button', { name: language === 'ru' ? /Новый ИИ-разбор/u : /New AI review/u }).press('Enter');
+            await expect(page).toHaveURL(url => url.searchParams.get('weekStart') === state.monday);
+            await expect(reader).toHaveCount(0);
+            expect(state.views).toBe(0);
+            await read.focus();
+            await expect(read).toBeFocused();
+            await read.press('Enter');
+            const report = reader.locator('fd-analysis-report');
+            await expect(report.locator('footer')).toContainText(
                 language === 'ru' ? 'не заменяет консультацию врача' : 'does not replace advice',
             );
-            await expect(panel).toContainText('<i>Food Diary</i>');
+            await expect(report).toContainText('<i>Food Diary</i>');
+            await expect(report).toContainText('Test focus');
             await expect.poll(() => state.views).toBe(1);
-            await expect(page).toHaveURL(url => url.searchParams.get('weekStart') === state.monday);
+            await page.keyboard.press('Escape');
+            await expect(reader).toHaveCount(0);
+            const monday = state.monday;
             await page.reload();
-            await expect(panel.locator('article')).toContainText('Test focus');
+            await expect(read).toBeVisible();
+            await expect(panel).toContainText('<i>Food Diary</i>');
+            await expect(reader).toHaveCount(0);
+            expect(state.monday).toBe(monday);
             expect(
                 await panel.evaluate(
                     node => node.scrollWidth <= node.clientWidth && node.getBoundingClientRect().right <= window.innerWidth,

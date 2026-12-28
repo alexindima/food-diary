@@ -1,39 +1,81 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
-    gap: var(--fd-space-page-card-gap);
     min-width: 0;
     overflow-wrap: anywhere;
+}
 
-    &:empty {
-        display: none;
+.insight {
+    --fd-bg-card-surface: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--fd-bg-category-purple) 48%, var(--fd-bg-surface)),
+        var(--fd-bg-surface) 48%
+    );
+
+    &__body {
+        align-items: start;
+        height: 100%;
     }
-}
-.analysis,
-.analysis section {
-    display: grid;
-    gap: var(--fd-space-sm);
-    min-width: 0;
-}
-h2,
-h3,
-p {
-    margin: 0;
-}
-.meta {
-    color: var(--fd-color-text-muted);
-}
-.notice {
-    padding: var(--fd-space-sm);
-    background: var(--fd-bg-muted-tint-strong);
-    border-radius: var(--fd-radius-md);
-}
-progress {
-    width: 100%;
-}
-summary {
-    cursor: pointer;
-    padding: var(--fd-space-sm) 0;
-}
-details fd-ui-button {
-    display: block;
+
+    header {
+        width: 100%;
+    }
+    h2,
+    h3,
+    p {
+        margin: 0;
+    }
+    p {
+        color: var(--fd-color-text-muted);
+    }
+    &__spark {
+        display: grid;
+        place-items: center;
+        width: var(--fd-size-control-sm);
+        height: var(--fd-size-control-sm);
+        flex-shrink: 0;
+        border-radius: var(--fd-radius-md);
+        background: var(--fd-bg-category-purple);
+        color: var(--fd-color-purple-500);
+    }
+    &__new {
+        --fd-pill-bg: var(--fd-bg-category-purple);
+        --fd-pill-color: color-mix(in srgb, var(--fd-color-purple-500) 55%, var(--fd-color-text-strong));
+        --fd-pill-border: transparent;
+        margin-inline-start: auto;
+    }
+    fd-page-skeleton {
+        width: 100%;
+    }
+    &__lead,
+    &__summary,
+    &__idea p {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+    }
+    &__lead {
+        -webkit-line-clamp: 2;
+    }
+    &__summary {
+        -webkit-line-clamp: 3;
+    }
+    &__idea {
+        width: 100%;
+        border-top: var(--fd-border-muted);
+        padding-top: var(--fd-space-md);
+        p {
+            -webkit-line-clamp: 2;
+        }
+        fd-ui-icon {
+            color: var(--fd-color-orange-500);
+        }
+        @media #{variables.$media-mobile} {
+            display: none;
+        }
+    }
+    &__read {
+        margin-top: auto;
+    }
 }

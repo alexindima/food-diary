@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5616,
-    "symbols": 5602,
+    "sourceFiles": 5618,
+    "symbols": 5604,
     "interfaceImplementationLinks": 262,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
       "class": 2854,
       "enum": 89,
       "interface": 523,
-      "record": 1965,
+      "record": 1967,
       "record class": 5,
       "record struct": 156,
       "struct": 1,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2513,
+      "Other": 2514,
       "Query": 354,
       "QueryHandler": 263,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
       "Request": 209,
-      "Response": 315,
+      "Response": 316,
       "Service": 202,
       "Validator": 242,
       "ValueObject": 186,
@@ -34806,6 +34806,13 @@
       "line": 3
     },
     {
+      "name": "WeekDayModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
+      "line": 3
+    },
+    {
       "name": "WeeklyCheckInModel",
       "kind": "record",
       "role": "Other",
@@ -34838,7 +34845,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "GetWeeklyAnalysisQuery",
@@ -34978,7 +34985,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "AnalysisAuthorization",
@@ -35098,6 +35105,13 @@
       "role": "Query",
       "path": "Modules/WeeklyCheckIn/Presentation/Requests/GetWeeklyCheckInHttpQuery.cs",
       "line": 5
+    },
+    {
+      "name": "WeekDayHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "WeeklyAnalysisAdviceHttpResponse",

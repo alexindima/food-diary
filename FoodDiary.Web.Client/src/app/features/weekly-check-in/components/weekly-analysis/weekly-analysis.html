@@ -1,22 +1,48 @@
-@if (vm.retryLink()) {
-    <fd-ui-button variant="secondary" (click)="vm.refresh()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.RETRY' | translate }}</fd-ui-button>
-} @else if (vm.linkProblem()) {
-    <p role="status">{{ 'WEEKLY_CHECK_IN.ANALYSIS.UNAVAILABLE_LINK' | translate }}</p>
-}
-<fd-analysis-report />
-@if (vm.history.error()) {
-    <fd-ui-button variant="secondary" (click)="vm.history.reload()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.RETRY' | translate }}</fd-ui-button>
-} @else if (vm.data(); as records) {
-    @if (vm.previousReady()) {
-        <fd-ui-button variant="secondary" icon="auto_awesome" [fullWidth]="true" (click)="select(vm.lookup())">{{
-            'WEEKLY_CHECK_IN.ANALYSIS.PREVIOUS' | translate
-        }}</fd-ui-button>
-    }
-    @if (vm.waiting()) {
-        <fd-ui-button variant="secondary" (click)="vm.refresh()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.REFRESH' | translate }}</fd-ui-button>
-    }
-    <fd-analysis-trial />
-    @if (records.weeks.length) {
-        <fd-analysis-history (chooseWeek)="select($event)" />
-    }
-}
+<fd-ui-card class="insight">
+    <div class="insight__body fd-stack fd-gap-md">
+        <header class="fd-row fd-align-center fd-gap-sm">
+            <span class="insight__spark"><fd-ui-icon name="auto_awesome" /></span>
+            <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
+            @if (vm.isNew()) {
+                <span class="insight__new fd-ui-pill fd-ui-pill--compact fd-ui-meta-text">{{
+                    'WEEKLY_CHECK_IN.ANALYSIS.NEW' | translate
+                }}</span>
+            }
+        </header>
+        @if (loading()) {
+            <fd-page-skeleton>
+                <div class="fd-stack fd-gap-md">
+                    <fd-skeleton width="66%" height="var(--fd-text-body-size)" />
+                    <fd-skeleton width="98%" />
+                    <fd-skeleton width="78%" />
+                    <fd-skeleton variant="rect" width="40%" height="var(--fd-size-control-md)" />
+                </div>
+            </fd-page-skeleton>
+        } @else if (vm.report(); as result) {
+            <div class="fd-stack fd-gap-xs">
+                <h3 class="insight__lead">{{ lead()?.title || ('WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate) }}</h3>
+                <p class="insight__summary">
+                    {{ result.summary || lead()?.description || ('WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT' | translate) }}
+                </p>
+            </div>
+            @if (result.focus; as focus) {
+                <div class="insight__idea fd-stack fd-gap-xs">
+                    <strong class="fd-row fd-align-center fd-gap-xs"
+                        ><fd-ui-icon name="lightbulb_outline" />{{ 'WEEKLY_CHECK_IN.ANALYSIS.IDEA' | translate }}</strong
+                    >
+                    <p class="fd-ui-body-sm">{{ focus.title }}</p>
+                </div>
+            }
+            <fd-ui-button class="insight__read" ariaHasPopup="dialog" (click)="openReader(result.period)">
+                <span class="fd-row fd-align-center fd-gap-xs"
+                    >{{ 'WEEKLY_CHECK_IN.ANALYSIS.READ' | translate }}<fd-ui-icon name="chevron_right" size="sm"
+                /></span>
+            </fd-ui-button>
+        } @else if (!trialInProgress()) {
+            <fd-analysis-status (chooseWeek)="chooseWeek.emit($event)" />
+        }
+        @if (trial()) {
+            <fd-analysis-trial (openTrial)="openReader($event)" />
+        }
+    </div>
+</fd-ui-card>

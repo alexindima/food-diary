@@ -43,7 +43,9 @@ export class FdUiWeekPickerComponent {
     private readonly trigger = viewChild.required<FdUiButtonComponent>('trigger');
     private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
-    protected readonly currentWeek = computed(() => fdUiStartOfLocalWeek(this.localDay.today()));
+    public readonly today = input<Date>();
+    public readonly compact = input(false);
+    protected readonly currentWeek = computed(() => fdUiStartOfLocalWeek(this.today() ?? this.localDay.today()));
     public readonly value = model<Date>(this.currentWeek());
     public readonly min = input<Date | null>(null);
     public readonly max = input<Date | null>();
@@ -155,7 +157,10 @@ export class FdUiWeekPickerComponent {
 
     private formatRange(weekStart: Date): string {
         const weekEnd = fdUiAddLocalDays(weekStart, WEEK_LAST_DAY_OFFSET);
-        return new Intl.DateTimeFormat(this.effectiveLocale(), { day: 'numeric', month: 'long' }).formatRange(weekStart, weekEnd);
+        return new Intl.DateTimeFormat(this.effectiveLocale(), { day: 'numeric', month: this.compact() ? 'short' : 'long' }).formatRange(
+            weekStart,
+            weekEnd,
+        );
     }
 
     private isSameDay(left: Date, right: Date): boolean {

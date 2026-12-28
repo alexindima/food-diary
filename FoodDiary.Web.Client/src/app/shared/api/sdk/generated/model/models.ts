@@ -300,6 +300,7 @@ export * from './wearable-connection-http-response';
 export * from './wearable-daily-summary-http-response';
 export * from './web-push-configuration-http-response';
 export * from './web-push-subscription-http-response';
+export * from './week-day-http-response';
 export * from './week-summary-http-response';
 export * from './week-trend-http-response';
 export * from './weekly-analysis-advice-http-response';

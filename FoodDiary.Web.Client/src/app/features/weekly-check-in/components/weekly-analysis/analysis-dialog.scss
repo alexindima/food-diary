@@ -1,0 +1,26 @@
+@use 'variables' as variables;
+
+.reader {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--fd-space-lg);
+    align-items: start;
+}
+.article {
+    min-width: 0;
+}
+.archive {
+    display: none;
+}
+@media #{variables.$media-tablet} {
+    .reader {
+        grid-template-columns: minmax(0, 1fr);
+        fd-analysis-history {
+            display: none;
+        }
+    }
+    .archive {
+        display: inline-flex;
+        margin-bottom: var(--fd-space-sm);
+    }
+}

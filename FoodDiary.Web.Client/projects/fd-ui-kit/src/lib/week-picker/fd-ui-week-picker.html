@@ -31,7 +31,7 @@
         <span class="fd-ui-week-picker__trigger-content">
             <span class="fd-ui-week-picker__trigger-copy">
                 <strong>{{ rangeLabel() }}</strong>
-                @if (isCurrentWeek()) {
+                @if (isCurrentWeek() && !compact()) {
                     <small>{{ currentWeekLabel() }}</small>
                 }
             </span>

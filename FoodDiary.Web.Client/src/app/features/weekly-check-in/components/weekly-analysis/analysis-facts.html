@@ -1,0 +1,24 @@
+@let result = report();
+<details>
+    <summary>{{ 'WEEKLY_CHECK_IN.ANALYSIS.DETAILS' | translate }}</summary>
+    <p class="fd-ui-body-sm">
+        {{ 'WEEKLY_CHECK_IN.ANALYSIS.COVERAGE' | translate: { logged: result.loggedDays, compared: result.comparableDays } }}
+    </p>
+    @if (result.comparisons.length) {
+        <h3 class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.ANALYSIS.FACTS' | translate }}</h3>
+        @for (fact of result.comparisons; track fact.metric) {
+            <div class="fact fd-ui-body-sm fd-row fd-justify-between fd-wrap fd-gap-xs">
+                <strong>{{ `WEEKLY_CHECK_IN.ANALYSIS.METRICS.${fact.metric}` | translate }}</strong>
+                <span>{{
+                    'WEEKLY_CHECK_IN.ANALYSIS.FACT'
+                        | translate
+                            : {
+                                  value: (fact.recorded | localizedNumber: language() : 0 : 1),
+                                  target: (fact.goal | localizedNumber: language() : 0 : 1),
+                                  days: fact.days,
+                              }
+                }}</span>
+            </div>
+        }
+    }
+</details>

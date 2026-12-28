@@ -6,7 +6,7 @@ import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
     selector: 'fd-analysis-advice',
     imports: [TranslatePipe],
     templateUrl: './analysis-advice.html',
-    styleUrl: './weekly-analysis.scss',
+    styleUrl: './analysis-advice.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnalysisAdviceComponent {

@@ -1,5 +1,39 @@
-<div class="check-in" fdPageContainer [class.check-in--refreshing]="isRefreshing()" [attr.aria-busy]="isRefreshing() || isLoading()">
-    <fd-page-header [title]="'WEEKLY_CHECK_IN.TITLE' | translate" [subtitle]="'WEEKLY_CHECK_IN.SUBTITLE' | translate">
+<ng-template #picker>
+    <fd-ui-week-picker
+        class="check-in__week-picker"
+        [compact]="true"
+        [max]="vm.today()"
+        [today]="vm.today()"
+        [locale]="language()"
+        [panelTitle]="'WEEKLY_CHECK_IN.WEEK_PICKER.TITLE' | translate"
+        [currentWeekLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.CURRENT' | translate"
+        [returnToCurrentWeekLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.RETURN_CURRENT' | translate"
+        [previousWeekAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.PREVIOUS' | translate"
+        [nextWeekAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.NEXT' | translate"
+        [openCalendarAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.OPEN' | translate"
+        [value]="vm.selectedWeek()"
+        (valueChange)="selectWeek($event)"
+    />
+</ng-template>
+<div
+    class="check-in fd-compact-cards"
+    fdPageContainer
+    [class.check-in--refreshing]="vm.isRefreshing()"
+    [attr.aria-busy]="vm.isRefreshing() || vm.isLoading()"
+>
+    <fd-page-header [title]="'WEEKLY_CHECK_IN.TITLE' | translate">
+        <div fdPageHeaderPinned class="actions fd-row fd-align-center fd-gap-xs">
+            <ng-container [ngTemplateOutlet]="mobile() ? null : picker" />
+            <fd-ui-button
+                icon="history"
+                variant="secondary"
+                fill="outline"
+                size="sm"
+                [ariaLabel]="'WEEKLY_CHECK_IN.PAGE.HISTORY' | translate"
+                (click)="analysis.openHistory()"
+                ><span class="history-label">{{ 'WEEKLY_CHECK_IN.PAGE.HISTORY' | translate }}</span></fd-ui-button
+            >
+        </div>
         <fd-ui-button
             data-tour-id="weekly-check-in-tour-help"
             appearance="toolbar"
@@ -8,165 +42,56 @@
             icon="help_outline"
             [fdUiHint]="'WEEKLY_CHECK_IN.TOUR.START_TOUR' | translate"
             [ariaLabel]="'WEEKLY_CHECK_IN.TOUR.START_TOUR' | translate"
-            [disabled]="isLoading() || report() === null"
+            [disabled]="vm.isLoading() || !vm.thisWeek()"
             (click)="startWeeklyCheckInTour()"
         />
     </fd-page-header>
-
     <fd-page-body>
-        <fd-ui-week-picker
-            class="check-in__week-picker"
-            [max]="maximumWeek()"
-            [locale]="language()"
-            [panelTitle]="'WEEKLY_CHECK_IN.WEEK_PICKER.TITLE' | translate"
-            [currentWeekLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.CURRENT' | translate"
-            [returnToCurrentWeekLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.RETURN_CURRENT' | translate"
-            [previousWeekAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.PREVIOUS' | translate"
-            [nextWeekAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.NEXT' | translate"
-            [openCalendarAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.OPEN' | translate"
-            [value]="selectedWeek()"
-            (valueChange)="selectWeek($event)"
-        />
-
-        <fd-weekly-analysis (chooseWeek)="selectStart($event)" />
-        <div [hidden]="!hasDataError()">
-            <fd-error-state (retry)="retryData()" />
-        </div>
-
-        @if (isLoading()) {
-            <div class="check-in__loader fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.LOADING' | translate }}</div>
-        } @else if (report(); as report) {
-            @let review = report.review;
-            <fd-ui-card class="check-in__coverage" data-tour-id="weekly-check-in-trends">
-                <h2 class="check-in__status fd-ui-card-title">
-                    {{ (review.hasEnoughData ? 'WEEKLY_CHECK_IN.STATUS.READY' : 'WEEKLY_CHECK_IN.STATUS.PRELIMINARY') | translate }}
-                </h2>
-                <p class="check-in__coverage-title fd-ui-section-title">
-                    {{ 'WEEKLY_CHECK_IN.COVERAGE_TITLE' | translate: { count: review.daysLogged } }}
-                </p>
-                <div
-                    class="check-in__segments"
-                    role="progressbar"
-                    aria-valuemin="0"
-                    aria-valuemax="7"
-                    [attr.aria-valuenow]="review.daysLogged"
-                    [attr.aria-label]="'WEEKLY_CHECK_IN.COVERAGE_ARIA' | translate"
-                >
-                    @for (segment of [1, 2, 3, 4, 5, 6, 7]; track segment) {
-                        <span class="check-in__segment" [class.check-in__segment--filled]="segment <= review.daysLogged"></span>
-                    }
-                </div>
-                <p class="check-in__coverage-copy fd-ui-body-sm">
-                    {{ (review.hasEnoughData ? 'WEEKLY_CHECK_IN.COVERAGE_READY' : 'WEEKLY_CHECK_IN.COVERAGE_LIMITED') | translate }}
-                </p>
-            </fd-ui-card>
-
-            <fd-ui-card class="check-in__summary" data-tour-id="weekly-check-in-stats">
-                <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.SUMMARY.TITLE' | translate }}</h2>
-                <div class="check-in__insights">
-                    @if (isSelectedWeekPast() && review.daysLogged === 0) {
-                        <div class="check-in__insight">
-                            <span class="check-in__insight-icon" data-tone="neutral">
-                                <fd-ui-icon name="event_busy" />
-                            </span>
-                            <span class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.SUMMARY.PAST_WEEK_NO_DATA' | translate }}</span>
-                        </div>
-                    } @else {
-                        @for (insight of report.summaryInsights; track insight.key) {
-                            <div class="check-in__insight">
-                                <span class="check-in__insight-icon" [attr.data-tone]="insight.tone">
-                                    <fd-ui-icon [name]="insight.icon" />
-                                </span>
-                                <span class="fd-ui-body-sm">{{ insight.labelKey | translate: { count: review.daysLogged } }}</span>
+        <ng-container [ngTemplateOutlet]="mobile() ? picker : null" />
+        @if (vm.hasDataError()) {
+            <fd-error-state (retry)="vm.retryData()" />
+        }
+        @if (vm.isLoading()) {
+            <fd-page-skeleton class="overview-loader"
+                ><fd-ui-card data-skeleton="overview">
+                    <div class="overview-placeholder fd-stack fd-gap-md">
+                        <fd-skeleton width="26%" />
+                        <fd-skeleton width="52%" height="var(--fd-size-control-sm)" />
+                        <fd-skeleton width="48%" />
+                        <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
+                    </div>
+                </fd-ui-card>
+            </fd-page-skeleton>
+        } @else if (vm.thisWeek(); as week) {
+            <fd-weekly-overview
+                data-tour-id="weekly-check-in-trends"
+                [week]="week"
+                (details)="openDetailedReport()"
+                (editGoal)="openGoalDialog(true)"
+            />
+        }
+        <div class="check-in__grid">
+            <fd-weekly-analysis data-tour-id="weekly-check-in-suggestions" (chooseWeek)="selectStart($event)" />
+            @if (vm.isLoading()) {
+                <fd-page-skeleton class="days-loader"
+                    ><fd-ui-card data-skeleton="days">
+                        <div class="fd-stack fd-gap-md">
+                            <fd-skeleton width="40%" />
+                            <div class="bars" aria-hidden="true">
+                                @for (height of [56, 86, 61, 38, 70, 44, 88]; track $index) {
+                                    <fd-skeleton variant="rect" width="65%" [height]="`${height}%`" />
+                                }
                             </div>
-                        }
-                    }
-                    @if (!(isSelectedWeekPast() && review.daysLogged === 0) && report.remainingInsightCount > 0) {
-                        <span class="check-in__insights-more fd-ui-helper-text">
-                            {{ 'WEEKLY_CHECK_IN.MORE_INSIGHTS' | translate: { count: report.remainingInsightCount } }}
-                        </span>
-                    }
-                </div>
-                <fd-ui-button
-                    class="check-in__report-action"
-                    variant="secondary"
-                    fill="ghost"
-                    size="sm"
-                    icon="article"
-                    (click)="openDetailedReport(review)"
-                >
-                    {{ 'WEEKLY_CHECK_IN.OPEN_REPORT' | translate }}
-                </fd-ui-button>
-            </fd-ui-card>
-
-            <div class="check-in__goals-grid">
-                <fd-ui-card class="check-in__focus" data-tour-id="weekly-check-in-current-goal">
-                    <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.GOAL.CURRENT_WEEK_LABEL' | translate }}</h2>
-                    <fd-weekly-goal-content
-                        [goal]="selectedWeekGoal()"
-                        [closed]="isSelectedWeekPast()"
-                        [loading]="isSelectedWeekGoalLoading()"
-                        [failed]="hasSelectedWeekGoalError()"
-                        (retry)="retrySelectedWeekGoal()"
-                        (editGoal)="openSelectedWeekGoalDialog()"
-                    />
-                </fd-ui-card>
-
-                <fd-ui-card class="check-in__focus" data-tour-id="weekly-check-in-suggestions">
-                    <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.FOCUS.TITLE' | translate }}</h2>
-                    <fd-weekly-goal-content
-                        [goal]="weeklyGoal()"
-                        [closed]="isGoalPeriodClosed()"
-                        [suggestion]="review"
-                        [hideSuggestion]="analysisReady()"
-                        [loading]="isGoalLoading()"
-                        [failed]="hasGoalError()"
-                        (retry)="retryNextWeekGoal()"
-                        (editGoal)="openGoalDialog()"
-                    />
-                </fd-ui-card>
-            </div>
-
-            <div class="check-in__metrics" [attr.aria-label]="'WEEKLY_CHECK_IN.METRICS_ARIA' | translate">
-                <div class="check-in__metric">
-                    <fd-ui-icon name="calendar_today" />
-                    <strong>{{ review.daysLogged }} / 7</strong>
-                    <span>{{ 'WEEKLY_CHECK_IN.METRICS.DAYS' | translate }}</span>
-                </div>
-                <div class="check-in__metric">
-                    <fd-ui-icon name="local_fire_department" />
-                    <strong
-                        >{{ review.daysLogged > 0 ? (thisWeek()?.avgDailyCalories | localizedNumber: language()) : '—' }}
-                        <small>{{ 'GENERAL.UNITS.KCAL' | translate }}</small></strong
-                    >
-                    <span>{{ 'WEEKLY_CHECK_IN.METRICS.LOGGED_AVERAGE' | translate }}</span>
-                </div>
-                <div class="check-in__metric">
-                    <fd-ui-icon name="fitness_center" />
-                    <strong
-                        >{{ review.daysLogged > 0 ? (thisWeek()?.avgProteins | localizedNumber: language() : 0 : 1) : '—' }}
-                        <small>{{ 'GENERAL.UNITS.G' | translate }}</small></strong
-                    >
-                    <span>{{ 'WEEKLY_CHECK_IN.METRICS.PROTEIN' | translate }}</span>
-                </div>
-                <div class="check-in__metric">
-                    <fd-ui-icon name="monitor_weight" />
-                    <strong
-                        >{{
-                            weightChange() === null
-                                ? '—'
-                                : (weightChange() | measurementValue: 'weight' : measurements.system() | localizedNumber: language() : 1)
-                        }}
-                        <small>{{ 'weight' | measurementUnit: measurements.system() | translate }}</small></strong
-                    >
-                    <span>{{ 'WEEKLY_CHECK_IN.METRICS.WEIGHT' | translate }}</span>
-                </div>
-            </div>
-
-            <p class="check-in__disclaimer fd-ui-helper-text">
-                <fd-ui-icon name="info_outline" />
-                {{ 'WEEKLY_CHECK_IN.DISCLAIMER' | translate }}
-            </p>
+                            <fd-skeleton width="90%" /><fd-skeleton width="72%" />
+                        </div>
+                    </fd-ui-card>
+                </fd-page-skeleton>
+            } @else if (vm.thisWeek(); as week) {
+                <fd-weekly-days [days]="week.days ?? []" [today]="vm.today()" />
+            }
+        </div>
+        @if (!vm.isGoalPeriodClosed()) {
+            <fd-weekly-goal-content data-tour-id="weekly-check-in-next-goal" (editGoal)="openGoalDialog()" />
         }
     </fd-page-body>
 </div>

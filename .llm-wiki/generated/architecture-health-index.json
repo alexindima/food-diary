@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 3,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 122,
+    "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 224,
+    "componentsWithoutDirectSpecs": 229,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1877,6 +1877,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.spec.ts"
+    },
+    {
+      "class": "AnalysisDialogComponent",
+      "selector": "fd-analysis-dialog",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.html",
+      "specPath": null
     },
     {
       "class": "WeeklyCheckInSuggestionsCardComponent",
@@ -8952,9 +8960,52 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.scss"
       ],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisDialogComponent",
+      "selector": "fd-analysis-dialog",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "mode",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "modeChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisFactsComponent",
+      "selector": "fd-analysis-facts",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-facts.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-facts.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-facts.scss"
+      ],
+      "inputs": [
+        {
+          "name": "report",
+          "type": "AnalysisReport",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -8965,13 +9016,23 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.scss"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "reportsOnly",
+          "type": "",
+          "required": false
+        }
+      ],
       "outputs": [
         {
           "name": "chooseWeek",
           "type": "CalendarDate"
+        },
+        {
+          "name": "openReport",
+          "type": "AnalysisPeriod"
         }
       ],
       "specPath": null
@@ -8983,7 +9044,13 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.html",
       "stylePaths": [],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "compact",
+          "type": "",
+          "required": false
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -8994,10 +9061,33 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.scss"
       ],
       "inputs": [],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "chooseWeek",
+          "type": "CalendarDate"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisStatusComponent",
+      "selector": "fd-analysis-status",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.scss"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "chooseWeek",
+          "type": "CalendarDate"
+        }
+      ],
       "specPath": null
     },
     {
@@ -9007,9 +9097,38 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.scss"
       ],
       "inputs": [],
+      "outputs": [
+        {
+          "name": "openTrial",
+          "type": "AnalysisPeriod"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "WeeklyDaysComponent",
+      "selector": "fd-weekly-days",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-days.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-days.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-days.scss"
+      ],
+      "inputs": [
+        {
+          "name": "days",
+          "type": "readonly WeeklyFoodDay[]",
+          "required": true
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -9022,41 +9141,34 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.scss"
       ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "editGoal",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "WeeklyOverviewComponent",
+      "selector": "fd-weekly-overview",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.scss"
+      ],
       "inputs": [
         {
-          "name": "goal",
-          "type": "WeeklyGoal | null",
+          "name": "week",
+          "type": "WeekSummary",
           "required": true
-        },
-        {
-          "name": "closed",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "loading",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "failed",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "hideSuggestion",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "suggestion",
-          "type": "WeeklyReviewViewModel",
-          "required": false
         }
       ],
       "outputs": [
         {
-          "name": "retry",
+          "name": "details",
           "type": ""
         },
         {

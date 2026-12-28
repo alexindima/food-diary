@@ -10,6 +10,7 @@ import { FdUiSwitchComponent } from 'fd-ui-kit/switch/fd-ui-switch';
 import { FdUiTimeInputComponent } from 'fd-ui-kit/time-input/fd-ui-time-input';
 
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
+import { reminderOffsetMinutes } from '../../lib/weekly-dates';
 import type { UpsertWeeklyGoalPayload, WeeklyGoal } from '../../models/weekly-goal.data';
 
 const DEFAULT_TARGET_DAYS = '5';
@@ -18,6 +19,9 @@ const DEFAULT_REMINDER_TIME = '21:00';
 export type WeeklyGoalDialogData = {
     weekStart: CalendarDate;
     titleKey: string;
+    period?: string;
+    timeZoneId?: string;
+    suggestedDays?: number;
     goal: WeeklyGoal | null;
     saveGoalAsync: (payload: UpsertWeeklyGoalPayload) => Promise<WeeklyGoal | null>;
 };
@@ -46,7 +50,7 @@ export class WeeklyGoalDialogComponent {
         { value: '5', labelKey: 'WEEKLY_CHECK_IN.GOAL.TARGET_5' },
         { value: '7', labelKey: 'WEEKLY_CHECK_IN.GOAL.TARGET_7' },
     ];
-    protected readonly selectedTarget = signal(String(this.data.goal?.targetDays ?? DEFAULT_TARGET_DAYS));
+    protected readonly selectedTarget = signal(String(this.data.goal?.targetDays ?? this.data.suggestedDays ?? DEFAULT_TARGET_DAYS));
     protected readonly reminderEnabled = signal(this.data.goal?.reminderEnabled ?? false);
     protected readonly reminderTime = signal(this.normalizeTime(this.data.goal?.reminderTime));
     protected readonly isSaving = signal(false);
@@ -75,7 +79,9 @@ export class WeeklyGoalDialogComponent {
             targetDays: Number(this.selectedTarget()),
             reminderEnabled,
             reminderTime: reminderEnabled ? this.reminderTime() : null,
-            timeZoneOffsetMinutes: reminderEnabled ? -new Date().getTimezoneOffset() : null,
+            timeZoneOffsetMinutes: reminderEnabled
+                ? reminderOffsetMinutes(this.data.timeZoneId ?? new Intl.DateTimeFormat().resolvedOptions().timeZone, new Date())
+                : null,
         };
 
         try {

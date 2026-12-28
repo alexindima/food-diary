@@ -94,3 +94,18 @@
         }
     }
 }
+
+.changes {
+    display: grid;
+    gap: var(--fd-space-xs);
+    margin: 0;
+    div {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--fd-space-sm);
+    }
+    dd {
+        margin: 0;
+        font-weight: var(--fd-font-weight-semibold);
+    }
+}

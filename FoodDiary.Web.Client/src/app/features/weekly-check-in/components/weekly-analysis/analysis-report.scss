@@ -1,0 +1,21 @@
+:host {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dates {
+    color: var(--fd-color-primary);
+}
+p,
+footer {
+    margin: 0;
+    color: var(--fd-color-text-muted);
+}
+.summary {
+    color: var(--fd-color-text-strong);
+}
+.notice {
+    padding: var(--fd-space-sm);
+    background: var(--fd-bg-muted-tint-strong);
+    border-radius: var(--fd-radius-md);
+}

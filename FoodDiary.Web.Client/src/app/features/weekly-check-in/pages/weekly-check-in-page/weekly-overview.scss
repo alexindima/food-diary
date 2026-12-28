@@ -1,0 +1,224 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+.overview {
+    --fd-space-card-padding-y: 0;
+    --fd-space-card-padding-x: 0;
+    --fd-card-density-default-padding-bottom: 0;
+}
+.overview__inside {
+    border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
+    overflow: hidden;
+}
+.panorama {
+    position: relative;
+    isolation: isolate;
+    padding: var(--fd-space-lg);
+    background: linear-gradient(105deg, var(--fd-bg-surface-raised) 31%, var(--fd-bg-brand-tint));
+    display: grid;
+    gap: var(--fd-space-xs);
+    color: var(--fd-color-text-muted);
+    p {
+        margin: 0;
+        max-width: 65%;
+    }
+}
+img.landscape {
+    position: absolute;
+    z-index: -1;
+    object-fit: contain;
+    object-position: right bottom;
+    max-width: 50%;
+    margin-left: auto;
+    pointer-events: none;
+}
+.eyebrow {
+    color: var(--fd-color-primary-700);
+    font-weight: var(--fd-font-weight-semibold);
+    font-size: var(--fd-text-body-sm-size);
+}
+.headline {
+    flex-wrap: wrap;
+    max-width: 73%;
+    h2 {
+        color: var(--fd-color-text-strong);
+        font-size: var(--fd-text-display-sm-size);
+        line-height: 1.2;
+        margin: 0;
+    }
+}
+.status {
+    display: flex;
+    gap: var(--fd-space-xs);
+    align-items: center;
+    flex-wrap: wrap;
+}
+.status:empty {
+    display: none;
+}
+.goal {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fd-space-xxs);
+    background: var(--fd-bg-brand-tint);
+    color: var(--fd-color-primary-700);
+    border-radius: var(--fd-radius-pill);
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-semibold);
+    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    &.complete {
+        color: var(--fd-color-nutrition-plot-proteins);
+        background: color-mix(in srgb, currentColor 10%, var(--fd-bg-surface));
+    }
+}
+.metrics {
+    border-top: var(--fd-border-default);
+    display: grid;
+    grid-template-columns: 1.2fr repeat(5, 1fr);
+    gap: var(--fd-space-xs);
+    align-items: center;
+    padding: var(--fd-space-md) var(--fd-space-lg);
+}
+.average {
+    font-weight: var(--fd-font-weight-semibold);
+    font-size: var(--fd-text-body-sm-size);
+}
+.metric {
+    border-inline-start: var(--fd-border-default);
+    padding-inline-start: clamp(var(--fd-space-xs), 2cqi, var(--fd-space-lg));
+    display: grid;
+    gap: var(--fd-space-xxs);
+    span {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-xxs);
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-body-xs-size);
+    }
+    strong {
+        font-variant-numeric: tabular-nums;
+        font-size: var(--fd-text-section-title-size);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+    small {
+        font-size: var(--fd-text-body-xs-size);
+        font-weight: var(--fd-font-weight-medium);
+    }
+    fd-ui-icon {
+        color: var(--fd-color-nutrition-plot-carbs);
+    }
+    &[data-kind='CALORIES'] fd-ui-icon,
+    &[data-kind='FAT'] fd-ui-icon {
+        color: var(--fd-color-nutrition-plot-fats);
+    }
+    &[data-kind='PROTEIN'] fd-ui-icon {
+        color: var(--fd-color-nutrition-plot-proteins);
+    }
+}
+@container (max-width:830px) {
+    .metrics {
+        grid-template-columns: 1.25fr repeat(4, 1fr);
+        padding: var(--fd-space-xs) var(--fd-space-md) var(--fd-space-md);
+        row-gap: var(--fd-space-xxs);
+    }
+    .average {
+        grid-column: 1/-1;
+    }
+    .metric:nth-child(2) {
+        padding: 0;
+        border: none;
+    }
+}
+@container (max-width:580px) {
+    .panorama {
+        padding: var(--fd-space-md);
+        gap: var(--fd-space-xxs);
+    }
+    .headline {
+        max-width: 68%;
+        gap: var(--fd-space-xxs);
+    }
+    .headline h2 {
+        font-size: var(--fd-text-page-title-mobile-size);
+    }
+    img.landscape {
+        max-width: 55%;
+    }
+    .metric {
+        padding: 0;
+        border: none;
+        fd-ui-icon {
+            display: none;
+        }
+        strong {
+            font-size: var(--fd-text-body-size);
+        }
+    }
+    .metrics {
+        column-gap: var(--fd-space-xxs);
+        padding: 0 var(--fd-space-sm) var(--fd-space-sm);
+    }
+}
+@container (max-width:580px) {
+    .panorama.past {
+        grid-template-columns: auto 1fr;
+        column-gap: var(--fd-space-xs);
+        row-gap: var(--fd-space-xs);
+        .headline {
+            display: contents;
+        }
+        .status {
+            grid-area: 1/2;
+        }
+        .eyebrow {
+            grid-area: 1/1;
+        }
+        h2,
+        p {
+            grid-column: 1/-1;
+            max-width: 71%;
+        }
+        h2 {
+            font-size: var(--fd-text-section-title-size);
+        }
+    }
+}
+@container (min-width:351px) and (max-width:580px) {
+    .metrics {
+        grid-template-columns: auto repeat(4, auto);
+        justify-content: space-between;
+    }
+    .metric strong {
+        font-size: var(--fd-text-body-sm-size);
+    }
+    .metric span,
+    .metric small {
+        font-size: var(--fd-text-helper-size);
+    }
+}
+@container (max-width:350px) {
+    .metrics {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        row-gap: var(--fd-space-xs);
+    }
+    .average {
+        margin-block-end: calc(-1 * var(--fd-space-xs));
+    }
+    .metric {
+        grid-column: span 2;
+        gap: var(--fd-space-micro);
+        fd-ui-icon {
+            display: inline-flex;
+        }
+    }
+    .metric:nth-child(2),
+    .metric:last-child {
+        grid-column: span 3;
+        grid-row: 2;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--fd-space-xxs);
+    }
+}

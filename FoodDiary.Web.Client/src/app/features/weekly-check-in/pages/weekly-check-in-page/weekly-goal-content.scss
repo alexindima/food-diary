@@ -1,37 +1,36 @@
 :host {
     display: block;
+    container-type: inline-size;
 }
-.check-in {
-    &__focus-copy {
-        margin: var(--fd-space-xxs) 0 0;
-        color: var(--fd-color-text-muted);
+.flag {
+    display: grid;
+    place-items: center;
+    border-radius: var(--fd-radius-md);
+    color: var(--fd-color-nutrition-plot-proteins);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    width: var(--fd-size-control-md);
+    height: var(--fd-size-control-md);
+}
+.goal {
+    flex-wrap: wrap;
+}
+.copy {
+    flex: 1 1 10rem;
+}
+.copy span {
+    color: var(--fd-color-text-muted);
+}
+@container (max-width: 600px) {
+    .flag {
+        display: none;
     }
-    &__focus-progress {
-        margin-top: var(--fd-space-lg);
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
+    .copy {
+        flex-basis: 8rem;
+    }
+    .goal {
         gap: var(--fd-space-xs);
-        span {
-            height: var(--fd-space-sm);
-            border-radius: var(--fd-radius-pill);
-            background: var(--fd-bg-progress-track-strong);
-        }
     }
-    &__focus-progress &__focus-segment--filled {
-        background: var(--fd-color-primary-500);
-    }
-    &__focus-title {
-        display: block;
-        margin-top: var(--fd-space-sm);
-        color: var(--fd-color-text-strong);
-        font-size: var(--fd-text-title-md-size);
-        line-height: var(--fd-text-title-md-line-height);
-    }
-
-    &__focus-count {
-        display: block;
-        margin: var(--fd-space-xs) 0 var(--fd-space-lg);
-        text-align: center;
-        color: var(--fd-color-text-muted);
+    .copy h2 {
+        font-size: var(--fd-text-body-sm-size);
     }
 }

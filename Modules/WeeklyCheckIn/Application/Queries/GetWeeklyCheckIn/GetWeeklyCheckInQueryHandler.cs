@@ -1,6 +1,6 @@
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationByDay;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistEntries;
@@ -74,7 +74,7 @@ public sealed class GetWeeklyCheckInQueryHandler(
 
         DateTime thisWeekEnd = thisWeekStart == currentWeekStart ? today : thisWeekStart.AddDays(6);
         DateTime lastWeekStart = thisWeekStart.AddDays(-7);
-        DateTime lastWeekEnd = thisWeekStart.AddDays(-1);
+        DateTime lastWeekEnd = thisWeekEnd.AddDays(-7);
         try {
             _ = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(lastWeekStart), timeZone);
         } catch (ArgumentOutOfRangeException) {
@@ -102,8 +102,11 @@ public sealed class GetWeeklyCheckInQueryHandler(
         WeekSummaryModel thisWeekSummary = thisWeekSummaryResult.Value;
         WeekSummaryModel lastWeekSummary = lastWeekSummaryResult.Value;
         WeekTrendModel trends = WeeklyCheckInCalculator.BuildTrends(thisWeekSummary, lastWeekSummary);
+        double?[] loggedTargets = [.. thisWeekSummary.Days
+            .Where(static day => day.HasMeals)
+            .Select(day => profile.GetAverageCalorieTarget(day.Date, day.Date))];
         IReadOnlyList<string> suggestions = WeeklyCheckInCalculator.GenerateSuggestions(thisWeekSummary, trends,
-            profile.GetAverageCalorieTarget(DateOnly.FromDateTime(thisWeekStart), DateOnly.FromDateTime(thisWeekEnd)));
+            loggedTargets.All(static target => target.HasValue) ? loggedTargets.Average() : null);
 
         return Result.Success(new WeeklyCheckInModel(thisWeekSummary, lastWeekSummary, trends, suggestions));
     }
@@ -119,12 +122,15 @@ public sealed class GetWeeklyCheckInQueryHandler(
         TimeZoneInfo timeZone,
         string? timeZoneId,
         CancellationToken cancellationToken) {
-        DateTime mealFrom = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(dateFrom), timeZone);
-        DateTime endExclusive = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(dateTo).AddDays(1), timeZone);
-        DateTime mealTo = endExclusive.AddTicks(-10);
+        var firstDay = DateOnly.FromDateTime(dateFrom);
+        int elapsedDays = (dateTo - dateFrom).Days + 1;
+        var period = new LocalDayIntervals(firstDay, [.. Enumerable.Range(0, elapsedDays + 1)
+            .Select(offset => LocalCalendar.StartOfDayUtc(firstDay.AddDays(offset), timeZone))]);
+        // Meals uses an inclusive instant at PostgreSQL microsecond precision.
+        DateTime mealTo = period.EndExclusiveUtc.AddTicks(-10);
         Result<IReadOnlyList<MealNutritionStatisticsBucket>> nutritionResult = await sender.Send(new ReadMealNutritionStatisticsQuery(
             userId,
-            mealFrom,
+            period.StartUtc,
             mealTo,
             QuantizationDays: 1, TimeZoneId: timeZoneId),
             cancellationToken);
@@ -134,14 +140,14 @@ public sealed class GetWeeklyCheckInQueryHandler(
 
         IReadOnlyList<WeightEntryModel> weights = await sender.Send(new ReadWeightEntriesQuery(UserId: userId, DateFrom: dateFrom, DateTo: dateTo, Limit: null, Descending: false), cancellationToken);
         IReadOnlyList<WaistEntryModel> waists = await sender.Send(new ReadWaistEntriesQuery(UserId: userId, DateFrom: dateFrom, DateTo: dateTo, Limit: null, Descending: false), cancellationToken);
-        long hydration = await sender.Send(new ReadHydrationIntervalQuery(userId, mealFrom, endExclusive), cancellationToken);
+        IReadOnlyDictionary<DateOnly, long> hydration = await sender.Send(new ReadHydrationByDayQuery(userId, period), cancellationToken);
 
         return Result.Success(WeeklyCheckInCalculator.BuildSummary(
+            period,
+            timeZone,
             nutritionResult.Value,
-            nutritionResult.Value.Sum(static bucket => bucket.MealCount),
             weights,
             waists,
-            checked((int)hydration),
-            daysInPeriod: (dateTo.Date - dateFrom.Date).Days + 1));
+            hydration));
     }
 }

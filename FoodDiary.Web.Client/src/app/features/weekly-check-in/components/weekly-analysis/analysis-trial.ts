@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { interval, map } from 'rxjs';
 
 import { CalendarDatePipe } from '../../../../shared/i18n/calendar-date.pipe';
@@ -13,13 +12,14 @@ const MINUTE_MS = 60000;
 const PERCENT = 100;
 @Component({
     selector: 'fd-analysis-trial',
-    imports: [TranslatePipe, CalendarDatePipe, FdUiCardComponent, FdUiButtonComponent],
+    imports: [TranslatePipe, CalendarDatePipe, FdUiButtonComponent],
     templateUrl: './analysis-trial.html',
-    styleUrl: './weekly-analysis.scss',
+    styleUrl: './analysis-trial.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnalysisTrialComponent {
     protected readonly vm = inject(WeeklyAnalysisFacade);
+    public readonly openTrial = output<AnalysisPeriod>();
     protected readonly language = injectCurrentLanguage();
     private readonly now = toSignal(interval(MINUTE_MS).pipe(map(() => Date.now())), { initialValue: Date.now() });
     protected readonly trialProgress = computed(() => {

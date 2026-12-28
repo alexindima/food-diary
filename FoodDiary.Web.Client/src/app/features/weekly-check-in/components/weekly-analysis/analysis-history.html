@@ -1,23 +1,27 @@
-<details>
-    <summary>{{ 'WEEKLY_CHECK_IN.ANALYSIS.HISTORY' | translate }}</summary>
-    @if (vm.older.error()) {
-        <fd-ui-button variant="secondary" (click)="vm.older.reload()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.RETRY' | translate }}</fd-ui-button>
-    } @else if (vm.page(); as list) {
-        @for (entry of list.weeks; track entry.id) {
-            <fd-ui-button variant="secondary" fill="ghost" (click)="chooseWeek.emit(entry.localStart)">
-                {{ entry.localStart | calendarDate: 'mediumDate' : language() }} ·
-                {{ `WEEKLY_CHECK_IN.ANALYSIS.STATUS.${entry.status}` | translate }}
-            </fd-ui-button>
-        }
-        @if (list.nextBefore; as cursor) {
-            <fd-ui-button variant="secondary" (click)="vm.before.set(cursor)">{{
-                'WEEKLY_CHECK_IN.ANALYSIS.OLDER' | translate
-            }}</fd-ui-button>
-        }
-    }
-    @if (vm.before()) {
-        <fd-ui-button variant="secondary" (click)="vm.before.set(undefined)">{{
-            'WEEKLY_CHECK_IN.ANALYSIS.RECENT' | translate
-        }}</fd-ui-button>
-    }
-</details>
+@if (loading()) {
+    <fd-skeleton variant="rect" />
+}
+@for (row of rows(); track row.key) {
+    <fd-ui-button
+        variant="secondary"
+        fill="text"
+        [fullWidth]="true"
+        [stretchContent]="true"
+        [ariaPressed]="row.selected"
+        [disabled]="vm.deleting()"
+        [disabledReason]="'WEEKLY_CHECK_IN.ANALYSIS.DELETING' | translate"
+        [class.selected]="row.selected"
+        (click)="select(row)"
+    >
+        <span class="row fd-row fd-align-center fd-justify-between fd-gap-xs">
+            <span class="label fd-stack fd-gap-xxs">
+                <strong>{{ row.title || ('WEEKLY_CHECK_IN.ANALYSIS.TRIAL' | translate) }}</strong>
+                <span class="fd-ui-caption">{{ row.status | translate }}</span>
+            </span>
+            <fd-ui-icon size="sm" [name]="row.selected ? 'check' : 'chevron_right'" />
+        </span>
+    </fd-ui-button>
+}
+@for (action of pagination(); track action) {
+    <fd-ui-button variant="secondary" (click)="paginate(action)">{{ `WEEKLY_CHECK_IN.ANALYSIS.${action}` | translate }}</fd-ui-button>
+}

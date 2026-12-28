@@ -1,0 +1,41 @@
+<fd-ui-card>
+    <div class="heading fd-row fd-align-center fd-gap-xs">
+        <fd-ui-icon name="bar_chart" />
+        <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.PAGE.DAYS' | translate }}</h2>
+    </div>
+    @if (detail(); as day) {
+        <fd-ui-trend-chart
+            [title]="'WEEKLY_CHECK_IN.PAGE.DAYS' | translate"
+            [axisUnit]="'GENERAL.UNITS.KCAL' | translate"
+            [categories]="categories()"
+            (categorySelected)="selected.set($event)"
+        />
+        <div class="day" aria-live="polite">
+            <div class="line">
+                <strong>{{ day.label }}</strong><strong
+                    >{{ day.calories === null ? '—' : (day.calories | localizedNumber: language()) }}
+                    <span [hidden]="day.calories === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span></strong
+                >
+            </div>
+            @if (day.calories === null) {
+                <p class="fd-ui-body-sm">{{ day.emptyKey | translate }}</p>
+            } @else {
+                <div class="track" aria-hidden="true">
+                    @for (item of day.items; track item.key) {
+                        <i [style.flex-grow]="item.value" [style.background-color]="item.color"></i>
+                    }
+                </div>
+                <div class="line legend">
+                    @for (item of day.items; track item.key) {
+                        <span
+                            ><i [style.background-color]="item.color"></i>{{ item.key | translate }}
+                            <b>{{ item.value | localizedNumber: language() }}</b></span
+                        >
+                    }
+                </div>
+            }
+        </div>
+    } @else {
+        <p class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.NO_CHART' | translate }}</p>
+    }
+</fd-ui-card>

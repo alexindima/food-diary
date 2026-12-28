@@ -7,14 +7,22 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { WeekDayHttpResponse } from './week-day-http-response';
 
 export interface WeekSummaryHttpResponse {
     avgCarbs?: number;
     avgDailyCalories?: number;
     avgDailyHydrationMl?: number;
     avgFats?: number;
+    avgLoggedCalories?: number | null;
+    avgLoggedCarbs?: number | null;
+    avgLoggedFats?: number | null;
+    avgLoggedHydrationMl?: number | null;
+    avgLoggedProteins?: number | null;
     avgProteins?: number;
+    days?: Array<WeekDayHttpResponse>;
     daysLogged?: number;
+    hydrationDaysLogged?: number;
     mealsLogged?: number;
     totalCalories?: number;
     totalHydrationMl?: number;

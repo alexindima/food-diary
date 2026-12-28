@@ -20,7 +20,7 @@ public static class WeeklyAnalysisHttpMappings {
 
     public static WeeklyAnalysisHistoryHttpResponse ToHttpResponse(this AnalysisHistory page) =>
         new(page.Selected?.ToHttpResponse(), page.Trial?.ToHttpResponse(), page.TrialLoggedDays,
-            [.. page.Weeks.Select(ToHttpResponse)], page.NextBefore);
+            [.. page.Weeks.Select(ToHttpResponse)], page.NextBefore) { Availability = page.Availability };
 
     public static WeeklyAnalysisReportHttpResponse ToHttpResponse(this AnalysisReport report) =>
         new(report.Period.ToHttpResponse(), report.LoggedDays, report.ComparableDays, report.Limited,

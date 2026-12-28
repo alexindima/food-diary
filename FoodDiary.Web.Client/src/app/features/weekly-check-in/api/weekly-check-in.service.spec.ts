@@ -6,10 +6,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
-import type { WeeklyCheckInData } from '../models/weekly-check-in.data';
+import type { WeeklyCheckInData, WeeklyFoodDay } from '../models/weekly-check-in.data';
 import { WeeklyCheckInService } from './weekly-check-in.service';
 
 const BASE_URL = environment.apiUrls.weeklyCheckIn;
+const DAYS: WeeklyFoodDay[] = [
+    {
+        date: calendarDate('2026-08-10'),
+        mealCount: 5,
+        calories: 1750,
+        breakfastCalories: 400,
+        lunchCalories: 650,
+        dinnerCalories: 500,
+        snackCalories: 150,
+        otherCalories: 50,
+    },
+    {
+        date: calendarDate('2026-08-11'),
+        mealCount: 0,
+        calories: 0,
+        breakfastCalories: 0,
+        lunchCalories: 0,
+        dinnerCalories: 0,
+        snackCalories: 0,
+        otherCalories: 0,
+    },
+];
 const MOCK_DATA: WeeklyCheckInData = {
     thisWeek: {
         totalCalories: 14000,
@@ -71,7 +93,7 @@ afterEach(() => {
 });
 
 describe('WeeklyCheckInService', () => {
-    it('gets weekly check-in data', async () => {
+    it('preserves the legacy averages when the API omits recorded-day averages', async () => {
         const pending = firstValueFrom(service.getData(calendarDate('2026-08-10')));
 
         const req = httpMock.expectOne(
@@ -83,6 +105,46 @@ describe('WeeklyCheckInService', () => {
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_DATA);
         await expect(pending).resolves.toEqual(MOCK_DATA);
+    });
+
+    it('loads recorded-day averages, water coverage and the dated meal breakdown in the profile zone', async () => {
+        const weekStart = calendarDate('2026-08-10');
+        const zone = 'Pacific/Auckland';
+        const pending = firstValueFrom(service.getData(weekStart, zone));
+        const request = httpMock.expectOne(req => req.url === BASE_URL && req.params.get('weekStart') === weekStart);
+        expect(request.request.params.get('timeZoneId')).toBe(zone);
+        request.flush({
+            ...MOCK_DATA,
+            thisWeek: {
+                ...MOCK_DATA.thisWeek,
+                days: DAYS,
+                mealsLogged: 5,
+                daysLogged: 1,
+                hydrationDaysLogged: 2,
+                totalCalories: 1750,
+                totalHydrationMl: 3000,
+                avgLoggedCalories: 1750,
+                avgLoggedProteins: 95,
+                avgLoggedFats: 65,
+                avgLoggedCarbs: 196,
+                avgLoggedHydrationMl: 1500,
+            },
+            lastWeek: { ...MOCK_DATA.lastWeek, avgLoggedCalories: 2500, avgLoggedProteins: 0 },
+        });
+
+        await expect(pending).resolves.toMatchObject({
+            thisWeek: {
+                days: DAYS,
+                daysLogged: 1,
+                hydrationDaysLogged: 2,
+                avgDailyCalories: 1750,
+                avgProteins: 95,
+                avgFats: 65,
+                avgCarbs: 196,
+                avgDailyHydrationMl: 1500,
+            },
+            lastWeek: { avgDailyCalories: 2500, avgProteins: 0 },
+        });
     });
 
     it('propagates load failure instead of inventing an empty report and supports retry', () => {

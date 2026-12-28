@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2050,
+    "candidateFields": 2067,
     "credential": 199,
     "identity": 241,
-    "health": 972,
+    "health": 989,
     "financial": 211,
     "privateContent": 427,
-    "boundaryFiles": 277,
+    "boundaryFiles": 278,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
   },
@@ -9532,6 +9532,48 @@
     },
     {
       "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "BreakfastCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "LunchCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "DinnerCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "SnackCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
+      "name": "OtherCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
+      "line": 11
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/WeeklyCheckIn/Application/Models/WeekSummaryModel.cs",
@@ -9585,6 +9627,27 @@
       "type": "int",
       "path": "Modules/WeeklyCheckIn/Application/Models/WeekSummaryModel.cs",
       "line": 16
+    },
+    {
+      "category": "health",
+      "name": "AvgLoggedCalories",
+      "type": "double?",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekSummaryModel.cs",
+      "line": 19
+    },
+    {
+      "category": "health",
+      "name": "AvgLoggedHydrationMl",
+      "type": "int?",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekSummaryModel.cs",
+      "line": 23
+    },
+    {
+      "category": "health",
+      "name": "HydrationDaysLogged",
+      "type": "int",
+      "path": "Modules/WeeklyCheckIn/Application/Models/WeekSummaryModel.cs",
+      "line": 24
     },
     {
       "category": "health",
@@ -9609,10 +9672,45 @@
     },
     {
       "category": "health",
-      "name": "WeightKg",
+      "name": "Calories",
       "type": "double",
-      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
-      "line": 69
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "BreakfastCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "LunchCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "DinnerCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "SnackCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
+      "name": "OtherCalories",
+      "type": "double",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "line": 11
     },
     {
       "category": "health",
@@ -9669,6 +9767,27 @@
       "type": "int",
       "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekSummaryHttpResponse.cs",
       "line": 16
+    },
+    {
+      "category": "health",
+      "name": "AvgLoggedCalories",
+      "type": "double?",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekSummaryHttpResponse.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "AvgLoggedHydrationMl",
+      "type": "int?",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekSummaryHttpResponse.cs",
+      "line": 21
+    },
+    {
+      "category": "health",
+      "name": "HydrationDaysLogged",
+      "type": "int",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekSummaryHttpResponse.cs",
+      "line": 22
     },
     {
       "category": "health",
@@ -16152,11 +16271,18 @@
       "fieldCount": 1
     },
     {
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 6
+    },
+    {
       "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekSummaryHttpResponse.cs",
       "categories": [
         "health"
       ],
-      "fieldCount": 8
+      "fieldCount": 11
     },
     {
       "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekTrendHttpResponse.cs",

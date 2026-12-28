@@ -10,6 +10,7 @@
 import { WeeklyAnalysisSummaryHttpResponse } from './weekly-analysis-summary-http-response';
 
 export interface WeeklyAnalysisHistoryHttpResponse {
+    availability?: string;
     nextBefore?: string | null;
     selected?: WeeklyAnalysisSummaryHttpResponse | null;
     trial?: WeeklyAnalysisSummaryHttpResponse | null;

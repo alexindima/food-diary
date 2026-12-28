@@ -1,0 +1,11 @@
+<div class="fd-stack fd-gap-sm" role="status">
+    <h3>{{ title() | translate }}</h3>
+    @if (progress(); as days) {
+        <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.MISSING_DAYS' | translate: days }}</p>
+    } @else {
+        <p>{{ body() | translate }}</p>
+    }
+</div>
+<fd-ui-button variant="secondary" [loading]="vm.history.isLoading()" (click)="continueReview()">
+    {{ `WEEKLY_CHECK_IN.ANALYSIS.${action()}` | translate }}
+</fd-ui-button>

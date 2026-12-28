@@ -1,7 +1,7 @@
 <fd-ui-dialog
     class="weekly-goal-dialog"
     size="md"
-    [title]="data.titleKey | translate"
+    [title]="data.titleKey | translate: { period: data.period }"
     [subtitle]="'WEEKLY_CHECK_IN.GOAL.DIALOG_SUBTITLE' | translate"
     [dismissible]="!isSaving()"
 >

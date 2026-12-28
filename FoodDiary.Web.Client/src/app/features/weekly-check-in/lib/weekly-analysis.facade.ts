@@ -1,35 +1,24 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import {
-    afterNextRender,
-    afterRenderEffect,
-    computed,
-    DestroyRef,
-    DOCUMENT,
-    effect,
-    inject,
-    Injectable,
-    linkedSignal,
-    signal,
-} from '@angular/core';
+import { afterNextRender, computed, DestroyRef, DOCUMENT, effect, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, EMPTY, finalize, fromEvent, interval, map, of } from 'rxjs';
+import { catchError, EMPTY, finalize, fromEvent, interval, map, of, Subject } from 'rxjs';
 
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../shared/lib/local-date.utils';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { WeeklyAnalysisService } from '../api/weekly-analysis.service';
+import type { AnalysisPeriod, WeeklyAnalysisId } from '../models/weekly-analysis.data';
 import { WeeklyCheckInFacade } from './weekly-check-in.facade';
+import { addLocalDays, DAYS_PER_WEEK } from './weekly-dates';
 
-const DAYS_PER_WEEK = 7;
 const REFRESH_MS = 60_000;
 function previousWeek(week: CalendarDate): CalendarDate {
     const date = parseLocalDateInputValue(week);
     if (date === null) {
         return week;
     }
-    date.setDate(date.getDate() - DAYS_PER_WEEK);
-    return calendarDate(formatDateInputValue(date));
+    return calendarDate(formatDateInputValue(addLocalDays(date, -DAYS_PER_WEEK)));
 }
 
 @Injectable()
@@ -41,12 +30,11 @@ export class WeeklyAnalysisFacade {
     private readonly route = inject(ActivatedRoute, { optional: true });
     private readonly router = inject(Router, { optional: true });
     public readonly deleting = signal(false);
-    public readonly deleteFailed = signal(false);
     private readonly requested = toSignal(this.route?.queryParamMap.pipe(map(params => params.get('analysisId'))) ?? of(null), {
         initialValue: null,
     });
     public readonly linked = computed(() => this.requested() !== null);
-    private readonly linkId = computed(() => {
+    public readonly linkId = computed(() => {
         const id = this.requested();
         return id !== null && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu.test(id)
             ? entityId<'weekly-analysis'>(id.toLowerCase())
@@ -54,6 +42,8 @@ export class WeeklyAnalysisFacade {
     });
     public readonly week = this.checkIn.selectedWeekStartIso;
     public readonly past = this.checkIn.isSelectedWeekPast;
+    public readonly currentWeekStart = this.checkIn.currentWeekStart;
+    public readonly daysLogged = computed(() => this.checkIn.thisWeek()?.daysLogged);
 
     public readonly lookup = computed(() => (this.past() ? this.week() : previousWeek(this.week())));
     public readonly history = rxResource({
@@ -70,16 +60,15 @@ export class WeeklyAnalysisFacade {
         params: () => (this.before() === undefined ? undefined : { week: this.lookup(), before: this.before() }),
         stream: ({ params }) => this.service.history(params.week, params.before),
     });
-    public readonly page = computed(() => (this.before() === undefined ? this.data() : this.older.value()));
-    public readonly trialOpen = linkedSignal(
-        () => this.past() && this.data()?.selected?.trial === true && this.data()?.selected?.status === 'ready',
-    );
-    private readonly selection = computed(() => {
-        if (this.trialOpen()) {
-            return this.data()?.trial;
+    public readonly page = computed(() => {
+        if (this.before() === undefined) {
+            return this.data();
         }
+        return this.older.hasValue() ? this.older.value() : undefined;
+    });
+    private readonly selection = computed(() => {
         const selected = this.data()?.selected;
-        return this.past() && selected?.trial !== true ? selected : null;
+        return this.past() ? selected : null;
     });
     public readonly details = rxResource({
         params: () => (this.linked() ? this.linkId() : this.selection()?.status === 'ready' ? this.selection()?.id : undefined),
@@ -90,7 +79,6 @@ export class WeeklyAnalysisFacade {
         return period?.id === this.linkId() ? period : null;
     });
     public readonly active = computed(() => (this.linked() ? this.linkedPeriod() : this.selection()));
-    public readonly confirming = linkedSignal({ source: this.active, computation: () => false });
     public readonly linkProblem = computed(() => this.linked() && !this.details.isLoading() && this.linkedPeriod() === null);
     public readonly retryLink = computed(() => {
         const error = this.details.error();
@@ -106,16 +94,42 @@ export class WeeklyAnalysisFacade {
             period => period?.status === 'pending' || period?.status === 'processing',
         ),
     );
-    private readonly erased = signal<string | null>(null);
+    public readonly erased = signal<WeeklyAnalysisId | null>(null);
+    private readonly viewed = signal<ReadonlySet<WeeklyAnalysisId>>(new Set());
     public readonly report = computed(() => {
         const report = this.details.hasValue() ? this.details.value() : undefined;
         return report?.period.status === 'ready' && report.period.id !== this.erased() && report.period.id === this.active()?.id
             ? report
             : null;
     });
-    public readonly ready = computed(() => this.report() !== null);
+    public readonly ready = computed(() => this.report()?.period.trial === false && this.past());
+    public readonly isNew = computed(() => {
+        const period = this.report()?.period;
+        return period !== undefined && this.unread(period);
+    });
+    // Browsing the archive must leave the page's selected week and its preview intact.
+    public readonly browsing = linkedSignal({
+        source: () => ({ week: this.week(), link: this.linkId() }),
+        computation: (): AnalysisPeriod | null => null,
+    });
+    public readonly archive = rxResource({
+        params: () => this.browsing()?.id,
+        stream: ({ params }) => this.service.report(params),
+    });
+    public readonly reading = computed(() => {
+        const period = this.browsing();
+        if (period === null) {
+            return this.report();
+        }
+        const report = this.archive.hasValue() ? this.archive.value() : undefined;
+        return report?.period.status === 'ready' && report.period.id === period.id && period.id !== this.erased() ? report : null;
+    });
+    public readonly readingError = computed(() => (this.browsing() !== null ? this.archive : this.details).error() !== undefined);
+    public readonly readingLoading = computed(() => (this.browsing() !== null ? this.archive : this.details).isLoading());
+    public readonly confirming = linkedSignal({ source: this.reading, computation: () => false });
+    public readonly deleteFailed = linkedSignal({ source: this.reading, computation: () => false });
     public readonly sections = computed(() => {
-        const report = this.report();
+        const report = this.reading();
         return report === null
             ? []
             : [
@@ -125,8 +139,7 @@ export class WeeklyAnalysisFacade {
                   { key: 'FOCUS', items: report.focus === null ? [] : [report.focus] },
               ].filter(section => section.items.length > 0);
     });
-    public toggleTrial(): void {
-        this.trialOpen.set(this.active()?.trial !== true);
+    public clearLink(): void {
         if (this.linked()) {
             void this.router?.navigate([], {
                 relativeTo: this.route,
@@ -137,15 +150,58 @@ export class WeeklyAnalysisFacade {
         }
     }
 
+    private readonly historyRequests = new Subject<void>();
+    public readonly historyRequested = this.historyRequests.asObservable();
+
+    public openHistory(): void {
+        this.before.set(undefined);
+        this.historyRequests.next();
+    }
+
+    public download(): void {
+        const report = this.reading();
+        if (report === null) {
+            return;
+        }
+        const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+        try {
+            const anchor = this.document.createElement('a');
+            anchor.href = url;
+            anchor.download = `weekly-${report.period.localStart}.json`;
+            anchor.click();
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    public unread(period: AnalysisPeriod): boolean {
+        return period.status === 'ready' && !period.viewed && !this.viewed().has(period.id);
+    }
+
+    public markRead(period: AnalysisPeriod): void {
+        if (!this.unread(period)) {
+            return;
+        }
+        this.service
+            .markViewed(period.id)
+            .pipe(
+                catchError(() => EMPTY),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe(() => {
+                this.viewed.update(ids => new Set([...ids, period.id]));
+            });
+    }
+
     public refresh(): void {
         this.history.reload();
-        if (this.linked() && !this.ready()) {
+        if (this.details.error() !== undefined || (this.linked() && this.report() === null)) {
             this.details.reload();
         }
     }
 
     public remove(): void {
-        const id = this.report()?.period.id;
+        const id = this.reading()?.period.id;
         if (id === undefined || !this.confirming() || this.deleting()) {
             return;
         }
@@ -162,12 +218,7 @@ export class WeeklyAnalysisFacade {
             .subscribe({
                 next: () => {
                     if (this.linkId() === id) {
-                        void this.router?.navigate([], {
-                            relativeTo: this.route,
-                            queryParams: { analysisId: null },
-                            queryParamsHandling: 'merge',
-                            replaceUrl: true,
-                        });
+                        this.clearLink();
                     }
                     this.confirming.set(false);
                     this.history.reload();
@@ -204,18 +255,6 @@ export class WeeklyAnalysisFacade {
                 if (start !== null) {
                     this.checkIn.selectedWeek.set(start);
                 }
-            }
-        });
-        afterRenderEffect(() => {
-            const period = this.report()?.period;
-            if (period !== undefined && !period.viewed) {
-                this.service
-                    .markViewed(period.id)
-                    .pipe(
-                        catchError(() => EMPTY),
-                        takeUntilDestroyed(this.destroyRef),
-                    )
-                    .subscribe();
             }
         });
     }

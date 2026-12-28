@@ -1,0 +1,26 @@
+:host {
+    display: grid;
+    min-width: 0;
+    gap: var(--fd-space-xs);
+    align-content: start;
+}
+.row {
+    width: 100%;
+    padding: var(--fd-space-sm) var(--fd-space-xs);
+}
+.label {
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.label span {
+    color: var(--fd-color-text-muted);
+}
+.selected {
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-brand-tint-medium);
+    strong,
+    fd-ui-icon {
+        color: var(--fd-color-primary);
+    }
+}

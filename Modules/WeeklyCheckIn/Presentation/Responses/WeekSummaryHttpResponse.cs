@@ -13,4 +13,12 @@ public sealed record WeekSummaryHttpResponse(
     double? WaistStart,
     double? WaistEnd,
     int TotalHydrationMl,
-    int AvgDailyHydrationMl);
+    int AvgDailyHydrationMl) {
+    public double? AvgLoggedCalories { get; init; }
+    public double? AvgLoggedProteins { get; init; }
+    public double? AvgLoggedFats { get; init; }
+    public double? AvgLoggedCarbs { get; init; }
+    public int? AvgLoggedHydrationMl { get; init; }
+    public int HydrationDaysLogged { get; init; }
+    public IReadOnlyList<WeekDayHttpResponse> Days { get; init; } = [];
+}

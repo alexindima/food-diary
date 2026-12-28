@@ -15,7 +15,8 @@ public sealed class WeeklyCheckInHttpMappingsTests {
         var start = new DateTime(2026, 12, 9, 11, 15, 0, DateTimeKind.Utc);
         var trial = new AnalysisSummary(Guid.NewGuid(), Trial: true, "pending", monday.AddDays(2), monday.AddDays(9),
             start, start.AddDays(7), "Asia/Tokyo", Viewed: false);
-        WeeklyAnalysisHistoryHttpResponse response = new AnalysisHistory(trial, trial, 8, [], monday).ToHttpResponse();
+        WeeklyAnalysisHistoryHttpResponse response = new AnalysisHistory(trial, trial, 8, [], monday, "trial").ToHttpResponse();
+        Assert.Equal("trial", response.Availability);
         Assert.Equal(start.AddDays(7), response.Trial!.EndUtc);
         Assert.Equal(trial.Id, response.Selected!.Id);
         Assert.Equal(8, response.TrialLoggedDays);
@@ -35,7 +36,16 @@ public sealed class WeeklyCheckInHttpMappingsTests {
 
     [Fact]
     public void WeeklyCheckInModel_ToHttpResponse_MapsAllFields() {
-        var thisWeek = new WeekSummaryModel(14000, 2000, 120, 80, 250, 21, 7, 75.0, 74.5, 80.0, 79.5, 14000, 2000);
+        var monday = new DateOnly(2026, 4, 6);
+        var thisWeek = new WeekSummaryModel(14000, 2000, 120, 80, 250, 21, 7, 75.0, 74.5, 80.0, 79.5, 14000, 2000) {
+            AvgLoggedCalories = 2000,
+            AvgLoggedProteins = 120,
+            AvgLoggedFats = 80,
+            AvgLoggedCarbs = 250,
+            AvgLoggedHydrationMl = 2800,
+            HydrationDaysLogged = 5,
+            Days = [new WeekDayModel(monday, 5, 1950, 500, 620, 730, 80, 20)],
+        };
         var lastWeek = new WeekSummaryModel(13000, 1857, 110, 85, 230, 18, 6, 75.5, 75.0, 80.5, 80.0, 12000, 1714);
         var trends = new WeekTrendModel(1000, 10, -5, 20, -0.5, -0.5, 2000, 3);
         var suggestions = new List<string> { "Keep up the good work!", "Try to log more meals" };
@@ -50,6 +60,13 @@ public sealed class WeeklyCheckInHttpMappingsTests {
             () => Assert.Equal(7, response.ThisWeek.DaysLogged),
             () => Assert.Equal(75.0, response.ThisWeek.WeightStart),
             () => Assert.Equal(14000, response.ThisWeek.TotalHydrationMl));
+        Assert.Equal(2000, response.ThisWeek.AvgLoggedCalories);
+        Assert.Equal(120, response.ThisWeek.AvgLoggedProteins);
+        Assert.Equal(80, response.ThisWeek.AvgLoggedFats);
+        Assert.Equal(250, response.ThisWeek.AvgLoggedCarbs);
+        Assert.Equal(2800, response.ThisWeek.AvgLoggedHydrationMl);
+        Assert.Equal(5, response.ThisWeek.HydrationDaysLogged);
+        Assert.Equal(new WeekDayHttpResponse(monday, 5, 1950, 500, 620, 730, 80, 20), Assert.Single(response.ThisWeek.Days));
 
         Assert.Equal(13000, response.LastWeek.TotalCalories);
         Assert.Equal(6, response.LastWeek.DaysLogged);
