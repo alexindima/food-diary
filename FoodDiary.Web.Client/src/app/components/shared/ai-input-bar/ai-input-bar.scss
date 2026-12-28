@@ -566,7 +566,13 @@
                 padding-block-end: var(--fd-space-micro);
 
                 .ai-input-bar__actions {
+                    --fd-button-touch-min-size: var(--fd-size-control-md);
+                    --fd-button-font-size: var(--fd-text-body-nano-size);
                     padding-block-start: 0;
+                }
+
+                .ai-input-bar__history {
+                    --fd-button-height-explicit: var(--fd-size-control-md);
                 }
             }
         }

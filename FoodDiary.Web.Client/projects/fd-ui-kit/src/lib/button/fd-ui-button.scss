@@ -422,7 +422,7 @@
 @media #{variables.$media-phone} {
     // The native button owns focus and hit testing. Paint only the inner surface.
     .fd-ui-button--appearance-compact-action:where(.fd-ui-button--secondary.fd-ui-button--solid) {
-        min-height: var(--fd-size-control-touch);
+        min-height: var(--fd-button-touch-min-size);
         min-width: var(--fd-size-control-touch);
         padding: 0;
         background: transparent;

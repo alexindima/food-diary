@@ -182,7 +182,7 @@ Add `fd-compact-cards` once to the page container shared by the loading and load
 
 Let the card own its insets. For a heading with a full-height action use `--fd-card-padding-top: var(--fd-space-card-action-top)` on `fd-ui-card`. Center the title beside the action. Use a single gap at each divider. Avoid stacking wrapper padding, default paragraph margins and a row minimum height. Let short empty states fit their content, reserving a chart height only where a chart needs it. Use the same tokens for skeletons.
 
-For a quieter secondary action, use `appearance="compact-action"` on a solid secondary `fd-ui-button`. Its visible surface starts at 28px and the native target stays at least 44px high. Keep the whole button in normal flow, including its focus outline. Avoid overlapping hit areas and invisible extensions over adjacent rows.
+For a quieter secondary action, use `appearance="compact-action"` on a solid secondary `fd-ui-button`. Its visible surface starts at 28px and the default target is 44px high. In the two-row phone layout of dashboard meal entry, the manual and history actions use 40px targets with 0.8rem labels. The camera and microphone retain 44px touch targets. Keep the whole button in normal flow, including its focus outline. Avoid overlapping hit areas and invisible extensions over adjacent rows.
 
 Check both styles at 320px, a typical phone width, 767px and 768px. Include Russian and English labels, empty and populated cards, and a touch pointer. Measure the native control, check taps at its edges, and verify that neighboring controls receive their own taps.
 

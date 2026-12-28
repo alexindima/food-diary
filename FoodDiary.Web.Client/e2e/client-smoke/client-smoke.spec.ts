@@ -1877,26 +1877,34 @@ test.describe('phone card density', () => {
             await expect(manual).toBeVisible();
             const face = manual.locator('.fd-ui-button__content');
             await expect(face, 'Manual action has a compact surface').toHaveCSS('min-height', '28px');
-            await expect(manual).toHaveCSS('height', '44px');
+            const history = bar.getByRole('button', { name: 'Recognition history' });
+            await expect(bar.getByRole('button', { name: 'Recognize from photo' })).toHaveCSS('height', '44px');
             await expect(page.locator('.day-summary')).toHaveCSS('padding-top', style === 'modern' ? '2px' : '4px');
             await expect(page.locator('.dashboard__column').first()).toHaveCSS('row-gap', style === 'modern' ? '8px' : '10px');
             await expect(page.locator('.day-summary .info button')).toHaveCSS('width', '44px');
             const input = bar.getByRole('textbox');
             await expect(input).toBeVisible();
-            await expect(bar.getByRole('button', { name: 'Recognition history' })).toHaveCSS('height', '44px');
+            for (const action of [manual, history]) {
+                await expect(action).toHaveCSS('height', '40px');
+                await expect(action).toHaveCSS('font-size', '12.8px');
+                expect(
+                    await action.evaluate(el => {
+                        const rect = el.getBoundingClientRect();
+                        return [rect.top + 1, rect.bottom - 1].every(y =>
+                            el.contains(document.elementFromPoint(rect.left + rect.width / 2, y)),
+                        );
+                    }),
+                ).toBe(true);
+            }
             const button = await dashboardBoundsAsync(manual);
-            expect(
-                await manual.evaluate(el => {
-                    const rect = el.getBoundingClientRect();
-                    return [rect.top + 1, rect.bottom - 1].every(y =>
-                        el.contains(document.elementFromPoint(rect.left + rect.width / 2, y)),
-                    );
-                }),
-            ).toBe(true);
+            const recent = await dashboardBoundsAsync(history);
+            expect(button.x + button.width).toBeLessThanOrEqual(recent.x);
             const top = await dashboardBoundsAsync(input);
             expect(top.y + top.height).toBeLessThanOrEqual(button.y);
             for (const width of [desktopStart - 1, desktopStart]) {
                 await page.setViewportSize({ width, height: 900 });
+                await expect(manual).toHaveCSS('height', '44px');
+                await expect(history).toHaveCSS('height', '44px');
                 await expect(page.locator('.day-summary')).toHaveCSS(
                     'padding-top',
                     width === desktopStart ? '12px' : style === 'modern' ? '2px' : '4px',
