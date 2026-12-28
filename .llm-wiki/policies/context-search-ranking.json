@@ -112,7 +112,8 @@
     "change|changes": ["mutation","update"],
     "utility": ["utils"],
     "identifier|identifiers": ["id"],
-    "english|russian|language|translation": ["i18n","localization","translation","translate"],
+    "english|russian|language": ["i18n","localization","translation"],
+    "translation": ["i18n","localization","translate"],
     "url|urls": ["uri"],
     "consistent": ["check","validate"],
     "replay": ["idempotency","deduplication","duplicate","event"],
@@ -456,7 +457,7 @@
     "создан|созда|adds$": ["create", "creation"],
     "искусств|ии|artificial$|intelligence$": ["ai"],
     "контекст|ranked$": ["context"],
-    "сохраня|storage$": ["store","persist"],
+    "сохраня|storage$|stores$|stored$|storing$": ["store","persist"],
     "дневн|суточн|ежедневн": ["daily"]
   },
   "pathBoosts": [
@@ -1985,16 +1986,6 @@
       "minimumMatches": 3,
       "identityTerms": ["client", "telemetry", "session", "service"],
       "minimumIdentityMatches": 4,
-      "score": 350,
-      "identityScope": "file",
-      "changeTypes": ["Frontend"]
-    },
-    {
-      "id": "token-storage-service-intent",
-      "queryTerms": ["token", "storage", "refresh", "identity"],
-      "minimumMatches": 2,
-      "identityTerms": ["token", "storage", "service"],
-      "minimumIdentityMatches": 3,
       "score": 350,
       "identityScope": "file",
       "changeTypes": ["Frontend"]
