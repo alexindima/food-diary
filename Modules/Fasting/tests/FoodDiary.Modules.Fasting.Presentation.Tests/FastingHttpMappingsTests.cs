@@ -249,7 +249,7 @@ public sealed class FastingHttpMappingsTests {
                 [],
                 CheckInNotes: null,
                 []),
-            new FastingStatsModel(5, 2, 18.4, 66.7, 50.0, DateTime.UtcNow.AddHours(-2), "dizziness"),
+            new FastingStatsModel(5, 2, 18.4, 66.7, 50.0, DateTime.UtcNow.AddHours(-2), "dizziness") { EndedFastCountLast30Days = 6 },
             new FastingInsightsModel(
                 [
                     new FastingMessageModel("mid", "FASTING.PROMPTS.MID_TITLE", "FASTING.PROMPTS.MID_BODY", "neutral"),
@@ -269,6 +269,7 @@ public sealed class FastingHttpMappingsTests {
         Assert.Multiple(
             () => Assert.Equal(sessionId, response.CurrentSession!.Id),
             () => Assert.Equal(5, response.Stats.TotalCompleted),
+            () => Assert.Equal(6, response.Stats.EndedFastCountLast30Days),
             () => Assert.Equal(66.7, response.Stats.CompletionRateLast30Days),
             () => Assert.Equal("dizziness", response.Stats.TopSymptom));
         Assert.Single(response.Insights.Alerts);

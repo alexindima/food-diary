@@ -93,6 +93,8 @@ button {
 .notes button {
     color: var(--fd-color-primary-600);
     font-weight: var(--fd-font-weight-semibold);
+    text-align: start;
+    text-wrap: balance;
 }
 .actions {
     display: flex;
@@ -158,8 +160,16 @@ button {
         flex-wrap: wrap;
     }
 }
+@container fasting (max-width: 360px) {
+    .notes button {
+        font-size: calc(var(--fd-font-size-base) * 0.75);
+    }
+}
 @container fasting (max-width: 322px) {
     .actions {
         grid-template-columns: 1fr;
+    }
+    .notes button fd-ui-icon:first-child {
+        display: none;
     }
 }

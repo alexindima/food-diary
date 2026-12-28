@@ -151,52 +151,61 @@ describe('FastingRedesignPreviewComponent', () => {
         expect(durations()).toEqual([`2 ${hoursLabel}`, `1 ${hoursLabel}`]);
     });
 
-    it('shows no wellbeing result until the session has a check-in', () => {
+    it('links to session details without inferring wellbeing from an incomplete score', () => {
         fixture.componentRef.setInput('session', createSession({ moodLevel: 5 }));
 
-        expect(component['wellbeingKey']()).toBe('FASTING.REDESIGN.WELLBEING_EMPTY');
-    });
-
-    it('shows recorded symptoms instead of calling the wellbeing steady', () => {
-        fixture.componentRef.setInput('session', createSession({ symptoms: ['dizziness'], hungerLevel: 3, energyLevel: 3, moodLevel: 3 }));
-        expect(component['wellbeingKey']()).toBe('FASTING.REDESIGN.WELLBEING_SYMPTOMS');
-    });
-
-    it('treats feeling good as positive feedback rather than a warning symptom', () => {
-        fixture.componentRef.setInput('session', createSession({ symptoms: ['good'] }));
-        expect(component['wellbeingKey']()).toBe('FASTING.REDESIGN.WELLBEING_GOOD');
-    });
-
-    it('keeps a real warning visible alongside a good check-in', () => {
-        fixture.componentRef.setInput('session', createSession({ symptoms: ['good', 'dizziness'] }));
-        expect(component['wellbeingKey']()).toBe('FASTING.REDESIGN.WELLBEING_SYMPTOMS');
+        expect(component['wellbeing']().key).toBe('FASTING.REDESIGN.SESSION_DETAILS_TITLE');
     });
 
     it.each([
-        { hungerLevel: 1, expected: 'FASTING.REDESIGN.WELLBEING_GOOD' },
-        { hungerLevel: 5, expected: 'FASTING.REDESIGN.WELLBEING_NEUTRAL' },
-    ])('counts hunger $hungerLevel inversely in both session and check-in wellbeing', ({ hungerLevel, expected }) => {
-        const scores = { hungerLevel, energyLevel: 4, moodLevel: 4 };
+        { symptoms: ['dizziness'], expected: 'FASTING.REDESIGN.WELLBEING_SYMPTOMS' },
+        { symptoms: ['good'], expected: 'FASTING.REDESIGN.WELLBEING_GOOD' },
+        { symptoms: ['good', 'dizziness'], expected: 'FASTING.REDESIGN.WELLBEING_SYMPTOMS' },
+    ])('keeps recorded symptoms visible for $symptoms', ({ symptoms, expected }) => {
+        fixture.componentRef.setInput('session', createSession({ symptoms }));
+        expect(component['wellbeing']().key).toBe(expected);
+    });
+
+    it('shows the latest raw ratings even after a much better check-in and for legacy sessions', () => {
+        const scores = { hungerLevel: 5, energyLevel: 1, moodLevel: 1 };
         const time = utcInstant('2026-08-11T16:00:00Z');
+        const expected = { key: 'FASTING.REDESIGN.WELLBEING_RATINGS', params: { hunger: 5, energy: 1, mood: 1, max: 5 } };
         fixture.componentRef.setInput('session', createSession({ ...scores, checkInAtUtc: time }));
-        expect(component['wellbeingKey']()).toBe(expected);
+        expect(component['wellbeing']()).toEqual(expected);
 
-        fixture.componentRef.setInput(
-            'session',
-            createSession({
-                checkIns: [
-                    {
-                        id: 'check-in-1',
-                        checkedInAtUtc: time,
-                        ...scores,
-                        symptoms: [],
-                        notes: null,
-                    },
-                ],
-            }),
-        );
+        const latest = { id: 'new', checkedInAtUtc: time, ...scores, symptoms: [], notes: null };
+        const earlier = { ...latest, id: 'old', checkedInAtUtc: '2026-08-11T15:00:00Z', hungerLevel: 1, energyLevel: 5, moodLevel: 5 };
+        for (const checkIns of [
+            [earlier, latest],
+            [latest, earlier],
+        ]) {
+            fixture.componentRef.setInput('session', createSession({ checkIns }));
+            expect(component['wellbeing']()).toEqual(expected);
+        }
+    });
 
-        expect(component['wellbeingKey']()).toBe(expected);
+    it('shows real zero rates only after an ended fast in the period, independently of a check-in or an older success', () => {
+        fixture.componentRef.setInput('session', createSession());
+        const stats = {
+            totalCompleted: 1,
+            currentStreak: 0,
+            averageDurationHours: 0,
+            completionRateLast30Days: 0,
+            checkInRateLast30Days: 0,
+            lastCheckInAtUtc: '2026-08-11T16:00:00Z',
+            topSymptom: null,
+        };
+        const host = fixture.nativeElement as HTMLElement;
+        for (const empty of [stats, { ...stats, endedFastCountLast30Days: 0 }]) {
+            fixture.componentRef.setInput('stats', empty);
+            fixture.detectChanges();
+            expect(host.querySelector('.fasting-redesign__summary-metrics')).toBeNull();
+        }
+
+        fixture.componentRef.setInput('stats', { ...stats, endedFastCountLast30Days: 1 });
+        fixture.detectChanges();
+        const metrics = host.querySelectorAll('.fasting-redesign__summary-metrics strong');
+        expect(Array.from(metrics, metric => metric.textContent.trim()).slice(0, 2)).toEqual(['0%', '0%']);
     });
 
     it('describes an extended fast without promising a following eating phase', () => {

@@ -59,6 +59,7 @@ export type FastingStats = {
     totalCompleted: number;
     currentStreak: number;
     averageDurationHours: number;
+    endedFastCountLast30Days?: number;
     completionRateLast30Days: number;
     checkInRateLast30Days: number;
     lastCheckInAtUtc: string | null;

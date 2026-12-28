@@ -143,22 +143,26 @@ describe('Dashboard fasting card timing and older cyclic plans', () => {
         fixture.destroy();
         vi.useRealTimers();
     });
-    it('shows the same break after an eight-hour eating window as the fasting page', () => {
+    it('shows the break on the timer and keeps the original eating window in the cyclic plan', () => {
         const windowHours = 8;
+        fixture.componentRef.setInput('timeZone', 'Europe/Moscow');
         fixture.componentRef.setInput('session', {
             ...createSession(),
             planType: 'Cyclic',
             occurrenceKind: 'EatDay',
             plannedDurationHours: windowHours,
-            cyclicFastDays: 1,
-            cyclicEatDays: 2,
-            cyclicPhaseDayNumber: 1,
         });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('h3')?.textContent).toContain('FASTING.PHASES.BREAK');
         expect(host.querySelector('.dashboard-fasting-card__timer')?.textContent).toContain('FASTING.PHASES.NEXT_DAY');
         expect(host.querySelector('.dashboard-fasting-card__clock')?.textContent).toContain('12:00:00');
+
+        openPlan(fixture);
+        const currentDay = host.querySelector('fd-fasting-plan [aria-current="step"]');
+        expect(currentDay).toBeInstanceOf(HTMLLIElement);
+        expect(currentDay?.textContent.replaceAll(/\s+/gu, ' ')).toContain('FASTING.REDESIGN.EAT_DAY_SHORT · 8 FASTING.HOURS');
+        expect(currentDay?.querySelector('.stamp')?.textContent).toContain('03:00');
     });
     it('caps the displayed progress and labels overtime after an extended fast reaches its target', () => {
         fixture.componentRef.setInput('session', { ...createSession(), startedAtUtc: utcInstant('2026-04-11T12:00:00Z') });

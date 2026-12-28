@@ -2066,7 +2066,7 @@ describe('Fasting history pagination during a concurrent history change', () => 
         expect(history.textContent).not.toContain('FASTING.LOAD_MORE_HISTORY');
         refreshedRow.click();
         redraw(harness);
-        expect(document.querySelector(FASTING_HISTORY_DIALOG)).toBeNull();
+        expect(history.style.visibility).toBe('hidden');
 
         const details = getDialog(FASTING_DETAILS_DIALOG);
         expect(details.querySelector('fd-fasting-check-in-chart')).not.toBeNull();
@@ -2076,6 +2076,11 @@ describe('Fasting history pagination during a concurrent history change', () => 
         getButton(details, 'COMMON.CLOSE').click();
         redraw(harness);
         expect(document.querySelector(FASTING_DETAILS_DIALOG)).toBeNull();
+        expect(getDialog(FASTING_HISTORY_DIALOG)).toBe(history);
+        expect(history.style.visibility).toBe('');
+        expect(history.querySelectorAll(FASTING_HISTORY_ROW)).toHaveLength(pageSize * middlePage + 1);
+        expect(history.querySelectorAll(FASTING_HISTORY_ROW)[pageSize - 1]).toBe(refreshedRow);
+        expect(api.getHistory).toHaveBeenCalledTimes(2);
     });
 });
 

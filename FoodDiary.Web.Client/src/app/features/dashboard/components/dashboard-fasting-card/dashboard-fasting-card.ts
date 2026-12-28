@@ -69,12 +69,15 @@ export class DashboardFastingCardComponent {
     });
     private readonly currentMinute = computed(() => Math.floor(this.now().getTime() / MS_PER_MINUTE));
     protected readonly minuteOfDay = computed(() => fastingMinute(new Date(this.currentMinute() * MS_PER_MINUTE), this.timeZone()));
-    protected readonly timeline = computed(() => {
+    protected readonly planTimeline = computed(() => {
         const session = this.session();
         const start = session !== null ? Date.parse(session.startedAtUtc) : Number.NaN;
         const end = session === null || session.endedAtUtc === null ? this.now().getTime() : Date.parse(session.endedAtUtc);
         const elapsed = Number.isFinite(end - start) ? Math.max(0, end - start) : 0;
-        const timeline = buildFastingTimeline(session, elapsed);
+        return buildFastingTimeline(session, elapsed);
+    });
+    protected readonly timeline = computed(() => {
+        const timeline = this.planTimeline();
         const pause = this.pause();
         if (pause === null) {
             return timeline;
@@ -94,7 +97,7 @@ export class DashboardFastingCardComponent {
     protected readonly protocol = computed(() => {
         this.language();
         const session = this.session();
-        const axis = this.timeline();
+        const axis = this.planTimeline();
         if (session === null) {
             return '';
         }

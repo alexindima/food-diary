@@ -466,8 +466,6 @@ export class FastingPageComponent {
         this.closeDialogOnDestroy(dialog);
     }
 
-    private openHistoryDialog?: FdUiDialogRef<FastingHistoryDialogComponent, void>;
-
     protected openHistory(): void {
         const dialog = this.dialogService.open<FastingHistoryDialogComponent, FastingHistoryDialogData, void>(
             FastingHistoryDialogComponent,
@@ -481,8 +479,8 @@ export class FastingPageComponent {
                     canLoadMoreHistory: this.canLoadMoreHistory,
                     isLoadingMoreHistory: this.isLoadingMoreHistory,
                     historyError: this.facade.historyError,
-                    onSessionOpen: session => {
-                        this.openSessionDetails(session);
+                    onSessionOpen: (session, onClose) => {
+                        this.openSessionDetails(session, onClose);
                     },
                     onHistoryLoadMore: () => {
                         this.loadMoreHistory();
@@ -490,17 +488,10 @@ export class FastingPageComponent {
                 },
             },
         );
-        this.openHistoryDialog = dialog;
-        dialog
-            .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                this.openHistoryDialog = undefined;
-            });
         this.closeDialogOnDestroy(dialog);
     }
 
-    protected openSessionDetails(session: FastingSession): void {
+    protected openSessionDetails(session: FastingSession, onClose?: (planApplied: boolean) => void): void {
         const checkIns = [...this.getSessionCheckIns(session)].sort((a, b) => Date.parse(a.checkedInAtUtc) - Date.parse(b.checkedInAtUtc));
         const repeatPlan = planFromSession(session, this.plan() ?? DEFAULT_FASTING_PLAN);
         const dialog = this.dialogService.open<FastingSessionDetailsDialogComponent, FastingSessionDetailsDialogData, 'repeat'>(
@@ -525,11 +516,12 @@ export class FastingPageComponent {
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                if (result === 'repeat' && !this.isActive() && !this.isStarting() && isFastingPlan(repeatPlan)) {
-                    this.openHistoryDialog?.close();
+                const applyPlan = result === 'repeat' && !this.isActive() && !this.isStarting() && isFastingPlan(repeatPlan);
+                if (applyPlan) {
                     this.facade.applyPlan(repeatPlan);
                     this.toastService.success(this.translateService.instant('FASTING.PLAN.APPLIED'));
                 }
+                onClose?.(applyPlan);
             });
         this.closeDialogOnDestroy(dialog);
     }

@@ -20,12 +20,18 @@ export class FastingRedesignInsightsComponent {
     public readonly currentLocale = input.required<string>();
     protected readonly personalSummary = computed(() => {
         const stats = this.stats();
+        if (stats === null) {
+            return false;
+        }
+        if (stats.endedFastCountLast30Days !== undefined) {
+            return stats.endedFastCountLast30Days > 0;
+        }
+        // Older APIs expose only the aggregates. The latest check-in can be active or outside the period.
         return (
-            stats !== null &&
-            (stats.completionRateLast30Days > 0 ||
-                stats.checkInRateLast30Days > 0 ||
-                stats.lastCheckInAtUtc !== null ||
-                stats.topSymptom !== null)
+            stats.averageDurationHours > 0 ||
+            stats.completionRateLast30Days > 0 ||
+            stats.checkInRateLast30Days > 0 ||
+            stats.topSymptom !== null
         );
     });
     protected readonly topSymptomLabelKey = computed(() => {

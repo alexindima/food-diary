@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, signal, type WritableSignal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal, untracked, type WritableSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -224,9 +224,30 @@ export class FastingFacade {
         this.destroyRef.onDestroy(() => {
             this.stopTimer();
         });
+        effect(onCleanup => {
+            const request = this.overviewRefreshRequest();
+            if (request === undefined || this.overviewRefresh.error() === undefined) {
+                return;
+            }
+            const toast = untracked(() =>
+                this.toastService.error(this.translateService.instant('FASTING.OVERVIEW_REFRESH_ERROR'), {
+                    action: this.translateService.instant('ERRORS.RETRY'),
+                }),
+            );
+            const action = toast.onAction().subscribe(() => {
+                if (this.overviewRefreshRequest() === request) {
+                    this.refreshOverview();
+                }
+            });
+            onCleanup(() => {
+                action.unsubscribe();
+                toast.dismiss();
+            });
+        });
     }
 
     public initialize(): void {
+        this.cancelOverviewRefresh();
         this.requestError.set(null);
         this.initialOverviewRequest.update(version => (version ?? 0) + 1);
     }
@@ -295,11 +316,10 @@ export class FastingFacade {
         const request = start === undefined ? this.fastingService.start(intent) : this.fastingService.start(intent, start);
         this.trackRequest(this.isStarting, request, session => {
             if (session === null) {
-                this.cancelOverviewRefresh();
                 this.initialize();
                 return;
             }
-            this.applyCurrentSessionUpdate(session);
+            this.applySessionReceipt(session);
             this.frontendObservability.recordFastingLifecycleEvent('session.started', {
                 sessionId: session.id,
                 protocol: session.protocol,
@@ -324,7 +344,7 @@ export class FastingFacade {
 
         this.trackRequest(this.isEnding, this.fastingService.end(confirmed), session => {
             // A successful End request returns a terminal occurrence.
-            this.applyCompletedSessionUpdate(session);
+            this.applySessionReceipt(session);
             this.frontendObservability.recordFastingLifecycleEvent('session.completed', {
                 sessionId: session.id,
                 protocol: session.protocol,
@@ -444,7 +464,7 @@ export class FastingFacade {
 
         const additionalHours = this.clampFastingHours(hours);
         this.trackRequest(this.isExtending, this.fastingService.extend({ additionalHours }, activeSession), session => {
-            this.applyCurrentSessionUpdate(session);
+            this.applySessionReceipt(session);
         });
     }
 
@@ -462,10 +482,8 @@ export class FastingFacade {
         this.trackRequest(this.isReducing, this.fastingService.reduceTarget({ reducedHours }, activeSession), session => {
             if (session.endedAtUtc !== null) {
                 this.resetDraftState();
-                this.applyCompletedSessionUpdate(session);
-            } else {
-                this.applyCurrentSessionUpdate(session);
             }
+            this.applySessionReceipt(session);
         });
     }
 
@@ -504,7 +522,7 @@ export class FastingFacade {
                     return;
                 }
                 const { checkInAtUtc, hungerLevel, energyLevel, moodLevel, symptoms, checkInNotes, checkIns } = updated;
-                this.applyCurrentSessionUpdate({
+                this.applySessionReceipt({
                     ...current,
                     checkInAtUtc,
                     hungerLevel,
@@ -585,24 +603,24 @@ export class FastingFacade {
 
     public skipCyclicDay(): void {
         const activeSession = this.currentSession();
-        if (activeSession?.endedAtUtc !== null) {
+        if (this.isUpdatingCycle() || activeSession?.endedAtUtc !== null) {
             return;
         }
 
         this.trackRequest(this.isUpdatingCycle, this.fastingService.skipCyclicDay(activeSession.id), session => {
-            this.applyCurrentSessionUpdate(session);
+            this.applySessionReceipt(session);
             this.refreshOverview();
         });
     }
 
     public postponeCyclicDay(): void {
         const activeSession = this.currentSession();
-        if (activeSession?.endedAtUtc !== null) {
+        if (this.isUpdatingCycle() || activeSession?.endedAtUtc !== null) {
             return;
         }
 
         this.trackRequest(this.isUpdatingCycle, this.fastingService.postponeCyclicDay(activeSession.id), session => {
-            this.applyCurrentSessionUpdate(session);
+            this.applySessionReceipt(session);
             this.refreshOverview();
         });
     }
@@ -638,7 +656,6 @@ export class FastingFacade {
     }
 
     private reloadAfterSessionConflict(): void {
-        this.cancelOverviewRefresh();
         this.stopTimer();
         this.currentSession.set(null);
         this.initialize();
@@ -665,12 +682,16 @@ export class FastingFacade {
         this.startTimer(overview.currentSession?.endedAtUtc === null || this.hasDailyWindow());
     }
 
-    private applyHistoryOverview(firstPage: FastingOverview['history']): void {
-        const previous = this.historyFirstPage;
-        this.historyFirstPage = firstPage;
+    private cancelHistoryRequest(): void {
         this.requestedHistory.set(undefined);
         this.historyResource.set(undefined);
         this.historyError.set(null);
+    }
+
+    private applyHistoryOverview(firstPage: FastingOverview['history']): void {
+        const previous = this.historyFirstPage;
+        this.historyFirstPage = firstPage;
+        this.cancelHistoryRequest();
 
         const sameFirstPage =
             previous?.page === firstPage.page &&
@@ -691,35 +712,19 @@ export class FastingFacade {
         this.historyTotalPages.set(firstPage.totalPages);
     }
 
-    private applyCurrentSessionUpdate(session: FastingSession): void {
+    private applySessionReceipt(session: FastingSession): void {
+        this.initialOverviewRequest.set(undefined);
         this.cancelOverviewRefresh();
-        this.currentSession.set(session);
-        this.syncCheckInFromSession(session);
-        this.upsertHistorySession(session);
-        this.startTimer();
-    }
-
-    private applyCompletedSessionUpdate(session: FastingSession): void {
-        this.cancelOverviewRefresh();
-        this.stopTimer();
-        this.currentSession.set(null);
-        this.syncCheckInFromSession(null);
-        this.history.update(rows => [session, ...rows.filter(row => row.id !== session.id)]);
-        this.startTimer(this.hasDailyWindow());
-        this.insightsData.update(current => ({ ...current, alerts: [] }));
-    }
-
-    private upsertHistorySession(session: FastingSession): void {
-        this.history.update(current => {
-            const existingIndex = current.findIndex(item => item.id === session.id);
-            if (existingIndex === -1) {
-                return current;
-            }
-
-            const next = [...current];
-            next[existingIndex] = session;
-            return next;
-        });
+        this.cancelHistoryRequest();
+        const current = session.endedAtUtc === null ? session : null;
+        this.currentSession.set(current);
+        this.syncCheckInFromSession(current);
+        // A cyclic transition returns only the new session. The overview supplies the previous day's final status.
+        this.history.update(rows => [session, ...rows.filter(row => row.id !== session.id && row.status !== 'Active')]);
+        this.startTimer(current !== null || this.hasDailyWindow());
+        if (current === null) {
+            this.insightsData.update(previous => ({ ...previous, alerts: [] }));
+        }
     }
 
     private syncCheckInFromSession(session: FastingSession | null): void {

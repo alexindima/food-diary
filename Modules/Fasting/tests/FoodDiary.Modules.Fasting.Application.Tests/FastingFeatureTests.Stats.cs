@@ -27,7 +27,26 @@ public partial class FastingFeatureTests {
         ResultAssert.Success(result);
         Assert.Equal(0, result.Value.TotalCompleted);
         Assert.Equal(0, result.Value.CurrentStreak);
+        Assert.Equal(1, result.Value.EndedFastCountLast30Days);
         Assert.Equal(0, result.Value.CompletionRateLast30Days);
+    }
+
+    [Fact]
+    public async Task FirstCheckInAndOlderFast_DoNotSupplyADenominatorForRecentRatesAsync() {
+        var owner = UserId.New();
+        var rows = new InMemoryFastingOccurrenceRepository();
+        var older = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, FixedNow.AddDays(-40), 1, 16);
+        older.Complete(older.StartedAtUtc.AddHours(16));
+        var active = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, FixedNow.AddHours(-1), 1, 16);
+        active.UpdateCheckIn(5, 1, 1, [], checkInNotes: null, FixedNow);
+        rows.StoredOccurrences.AddRange([older, active]);
+        FastingAnalyticsService service = Analytics(rows, new InMemoryFastingCheckInRepository());
+
+        (FastingStatsModel stats, _) = await service.GetStatsAsync(owner, FixedNow, CancellationToken.None);
+
+        Assert.Equal(FixedNow, stats.LastCheckInAtUtc);
+        Assert.Equal(1, stats.TotalCompleted);
+        Assert.Equal(0, stats.EndedFastCountLast30Days);
     }
 
     [Theory]
@@ -101,6 +120,7 @@ public partial class FastingFeatureTests {
         Assert.All(week.Skip(1), day => Assert.Equal(0, day.SessionCount));
         Assert.Equal(1, stats.CurrentStreak);
         Assert.Equal(12, stats.TotalCompleted);
+        Assert.Equal(13, stats.EndedFastCountLast30Days);
         Assert.Equal(92.3, stats.CheckInRateLast30Days);
         Assert.Equal(92.3, stats.CompletionRateLast30Days);
     }
@@ -120,6 +140,7 @@ public partial class FastingFeatureTests {
         (FastingStatsModel stats, _) = await service.GetStatsAsync(owner, FixedNow, CancellationToken.None);
 
         Assert.Equal(100, stats.CompletionRateLast30Days);
+        Assert.Equal(1, stats.EndedFastCountLast30Days);
         Assert.Equal(2, stats.AverageDurationHours);
     }
 }

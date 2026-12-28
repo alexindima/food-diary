@@ -516,6 +516,7 @@ function createOverview(): {
     };
     stats: {
         averageDurationHours: number;
+        endedFastCountLast30Days: number;
         checkInRateLast30Days: number;
         completionRateLast30Days: number;
         currentStreak: number;
@@ -530,6 +531,7 @@ function createOverview(): {
             totalCompleted: 1,
             currentStreak: 1,
             averageDurationHours: 16,
+            endedFastCountLast30Days: 2,
             completionRateLast30Days: 100,
             checkInRateLast30Days: 50,
             lastCheckInAtUtc: '2026-04-12T10:00:00Z',

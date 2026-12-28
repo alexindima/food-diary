@@ -9,7 +9,7 @@
     @if (current && panel() === 'plan') {
         <fd-fasting-plan
             [session]="current"
-            [timeline]="phase"
+            [timeline]="planTimeline()"
             [timeZone]="timeZone()"
             [protocol]="protocol()"
             (closePanel)="closePanel()"

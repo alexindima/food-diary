@@ -301,10 +301,64 @@ describe('FastingPageComponent rendered history', () => {
         expect(history.textContent).not.toContain('FASTING.LOAD_MORE_HISTORY');
         expect(history.querySelector('[role="alert"]')?.textContent).toContain('FASTING.REQUEST_ERROR');
 
-        history.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.click();
-        expect(dialogRef.close).toHaveBeenCalledOnce();
+        const details = new Subject<undefined>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => details });
+        const row = requiredItem(history.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]'), 0);
+        row.click();
+        TestBed.tick();
+        expect(history.inert).toBe(true);
         expect(dialogService.open.mock.lastCall).toMatchObject([FastingSessionDetailsDialogComponent, { data: { session: historical } }]);
+
+        details.next(undefined);
+        details.complete();
+        TestBed.tick();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+        expect(history.inert).toBe(false);
+        expect(history.querySelector('button[aria-haspopup="dialog"]')).toBe(row);
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
     });
+
+    it('closes history when the selected session plan is applied', () => {
+        const historical = {
+            ...createHistorySession('historical', 0),
+            endedAtUtc: utcInstant('2026-04-13T06:00:00Z'),
+            status: 'Completed' as const,
+        };
+        facade.history.set([historical]);
+        component['openHistory']();
+        const history = renderHistoryDialog();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of('repeat') });
+        requiredItem(history.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]'), 0).click();
+
+        expect(facade.applyPlan).toHaveBeenCalledOnce();
+        expect(dialogRef.close).toHaveBeenCalledOnce();
+    });
+
+    it('closes both dialogs on navigation and ignores a late session result', () => {
+        const history = new Subject<undefined>();
+        const details = new Subject<'repeat'>();
+        const closeHistory = vi.fn();
+        const closeDetails = vi.fn();
+        dialogService.open
+            .mockReturnValueOnce({ afterClosed: () => history, close: closeHistory })
+            .mockReturnValueOnce({ afterClosed: () => details, close: closeDetails });
+        component['openHistory']();
+        const options = requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FastingHistoryDialogData };
+        const onClose = vi.fn();
+        options.data.onSessionOpen(createHistorySession('selected', 0), onClose);
+        fixture.destroy();
+        expect(closeHistory).toHaveBeenCalledOnce();
+        expect(closeDetails).toHaveBeenCalledOnce();
+        details.next('repeat');
+        details.complete();
+        history.complete();
+        expect(onClose).not.toHaveBeenCalled();
+        expect(facade.applyPlan).not.toHaveBeenCalled();
+    });
+});
+
+describe('FastingPageComponent history rows', () => {
+    beforeEach(createComponentAsync);
 
     it('groups appended sessions by start month in the same profile time zone as the displayed date', () => {
         const boundary = {

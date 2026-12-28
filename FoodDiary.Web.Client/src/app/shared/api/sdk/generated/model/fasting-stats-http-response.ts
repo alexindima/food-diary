@@ -13,6 +13,7 @@ export interface FastingStatsHttpResponse {
     checkInRateLast30Days?: number;
     completionRateLast30Days?: number;
     currentStreak?: number;
+    endedFastCountLast30Days?: number;
     lastCheckInAtUtc?: string | null;
     topSymptom?: string | null;
     totalCompleted?: number;

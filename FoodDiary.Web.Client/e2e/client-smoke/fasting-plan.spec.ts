@@ -395,6 +395,66 @@ test('fasting history keeps the duration on one line and opens the selected sess
     await expect(details.locator('.period')).toContainText('05:00');
     await expect(details.locator('.period')).toContainText('21:40');
     await expect(details.locator('.period').getByText(/2026/)).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(recent).toBeFocused();
+    await expect(details).toBeHidden();
+});
+
+test('fasting history restores focus and scroll on a loaded page until a plan is chosen', async ({ page }) => {
+    const pageSize = 10;
+    const recordCount = 16;
+    const firstDay = 18;
+    const records = Array.from({ length: recordCount }, (_, index) => {
+        const day = `2026-11-${String(firstDay - index).padStart(2, '0')}`;
+        return session(day, `${day}T02:00:00Z`, `${day}T18:00:00Z`);
+    });
+    const pagination = { limit: pageSize, totalPages: 2, totalItems: records.length };
+    const first = records.slice(0, pageSize);
+    const initial = { ...overview(null, first), history: { ...pagination, page: 1, data: first } };
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), initial)),
+    );
+    const more = { ...pagination, page: 2, data: records.slice(pageSize) };
+    const requests: string[] = [];
+    await page.route('**/api/v1/fasting/history*', async route => {
+        requests.push(route.request().url());
+        await route.fulfill(jsonFixture(contract, 'GET', route.request().url(), more));
+    });
+    await page.setViewportSize(PHONE);
+    await page.goto('/fasting');
+    await page.getByRole('button', { name: 'История', exact: true }).click();
+    const history = page.locator('fd-fasting-history-dialog');
+    const rows = history.locator('.fasting-history-dialog__row');
+    const body = history.locator('.fd-ui-dialog__body');
+    const row = rows.last();
+    const details = page.locator('fd-fasting-session-details-dialog');
+    await history.getByRole('button', { name: /Загрузить ещ/ }).click();
+    await expect(rows).toHaveCount(recordCount);
+    await row.scrollIntoViewIfNeeded();
+    const position = await body.evaluate(node => node.scrollTop);
+    expect(position).toBeGreaterThan(0);
+    for (const close of ['footer', 'header', 'back']) {
+        await row.click();
+        await expect(details).toBeVisible();
+        await expect(history).toBeHidden();
+        if (close === 'back') {
+            await page.goBack();
+        } else if (close === 'header') {
+            await details.locator('.fd-ui-dialog__close-button').click();
+        } else {
+            await details.locator('.fd-ui-dialog__footer').getByRole('button', { name: 'Закрыть' }).click();
+        }
+        await expect(details).toBeHidden();
+        await expect(row).toBeFocused();
+        await expect(rows).toHaveCount(recordCount);
+        expect(await body.evaluate(node => node.scrollTop)).toBe(position);
+    }
+    expect(requests).toHaveLength(1);
+    await row.click();
+    await details.getByRole('button', { name: 'Выбрать режим' }).click();
+    await expect(details).toHaveCount(0);
+    await expect(history).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Начать сейчас' })).toBeVisible();
 });
 
 test('fasting session details keep ratings and the plan action accessible without starting a fast', async ({ page }, info) => {

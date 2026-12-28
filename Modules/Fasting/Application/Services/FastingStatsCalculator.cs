@@ -47,7 +47,9 @@ internal static class FastingStatsCalculator {
             total, streak, Math.Round(averageHours, 1, MidpointRounding.ToEven),
             Percent(ended.Count(HasReachedTarget), ended.Length),
             Percent(ended.Count(static row => row.LatestCheckIn is not null), ended.Length),
-            lastCheckIn, GetTopSymptom(ended));
+            lastCheckIn, GetTopSymptom(ended)) {
+            EndedFastCountLast30Days = ended.Length,
+        };
 
         DateOnly monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
         ILookup<DateOnly, FastingOccurrenceAnalysis> byDay = ended.ToLookup(row => LocalCalendar.DateAt(row.Occurrence.StartedAtUtc, zone));

@@ -3276,6 +3276,10 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "endedFastCountLast30Days": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "lastCheckInAtUtc": {
                         "format": "date-time",
                         "nullable": true,

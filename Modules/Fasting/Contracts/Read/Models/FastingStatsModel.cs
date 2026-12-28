@@ -7,4 +7,6 @@ public sealed record FastingStatsModel(
     double CompletionRateLast30Days,
     double CheckInRateLast30Days,
     DateTime? LastCheckInAtUtc,
-    string? TopSymptom);
+    string? TopSymptom) {
+    public int EndedFastCountLast30Days { get; init; }
+}

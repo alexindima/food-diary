@@ -32,7 +32,7 @@ import { FastingRedesignInsightsComponent } from './fasting-redesign-insights';
 import { FastingRedesignNoteComponent } from './fasting-redesign-note';
 import { FastingStripComponent } from './fasting-redesign-strip';
 
-type FastingFlowView = {
+type FastingLabel = {
     key: string;
     params: Record<string, number>;
 };
@@ -40,7 +40,6 @@ type FastingFlowView = {
 const COMPLETE_PROGRESS = 100;
 const LEFT_LABEL_LIMIT = 35;
 const RIGHT_LABEL_LIMIT = 72;
-const GOOD_WELLBEING_LEVEL = 4;
 const RECENT_SESSIONS_LIMIT = 3;
 const RHYTHM_DAY_COUNT = 7;
 const DEFAULT_CYCLIC_FAST_HOURS = 16;
@@ -271,7 +270,7 @@ export class FastingRedesignPreviewComponent {
         }
         return { mode: session.planType === 'Extended' ? 'extended' : 'intermittent', durationHours: session.plannedDurationHours };
     });
-    protected readonly flowView = computed<FastingFlowView>((): FastingFlowView => {
+    protected readonly flowView = computed<FastingLabel>((): FastingLabel => {
         const protocol = this.displayedProtocol();
         if (protocol.mode === 'cyclic') {
             return { key: 'FASTING.REDESIGN.CYCLIC_FLOW', params: { fastDays: protocol.fastDays, eatDays: protocol.eatDays } };
@@ -306,24 +305,39 @@ export class FastingRedesignPreviewComponent {
 
         return new Date(new Date(session.startedAtUtc).getTime() + session.plannedDurationHours * MS_PER_HOUR);
     });
-    protected readonly wellbeingKey = computed(() => {
+    protected readonly showNotes = computed(() => {
+        const session = this.session();
+        return (
+            session !== null &&
+            (session.checkInAtUtc !== null || session.checkIns.length > 0 || Boolean(session.notes) || Boolean(session.checkInNotes))
+        );
+    });
+    protected readonly wellbeing = computed((): FastingLabel => {
         const session = this.session();
         if (session === null) {
-            return 'FASTING.REDESIGN.WELLBEING_EMPTY';
+            return { key: 'FASTING.REDESIGN.SESSION_DETAILS_TITLE', params: {} };
         }
 
         const symptoms = [...session.symptoms, ...session.checkIns.flatMap(checkIn => checkIn.symptoms)];
         if (symptoms.some(symptom => symptom !== 'good')) {
-            return 'FASTING.REDESIGN.WELLBEING_SYMPTOMS';
+            return { key: 'FASTING.REDESIGN.WELLBEING_SYMPTOMS', params: {} };
         }
 
-        const checkInScores = getWellbeingScores(session);
-        if (checkInScores.length === 0) {
-            return symptoms.includes('good') ? 'FASTING.REDESIGN.WELLBEING_GOOD' : 'FASTING.REDESIGN.WELLBEING_EMPTY';
+        const latest = session.checkIns.reduce<FastingSession['checkIns'][number] | null>(
+            (current, item) => (current === null || Date.parse(item.checkedInAtUtc) > Date.parse(current.checkedInAtUtc) ? item : current),
+            null,
+        );
+        const ratings = latest ?? (session.checkInAtUtc !== null ? session : null);
+        if (ratings !== null && ratings.hungerLevel !== null && ratings.energyLevel !== null && ratings.moodLevel !== null) {
+            return {
+                key: 'FASTING.REDESIGN.WELLBEING_RATINGS',
+                params: { hunger: ratings.hungerLevel, energy: ratings.energyLevel, mood: ratings.moodLevel, max: MAX_CHECK_IN_LEVEL },
+            };
         }
-
-        const averageScore = checkInScores.reduce((sum, score) => sum + score, 0) / checkInScores.length;
-        return averageScore >= GOOD_WELLBEING_LEVEL ? 'FASTING.REDESIGN.WELLBEING_GOOD' : 'FASTING.REDESIGN.WELLBEING_NEUTRAL';
+        return {
+            key: symptoms.includes('good') ? 'FASTING.REDESIGN.WELLBEING_GOOD' : 'FASTING.REDESIGN.SESSION_DETAILS_TITLE',
+            params: {},
+        };
     });
     protected readonly recentSessions = computed(() => {
         const currentSession = this.session();
@@ -482,24 +496,6 @@ function buildRhythmDay(
         marked: sessions.filter(s => s.checkInAtUtc !== null || s.checkIns.length > 0).length,
         durationHours: sessions.reduce((sum, s) => sum + calculateFastingElapsedMs(s) / MS_PER_HOUR, 0),
     };
-}
-
-function getWellbeingScores(session: FastingSession): number[] {
-    const scores = session.checkIns.flatMap(checkIn => [hungerComfort(checkIn.hungerLevel), checkIn.energyLevel, checkIn.moodLevel]);
-    if (
-        scores.length === 0 &&
-        session.checkInAtUtc !== null &&
-        session.hungerLevel !== null &&
-        session.energyLevel !== null &&
-        session.moodLevel !== null
-    ) {
-        scores.push(hungerComfort(session.hungerLevel), session.energyLevel, session.moodLevel);
-    }
-    return scores;
-}
-
-function hungerComfort(hungerLevel: number): number {
-    return MAX_CHECK_IN_LEVEL + 1 - hungerLevel;
 }
 
 function formatRhythmProtocol(session: FastingSession, translate: (key: string) => string): string {

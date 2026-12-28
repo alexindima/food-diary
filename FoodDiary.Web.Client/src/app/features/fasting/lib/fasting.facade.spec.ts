@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -532,6 +532,7 @@ describe('FastingFacade session completion', () => {
 
     it('keeps completed state when overview refresh fails after ending fasting', () => {
         facade.currentSession.set(activeSession);
+        facade.history.set([activeSession]);
         facade.selectMode('cyclic');
         fastingService.end.mockReturnValueOnce(
             of({
@@ -544,13 +545,15 @@ describe('FastingFacade session completion', () => {
         fastingService.getOverviewStrict.mockReturnValueOnce(throwError(() => new Error('refresh failed')));
 
         facade.endFasting(activeSession);
+        TestBed.tick();
 
         expect(facade.currentSession()).toBeNull();
+        expect(facade.history()).toEqual([expect.objectContaining({ id: activeSession.id, status: 'Completed' })]);
         expect(facade.selectedMode()).toBe('intermittent');
     });
 });
 
-describe('FastingFacade session start and cycle actions', () => {
+describe('FastingFacade session start', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
 
@@ -590,27 +593,118 @@ describe('FastingFacade session start and cycle actions', () => {
         TestBed.tick();
         expect(fastingService.getOverviewStrict).toHaveBeenCalledTimes(1);
         expect(facade.currentSession()).toEqual(activeSession);
+        expect(facade.history()).toEqual([activeSession]);
         expect(frontendObservability.recordFastingLifecycleEvent).toHaveBeenCalledWith(
             'session.started',
             expect.objectContaining({ sessionId: activeSession.id }),
         );
     });
+});
 
-    it('applies cyclic day updates before refreshing overview', () => {
-        facade.currentSession.set(activeSession);
+describe('FastingFacade cyclic transition recovery', () => {
+    beforeEach(setupFacade);
+    afterEach(teardownFacade);
+
+    it.each(['skip', 'postpone'] as const)('keeps one active row after %s and retries only the overview', async action => {
+        const previous: FastingSession = { ...activeSession, planType: 'Cyclic', occurrenceKind: 'FastDay' };
+        const older: FastingSession = {
+            ...previous,
+            id: entityId<'fasting-session'>('older'),
+            startedAtUtc: utcInstant('2026-04-11T06:00:00Z'),
+            endedAtUtc: previous.startedAtUtc,
+            isCompleted: true,
+            status: 'Completed',
+        };
         const nextSession = {
-            ...activeSession,
+            ...previous,
             id: entityId<'fasting-session'>('session-2'),
-            occurrenceKind: 'EatingWindow',
+            startedAtUtc: utcInstant('2026-04-13T06:00:00Z'),
+            occurrenceKind: 'EatDay',
             cyclicPhaseDayNumber: 2,
         } satisfies FastingSession;
-        fastingService.skipCyclicDay.mockReturnValueOnce(of(nextSession));
+        const command = action === 'skip' ? fastingService.skipCyclicDay : fastingService.postponeCyclicDay;
+        const toast = new FdUiToastRef(vi.fn());
+        toastService.error.mockReturnValueOnce(toast);
+        facade.currentSession.set(previous);
+        facade.history.set([previous, older]);
+        command.mockReturnValueOnce(of(nextSession));
         fastingService.getOverviewStrict.mockReturnValueOnce(throwError(() => new Error('refresh failed')));
 
-        facade.skipCyclicDay();
-
-        expect(fastingService.skipCyclicDay).toHaveBeenCalledTimes(1);
+        if (action === 'skip') {
+            facade.skipCyclicDay();
+        } else {
+            facade.postponeCyclicDay();
+        }
+        expect(facade.history()).toEqual([nextSession, older]);
+        TestBed.tick();
+        await waitForAsyncTasksAsync();
+        TestBed.tick();
         expect(facade.currentSession()).toEqual(nextSession);
+        expect(facade.history()).toEqual([nextSession, older]);
+        expect(facade.overviewLoadError()).toBe(false);
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('FASTING.OVERVIEW_REFRESH_ERROR', { action: 'ERRORS.RETRY' });
+
+        const ended: FastingSession = { ...previous, endedAtUtc: nextSession.startedAtUtc, status: 'Completed', isCompleted: true };
+        const data = [nextSession, ended, older];
+        fastingService.getOverviewStrict.mockReturnValueOnce(
+            of({
+                ...baseOverview,
+                currentSession: nextSession,
+                history: { ...baseOverview.history, data, totalItems: data.length, totalPages: 1 },
+            }),
+        );
+        toast.notifyAction();
+        TestBed.tick();
+        expect(facade.history()).toEqual(data);
+        expect(command).toHaveBeenCalledExactlyOnceWith(previous.id);
+        expect(fastingService.getOverviewStrict).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('FastingFacade receipt ownership', () => {
+    beforeEach(setupFacade);
+    afterEach(teardownFacade);
+
+    it('ignores a late history page and a second click during a pending cyclic transition', () => {
+        const page = new Subject<PageOf<FastingSession>>();
+        const transition = new Subject<FastingSession>();
+        const nextSession = { ...activeSession, id: entityId<'fasting-session'>('next') };
+        facade.currentSession.set(activeSession);
+        facade.history.set([activeSession]);
+        facade.historyTotalPages.set(HISTORY_PAGE);
+        fastingService.getHistory.mockReturnValueOnce(page);
+        fastingService.skipCyclicDay.mockReturnValueOnce(transition);
+        fastingService.getOverviewStrict.mockReturnValueOnce(new Subject<FastingOverview>());
+        facade.loadMoreHistory();
+        TestBed.tick();
+        expect(page.observed).toBe(true);
+        facade.skipCyclicDay();
+        facade.postponeCyclicDay();
+        expect(fastingService.postponeCyclicDay).not.toHaveBeenCalled();
+        transition.next(nextSession);
+        transition.complete();
+        page.next({ ...baseOverview.history, page: HISTORY_PAGE, data: [activeSession] });
+        TestBed.tick();
+        expect(page.observed).toBe(false);
+        expect(facade.history()).toEqual([nextSession]);
+        expect(facade.historyPage()).toBe(1);
+    });
+
+    it('dismisses the refresh action on leave without issuing a request', async () => {
+        const dismiss = vi.fn();
+        const toast = new FdUiToastRef(dismiss);
+        toastService.error.mockReturnValueOnce(toast);
+        fastingService.start.mockReturnValueOnce(of(activeSession));
+        fastingService.getOverviewStrict.mockReturnValueOnce(throwError(() => new Error('offline')));
+        facade.startFasting();
+        TestBed.tick();
+        await waitForAsyncTasksAsync();
+        TestBed.tick();
+        expect(toastService.error).toHaveBeenCalledOnce();
+        TestBed.resetTestingModule();
+        expect(dismiss).toHaveBeenCalledOnce();
+        toast.notifyAction();
+        expect(fastingService.getOverviewStrict).toHaveBeenCalledOnce();
     });
 });
 
@@ -925,7 +1019,7 @@ function setupFacade(): void {
     };
 
     localStorage.clear();
-    toastService = { error: vi.fn() };
+    toastService = { error: vi.fn().mockImplementation(() => new FdUiToastRef(vi.fn())) };
 
     TestBed.configureTestingModule({
         providers: [

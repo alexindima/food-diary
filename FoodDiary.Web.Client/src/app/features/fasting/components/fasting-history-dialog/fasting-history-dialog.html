@@ -7,7 +7,13 @@
                 </h3>
                 @for (row of month.sessions; track row.session.id) {
                     @let duration = row.duration();
-                    <button type="button" class="fasting-history-dialog__row" aria-haspopup="dialog" (click)="openSession(row.session)">
+                    <button
+                        #rowButton
+                        type="button"
+                        class="fasting-history-dialog__row"
+                        aria-haspopup="dialog"
+                        (click)="openSession(row.session, rowButton)"
+                    >
                         <span class="symbol" [attr.data-mode]="row.session.planType">
                             <fd-ui-icon size="sm" aria-hidden="true" [name]="row.icon" />
                         </span>

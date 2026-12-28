@@ -17,7 +17,9 @@ public static class FastingHttpResponseMappings {
                     model.CompletionRateLast30Days,
                     model.CheckInRateLast30Days,
                     model.LastCheckInAtUtc,
-                    model.TopSymptom);
+                    model.TopSymptom) {
+                    EndedFastCountLast30Days = model.EndedFastCountLast30Days,
+                };
     }
 
     extension(FastingInsightsModel model) {

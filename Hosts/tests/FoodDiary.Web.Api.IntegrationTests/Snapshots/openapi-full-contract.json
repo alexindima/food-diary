@@ -34377,6 +34377,13 @@
           "Nullable": false
         },
         {
+          "Name": "endedFastCountLast30Days",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
           "Name": "lastCheckInAtUtc",
           "Required": false,
           "Type": "string",

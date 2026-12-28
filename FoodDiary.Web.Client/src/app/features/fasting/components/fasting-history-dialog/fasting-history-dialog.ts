@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    inject,
+    Injector,
+    type Signal,
+    signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -22,7 +32,7 @@ export type FastingHistoryDialogData = {
     canLoadMoreHistory: Signal<boolean>;
     isLoadingMoreHistory: Signal<boolean>;
     historyError: Signal<string | null>;
-    onSessionOpen: (session: FastingSession) => void;
+    onSessionOpen: (session: FastingSession, onClose: (planApplied: boolean) => void) => void;
     onHistoryLoadMore: () => void;
 };
 
@@ -39,12 +49,16 @@ export type FastingHistoryDialogData = {
     templateUrl: './fasting-history-dialog.html',
     styleUrl: './fasting-history-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[style.visibility]': 'showingDetails() ? "hidden" : null', '[inert]': 'showingDetails()' },
 })
 export class FastingHistoryDialogComponent {
     protected readonly data = inject<FastingHistoryDialogData>(FD_UI_DIALOG_DATA);
     private readonly translateService = inject(TranslateService);
     private readonly dialogRef = inject<FdUiDialogRef<FastingHistoryDialogComponent, void>>(FdUiDialogRef);
+    private readonly injector = inject(Injector);
+    private readonly destroyRef = inject(DestroyRef);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
+    protected readonly showingDetails = signal(false);
 
     protected readonly months = computed(() => {
         this.languageChange();
@@ -82,9 +96,25 @@ export class FastingHistoryDialogComponent {
         return Array.from(groups, ([label, sessions]) => ({ label, sessions }));
     });
 
-    protected openSession(session: FastingSession): void {
-        this.dialogRef.close();
-        this.data.onSessionOpen(session);
+    protected openSession(session: FastingSession, row: HTMLButtonElement): void {
+        // Keep the scroll container mounted while the details dialog owns focus.
+        this.showingDetails.set(true);
+        this.data.onSessionOpen(session, planApplied => {
+            if (this.destroyRef.destroyed) {
+                return;
+            }
+            if (planApplied) {
+                this.close();
+                return;
+            }
+            this.showingDetails.set(false);
+            afterNextRender(
+                () => {
+                    row.focus({ preventScroll: true });
+                },
+                { injector: this.injector },
+            );
+        });
     }
 
     protected close(): void {

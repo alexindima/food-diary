@@ -41,8 +41,8 @@ public sealed class FastingNotificationReliabilityIntegrationTests(PostgresApiWe
         Assert.NotNull(occurrence.NotificationsProcessedThroughUtc);
         List<Notification> notifications = await db.Notifications.AsNoTracking().ToListAsync();
         Assert.Equal(2, notifications.Count);
-        Assert.Contains(notifications, n => string.Equals(n.ReferenceId, $"eating-window-started:{occurrence.Id.Value}:92", StringComparison.Ordinal));
-        Assert.Contains(notifications, n => string.Equals(n.ReferenceId, $"fasting-window-started:{occurrence.Id.Value}:93", StringComparison.Ordinal));
+        Assert.Contains(notifications, n => string.Equals(n.ReferenceId, $"fasting-check-in-reminder:{occurrence.Id.Value}:12", StringComparison.Ordinal));
+        Assert.Contains(notifications, n => string.Equals(n.ReferenceId, $"fasting-completed:{occurrence.Id.Value}", StringComparison.Ordinal));
 
         await CompleteAndExpireAsync(isolated, db);
         int afterCleanup = counter.Lookups;
@@ -54,10 +54,12 @@ public sealed class FastingNotificationReliabilityIntegrationTests(PostgresApiWe
 
     private static async Task SeedActiveSessionAsync(FoodDiaryDbContext db) {
         DateTime now = DateTime.UtcNow;
-        DateTime start = now.AddDays(-92).AddHours(-1);
+        // The 12-hour check-in and 16-hour target are due. The 20-hour follow-up is still in the future.
+        DateTime start = now.AddHours(-17);
         var user = User.Create($"fasting-{Guid.NewGuid():N}@example.com", "test");
         user.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, now);
-        user.UpdatePreferences(new UserPreferenceUpdate(pushNotificationsEnabled: true, fastingPushNotificationsEnabled: true));
+        user.UpdatePreferences(new UserPreferenceUpdate(pushNotificationsEnabled: true, fastingPushNotificationsEnabled: true,
+            fastingCheckInReminderHours: 12, fastingCheckInFollowUpReminderHours: 20));
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, start);
         var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, start, 1, 16);
         db.Users.Add(user);
@@ -93,7 +95,7 @@ public sealed class FastingNotificationReliabilityIntegrationTests(PostgresApiWe
         await db.SaveChangesAsync();
         // Age only the feed. Neither the scheduler's clock nor its active session advances.
         await db.Database.ExecuteSqlAsync($"""UPDATE "Notifications" SET "CreatedOnUtc" = {DateTime.UtcNow.AddDays(-31)}""");
-        var policy = new NotificationCleanupPolicy([NotificationTypes.EatingWindowStarted, NotificationTypes.FastingWindowStarted],
+        var policy = new NotificationCleanupPolicy([NotificationTypes.FastingCheckInReminder, NotificationTypes.FastingCompleted],
             14, 30, 60, 90, 100);
         await using AsyncServiceScope cleanup = isolated.Services.CreateAsyncScope();
         ISender sender = cleanup.ServiceProvider.GetRequiredService<ISender>();

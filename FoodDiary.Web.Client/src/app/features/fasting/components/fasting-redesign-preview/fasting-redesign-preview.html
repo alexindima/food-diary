@@ -86,11 +86,16 @@
             [isStarting]="isStarting()"
             (editStartRequested)="editStartRequested.emit()"
         />
-        @if (active && (active.checkInAtUtc || active.notes || active.checkInNotes)) {
+        @if (active && showNotes()) {
             <div class="notes">
-                <button type="button" (click)="sessionDetailsRequested.emit(active)">
-                    <fd-ui-icon name="favorite_border" size="sm" />{{ 'FASTING.REDESIGN.WELLBEING' | translate }} ·
-                    {{ wellbeingKey() | translate }} <fd-ui-icon name="chevron_right" size="sm" />
+                <button
+                    type="button"
+                    [attr.title]="'FASTING.REDESIGN.OPEN_SESSION_DETAILS' | translate"
+                    (click)="sessionDetailsRequested.emit(active)"
+                >
+                    <fd-ui-icon name="favorite_border" size="sm" />
+                    <span>{{ wellbeing().key | translate: wellbeing().params }}</span>
+                    <fd-ui-icon name="chevron_right" size="sm" />
                 </button>
                 <fd-fasting-redesign-note kind="session" [note]="active.notes" />
                 <fd-fasting-redesign-note kind="check-in" [note]="active.checkInNotes" />
