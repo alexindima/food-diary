@@ -380,6 +380,13 @@ sections.
 For multiword component names such as `AI input bar`, the search can
 surface the Angular template even in a mixed Russian and English query.
 Name a stylesheet, class or test explicitly to focus on that source.
+For a component and its styles, try `DayNutritionSummaryComponent styles`.
+List two to twenty bare frontend filenames to request them in order. A
+unique match can pin a template, stylesheet or TypeScript source. Ambiguous
+names and test files still follow ordinary ranking. To find the templates
+that use a component, ask for `HydrationHistoryComponent consumers` or
+`fd-ai-photo-result consumers`. The search checks indexed consumer records
+against the complete component name or selector.
 Feature activation questions can surface the matching backend options
 class when the complete feature name is present.
 

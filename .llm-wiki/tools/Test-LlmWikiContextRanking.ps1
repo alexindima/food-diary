@@ -136,6 +136,26 @@ $ownerCases = @(
     @{ query = 'client smoke test'; paths = @('FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts'); maxRank = 1 },
     @{ query = 'интеграционные тесты маршрутов Angular'; paths = @('FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts'); maxRank = 1 },
     @{ query = 'hydration history tests'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.spec.ts'); maxRank = 2 },
+    @{ query = 'история воды на дашборде'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.ts'); maxRank = 1 },
+    @{ query = 'где сервис тёмной темы приложения Angular'; paths = @('FoodDiary.Web.Client/src/app/shared/theme/theme.service.ts'); maxRank = 1 },
+    @{ query = 'DayNutritionSummaryComponent template styles'; paths = @(
+        'FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.html',
+        'FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.scss'
+    ); maxRank = 2 },
+    @{ query = 'day-nutrition-summary.html day-nutrition-summary.scss day-summary-empty.scss nutrition-trend-day.scss'; paths = @(
+        'FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.html',
+        'FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.scss',
+        'FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/empty/day-summary-empty.scss',
+        'FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.scss'
+    ); maxRank = 4 },
+    @{ query = 'HydrationHistoryComponent MeasurementPanelComponent AiPhotoResultComponent consumers'; paths = @(
+        'FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html',
+        'FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html',
+        'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html'
+    ); maxRank = 3 },
+    @{ query = 'fd-ui-button consumers dashboard tdee tracking note'; paths = @(
+        'FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.html'
+    ); maxRank = 1 },
     @{ query = 'дашборд голодание карточка'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts'); maxRank = 2 },
     @{ query = 'Dashboard hydration card'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.ts'); maxRank = 1 },
     @{ query = 'где шаблон страницы dashboard'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html'); maxRank = 2 },

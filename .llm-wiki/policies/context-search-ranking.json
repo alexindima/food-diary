@@ -174,6 +174,7 @@
     {"requiredTerms":["task","commit|resume"],"terms":["wiki","session"]},
     {"requiredTerms":["jwt","parse"],"terms":["decode","decoder","payload"]},
     {"requiredTerms":["administrator","user","accounts"],"terms":["admin","users","page"]},
+    {"requiredTerms":["theme|themes|тема|темы|тему|теме|темой","light|dark|светлая|светлой|темная|тёмная|темной|тёмной|service|angular|frontend|переключить"],"terms":["theme","service"]},
     {"requiredTerms":["nutrition","план|плана|плане|планирование|планирования"],"terms":["meal","plan","planning"]},
     {"requiredTerms":["weekly","summary|checkin","calculate|calculation"],"terms":["checkin","calculator"]},
     {"requiredTerms":["клиенте","api|http|history"],"terms":["service","facade"]},
@@ -1410,15 +1411,6 @@
       "minimumIdentityMatches": 2,
       "score": 350,
       "directOnly": true,
-      "identityScope": "file"
-    },
-    {
-      "id": "frontend-theme-service-intent",
-      "queryTerms": ["light", "dark", "theme"],
-      "minimumMatches": 2,
-      "identityTerms": ["theme", "service"],
-      "minimumIdentityMatches": 2,
-      "score": 300,
       "identityScope": "file"
     },
     {

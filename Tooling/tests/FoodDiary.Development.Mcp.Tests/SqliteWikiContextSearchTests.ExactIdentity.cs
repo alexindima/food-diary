@@ -8,6 +8,8 @@ public sealed partial class SqliteWikiContextSearchTests {
     [InlineData("интеграционные тесты маршрутов Angular", "FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts", "named frontend test")]
     [InlineData("Invite form tests", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts", "named frontend test")]
     [InlineData("Invite form HTML template", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.html", "named frontend view")]
+    [InlineData("Invite form styles", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.scss", "named component styles")]
+    [InlineData("Где стили InviteFormComponent?", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.scss", "named component styles")]
     [InlineData("Invite form Angular", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts", "named frontend view")]
     [InlineData("dashboard invite input bar", "FoodDiary.Web.Client/components/invite/invite-input-bar.html", "named frontend view")]
     [InlineData("панель ввода invite", "FoodDiary.Web.Client/components/invite/invite-input-bar.html", "named frontend view")]
@@ -34,6 +36,8 @@ public sealed partial class SqliteWikiContextSearchTests {
     [InlineData("Invite form styles", "named frontend view")]
     [InlineData("Invite form tests", "named frontend view")]
     [InlineData("Invite form template", "named frontend test")]
+    [InlineData("InviteFormComponent template", "named component styles")]
+    [InlineData("Invite form tests", "named component styles")]
     [InlineData("invite input bar styles", "named frontend view")]
     [InlineData("invite input bar component", "named frontend view")]
     [InlineData("invite input bar tests", "named frontend view")]
@@ -129,6 +133,44 @@ public sealed partial class SqliteWikiContextSearchTests {
         Assert.Contains(owner, result.Candidates.Take(2));
     }
 
+    [Fact]
+    public async Task SearchAsync_ListedAngularSiblingsRetainRequestedOrder() {
+        SeedArtifactSources();
+        WikiContextSearchResult found = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            "invite-form.scss, invite-form.html invite-form.ts", 3, "Frontend", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+
+        Assert.Equal(["invite-form.scss", "invite-form.html", "invite-form.ts"],
+            found.Candidates.Select(item => Path.GetFileName(item.Path)), StringComparer.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("InviteBoxComponent consumers")]
+    [InlineData("где используется fd-invite-box")]
+    public async Task SearchAsync_ConsumerLookupRequiresTheExactIndexedContract(string query) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search VALUES
+                ('code','owner','FoodDiary.Web.Client/invite-box.ts','','typescript','InviteBoxComponent',''),
+                ('code','reference','FoodDiary.Web.Client/reference.html','','html','','InviteBoxComponent fd-invite-box'),
+                ('query-document','consumer','FoodDiary.Web.Client/profile.html','','frontend-contracts','consumer:InviteBoxComponent:profile',
+                    '{"selector":"fd-invite-box","componentPath":"invite-box.ts"}'),
+                ('query-document','reordered','FoodDiary.Web.Client/account.html','','frontend-contracts','consumer:InviteBoxComponent:account',
+                    '{"componentPath":"invite-box.ts","selector":"fd-invite-box"} normalized text'),
+                ('query-document','other','FoodDiary.Web.Client/admin.html','','frontend-contracts','consumer:InviteBoxActionsComponent:admin',
+                    '{"selector":"fd-invite-box-actions","componentPath":"invite-box-actions.ts"}');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        WikiContextSearchResult found = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, 4, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+
+        WikiContextSearchCandidate[] consumers = [.. found.Candidates.Where(
+            item => item.Reasons.Contains("indexed component consumer", StringComparer.Ordinal))];
+        Assert.Equal(["FoodDiary.Web.Client/account.html", "FoodDiary.Web.Client/profile.html"],
+            consumers.Select(item => item.Path).Order(StringComparer.Ordinal), StringComparer.Ordinal);
+        Assert.Equal(consumers, found.Candidates.Take(2));
+    }
+
     private void SeedArtifactSources() => ExecuteBatchFixtureSql("""
         DELETE FROM context_search;
         DELETE FROM context_search_identity;
@@ -142,6 +184,7 @@ public sealed partial class SqliteWikiContextSearchTests {
             ('code','integration','FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts','','typescript','',''),
             ('code','form-tests','FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts','','typescript','',''),
             ('code','form-template','FoodDiary.Web.Client/components/invite/invite-form/invite-form.html','','html','',''),
+            ('code','form-style','FoodDiary.Web.Client/components/invite/invite-form/invite-form.scss','','scss','',''),
             ('code','input-template','FoodDiary.Web.Client/components/invite/invite-input-bar.html','','html','',''),
             ('code','input','FoodDiary.Web.Client/components/invite/invite-input-bar.ts','','typescript','InviteInputBarComponent',''),
             ('code','quota','Modules/Invites/Application/InviteQuotaOptions.cs','','csharp','InviteQuotaOptions',''),

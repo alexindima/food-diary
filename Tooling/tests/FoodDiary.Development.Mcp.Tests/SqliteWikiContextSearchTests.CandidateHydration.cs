@@ -143,7 +143,7 @@ public sealed partial class SqliteWikiContextSearchTests {
         string[] terms = query.Split(' ');
         MethodInfo method = typeof(SqliteContextSearchReader).GetMethod("ReadCandidatesAsync", BindingFlags.Static | BindingFlags.NonPublic)!;
         Task work = Assert.IsAssignableFrom<Task>(method.Invoke(null,
-            [connection, query, terms, terms, terms, limit, limit, CancellationToken.None, compact, null]));
+            [connection, query, terms, terms, terms, "Any", limit, limit, CancellationToken.None, compact, null]));
         await work;
         IEnumerable records = Assert.IsAssignableFrom<IEnumerable>(work.GetType().GetProperty("Result")!.GetValue(work));
         return JsonSerializer.Serialize(records.Cast<object>());

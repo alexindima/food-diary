@@ -252,6 +252,7 @@ public sealed class SqliteContextSearchReader {
                 queryTerms,
                 prepared.Direct,
                 prepared.Ranking,
+                changeType,
                 candidateLimit,
                 policy.IdentityCandidatePoolLimit,
                 cancellationToken, hasCompactFeatures, transaction);
@@ -377,6 +378,7 @@ public sealed class SqliteContextSearchReader {
         IReadOnlyList<string> queryTerms,
         IReadOnlyList<string> directQueryTerms,
         IReadOnlyList<string> rankingTerms,
+        string changeType,
         int candidateLimit,
         int identityCandidateLimit,
         CancellationToken cancellationToken,
@@ -611,7 +613,17 @@ public sealed class SqliteContextSearchReader {
             directQueryTerms.Take(2).All(term => term.Length >= 3 && term.All(char.IsAsciiLetterLower)) &&
             directQueryTerms.Skip(2).Take(4).Any(term => term is "paused" or "stalled" or "failed" ||
                 term.EndsWith("exception", StringComparison.Ordinal));
-        if (guidanceSubjects.Length > 0 || diagnostic) {
+        // FTS tokenizes selectors on hyphens. Check the exact field in the compact
+        // payload before LIMIT. The body also contains normalized search text.
+        bool consumerLookup = !diagnostic && !RequestsGuidance(rankingTerms) &&
+            !rankingTerms.Contains("test", StringComparer.Ordinal) && changeType.ToLowerInvariant() is "any" or "frontend" &&
+            rankingTerms.Any(term => term is "consumer" or "consumers" or "usage" or "usages" or "references" or "uses" or "used" ||
+                term.StartsWith("использу", StringComparison.Ordinal));
+        string[] consumers = consumerLookup
+            ? [.. directQueryTerms.Where(term => Regex.IsMatch(term, @"^[a-z0-9]+component$|^[a-z0-9]+(?:-[a-z0-9]+)+$",
+                RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))).Take(8)]
+            : [];
+        if (guidanceSubjects.Length > 0 || diagnostic || consumers.Length > 0) {
             SqliteCommand command = connection.CreateCommand();
             command.Transaction = transaction;
             await using IAsyncDisposable commandDisposal = command;
@@ -622,14 +634,24 @@ public sealed class SqliteContextSearchReader {
                     bm25(context_search, 0.0, 0.0, 6.0, 0.0, 0.0, 4.0, 1.0) lexical_rank
                 FROM context_search
                 WHERE context_search MATCH $match AND record_type = $kind
+                    AND (record_type <> 'query-document' OR (category = 'frontend-contracts' AND title LIKE 'consumer:%'
+                        AND EXISTS (SELECT 1 FROM json_each($consumers) target WHERE CASE WHEN instr(target.value, '-') > 0
+                            THEN instr(body, '"selector":"' || target.value || '"') > 0
+                            ELSE instr(lower(title), 'consumer:' || target.value || ':') = 1 END)))
                 ORDER BY lexical_rank, path
                 LIMIT $limit;
                 """;
-            command.Parameters.AddWithValue("$match", diagnostic
-                ? $"body : (\"{directQueryTerms[0]}\" AND \"{directQueryTerms[1]}\" AND (LogWarning OR LogError OR LogCritical))"
-                : string.Join(" AND ", guidanceSubjects.Select(term => $"body : \"{term}\"*")));
-            command.Parameters.AddWithValue("$kind", diagnostic ? "code" : "agent-guide");
-            command.Parameters.AddWithValue("$limit", diagnostic ? Math.Min(identityCandidateLimit, 8) : identityCandidateLimit);
+            (string subjectMatch, string subjectKind, int subjectLimit) = (consumers.Length, diagnostic) switch {
+                (> 0, _) => (string.Join(" OR ", consumers.Select(term => term.Contains('-', StringComparison.Ordinal)
+                    ? $"body : \"selector {term}\"" : $"title : \"consumer {term}\"")), "query-document", candidateLimit),
+                (_, true) => ($"body : (\"{directQueryTerms[0]}\" AND \"{directQueryTerms[1]}\" AND (LogWarning OR LogError OR LogCritical))",
+                    "code", Math.Min(identityCandidateLimit, 8)),
+                _ => (string.Join(" AND ", guidanceSubjects.Select(term => $"body : \"{term}\"*")), "agent-guide", identityCandidateLimit),
+            };
+            command.Parameters.AddWithValue("$match", subjectMatch);
+            command.Parameters.AddWithValue("$kind", subjectKind);
+            command.Parameters.AddWithValue("$consumers", JsonSerializer.Serialize(consumers));
+            command.Parameters.AddWithValue("$limit", subjectLimit);
             SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
             await using IAsyncDisposable readerDisposal = reader;
             List<RawCandidate> recalled = [];
@@ -699,12 +721,19 @@ public sealed class SqliteContextSearchReader {
     // scope, on the other hand, must still guide selection of the owning source.
     private static string[] ExplicitSourceFiles(
         string query, string changeType, string? module, IReadOnlyList<string>? scopePaths, string[] rankingTerms) {
-        if (changeType.ToLowerInvariant() is not ("any" or "backend" or "database" or "api") ||
-            !string.IsNullOrEmpty(module) || scopePaths is { Count: > 1 } ||
-            (scopePaths is [string scope] && !scope.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) ||
+        if (!string.IsNullOrEmpty(module) || scopePaths is { Count: > 1 } ||
             rankingTerms.Contains("test", StringComparer.Ordinal)) { return []; }
         string[] words = query.Trim().Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
         if (words.Length is < 2 or > 20) { return []; }
+        string kind = changeType.ToLowerInvariant();
+        if (kind is "any" or "frontend" && scopePaths is null or { Count: 0 } &&
+            words.All(word => char.IsAsciiLetterOrDigit(word[0]) && word.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-') &&
+                Path.GetExtension(word).ToLowerInvariant() is ".html" or ".css" or ".scss" or ".ts" &&
+                !word.EndsWith(".spec.ts", StringComparison.OrdinalIgnoreCase) && !word.EndsWith(".test.ts", StringComparison.OrdinalIgnoreCase))) {
+            return [.. words.Distinct(StringComparer.OrdinalIgnoreCase)];
+        }
+        if (kind is not ("any" or "backend" or "database" or "api") ||
+            (scopePaths is [string scope] && !scope.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) { return []; }
         for (int i = 0; i < words.Length; i++) {
             string name = words[i].EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ? words[i][..^3] : words[i];
             if (name.Length == 0 || name[0] is not (>= 'A' and <= 'Z') ||
@@ -920,11 +949,8 @@ public sealed class SqliteContextSearchReader {
             if (found.Count >= 2) { declaringType = null; }
         }
         bool workflow = directTerms.Contains("github") && directTerms.Overlaps(["actions", "workflow", "workflows", "yml", "yaml"]);
-        bool angularView = !explicitlyRequestsTest && !browserSpec && !backendIntent && !requestsGuidance &&
-            !directTerms.Overlaps(["template", "html", "scss", "css", "styles"]) &&
-            (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
-             string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
-            terms.Overlaps(["form", "component"]);
+        bool styles = directTerms.Overlaps(["scss", "css", "style", "styles", "stylesheet"]) ||
+            directTerms.Any(term => term.StartsWith("стил", StringComparison.Ordinal));
         string[] sourceWords = trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
         HashSet<string> sourceNames = [with(sourceWords, StringComparer.OrdinalIgnoreCase)];
         bool frontendFiles = (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
@@ -932,7 +958,11 @@ public sealed class SqliteContextSearchReader {
             string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
             !backendIntent && !requestsGuidance && !wikiIntent;
         bool template = terms.Overlaps(["template", "html"]);
-        bool controlTemplate = !requestsDocumentation && !terms.Overlaps([
+        bool angularView = frontendFiles && !explicitlyRequestsTest && !browserSpec && !styles && !template &&
+            !string.Equals(changeType, "Tests", StringComparison.OrdinalIgnoreCase) && !requestsDocumentation &&
+            !terms.Overlaps(["api", "backend", "service", "handler", "query", "command", "session", "lib", "model", "state", "facade", "logic", "логика", "логики"]);
+        bool viewIntent = terms.Overlaps(["form", "component", "angular"]);
+        bool controlTemplate = !styles && !requestsDocumentation && !terms.Overlaps([
             "ts", "typescript", "spec", "scss", "css", "styles", "component", "facade", "state", "service", "api", "backend", "controller", "handler", "query", "command"]);
         bool featureActivation = !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
             !requestsGuidance && !wikiIntent && !frontendIntent && changeType.ToLowerInvariant() is "any" or "backend" or "api" &&
@@ -941,7 +971,7 @@ public sealed class SqliteContextSearchReader {
             directTerms.Where(term => term.Length > "component".Length && term.EndsWith("component", StringComparison.Ordinal)),
             StringComparer.OrdinalIgnoreCase)];
         bool pairComponents = componentNames.Count > 0 && frontendFiles && !explicitlyRequestsTest && !browserSpec &&
-            !directTerms.Overlaps(["spec", "scss", "css", "styles"]);
+            !directTerms.Contains("spec") && (!styles || template);
         bool facadeIntent = frontendFiles && !explicitlyRequestsTest && !browserSpec &&
             !directTerms.Overlaps(["spec", "template", "html", "scss", "css", "styles"]);
         bool chartQuery = facadeIntent && preserveSubjects && !requestsDocumentation &&
@@ -1007,6 +1037,11 @@ public sealed class SqliteContextSearchReader {
             string normalizedTitle = ExpandSearchText(candidate.Title).ToLowerInvariant();
             List<string> reasons = ["SQLite FTS5 lexical match"];
             int score = candidateLimit - lexicalPathRanks[normalizedPath];
+            if (candidate.RecordType is "query-document" && candidate.BodySubjectMatch) {
+                string[] stem = fileName.ToLowerInvariant().Split('.', 2)[0].Split('-');
+                score += 1400 + (stem.Length > 1 && stem.All(terms.Contains) ? 400 + (Math.Min(stem.Length, 4) * 100) : 0);
+                reasons.Add("indexed component consumer");
+            }
             if (normalizedPath.Contains(normalizedQuery, StringComparison.Ordinal) ||
                 normalizedTitle.Contains(normalizedQuery, StringComparison.Ordinal)) {
                 score += 80;
@@ -1056,17 +1091,18 @@ public sealed class SqliteContextSearchReader {
                     }
                 }
                 if (frontendFiles && normalizedPath.StartsWith("fooddiary.web.client/", StringComparison.Ordinal) &&
-                    Path.GetExtension(normalizedPath) is ".ts" or ".html") {
+                    Path.GetExtension(normalizedPath) is ".ts" or ".html" or ".scss" or ".css") {
                     bool spec = normalizedPath.EndsWith(".spec.ts", StringComparison.Ordinal);
+                    bool stylesheet = Path.GetExtension(normalizedPath) is ".scss" or ".css";
                     string stemName = Path.GetFileNameWithoutExtension(normalizedPath);
                     if (spec) { stemName = stemName[..^5]; }
                     string[] stemWords = stemName.Split('-', '.');
                     bool view = stemWords[^1] is "card" or "page" or "form" or "component";
                     bool control = controlTemplate && normalizedPath.EndsWith(".html", StringComparison.Ordinal) && stemWords.Length >= 3 &&
                         stemWords[^1] is "bar" or "button" or "input";
-                    bool translated = !spec && (template || control || (view && stemWords.Length >= 3));
+                    bool translated = !spec && (template || control || stylesheet || (view && stemWords.Length >= 3));
                     bool complete = translated ? stemWords.All(terms.Contains) : stemWords.All(directTerms.Contains);
-                    string source = pairComponents && normalizedPath.EndsWith(".html", StringComparison.Ordinal)
+                    string source = stylesheet || normalizedPath.EndsWith(".html", StringComparison.Ordinal)
                         ? Path.ChangeExtension(normalizedPath, ".ts") : normalizedPath;
                     bool relatedDialog = namedComponents.Count == 0 && relatedDialogs.Contains(source);
                     if (spec && (sourceNames.Contains(fileName) ||
@@ -1074,17 +1110,21 @@ public sealed class SqliteContextSearchReader {
                         (routeTest && stemName.EndsWith(".routes.integration", StringComparison.Ordinal) && (terms.Contains("integration") || complete)))) {
                         score += 700;
                         reasons.Add("named frontend test");
+                    } else if (stylesheet && !isTest && !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
+                        ((styles && complete && stemWords.Length > 1) || (namedComponents.Contains(source) && (styles || !template)))) {
+                        score += styles ? 1200 : 160;
+                        reasons.Add("named component styles");
                     } else if (pairComponents && !isTest && normalizedPath.EndsWith(".html", StringComparison.Ordinal) &&
                         (namedComponents.Contains(source) || relatedDialog)) {
                         score += template ? 1200 : 250;
                         reasons.Add(relatedDialog ? "related dialog template" : "named component template");
-                    } else if (pairComponents && !isTest && relatedDialog) {
+                    } else if (pairComponents && !isTest && !stylesheet && relatedDialog) {
                         score += 500;
                         reasons.Add("related dialog source");
                     } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
                         (control || (template && normalizedPath.EndsWith(".html", StringComparison.Ordinal)) ||
-                         (!template && view && stemWords.Length > 1 && normalizedPath.EndsWith(".ts", StringComparison.Ordinal) &&
-                          !normalizedPath.EndsWith(".d.ts", StringComparison.Ordinal) && !directTerms.Overlaps(["scss", "css", "styles"])))) {
+                         (!template && !styles && view && stemWords.Length > 1 && normalizedPath.EndsWith(".ts", StringComparison.Ordinal) &&
+                          !normalizedPath.EndsWith(".d.ts", StringComparison.Ordinal)))) {
                         score += 500;
                         reasons.Add("named frontend view");
                     }
@@ -1102,10 +1142,13 @@ public sealed class SqliteContextSearchReader {
                     } else if (declaresFacade && chartFacades.Contains(facade)) {
                         score += 1000;
                         reasons.Add("chart facade in named query module");
-                    } else if (angularView && normalizedPath.Contains("/components/", StringComparison.Ordinal)) {
+                    } else if (angularView && namedComponents.Count == 0 && relatedDialogs.Count == 0 &&
+                        normalizedPath.Contains("/components/", StringComparison.Ordinal)) {
                         string stem = fileName[..^3].ToLowerInvariant();
-                        if (normalizedPath.EndsWith($"/{stem}/{stem}.ts", StringComparison.Ordinal) && stem.Split('-').All(terms.Contains)) {
-                            score += 300;
+                        if (normalizedPath.EndsWith($"/{stem}/{stem}.ts", StringComparison.Ordinal) && stem.Split('-').All(terms.Contains) &&
+                            (viewIntent || (stem.Contains('-', StringComparison.Ordinal) &&
+                                terms.Any(term => normalizedPath.Contains($"/features/{term}/", StringComparison.Ordinal))))) {
+                            score += 500;
                             reasons.Add("named component directory");
                         }
                     }

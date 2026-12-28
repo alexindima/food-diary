@@ -2586,10 +2586,15 @@ const explicitSourceReason = 'explicit source in identifier list';
 
 // Keep the grammar and scope restrictions aligned with ExplicitSourceFiles.
 function explicitSourceFiles(query, changeType, moduleTerm, scopes, explicitlyRequestsTest) {
-  if (!['any', 'backend', 'database', 'api'].includes(changeType) || moduleTerm ||
-      scopes.length > 1 || (scopes.length && !scopes[0].endsWith('.cs')) || explicitlyRequestsTest) return [];
+  if (moduleTerm || scopes.length > 1 || explicitlyRequestsTest) return [];
   const words = query.trim().split(/[ ,\t\n\r]+/).filter(Boolean);
   if (words.length < 2 || words.length > 20) return [];
+  if (['any', 'frontend'].includes(changeType) && !scopes.length &&
+      words.every(word => /^[a-z0-9][a-z0-9.-]*\.(?:html|scss|css|ts)$/i.test(word) && !/\.(?:spec|test)\.ts$/i.test(word))) {
+    return [...new Set(words.map(word => word.toLowerCase()))];
+  }
+  if (!['any', 'backend', 'database', 'api'].includes(changeType) ||
+      (scopes.length && !scopes[0].endsWith('.cs'))) return [];
   const names = words.map(word => word.replace(/\.cs$/i, ''));
   if (!names.every(name => /^[A-Z][A-Za-z0-9]+$/.test(name) && /[a-z0-9][A-Z]/.test(name))) return [];
   const files = [...new Set(names.map(name => name.toLowerCase() + '.cs'))];
@@ -2737,8 +2742,17 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const diagnostic = !requestsGuidance && !explicitlyRequestsTest && directTerms.length >= 3 &&
     directTerms.slice(0, 2).every(term => /^[a-z]{3,}$/.test(term)) &&
     directTerms.slice(2, 6).some(term => ['paused', 'stalled', 'failed'].includes(term) || term.endsWith('exception'));
-  if (guidanceSubjects.length > 0 || diagnostic) {
-    const subjectMatch = diagnostic
+  // The component declaration and hundreds of unrelated templates can fill
+  // the lexical pool. Use indexed consumer contracts only on explicit requests.
+  const consumerLookup = !diagnostic && !requestsGuidance && !explicitlyRequestsTest &&
+    ['any', 'frontend'].includes(String(filters.changeType ?? 'Any').toLowerCase()) &&
+    boostTerms.some(term => ['consumer', 'consumers', 'usage', 'usages', 'references', 'uses', 'used'].includes(term) || term.startsWith('использу'));
+  const consumers = consumerLookup ? directTerms.filter(term => /^[a-z0-9]+component$|^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(term))
+    .slice(0, 8) : [];
+  const consumerKeys = new Set();
+  if (guidanceSubjects.length > 0 || diagnostic || consumers.length) {
+    const subjectMatch = consumers.length ? consumers.map(term =>
+      term.includes('-') ? `body : "selector ${term}"` : `title : "consumer ${term}"`).join(' OR ') : diagnostic
       ? `body : ("${directTerms[0]}" AND "${directTerms[1]}" AND (LogWarning OR LogError OR LogCritical))`
       : guidanceSubjects.map(term => `body : "${term}"*`).join(' AND ');
     const recalled = database.prepare(`
@@ -2748,10 +2762,16 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       FROM context_search
       JOIN context_search_features features ON features.context_rowid = context_search.rowid
       WHERE context_search MATCH ? AND context_search.record_type = ?
+        AND (context_search.record_type <> 'query-document' OR (category = 'frontend-contracts' AND title LIKE 'consumer:%'
+          AND EXISTS (SELECT 1 FROM json_each(?) target WHERE CASE WHEN instr(target.value, '-') > 0
+            THEN instr(body, '"selector":"' || target.value || '"') > 0
+            ELSE instr(lower(title), 'consumer:' || target.value || ':') = 1 END)))
       ORDER BY lexicalRank, context_search.path
       LIMIT ?
-    `).all(subjectMatch, diagnostic ? 'code' : 'agent-guide', diagnostic ? Math.min(identityLimit, 8) : identityLimit)
-      .map(item => diagnostic ? { ...item, diagnosticSubjectMatch: true } : { ...item, guidanceSubjectMatch: true });
+    `).all(subjectMatch, consumers.length ? 'query-document' : diagnostic ? 'code' : 'agent-guide',
+      JSON.stringify(consumers), consumers.length ? candidateLimit : diagnostic ? Math.min(identityLimit, 8) : identityLimit)
+      .map(item => consumers.length ? item : diagnostic ? { ...item, diagnosticSubjectMatch: true } : { ...item, guidanceSubjectMatch: true });
+    if (consumers.length) for (const item of recalled) consumerKeys.add(item.recordKey);
     const recalledKeys = new Set(recalled.map(item => `${item.recordType}\0${item.recordKey}\0${item.path}`));
     for (let index = candidates.length - 1; index >= 0; index -= 1) {
       const item = candidates[index];
@@ -2909,21 +2929,23 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   }
   const workflow = directTerms.includes('github') &&
     directTerms.some(term => ['actions', 'workflow', 'workflows', 'yml', 'yaml'].includes(term));
-  const angularView = !explicitlyRequestsTest && !browserSpec && !backendIntent && !requestsGuidance &&
-    !directTerms.some(term => ['template', 'html', 'scss', 'css', 'styles'].includes(term)) &&
-    ['any', 'frontend'].includes(changeType) && boostTerms.some(term => ['form', 'component'].includes(term));
+  const styles = directTerms.some(term => ['scss', 'css', 'style', 'styles', 'stylesheet'].includes(term) || term.startsWith('стил'));
   const sourceNames = new Set(trimmedQuery.toLowerCase().split(/[\s,]+/));
   const frontendFiles = ['any', 'tests', 'frontend'].includes(changeType) &&
     !backendIntent && !requestsGuidance && !wikiIntent;
   const template = boostTerms.includes('template') || boostTerms.includes('html');
-  const controlTemplate = !requestsDocumentation && !boostTerms.some(term =>
+  const angularView = frontendFiles && !explicitlyRequestsTest && !browserSpec && !styles && !template &&
+    changeType !== 'tests' && !requestsDocumentation && !boostTerms.some(term =>
+      ['api', 'backend', 'service', 'handler', 'query', 'command', 'session', 'lib', 'model', 'state', 'facade', 'logic', 'логика', 'логики'].includes(term));
+  const viewIntent = boostTerms.some(term => ['form', 'component', 'angular'].includes(term));
+  const controlTemplate = !styles && !requestsDocumentation && !boostTerms.some(term =>
     ['ts', 'typescript', 'spec', 'scss', 'css', 'styles', 'component', 'facade', 'state', 'service', 'api', 'backend', 'controller', 'handler', 'query', 'command'].includes(term));
   const featureActivation = !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
     !requestsGuidance && !wikiIntent && !frontendIntent && ['any', 'backend', 'api'].includes(changeType) &&
     directTerms.some(term => ['rollout', 'pilot', 'enabled', 'enable', 'включается', 'включить', 'пилот'].includes(term));
   const componentNames = new Set(directTerms.filter(term => term.length > 'component'.length && term.endsWith('component')));
   const pairComponents = componentNames.size > 0 && frontendFiles && !explicitlyRequestsTest && !browserSpec &&
-    !directTerms.some(term => ['spec', 'scss', 'css', 'styles'].includes(term));
+    !directTerms.includes('spec') && (!styles || template);
   const facadeIntent = frontendFiles && !explicitlyRequestsTest && !browserSpec &&
     !directTerms.some(term => ['spec', 'template', 'html', 'scss', 'css', 'styles'].includes(term));
   const chartQuery = facadeIntent && preserveSubjects && !requestsDocumentation &&
@@ -2979,6 +3001,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     const normalizedTitle = expandSearchText(item.title).toLowerCase();
     const reasons = ['SQLite FTS5 lexical match'];
     let score = candidateLimit - lexicalPathRanks.get(normalizedPath);
+    if (item.recordType === 'query-document' && consumerKeys.has(item.recordKey)) {
+      const stem = fileName.toLowerCase().split('.')[0].split('-');
+      score += 1400 + (stem.length > 1 && stem.every(term => boostTerms.includes(term)) ? 400 + Math.min(stem.length, 4) * 100 : 0);
+      reasons.push('indexed component consumer');
+    }
     if (normalizedPath.includes(normalizedQuery) || normalizedTitle.includes(normalizedQuery)) {
       score += 80;
       reasons.push('exact normalized query match');
@@ -3020,34 +3047,39 @@ function searchContext(database, query, limit, filters = {}, batchState) {
           reasons.push('complete script identity');
         }
       }
-      // Match the complete feature name before choosing the .ts, template or spec sibling.
-      if (frontendFiles && normalizedPath.startsWith('fooddiary.web.client/') && /\.(?:ts|html)$/.test(normalizedPath)) {
-        const stem = fileName.toLowerCase().replace(/(?:\.spec)?\.(?:ts|html)$/, '');
+      // Match the complete feature name before choosing a component's source, template, styles or tests.
+      if (frontendFiles && normalizedPath.startsWith('fooddiary.web.client/') && /\.(?:ts|html|scss|css)$/.test(normalizedPath)) {
+        const stem = fileName.toLowerCase().replace(/(?:\.spec)?\.(?:ts|html|scss|css)$/, '');
         const words = stem.split(/[-.]/);
         const spec = normalizedPath.endsWith('.spec.ts');
+        const stylesheet = normalizedPath.endsWith('.scss') || normalizedPath.endsWith('.css');
         const view = ['card', 'page', 'form', 'component'].includes(words.at(-1));
         const control = controlTemplate && normalizedPath.endsWith('.html') && words.length >= 3 &&
           ['bar', 'button', 'input'].includes(words.at(-1));
-        const translated = !spec && (template || control || (view && words.length >= 3));
+        const translated = !spec && (template || control || stylesheet || (view && words.length >= 3));
         const complete = words.every(word => (translated ? boostTerms : directTerms).includes(word));
-        const source = pairComponents && normalizedPath.endsWith('.html') ? normalizedPath.slice(0, -5) + '.ts' : normalizedPath;
+        const source = stylesheet || normalizedPath.endsWith('.html') ? normalizedPath.slice(0, normalizedPath.lastIndexOf('.')) + '.ts' : normalizedPath;
         const relatedDialog = !namedComponents.size && relatedDialogs.has(source);
         if (spec && (sourceNames.has(fileName.toLowerCase()) ||
             (explicitlyRequestsTest && !browserSpec && words.length > 1 && complete) ||
             (routeTest && stem.endsWith('.routes.integration') && (boostTerms.includes('integration') || complete)))) {
           score += 700;
           reasons.push('named frontend test');
+        } else if (stylesheet && !isTest && !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
+                   ((styles && complete && words.length > 1) || (namedComponents.has(source) && (styles || !template)))) {
+          score += styles ? 1200 : 160;
+          reasons.push('named component styles');
         } else if (pairComponents && !isTest && normalizedPath.endsWith('.html') &&
                    (namedComponents.has(source) || relatedDialog)) {
           score += template ? 1200 : 250;
           reasons.push(relatedDialog ? 'related dialog template' : 'named component template');
-        } else if (pairComponents && !isTest && relatedDialog) {
+        } else if (pairComponents && !isTest && !stylesheet && relatedDialog) {
           score += 500;
           reasons.push('related dialog source');
         } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
             (control || (template && normalizedPath.endsWith('.html')) ||
-             (!template && view && words.length > 1 && normalizedPath.endsWith('.ts') &&
-              !normalizedPath.endsWith('.d.ts') && !directTerms.some(t => ['scss','css','styles'].includes(t))))) {
+             (!template && !styles && view && words.length > 1 && normalizedPath.endsWith('.ts') &&
+              !normalizedPath.endsWith('.d.ts')))) {
           score += 500;
           reasons.push('named frontend view');
         }
@@ -3064,10 +3096,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         } else if (declared && chartFacades.has(facade)) {
           score += 1000;
           reasons.push('chart facade in named query module');
-        } else if (angularView && normalizedPath.includes('/components/')) {
+        } else if (angularView && !namedComponents.size && !relatedDialogs.size && normalizedPath.includes('/components/')) {
           const stem = fileName.slice(0, -3).toLowerCase();
-          if (normalizedPath.endsWith('/' + stem + '/' + stem + '.ts') && stem.split('-').every(term => boostTerms.includes(term))) {
-            score += 300;
+          if (normalizedPath.endsWith('/' + stem + '/' + stem + '.ts') && stem.split('-').every(term => boostTerms.includes(term)) &&
+              (viewIntent || (stem.includes('-') && boostTerms.some(term => normalizedPath.includes('/features/' + term + '/'))))) {
+            score += 500;
             reasons.push('named component directory');
           }
         }
