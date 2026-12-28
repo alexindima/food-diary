@@ -756,9 +756,9 @@ public class UserInvariantTests {
     public void UpdatePreferences_WithSupportedUiStyle_UpdatesValue() {
         var user = User.Create("test@example.com", "hash");
 
-        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, UiStyle: "modern"));
+        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, UiStyle: "classic"));
 
-        Assert.Equal("modern", user.UiStyle);
+        Assert.Equal("classic", user.UiStyle);
     }
 
     [Fact]
@@ -874,8 +874,11 @@ public class UserInvariantTests {
     [Fact]
     public void User_Create_SetsDefaultUiStyle() {
         var user = User.Create("test@example.com", "hash");
+        var telegramUser = User.CreateTelegram(12345, "hash");
 
-        Assert.Equal("classic", user.UiStyle);
+        Assert.Multiple(
+            () => Assert.Equal("modern", user.UiStyle),
+            () => Assert.Equal("modern", telegramUser.UiStyle));
     }
 
     [Fact]

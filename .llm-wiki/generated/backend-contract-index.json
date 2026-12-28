@@ -293161,7 +293161,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 18
+      "referenceCount": 19
     },
     {
       "contract": "UserModel",

@@ -26,7 +26,7 @@ public readonly record struct UiStyleCode {
         return false;
     }
 
-    public static UiStyleCode Default => new(Classic);
+    public static UiStyleCode Default => new(Modern);
 
     public override string ToString() => Value;
 }

@@ -65,7 +65,7 @@ public partial class UsersFeatureTests {
             TimeProvider.System);
 
     [Fact]
-    public void UserMappings_ToModel_UsesDefaultPreferencesWhenMissing() {
+    public void UserMappings_ToModel_ForNewUser_ReturnsInitialPreferences() {
         var user = User.Create("default-preferences@example.com", "hash");
 
         UserModel model = user.ToModel();
@@ -76,11 +76,23 @@ public partial class UsersFeatureTests {
         Assert.Null(user.ToAdminReadModel().ToAdminModel().ActivityLevel);
         Assert.Equal("en", model.Language);
         Assert.Equal("ocean", model.Theme);
-        Assert.Equal("classic", model.UiStyle);
+        Assert.Equal("modern", model.UiStyle);
         Assert.Null(model.DashboardLayout);
         Assert.True(model.HasPassword);
         Assert.True(model.IsActive);
         Assert.False(model.HasGoogleIdentity);
+    }
+
+    [Fact]
+    public void UserMappings_ToModel_WithMissingLegacyUiStyle_ReturnsClassicWithoutChangingPreferences() {
+        var user = User.Create("legacy-style@example.com", "hash");
+        typeof(User).GetProperty(nameof(User.UiStyle))!.SetValue(user, value: null);
+
+        UserModel model = user.ToModel();
+
+        Assert.Multiple(
+            () => Assert.Equal("classic", model.UiStyle),
+            () => Assert.Null(user.UiStyle));
     }
 
     [Fact]
@@ -463,29 +475,34 @@ public partial class UsersFeatureTests {
         var user = User.Create("appearance-success@example.com", "hash");
         var handler = new UpdateUserAppearanceCommandHandler(new SingleUserRepository(user));
 
-        Result<UserModel> result = await handler.Handle(new UpdateUserAppearanceCommand(user.Id.Value, "dark", "modern", "matte"), CancellationToken.None);
+        Result<UserModel> result = await handler.Handle(new UpdateUserAppearanceCommand(user.Id.Value, "dark", "classic", "matte"), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("dark", result.Value.Theme);
-        Assert.Equal("modern", result.Value.UiStyle);
+        Assert.Equal("classic", result.Value.UiStyle);
         Assert.Equal("matte", result.Value.SurfaceStyle);
     }
 
-    [Fact]
-    public async Task UpdateUserAppearanceHandler_SurfaceOnly_PreservesThemeAndNormalizesMaterial() {
+    [Theory]
+    [InlineData("classic")]
+    [InlineData("modern")]
+    public async Task UpdateUserAppearanceHandler_SurfaceOnly_PreservesThemeAndNormalizesMaterial(string uiStyle) {
         var user = User.Create("surface@example.com", "hash");
         var handler = new UpdateUserAppearanceCommandHandler(new SingleUserRepository(user));
         Assert.Equal("normal", user.SurfaceStyle);
-        await handler.Handle(new UpdateUserAppearanceCommand(user.Id.Value, "dark", "modern"), CancellationToken.None);
+        await handler.Handle(new UpdateUserAppearanceCommand(user.Id.Value, "dark", uiStyle), CancellationToken.None);
 
         Result<UserModel> result = await handler.Handle(new UpdateUserAppearanceCommand(user.Id.Value, Theme: null, UiStyle: null, " GLASS "), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal("glass", result.Value.SurfaceStyle);
         Assert.Equal("dark", result.Value.Theme);
-        Assert.Equal("modern", result.Value.UiStyle);
+        Assert.Equal(uiStyle, result.Value.UiStyle);
         Result<UserModel> legacyUpdate = await handler.Handle(new UpdateUserAppearanceCommand(user.Id.Value, "leaf", UiStyle: null), CancellationToken.None);
-        Assert.Equal("glass", legacyUpdate.Value.SurfaceStyle);
+        ResultAssert.Success(legacyUpdate);
+        Assert.Multiple(
+            () => Assert.Equal("glass", legacyUpdate.Value.SurfaceStyle),
+            () => Assert.Equal(uiStyle, legacyUpdate.Value.UiStyle));
     }
 
     [Theory]

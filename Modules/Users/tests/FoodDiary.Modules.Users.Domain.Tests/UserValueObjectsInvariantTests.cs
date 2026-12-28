@@ -334,6 +334,6 @@ public sealed class UserValueObjectsInvariantTests {
         Assert.Multiple(
             () => Assert.False(parsed),
             () => Assert.Equal(default, style),
-            () => Assert.Equal("classic", UiStyleCode.Default.Value));
+            () => Assert.Equal("modern", UiStyleCode.Default.Value));
     }
 }
