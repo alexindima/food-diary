@@ -229,10 +229,15 @@ public sealed class WikiQueryService(
         DevelopmentFlowScope? flowScope = null;
         string[] planningSeeds = initialRelevantPaths;
         string[] expandedScopePaths;
+        string[] listedSources = navigationOnly && useSqlContext
+            ? [.. sqlContext!.Candidates.Where(c => c.Reasons.Contains(SqliteContextSearchReader.ExplicitSourceReason, StringComparer.Ordinal))
+                .Select(c => c.Path)]
+            : [];
         if (useSqlContext) {
             expandedScopePaths = [.. initialRelevantPaths
                 .Concat(sqlContext!.Candidates.Take(10).Select(candidate => candidate.Path))
-                .Distinct(StringComparer.OrdinalIgnoreCase)];
+                .Concat(listedSources)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Take(20)];
             if (!plannedFile && explicitPath is not null) {
                 string directoryPrefix = $"{explicitPath}/";
                 planningSeeds = [.. expandedScopePaths.Where(path => string.Equals(explicitPath, ".", StringComparison.Ordinal) ||
@@ -289,12 +294,11 @@ public sealed class WikiQueryService(
             // A generated client DTO or a page may outrank a real caller.
             // Filter first. Keep an exact source/path anchored and let a
             // question explore a small number of alternative code candidates.
-            int seedBudget = explicitPath is null && exactSource is null && !requestsFlow ? 4 : 12;
             IEnumerable<string> candidates = explicitPath is null && requestsFlow
                 ? sqlContext!.Candidates.Take(5).Select(c => c.Path).Concat(planningScopePaths)
                 : planningScopePaths;
-            string[] seeds = [.. candidates.Where(SqliteModuleContractReader.SupportsSeed)
-                .Distinct(StringComparer.Ordinal).Take(seedBudget)];
+            string[] seeds = SelectContractSeeds(candidates, listedSources,
+                broadSearch: explicitPath is null && exactSource is null && !requestsFlow);
             if (seeds.Length > 0) {
                 moduleContracts = await new SqliteModuleContractReader(repositoryRoot, explicitPath, sqlContext!.QueryTerms)
                     .ReadAsync(seeds, fullSnapshot.Fingerprint, cancellationToken);
@@ -417,6 +421,14 @@ public sealed class WikiQueryService(
             ? new ValueTask(Write) : ValueTask.CompletedTask;
     }
 
+    // Keep explicitly listed sources beyond the usual four lexical hits,
+    // but only if they are in scope. The reader enforces its twelve-seed
+    // limit and needs to see overflow to report truncation.
+    internal static string[] SelectContractSeeds(
+        IEnumerable<string> candidates, string[] listedSources, bool broadSearch) =>
+        [.. candidates.Where(SqliteModuleContractReader.SupportsSeed).Distinct(StringComparer.Ordinal)
+            .Where((path, index) => !broadSearch || index < 4 || listedSources.Contains(path, StringComparer.Ordinal))];
+
     private static IEnumerable<string> GetNamedNavigationPaths(string query, IReadOnlyList<WikiContextSearchCandidate> candidates) {
         var names = Regex.Matches(query.Replace('\\', '/'), @"[\p{L}\p{N}_./-]+",
                 RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))
@@ -530,7 +542,9 @@ public sealed class WikiQueryService(
     }
 
     private async Task<WikiCommandResult> RefreshGraphAsync(WikiContextSearchResult? previous, CancellationToken cancellationToken) {
-        IReadOnlyList<string> arguments = previous?.UnavailableReason is "snapshot-mismatch"
+        // Another MCP process may finish the first build while this request
+        // waits for the writer lock. The writer verifies the publication.
+        IReadOnlyList<string> arguments = previous?.UnavailableReason is "snapshot-mismatch" or "database-missing"
             ? ["-Format", "Json", "-IfStale"]
             : ["-Format", "Json"];
         WikiCommandResult result = await executor.ExecuteAsync("graph-build", arguments, cancellationToken);

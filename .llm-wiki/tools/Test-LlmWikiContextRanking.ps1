@@ -260,25 +260,32 @@ foreach ($case in $interfaceCases) {
     }
 }
 
-# A scoped architecture review can name several handlers with nearly equal scores.
-# The first two can trade places as the corpus changes.
+# The planned file can be a separate anchor or one of the requested sources.
+# Keep every explicitly named source ahead of nearby role and overview matches.
 $handlerNames = @(
     'ProcessNextFoodRecognitionCommandHandler', 'ListReadyTelegramOperationsQueryHandler',
     'GetDashboardSnapshotQueryHandler', 'SendFastingNotificationsCommandHandler',
     'SendPersonalRemindersCommandHandler', 'BulkCreateRecommendationsCommandHandler', 'UpdateRecipeCommandHandler'
 )
-$handlerQuery = $handlerNames -join ' '
+$reviewNames = @(
+    'GetProductsQueryHandler', 'ReadFavoriteProductOverviewQuery', 'GetAdminDashboardOverviewQueryHandler',
+    'GetStatisticsSummaryQueryHandler', 'TelegramOperationWorker', 'GetTdeeInsightQueryHandler',
+    'GetNotificationsQueryHandler', 'FoodRecognitionJobStore', 'OutboxMessageClaimer'
+)
 $handlerScope = 'Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs'
-$nodeResult = & $manager search -Query $handlerQuery -ChangeType Database -ChangedPath $handlerScope -Limit 10 -SkipRefresh -Format Json | ConvertFrom-Json
-$readerResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
-    $repositoryRoot, $handlerQuery, 10, 'Database', '', [string[]]@($handlerScope), [string]$graphStatus.currentChangeSetFingerprint
-) | ConvertFrom-Json
-foreach ($result in @($nodeResult, $readerResult)) {
-    $leader = @($result.records)[0]
-    if (-not $result.ready -or $leader.ambiguous -or $leader.confidence -notin @('medium', 'high') -or
-        [IO.Path]::GetFileNameWithoutExtension($leader.path) -cnotin $handlerNames -or
-        $leader.reasons -cnotcontains 'distinct requested source files') {
-        throw "Explicit handlers lost confidence in scoped search: $($leader.path) $($leader.ambiguityReason)"
+foreach ($names in @($handlerNames, $reviewNames)) {
+    $handlerQuery = $names -join ' '
+    $nodeResult = & $manager search -Query $handlerQuery -ChangeType Database -ChangedPath $handlerScope -Limit 10 -SkipRefresh -Format Json | ConvertFrom-Json
+    $readerResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
+        $repositoryRoot, $handlerQuery, 10, 'Database', '', [string[]]@($handlerScope), [string]$graphStatus.currentChangeSetFingerprint
+    ) | ConvertFrom-Json
+    foreach ($result in @($nodeResult, $readerResult)) {
+        $leader = @($result.records)[0]
+        $files = @($result.records | Select-Object -First $names.Count | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_.path) })
+        if (-not $result.ready -or $leader.ambiguous -or $leader.confidence -notin @('medium', 'high') -or
+            ($files -join ' ') -cne $handlerQuery -or $leader.reasons -cnotcontains 'distinct requested source files') {
+            throw "Scoped sources lost order, coverage or confidence: $($files -join ', ') $($leader.ambiguityReason)"
+        }
     }
 }
 

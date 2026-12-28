@@ -59,6 +59,9 @@ public sealed record DevelopmentContext(
             if (ModuleContracts?.CompactOmittedLinks is > 0) {
                 warnings = [.. warnings, "Compact navigation omits some dependencies or widely shared identifiers. Set includeDetailedContext to true for the other sampled contract links."];
             }
+            if (ModuleContracts?.AdditionalContractSymbols is { Count: > 0 }) {
+                warnings = [.. warnings, "Some contracts are outside the sample even in detailed context. Query a symbol from moduleContracts.additionalContractSymbols individually to inspect its links."];
+            }
             return FlowScope is { Ready: true, MissingStages.Count: > 0 } flow
                 ? [.. warnings, $"The bounded flow scope has no source evidence for these stages: {string.Join(", ", flow.MissingStages)}. Continue discovery before choosing an edit scope."]
                 : warnings;

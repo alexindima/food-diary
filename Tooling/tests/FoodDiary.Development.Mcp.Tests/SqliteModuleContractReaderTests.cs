@@ -114,6 +114,76 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_ExplicitlyListedCallerBeyondFourCanContributeWithoutWideningAnAnchor() {
+        string[] sources = [.. Enumerable.Range(1, 13).Select(i =>
+            FormattableString.Invariant($"Modules/Products/Application/GetProduct{i}QueryHandler.cs"))];
+        string[] candidates = ["docs/README.md", Test, .. sources];
+        AddEdge(sources[8]);
+        string[] broad = WikiQueryService.SelectContractSeeds(candidates, [], broadSearch: true);
+        string[] listed = WikiQueryService.SelectContractSeeds(candidates, [sources[8]], broadSearch: true);
+        string[] anchored = WikiQueryService.SelectContractSeeds([sources[0]], sources, broadSearch: false);
+        string[] overflow = WikiQueryService.SelectContractSeeds(candidates, sources, broadSearch: true);
+
+        ModuleContractScope result = await _reader.ReadAsync(listed, "current", CancellationToken.None);
+        ModuleContractScope bounded = await _reader.ReadAsync(overflow, "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.Equal(sources[..4], broad),
+            () => Assert.Equal([.. broad, sources[8]], listed),
+            () => Assert.Equal([sources[0]], anchored),
+            () => Assert.Equal(sources[8], Assert.Single(result.Links).ConsumerPaths[0]),
+            () => Assert.False(result.Truncated),
+            () => Assert.True(bounded.Truncated),
+            () => Assert.Null(bounded.AdditionalContractSymbols));
+    }
+
+    [Fact]
+    public async Task ReadAsync_SharedFirstPortDoesNotCrowdOutALaterCallersOwnLink() {
+        const string first = "Modules/Statistics/Application/GetStatisticsSummaryQueryHandler.cs";
+        const string second = "Modules/Notifications/Application/GetNotificationsQueryHandler.cs";
+        const string shared = "IAccountReader";
+        const string other = "Modules/Other/Application/Lookup.cs";
+        AddEdge(first, shared, ["Modules/Identity/Contracts/IAccountReader.cs"]);
+        AddEdge(second, shared, ["Modules/Identity/Contracts/IAccountReader.cs"]);
+        for (int i = 0; i < 12; i++) {
+            string symbol = FormattableString.Invariant($"IActivityReader{i:D2}");
+            string declaration = $"Modules/Activity/Contracts/{symbol}.cs";
+            AddEdge(first, symbol, [declaration]);
+            AddEdge(other, symbol, [declaration]);
+        }
+        AddEdge(second, "IOutboxReader", ["Modules/Delivery/Contracts/IOutboxReader.cs"]);
+
+        ModuleContractScope result = await _reader.ReadAsync([first, second], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal(14, result.MatchingContracts),
+            () => Assert.Equal(6, result.Links.Count),
+            () => Assert.Equal(shared, result.Links[0].Symbol),
+            () => Assert.Equal("IOutboxReader", result.Links[1].Symbol),
+            () => Assert.Equal([second], result.Links[1].ConsumerPaths),
+            () => Assert.Equal(["IActivityReader04", "IActivityReader05", "IActivityReader06", "IActivityReader07",
+                "IActivityReader08", "IActivityReader09"], result.AdditionalContractSymbols),
+            () => Assert.Null(result.CompactOmittedLinks));
+    }
+
+    [Fact]
+    public async Task ReadAsync_LaterOwnerHandlerKeepsItsPortWithForeignConsumers() {
+        const string first = "Modules/Statistics/Application/GetStatisticsSummaryQueryHandler.cs";
+        const string owner = "Modules/RecentItems/Application/GetRecentItemsQueryHandler.cs";
+        for (int i = 0; i < 7; i++) {
+            string symbol = FormattableString.Invariant($"IAccessReader{i}");
+            AddEdge(first, symbol, [$"Modules/Identity/Contracts/{symbol}.cs"]);
+        }
+        AddEdge(owner);
+
+        ModuleContractScope result = await _reader.ReadAsync([first, owner], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links, l => string.Equals(l.Symbol, Symbol, StringComparison.Ordinal));
+        Assert.Multiple(
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal([owner], link.OwnerReferencePaths),
+            () => Assert.Equal([Create, Update], link.ConsumerPaths));
+    }
+
+    [Fact]
     public async Task ReadAsync_SamplesDistinctCallersAcrossPortsBeforeRegistrationFiles() {
         const string second = "ISecond";
         const string port = "Modules/Products/Contracts/ISecond.cs";
@@ -149,9 +219,30 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Contains(result.Links, link => string.Equals(link.Symbol, Symbol, StringComparison.Ordinal) &&
             link.ConsumerPaths.Contains(Create, StringComparer.Ordinal));
 
+        AddSeedPathIndexes();
         var anchored = new SqliteModuleContractReader(_root, first);
         ModuleContractScope exact = await anchored.ReadAsync([first, Create], "current", CancellationToken.None);
+        Assert.True(exact.Ready, exact.UnavailableReason);
         Assert.DoesNotContain(exact.Links, link => string.Equals(link.Symbol, Symbol, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ReadAsync_PlannedCallerRetainsItsOperationBeforeDownstreamFlowDeclarations() {
+        string[] declarations = [.. Enumerable.Range(1, 6).Select(i =>
+            FormattableString.Invariant($"Modules/Other/Contracts/IDownstreamReader{i}.cs"))];
+        foreach (string declaration in declarations) {
+            AddEdge("Modules/Catalog/Application/Reader.cs", Path.GetFileNameWithoutExtension(declaration), [declaration]);
+        }
+        AddSeedPathIndexes();
+        var anchored = new SqliteModuleContractReader(_root, Create);
+        ModuleContractScope result = await anchored.ReadAsync([Create, .. declarations], "current", CancellationToken.None);
+        Assert.True(result.Ready, result.UnavailableReason);
+        Assert.Multiple(
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal(6, result.Links.Count),
+            () => Assert.Equal(Symbol, result.Links[0].Symbol),
+            () => Assert.Equal(Create, result.Links[0].ConsumerPaths[0]),
+            () => Assert.Equal(["IDownstreamReader6"], result.AdditionalContractSymbols));
     }
 
     [Theory]
@@ -186,14 +277,17 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Equal([Create, Update], scope.Links[0].ConsumerPaths);
     }
 
-    [Fact]
-    public async Task ReadAsync_PreservesIndexedCasingForExplicitWindowsPathsOnly() {
+    private void AddSeedPathIndexes() =>
         Execute("""
             CREATE TABLE query_documents(category TEXT, path TEXT);
             CREATE TABLE compiled_index_records(index_name TEXT, record_kind TEXT, path TEXT);
             INSERT INTO query_documents SELECT 'contracts', consumer FROM module_contract_edges;
             INSERT INTO compiled_index_records SELECT 'csharp-symbols', 'symbol', declaration FROM module_contract_edges;
             """, "");
+
+    [Fact]
+    public async Task ReadAsync_PreservesIndexedCasingForExplicitWindowsPathsOnly() {
+        AddSeedPathIndexes();
         foreach (string path in new[] { Definition.ToLowerInvariant(), Update.ToUpperInvariant() }) {
             SqliteModuleContractReader explicitReader = new(_root, path);
             ModuleContractScope result = await explicitReader.ReadAsync([path], "current", CancellationToken.None);
@@ -577,6 +671,7 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             () => Assert.Equal(7, broad.MatchingContracts),
             () => Assert.Equal(6, broad.Links.Count),
             () => Assert.Equal("MealId", broad.Links[^1].Symbol),
+            () => Assert.Null(broad.AdditionalContractSymbols),
             () => Assert.DoesNotContain(broad.Links, link => string.Equals(link.Symbol, "UserId", StringComparison.Ordinal)),
             () => Assert.Equal("UserId", named.Links[0].Symbol),
             () => Assert.Equal(6, named.Links[0].ConsumerAreaCount),
@@ -845,12 +940,17 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         }
         ModuleContractScope scope = await _reader.ReadAsync([Participant], "current", CancellationToken.None);
         ModuleContractLink link = Assert.Single(scope.Links);
+        ModuleContractScope fromProvider = await _reader.ReadAsync([Provider], "current", CancellationToken.None);
+        ModuleContractLink selected = Assert.Single(fromProvider.Links, l =>
+            string.Equals(l.DeclarationPath, Participant, StringComparison.Ordinal));
         Assert.Multiple(
             () => Assert.True(scope.Truncated),
             () => Assert.Equal(18, link.ConsumerCount),
             () => Assert.Equal(9, link.ImplementationCount),
             () => Assert.Equal(8, link.ConsumerPaths.Count),
             () => Assert.Equal(link.ImplementationPaths, link.ConsumerPaths),
+            () => Assert.Equal(Provider, selected.ImplementationPaths![0]),
+            () => Assert.Equal(Provider, selected.ConsumerPaths[0]),
             () => Assert.Equal(8, link.ConsumerPaths.Select(path => path.Split('/')[1]).Distinct(StringComparer.Ordinal).Count()));
     }
 

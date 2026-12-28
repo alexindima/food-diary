@@ -57,7 +57,29 @@ const counters = [
 ];
 const truncationCounters = ["flowTruncated", "contractsTruncated", "compactContractsFiltered"];
 const reportCounters = [...counters, ...truncationCounters];
+// Mirror WikiSessionUsage. Reject non-category keys before merging any writer's counters.
+const errorCodes = new Set([
+    "repository_not_found", "wiki_unavailable", "wiki_command_failed", "index_stale",
+    "context_search_unavailable", "test_plan_scope_required", "invalid_repository_path",
+    "snapshot_changed", "invalid_revision_range", "timeout", "cancelled", "unexpected_error",
+    "task_unavailable", "other",
+]);
+const components = new Set([
+    "context-search", "graph-refresh", "flow-scope", "module-contracts", "brief", "test-plan", "other",
+]);
 const validCount = (value) => Number.isSafeInteger(value) && value >= 0;
+function validBreakdown(values, allowed, limit) {
+    return values !== null && typeof values === "object" && !Array.isArray(values) &&
+        Object.entries(values).every(([key, count]) => allowed.has(key) && validCount(count) && count > 0 && count <= limit);
+}
+function validFailures(row) {
+    // A failed call has a single code. Several components can fail on a partial call.
+    return (row.errorCodes === undefined ||
+        (validBreakdown(row.errorCodes, errorCodes, row.errors) &&
+            Object.values(row.errorCodes).reduce((sum, count) => sum + count, 0) === row.errors &&
+            (row.errorCodes.timeout ?? 0) === row.timeouts && (row.errorCodes.cancelled ?? 0) === row.cancelled)) &&
+        (row.componentFailures === undefined || validBreakdown(row.componentFailures, components, row.partial));
+}
 function validTruncation(row) {
     // Older writers kept only the union of the two signals.
     if (truncationCounters.every((name) => row[name] === undefined)) return true;
@@ -71,7 +93,7 @@ function validRow(row) {
         ["process", "request", "environment"].includes(key.source) &&
         tools.includes(key.tool) && key.tool !== "wiki-cli" &&
         counters.every((name) => validCount(row[name])) && row.calls > 0 && row.errors <= row.calls &&
-        row.truncated <= row.calls && validTruncation(row);
+        row.partial <= row.calls && row.truncated <= row.calls && validTruncation(row) && validFailures(row);
 }
 
 function merge(totals, row) {
@@ -83,6 +105,14 @@ function merge(totals, row) {
     }
     if (row.truncated && row.flowTruncated === undefined)
         totals.unclassifiedTruncated = (totals.unclassifiedTruncated ?? 0) + row.truncated;
+    if (row.errors && row.errorCodes === undefined)
+        totals.unclassifiedErrors = (totals.unclassifiedErrors ?? 0) + row.errors;
+    for (const field of ["errorCodes", "componentFailures"]) {
+        if (!row[field]) continue;
+        const counts = totals[field] ??= {};
+        for (const [category, count] of Object.entries(row[field]))
+            counts[category] = (counts[category] ?? 0) + count;
+    }
     totals.errors ??= 0;
     totals.succeeded = totals.calls - totals.errors;
     totals.averageMs = Math.round((totals.totalMs ?? 0) / totals.calls);

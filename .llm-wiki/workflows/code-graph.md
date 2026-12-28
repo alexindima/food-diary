@@ -178,7 +178,7 @@ result against their own snapshot before requesting another build. The gate
 protects publication only. Independent searches can finish in either order.
 Each caller checks freshness again before returning its navigation results.
 Across sessions the Node writer checks again under the shared build lock
-when MCP reports a snapshot mismatch. Reuse requires matching worktree and
+when MCP reports a snapshot mismatch or a missing database. Reuse requires matching worktree and
 HEAD fingerprints, a complete TypeScript projection and dense search mirrors
 matching the document count published in the graph transaction. This prevents
 reuse after all three mirrors lose the same trailing row.
@@ -221,7 +221,15 @@ discards both the file metadata and the catalog from the previous attempt.
 
 Markdown pages and agent guides use the same bounded reader while Roslyn
 processes C# changes. Each build hashes their contents even when file size and
-modification time match. Both tasks finish before the write transaction starts.
+modification time match. On large local Windows checkouts with four or more
+available processors, a batch over 500 C# or TypeScript files runs both parsers
+alongside documentation reads. With eight available processors and at least
+2048 TypeScript inputs, two compiler processes split the paths in order
+and share the same 128 MiB output limit. The writer drains all parsers, then checks
+the worktree again before staging SQLite rows. An intervening edit can trigger
+the existing bounded retry without writing a stale projection first. The
+final snapshot check still runs before commit. CI, smoke runs and read-only
+snapshots retain their bounded scheduling.
 Semantic extraction can process independent projects concurrently within the
 same worker limit. Each compilation sees only its own targets and the shared
 context. Group offsets preserve compilation identities and output order.

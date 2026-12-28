@@ -374,6 +374,16 @@ test('a one-shot parser signals once when the complete request has reached stdin
   assert.equal(result, String(input.length));
 });
 
+test('two parser processes share one byte limit including stderr', async () => {
+  const outputBudget = { bytes: 0 };
+  const run = () => runGraphProcess(process.execPath, ['-e',
+    "process.stdout.write('1234'); process.stderr.write('12');"], { maxBuffer: 11, outputBudget });
+  const results = await Promise.allSettled([run(), run()]);
+  assert.equal(results.filter(x => x.status === 'fulfilled').length, 1);
+  assert.match(results.find(x => x.status === 'rejected').reason.message, /output exceeded 11/);
+  assert.equal(outputBudget.bytes, 12);
+});
+
 test('child failures preserve stdout start, stderr and exit status', async () => {
   await assert.rejects(runGraphProcess(process.execPath, ['-e',
     "process.stdout.write('COMPILER_ERROR_START\\n' + 'x'.repeat(20000)); process.stderr.write('STDERR_END'); process.exitCode=7;",

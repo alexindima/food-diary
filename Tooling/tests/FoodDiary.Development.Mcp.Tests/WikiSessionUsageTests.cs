@@ -66,7 +66,66 @@ public sealed class WikiSessionUsageTests : IDisposable {
             () => Assert.Equal(0, test["cacheHits"].GetInt32()),
             () => Assert.Equal(1, test["cacheMisses"].GetInt32()),
             () => Assert.Equal(1, test["errors"].GetInt32()),
+            () => Assert.Equal(1, test["errorCodes"]["timeout"].GetInt32()),
+            () => Assert.False(search.TryGetProperty("errorCodes", out _)),
             () => Assert.Equal(1, test["timeouts"].GetInt32()));
+    }
+
+    [Fact]
+    public async Task FailedCalls_RecordOneSafeCodeAndPreserveThrownErrors() {
+        await using (var usage = new WikiSessionUsage(_git, TimeProvider.System, ThreadId)) {
+            foreach (string code in new[] { "snapshot_changed", "snapshot_changed", "invalid_repository_path", "private code" }) {
+                await usage.ObserveAsync(Request("get_development_context"), async (_, token) =>
+                    await ToolExecution.RunToolAsync<int>(() => throw new DevelopmentMcpException(code, "private error"), token),
+                    CancellationToken.None);
+            }
+            var failure = new InvalidOperationException("private exception");
+            Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => usage.ObserveAsync(
+                Request("get_development_context"), (_, _) => throw failure, CancellationToken.None).AsTask()));
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => usage.ObserveAsync(
+                Request("get_development_context"), (_, token) => ValueTask.FromCanceled<CallToolResult>(token),
+                cancellation.Token).AsTask());
+        }
+        string json = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(DirectoryPath, "*.json")));
+        JsonElement row = JsonSerializer.Deserialize<JsonElement>(json)["rows"][0];
+        JsonElement codes = row["errorCodes"];
+        Assert.Multiple(
+            () => Assert.DoesNotContain("private", json, StringComparison.Ordinal),
+            () => Assert.Equal(6, row["errors"].GetInt32()),
+            () => Assert.Equal(2, codes["snapshot_changed"].GetInt32()),
+            () => Assert.Equal(1, codes["invalid_repository_path"].GetInt32()),
+            () => Assert.Equal(1, codes["cancelled"].GetInt32()),
+            () => Assert.Equal(1, codes["unexpected_error"].GetInt32()),
+            () => Assert.Equal(1, codes["other"].GetInt32()));
+    }
+
+    [Fact]
+    public async Task PartialResults_CountEachFailedComponentOnceWithoutFailingTheCall() {
+        await using (var usage = new WikiSessionUsage(_git, TimeProvider.System, ThreadId)) {
+            foreach (string reason in new[] { "graph-refresh-timeout", "private reason" }) {
+                await usage.ObserveAsync(Request("get_development_context"), async (_, token) =>
+                    await ToolExecution.RunToolAsync(() => Task.FromResult(new {
+                        partialSuccess = true,
+                        contextFallbackReason = reason,
+                        componentErrors = new[] { "context-search", "module-contracts", "test-plan", "test-plan", "private part" }
+                            .Select(name => new DevelopmentContextComponentError(name, "private code", "private message")),
+                    }), token), CancellationToken.None);
+            }
+        }
+        string json = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(DirectoryPath, "*.json")));
+        JsonElement row = JsonSerializer.Deserialize<JsonElement>(json)["rows"][0];
+        JsonElement failures = row["componentFailures"];
+        Assert.Multiple(
+            () => Assert.DoesNotContain("private", json, StringComparison.Ordinal),
+            () => Assert.Equal(0, row["errors"].GetInt32()),
+            () => Assert.Equal(2, row["partial"].GetInt32()),
+            () => Assert.Equal(1, failures["graph-refresh"].GetInt32()),
+            () => Assert.Equal(1, failures["context-search"].GetInt32()),
+            () => Assert.Equal(2, failures["module-contracts"].GetInt32()),
+            () => Assert.Equal(2, failures["test-plan"].GetInt32()),
+            () => Assert.Equal(2, failures["other"].GetInt32()));
     }
 
     [Fact]

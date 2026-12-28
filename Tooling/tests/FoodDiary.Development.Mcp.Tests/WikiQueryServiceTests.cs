@@ -1241,7 +1241,7 @@ public sealed partial class WikiQueryServiceTests {
             error.Message.Contains("graph-build", StringComparison.Ordinal));
         await _executor.Received(1).ExecuteAsync(
             "graph-build",
-            Arg.Any<IReadOnlyList<string>>(),
+            Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(new[] { "-Format", "Json", "-IfStale" })),
             CancellationToken.None);
         await _executor.DidNotReceive().ExecuteAsync(
             "trace",
@@ -1462,6 +1462,30 @@ public sealed partial class WikiQueryServiceTests {
                 Arg.Is<IReadOnlyList<string>>(args => args.Contains(handler) && args.Contains(other) == ambiguous),
                 Arg.Any<CancellationToken>());
         }
+    }
+
+    [Theory]
+    [InlineData(true, 12)]
+    [InlineData(false, 10)]
+    public async Task GetDevelopmentContextAsync_KeepsListedSourcesInNavigationWithoutExpandingPlanning(
+        bool navigationOnly, int expectedPaths) {
+        WikiContextSearchCandidate[] matches = [.. Enumerable.Range(1, 13).Select(i =>
+            new WikiContextSearchCandidate(i, FormattableString.Invariant($"Modules/Meals/Application/GetMeal{i}QueryHandler.cs"),
+                "code", "csharp", 200 - i, -1, [i <= 12 ? SqliteContextSearchReader.ExplicitSourceReason : "lexical match"]))];
+        string query = string.Join(' ', matches.Take(12).Select(c => Path.GetFileNameWithoutExtension(c.Path)));
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true) with { Candidates = matches });
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search);
+
+        DevelopmentContext context = await service.GetDevelopmentContextAsync(
+            "Review meal readers", query, plannedPath: null, baseRevision: null,
+            headRevision: null, navigationOnly, CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.Equal(matches.Take(expectedPaths).Select(c => c.Path), context.ToCompact().ExpandedScopePaths, StringComparer.Ordinal),
+            () => Assert.Equal(navigationOnly ? 0 : 10, context.PlanningScopePaths!.Count));
     }
 
     [Fact]

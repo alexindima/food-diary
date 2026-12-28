@@ -53,13 +53,22 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         var attempts = new Attempts();
         Current.Value = attempts;
         CallToolResult? result = null;
+        string? exceptionCode = null;
         try {
             result = await next(context, cancellationToken);
             return result;
+        } catch (Exception exception) {
+            exceptionCode = exception switch {
+                DevelopmentMcpException failure => NormalizeError(failure.ErrorCode),
+                OperationCanceledException when cancellationToken.IsCancellationRequested => DevelopmentMcpErrorCodes.Cancelled,
+                TimeoutException => DevelopmentMcpErrorCodes.Timeout,
+                _ => DevelopmentMcpErrorCodes.Unexpected,
+            };
+            throw;
         } finally {
             Current.Value = previous;
             Sample sample = Measure(new Key(session.Tag, session.Source, tool), result, attempts,
-                _clock.GetElapsedTime(started), cancellationToken.IsCancellationRequested);
+                _clock.GetElapsedTime(started), exceptionCode);
             if (!_pending.Writer.TryWrite(sample)) { Interlocked.Increment(ref _dropped); }
         }
     }
@@ -87,7 +96,18 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
 
     // Project only fixed categories before queueing. Never retain a result,
     // arguments, exception, path, client name or request metadata.
-    private static Sample Measure(Key key, CallToolResult? result, Attempts attempts, TimeSpan elapsed, bool cancelled) {
+    private static string NormalizeError(string? code) => code switch {
+        DevelopmentMcpErrorCodes.RepositoryNotFound or DevelopmentMcpErrorCodes.WikiUnavailable or
+        DevelopmentMcpErrorCodes.WikiCommandFailed or DevelopmentMcpErrorCodes.IndexStale or
+        DevelopmentMcpErrorCodes.ContextSearchUnavailable or DevelopmentMcpErrorCodes.TestPlanScopeRequired or
+        DevelopmentMcpErrorCodes.InvalidRepositoryPath or DevelopmentMcpErrorCodes.SnapshotChanged or
+        DevelopmentMcpErrorCodes.InvalidRevisionRange or DevelopmentMcpErrorCodes.Timeout or
+        DevelopmentMcpErrorCodes.Cancelled or DevelopmentMcpErrorCodes.Unexpected or
+        DevelopmentMcpErrorCodes.TaskUnavailable => code,
+        _ => "other",
+    };
+
+    private static Sample Measure(Key key, CallToolResult? result, Attempts attempts, TimeSpan elapsed, string? exceptionCode) {
         static JsonElement Field(JsonElement item, string field) =>
             item.ValueKind == JsonValueKind.Object && item.TryGetProperty(field, out JsonElement value) ? value : default;
         static string? Text(JsonElement item, string field) =>
@@ -95,13 +115,23 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         JsonElement payload = result?.StructuredContent ?? default;
         JsonElement data = Field(payload, "data");
         JsonElement contracts = Field(data, "moduleContracts");
-        string? code = Text(payload, "errorCode");
+        string? code = result is null ? exceptionCode ?? "other" : null;
+        if (result is not null && (result.IsError is true || Field(payload, "success").ValueKind == JsonValueKind.False)) {
+            code = NormalizeError(Text(payload, "errorCode"));
+        }
+        bool partial = Field(data, "partialSuccess").ValueKind == JsonValueKind.True;
+        string[] components = [];
+        if (partial && Field(data, "componentErrors") is { ValueKind: JsonValueKind.Array } errors) {
+            bool graphFailed = Text(data, "contextFallbackReason")?.StartsWith("graph-refresh-", StringComparison.Ordinal) is true;
+            components = [.. errors.EnumerateArray().Select(error => Text(error, "component") switch {
+                "context-search" when graphFailed => "graph-refresh",
+                string name when name is "context-search" or "flow-scope" or "module-contracts" or "brief" or "test-plan" => name,
+                _ => "other",
+            }).Distinct(StringComparer.Ordinal)];
+        }
         string? assessment = Text(data, "retrievalAssessment");
         return new Sample(key, (long)elapsed.TotalMilliseconds, attempts.Hits, attempts.Misses,
-            result is null || result.IsError is true || Field(payload, "success").ValueKind == JsonValueKind.False,
-            code is DevelopmentMcpErrorCodes.Cancelled || (result is null && cancelled),
-            code is DevelopmentMcpErrorCodes.Timeout,
-            Field(data, "partialSuccess").ValueKind == JsonValueKind.True,
+            code, partial, components,
             assessment is "unavailable", assessment is "low-confidence", assessment is "ambiguous",
             Text(Field(data, "structuredOutput"), "status") is "no-match",
             Field(Field(data, "flowScope"), "truncated").ValueKind == JsonValueKind.True,
@@ -177,13 +207,17 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
 
     private readonly record struct Key(string Session, string Source, string Tool);
     private readonly record struct Sample(Key Key, long Milliseconds, int Hits, int Misses,
-        bool Error, bool Cancelled, bool Timeout, bool Partial, bool Unavailable, bool LowConfidence,
+        string? ErrorCode, bool Partial, string[] FailedComponents, bool Unavailable, bool LowConfidence,
         bool Ambiguous, bool NoMatch, bool FlowTruncated, bool ContractsTruncated, bool CompactContractsFiltered);
 
     private sealed class Counters(Key key) {
         public Key Key { get; } = key;
         public long Calls { get; private set; }
         public long Errors { get; private set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, long>? ErrorCodes { get; private set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, long>? ComponentFailures { get; private set; }
         public long Cancelled { get; private set; }
         public long Timeouts { get; private set; }
         public long TotalMs { get; private set; }
@@ -209,9 +243,17 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
             CacheHits += sample.Hits;
             CacheMisses += sample.Misses;
             if (sample.Milliseconds > 10000) { CallsOver10Seconds++; }
-            if (sample.Error) { Errors++; }
-            if (sample.Cancelled) { Cancelled++; }
-            if (sample.Timeout) { Timeouts++; }
+            if (sample.ErrorCode is { } code) {
+                Errors++;
+                ErrorCodes ??= [with(StringComparer.Ordinal)];
+                ErrorCodes[code] = ErrorCodes.GetValueOrDefault(code) + 1;
+                if (code is DevelopmentMcpErrorCodes.Cancelled) { Cancelled++; }
+                if (code is DevelopmentMcpErrorCodes.Timeout) { Timeouts++; }
+            }
+            foreach (string component in sample.FailedComponents) {
+                ComponentFailures ??= [with(StringComparer.Ordinal)];
+                ComponentFailures[component] = ComponentFailures.GetValueOrDefault(component) + 1;
+            }
             if (sample.Partial) { Partial++; }
             if (sample.Unavailable) { Unavailable++; }
             if (sample.LowConfidence) { LowConfidence++; }

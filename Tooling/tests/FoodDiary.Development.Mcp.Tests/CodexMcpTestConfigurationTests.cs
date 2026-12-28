@@ -28,6 +28,12 @@ public sealed class CodexMcpTestConfigurationTests {
             Assert.Equal(Path.GetFullPath(expectedDirectory), configuration.WorkingDirectory);
             Assert.Equal(!usePortableLauncher, configuration.UsesConfiguredLauncher);
             Assert.Equal(configuration.WorkingDirectory, configuration.CreateTransportOptions("portable cwd regression").WorkingDirectory);
+
+            var local = CodexMcpTestConfiguration.LoadForCheckout(checkout.FullName, usePortableLauncher);
+            Assert.Equal(checkout.FullName, local.CreateTransportOptions("checkout isolation").WorkingDirectory);
+            Assert.Equal(configuration.Command, local.Command);
+            Assert.Equal(configuration.Arguments, local.Arguments);
+            Assert.Equal(configuration.UsesConfiguredLauncher, local.UsesConfiguredLauncher);
         } finally {
             checkout.Delete(recursive: true);
         }

@@ -213,6 +213,24 @@ public sealed class ProtocolCompactionTests {
     }
 
     [Fact]
+    public void CompactNavigation_DistinguishesUnsampledSymbolsFromRecoverableLinks() {
+        const string path = "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs";
+        ModuleContractLink declaration = new("RecentItems", "IRecentItemUsageRecorder", path, ["CreateMeal.cs"], []);
+        ModuleContractLink other = new("Products", "IProductReader", "Modules/Products/Contracts/IProductReader.cs", [path], []);
+        ModuleContractScope contracts = new(Ready: true, [declaration, other], Truncated: true, AmbiguousContracts: 0,
+            MatchingContracts: 3) { AdditionalContractSymbols = ["IRecipeReader"] };
+        DevelopmentContext detailed = CreateNavigation(path, contracts);
+        DevelopmentContext compact = detailed.ToCompact();
+        Assert.Multiple(
+            () => Assert.Equal(1, compact.ModuleContracts!.CompactOmittedLinks),
+            () => Assert.Equal(["IRecipeReader"], compact.ModuleContracts!.AdditionalContractSymbols),
+            () => Assert.Contains(compact.RetrievalWarnings, text => text.Contains("includeDetailedContext", StringComparison.Ordinal)),
+            () => Assert.Contains(compact.RetrievalWarnings, text => text.Contains("additionalContractSymbols", StringComparison.Ordinal)),
+            () => Assert.DoesNotContain(detailed.RetrievalWarnings, text => text.Contains("includeDetailedContext", StringComparison.Ordinal)),
+            () => Assert.Contains(detailed.RetrievalWarnings, text => text.Contains("additionalContractSymbols", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public void CompactNavigation_LeavesIncidentalIdsInTheDetailedSampleAndKeepsSpecificEvidence() {
         const string store = "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs";
         ModuleContractLink reservation = new("Meals", "IsMealRecognitionReservedQuery",

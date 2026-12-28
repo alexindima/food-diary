@@ -29,7 +29,9 @@ export async function runGraphProcess(command, args, options = {}) {
     const child = spawn(command, args, { cwd: options.cwd, env: options.env,
       windowsHide: true, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
     const stdout = [], stderr = [];
-    let bytes = 0, failure, timer, cleanupTimer, settled = false;
+    // Cooperating extractors keep the same combined stdout/stderr ceiling.
+    const outputBudget = options.outputBudget ?? { bytes: 0 };
+    let failure, timer, cleanupTimer, settled = false;
     const finish = (code, signal) => {
       if (settled) return;
       settled = true;
@@ -52,10 +54,10 @@ export async function runGraphProcess(command, args, options = {}) {
     };
     const abort = () => stop(options.signal.reason ?? new Error('Graph process cancelled.'));
     const read = target => chunk => {
-      const remaining = Math.max(0, maxBuffer - bytes);
+      const remaining = Math.max(0, maxBuffer - outputBudget.bytes);
       if (remaining) target.push(chunk.subarray(0, remaining));
-      bytes += chunk.length;
-      if (bytes > maxBuffer) stop(new Error(`Graph process output exceeded ${maxBuffer} bytes.`));
+      outputBudget.bytes += chunk.length;
+      if (outputBudget.bytes > maxBuffer) stop(new Error(`Graph process output exceeded ${maxBuffer} bytes.`));
     };
     child.stdout.on('data', read(stdout)); child.stderr.on('data', read(stderr));
     child.on('error', error => { failure ??= error; });

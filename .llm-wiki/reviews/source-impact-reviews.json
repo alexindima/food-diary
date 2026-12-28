@@ -234,8 +234,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "3a08451b790152dd4edcbecb4c93a0e3b73cc5ed5358da4ccec839d3d76a9028",
-          "reviewReason": "Weekly report query and command construction moved from the controller to WeeklyAnalysisHttpMappings. The additional consumer of GetWeeklyAnalysesHttpQuery is a mapping reference. The index format, contracts and lookup instructions are unchanged."
+          "sha256": "a7669929f93a61c32c728b2de6c162548fc88844becbbb93bce02bcb42378bea",
+          "reviewReason": "The rebuilt index changes two reference counts from 4 to 6 and 40 to 42 for the additional usage examples in MCP tests. It retains both sets of declarations and the current master provider boundaries."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
@@ -243,10 +243,10 @@
           "reviewReason": "Weekly report query and command construction moved from the controller to WeeklyAnalysisHttpMappings. The additional consumer of GetWeeklyAnalysesHttpQuery is a mapping reference. The index format, contracts and lookup instructions are unchanged."
         }
       ],
-      "reason": "Weekly report query and command construction moved from the controller to WeeklyAnalysisHttpMappings. The additional consumer of GetWeeklyAnalysesHttpQuery is a mapping reference. The index format, contracts and lookup instructions are unchanged.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:23.0526025Z"
+      "reason": "The rebuilt index changes two reference counts from 4 to 6 and 40 to 42 for the additional usage examples in MCP tests. It retains both sets of declarations and the current master provider boundaries.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:51:04.9917276Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -401,14 +401,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a2f8df9740d35feadc206190bd78e676e7bdf25486f5a55d3ee4714b1dd9d1eb",
-          "reviewReason": "The new typed invitation payload breaks the component to service import cycle. The additional production file and updated chart and offer decision counts use existing structural risk fields. The page still distinguishes code complexity from measured test coverage."
+          "sha256": "bc752c03b923897aba9d1eca3cca12a2385f133d3871c24e5d4b05dc81559852",
+          "reviewReason": "The regenerated quality projection combines the weekly invitation and chart changes on master with the MCP reader, contract sampling and test updates. File sizes, decision counts and their order changed. The quality scoring and coverage rules are unchanged."
         }
       ],
-      "reason": "The new typed invitation payload breaks the component to service import cycle. The additional production file and updated chart and offer decision counts use existing structural risk fields. The page still distinguishes code complexity from measured test coverage.",
-      "baseRef": "e0de78905d",
-      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
-      "reviewedAtUtc": "2026-12-27T23:59:16.8770975Z"
+      "reason": "The regenerated quality projection combines the weekly invitation and chart changes on master with the MCP reader, contract sampling and test updates. File sizes, decision counts and their order changed. The quality scoring and coverage rules are unchanged.",
+      "baseRef": "d3bf9047c5",
+      "gitHead": "c31954e67f7049c25a3d53aa67857d048207d718",
+      "reviewedAtUtc": "2026-12-28T00:10:45.4795885Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -463,8 +463,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "54b1451082c330bf4c423b39590543d41cc9af0bf55d77b4e3bd07413509389b",
-          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
+          "sha256": "3eadaea0036f44b8e112025c55c7b2f800d7a0db86a9515adb2a42b01e165345",
+          "reviewReason": "The generated topology changes the source fingerprint only relative to e0de78905d. Hosts, processes and graph edges are unchanged."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -512,10 +512,10 @@
           "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
         }
       ],
-      "reason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:26.8241303Z"
+      "reason": "The generated topology changes the source fingerprint only relative to e0de78905d. Hosts, processes and graph edges are unchanged.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:51:05.5840689Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -659,14 +659,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
+          "reviewReason": "The graph still records the same contract declarations and consumer evidence. The explicit source probes change candidate order only for lists and do not replace the contract-consumers command."
         }
       ],
-      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
-      "baseRef": "a7ef20b67e",
-      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
-      "reviewedAtUtc": "2026-12-27T18:32:20.5882962Z"
+      "reason": "The graph still records the same contract declarations and consumer evidence. The explicit source probes change candidate order only for lists and do not replace the contract-consumers command.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:26.6030838Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -713,18 +713,53 @@
     {
       "pageId": "workflow-code-graph",
       "pagePath": ".llm-wiki/workflows/code-graph.md",
-      "pageSha256": "e41d9fe5d4520d15230194fb079bd59daeb054a48bdf19164bff700f0741d82b",
+      "pageSha256": "305bceb885b7b0bb0270e5f7f0639b2e75b3a0c4149bd3eaba3966f5341df9fa",
       "sources": [
         {
-          "path": "FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs",
-          "sha256": "6a977add135fbe8de8bc79957c62aaedc604574f89f00426a08177c60160e14b",
-          "reviewReason": "Verified that PowerShellWikiCommandExecutor changed only in whitespace. Command selection, graph invocation and output handling still follow the existing code graph instructions."
+          "path": ".llm-wiki/tools/code-graph-inputs.mjs",
+          "sha256": "50c42019943d9c3d0ba0fc68d7d7925efc4f047c144dce79e54a913410574016",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph-inputs.test.mjs",
+          "sha256": "9f8bb4885973c9fd973bfa003bd8882c182a2981ff71c52dd479e52b2a29653a",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
+          "sha256": "bd5b8c466b5376e39f4d2acb1cd1e2a7bb48cde6262e56540b246439f9305767",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
+          "sha256": "239c3cdca31ef1b07c997c6b1752b01a6d76b5ebe1536bb87dac51a7603886b0",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
+          "sha256": "1bd5770537d1dfc5a78becc3be57ce9f712367dabc017a7ce93ca632d72398af",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
+          "sha256": "20871d13412d29203a5fb836ba92ab5f2559c3b339a5f36441542be7de215a7f",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
+          "sha256": "34cb3d8e83b61aede2dc623f39d6826358b830d02389a86a134903bec2bd885e",
+          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
         }
       ],
-      "reason": "Verified that PowerShellWikiCommandExecutor changed only in whitespace. Command selection, graph invocation and output handling still follow the existing code graph instructions.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:30.7514799Z"
+      "reason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:26.8414053Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -985,19 +1020,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
+          "reviewReason": "WikiQueryService keeps planned paths in the existing verification scope. Additional source names and sampled contract hints affect navigation only. Graph waiters still verify the local snapshot before accepting another publication."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "a6fca2aa33c3963e734037a45ecfa491ea107b679c978c10c488e5e8b66d11c1",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "621ff1b536b5ed2deda77fe3733b5446cfe8239c1ba3fb4536a22e09511ea6b0",
+          "reviewReason": "WikiQueryService keeps planned paths in the existing verification scope. Additional source names and sampled contract hints affect navigation only. Graph waiters still verify the local snapshot before accepting another publication."
         }
       ],
-      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
-      "baseRef": "a7ef20b67e",
-      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
-      "reviewedAtUtc": "2026-12-27T18:32:20.7646358Z"
+      "reason": "WikiQueryService keeps planned paths in the existing verification scope. Additional source names and sampled contract hints affect navigation only. Graph waiters still verify the local snapshot before accepting another publication.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:27.0658493Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1132,8 +1167,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
+          "reviewReason": "The input guard rejects a changed large batch before SQL staging. The final snapshot check, typed edges, ownership, impact queries and their output bounds are preserved."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1146,10 +1181,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
-      "baseRef": "a7ef20b67e",
-      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
-      "reviewedAtUtc": "2026-12-27T18:32:20.9173954Z"
+      "reason": "The input guard rejects a changed large batch before SQL staging. The final snapshot check, typed edges, ownership, impact queries and their output bounds are preserved.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:27.2950569Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1250,13 +1285,13 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "0a80d07a1aa275fa77fc7c2ff2b0c6527ff075734341b2edecc57bffe28400fa",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "bd5b8c466b5376e39f4d2acb1cd1e2a7bb48cde6262e56540b246439f9305767",
+          "reviewReason": "Independent TypeScript batches share the existing byte budget. The single-process command path still owns its timeout, cancellation, and output limit. Index generator ordering and transaction recovery are unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph-process.mjs",
-          "sha256": "3c44be0f545019f5fbb7932d8acae587fcbfbfbcdca60e1b1c863383c84a89a9",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "2a8d14fd1436498b3829ac9a1dca1b3f08ed7d3faf2f24e44436a76f18ff3fa4",
+          "reviewReason": "Independent TypeScript batches share the existing byte budget. The single-process command path still owns its timeout, cancellation, and output limit. Index generator ordering and transaction recovery are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
@@ -1519,8 +1554,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
-          "reviewReason": "The graph changes retain Node graph publication. Privacy candidates are still indexed as fields, boundaries, logging and transfers. The existing review of consent, sharing and deletion remains necessary for weekly AI reports."
+          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
+          "reviewReason": "No new personal fields are read or retained. Search reads repository filenames, and usage counters store only known error and component categories without query, arguments, or exception contents."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1528,10 +1563,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Verified the SubscriptionId logging lead in WebPushNotificationSender against the conditional branch and logging tests. Weekly report failure events omit both identifiers and content. Existing instructions for reviewing diagnostic identifiers still apply.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:31.8236447Z"
+      "reason": "No new personal fields are read or retained. Search reads repository filenames, and usage counters store only known error and component categories without query, arguments, or exception contents.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:27.8320243Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1737,8 +1772,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "54b1451082c330bf4c423b39590543d41cc9af0bf55d77b4e3bd07413509389b",
-          "reviewReason": "Runtime topology changed only in the source fingerprint. The manifest now accounts for the offer policy and push eligibility ports already registered at runtime. Weekly job scheduling and registration did not change."
+          "sha256": "3eadaea0036f44b8e112025c55c7b2f800d7a0db86a9515adb2a42b01e165345",
+          "reviewReason": "The new fingerprint covers reader and telemetry changes. The rebuilt runtime inventory adds no deployable service and the impact traversal is unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1751,10 +1786,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Runtime topology changed only in the source fingerprint. The manifest now accounts for the offer policy and push eligibility ports already registered at runtime. Weekly job scheduling and registration did not change.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:33.7550394Z"
+      "reason": "The new fingerprint covers reader and telemetry changes. The rebuilt runtime inventory adds no deployable service and the impact traversal is unchanged.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:51:06.7064658Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2130,38 +2165,43 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "159718dcbdd63dbfe5d622327ce9a65fe3b7f20ec8280b871bd08465234b5b60",
+      "pageSha256": "c62d8d946ce6434bc3adddd3209960e8dc29d1bb9e8b231222b917e5d331a690",
       "sources": [
         {
-          "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "ea41c64c8adc1b73aeb1b51b689aea1ebb507e1042c3da8b418ddaab8a726b1a",
-          "reviewReason": "Moving application imports to WeeklyAnalysisHttpMappings shifted the five controller route lines by four. The catalog still exposes the same endpoints, methods and ownership for query context lookup."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
-          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
+          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
+          "reviewReason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "a496808ae9bffbb3f7c8a05d79829d7c74c3513022fb1c68919cdf85de08f1b7",
-          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
+          "sha256": "239c3cdca31ef1b07c997c6b1752b01a6d76b5ebe1536bb87dac51a7603886b0",
+          "reviewReason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
+          "sha256": "e37de84f109ad2e3801d96baffbef0cb8957e16804268d9517f30ddabc17ba30",
+          "reviewReason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "95f6b6bc8f2393a1c492f76753e9ee344ec87361afb4636e233ffbfa67a30d10",
-          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
+          "sha256": "20871d13412d29203a5fb836ba92ab5f2559c3b339a5f36441542be7de215a7f",
+          "reviewReason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "a6fca2aa33c3963e734037a45ecfa491ea107b679c978c10c488e5e8b66d11c1",
-          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
+          "sha256": "621ff1b536b5ed2deda77fe3733b5446cfe8239c1ba3fb4536a22e09511ea6b0",
+          "reviewReason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests."
+        },
+        {
+          "path": "scripts/ai/wiki-feedback.mjs",
+          "sha256": "c4192bd0499a5bf4fa6605758ba627876cc89d7570b59df1283bb3a54ccbe325",
+          "reviewReason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests."
         }
       ],
-      "reason": "Moving application imports to WeeklyAnalysisHttpMappings shifted the five controller route lines by four. The catalog still exposes the same endpoints, methods and ownership for query context lookup.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:32.9291017Z"
+      "reason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:28.0814367Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2211,19 +2251,19 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "0a80d07a1aa275fa77fc7c2ff2b0c6527ff075734341b2edecc57bffe28400fa",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "bd5b8c466b5376e39f4d2acb1cd1e2a7bb48cde6262e56540b246439f9305767",
+          "reviewReason": "The writer drains local parsers before staging larger batches. The tests exercise the shared output ceiling, rollback, missing mirrors and final publication checks. The repair and ownership commands retain their previous meaning."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
+          "reviewReason": "The writer drains local parsers before staging larger batches. The tests exercise the shared output ceiling, rollback, missing mirrors and final publication checks. The repair and ownership commands retain their previous meaning."
         }
       ],
-      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
-      "baseRef": "a7ef20b67e",
-      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
-      "reviewedAtUtc": "2026-12-27T18:32:21.5315183Z"
+      "reason": "The writer drains local parsers before staging larger batches. The tests exercise the shared output ceiling, rollback, missing mirrors and final publication checks. The repair and ownership commands retain their previous meaning.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:28.6155374Z"
     }
   ]
 }
