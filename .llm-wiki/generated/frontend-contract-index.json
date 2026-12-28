@@ -49197,7 +49197,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "name",
         "size"

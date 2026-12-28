@@ -32,6 +32,7 @@
     border-radius: var(--fd-button-border-radius);
     color: var(--btn-fg);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     display: inline-flex;
     align-items: center;
     justify-content: var(--fd-button-justify-content);
@@ -282,7 +283,6 @@
 // Keep the hit target intact. Only the visible label and icon respond to interaction.
 .fd-ui-button--content-feedback {
     --btn-emphasis: light-dark(var(--fd-color-primary-700), var(--fd-color-primary));
-    -webkit-tap-highlight-color: transparent;
 
     &:where(.fd-ui-button--text) {
         --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
@@ -412,7 +412,6 @@
         background: transparent;
         border-width: 0;
         box-shadow: var(--fd-shadow-none);
-        -webkit-tap-highlight-color: transparent;
 
         .fd-ui-button__content {
             min-height: var(--btn-compact-height);

@@ -100,6 +100,7 @@
     line-height: inherit;
     text-align: center;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     container: trend-slot / inline-size;
 }
 

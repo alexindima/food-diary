@@ -1,6 +1,7 @@
 @let data = day();
+@let canOpen = data.dateKey !== currentDateKey();
 <aside class="nutrition-trend__details">
-    <div class="nutrition-trend__day-date fd-row fd-align-center fd-gap-xs">
+    <div class="nutrition-trend__day-date fd-row fd-align-center fd-gap-xs" [class.nutrition-trend__day-date--linked]="canOpen">
         <fd-ui-icon name="calendar_today" />
         <span>{{ data.fullDateLabel }}</span>
     </div>
@@ -59,7 +60,7 @@
         }
     </div>
     <div class="nutrition-trend__action">
-        @if (data.dateKey !== currentDateKey()) {
+        @if (canOpen) {
             <a
                 class="nutrition-trend__open-day fd-inline-center fd-gap-xxs"
                 routerLink="/dashboard"
@@ -68,7 +69,11 @@
                 [queryParams]="{ date: data.dateKey }"
                 [attr.aria-label]="`${('NUTRITION_TREND.OPEN_DAY' | translate)}, ${data.fullDateLabel}`"
             >
-                {{ 'NUTRITION_TREND.OPEN_DAY' | translate }}
+                <span class="nutrition-trend__open-label">{{ 'NUTRITION_TREND.OPEN_DAY' | translate }}</span>
+                <span class="nutrition-trend__open-date fd-gap-xxs">
+                    <fd-ui-icon name="calendar_today" />
+                    {{ data.fullDateLabel }}
+                </span>
                 <fd-ui-icon name="chevron_right" size="sm" />
             </a>
         }

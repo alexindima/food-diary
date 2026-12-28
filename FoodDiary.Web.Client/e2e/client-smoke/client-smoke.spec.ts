@@ -1886,6 +1886,13 @@ const DASHBOARD_CYCLE_EAT_DAYS = 3;
 const DASHBOARD_PHONE_GUTTER = 8;
 const DASHBOARD_ENTRY_INSET = { modern: 6, classic: 8 } as const;
 
+async function expectNoTapFlashAsync(controls: Locator): Promise<void> {
+    await expect(controls.first()).toBeAttached();
+    for (const control of await controls.all()) {
+        await expect(control).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
+    }
+}
+
 async function expectEntryInsetsAsync(bar: Locator, inset: number): Promise<void> {
     const row = await dashboardBoundsAsync(bar.locator('.ai-input-bar__row'));
     const capture = await dashboardBoundsAsync(bar.locator('.ai-input-bar__capture button').last());
@@ -1950,6 +1957,7 @@ async function expectEntryPressAsync(action: Locator): Promise<void> {
 
 async function expectTrendGoalPositionAsync(card: Locator, days: number, position: 'line' | 'summary'): Promise<void> {
     const range = card.locator(`.nutrition-trend__range button[value="${days}"]`);
+    await expectNoTapFlashAsync(range);
     await range.tap();
     await expect(range).toHaveAttribute('aria-checked', 'true');
     await expect(range).toHaveCSS('height', '44px');
@@ -1979,6 +1987,56 @@ async function expectTrendGoalPositionAsync(card: Locator, days: number, positio
         expect(left.x + left.width).toBeLessThan(right.x);
         expect(right.y).toBeLessThan(left.y + left.height);
     }
+}
+
+async function expectPhoneTrendDayAsync(card: Locator): Promise<void> {
+    const day = card.locator('.nutrition-trend__day');
+    const date = day.locator('.nutrition-trend__day-date');
+    const link = day.getByRole('link', { name: /Open day, .*18 April/ });
+    await expect(day.getByRole('link')).toHaveCount(0);
+    await expect(date).toBeVisible();
+    const current = await dashboardBoundsAsync(date);
+    const empty = await dashboardBoundsAsync(day.locator('.nutrition-trend__no-entries'));
+    const metrics = await dashboardBoundsAsync(day.locator('.nutrition-trend__metrics'));
+    expect(metrics.y - current.y).toBeCloseTo(current.height);
+    expect(empty.x).toBeGreaterThan(current.x + current.width);
+    expect(empty.y + empty.height).toBeLessThanOrEqual(current.y + current.height);
+    const previous = card.locator('.trend__column').nth(DASHBOARD_PREVIOUS_DAY_INDEX);
+    await previous.tap();
+    await expect(link).toHaveAttribute('href', '/dashboard?date=2026-04-18');
+    await expect(link).toHaveCSS('height', '44px');
+    await expect(link.locator('.nutrition-trend__open-date')).toBeVisible();
+    await expect(link.locator('.nutrition-trend__open-label')).toBeHidden();
+    await expect(date).toBeHidden();
+    await expectNoTapFlashAsync(previous);
+    await expectNoTapFlashAsync(link);
+    await expectNoTapFlashAsync(day.locator('.nutrition-trend__metric'));
+    const selected = await dashboardBoundsAsync(link);
+    const calories = await dashboardBoundsAsync(day.locator('.nutrition-trend__day-calories'));
+    expect(calories.x).toBeGreaterThan(selected.x + selected.width);
+    expect(calories.y + calories.height).toBeLessThanOrEqual(selected.y + selected.height);
+}
+
+async function expectPhoneTrendNavigationAsync(page: Page, style: 'modern' | 'classic'): Promise<void> {
+    await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+    const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle: style });
+    session.authenticated = true;
+    await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(createDashboardRegressionSnapshot())));
+    await page.goto('/dashboard');
+    const card = page.locator('fd-nutrition-weekly-trend-card');
+    for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_DESKTOP_START - 1]) {
+        await page.setViewportSize({ width, height: 900 });
+        await card.locator('.trend__column').last().tap();
+        await expectPhoneTrendDayAsync(card);
+        await expectResponsiveDaySummaryAsync(card);
+        await expectNoHorizontalOverflowAsync(page);
+    }
+    await page.setViewportSize({ width: DASHBOARD_DESKTOP_START, height: 900 });
+    await expect(card.locator('.nutrition-trend__open-label')).toBeVisible();
+    await expect(card.locator('.nutrition-trend__open-date')).toBeHidden();
+    await page.setViewportSize({ width: DASHBOARD_MOBILE_WIDTH, height: 900 });
+    await card.getByRole('link', { name: /Open day/ }).tap();
+    await expect(page).toHaveURL(/date=2026-04-18/);
 }
 
 async function expectMobileTrendGoalsAsync(page: Page, style: 'modern' | 'classic'): Promise<void> {
@@ -2029,6 +2087,9 @@ test.describe('phone card density', () => {
         test(`places the ${style} nutrition goal above the line only for an empty period`, async ({ page }) =>
             expectMobileTrendGoalsAsync(page, style));
 
+        test(`opens a selected ${style} trend date from the compact phone row`, async ({ page }) =>
+            expectPhoneTrendNavigationAsync(page, style));
+
         test(`keeps touch targets inside compact ${style} cards below 768px`, async ({ page }) => {
             const user = { ...createUser(), uiStyle: style, dashboardLayout: { setupHintDismissed: true } };
             const session = await installClientAuthApiAsync(page, user);
@@ -2041,6 +2102,7 @@ test.describe('phone card density', () => {
             await expect(face, 'Manual action has a compact surface').toHaveCSS('min-height', '28px');
             const history = bar.getByRole('button', { name: 'Recognition history' });
             await expect(bar.getByRole('button', { name: 'Recognize from photo' })).toHaveCSS('height', '44px');
+            await expectNoTapFlashAsync(bar.locator('.ai-input-bar__controls button'));
             await expect(page.locator('.day-summary')).toHaveCSS('padding-top', style === 'modern' ? '2px' : '4px');
             await expect(page.locator('.dashboard__column').first()).toHaveCSS('row-gap', style === 'modern' ? '8px' : '10px');
             await expect(page.locator('.day-summary .info button')).toHaveCSS('width', '44px');
@@ -4851,7 +4913,8 @@ async function expectResponsiveDaySummaryAsync(chart: Locator): Promise<void> {
     const detail = await dashboardBoundsAsync(chart.locator('.nutrition-trend__day'));
     const bars = await dashboardBoundsAsync(chart.locator('.nutrition-trend__chart'));
     const container = await dashboardBoundsAsync(chart);
-    if (container.width > DASHBOARD_TREND_SIDEBAR_BREAKPOINT) {
+    const phone = (chart.page().viewportSize()?.width ?? DASHBOARD_DESKTOP_WIDTH) < DASHBOARD_DESKTOP_START;
+    if (!phone && container.width > DASHBOARD_TREND_SIDEBAR_BREAKPOINT) {
         expect(detail.x, 'wide cards place the day summary beside the chart').toBeGreaterThanOrEqual(bars.x + bars.width);
         expect(detail.y).toBeLessThan(bars.y + bars.height);
     } else {

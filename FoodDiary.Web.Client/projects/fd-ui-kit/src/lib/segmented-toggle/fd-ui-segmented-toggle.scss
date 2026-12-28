@@ -62,6 +62,7 @@
     letter-spacing: var(--fd-letter-spacing-overline);
     text-transform: uppercase;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     @media (prefers-reduced-motion: no-preference) {
         transition:
             background 0.2s ease,

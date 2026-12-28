@@ -332,6 +332,7 @@
         }
 
         .nutrition-trend__content {
+            grid-template-columns: minmax(0, 1fr);
             row-gap: var(--fd-space-card-inset-x);
         }
 
