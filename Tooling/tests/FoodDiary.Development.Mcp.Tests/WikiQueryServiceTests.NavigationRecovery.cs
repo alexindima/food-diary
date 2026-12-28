@@ -5,6 +5,23 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class WikiQueryServiceTests {
     [Theory]
+    [InlineData("DayNutritionSummaryComponent styles", "named component styles", true)]
+    [InlineData("day nutrition summary styles", "named component styles", true)]
+    [InlineData("HydrationHistoryComponent consumers", "indexed component consumer", true)]
+    [InlineData("где используется fd-ai-photo-result?", "indexed component consumer", true)]
+    [InlineData("HydrationHistoryComponent consumers ReadHydrationQuery", "indexed component consumer", false)]
+    [InlineData("DayNutritionSummaryComponent styles backend", "named component styles", false)]
+    [InlineData("DayNutritionSummaryComponent styles", "SQLite FTS5 lexical match", false)]
+    public void ComponentLookup_SuppressesIncidentalServerLinksOnlyForFocusedViews(string query, string reason, bool focused) {
+        WikiContextSearchCandidate top = reason.Equals("indexed component consumer", StringComparison.Ordinal)
+            ? new(1, "FoodDiary.Web.Client/card.html", "query-document", "frontend-contracts", 1, 0, [reason])
+            : new(1, "FoodDiary.Web.Client/day-nutrition-summary.scss", "code", "scss", 1, 0, [reason]);
+        Assert.Equal(focused, WikiQueryService.IsFocusedComponentLookup(query, top));
+        Assert.False(WikiQueryService.IsFocusedComponentLookup(query, top with { Ambiguous = true }));
+        Assert.False(WikiQueryService.IsFocusedComponentLookup(query, top with { Path = "Modules/Meals/Summary.cs" }));
+    }
+
+    [Theory]
     [InlineData("", "private query", true)]
     [InlineData("private intent", "  ", false)]
     public async Task GetDevelopmentContextAsync_BlankInputsHaveAnExplicitCodeBeforeReadingGit(

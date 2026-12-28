@@ -353,7 +353,9 @@ public sealed class WikiQueryService(
             planningScopePaths = GetAnchoredPlanningPaths(planningSeeds, requestsFlow ? flowScope : null);
         }
         ModuleContractScope? moduleContracts = null;
-        if (useSqlContext && contextSearch is SqliteWikiContextSearch && repositoryRoot is not null) {
+        bool focusedView = navigationOnly && useSqlContext && explicitPath is null && !requestsFlow && !requestsTests &&
+            IsFocusedComponentLookup(query, sqlContext!.Candidates[0]);
+        if (useSqlContext && !focusedView && contextSearch is SqliteWikiContextSearch && repositoryRoot is not null) {
             // Contract links are evidence for navigation. They never widen the change plan.
             // A generated client DTO or a page may outrank a real caller.
             // Filter first. Keep an exact source/path anchored and let a
@@ -482,6 +484,26 @@ public sealed class WikiQueryService(
 
         public ValueTask DisposeAsync() => Write is { IsCompletedSuccessfully: false }
             ? new ValueTask(Write) : ValueTask.CompletedTask;
+    }
+
+    // A lower-ranked C# hit on "hydration" or "nutrition" alone is not a
+    // dependency of a stylesheet. Keep ordinary discovery for mixed queries.
+    internal static bool IsFocusedComponentLookup(string query, WikiContextSearchCandidate top) {
+        if (top.Ambiguous || !top.Path.StartsWith("FoodDiary.Web.Client/", StringComparison.Ordinal) ||
+            !top.Reasons.Any(reason => reason is "named component styles" or "indexed component consumer")) {
+            return false;
+        }
+        string name = Path.GetFileName(top.Path).ToLowerInvariant();
+        string stem = Path.GetFileNameWithoutExtension(name);
+        string[] parts = stem.Split('-');
+        string[] words = query.ToLowerInvariant().Split([' ', '\t', '\r', '\n', ',', '?'], StringSplitOptions.RemoveEmptyEntries);
+        return words.Length > 0 && words.All(word =>
+            word is "angular" or "component" or "styles" or "style" or "stylesheet" or "css" or "scss" or
+                "consumer" or "consumers" or "usage" or "usages" or "references" or "uses" or "used" or
+                "где" or "стили" or "используется" or "используют" ||
+            word.EndsWith("component", StringComparison.Ordinal) || word.StartsWith("fd-", StringComparison.Ordinal) ||
+            word.Equals(name, StringComparison.Ordinal) || word.Equals(stem, StringComparison.Ordinal) ||
+            parts.Contains(word, StringComparer.Ordinal));
     }
 
     // Keep explicitly listed sources beyond the usual four lexical hits,
