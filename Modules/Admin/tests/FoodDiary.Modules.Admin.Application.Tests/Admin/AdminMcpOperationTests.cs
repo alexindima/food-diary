@@ -130,6 +130,20 @@ public sealed class AdminMcpOperationTests {
     }
 
     [Theory]
+    [InlineData(true, 4, 6)]
+    [InlineData(false, -1, 1)]
+    [InlineData(false, 4, 4)]
+    [InlineData(false, 6, 4)]
+    public async Task InvalidSelfPremiumScopeDoesNotReadVersionHistory(bool emptyOperator, long granted, long current) {
+        var handler = new CheckAdminMcpPremiumChangesQueryHandler(_operations);
+        var query = new CheckAdminMcpPremiumChangesQuery(emptyOperator ? Guid.Empty : _actor.Value, granted, current);
+
+        Assert.False(await handler.Handle(query, CancellationToken.None));
+        await _operations.DidNotReceive().CountSelfPremiumVersionsAsync(
+            Arg.Any<UserId>(), Arg.Any<long>(), Arg.Any<long>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
     [InlineData("deactivation")]
     [InlineData("account")]
     [InlineData("date")]
