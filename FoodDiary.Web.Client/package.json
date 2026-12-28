@@ -200,7 +200,7 @@
         "ng-morph": "^5.0.2",
         "postcss-scss": "^4.0.9",
         "prettier": "^3.10.3",
-        "sass": "^1.109.0",
+        "sass": "^2.3.0",
         "selfsigned": "5.5.0",
         "storybook": "^11.0.4",
         "stylelint": "^18.3.0",
