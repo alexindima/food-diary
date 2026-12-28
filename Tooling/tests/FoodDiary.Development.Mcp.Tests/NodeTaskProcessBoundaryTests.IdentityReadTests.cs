@@ -6,7 +6,7 @@ namespace FoodDiary.Development.Mcp.Tests;
 public sealed partial class NodeTaskProcessBoundaryTests {
     [WindowsFileSharingFact]
     public async Task PublishedIdentity_ExclusiveFileLock_IsRetriedWithinTheExistingDeadline() {
-        using var repository = new NodeRepository(script: null);
+        await using var repository = new NodeRepository(script: null);
         string identityPath = Path.Combine(repository.Root, "parent.pid");
         await File.WriteAllTextAsync(identityPath, Environment.ProcessId.ToString(CultureInfo.InvariantCulture), CancellationToken.None);
 

@@ -14,7 +14,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
 
     [Fact]
     public async Task MissingNodeExecutable_PropagatesTheNativeLaunchFailure() {
-        using var repository = new NodeRepository("process.stdout.write('{}');");
+        await using var repository = new NodeRepository("process.stdout.write('{}');");
         string? originalPath = Environment.GetEnvironmentVariable("PATH");
         try {
             Environment.SetEnvironmentVariable("PATH", repository.Root);
@@ -28,7 +28,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
 
     [Fact]
     public async Task CallerCancellation_TerminatesTheOwnedNodeChildAndItsGrandchild() {
-        using var repository = new NodeRepository(script: null);
+        await using var repository = new NodeRepository(script: null);
         string childPath = Path.Combine(repository.Root, "child.pid");
         string grandchildPath = Path.Combine(repository.Root, "grandchild.pid");
         string grandchildScript = PublishIdentity(grandchildPath) + "setInterval(() => {}, 1000);";
@@ -75,7 +75,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
     [Fact]
     [Trait("Category", "Slow")]
     public async Task ToolTimeout_ReportsItsOwnDeadlineAndTerminatesTheOwnedNodeProcess() {
-        using var repository = new NodeRepository(script: null);
+        await using var repository = new NodeRepository(script: null);
         string identityPath = Path.Combine(repository.Root, "child.pid");
         string temporaryPath = identityPath + ".tmp";
         repository.WriteScript("import { writeFileSync, renameSync } from 'node:fs'; "
@@ -109,7 +109,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
 
     [Fact]
     public async Task OutputAtTheExactBound_ReturnsAJsonValueThatSurvivesDocumentDisposal() {
-        using var repository = new NodeRepository("process.stdout.write(JSON.stringify('x'.repeat(131070)));");
+        await using var repository = new NodeRepository("process.stdout.write(JSON.stringify('x'.repeat(131070)));");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
 
         JsonElement result = await new NodeTaskToolExecutor().ExecuteAsync(new TaskToolRequest(TaskToolAction.Next), timeout.Token);
@@ -125,7 +125,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
         string script = standardError
             ? "process.stdout.write('{}'); process.stderr.write('x'.repeat(131073));"
             : "process.stdout.write(JSON.stringify('x'.repeat(131071)));";
-        using var repository = new NodeRepository(script);
+        await using var repository = new NodeRepository(script);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
 
         DevelopmentMcpException failure = await Assert.ThrowsAsync<DevelopmentMcpException>(() =>
@@ -138,7 +138,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
 
     [Fact]
     public async Task NonzeroExit_ReturnsTrimmedDiagnosticsAsTaskUnavailable() {
-        using var repository = new NodeRepository("process.stderr.write('  owned-node-failure  \\n'); process.exitCode = 3;");
+        await using var repository = new NodeRepository("process.stderr.write('  owned-node-failure  \\n'); process.exitCode = 3;");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
 
         DevelopmentMcpException failure = await Assert.ThrowsAsync<DevelopmentMcpException>(() =>
@@ -151,7 +151,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
 
     [Fact]
     public async Task CallerCancellation_StopsTheOwnedNodeProcessAndRemainsCancellation() {
-        using var repository = new NodeRepository(script: null);
+        await using var repository = new NodeRepository(script: null);
         string identityPath = Path.Combine(repository.Root, "child.pid");
         string temporaryPath = identityPath + ".tmp";
         repository.WriteScript("import { writeFileSync, renameSync } from 'node:fs'; "
@@ -210,7 +210,7 @@ public sealed partial class NodeTaskProcessBoundaryTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class NodeRepository : IDisposable {
+    private sealed class NodeRepository : IAsyncDisposable {
         private readonly string? _originalRoot = Environment.GetEnvironmentVariable(RepositoryRootResolver.RepositoryRootEnvironmentVariable);
         private readonly string _artifactsRoot = Path.GetFullPath(Path.Combine(RepositoryRootResolver.Resolve(), ".artifacts"));
         public string Root { get; }
@@ -227,14 +227,24 @@ public sealed partial class NodeTaskProcessBoundaryTests {
         public void WriteScript(string script) => File.WriteAllText(Path.Combine(Root, "scripts", "ai", "task-tools.mjs"),
             "for await (const chunk of process.stdin) {}\n" + script);
 
-        public void Dispose() {
+        public async ValueTask DisposeAsync() {
             Environment.SetEnvironmentVariable(RepositoryRootResolver.RepositoryRootEnvironmentVariable, _originalRoot);
             string target = Path.GetFullPath(Root);
             if (!target.StartsWith(_artifactsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
                 || !Path.GetFileName(target).StartsWith("node-task-boundary-", StringComparison.Ordinal)) {
                 throw new InvalidOperationException("Refusing cleanup outside the owned Node repository fixture.");
             }
-            Directory.Delete(target, recursive: true);
+            for (int attempt = 0; ; attempt++) {
+                try {
+                    Directory.Delete(target, recursive: true);
+                    return;
+                } catch (IOException exception) when (OperatingSystem.IsWindows() && attempt < 5 &&
+                    (exception.HResult & 0xFFFF) is 32 or 33) {
+                    // Windows can briefly hold the working directory after
+                    // both owned processes have signalled exit.
+                    await Task.Delay(TimeSpan.FromMilliseconds(50));
+                }
+            }
         }
     }
 }
