@@ -332,9 +332,10 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
           FOODDIARY_MCP_IDLE_CHECKPOINT: '1', LLM_WIKI_GRAPH_PROFILE_DIRECTORY: directory } });
       const [file] = readdirSync(directory);
       const profile = JSON.parse(readFileSync(resolve(directory, file), 'utf8'));
-      for (const phase of ['databaseOpen', 'transactionCommit', 'buildSummary', 'fingerprintPublication', 'databaseClose']) {
+      for (const phase of ['databaseOpen', 'publicationMetadata', 'transactionCommit', 'buildSummary', 'fingerprintPublication', 'databaseClose']) {
         assert.ok(profile.phasesMs[phase] >= 0, phase);
       }
+      assert.ok(Number.isSafeInteger(profile.writer.sourceRowsChanged) && profile.writer.sourceRowsChanged >= 0);
       assert.ok(profile.writer.walFileBytesBefore >= 0);
       assert.ok(profile.writer.walFileBytesAfter > 0);
       // A missing publication prevents the next waiter from reusing this build.

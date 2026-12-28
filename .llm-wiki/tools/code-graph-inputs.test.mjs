@@ -248,7 +248,7 @@ test('tracked names are reusable only while the same ordinary Git index survives
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('MCP publishes a durable WAL snapshot before passive maintenance and keeps the last reader safe', () => {
+function withPublicationFixture(check) {
   const root = mkdtempSync(join(tmpdir(), 'wiki-checkpoint-'));
   const tools = join(root, '.llm-wiki/tools');
   const graph = join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
@@ -256,7 +256,6 @@ test('MCP publishes a durable WAL snapshot before passive maintenance and keeps 
     cwd: root, encoding: 'utf8', timeout: 30000, stdio: 'pipe',
     env: { ...process.env, FOODDIARY_MCP_IDLE_CHECKPOINT: enabled ? '1' : '0' },
   });
-  let reader;
   try {
     mkdirSync(tools, { recursive: true });
     mkdirSync(join(root, '.llm-wiki/policies'));
@@ -273,6 +272,59 @@ test('MCP publishes a durable WAL snapshot before passive maintenance and keeps 
     git('add', '.');
     git('-c', 'user.name=Wiki test', '-c', 'user.email=wiki@example.invalid', '-c', 'commit.gpgsign=false',
       'commit', '--quiet', '-m', 'initial');
+    check(root, graph, run);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+test('small edits keep unchanged rows and match a clean projection including duplicate edges and evidence', () => {
+  withPublicationFixture((root, graph, run) => {
+    const source = join(root, 'Source.ps1');
+    const page = join(root, 'Page.html');
+    const project = join(root, 'App.csproj');
+    const build = (...args) => JSON.parse(run('code-graph.mjs', ['build', '--reuse-current', ...args]));
+    writeFileSync(source, 'function Get-First { OldWord KeepWord }');
+    writeFileSync(page, '<fd-stable/><fd-stable/>\n<fd-old/>');
+    writeFileSync(project, '<ProjectReference Include="Lib\\Keep.csproj"/>\n<ProjectReference Include="Old.csproj"/>');
+    build();
+    const db = new DatabaseSync(graph);
+    try {
+      const fileIds = () => db.prepare('SELECT id, path FROM files ORDER BY path').all();
+      const ids = fileIds();
+      assert.ok(['Source.ps1', 'Page.html', 'App.csproj'].every(path => ids.some(row => row.path === path)));
+      db.exec(`CREATE TABLE audit(name TEXT);
+        CREATE TRIGGER deleted_symbol AFTER DELETE ON symbols BEGIN INSERT INTO audit VALUES ('symbol'); END;
+        CREATE TRIGGER deleted_ref AFTER DELETE ON project_references BEGIN INSERT INTO audit VALUES (OLD.target_path); END;
+        CREATE TRIGGER deleted_token AFTER DELETE ON file_tokens BEGIN INSERT INTO audit VALUES (OLD.token); END;
+        CREATE TRIGGER deleted_edge AFTER DELETE ON typed_edges BEGIN INSERT INTO audit VALUES (OLD.target); END;`);
+      writeFileSync(source, 'function Get-First { NewWord KeepWord }');
+      writeFileSync(page, '<fd-stable/><fd-stable/>\n<fd-new/>');
+      // Same normalized key, different evidence.
+      writeFileSync(project, '<ProjectReference Include="Lib/Keep.csproj"/>\n<ProjectReference Include="New.csproj"/>');
+      assert.equal(build().updated, 3);
+      assert.deepEqual(fileIds(), ids);
+      const deleted = db.prepare('SELECT name FROM audit').all().map(row => row.name);
+      assert.ok(deleted.includes('OldWord') && deleted.includes('fd-old'));
+      assert.ok(!deleted.some(name => ['symbol', 'KeepWord', 'fd-stable'].includes(name)));
+      assert.equal(deleted.filter(name => name === 'Lib/Keep.csproj').length, 1);
+      writeFileSync(source, '\nfunction Get-Second {}\nfunction Get-Second {}');
+      writeFileSync(page, '\n<fd-stable/><fd-stable/>');
+      build();
+      const read = () => ['symbols', 'file_tokens', 'typed_edges', 'project_references'].map(table =>
+        db.prepare(`SELECT f.path, t.* FROM ${table} t JOIN files f ON t.file_id=f.id`).all()
+          .map(({ file_id, id, ...row }) => JSON.stringify(row)).sort());
+      const incremental = read();
+      build('--force');
+      assert.deepEqual(read(), incremental);
+      rmSync(page);
+      build();
+      assert.deepEqual(fileIds().map(row => row.path), ids.map(row => row.path).filter(path => path !== 'Page.html'));
+      assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+    } finally { db.close(); }
+  });
+});
+
+test('MCP publishes a durable WAL snapshot before passive maintenance and keeps the last reader safe', () => {
+  withPublicationFixture((root, graph, run) => {
     const checkpoint = () => run('code-graph-checkpoint.mjs');
     checkpoint();
     assert.equal(existsSync(graph), false);
@@ -281,69 +333,68 @@ test('MCP publishes a durable WAL snapshot before passive maintenance and keeps 
     // Cross the normal SQLite auto-checkpoint threshold without generating a large Git fixture.
     const setup = new DatabaseSync(graph);
     setup.exec(`CREATE TABLE padding(id INTEGER PRIMARY KEY, data BLOB);
-      CREATE TRIGGER large_update AFTER INSERT ON files BEGIN
+      CREATE TRIGGER large_update AFTER UPDATE OF content_hash ON files BEGIN
         INSERT INTO padding(data) VALUES (zeroblob(5000000)); END;`);
     setup.close();
-    reader = new DatabaseSync(graph, { readOnly: true });
-    const count = () => reader.prepare('SELECT count(*) n FROM padding').get().n;
-    assert.equal(count(), 0);
-    const before = readFileSync(graph);
-    writeFileSync(join(root, 'Source.ps1'), 'function Get-Second {}');
-    const result = build();
-    assert.equal(result.checkpointRequested, true);
-    assert.equal(count(), 1);
-    assert.ok(before.equals(readFileSync(graph)), 'foreground copied pages back to main database');
-    assert.equal(build().reusedCurrent, true);
-    checkpoint();
-    assert.ok(!before.equals(readFileSync(graph)));
-    assert.equal(count(), 1);
-    reader.exec('BEGIN');
-    assert.equal(count(), 1);
-    writeFileSync(join(root, 'Source.ps1'), 'function Get-Third {}');
-    assert.equal(build().checkpointRequested, true);
-    checkpoint();
-    assert.equal(count(), 1);
-    reader.exec('COMMIT');
-    assert.equal(count(), 2);
-    checkpoint();
-    writeFileSync(join(root, 'Source.ps1'), 'function Get-Fourth {}');
-    assert.equal(build(false).checkpointRequested, undefined);
-    assert.equal(count(), 3);
-    const sidecar = join(dirname(graph), 'code-graph.fingerprint');
-    const original = readFileSync(sidecar, 'utf8');
-    const publication = () => reader.prepare("SELECT value FROM metadata WHERE key='published_graph_dependency_fingerprint'").get().value;
-    const symbol = () => reader.prepare('SELECT name FROM symbols').get().name;
-    const control = new DatabaseSync(graph);
+    const reader = new DatabaseSync(graph, { readOnly: true });
     try {
-      control.exec(`DROP TRIGGER large_update;
-        CREATE TRIGGER abort_publication BEFORE INSERT ON metadata
-        WHEN NEW.key='published_graph_dependency_fingerprint'
-        BEGIN SELECT RAISE(ABORT, 'publication rejected'); END;`);
-      writeFileSync(join(root, 'Source.ps1'), 'function Get-Fifth {}');
-      assert.throws(() => build(), /publication rejected/);
-      assert.equal(symbol(), 'Get-Fourth');
-      assert.equal(publication(), original.trim());
-      assert.equal(readFileSync(sidecar, 'utf8'), original);
-      control.exec('DROP TRIGGER abort_publication');
-    } finally { control.close(); }
+      const count = () => reader.prepare('SELECT count(*) n FROM padding').get().n;
+      assert.equal(count(), 0);
+      const before = readFileSync(graph);
+      writeFileSync(join(root, 'Source.ps1'), 'function Get-Second {}');
+      const result = build();
+      assert.equal(result.checkpointRequested, true);
+      assert.equal(count(), 1);
+      assert.ok(before.equals(readFileSync(graph)), 'foreground copied pages back to main database');
+      assert.equal(build().reusedCurrent, true);
+      checkpoint();
+      assert.ok(!before.equals(readFileSync(graph)));
+      assert.equal(count(), 1);
+      reader.exec('BEGIN');
+      assert.equal(count(), 1);
+      writeFileSync(join(root, 'Source.ps1'), 'function Get-Third {}');
+      assert.equal(build().checkpointRequested, true);
+      checkpoint();
+      assert.equal(count(), 1);
+      reader.exec('COMMIT');
+      assert.equal(count(), 2);
+      checkpoint();
+      writeFileSync(join(root, 'Source.ps1'), 'function Get-Fourth {}');
+      assert.equal(build(false).checkpointRequested, undefined);
+      assert.equal(count(), 3);
+      const sidecar = join(dirname(graph), 'code-graph.fingerprint');
+      const original = readFileSync(sidecar, 'utf8');
+      const publication = () => reader.prepare("SELECT value FROM metadata WHERE key='published_graph_dependency_fingerprint'").get().value;
+      const symbol = () => reader.prepare('SELECT name FROM symbols').get().name;
+      const control = new DatabaseSync(graph);
+      try {
+        control.exec(`DROP TRIGGER large_update;
+          CREATE TRIGGER abort_publication BEFORE INSERT ON metadata
+          WHEN NEW.key='published_graph_dependency_fingerprint'
+          BEGIN SELECT RAISE(ABORT, 'publication rejected'); END;`);
+        writeFileSync(join(root, 'Source.ps1'), 'function Get-Fifth {}');
+        assert.throws(() => build(), /publication rejected/);
+        assert.equal(symbol(), 'Get-Fourth');
+        assert.equal(publication(), original.trim());
+        assert.equal(readFileSync(sidecar, 'utf8'), original);
+        control.exec('DROP TRIGGER abort_publication');
+      } finally { control.close(); }
 
-    // A sidecar failure happens after the database commit. Even if the old
-    // sidecar comes back, a waiter must validate the projection again.
-    rmSync(sidecar);
-    mkdirSync(sidecar);
-    assert.throws(() => run('code-graph.mjs', ['build']), /EISDIR|EPERM|EACCES/);
-    assert.equal(symbol(), 'Get-Fifth');
-    assert.notEqual(publication(), original.trim());
-    rmSync(sidecar, { recursive: true });
-    writeFileSync(sidecar, original);
-    assert.notEqual(build().reusedCurrent, true);
-    assert.equal(readFileSync(sidecar, 'utf8').trim(), publication());
-    assert.equal(build().reusedCurrent, true);
-    assert.equal(reader.prepare('PRAGMA quick_check').get().quick_check, 'ok');
-  } finally {
-    reader?.close();
-    rmSync(root, { recursive: true, force: true });
-  }
+      // A sidecar failure happens after the database commit. Even if the old
+      // sidecar comes back, a waiter must validate the projection again.
+      rmSync(sidecar);
+      mkdirSync(sidecar);
+      assert.throws(() => run('code-graph.mjs', ['build']), /EISDIR|EPERM|EACCES/);
+      assert.equal(symbol(), 'Get-Fifth');
+      assert.notEqual(publication(), original.trim());
+      rmSync(sidecar, { recursive: true });
+      writeFileSync(sidecar, original);
+      assert.notEqual(build().reusedCurrent, true);
+      assert.equal(readFileSync(sidecar, 'utf8').trim(), publication());
+      assert.equal(build().reusedCurrent, true);
+      assert.equal(reader.prepare('PRAGMA quick_check').get().quick_check, 'ok');
+    } finally { reader.close(); }
+  });
 });
 
 test('the graph writer inventories new sources, documentation and projects again after rollback', () => {

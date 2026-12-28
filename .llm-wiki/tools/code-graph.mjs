@@ -1187,6 +1187,54 @@ function requireSameSnapshot(start, end) {
   }
 }
 
+// Preserve file ids on small edits. Deleting a file cascades through all
+// four projections and dirties their reverse indexes even for a comment.
+function incrementalSourceWriter(database, { insertSymbol, insertToken, insertReference, insertEdge }) {
+  const update = database.prepare('UPDATE files SET language=?, size=?, mtime_ms=?, content_hash=? WHERE id=?');
+  const symbols = database.prepare('SELECT kind, name, line, symbol_id FROM symbols WHERE file_id=? ORDER BY id');
+  const deleteSymbols = database.prepare('DELETE FROM symbols WHERE file_id=?');
+  const tokens = database.prepare('SELECT token FROM file_tokens WHERE file_id=?');
+  const deleteToken = database.prepare('DELETE FROM file_tokens WHERE file_id=? AND token=?');
+  const references = database.prepare('SELECT target_path FROM project_references WHERE file_id=?');
+  const deleteReference = database.prepare('DELETE FROM project_references WHERE file_id=? AND target_path=?');
+  const edges = database.prepare('SELECT kind, target, line, evidence, confidence, target_id FROM typed_edges WHERE file_id=?');
+  const deleteEdge = database.prepare('DELETE FROM typed_edges WHERE file_id=? AND kind=? AND target=? AND line=?');
+  function replaceSet(id, previous, values, remove, insert) {
+    const pending = new Set(values);
+    for (const value of previous) if (!pending.delete(value)) remove.run(id, value);
+    for (const value of pending) insert.run(id, value);
+  }
+  const key = edge => JSON.stringify([edge.kind, edge.target, edge.line]);
+  return (id, stat, hash, extracted) => {
+    update.run(extracted.language, stat.size, stat.mtimeMs, hash, id);
+    // Symbols are an ordered multiset. Preserve duplicates and nullable ids.
+    const current = symbols.all(id);
+    if (current.length !== extracted.symbols.length || current.some((row, i) => {
+      const next = extracted.symbols[i];
+      return row.kind !== next.kind || row.name !== next.name || row.line !== next.line ||
+        row.symbol_id !== (next.symbolId ?? null);
+    })) {
+      deleteSymbols.run(id);
+      for (const s of extracted.symbols) insertSymbol.run(id, s.kind, s.name, s.line, s.symbolId ?? null);
+    }
+    replaceSet(id, tokens.all(id).map(row => row.token), extracted.tokens, deleteToken, insertToken);
+    replaceSet(id, references.all(id).map(row => row.target_path), extracted.projectReferences, deleteReference, insertReference);
+    const pending = new Map();
+    for (const edge of extracted.edges) {
+      const k = key(edge);
+      if (!pending.has(k)) pending.set(k, edge); // Match INSERT OR IGNORE on duplicate locations.
+    }
+    for (const row of edges.all(id)) {
+      const k = key(row);
+      const next = pending.get(k);
+      if (next && next.evidence === row.evidence && next.confidence === row.confidence &&
+          (next.targetId ?? null) === row.target_id) pending.delete(k);
+      else deleteEdge.run(id, row.kind, row.target, row.line);
+    }
+    for (const e of pending.values()) insertEdge.run(id, e.kind, e.target, e.line, e.evidence, e.confidence, e.targetId ?? null);
+  };
+}
+
 async function build(database, force = false, skipTypeScript = false, reuseCurrent = false) {
   const started = performance.now();
   const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
@@ -1309,6 +1357,9 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       typescript: readTypeScript, stageCatalogs, overlap, beforeBulkWrite,
     });
     phaseStarted = performance.now();
+    const updateSource = !force && candidates.length <= 64 && candidates.some(item => item.prior && !item.metadataOnly)
+      ? incrementalSourceWriter(database, { insertSymbol, insertToken, insertReference, insertEdge }) : undefined;
+    const sourceStart = writerProfile && database.prepare('SELECT total_changes() AS n').get().n;
     for (const [path, row] of existing) {
       if (!knownPaths.has(path)) {
         deleteFile.run(row.id);
@@ -1321,8 +1372,13 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
         database.prepare('UPDATE files SET size = ?, mtime_ms = ? WHERE id = ?').run(stat.size, stat.mtimeMs, prior.id);
         continue;
       }
-      if (prior) deleteFile.run(prior.id);
       const extracted = roslynResults.get(path) ?? typescriptResults.get(path) ?? extract(path, text);
+      if (prior && updateSource) {
+        updateSource(prior.id, stat, contentHash, extracted);
+        updated += 1;
+        continue;
+      }
+      if (prior) deleteFile.run(prior.id);
       const fileId = Number(insertFile.run(path, extracted.language, stat.size, stat.mtimeMs, contentHash).lastInsertRowid);
       for (const symbol of extracted.symbols) insertSymbol.run(fileId, symbol.kind, symbol.name, symbol.line, symbol.symbolId ?? null);
       for (const token of extracted.tokens) insertToken.run(fileId, token);
@@ -1330,6 +1386,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       for (const edge of extracted.edges) insertEdge.run(fileId, edge.kind, edge.target, edge.line, edge.evidence, edge.confidence, edge.targetId ?? null);
       updated += 1;
     }
+    if (writerProfile) writerProfile.sourceRowsChanged = database.prepare('SELECT total_changes() AS n').get().n - sourceStart;
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run('parser_version', parserVersion);
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run('updated_at_utc', new Date().toISOString());
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run('typescript_projection_complete', skipTypeScript ? 'false' : 'true');
@@ -1347,9 +1404,6 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     phaseStarted = performance.now();
     summary = {
       files: knownPaths.size,
-      symbols: database.prepare('SELECT COUNT(*) count FROM symbols').get().count,
-      tokens: database.prepare('SELECT COUNT(*) count FROM file_tokens').get().count,
-      typedEdges: database.prepare('SELECT COUNT(*) count FROM typed_edges').get().count,
       compiledIndexes,
       contextSearch,
       changeSetFingerprint: startingChangeSet.fingerprint,
@@ -1358,13 +1412,23 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     const dependencies = graphDependencyInputs(summary);
     recordGraphPhase('buildSummary', phaseStarted);
     phaseStarted = performance.now();
-    // All source reads are complete. Validate the SQLite projection while Git
-    // scans the worktree. A mismatch rolls back ownership repairs as well.
+    // Hash all source dependencies first. Only SQLite reads and repairs
+    // overlap the final Git scan. A mismatch rolls back the entire build.
     const [completedChangeSet, checkedOwnership] = await joinGraphTasks(
       () => changeSetSnapshot().finally(() => recordGraphPhase('finalSourceSnapshot', phaseStarted)),
       () => {
+        const started = performance.now();
+        const counts = {
+          symbols: database.prepare('SELECT COUNT(*) count FROM symbols').get().count,
+          tokens: database.prepare('SELECT COUNT(*) count FROM file_tokens').get().count,
+          typedEdges: database.prepare('SELECT COUNT(*) count FROM typed_edges').get().count,
+        };
+        Object.assign(dependencies, counts);
+        Object.assign(summary, counts);
+        recordGraphPhase('buildSummary', started);
+        const ownershipStarted = performance.now();
         const checked = inspectProjectionOwnership(database, projects, true);
-        recordGraphPhase('ownershipValidation', phaseStarted);
+        recordGraphPhase('ownershipValidation', ownershipStarted);
         return checked;
       });
     summary.ownership = checkedOwnership;
@@ -1381,6 +1445,8 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     }));
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
       .run('published_graph_dependency_fingerprint', summary.graphDependencyFingerprint);
+    recordGraphPhase('publicationMetadata', phaseStarted);
+    phaseStarted = performance.now();
     database.exec('COMMIT');
     recordGraphPhase('transactionCommit', phaseStarted);
   } catch (error) {

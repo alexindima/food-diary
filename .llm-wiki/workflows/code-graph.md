@@ -166,8 +166,13 @@ with the scan. Only an ordinary checkout with the same Git index file
 identity, size and timestamps can use that list. A replacement, missing
 index, alternate Git paths or a linked worktree causes a fresh listing
 after the scan. Untracked names still come from the complete status output.
-Once all source reads finish, the final Git scan overlaps the
-SQLite ownership check. The writer waits for both checks before committing.
+For up to 64 candidate files, an incremental refresh keeps existing file
+identities and writes only the changed tokens, references and typed edges.
+An edge can change its evidence, confidence or target identity without moving.
+Symbol comparison preserves duplicate declarations and their order. Forced
+builds and larger batches retain the bulk replacement path.
+Once all source reads finish, the final Git scan overlaps the SQLite row
+counts and ownership check. The writer waits for both checks before committing.
 A changed worktree rolls back the projection and any ownership repairs
 together. The profile times for these two checks overlap.
 
@@ -993,13 +998,16 @@ MCP refreshes with idle checkpointing allow up to 192 MiB so large contract
 index changes can stay in the cache until commit. Full builds, recovery
 and ordinary CLI invocations keep the 64 MiB limit.
 With `LLM_WIKI_GRAPH_PROFILE_DIRECTORY` set, compare `transactionCommit`
-with `databaseOpen`, `buildSummary`, `fingerprintPublication` and
-`databaseClose` in `phasesMs`. The summary includes dependency reads before the
-final Git scan. The transaction commits the expected dependency fingerprint
+with `databaseOpen`, `buildSummary`, `publicationMetadata`, `fingerprintPublication`
+and `databaseClose` in `phasesMs`. Only the SQLite COMMIT is timed in
+`transactionCommit`. The summary includes dependency reads before the
+final Git scan and row counts during it. The transaction commits the expected dependency fingerprint
 alongside the projection. Publication then writes the sidecar. Reuse requires
 both copies to agree. A last close can include a checkpoint.
 The optional `writer` section records the cache setting, idle checkpoint
-mode and WAL file lengths around a write. Existing WAL space may be reused.
+mode and WAL file lengths around a write. Its `sourceRowsChanged` counts
+changes to source tables including cascades, excluding search projections
+and publication metadata. Existing WAL space may be reused.
 Do not interpret the difference in file lengths as transaction size.
 It also asks SQLite to map up to 512 MiB of the local database file for
 reads during the build, including the ownership scan. The mapping limit
