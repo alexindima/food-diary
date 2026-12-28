@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use '../hydration-layout' as layout;
 
 :host {
     display: block;
@@ -97,5 +98,33 @@
         --fd-button-height: var(--fd-size-control-md-plus);
         --fd-button-gap: var(--portion-gap);
         --fd-button-font-size: var(--fd-text-body-sm-size);
+    }
+
+    @media #{variables.$media-phone} {
+        &__close {
+            --fd-button-width: var(--fd-size-control-touch);
+            --fd-button-height: calc(var(--fd-size-control-sm) - var(--fd-space-micro));
+        }
+
+        &__amount input {
+            font-size: calc(2 * var(--fd-text-body-size));
+            line-height: 1.25;
+        }
+
+        &:has(fd-ui-form-error) {
+            gap: var(--fd-space-micro);
+
+            input {
+                font-size: calc(2 * var(--fd-text-body-xs-size));
+            }
+        }
+
+        &__preset {
+            --fd-button-height: var(--fd-size-control-sm);
+        }
+
+        &__save {
+            --fd-button-height: #{layout.$action-height};
+        }
     }
 }

@@ -296,10 +296,26 @@
         padding-block-start: var(--fd-space-card-heading-gap);
         gap: var(--fd-space-card-heading-gap);
     }
+
+    // Only the empty pulse can shrink. Metric details still need room for their controls.
+    .day-summary__details:has(fd-day-summary-empty) {
+        min-block-size: auto;
+        gap: var(--fd-space-card-content-gap);
+
+        .heading {
+            min-height: 0;
+            padding-block-start: var(--fd-space-xxs);
+        }
+
+        .body {
+            display: block;
+            flex: none;
+        }
+    }
 }
 
 @container compact-day (width < 534px) {
-    // Keep the same panel height when opening an empty metric.
+    // Reserve space for the skeleton and the empty metric breakdown.
     .day-summary__details--empty {
         --body-height: 112px;
     }

@@ -122,6 +122,7 @@
                     fill="text"
                     size="sm"
                     iconSize="sm"
+                    [contentFeedback]="showAiPreview() || inlineMeal() !== null"
                     [class.ai-input-bar__history--labeled]="historyLabelKey() !== null"
                     [class.ai-input-bar__history--compact]="isHistoryLabelCompact()"
                     [ariaLabel]="'AI_RECOGNITION.SHOW_RECENT' | translate"

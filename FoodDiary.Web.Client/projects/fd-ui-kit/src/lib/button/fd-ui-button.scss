@@ -72,7 +72,7 @@
     box-shadow: var(--fd-button-shadow-default);
     transform: var(--fd-button-transform-default);
 
-    &:where(:enabled:hover) {
+    &:where(:enabled:hover:not(.fd-ui-button--content-feedback)) {
         --btn-fill: var(--btn-bg-hover);
         border-color: var(--btn-border-hover);
         color: var(--btn-fg-hover);
@@ -80,7 +80,7 @@
         transform: var(--fd-button-transform-hover);
     }
 
-    &:where(:enabled:active) {
+    &:where(:enabled:active:not(.fd-ui-button--content-feedback)) {
         --btn-fill: var(--btn-bg-active);
         border-color: var(--btn-border-active);
         color: var(--btn-fg-active);
@@ -88,7 +88,7 @@
         transform: var(--fd-button-transform-active);
     }
 
-    &:where(:focus-visible) {
+    &:where(:focus-visible:not(.fd-ui-button--content-feedback)) {
         outline: var(--fd-outline-focus-strong);
         outline-offset: var(--fd-outline-offset);
         box-shadow: var(--fd-button-focus-ring-shadow), var(--fd-button-shadow-hover);
@@ -315,6 +315,44 @@
     @include button-palette(secondary-text);
 }
 
+// Keep the hit target intact. Only the visible label and icon respond to interaction.
+.fd-ui-button--content-feedback {
+    --btn-emphasis: light-dark(var(--fd-color-primary-700), var(--fd-color-primary));
+    -webkit-tap-highlight-color: transparent;
+
+    &:where(.fd-ui-button--text) {
+        --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+    }
+
+    &:where(.fd-ui-button--solid) {
+        --btn-emphasis: light-dark(var(--fd-color-primary-900), color-mix(in srgb, var(--fd-color-primary) 18%, var(--fd-color-white)));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:enabled:hover {
+            color: var(--btn-emphasis);
+        }
+    }
+
+    &:enabled:is(:active, .fd-ui-button--touch-pressed) {
+        color: var(--btn-emphasis);
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        .fd-ui-button__content {
+            outline: var(--fd-border-width-strong) solid var(--fd-color-primary-700);
+            outline-offset: var(--fd-outline-offset);
+            border-radius: inherit;
+        }
+
+        &:where(.fd-ui-button--text) .fd-ui-button__content {
+            border-radius: var(--fd-radius-xs);
+        }
+    }
+}
+
 .fd-ui-button--info:where(:not(.fd-ui-button--text)) {
     @include button-palette(info);
 }
@@ -423,19 +461,39 @@
 
 @media #{variables.$media-phone} {
     // The native button owns focus and hit testing. Paint only the inner surface.
-    .fd-ui-button--appearance-compact-action:where(.fd-ui-button--solid) {
+    .fd-ui-button--appearance-compact-action:where(.fd-ui-button--solid, .fd-ui-button--outline) {
         min-height: var(--fd-button-touch-min-size);
         min-width: var(--fd-size-control-touch);
         padding: 0;
         background: transparent;
-        border: none;
+        border-width: 0;
         box-shadow: var(--fd-shadow-none);
+        -webkit-tap-highlight-color: transparent;
 
         .fd-ui-button__content {
             min-height: var(--btn-compact-height);
             padding-inline: var(--fd-space-xs);
             background: var(--btn-fill);
             border-radius: inherit;
+        }
+
+        &:where(.fd-ui-button--full-width) .fd-ui-button__content {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: var(--fd-button-height);
+            padding-inline: var(--fd-button-padding-x);
+            border: var(--fd-button-border-width) var(--fd-button-border-style);
+            border-color: inherit;
+        }
+
+        &:where(.fd-ui-button--full-width.fd-ui-button--primary:enabled) .fd-ui-button__content {
+            box-shadow: var(--fd-button-shadow-default);
+        }
+
+        &:where(:has(.fd-ui-button__label:empty)) .fd-ui-button__content {
+            min-height: var(--fd-button-height);
+            aspect-ratio: 1;
+            padding-inline: 0;
         }
     }
 }

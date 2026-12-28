@@ -2006,7 +2006,7 @@
       "role": "Component",
       "selector": "fd-ui-button",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "line": 15
+      "line": 25
     },
     {
       "name": "CurrentLocalDayService",

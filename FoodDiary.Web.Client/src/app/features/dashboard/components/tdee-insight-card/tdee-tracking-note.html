@@ -13,7 +13,7 @@
         <span>{{
             'TDEE_CARD.WEIGHT_RULE' | translate: { count: tracking?.requiredWeightEntries, span: tracking?.requiredWeightSpanDays }
         }}</span>
-        <fd-ui-button size="xs" fill="text" icon="history" (click)="weightAction.emit()">{{
+        <fd-ui-button size="xs" variant="secondary" fill="text" contentFeedback icon="history" (click)="weightAction.emit()">{{
             'TDEE_CARD.HISTORY' | translate
         }}</fd-ui-button>
     }

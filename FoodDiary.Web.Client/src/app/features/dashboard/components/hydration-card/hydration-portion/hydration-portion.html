@@ -5,6 +5,7 @@
             class="hydration-portion__close"
             type="button"
             variant="secondary"
+            appearance="compact-action"
             icon="close"
             [ariaLabel]="'HYDRATION_CARD.HISTORY_BACK' | translate"
             [disabled]="isLoading()"
@@ -42,6 +43,7 @@
                 class="hydration-portion__preset"
                 type="button"
                 variant="secondary"
+                appearance="compact-action"
                 [fullWidth]="true"
                 [ariaLabel]="`${preset} ${('GENERAL.UNITS.ML' | translate)}`"
                 [ariaPressed]="amount() === preset"
@@ -54,7 +56,14 @@
         }
     </div>
 
-    <fd-ui-button class="hydration-portion__save" type="submit" icon="add" [fullWidth]="true" [loading]="isLoading()">
+    <fd-ui-button
+        class="hydration-portion__save"
+        type="submit"
+        appearance="compact-action"
+        icon="add"
+        [fullWidth]="true"
+        [loading]="isLoading()"
+    >
         {{ 'HYDRATION_CARD.PORTION_SAVE' | translate }}
     </fd-ui-button>
 </form>

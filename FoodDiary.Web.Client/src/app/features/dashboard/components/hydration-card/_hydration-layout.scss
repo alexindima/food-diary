@@ -1,0 +1,5 @@
+// The header, three bordered history rows and pager must fit the same space as the glass.
+$history-target: var(--fd-size-control-md);
+$action-height: var(--fd-size-control-compact);
+$panel-height: calc(5 * #{$history-target} + 3 * var(--fd-border-width) + var(--fd-space-card-heading-gap));
+$bottom-inset: calc(var(--fd-space-card-padding-y) - (var(--fd-size-control-touch) - #{$action-height}) / 2);

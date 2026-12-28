@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use 'hydration-layout' as layout;
 
 .hydration-card {
     --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-lg) + var(--fd-space-xs));
@@ -293,12 +294,18 @@
     }
 
     @media #{variables.$media-phone} {
-        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) layout.$bottom-inset;
 
-        // The title and total share one touch row beside the actions.
-        // Reserve three bordered history rows and a pager below them.
         fd-dashboard-widget-frame {
-            min-block-size: calc(5 * var(--fd-size-control-touch) + 3 * var(--fd-border-width) + var(--fd-space-card-heading-gap));
+            display: grid;
+            align-content: center;
+            min-block-size: layout.$panel-height;
+        }
+
+        &__overview {
+            --hydration-vessel-height: 108px;
+            --hydration-vessel-width: calc(var(--hydration-vessel-height) * 5 / 8);
+            padding-block: 0;
         }
 
         &__history {
@@ -306,7 +313,7 @@
         }
 
         &__remaining {
-            margin-top: var(--fd-space-card-content-gap);
+            margin-top: var(--fd-space-xs);
         }
     }
 

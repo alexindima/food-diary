@@ -1839,6 +1839,9 @@ const DASHBOARD_MOBILE_WIDTH = 390;
 const DASHBOARD_DESKTOP_WIDTH = 1440;
 const DASHBOARD_TEST_WIDTHS = [DASHBOARD_NARROW_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH] as const;
 const DASHBOARD_WATER_ACTIONS = 2;
+const DASHBOARD_WATER_PRESETS = 4;
+const DASHBOARD_PHONE_GLASS_HEIGHT = 108;
+const DASHBOARD_DESKTOP_START = 768;
 const DASHBOARD_WEEK_DAYS = 7;
 const DASHBOARD_SHORT_TREND_DAYS = 3;
 const DASHBOARD_TABLET_WIDTH = 1024;
@@ -1874,6 +1877,54 @@ async function expectEntryInsetsAsync(bar: Locator, inset: number): Promise<void
     expect(row.x + row.width - capture.x - capture.width).toBeCloseTo(inset);
     expect(face.x - row.x).toBeCloseTo(inset);
     expect(row.y + row.height - face.y - face.height).toBeCloseTo(inset);
+}
+
+async function expectEntryFeedbackAsync(manual: Locator, history: Locator): Promise<void> {
+    const page = manual.page();
+    for (const action of [manual, history]) {
+        await expect(action).toHaveCSS('height', '40px');
+        await expect(action).toHaveCSS('font-size', '12.8px');
+        expect(
+            await action.evaluate(el => {
+                const rect = el.getBoundingClientRect();
+                return [rect.top + 1, rect.bottom - 1].every(y => el.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
+            }),
+        ).toBe(true);
+        await expectEntryPressAsync(action);
+    }
+    await manual.focus();
+    await page.keyboard.press('Tab');
+    await expect(history).toBeFocused();
+    await expect(history).toHaveCSS('outline-style', 'none');
+    await expect(history.locator('.fd-ui-button__content')).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Escape');
+    await history.blur();
+}
+
+async function expectEntryPressAsync(action: Locator): Promise<void> {
+    const { mouse } = action.page();
+    const content = action.locator('.fd-ui-button__content');
+    const initial = await action.evaluate(element => {
+        const style = getComputedStyle(element);
+        return { color: style.color, background: style.backgroundColor, width: style.width, height: style.height };
+    });
+    const surface = await content.evaluate(element => getComputedStyle(element).backgroundColor);
+    await action.hover();
+    await mouse.down();
+    try {
+        await expect(action).not.toHaveCSS('color', initial.color);
+        await expect(action).toHaveCSS('background-color', initial.background);
+        await expect(content).toHaveCSS('background-color', surface);
+        await expect(action).toHaveCSS('width', initial.width);
+        await expect(action).toHaveCSS('height', initial.height);
+        await expect(action).toHaveCSS('outline-style', 'none');
+        await expect(action).toHaveCSS('box-shadow', 'none');
+    } finally {
+        // Release outside the button so the dashboard stays open.
+        await mouse.move(0, 0);
+        await mouse.up();
+    }
+    await expect(action).toHaveCSS('color', initial.color);
 }
 
 async function expectTrendGoalPositionAsync(card: Locator, days: number, position: 'line' | 'summary'): Promise<void> {
@@ -1937,10 +1988,20 @@ async function expectMobileTrendGoalsAsync(page: Page, style: 'modern' | 'classi
     await expectTrendGoalPositionAsync(card, DASHBOARD_WEEK_DAYS, 'summary');
 }
 
+async function expectCompactEmptyPulseAsync(page: Page): Promise<void> {
+    const panel = page.locator('.day-summary__details');
+    const empty = panel.locator('fd-day-summary-empty');
+    await expect(empty).toBeVisible();
+    const heading = await dashboardBoundsAsync(panel.locator('h3'));
+    const copy = await dashboardBoundsAsync(empty.locator('.copy'));
+    const art = await dashboardBoundsAsync(empty.locator('.welcome-art'));
+    const body = await dashboardBoundsAsync(empty);
+    expect(body.height).toBeCloseTo(Math.max(art.height, copy.height), 0);
+    expect(body.y - heading.y - heading.height).toBeLessThanOrEqual(MOBILE_CARD_CONTENT_MAX_GAP);
+}
+
 // Dashboard regressions run with intercepted APIs; no local diary is changed.
 test.describe('phone card density', () => {
-    const desktopStart = 768;
-
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 386, height: 752 } });
 
     for (const style of ['modern', 'classic'] as const) {
@@ -1964,20 +2025,12 @@ test.describe('phone card density', () => {
             await expect(page.locator('.day-summary .info button')).toHaveCSS('width', '44px');
             const input = bar.getByRole('textbox');
             await expect(input).toBeVisible();
-            for (const action of [manual, history]) {
-                await expect(action).toHaveCSS('height', '40px');
-                await expect(action).toHaveCSS('font-size', '12.8px');
-                expect(
-                    await action.evaluate(el => {
-                        const rect = el.getBoundingClientRect();
-                        return [rect.top + 1, rect.bottom - 1].every(y =>
-                            el.contains(document.elementFromPoint(rect.left + rect.width / 2, y)),
-                        );
-                    }),
-                ).toBe(true);
-            }
+            await expectEntryFeedbackAsync(manual, history);
             const inset = DASHBOARD_ENTRY_INSET[style];
             await expectEntryInsetsAsync(bar, inset);
+            await expectCompactEmptyPulseAsync(page);
+            await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
+            await expectStableHydrationPanelsAsync(page);
             await page.setViewportSize({ width: 320, height: 752 });
             await expectEntryInsetsAsync(bar, inset);
             await expectNoHorizontalOverflowAsync(page);
@@ -1986,19 +2039,24 @@ test.describe('phone card density', () => {
             expect(button.x + button.width).toBeLessThanOrEqual(recent.x);
             const top = await dashboardBoundsAsync(input);
             expect(top.y + top.height).toBeLessThanOrEqual(button.y);
-            for (const width of [desktopStart - 1, desktopStart]) {
+            for (const width of [DASHBOARD_DESKTOP_START - 1, DASHBOARD_DESKTOP_START]) {
                 await page.setViewportSize({ width, height: 900 });
                 await expect(manual).toHaveCSS('height', '44px');
                 await expect(history).toHaveCSS('height', '44px');
                 const { x: gutter } = await dashboardBoundsAsync(bar);
-                if (width === desktopStart) {
+                const glass = page.locator('.hydration-card__vessel-wrap');
+                await expect(glass).toBeVisible();
+                if (width === DASHBOARD_DESKTOP_START) {
                     expect(gutter).toBeGreaterThan(DASHBOARD_PHONE_GUTTER);
+                    const { height } = await dashboardBoundsAsync(glass);
+                    expect(height).toBeGreaterThan(DASHBOARD_PHONE_GLASS_HEIGHT);
                 } else {
                     expect(gutter).toBeCloseTo(DASHBOARD_PHONE_GUTTER);
+                    await expect(glass).toHaveCSS('height', `${DASHBOARD_PHONE_GLASS_HEIGHT}px`);
                 }
                 await expect(page.locator('.day-summary')).toHaveCSS(
                     'padding-top',
-                    width === desktopStart ? '12px' : style === 'modern' ? '2px' : '4px',
+                    width === DASHBOARD_DESKTOP_START ? '12px' : style === 'modern' ? '2px' : '4px',
                 );
                 await expectNoHorizontalOverflowAsync(page);
             }
@@ -2781,6 +2839,14 @@ async function expectStableEmptyDayAsync(chart: Locator, day: Locator, original:
     expect(Math.abs(original.height - empty.height)).toBeLessThanOrEqual(2);
 }
 
+async function expectCompactWaterButtonsAsync(buttons: Locator, count: number, surfaceHeight: string): Promise<void> {
+    await expect(buttons).toHaveCount(count);
+    for (const button of await buttons.all()) {
+        await expect(button).toHaveCSS('height', `${MOBILE_ACTION_SIZE}px`);
+        await expect(button.locator('.fd-ui-button__content')).toHaveCSS('height', surfaceHeight);
+    }
+}
+
 async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
     const card = page.locator('fd-hydration-card .hydration-card');
     const back = card.getByRole('button', { name: 'Back to water card' });
@@ -2789,12 +2855,25 @@ async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
         await document.fonts.ready;
     });
     const { height } = await dashboardBoundsAsync(card);
+    const compact = (page.viewportSize()?.width ?? DASHBOARD_DESKTOP_WIDTH) < DASHBOARD_DESKTOP_START;
+    if (compact) {
+        await expect(card.locator('.hydration-card__vessel-wrap')).toHaveCSS('height', `${DASHBOARD_PHONE_GLASS_HEIGHT}px`);
+        await expectCompactWaterButtonsAsync(card.locator('.hydration-card__quick-action button'), DASHBOARD_WATER_ACTIONS, '36px');
+    }
     for (const name of ['Custom', 'History']) {
         const open = card.getByRole('button', { name, exact: true });
         await open.click();
         await expect(back).toBeVisible();
         const opened = await dashboardBoundsAsync(card);
         expect(opened.height, `Water card height in ${name}`).toBeCloseTo(height, 0);
+        if (compact) {
+            const panel = card.locator('fd-hydration-portion, fd-hydration-history');
+            expect(await panel.evaluate(el => el.scrollHeight - el.clientHeight), `Internal scroll in ${name}`).toBeLessThanOrEqual(1);
+            if (name === 'Custom') {
+                await expectCompactWaterButtonsAsync(panel.locator('.hydration-portion__preset button'), DASHBOARD_WATER_PRESETS, '32px');
+                await expectCompactWaterButtonsAsync(panel.locator('.hydration-portion__save button'), 1, '36px');
+            }
+        }
         await back.click();
         await expect(open).toBeVisible();
         const closed = await dashboardBoundsAsync(card);

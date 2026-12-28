@@ -1,4 +1,14 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, type ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+    afterRenderEffect,
+    booleanAttribute,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    type ElementRef,
+    input,
+    signal,
+    viewChild,
+} from '@angular/core';
 
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
 
@@ -18,6 +28,7 @@ export class FdUiButtonComponent {
     public readonly variant = input<FdUiButtonVariant>('primary');
     public readonly fill = input<FdUiButtonFill>('solid');
     public readonly appearance = input<FdUiButtonAppearance>('default');
+    public readonly contentFeedback = input(false, { transform: booleanAttribute });
     public readonly size = input<FdUiButtonSize>('md');
     public readonly icon = input<string | undefined>();
     public readonly iconSize = input<FdUiButtonIconSize>('md');
@@ -36,6 +47,8 @@ export class FdUiButtonComponent {
     public readonly disabledReason = input<string | null>(null);
     private readonly menuExpanded = signal<boolean | null>(null);
     private readonly hintDescription = signal<string | null>(null);
+    private readonly useContentFeedback = computed(() => this.contentFeedback() && this.variant() === 'secondary');
+    private readonly touchPressed = signal(false);
     protected readonly effectiveAriaDescribedBy = computed(() => {
         const tokens = [this.ariaDescribedBy(), this.hintDescription()].filter(Boolean).join(' ').split(/\s+/).filter(Boolean);
         const descriptions = Array.from(new Set(tokens)).join(' ');
@@ -67,11 +80,40 @@ export class FdUiButtonComponent {
             `fd-ui-button--appearance-${this.appearance()}`,
             `fd-ui-button--size-${this.size()}`,
             `fd-ui-button--icon-${this.iconSize()}`,
+            this.useContentFeedback() ? 'fd-ui-button--content-feedback' : '',
+            this.touchPressed() ? 'fd-ui-button--touch-pressed' : '',
             this.loading() ? 'fd-ui-button--loading' : '',
             this.fullWidth() ? 'fd-ui-button--full-width' : '',
         ].filter((className): className is string => Boolean(className)),
     );
     protected readonly effectiveDisabledReason = computed(() => (this.disabled() ? this.disabledReason() : null));
+
+    public constructor() {
+        // Chrome may defer :active until the tap ends. Native scrolling cancels the pointer.
+        afterRenderEffect(onCleanup => {
+            if (!this.useContentFeedback() || this.disabled() || this.loading()) {
+                return;
+            }
+            const control = this.nativeControl();
+            const press = (event: PointerEvent): void => {
+                if (event.pointerType === 'touch' && event.isPrimary) {
+                    this.touchPressed.set(true);
+                }
+            };
+            const release = (): void => {
+                this.touchPressed.set(false);
+            };
+            control.addEventListener('pointerdown', press, { passive: true });
+            control.addEventListener('pointerup', release);
+            control.addEventListener('pointercancel', release);
+            onCleanup(() => {
+                control.removeEventListener('pointerdown', press);
+                control.removeEventListener('pointerup', release);
+                control.removeEventListener('pointercancel', release);
+                release();
+            });
+        });
+    }
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public focus contract used by menu triggers, not a template internal.
     public focus(): void {

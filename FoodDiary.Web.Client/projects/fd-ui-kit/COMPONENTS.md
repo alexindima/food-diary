@@ -612,6 +612,7 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 - `variant?: 'primary' | 'secondary' | 'danger' | 'info' | 'ghost' | 'outline'`
 - `fill?: 'solid' | 'outline' | 'text' | 'ghost'`
 - `appearance?: 'default' | 'toolbar' | 'card-action' | 'compact-action' | 'dashed' | 'plain-icon' | 'brand-action' | 'chip' | 'filter-chip'`
+- `contentFeedback?: boolean` (default `false`) for secondary buttons
 - `size?: 'xs' | 'sm' | 'md' | 'lg'`
 - `icon?: string` (icon name)
 - `iconSize?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'`
@@ -629,7 +630,9 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 
 Use these inputs for native button semantics. Host `[attr.aria-*]` bindings describe the component wrapper.
 
-Use `appearance="compact-action"` with `fill="solid"` for actions in a tight row. Below 768px the visible surface is at least 32px high for primary actions and 28px for secondary actions. The native button uses `--fd-button-touch-min-size` for its minimum height (44px by default). The stacked dashboard meal entry uses a 40px minimum for its secondary row. At 768px and above it uses the regular button appearance.
+Use `appearance="compact-action"` with solid or outline fill for actions in a tight row. Below 768px the visible surface starts at 32px for primary actions and 28px for secondary actions. Full-width and icon-only actions use `--fd-button-height` for their visible surface. The native button uses `--fd-button-touch-min-size` for its minimum height (44px by default). The stacked dashboard meal entry uses a 40px minimum for its secondary row. At 768px and above it uses the regular button appearance.
+
+Use `contentFeedback` on secondary text actions such as History or on a secondary `compact-action`. Hover and press change the icon and label color while the surface stays still. Keyboard focus outlines the visible content. The native button retains its full touch target.
 
 Use `appearance="filter-chip"` with `size="xs"` for removable active filters: accent pills with caption text and a 32px minimum touch target. Compact filter-summary reset actions use `size="sm"` and `--fd-button-touch-min-size: var(--fd-size-control-sm)` beside the heading. These dense secondary rows opt into compact targets; standard actions retain the default touch minimum.
 

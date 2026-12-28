@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use '../hydration-layout' as layout;
 
 :host {
     --history-target: var(--fd-size-control-compact);
@@ -141,7 +142,8 @@ h3 {
 
 @media #{variables.$media-phone} {
     :host {
-        --history-target: var(--fd-size-control-touch);
+        --history-target: #{layout.$history-target};
+        --fd-button-touch-min-size: var(--history-target);
         --fd-button-height: var(--history-target);
         --fd-button-min-width: var(--history-target);
         grid-template-columns: minmax(0, 1fr) auto auto;

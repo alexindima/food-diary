@@ -3,7 +3,7 @@
   "summary": {
     "components": 654,
     "componentsWithoutDirectSpecs": 224,
-    "inputs": 2368,
+    "inputs": 2369,
     "outputs": 749,
     "apiCalls": 363,
     "templatesWithTranslations": 479,
@@ -8331,6 +8331,11 @@
         {
           "name": "appearance",
           "type": "FdUiButtonAppearance",
+          "required": false
+        },
+        {
+          "name": "contentFeedback",
+          "type": "",
           "required": false
         },
         {
@@ -39967,6 +39972,7 @@
       "inputsUsed": [
         "appearance",
         "ariaLabel",
+        "contentFeedback",
         "disabled",
         "disabledReason",
         "fill",
@@ -39987,6 +39993,7 @@
         "appearance",
         "ariaLabel",
         "ariaPressed",
+        "contentFeedback",
         "disabled",
         "disabledReason",
         "fill",
@@ -41376,6 +41383,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card-actions/hydration-card-actions.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -41432,6 +41440,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.html",
       "occurrences": 3,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "ariaPressed",
         "disabled",
@@ -41531,7 +41540,8 @@
         "ariaLabel",
         "fill",
         "icon",
-        "size"
+        "size",
+        "variant"
       ],
       "outputsHandled": []
     },
@@ -41605,7 +41615,8 @@
         "fill",
         "icon",
         "iconSize",
-        "size"
+        "size",
+        "variant"
       ],
       "outputsHandled": []
     },

@@ -132,9 +132,14 @@ export class FdUiHintDirective {
 
     protected toggleHint(event: MouseEvent): void {
         this.cancelPendingDisplay();
+        if (!this.fdUiHintToggleOnClick()) {
+            this.hide();
+            return;
+        }
+
         // Tab can show the preview before Enter or Space activates the button.
         const keyboardPreview = event.detail === 0 && !this.activated && this.isKeyboardVisibleFocus();
-        if (this.fdUiHintToggleOnClick() && (keyboardPreview || this.overlayRef?.hasAttached() !== true)) {
+        if (keyboardPreview || this.overlayRef?.hasAttached() !== true) {
             this.show();
             this.activated = this.overlayRef?.hasAttached() === true;
         } else {

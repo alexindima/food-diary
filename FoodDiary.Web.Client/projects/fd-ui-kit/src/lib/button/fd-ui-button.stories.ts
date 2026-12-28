@@ -62,6 +62,24 @@ const meta: Meta<FdUiButtonComponent> = {
 export default meta;
 type Story = StoryObj<FdUiButtonComponent>;
 
+export const ContentFeedback: Story = {
+    render: () => ({
+        template: `<div style="display:flex;gap:var(--fd-space-sm);align-items:center">
+            <fd-ui-button variant="secondary" appearance="compact-action" contentFeedback icon="add">Manual</fd-ui-button>
+            <fd-ui-button variant="secondary" fill="text" contentFeedback icon="history">History</fd-ui-button>
+        </div>`,
+    }),
+};
+
+export const CompactActions: Story = {
+    render: () => ({
+        template: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--fd-space-xs);--fd-button-height:var(--fd-size-control-compact)">
+            <fd-ui-button appearance="compact-action" fullWidth icon="add">250 ml</fd-ui-button>
+            <fd-ui-button variant="secondary" fill="outline" appearance="compact-action" fullWidth>Custom</fd-ui-button>
+        </div>`,
+    }),
+};
+
 export const RichActionRow: Story = {
     render: () => ({
         template: `<fd-ui-button variant="secondary" fill="outline" [fullWidth]="true" [stretchContent]="true">

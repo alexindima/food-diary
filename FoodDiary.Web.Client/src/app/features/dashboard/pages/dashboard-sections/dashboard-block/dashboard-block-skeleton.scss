@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use '../../../components/hydration-card/hydration-layout' as hydration;
 
 :host {
     display: block;
@@ -51,6 +52,7 @@
 }
 
 .portions {
+    --portion-height: var(--fd-size-control-touch);
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -92,10 +94,13 @@
     }
 
     .water {
-        height: calc(5 * var(--fd-size-control-touch) + 3 * var(--fd-border-width) + var(--fd-space-card-heading-gap));
+        height: hydration.$panel-height;
+        padding-block-end: hydration.$bottom-inset;
     }
 
     .portions {
+        --portion-height: #{hydration.$action-height};
         gap: var(--fd-space-card-content-gap);
+        padding-block: calc((var(--fd-size-control-touch) - var(--portion-height)) / 2);
     }
 }

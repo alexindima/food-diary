@@ -98,18 +98,26 @@ svg {
     }
 }
 
-@container compact-day (width < 534px) {
+@container compact-day (width < 688px) {
     :host {
+        height: auto;
         flex-direction: row;
         text-align: start;
-        gap: var(--fd-space-card-content-gap);
     }
     .welcome-art {
         flex: none;
-        width: 31%;
+        width: min(31%, 112px);
+        max-height: none;
     }
     .copy p {
+        max-width: 282px;
         margin-block-start: var(--fd-space-xxs);
+    }
+}
+
+@container compact-day (width < 534px) {
+    :host {
+        gap: var(--fd-space-card-content-gap);
     }
 }
 

@@ -85,6 +85,46 @@ describe('FdUiButtonComponent classes', () => {
         expect(button().classList).not.toContain(`fd-ui-button--${removed}`);
     });
 
+    it('limits content feedback to opted-in secondary buttons and keeps the compact surface', () => {
+        const { button, fixture } = setupButton();
+        const control = button();
+        const feedback = 'fd-ui-button--content-feedback';
+        fixture.componentRef.setInput('variant', 'secondary');
+        fixture.componentRef.setInput('appearance', 'compact-action');
+        fixture.detectChanges();
+        expect(control.classList.contains(feedback)).toBe(false);
+
+        fixture.componentRef.setInput('contentFeedback', '');
+        fixture.detectChanges();
+        expect(control.classList.contains(feedback)).toBe(true);
+        expect(control.classList.contains('fd-ui-button--appearance-compact-action')).toBe(true);
+
+        fixture.componentRef.setInput('variant', 'primary');
+        fixture.detectChanges();
+        expect(control.classList.contains(feedback)).toBe(false);
+    });
+
+    it('releases touch feedback on scroll cancellation, pointer up and disabling the control', () => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('variant', 'secondary');
+        fixture.componentRef.setInput('contentFeedback', true);
+        fixture.detectChanges();
+        const control = button();
+        const touch = (type: string): boolean => {
+            control.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', isPrimary: true }));
+            fixture.detectChanges();
+            return control.classList.contains('fd-ui-button--touch-pressed');
+        };
+        expect(touch('pointerdown')).toBe(true);
+        expect(touch('pointercancel')).toBe(false);
+        expect(touch('pointerdown')).toBe(true);
+        expect(touch('pointerup')).toBe(false);
+        expect(touch('pointerdown')).toBe(true);
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+        expect(touch('pointerdown')).toBe(false);
+    });
+
     it('should add full-width class when fullWidth is true', () => {
         const { button, fixture } = setupButton();
 
