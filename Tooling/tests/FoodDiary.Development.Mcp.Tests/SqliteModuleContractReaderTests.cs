@@ -201,6 +201,27 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_RequestedOwnerKeepsItsOperationAmongManyCallsFromOneSource() {
+        const string caller = "Modules/Statistics/Application/GetStatisticsSummaryQueryHandler.cs";
+        const string symbol = "ReadHydrationTimeBandsQuery";
+        const string declaration = "Modules/Hydration/Contracts/ReadHydrationTimeBandsQuery.cs";
+        AddEdge(caller, symbol, [declaration]);
+        AddEdge("Modules/Hydration/Application/ReadHydrationTimeBandsQueryHandler.cs", symbol, [declaration]);
+        for (int i = 0; i < 7; i++) {
+            string port = FormattableString.Invariant($"IActivityReader{i}");
+            AddEdge(caller, port, [$"Modules/Activity/Contracts/{port}.cs"]);
+        }
+
+        var reader = new SqliteModuleContractReader(_root, queryTerms: ["hydration"]);
+        ModuleContractScope result = await reader.ReadAsync([caller], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.Equal(8, result.MatchingContracts),
+            () => Assert.Equal(6, result.Links.Count),
+            () => Assert.Equal(symbol, result.Links[0].Symbol),
+            () => Assert.Equal(["links"], result.TruncationReasons));
+    }
+
+    [Fact]
     public async Task ReadAsync_LaterOwnerHandlerKeepsItsPortWithForeignConsumers() {
         const string first = "Modules/Statistics/Application/GetStatisticsSummaryQueryHandler.cs";
         const string owner = "Modules/RecentItems/Application/GetRecentItemsQueryHandler.cs";
@@ -459,6 +480,63 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Equal(6, link.HandlerTestCount);
         Assert.Equal(2, link.HandlerTestPaths!.Count);
         Assert.Equal(["consumers", "handler-tests"], result.TruncationReasons);
+    }
+
+    [Fact]
+    public async Task ReadAsync_NamedConsumerBeyondFourSeedPathsKeepsASlotAfterTheAnchor() {
+        string[] earlier = [.. Enumerable.Range(1, 3).Select(i =>
+            FormattableString.Invariant($"Modules/Other{i}/Application/Reader.cs"))];
+        foreach (string path in earlier) { AddEdge(path); }
+        var reader = new SqliteModuleContractReader(_root, queryTerms: ["updatemealcommandhandler", "reader"]);
+
+        ModuleContractScope scope = await reader.ReadAsync([Create, .. earlier, Update], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links);
+        Assert.Multiple(
+            () => Assert.Equal(5, link.ConsumerCount),
+            () => Assert.Equal([Create, Update, earlier[0], earlier[1]], link.ConsumerPaths),
+            () => Assert.Equal(["consumers"], scope.TruncationReasons));
+    }
+
+    [Fact]
+    public async Task ReadAsync_NamedCallerAndRequestedModuleKeepTheirOwnTestsAcrossAreaBoundaries() {
+        const string port = "ICurrentUserAccessService";
+        const string declaration = "Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs";
+        const string seed = "Modules/Hydration/Application/CreateHydrationEntryCommandHandler.cs";
+        const string hydration = "Modules/Hydration/Application/GetHydrationEntriesQueryHandler.cs";
+        const string hydrationTest = "Modules/Hydration/tests/HydrationFeatureTests.cs";
+        const string dashboard = "Modules/Dashboard/Application/GetDietologistClientDashboardQueryHandler.cs";
+        const string dashboardTest = "Modules/Dietologist/tests/DietologistFeatureTests.DashboardAccess.cs";
+        foreach (string caller in new[] { seed, hydration, dashboard, "Modules/Dashboard/Application/Common/IDashboardUserContextService.cs" }) {
+            AddEdge(caller, port, [declaration]);
+        }
+        AddEdge("Modules/Hydration/tests/CreateHydrationFromOperationTests.cs", port, [declaration], isTest: true);
+        AddEdge(hydrationTest, port, [declaration], isTest: true);
+        AddEdge(hydrationTest, "GetHydrationEntriesQueryHandler", [hydration], isTest: true);
+        AddEdge(dashboardTest, "GetDietologistClientDashboardQueryHandler", [dashboard], isTest: true);
+        for (int i = 0; i < 9; i++) {
+            string module = FormattableString.Invariant($"Modules/Another{i}");
+            string handler = FormattableString.Invariant($"GetAnother{i}QueryHandler");
+            string path = $"{module}/Application/{handler}.cs";
+            AddEdge(path, port, [declaration]);
+            AddEdge($"{module}/tests/AccessTests.cs", port, [declaration], isTest: true);
+            AddEdge($"{module}/tests/HandlerTests.cs", handler, [path], isTest: true);
+        }
+
+        var reader = new SqliteModuleContractReader(_root, queryTerms: ["gethydrationentriesqueryhandler", "dashboard"]);
+        ModuleContractScope result = await reader.ReadAsync([seed], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal(13, link.ConsumerCount),
+            () => Assert.Equal(11, link.ConsumerAreaCount),
+            () => Assert.Equal(4, link.ConsumerPaths.Count),
+            () => Assert.Equal([seed, hydration, dashboard], link.ConsumerPaths.Take(3), StringComparer.Ordinal),
+            () => Assert.Equal(11, link.TestCount),
+            () => Assert.Equal(2, link.TestPaths.Count),
+            () => Assert.Equal(hydrationTest, link.TestPaths[0]),
+            () => Assert.Equal(10, link.HandlerTestCount),
+            () => Assert.Equal(2, link.HandlerTestPaths!.Count),
+            () => Assert.Equal(dashboardTest, link.HandlerTestPaths![0]),
+            () => Assert.Equal(["consumers", "handler-tests", "tests"], result.TruncationReasons));
     }
 
     [Fact]
@@ -1015,6 +1093,34 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             () => Assert.Equal(Provider, selected.ImplementationPaths![0]),
             () => Assert.Equal(Provider, selected.ConsumerPaths[0]),
             () => Assert.Equal(8, link.ConsumerPaths.Select(path => path.Split('/')[1]).Distinct(StringComparer.Ordinal).Count()));
+    }
+
+    [Fact]
+    public async Task ReadAsync_NamedOwnerAndImplementationRemainVisibleThroughAServiceBridge() {
+        AddImplementationGraph();
+        const string owner = "Modules/Users/Application/StartCleanupCommandHandler.cs";
+        AddEdge(owner, "IUserDataParticipant", [Participant]);
+        for (int i = 0; i < 5; i++) {
+            string path = FormattableString.Invariant($"Modules/Another{i}/Infrastructure/Provider.cs");
+            AddEdge(path, "IUserDataParticipant", [Participant]);
+            AddEdge(FormattableString.Invariant($"Modules/Users/Application/Caller{i}.cs"), "IUserDataParticipant", [Participant]);
+            Execute("""
+                INSERT INTO files(path) VALUES ($value);
+                INSERT INTO typed_edges VALUES (last_insert_rowid(),'type-inheritance','IUserDataParticipant',1);
+                INSERT INTO symbols SELECT id,'class',1 FROM files WHERE path=$value;
+                """, path);
+        }
+
+        var reader = new SqliteModuleContractReader(_root, queryTerms: ["mealcleanup", "startcleanupcommandhandler"]);
+        ModuleContractScope scope = await reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links);
+        Assert.Multiple(
+            () => Assert.Equal(Provider, link.ConsumerPaths[0]),
+            () => Assert.Equal(Provider, link.ImplementationPaths![0]),
+            () => Assert.Equal(owner, link.OwnerReferencePaths![0]),
+            () => Assert.Equal(4, link.ImplementationPaths!.Count),
+            () => Assert.Equal(4, link.OwnerReferencePaths!.Count),
+            () => Assert.Equal(["consumers", "implementations", "owner-references"], scope.TruncationReasons));
     }
 
     [Fact]
