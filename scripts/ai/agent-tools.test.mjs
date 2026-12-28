@@ -256,6 +256,7 @@ test("Wiki report separates failure codes from partial components across tools a
         JSON.stringify({ schemaVersion: 1, dropped: 0, rows }),
     );
     write(row, { ...row, errorCodes: { snapshot_changed: 1 } });
+    write({ ...row, errorCodes: { invalid_context_input: 1 } });
     write({ ...row, calls: 2, errors: 2, errorCodes: { snapshot_changed: 1, other: 1 } });
     write({ ...row, errors: 0, partial: 1, componentFailures: { "graph-refresh": 1, "test-plan": 1 } });
     write({ ...row, key: { ...key, tool: "get_test_plan" }, timeouts: 1, errorCodes: { timeout: 1 } });
@@ -266,13 +267,13 @@ test("Wiki report separates failure codes from partial components across tools a
     write({ ...row, errors: 0, partial: 1, componentFailures: { ["__proto__"]: 1 } });
     const { usage } = wikiFeedback(root, ["report", "1"], undefined, new Date("2026-12-17T05:00:00Z"));
     assert.equal(usage.unreadableLogs, 5);
-    assert.equal(usage.calls, 6);
+    assert.equal(usage.calls, 7);
     assert.equal(usage.succeeded, 1);
-    assert.equal(usage.errors, 5);
+    assert.equal(usage.errors, 6);
     assert.equal(usage.unclassifiedErrors, 1);
-    assert.deepEqual(usage.errorCodes, { snapshot_changed: 2, other: 1, timeout: 1 });
+    assert.deepEqual(usage.errorCodes, { snapshot_changed: 2, invalid_context_input: 1, other: 1, timeout: 1 });
     assert.deepEqual(usage.tools.get_test_plan.errorCodes, { timeout: 1 });
-    assert.deepEqual(usage.sessions[0].tools.get_development_context.errorCodes, { snapshot_changed: 2, other: 1 });
+    assert.deepEqual(usage.sessions[0].tools.get_development_context.errorCodes, { snapshot_changed: 2, invalid_context_input: 1, other: 1 });
     assert.deepEqual(usage.sessions[0].componentFailures, { "graph-refresh": 1, "test-plan": 1 });
     assert.doesNotMatch(JSON.stringify(usage), /private query|__proto__/u);
 });
@@ -297,7 +298,7 @@ test("Wiki report merges per-call stage totals and accepts only classified diagn
     );
     const sample = { calls: 1, totalMs: 40, maxMs: 40 };
     write({ stages: { lockWait: sample, "graph-process": { ...sample, private: "private" } } });
-    write({ stages: { lockWait: { calls: 2, totalMs: 50, maxMs: 45 } } });
+    write({ stages: { lockWait: { calls: 2, totalMs: 50, maxMs: 45 }, "snapshot-retry": sample } });
     write({ stages: { ["__proto__"]: sample } });
     write({ stages: { private: sample } });
     write({ stages: { lockWait: { ...sample, totalMs: -1 } } });
@@ -310,6 +311,7 @@ test("Wiki report merges per-call stage totals and accepts only classified diagn
     assert.equal(usage.unreadableLogs, 8);
     assert.equal(usage.calls, 4);
     assert.deepEqual(usage.stages.lockWait, { calls: 3, totalMs: 90, maxMs: 45, averageMs: 30 });
+    assert.deepEqual(usage.stages["snapshot-retry"], { ...sample, averageMs: 40 });
     assert.deepEqual(usage.sessions[0].tools.get_development_context.stages.lockWait, usage.stages.lockWait);
     assert.deepEqual(usage.graphRefreshErrors, { timeout: 2 });
     assert.deepEqual(usage.unexpectedErrors, { json: 2 });

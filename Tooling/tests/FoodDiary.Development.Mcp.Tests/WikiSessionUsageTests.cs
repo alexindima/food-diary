@@ -74,7 +74,7 @@ public sealed class WikiSessionUsageTests : IDisposable {
     [Fact]
     public async Task FailedCalls_RecordOneSafeCodeAndPreserveThrownErrors() {
         await using (var usage = new WikiSessionUsage(_git, TimeProvider.System, ThreadId)) {
-            foreach (string code in new[] { "snapshot_changed", "snapshot_changed", "invalid_repository_path", "private code" }) {
+            foreach (string code in new[] { "snapshot_changed", "snapshot_changed", "invalid_repository_path", "invalid_context_input", "private code" }) {
                 await usage.ObserveAsync(Request("get_development_context"), async (_, token) =>
                     await ToolExecution.RunToolAsync<int>(() => throw new DevelopmentMcpException(code, "private error"), token),
                     CancellationToken.None);
@@ -95,8 +95,9 @@ public sealed class WikiSessionUsageTests : IDisposable {
         JsonElement codes = row["errorCodes"];
         Assert.Multiple(
             () => Assert.DoesNotContain("private", json, StringComparison.Ordinal),
-            () => Assert.Equal(7, row["errors"].GetInt32()),
+            () => Assert.Equal(8, row["errors"].GetInt32()),
             () => Assert.Equal(2, codes["snapshot_changed"].GetInt32()),
+            () => Assert.Equal(1, codes["invalid_context_input"].GetInt32()),
             () => Assert.Equal(1, codes["invalid_repository_path"].GetInt32()),
             () => Assert.Equal(1, codes["cancelled"].GetInt32()),
             () => Assert.Equal(2, codes["unexpected_error"].GetInt32()),
@@ -141,6 +142,7 @@ public sealed class WikiSessionUsageTests : IDisposable {
                 await usage.ObserveAsync(Request("get_development_context"), async (_, token) => {
                     telemetry.RecordCommandStage("test-plan", "snapshot", TimeSpan.FromMilliseconds(ms));
                     telemetry.RecordCommandStage("test-plan", "snapshot", TimeSpan.FromMilliseconds(1));
+                    telemetry.RecordCommandStage("context-search", "snapshot-retry", TimeSpan.FromMilliseconds(ms));
                     telemetry.RecordCommandStage("private", "snapshot", TimeSpan.FromMilliseconds(ms));
                     WikiSessionUsage.RecordGraphPhases(JsonSerializer.SerializeToElement(new {
                         phasesMs = new { lockWait = 15, databaseOpen = -1, sourceRows = "private", privateStage = 11, databaseClose = 3600001 },
@@ -156,7 +158,9 @@ public sealed class WikiSessionUsageTests : IDisposable {
         JsonElement stages = row["stages"];
         Assert.Multiple(
             () => Assert.DoesNotContain("private", json, StringComparison.Ordinal),
-            () => Assert.Equal(2, stages.EnumerateObject().Count()),
+            () => Assert.Equal(3, stages.EnumerateObject().Count()),
+            () => Assert.Equal(2, stages["snapshot-retry"]["calls"].GetInt32()),
+            () => Assert.Equal(10, stages["snapshot-retry"]["totalMs"].GetInt32()),
             () => Assert.Equal(2, stages["plan-snapshot"]["calls"].GetInt32()),
             () => Assert.Equal(12, stages["plan-snapshot"]["totalMs"].GetInt32()),
             () => Assert.Equal(8, stages["plan-snapshot"]["maxMs"].GetInt32()),

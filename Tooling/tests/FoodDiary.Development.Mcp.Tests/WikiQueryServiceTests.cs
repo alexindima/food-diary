@@ -364,6 +364,39 @@ public sealed partial class WikiQueryServiceTests {
     }
 
     [Fact]
+    public async Task GetDevelopmentContextAsync_WaitersAlsoCheckForContinuingEditsBeforeRebuilding() {
+        var build = new TaskCompletionSource<WikiCommandResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reading = new TaskCompletionSource<ChangeSetSnapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var first = new ChangeSetSnapshot("abc123", "save-one", ["Modules/Meals/Meal.cs"], DateTimeOffset.UtcNow);
+        ChangeSetSnapshot second = first with { Fingerprint = "save-two" };
+        int reads = 0;
+        _snapshots.RefreshAsync(relevantPaths: null, Arg.Any<CancellationToken>()).Returns(_ => {
+            int read = Interlocked.Increment(ref reads);
+            if (read == 2) { reading.SetResult(first); }
+            return read <= 2 ? reading.Task : Task.FromResult(second);
+        });
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch"));
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(build.Task);
+        var service = new WikiQueryService(_executor, _snapshots, contextSearch: search);
+        Task<DevelopmentContext> NavigateAsync(string query) => service.GetDevelopmentContextAsync(
+            "Inspect", query, plannedPath: null, baseRevision: null, headRevision: null, navigationOnly: true, CancellationToken.None);
+        Task<DevelopmentContext> writer = NavigateAsync("Meal");
+        Task<DevelopmentContext> waiter = NavigateAsync("Product");
+        build.SetResult(CreateResult("graph-build", []) with {
+            StructuredOutput = JsonSerializer.SerializeToElement(new { changeSetFingerprint = "snapshot-hash" }),
+        });
+        foreach (Task<DevelopmentContext> call in new[] { writer, waiter }) {
+            DevelopmentMcpException error = await Assert.ThrowsAsync<DevelopmentMcpException>(() => call.WaitAsync(TimeSpan.FromSeconds(10)));
+            Assert.Equal(DevelopmentMcpErrorCodes.SnapshotChanged, error.ErrorCode);
+        }
+        await _executor.Received(1).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task GetDevelopmentContextAsync_DoesNotRebuildAgainWhileEditsContinue() {
         IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
         ChangeSetSnapshot first = new("abc123", "save-one", ["Modules/Meals/Meal.cs"], DateTimeOffset.UtcNow);

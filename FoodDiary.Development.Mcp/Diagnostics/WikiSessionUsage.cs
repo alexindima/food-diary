@@ -64,6 +64,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
             ("graph-build", "queue-wait") => "graph-queue",
             ("graph-build", "process-round-trip") => "graph-process",
             ("context-search", "graph-wait") => "graph-wait",
+            ("context-search", "snapshot-retry") => "snapshot-retry",
             ("context-search", "in-process-sqlite" or "in-process-sqlite-batch") => "sqlite-search",
             _ => null,
         };
@@ -78,7 +79,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
                 "catalogPrefetch" or "sourceInventory" or "preWriteSnapshot" or "typescriptExtraction" or
                 "queryProjections" or "compiledIndexes" or "contextDocumentation" or "csharpExtraction" or
                 "sourceRows" or "contextSearch" or "buildSummary" or "finalSourceSnapshot" or "ownershipValidation" or
-                "transactionCommit" or "fingerprintPublication" or "databaseClose" &&
+                "publicationMetadata" or "transactionCommit" or "fingerprintPublication" or "databaseClose" &&
                 phase.Value.ValueKind == JsonValueKind.Number && phase.Value.TryGetDouble(out double ms)) {
                 attempts.AddStage(phase.Name, ms);
             }
@@ -149,6 +150,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         DevelopmentMcpErrorCodes.WikiCommandFailed or DevelopmentMcpErrorCodes.IndexStale or
         DevelopmentMcpErrorCodes.ContextSearchUnavailable or DevelopmentMcpErrorCodes.TestPlanScopeRequired or
         DevelopmentMcpErrorCodes.InvalidRepositoryPath or DevelopmentMcpErrorCodes.SnapshotChanged or
+        DevelopmentMcpErrorCodes.InvalidContextInput or
         DevelopmentMcpErrorCodes.InvalidRevisionRange or DevelopmentMcpErrorCodes.Timeout or
         DevelopmentMcpErrorCodes.Cancelled or DevelopmentMcpErrorCodes.Unexpected or
         DevelopmentMcpErrorCodes.TaskUnavailable => code,

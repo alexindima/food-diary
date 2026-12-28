@@ -24,6 +24,8 @@ public sealed class WikiQueryService(
         [.. Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1))];
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
     private long _refreshGeneration;
+    // Only accessed under _refreshGate. Never retain another caller's result.
+    private string? _publishedFingerprint;
 
     public Task<WikiCommandResult> GetTestPlanAsync(
         string? intent,
@@ -150,16 +152,68 @@ public sealed class WikiQueryService(
         string? headRevision,
         bool navigationOnly,
         CancellationToken cancellationToken) {
-        ArgumentException.ThrowIfNullOrWhiteSpace(intent);
-        ArgumentException.ThrowIfNullOrWhiteSpace(query);
+        if (string.IsNullOrWhiteSpace(intent) || string.IsNullOrWhiteSpace(query)) {
+            throw new DevelopmentMcpException(DevelopmentMcpErrorCodes.InvalidContextInput,
+                "Provide both a non-empty intent and a non-empty query for development context.");
+        }
 
+        long started = Stopwatch.GetTimestamp();
+        DevelopmentContext first = await CollectDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision,
+            navigationOnly, settledSnapshot: null, cancellationToken);
+        if (!first.NavigationOnly) { return first; }
+
+        ChangeSetSnapshot observed = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+        if (string.Equals(observed.Fingerprint, first.SnapshotFingerprint, StringComparison.Ordinal)) { return first; }
+        TimeSpan elapsed = Stopwatch.GetElapsedTime(started);
+        // Recover only a race with a fresh result or an interrupted publisher.
+        // An index still stale after publication already had its settling check.
+        if (elapsed >= TimeSpan.FromSeconds(30) || (first.SqlContextSearch is not { Ready: true, Fresh: true } &&
+            first.ContextFallbackReason is not ("graph-refresh-" + DevelopmentMcpErrorCodes.SnapshotChanged))) {
+            throw SnapshotChanged(first.SnapshotFingerprint, observed.Fingerprint, relevantPaths: null);
+        }
+        using var retry = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        retry.CancelAfter(TimeSpan.FromSeconds(45) - elapsed);
+        long retryStarted = Stopwatch.GetTimestamp();
+        try {
+            await Task.Delay(TimeSpan.FromMilliseconds(100), retry.Token);
+            ChangeSetSnapshot settled = await snapshots.RefreshAsync(relevantPaths: null, retry.Token);
+            if (string.Equals(observed.Fingerprint, settled.Fingerprint, StringComparison.Ordinal)) {
+                // Discard all evidence, including links, and repeat only navigation.
+                DevelopmentContext current = await CollectDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision,
+                    navigationOnly: true, settled, retry.Token);
+                if (!string.Equals(current.SnapshotFingerprint, settled.Fingerprint, StringComparison.Ordinal)) {
+                    throw SnapshotChanged(settled.Fingerprint, current.SnapshotFingerprint, relevantPaths: null);
+                }
+                await EnsureSnapshotUnchangedAsync(settled.Fingerprint, relevantPaths: null, retry.Token);
+                retry.Token.ThrowIfCancellationRequested();
+                if (current.ContextFallbackReason is not ("snapshot-mismatch" or "graph-refresh-" + DevelopmentMcpErrorCodes.SnapshotChanged)) {
+                    return current;
+                }
+            }
+        } catch (OperationCanceledException) when (retry.IsCancellationRequested && !cancellationToken.IsCancellationRequested) {
+            // An exhausted recovery budget leaves the original snapshot failure intact.
+        } finally {
+            _telemetry.RecordCommandStage("context-search", "snapshot-retry", Stopwatch.GetElapsedTime(retryStarted));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        throw SnapshotChanged(first.SnapshotFingerprint, observed.Fingerprint, relevantPaths: null);
+    }
+
+    private async Task<DevelopmentContext> CollectDevelopmentContextAsync(
+        string intent,
+        string query,
+        string? plannedPath,
+        string? baseRevision,
+        string? headRevision,
+        bool navigationOnly,
+        ChangeSetSnapshot? settledSnapshot,
+        CancellationToken cancellationToken) {
         string[] initialRelevantPaths = NormalizePaths([plannedPath], repositoryRoot);
         string? explicitPath = initialRelevantPaths.FirstOrDefault();
         bool hasRevisionRange = !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
         var routingStopwatch = Stopwatch.StartNew();
         long generation = Interlocked.Read(ref _refreshGeneration);
-        ChangeSetSnapshot fullSnapshot = await snapshots
-            .GetAsync(relevantPaths: null, cancellationToken);
+        ChangeSetSnapshot fullSnapshot = settledSnapshot ?? await snapshots.GetAsync(relevantPaths: null, cancellationToken);
         WikiContextSearchResult? sqlContext = hasRevisionRange || contextSearch is null
             ? null
             : await SearchSqlContextAsync(
@@ -174,16 +228,18 @@ public sealed class WikiQueryService(
         if (!hasRevisionRange && contextSearch is not null && ShouldRefreshSqlContext(sqlContext)) {
             // Serialize only publication. All callers (including the writer) then
             // validate their own Git snapshot and search independently.
-            async Task<WikiCommandResult?> PublishAndReadAsync(CancellationToken writerToken) {
-                WikiCommandResult? publication = null;
+            async Task<string?> PublishAndReadAsync(CancellationToken writerToken) {
+                string? publication;
                 long queued = Stopwatch.GetTimestamp();
                 await _refreshGate.WaitAsync(writerToken);
                 try {
                     _telemetry.RecordCommandStage("context-search", "graph-wait", Stopwatch.GetElapsedTime(queued));
                     if (generation == Interlocked.Read(ref _refreshGeneration)) {
                         refreshAttempted = true;
-                        publication = await RefreshGraphAsync(sqlContext, writerToken);
+                        _publishedFingerprint = await RefreshGraphAsync(sqlContext, writerToken);
+                        Interlocked.Increment(ref _refreshGeneration);
                     }
+                    publication = _publishedFingerprint;
                     generation = Interlocked.Read(ref _refreshGeneration);
                 } finally {
                     _refreshGate.Release();
@@ -195,13 +251,14 @@ public sealed class WikiQueryService(
             }
 
             try {
-                WikiCommandResult? publication = await PublishAndReadAsync(cancellationToken);
-                if (!refreshAttempted && ShouldRefreshSqlContext(sqlContext)) {
+                string? publication = await PublishAndReadAsync(cancellationToken);
+                if (!refreshAttempted && ShouldRefreshSqlContext(sqlContext) &&
+                    !HasNewerWorkspace(publication, sqlContext, fullSnapshot)) {
                     // Another writer published while we waited, but its projection
                     // cannot answer this request. Compete once for the next build.
                     publication = await PublishAndReadAsync(cancellationToken);
                 }
-                if (routingStopwatch.Elapsed < TimeSpan.FromSeconds(90) &&
+                if (settledSnapshot is null && routingStopwatch.Elapsed < TimeSpan.FromSeconds(90) &&
                     HasNewerWorkspace(publication, sqlContext, fullSnapshot)) {
                     await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
                     ChangeSetSnapshot settled = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
@@ -318,7 +375,6 @@ public sealed class WikiQueryService(
         }
         if (navigationOnly && !hasRevisionRange) {
             await observation.WaitAsync(cancellationToken);
-            await EnsureSnapshotUnchangedAsync(fullSnapshot, relevantPaths: null, cancellationToken);
             string[] layers = InferLayers(expandedScopePaths);
             return new DevelopmentContext(
                 fullSnapshot.Fingerprint, fullSnapshot.GitHead, ChangeContext: null, BackendTrace: null, TestPlan: null,
@@ -377,10 +433,10 @@ public sealed class WikiQueryService(
         }
         await Task.WhenAll(briefTask, testPlanTask);
         await observation.WaitAsync(cancellationToken);
-        await EnsureSnapshotUnchangedAsync(snapshot, planningScopePaths, cancellationToken);
+        await EnsureSnapshotUnchangedAsync(snapshot.Fingerprint, planningScopePaths, cancellationToken);
         if (useSqlContext) {
             await EnsureSnapshotUnchangedAsync(
-                fullSnapshot,
+                fullSnapshot.Fingerprint,
                 relevantPaths: null,
                 cancellationToken);
         }
@@ -548,7 +604,7 @@ public sealed class WikiQueryService(
             expectedChangeSetFingerprint);
     }
 
-    private async Task<WikiCommandResult?> RefreshGraphAsync(WikiContextSearchResult? previous, CancellationToken cancellationToken) {
+    private async Task<string?> RefreshGraphAsync(WikiContextSearchResult? previous, CancellationToken cancellationToken) {
         // Another MCP process may finish the first build while this request
         // waits for the writer lock. The writer verifies the publication.
         IReadOnlyList<string> arguments = previous?.UnavailableReason is "snapshot-mismatch" or "database-missing"
@@ -556,16 +612,15 @@ public sealed class WikiQueryService(
             : ["-Format", "Json"];
         WikiCommandResult result = await executor.ExecuteAsync("graph-build", arguments, cancellationToken);
         WikiSessionUsage.RecordGraphPhases(result?.StructuredOutput);
-        Interlocked.Increment(ref _refreshGeneration);
-        return result;
+        return result?.StructuredOutput is { ValueKind: JsonValueKind.Object } metadata &&
+            metadata.TryGetProperty("changeSetFingerprint", out JsonElement published) &&
+            published.ValueKind == JsonValueKind.String ? published.GetString() : null;
     }
 
-    private static bool HasNewerWorkspace(WikiCommandResult? publication, WikiContextSearchResult? result, ChangeSetSnapshot snapshot) =>
+    private static bool HasNewerWorkspace(string? publication, WikiContextSearchResult? result, ChangeSetSnapshot snapshot) =>
         result is { UnavailableReason: "snapshot-mismatch", ChangeSetFingerprint: { Length: > 0 } indexed } &&
         !string.Equals(indexed, snapshot.Fingerprint, StringComparison.Ordinal) &&
-        publication?.StructuredOutput is { ValueKind: JsonValueKind.Object } metadata &&
-        metadata.TryGetProperty("changeSetFingerprint", out JsonElement published) &&
-        published.ValueKind == JsonValueKind.String && published.ValueEquals(indexed);
+        string.Equals(publication, indexed, StringComparison.Ordinal);
 
     private static bool ShouldRefreshSqlContext(WikiContextSearchResult? result) =>
         result is null ||
@@ -577,21 +632,23 @@ public sealed class WikiQueryService(
         string.Equals(result.UnavailableReason, "sqlite-error-26", StringComparison.Ordinal);
 
     private async Task EnsureSnapshotUnchangedAsync(
-        ChangeSetSnapshot expected,
+        string expectedFingerprint,
         IReadOnlyList<string>? relevantPaths,
         CancellationToken cancellationToken) {
         ChangeSetSnapshot current = await snapshots.RefreshAsync(relevantPaths, cancellationToken);
-        if (!string.Equals(expected.Fingerprint, current.Fingerprint, StringComparison.Ordinal)) {
-            string scope = relevantPaths is { Count: > 0 }
-                ? string.Join(", ", relevantPaths)
-                : "complete worktree";
-            throw new DevelopmentMcpException(
-                DevelopmentMcpErrorCodes.SnapshotChanged,
-                "The Git/worktree snapshot changed while development context was being collected. " +
-                $"Scope: {scope}. " +
-                $"Before: {expected.Fingerprint[..Math.Min(12, expected.Fingerprint.Length)]}; " +
-                $"after: {current.Fingerprint[..Math.Min(12, current.Fingerprint.Length)]}. Retry the request.");
+        if (!string.Equals(expectedFingerprint, current.Fingerprint, StringComparison.Ordinal)) {
+            throw SnapshotChanged(expectedFingerprint, current.Fingerprint, relevantPaths);
         }
+    }
+
+    private static DevelopmentMcpException SnapshotChanged(string expected, string current, IReadOnlyList<string>? relevantPaths) {
+        string scope = relevantPaths is { Count: > 0 } ? string.Join(", ", relevantPaths) : "complete worktree";
+        return new DevelopmentMcpException(
+            DevelopmentMcpErrorCodes.SnapshotChanged,
+            "The Git/worktree snapshot changed while development context was being collected. " +
+            $"Scope: {scope}. " +
+            $"Before: {expected[..Math.Min(12, expected.Length)]}; " +
+            $"after: {current[..Math.Min(12, current.Length)]}. Retry the request.");
     }
 
     private async Task<WikiCommandResult?> ExecuteComponentAsync(

@@ -27,6 +27,9 @@ response can have several `componentFailures`, counted once per component
 per call. A failed graph refresh is listed separately from context search.
 Unknown categories map to `other`. No exception text or file path is recorded.
 `unexpectedErrors` groups unexpected failures by a fixed exception family.
+`invalid_context_input` identifies a blank intent or query. The `snapshot-retry`
+stage counts navigation calls that entered recovery after a workspace change
+and measures time spent on the extra attempt, including the settling delay.
 `graphRefreshErrors` classifies partial responses by the refresh failure code.
 The optional `stages` section reports calls, total, maximum and mean
 milliseconds for each measured stage. Repeated work within one call is
@@ -128,8 +131,13 @@ the checkout produces `invalid_repository_path`.
   A clean plan without `baseRevision` reports that compatibility is unavailable.
 - `get_development_context` ranks navigation candidates through the in-process
   SQLite FTS projection, then runs a compact brief and test plan concurrently.
+  Both `intent` and `query` must contain non-whitespace text.
   Use `navigationOnly: true` for a first look. It skips both planners, checks
   the complete worktree snapshot and returns three ranked hits in compact mode.
+  If that snapshot changes during a lookup taking less than 30 seconds,
+  navigation can retry once after Git reports a stable snapshot. Recovery
+  shares a 45-second budget with the original lookup. Further changes return
+  `snapshot_changed`.
   A stale graph can still trigger a refresh. A complete revision range takes
   precedence and always returns the normal plan.
   If the type and member are known, try `WikiQueryService.GetDevelopmentContextAsync`.
@@ -164,14 +172,16 @@ the checkout produces `invalid_repository_path`.
   three path limits to eight for that interface. An exact module declaration
   (including commands and DTOs) gets up to eight direct tests. Handler tests
   can use spare slots in this ten-test sample, up to eight per group.
-  When sampling, tests that reference a seed handler take priority. The
+  When sampling, tests that reference a seed handler take priority, followed
+  by tests of named handlers and handlers in the requested module. The
   sample spans different consumer areas and favors test paths that earlier
   links have not shown. Counts still include all known tests for each link.
   In a broad search, direct calls from different candidates get space
   before more ports from the same caller. This includes `Access.Contracts`
   and command or query links backed by an indexed reference from the
-  owner's matching application handler. Consumer samples keep the seed
-  paths first, prefer implementations and cover different areas. Remaining
+  owner's matching application handler. Consumer samples keep the first
+  matching seed, then explicitly named callers and other seeds. They favor
+  requested modules and implementations and cover different areas. Remaining
   slots favor consumers not shown for earlier links over repeated paths.
   `ownerReferencePaths` and `ownerReferenceCount` report uses within the
   declaring module separately from external consumers.
@@ -234,7 +244,8 @@ the checkout produces `invalid_repository_path`.
   by another session. The server releases its writer gate before rechecking
   the snapshot or ranking each caller's results. Inspect the `context-search`
   stage `graph-wait` to separate time waiting for publication from SQL reads.
-  If a save overtakes a successful publication, the server
+  The writer and queued readers compare the same published fingerprint
+  with their own SQL and Git results. If a save overtakes publication, each
   checks for 200 ms of stability and allows one more refresh within a 30 s
   retry budget, provided less than 90 s has elapsed. The server returns an
   explicit partial result with a recovery action if SQL remains unavailable or

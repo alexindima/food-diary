@@ -62,7 +62,7 @@ const errorCodes = new Set([
     "repository_not_found", "wiki_unavailable", "wiki_command_failed", "index_stale",
     "context_search_unavailable", "test_plan_scope_required", "invalid_repository_path",
     "snapshot_changed", "invalid_revision_range", "timeout", "cancelled", "unexpected_error",
-    "task_unavailable", "other",
+    "task_unavailable", "invalid_context_input", "other",
 ]);
 const components = new Set([
     "context-search", "graph-refresh", "flow-scope", "module-contracts", "brief", "test-plan", "other",
@@ -75,11 +75,12 @@ const contractLimits = new Set([
     "transaction-calls", "generated-clients", "compact",
 ]);
 const stages = new Set([
+    "snapshot-retry",
     "plan-snapshot", "plan-cache-wait", "plan-queue", "plan-process", "graph-queue", "graph-process",
     "graph-wait", "sqlite-search", "lockWait", "databaseOpen", "sourceSnapshot", "inventoryAndIndexInputs",
     "catalogPrefetch", "sourceInventory", "preWriteSnapshot", "typescriptExtraction", "queryProjections",
     "compiledIndexes", "contextDocumentation", "csharpExtraction", "sourceRows", "contextSearch", "buildSummary",
-    "finalSourceSnapshot", "ownershipValidation", "transactionCommit", "fingerprintPublication", "databaseClose",
+    "finalSourceSnapshot", "ownershipValidation", "publicationMetadata", "transactionCommit", "fingerprintPublication", "databaseClose",
 ]);
 const validCount = (value) => Number.isSafeInteger(value) && value >= 0;
 function validBreakdown(values, allowed, limit) {
