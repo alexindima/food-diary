@@ -8,7 +8,7 @@
     "apiCalls": 363,
     "templatesWithTranslations": 479,
     "translationKeys": 2712,
-    "consumerEdges": 1777,
+    "consumerEdges": 1778,
     "consumedComponents": 453,
     "unconsumedComponents": 200
   },
@@ -30847,7 +30847,7 @@
         "COMMON.CLOSE",
         "FASTING.LOAD_MORE_HISTORY",
         "FASTING.NO_HISTORY",
-        "FASTING.REDESIGN.OPEN_SESSION_DETAILS",
+        "FASTING.REDESIGN.HISTORY_EMPTY_HINT",
         "FASTING.TOUR.HISTORY_TITLE"
       ]
     },
@@ -47458,6 +47458,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "size",
         "title"
       ],
@@ -47861,6 +47862,20 @@
       "inputsUsed": [
         "icon",
         "message"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiEmptyStateComponent",
+      "selector": "fd-ui-empty-state",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/empty-state/fd-ui-empty-state.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "icon",
+        "message",
+        "title"
       ],
       "outputsHandled": []
     },
@@ -49415,7 +49430,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.html",
-      "occurrences": 1,
+      "occurrences": 3,
       "inputsUsed": [
         "name",
         "size"

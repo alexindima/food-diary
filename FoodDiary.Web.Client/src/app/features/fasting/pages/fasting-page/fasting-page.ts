@@ -473,7 +473,9 @@ export class FastingPageComponent {
             FastingHistoryDialogComponent,
             {
                 preset: 'detail',
+                size: 'md',
                 data: {
+                    timeZone: this.timeZone,
                     historyItems: this.historyItems,
                     now: this.now,
                     canLoadMoreHistory: this.canLoadMoreHistory,

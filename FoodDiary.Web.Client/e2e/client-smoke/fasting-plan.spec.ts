@@ -357,6 +357,41 @@ test('fasting single session confirms the actual date range and switches from in
     await expect(page.locator('fd-fasting-end-confirm-dialog').getByRole('button', { name: 'Завершить голодание' })).toBeVisible();
 });
 
+test('fasting history keeps the duration on one line and opens the selected session', async ({ page }, testInfo) => {
+    const active = session('active-fast', '2026-11-19T00:20:00Z', null);
+    const records = [
+        session('recent-fast', '2026-11-18T02:00:00Z', '2026-11-18T18:40:00Z'),
+        session('earlier-fast', '2026-10-30T22:00:00Z', '2026-10-31T05:42:00Z'),
+    ];
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(active, records))),
+    );
+    await page.goto('/fasting');
+    await page.getByRole('button', { name: 'История', exact: true }).click();
+    const dialog = page.locator('fd-fasting-history-dialog');
+    const recent = dialog.getByRole('button', { name: /18 ноября.*16 ч 40 мин/ });
+    await expect(dialog.locator('h3')).toHaveCount(records.length);
+    for (const viewport of [DESKTOP, PHONE, { width: 320, height: 740 }]) {
+        await page.setViewportSize(viewport);
+        await expect(recent).toBeVisible();
+        await page.evaluate(async () => {
+            await document.fonts.ready;
+        });
+        const duration = recent.getByText('16 ч 40 мин', { exact: true });
+        const lines = await duration.evaluate(node => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getClientRects().length;
+        });
+        expect(lines).toBe(1);
+        expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+        await page.screenshot({ path: testInfo.outputPath(`history-${viewport.width}.png`) });
+    }
+    await recent.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('fd-fasting-session-details-dialog')).toBeVisible();
+});
+
 test('fasting check-in shows all three scales and keeps saving reachable on small screens', async ({ page }) => {
     const active = session('fasting-check-in', '2026-11-19T00:20:00Z', null);
     await page.route('**/api/v1/fasting/overview*', async route =>

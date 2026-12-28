@@ -256,7 +256,7 @@ describe('FastingPageComponent rendered legacy check-in', () => {
     });
 });
 
-describe('FastingPageComponent rendered history and alerts', () => {
+describe('FastingPageComponent rendered history', () => {
     beforeEach(createComponentAsync);
 
     it('passes live history and delegates row selection and pagination to the page', () => {
@@ -280,9 +280,34 @@ describe('FastingPageComponent rendered history and alerts', () => {
         expect(history.textContent).not.toContain('FASTING.LOAD_MORE_HISTORY');
         expect(history.querySelector('[role="alert"]')?.textContent).toContain('FASTING.REQUEST_ERROR');
 
-        history.querySelector<HTMLButtonElement>('button[aria-label="FASTING.REDESIGN.OPEN_SESSION_DETAILS"]')?.click();
+        history.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.click();
         expect(dialogRef.close).toHaveBeenCalledOnce();
         expect(dialogService.open.mock.lastCall).toMatchObject([FastingSessionDetailsDialogComponent, { data: { session: historical } }]);
+    });
+
+    it('groups appended sessions by start month in the same profile time zone as the displayed date', () => {
+        const boundary = {
+            ...createHistorySession('boundary', 1),
+            startedAtUtc: utcInstant('2026-04-30T22:00:00Z'),
+            endedAtUtc: utcInstant('2026-05-01T14:00:00Z'),
+            status: 'Completed' as const,
+        };
+        facade.timeZone.set('Europe/Moscow');
+        facade.history.set([boundary]);
+        pageButton('FASTING.REDESIGN.VIEW_HISTORY').click();
+        const history = renderHistoryDialog();
+        expect(history.querySelector('time')?.textContent).toContain('01:00');
+        expect(history.querySelector('h3')?.textContent).toContain('May');
+
+        facade.history.set([boundary, createHistorySession('earlier', 0)]);
+        TestBed.tick();
+        expect(history.querySelectorAll('h3')).toHaveLength(2);
+        facade.timeZone.set('UTC');
+        TestBed.tick();
+        expect(history.querySelectorAll('h3')).toHaveLength(1);
+        expect(history.querySelector('h3')?.textContent).toContain('April');
+        expect(history.querySelector('time')?.textContent).toContain('22:00');
+        expect(history.querySelectorAll('button[aria-haspopup="dialog"]')).toHaveLength(2);
     });
 
     it('updates an open history dialog when results and language change, and closes from its footer', async () => {
@@ -312,6 +337,10 @@ describe('FastingPageComponent rendered history and alerts', () => {
         pageButton('COMMON.CLOSE', history).click();
         expect(dialogRef.close).toHaveBeenCalledOnce();
     });
+});
+
+describe('FastingPageComponent rendered alerts', () => {
+    beforeEach(createComponentAsync);
 
     it('localizes message parameters, filters hidden prompts, and dismisses the visible prompt', async () => {
         const translate = TestBed.inject(TranslateService);

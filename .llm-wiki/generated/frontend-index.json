@@ -5653,7 +5653,7 @@
       "role": "Component",
       "selector": "fd-fasting-history-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.ts",
-      "line": 33
+      "line": 43
     },
     {
       "name": "FastingHistoryItemComponent",

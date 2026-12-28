@@ -1,50 +1,65 @@
-<fd-ui-dialog-shell size="lg" [title]="'FASTING.TOUR.HISTORY_TITLE' | translate">
-    <div class="fasting-history-dialog__body">
-        @if (data.historyError(); as errorKey) {
-            <p role="alert" class="fd-ui-body-sm">{{ errorKey | translate }}</p>
-        }
-        @if (data.historyItems().length === 0) {
-            <p class="fasting-history-dialog__empty fd-ui-body-sm">{{ 'FASTING.NO_HISTORY' | translate }}</p>
-        } @else {
-            <div class="fasting-history-dialog__list">
-                @for (historyItem of historyRows(); track historyItem.session.id) {
-                    @let duration = historyItem.duration();
-                    <button
-                        type="button"
-                        class="fasting-history-dialog__row"
-                        [attr.aria-label]="'FASTING.REDESIGN.OPEN_SESSION_DETAILS' | translate"
-                        (click)="openSession(historyItem.session)"
-                    >
-                        <span class="fasting-history-dialog__session">
-                            <strong>
-                                {{ historyItem.session.startedAtUtc | userDateTime: 'd MMMM y, HH:mm' : currentLocale() }}
-                            </strong>
-                            <span aria-hidden="true">&middot;</span>
-                            <span>{{ historyItem.sessionTypeLabel }} &middot; {{ historyItem.protocolDisplay }}</span>
+<fd-ui-dialog-shell size="md" bodyScrollInset="edge" [title]="'FASTING.TOUR.HISTORY_TITLE' | translate">
+    <div class="history" [attr.aria-busy]="data.isLoadingMoreHistory()">
+        @for (month of months(); track month.label) {
+            <section class="month">
+                <h3 class="fd-ui-body-sm">
+                    <span>{{ month.label }}</span>
+                </h3>
+                @for (row of month.sessions; track row.session.id) {
+                    @let duration = row.duration();
+                    <button type="button" class="fasting-history-dialog__row" aria-haspopup="dialog" (click)="openSession(row.session)">
+                        <span class="symbol" [attr.data-mode]="row.session.planType">
+                            <fd-ui-icon size="sm" aria-hidden="true" [name]="row.icon" />
                         </span>
-                        <strong class="fasting-history-dialog__duration">
-                            {{ duration.value }} {{ duration.unitKey | translate: duration }}
-                        </strong>
-                        <span
-                            class="fasting-history-dialog__status fd-ui-pill"
-                            [class.fasting-history-dialog__status--completed]="historyItem.badgeKey === 'FASTING.BADGE_COMPLETED'"
-                            [class.fasting-history-dialog__status--active]="historyItem.session.status === 'Active'"
-                            [class.fasting-history-dialog__status--interrupted]="
-                                historyItem.session.status === 'Interrupted' || historyItem.badgeKey === 'FASTING.BADGE_ENDED_EARLY'
-                            "
-                            [class.fasting-history-dialog__status--skipped]="historyItem.session.status === 'Skipped'"
-                            [class.fasting-history-dialog__status--postponed]="historyItem.session.status === 'Postponed'"
-                        >
-                            {{ historyItem.badgeKey | translate }}
+                        <span class="session">
+                            <span class="when">
+                                <time [attr.datetime]="row.session.startedAtUtc">
+                                    <strong>{{ row.dateLabel }}</strong>
+                                    <span>{{ row.time }}</span>
+                                </time>
+                                <span
+                                    class="check-ins"
+                                    role="img"
+                                    [hidden]="!row.checkInCount"
+                                    [attr.aria-label]="row.checkInKey | translate: { count: row.checkInCount }"
+                                    [attr.title]="row.checkInKey | translate: { count: row.checkInCount }"
+                                >
+                                    <fd-ui-icon name="favorite_border" size="sm" aria-hidden="true" />
+                                    {{ row.checkInCount }}
+                                </span>
+                            </span>
+                            <span class="plan">
+                                <span>{{ row.type }}</span>
+                                <span class="protocol"><span class="separator"> · </span>{{ row.protocol }}</span>
+                            </span>
+                        </span>
+                        <span class="result">
+                            <strong>{{ duration.value }} {{ duration.unitKey | translate: duration }}</strong>
+                            <span
+                                class="status"
+                                [class.complete]="row.badgeKey === 'FASTING.BADGE_COMPLETED'"
+                                [class.active]="row.session.status === 'Active'"
+                                [class.fasting-history-dialog__status--interrupted]="row.interrupted"
+                            >
+                                {{ row.badgeKey | translate }}
+                            </span>
                         </span>
                         <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
                     </button>
                 }
-            </div>
+            </section>
+        } @empty {
+            <fd-ui-empty-state
+                icon="history"
+                [title]="'FASTING.NO_HISTORY' | translate"
+                [message]="'FASTING.REDESIGN.HISTORY_EMPTY_HINT' | translate"
+            />
         }
     </div>
-
-    <div fdUiDialogFooter class="fasting-history-dialog__footer fd-ui-actions fd-ui-actions--end">
+    <div fdUiDialogFooter class="footer fd-ui-actions fd-ui-actions--end">
+        @if (data.historyError(); as errorKey) {
+            <p role="alert" class="fd-ui-body-sm">{{ errorKey | translate }}</p>
+        }
         @if (data.canLoadMoreHistory()) {
             <fd-ui-button variant="secondary" fill="outline" [loading]="data.isLoadingMoreHistory()" (click)="data.onHistoryLoadMore()">
                 {{ 'FASTING.LOAD_MORE_HISTORY' | translate }}
