@@ -2221,7 +2221,7 @@
       "role": "Directive",
       "selector": "[fdUiHint]",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/hint/fd-ui-hint.directive.ts",
-      "line": 107
+      "line": 54
     },
     {
       "name": "FdUiIconComponent",

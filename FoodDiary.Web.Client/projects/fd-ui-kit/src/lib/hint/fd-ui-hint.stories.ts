@@ -135,7 +135,7 @@ export const ViewportEdges: Story = {
                 <fd-ui-button variant="secondary" fill="text" icon="info_outline" ariaLabel="About this chart"
                     fdUiHintPosition="top" fdUiHint="The requested top position flips below the button when space is limited."
                     [fdUiHintToggleOnClick]="true" />
-                <fd-ui-button variant="secondary" fill="text" fdUiHint="The arrow stays aligned with this button when the hint shifts away from the screen edge."
+                <fd-ui-button variant="secondary" fill="text" fdUiHintAnchor="content" fdUiHint="The arrow stays aligned with the label when the hint shifts away from the screen edge."
                     [fdUiHintToggleOnClick]="true">Goal</fd-ui-button>
             </div>
         `,

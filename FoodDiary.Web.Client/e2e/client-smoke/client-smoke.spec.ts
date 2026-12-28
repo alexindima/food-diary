@@ -2813,11 +2813,27 @@ async function expectAnchoredDaySummaryHintAsync(page: Page, summary: Locator): 
     await expect(info).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
     const opened = await dashboardBoundsAsync(info);
     expect(opened.y).toBeCloseTo(before.y, 0);
-    const pointerX = await hint.evaluate(element => {
+    const icon = await dashboardBoundsAsync(info.locator('fd-ui-icon'));
+    const title = await dashboardBoundsAsync(summary.locator('.overview h2'));
+    const maxTitleGap = 11;
+    const maxPointerGap = 8;
+    expect(icon.x - title.x - title.width).toBeGreaterThan(0);
+    expect(icon.x - title.x - title.width).toBeLessThanOrEqual(maxTitleGap);
+    const tip = await hint.evaluate(element => {
         const pointer = getComputedStyle(element, '::before');
-        return element.getBoundingClientRect().left + element.clientLeft + Number.parseFloat(pointer.left);
+        const panel = element.getBoundingClientRect();
+        const below = element.parentElement?.dataset['arrowSide'] === 'top';
+        const projection = Number.parseFloat(pointer.width) / Math.SQRT2;
+        return {
+            x: panel.left + element.clientLeft + Number.parseFloat(pointer.left),
+            y: below ? panel.top - projection : panel.bottom + projection,
+            below,
+        };
     });
-    expect(Math.abs(pointerX - opened.x - opened.width / 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs(tip.x - icon.x - icon.width / 2)).toBeLessThanOrEqual(1);
+    const gap = tip.below ? tip.y - icon.y - icon.height : icon.y - tip.y;
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThanOrEqual(maxPointerGap);
     await info.click();
     await expect(hint).toBeHidden();
 }

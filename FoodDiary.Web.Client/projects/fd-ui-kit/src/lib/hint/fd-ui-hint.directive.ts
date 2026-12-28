@@ -24,72 +24,19 @@ type HintPosition = 'top' | 'bottom' | 'left' | 'right';
 
 const OVERLAY_VIEWPORT_MARGIN = 8;
 const OVERLAY_POSITION_OFFSET = 10;
-const HINT_POSITIONS: Record<HintPosition, ConnectedPosition[]> = {
-    top: [
-        {
-            originX: 'center',
-            originY: 'top',
-            overlayX: 'center',
-            overlayY: 'bottom',
-            offsetY: -OVERLAY_POSITION_OFFSET,
-        },
-        {
-            originX: 'center',
-            originY: 'bottom',
-            overlayX: 'center',
-            overlayY: 'top',
-            offsetY: OVERLAY_POSITION_OFFSET,
-        },
-    ],
-    bottom: [
-        {
-            originX: 'center',
-            originY: 'bottom',
-            overlayX: 'center',
-            overlayY: 'top',
-            offsetY: OVERLAY_POSITION_OFFSET,
-        },
-        {
-            originX: 'center',
-            originY: 'top',
-            overlayX: 'center',
-            overlayY: 'bottom',
-            offsetY: -OVERLAY_POSITION_OFFSET,
-        },
-    ],
-    left: [
-        {
-            originX: 'start',
-            originY: 'center',
-            overlayX: 'end',
-            overlayY: 'center',
-            offsetX: -OVERLAY_POSITION_OFFSET,
-        },
-        {
-            originX: 'end',
-            originY: 'center',
-            overlayX: 'start',
-            overlayY: 'center',
-            offsetX: OVERLAY_POSITION_OFFSET,
-        },
-    ],
-    right: [
-        {
-            originX: 'end',
-            originY: 'center',
-            overlayX: 'start',
-            overlayY: 'center',
-            offsetX: OVERLAY_POSITION_OFFSET,
-        },
-        {
-            originX: 'start',
-            originY: 'center',
-            overlayX: 'end',
-            overlayY: 'center',
-            offsetX: -OVERLAY_POSITION_OFFSET,
-        },
-    ],
-};
+// The pointer projects 7px beyond the panel. Allow 4px for the content focus ring and 2px of clearance.
+const CONTENT_POSITION_OFFSET = 13;
+
+function hintPositions(offset: number): Record<HintPosition, ConnectedPosition[]> {
+    const top: ConnectedPosition = { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -offset };
+    const bottom: ConnectedPosition = { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: offset };
+    const left: ConnectedPosition = { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center', offsetX: -offset };
+    const right: ConnectedPosition = { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center', offsetX: offset };
+    return { top: [top, bottom], bottom: [bottom, top], left: [left, right], right: [right, left] };
+}
+
+const HINT_POSITIONS = hintPositions(OVERLAY_POSITION_OFFSET);
+const CONTENT_POSITIONS = hintPositions(CONTENT_POSITION_OFFSET);
 
 let nextHintId = 0;
 
@@ -120,6 +67,7 @@ export class FdUiHintDirective {
     public readonly fdUiHintFocusShowDelay = input(0);
     public readonly fdUiHintHideDelay = input(0);
     public readonly fdUiHintPosition = input<HintPosition>('bottom');
+    public readonly fdUiHintAnchor = input<'trigger' | 'content'>('trigger');
     public readonly fdUiHintDisabled = input(false, { transform: booleanAttribute });
     private readonly tooltipId = `fd-ui-hint-${nextHintId++}`;
     private overlayRef: OverlayRef | null = null;
@@ -142,7 +90,7 @@ export class FdUiHintDirective {
                 this.hide();
             } else if (content !== null && hintRef !== null) {
                 this.updateContent(hintRef, content, context, html);
-                this.positionStrategy?.withPositions(positions);
+                this.positionStrategy?.setOrigin(this.getAnchor()).withPositions(positions);
                 this.overlayRef?.updatePosition();
             }
         });
@@ -257,7 +205,7 @@ export class FdUiHintDirective {
         }
 
         this.overlayRef ??= this.createOverlay();
-        this.positionStrategy?.withPositions(this.getPositions());
+        this.positionStrategy?.setOrigin(this.getAnchor()).withPositions(this.getPositions());
 
         if (this.overlayRef.hasAttached()) {
             return;
@@ -278,7 +226,7 @@ export class FdUiHintDirective {
             return;
         }
 
-        const trigger = this.elementRef.nativeElement;
+        const trigger = this.getAnchor();
         const host: unknown = ref.location.nativeElement;
         if (!(host instanceof view.HTMLElement)) {
             return;
@@ -293,7 +241,7 @@ export class FdUiHintDirective {
         // CDK can push the pane along an edge without emitting a new connection pair.
         // Observe only the pane and write to its child, outside of the entrance animation.
         const movement = new view.MutationObserver(() => {
-            const source = trigger.getBoundingClientRect();
+            const source = this.getAnchor().getBoundingClientRect();
             const bounds = pane.getBoundingClientRect();
             const side = host.dataset['arrowSide'];
             const offset =
@@ -377,8 +325,16 @@ export class FdUiHintDirective {
         return overlay;
     }
 
+    private getAnchor(): HTMLElement {
+        if (this.fdUiHintAnchor() === 'content' && this.button !== null) {
+            return this.button.nativeControl().querySelector<HTMLElement>('.fd-ui-button__content') ?? this.elementRef.nativeElement;
+        }
+        return this.elementRef.nativeElement;
+    }
+
     private getPositions(): ConnectedPosition[] {
-        return HINT_POSITIONS[this.fdUiHintPosition()];
+        const positions = this.fdUiHintAnchor() === 'content' && this.button !== null ? CONTENT_POSITIONS : HINT_POSITIONS;
+        return positions[this.fdUiHintPosition()];
     }
 
     private hasContent(): boolean {

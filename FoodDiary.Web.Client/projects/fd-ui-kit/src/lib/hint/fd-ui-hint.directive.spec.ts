@@ -79,6 +79,12 @@ class ButtonHintHostComponent {
 }
 
 @Component({
+    imports: [FdUiHintDirective, FdUiButtonComponent],
+    template: '<fd-ui-button icon="info_outline" ariaLabel="Chart help" fdUiHint="Details" fdUiHintAnchor="content" />',
+})
+class ContentAnchorHostComponent {}
+
+@Component({
     imports: [FdUiHintDirective],
     template:
         '<button type="button" [fdUiHint]="hint()" [fdUiHintDisabled]="disabled()" [attr.aria-describedby]="description()">Details</button>',
@@ -174,7 +180,7 @@ describe('FdUiHintDirective', () => {
     registerTimerTests();
 });
 
-type PositionContext = HintTestContext<TestHostComponent> & {
+type PositionContext<TComponent> = HintTestContext<TComponent> & {
     overlay: OverlayRef;
     hint: HTMLElement;
 };
@@ -183,10 +189,14 @@ async function createPositionContextAsync(
     width: number,
     height: number,
     position: TestHostComponent['position'],
-): Promise<PositionContext> {
+): Promise<PositionContext<TestHostComponent>> {
     const context = await createContextAsync(TestHostComponent, component => {
         component.position = position;
     });
+    return showPositionContext(context, width, height);
+}
+
+function showPositionContext<TComponent>(context: HintTestContext<TComponent>, width: number, height: number): PositionContext<TComponent> {
     const viewport = context.trigger.ownerDocument.documentElement;
     vi.spyOn(viewport, 'clientWidth', 'get').mockReturnValue(width);
     vi.spyOn(viewport, 'clientHeight', 'get').mockReturnValue(height);
@@ -252,6 +262,39 @@ function registerPositionTests(): void {
 
         source.mockReturnValue(new DOMRect(triggerLeft - triggerSize, triggerTop, triggerSize, triggerSize));
         await expectPositionAsync(overlay, hint, 'bottom', '208px');
+    });
+
+    it('anchors placement and the arrow to the visible icon while describing the native button', async () => {
+        const viewportWidth = 320;
+        const viewportHeight = 640;
+        const buttonLeft = 88;
+        const buttonTop = 504;
+        const iconLeft = 96;
+        const iconTop = 510;
+        const iconSize = 16;
+        const panelLeft = 24;
+        const panelTop = 539;
+        const panelWidth = 160;
+        const context = await createContextAsync(ContentAnchorHostComponent);
+        const host = context.trigger.closest('fd-ui-button');
+        const content = context.trigger.querySelector<HTMLElement>('.fd-ui-button__content');
+        if (host === null || content === null) {
+            throw new Error('Expected a button with visible content.');
+        }
+        const buttonBounds = new DOMRect(buttonLeft, buttonTop, triggerSize, triggerSize);
+        vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(buttonBounds);
+        vi.spyOn(context.trigger, 'getBoundingClientRect').mockReturnValue(buttonBounds);
+        vi.spyOn(content, 'getBoundingClientRect').mockReturnValue(new DOMRect(iconLeft, iconTop, iconSize, iconSize));
+        const { overlay, hint, trigger } = showPositionContext(context, viewportWidth, viewportHeight);
+        vi.spyOn(overlay.overlayElement, 'getBoundingClientRect').mockReturnValue(
+            new DOMRect(panelLeft, panelTop, panelWidth, panelHeight),
+        );
+
+        // Only the icon leaves room below. The full target would flip the hint and shift the arrow by 4px.
+        await expectPositionAsync(overlay, hint, 'top', '80px');
+        const tooltip = queryTooltip(hint);
+        expect(tooltip?.id).toBeTruthy();
+        expect(trigger.getAttribute('aria-describedby')).toBe(tooltip?.id);
     });
 }
 

@@ -278,6 +278,13 @@
     .control {
         --fd-button-min-width: var(--fd-size-control-touch);
     }
+    .overview .heading {
+        gap: 0;
+    }
+    .info {
+        --fd-button-justify-content: flex-start;
+        margin-inline-start: var(--fd-space-xs);
+    }
     .overview {
         --heading-height: var(--fd-size-control-touch);
         gap: var(--fd-space-card-heading-gap);
@@ -299,9 +306,6 @@
 }
 
 @container compact-day (width < 360px) {
-    .overview .heading {
-        gap: 0;
-    }
     .legend {
         --fd-button-text-padding-x: 0;
     }

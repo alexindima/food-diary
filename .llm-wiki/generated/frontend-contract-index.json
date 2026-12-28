@@ -8,7 +8,7 @@
     "apiCalls": 363,
     "templatesWithTranslations": 476,
     "translationKeys": 2715,
-    "consumerEdges": 1771,
+    "consumerEdges": 1770,
     "consumedComponents": 452,
     "unconsumedComponents": 200
   },
@@ -49100,19 +49100,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name",
-        "size"
       ],
       "outputsHandled": []
     },
