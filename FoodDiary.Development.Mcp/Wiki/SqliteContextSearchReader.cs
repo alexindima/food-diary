@@ -932,6 +932,11 @@ public sealed class SqliteContextSearchReader {
             string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
             !backendIntent && !requestsGuidance && !wikiIntent;
         bool template = terms.Overlaps(["template", "html"]);
+        bool controlTemplate = !requestsDocumentation && !terms.Overlaps([
+            "ts", "typescript", "spec", "scss", "css", "styles", "component", "facade", "state", "service", "api", "backend", "controller", "handler", "query", "command"]);
+        bool featureActivation = !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
+            !requestsGuidance && !wikiIntent && !frontendIntent && changeType.ToLowerInvariant() is "any" or "backend" or "api" &&
+            directTerms.Overlaps(["rollout", "pilot", "enabled", "enable", "включается", "включить", "пилот"]);
         HashSet<string> componentNames = [with(
             directTerms.Where(term => term.Length > "component".Length && term.EndsWith("component", StringComparison.Ordinal)),
             StringComparer.OrdinalIgnoreCase)];
@@ -1057,7 +1062,9 @@ public sealed class SqliteContextSearchReader {
                     if (spec) { stemName = stemName[..^5]; }
                     string[] stemWords = stemName.Split('-', '.');
                     bool view = stemWords[^1] is "card" or "page" or "form" or "component";
-                    bool translated = !spec && (template || (view && stemWords.Length >= 3));
+                    bool control = controlTemplate && normalizedPath.EndsWith(".html", StringComparison.Ordinal) && stemWords.Length >= 3 &&
+                        stemWords[^1] is "bar" or "button" or "input";
+                    bool translated = !spec && (template || control || (view && stemWords.Length >= 3));
                     bool complete = translated ? stemWords.All(terms.Contains) : stemWords.All(directTerms.Contains);
                     string source = pairComponents && normalizedPath.EndsWith(".html", StringComparison.Ordinal)
                         ? Path.ChangeExtension(normalizedPath, ".ts") : normalizedPath;
@@ -1075,7 +1082,7 @@ public sealed class SqliteContextSearchReader {
                         score += 500;
                         reasons.Add("related dialog source");
                     } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
-                        ((template && normalizedPath.EndsWith(".html", StringComparison.Ordinal)) ||
+                        (control || (template && normalizedPath.EndsWith(".html", StringComparison.Ordinal)) ||
                          (!template && view && stemWords.Length > 1 && normalizedPath.EndsWith(".ts", StringComparison.Ordinal) &&
                           !normalizedPath.EndsWith(".d.ts", StringComparison.Ordinal) && !directTerms.Overlaps(["scss", "css", "styles"])))) {
                         score += 500;
@@ -1415,6 +1422,11 @@ public sealed class SqliteContextSearchReader {
             string[] fileWords = [.. Terms.Matches(Separators.Replace(
                 CamelBoundary.Replace(fileStem, "${left} ${right}"), " ").ToLowerInvariant())
                 .Select(match => match.Value)];
+            if (featureActivation && !isTest && normalizedPath.EndsWith("options.cs", StringComparison.Ordinal) &&
+                fileWords.Length >= 3 && fileWords.All(term => term is "options" || terms.Contains(term))) {
+                score += 500;
+                reasons.Add("named feature activation options");
+            }
             if (preserveSubjects && isTest == stronglyRequestsTest && normalizedPath.EndsWith(".cs", StringComparison.Ordinal) &&
                 (isTest || directFileNameMatches.Length >= 2 || terms.Contains(topLevelModuleIdentity))) {
                 bool port = InterfacePath.IsMatch(candidate.Path);

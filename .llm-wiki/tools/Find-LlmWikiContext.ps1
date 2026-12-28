@@ -104,7 +104,7 @@ if (-not [bool]$graphStatus.changeSetFresh -or
     [int]$graphStatus.searchDocuments -eq 0 -or
     ($requiresTypeScriptProjection -and -not $typescriptProjectionComplete)) {
     try {
-        & $graphManager -Action build -BackendOnlyRefresh:$backendOnlyRefresh -Format Json | Out-Null
+        & $graphManager -Action build -IfStale:(-not [bool]$graphStatus.changeSetFresh) -BackendOnlyRefresh:$backendOnlyRefresh -Format Json | Out-Null
     } catch {
         throw "SQLite context projection could not be prepared. $($_.Exception.Message) Run ./.llm-wiki/wiki.ps1 graph-build and retry."
     }

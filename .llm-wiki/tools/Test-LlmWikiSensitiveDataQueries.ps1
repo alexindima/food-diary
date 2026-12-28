@@ -71,6 +71,32 @@ if ([string]$probe._diagnostics.source -ne 'sqlite-sensitive-data' -or
     throw 'Sensitive-data SQLite projection is stale or did not reduce its candidate payload.'
 }
 
+# Exercise the query's freshness gate in isolation. Never modify the shared
+# projection or a generated source to simulate a stale snapshot.
+$fixtureDatabase = [IO.Path]::GetTempFileName()
+try {
+    $graph = Join-Path $PSScriptRoot 'code-graph.mjs'
+    $missing = & node $graph sensitive-data "--database=$fixtureDatabase" | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $missing.ready -or $missing.unavailableReason -ne 'sensitive-data-projection-missing') {
+        throw 'Sensitive-data lookup did not reject a missing projection.'
+    }
+    $seed = @'
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync(process.argv[1]);
+db.prepare('INSERT INTO metadata(key, value) VALUES (?, ?)').run('query_source:sensitive', 'fixture-stale');
+db.close();
+'@
+    & node --input-type=module -e $seed $fixtureDatabase
+    if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the stale sensitive-data projection.' }
+    $stale = & node $graph sensitive-data "--database=$fixtureDatabase" | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $stale.ready -or $stale.unavailableReason -ne 'sensitive-data-projection-stale' -or
+        $stale.sourceHashes.projected -cne 'fixture-stale' -or $stale.sourceHashes.current -cne $sourceHash) {
+        throw 'Sensitive-data lookup did not validate the current index against its stored hash.'
+    }
+} finally {
+    [IO.File]::Delete($fixtureDatabase)
+}
+
 $sqlAverage = [Math]::Round(($sqlDurations | Measure-Object -Average).Average, 2)
 
 $filteredSqlAverage = [Math]::Round(($filteredSqlDurations | Measure-Object -Average).Average, 2)

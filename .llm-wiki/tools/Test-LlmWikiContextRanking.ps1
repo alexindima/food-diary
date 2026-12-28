@@ -140,6 +140,12 @@ $ownerCases = @(
     @{ query = 'Dashboard hydration card'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.ts'); maxRank = 1 },
     @{ query = 'где шаблон страницы dashboard'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html'); maxRank = 2 },
     @{ query = 'landing preview tour template'; paths = @('FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.html'); maxRank = 1 },
+    @{ query = 'dashboard meals ai input bar photo recognition'; paths = @('FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html'); maxRank = 1 },
+    @{ query = 'панель ввода AI на главной распознать еду'; paths = @('FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html'); maxRank = 1 },
+    @{ query = 'настройки недельного анализа'; paths = @('Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs'); maxRank = 1 },
+    @{ query = 'опции еженедельного анализа'; paths = @('Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs'); maxRank = 1 },
+    @{ query = 'где включается недельный анализ для всех пользователей'; paths = @('Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs'); maxRank = 1 },
+    @{ query = 'weekly analysis rollout'; paths = @('Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs'); maxRank = 1 },
     @{ query = 'lesson detail page angular'; paths = @('FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.ts'); maxRank = 1 },
     @{ query = 'Где форма входа по коду из письма и экран авторизации?'; paths = @(
         "$authView/auth.ts", "$authView/auth-email-code-form/auth-email-code-form.ts"

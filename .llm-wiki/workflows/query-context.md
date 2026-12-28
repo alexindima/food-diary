@@ -377,6 +377,16 @@ and explainable reasons such as `planned scope affinity`. This list is intended
 to answer “where is the implementation?” more directly than the broader symbol
 sections.
 
+For multiword component names such as `AI input bar`, the search can
+surface the Angular template even in a mixed Russian and English query.
+Name a stylesheet, class or test explicitly to focus on that source.
+Feature activation questions can surface the matching backend options
+class when the complete feature name is present.
+
+Frontend test planning requests contract consumers in the same SQLite
+snapshot as the change summary. Plans without frontend paths skip this
+extra projection. An explicitly supplied contract set still takes precedence.
+
 ## Interpretation
 
 Scores rank navigation candidates; they do not establish authority or prove

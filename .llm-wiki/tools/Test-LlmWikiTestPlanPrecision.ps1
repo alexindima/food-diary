@@ -503,6 +503,30 @@ try {
         ($openConsumers -join '|') -ne $expectedConsumers) {
         throw 'Filling the test limit must skip only optional test discovery and retain policy and consumer checks.'
     }
+    # Inject deterministic I/O failures into this disposable checkout only.
+    [IO.File]::AppendAllText((Join-Path $historyTools 'LlmWikiVerificationReceipts.ps1'), @'
+
+function Get-LlmWikiVerificationReceipts([string]$RepositoryRoot, [ref]$QueryWorkspaceOut) {
+    $readProbe.attempts++
+    if ($readProbe.attempts -le $readProbe.failures) { throw [IO.IOException]::new('receipt probe', $readProbe.code) }
+}
+'@)
+    foreach ($case in @(
+        @{ code = 0x80070020; failures = 1; expected = 2 }
+        @{ code = 0x80070020; failures = 2; expected = 2 }
+        @{ code = 0x80070005; failures = 1; expected = 1 }
+    )) {
+        $readProbe = @{ code = $case.code; failures = $case.failures; attempts = 0 }
+        $failed = $false
+        try { $null = & $historyTool -ChangedPath $oldTest -NoBaseline -Format Json -McpScopedPlan }
+        catch {
+            if ($_.Exception.GetBaseException().HResult -ne $case.code) { throw }
+            $failed = $true
+        }
+        if ($failed -ne ($case.failures -ge $case.expected) -or $readProbe.attempts -ne $case.expected) {
+            throw 'Planner must retry a sharing violation exactly once and propagate persistent or unrelated errors.'
+        }
+    }
 } finally {
     if (Test-Path -LiteralPath $historyFixture -PathType Container) { Remove-Item -LiteralPath $historyFixture -Recurse -Force }
 }
@@ -569,6 +593,21 @@ foreach ($scenarioId in @('bug-diagnosis', 'regression-red-green')) {
 if (@($bugPlan.commands).Count -ne @($reusedFrontendPlan.commands).Count) { throw 'Bug diagnosis prompts added unconditional execution commands.' }
 if (($queriedFrontendPlan | ConvertTo-Json -Depth 20 -Compress) -cne ($reusedFrontendPlan | ConvertTo-Json -Depth 20 -Compress)) {
     throw 'Sharing the scoped frontend impact changed the complete test plan.'
+}
+# An external template has two real consumer tests and no sibling spec. Compare
+# the combined selection to the explicit diff fallback without a timing limit.
+$templatePath = 'FoodDiary.Web.Client/src/app/components/shared/active-filters/active-filters.html'
+$templateArguments = @{ ChangedPath = $templatePath; Format = 'Json'; NoBaseline = $true; SkipQueryCache = $true }
+$templateDiff = & (Join-Path $PSScriptRoot 'Get-LlmWikiDiffContext.ps1') -ChangedPath $templatePath -Projection TestPlan -Format Json | ConvertFrom-Json
+$separatePlan = & $tool @templateArguments -DiffInput $templateDiff
+$combinedTrace = @(& $tool @templateArguments -Verbose 4>&1)
+$combinedPlan = $combinedTrace | Where-Object { $_ -is [string] }
+if ($combinedTrace -match 'phase=frontend-contract-impact ' -or $combinedPlan -cne $separatePlan) {
+    throw 'The combined test plan repeated the frontend impact query or changed the plan.'
+}
+$templateConsumers = @((($combinedPlan | ConvertFrom-Json).focusedTestDetails | Where-Object reason -eq 'direct-component-consumer').path)
+foreach ($spec in @('meals/pages/list/meal-list.spec.ts', 'recipes/pages/list/recipe-list.spec.ts')) {
+    if ("FoodDiary.Web.Client/src/app/features/$spec" -notin $templateConsumers) { throw "Template plan lost the consumer $spec." }
 }
 # These two fixed guardrails use the graph prepared for this suite.
 $scriptPlan = & (Join-Path $PSScriptRoot 'Get-LlmWikiGraphTestPlan.ps1') -ProposedPath '.llm-wiki/tools/Write-LlmWikiContextEvaluationSnapshot.ps1' -SkipRefresh -Format Json | ConvertFrom-Json

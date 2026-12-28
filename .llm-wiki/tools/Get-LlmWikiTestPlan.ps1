@@ -46,8 +46,20 @@ $historicalHead = if (-not $useWorktreeEvidence) {
 $cacheEligible = -not $SkipQueryCache -and $Format -eq 'Json' -and $null -eq $DiffInput -and $null -eq $PolicyInput -and $null -eq $FrontendContractsInput
 $queryWorkspace = $null
 $verificationReceipts = @(if ($useWorktreeEvidence) {
-    if ($cacheEligible) { Get-LlmWikiVerificationReceipts $repositoryRoot -QueryWorkspaceOut ([ref]$queryWorkspace) }
-    else { Get-LlmWikiVerificationReceipts $repositoryRoot }
+    $receiptArguments = @{ RepositoryRoot = $repositoryRoot }
+    if ($cacheEligible) { $receiptArguments.QueryWorkspaceOut = [ref]$queryWorkspace }
+    try {
+        Get-LlmWikiVerificationReceipts @receiptArguments
+    } catch {
+        # A concurrent save can briefly deny OpenRead on Windows. Retry the
+        # complete fingerprint once and propagate any subsequent failure.
+        $failure = $_.Exception.GetBaseException()
+        if ($failure -isnot [IO.IOException] -or $failure.HResult -ne 0x80070020) { throw }
+        Write-Verbose 'Retrying test plan evidence after a file sharing violation.'
+        Start-Sleep -Milliseconds 75
+        $queryWorkspace = $null
+        Get-LlmWikiVerificationReceipts @receiptArguments
+    }
 })
 $worktreeExecutedChecks = @(if ($useWorktreeEvidence) { $ExecutedCheck })
 $detected = [ordered]@{
@@ -227,6 +239,7 @@ $diffArguments = @{} + $common
 $diffArguments.Limit = [Math]::Min($Limit, 20)
 $diffArguments.CompiledIndexSource = $CompiledIndexSource
 $diff = if ($null -ne $DiffInput) { $DiffInput } else {
+    if ($null -eq $FrontendContractsInput) { $diffArguments.TestPlanContractsOut = [ref]$FrontendContractsInput }
     & (Join-Path $toolsRoot 'Get-LlmWikiDiffContext.ps1') @diffArguments -Projection TestPlan | ConvertFrom-Json
 }
 Write-TestPlanTiming 'cache-and-diff'
@@ -422,7 +435,8 @@ foreach ($proposedDirectory in @($ProposedPath)) {
                     $null = $plannedTestProjects.Add($project.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/'))
                 }
             }
-            Get-ChildItem -LiteralPath $absoluteDirectory -Recurse -File -ErrorAction SilentlyContinue |
+            # Prune generated trees before descent, even when the test limit is never reached.
+            Get-LlmWikiSourceFiles -RepositoryRoot $absoluteDirectory -Filter '*' -ExcludedDirectory @('bin', 'obj', 'node_modules', '.artifacts') -ExcludeSystem |
                 ForEach-Object { $_.FullName.Substring($repositoryRoot.Length + 1).Replace('\', '/') }
         }
     } | Where-Object {

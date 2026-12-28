@@ -9,6 +9,9 @@ public sealed partial class SqliteWikiContextSearchTests {
     [InlineData("Invite form tests", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts", "named frontend test")]
     [InlineData("Invite form HTML template", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.html", "named frontend view")]
     [InlineData("Invite form Angular", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts", "named frontend view")]
+    [InlineData("dashboard invite input bar", "FoodDiary.Web.Client/components/invite/invite-input-bar.html", "named frontend view")]
+    [InlineData("панель ввода invite", "FoodDiary.Web.Client/components/invite/invite-input-bar.html", "named frontend view")]
+    [InlineData("invite quota rollout", "Modules/Invites/Application/InviteQuotaOptions.cs", "named feature activation options")]
     [InlineData("Playwright invite e2e", "FoodDiary.Web.Client/e2e/client-smoke/invite.spec.ts", "requested artifact kind")]
     [InlineData("GitHub Actions publish workflow", ".github/workflows/publish.yml", "requested artifact kind")]
     [InlineData("sample Dockerfile", "FoodDiary.Sample/Dockerfile", "requested artifact kind")]
@@ -31,6 +34,15 @@ public sealed partial class SqliteWikiContextSearchTests {
     [InlineData("Invite form styles", "named frontend view")]
     [InlineData("Invite form tests", "named frontend view")]
     [InlineData("Invite form template", "named frontend test")]
+    [InlineData("invite input bar styles", "named frontend view")]
+    [InlineData("invite input bar component", "named frontend view")]
+    [InlineData("invite input bar tests", "named frontend view")]
+    [InlineData("invite input bar service", "named frontend view")]
+    [InlineData("invite-input-bar.ts", "named frontend view")]
+    [InlineData("invite input", "named frontend view")]
+    [InlineData("invite rollout", "named feature activation options")]
+    [InlineData("invite quota rollout tests", "named feature activation options")]
+    [InlineData("invite quota rollout docs", "named feature activation options")]
     [InlineData("auth service", "named frontend view")]
     [InlineData("authentication service tests", "named frontend test")]
     [InlineData("Playwright invite fixtures", "requested artifact kind")]
@@ -130,6 +142,9 @@ public sealed partial class SqliteWikiContextSearchTests {
             ('code','integration','FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts','','typescript','',''),
             ('code','form-tests','FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts','','typescript','',''),
             ('code','form-template','FoodDiary.Web.Client/components/invite/invite-form/invite-form.html','','html','',''),
+            ('code','input-template','FoodDiary.Web.Client/components/invite/invite-input-bar.html','','html','',''),
+            ('code','input','FoodDiary.Web.Client/components/invite/invite-input-bar.ts','','typescript','InviteInputBarComponent',''),
+            ('code','quota','Modules/Invites/Application/InviteQuotaOptions.cs','','csharp','InviteQuotaOptions',''),
             ('code','view','FoodDiary.Web.Client/components/invite/invite.ts','','typescript','InviteComponent',''),
             ('code','form','FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts','','typescript','InviteFormComponent',''),
             ('code','editor','FoodDiary.Web.Client/dialogs/invite-editor.ts','','typescript','InviteEditorDialogComponent',''),

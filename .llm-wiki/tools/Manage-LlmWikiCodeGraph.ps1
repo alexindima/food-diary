@@ -19,6 +19,7 @@ param(
     [ValidateSet('Context', 'ChangedPaths', 'Brief', 'TestPlan')]
     [string]$CompiledMode = 'Context',
     [switch]$IncludeFrontendFeatures,
+    [switch]$IncludeTestPlanContracts,
     [ValidateSet('all', 'contracts', 'consumers', 'production', 'tests', 'ambiguous', 'unconsumed')]
     [string]$BackendContractView = 'all',
     [ValidateSet('all', 'components', 'consumers', 'api', 'translations', 'spec-gaps')]
@@ -34,6 +35,7 @@ param(
     [ValidateRange(1, 500)]
     [int]$Limit = 50,
     [switch]$Force,
+    [switch]$IfStale,
     [switch]$BackendOnlyRefresh,
     [switch]$SkipReaderBuild,
     [switch]$SkipRefresh,
@@ -45,13 +47,17 @@ $ErrorActionPreference = 'Stop'
 if ($CompiledMode -in @('Brief', 'TestPlan') -and ($Action -ne 'compiled-context' -or $Format -ne 'Json' -or $IncludeFrontendFeatures)) {
     throw "$CompiledMode mode requires compiled-context JSON without a frontend feature catalog."
 }
+if ($IncludeTestPlanContracts -and $CompiledMode -ne 'TestPlan') {
+    throw 'Test plan contracts require the TestPlan compiled-context mode.'
+}
 $scriptPath = Join-Path $PSScriptRoot 'code-graph.mjs'
 $insideReadOnlySnapshot = -not [string]::IsNullOrWhiteSpace([string]$env:LLM_WIKI_READ_ONLY_SNAPSHOT_ROOT)
 if ($Action -notin @('build', 'build-plan', 'status', 'ownership-audit') -and -not $SkipRefresh -and -not $insideReadOnlySnapshot) {
     $refreshArguments = @($scriptPath, 'build')
     if ($BackendOnlyRefresh) { $refreshArguments += '--skip-typescript=true' }
-    elseif ($Action -eq 'impact' -and $RecordKind -eq 'test-plan') {
-        # A fast test plan can follow another session's completed refresh.
+    if (-not $Force -and $Action -in @('symbol', 'consumers', 'trace', 'impact', 'relations', 'query', 'search', 'search-batch', 'frontend-trace')) {
+        # Navigation can follow another session's completed refresh. Keep
+        # maintenance and compiled-index recovery on the full validation path.
         $refreshArguments += '--reuse-current'
     }
     $refreshOutput = & node @refreshArguments
@@ -69,6 +75,7 @@ if ($OnlyUnreferenced) { $arguments += '--only-unreferenced=true' }
 if ($Action -eq 'compiled-context') { $arguments += "--compiled-mode=$($CompiledMode.ToLowerInvariant() -replace 'changedpaths', 'changed-paths' -replace 'testplan', 'test-plan')" }
 if ($Action -eq 'read-index') { $arguments += "--index=$Index" }
 if ($IncludeFrontendFeatures) { $arguments += '--include-frontend-features=true' }
+if ($IncludeTestPlanContracts) { $arguments += '--include-test-plan-contracts=true' }
 if ($Action -eq 'backend-contract') { $arguments += "--view=$BackendContractView" }
 if ($Action -eq 'frontend-contract') { $arguments += "--view=$FrontendContractView" }
 if ($Action -eq 'sensitive-data') { $arguments += "--view=$SensitiveDataView" }
@@ -89,6 +96,7 @@ if ($normalizedChangedPaths.Length -gt 0) {
 $normalizedRelationKinds = [string[]]@($RelationKind | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
 if ($normalizedRelationKinds.Length -gt 0) { $arguments += "--kind=$($normalizedRelationKinds -join ';')" }
 if ($Force) { $arguments += '--force=true' }
+if ($IfStale -and $Action -eq 'build' -and -not $Force -and -not $insideReadOnlySnapshot) { $arguments += '--reuse-current' }
 if ($BackendOnlyRefresh) { $arguments += '--skip-typescript=true' }
 $previousOutputEncoding = $OutputEncoding
 try {

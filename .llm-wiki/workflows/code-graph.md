@@ -884,6 +884,13 @@ scope. Navigation skips the brief and test planner unless a complete Git
 range was requested. The default plan for an exact unambiguous filename
 or stem keeps alternative search hits outside the planning scope.
 
+`moduleContracts.truncationReasons` distinguishes limits on seeds, bridges
+and links from partial consumer, implementation, owner and test samples.
+For a broad query, a specific operation with a small consumer set can
+outrank a shared access port. Name the port explicitly to inspect it.
+Test samples try to cover both the caller and the owner. A `compact`
+reason means the detailed view can restore additional links.
+
 An exact module port lookup samples up to eight paths per group for
 implementations, external consumers, owner references and direct tests.
 Broad queries use smaller samples. With multiple sources and no explicit
@@ -1203,6 +1210,12 @@ source, environment and record-cache fingerprints and computes every feature
 with the full writer's derivation. Invalid receipts, orphan rows, missing body
 records or changed sources use the ordinary complete recovery. Repairs remain
 inside the graph transaction and roll back together on failure.
+
+Implicit navigation refreshes can reuse a complete, current publication.
+After a writer finishes, waiting processes check the Git snapshot, publication
+receipt, schema, TypeScript completeness and search mirrors in a read-only
+SQLite transaction. A mismatch returns to the writer lock for a fresh check.
+Explicit builds and repair calls keep their full validation path.
 
 Set `LLM_WIKI_GRAPH_PROFILE_DIRECTORY` to an owned artifact directory to record
 per-process JSON timings for source snapshots, inventory, extraction, projections,

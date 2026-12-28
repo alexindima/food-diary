@@ -84,18 +84,15 @@ $queryTokens = @(
 )
 $diagnostics = $null
 . (Join-Path $PSScriptRoot 'Ensure-LlmWikiSqliteProjection.ps1')
-Ensure-LlmWikiSqliteProjection -Category sensitive
-$sqlResult = & (Join-Path $PSScriptRoot 'Manage-LlmWikiCodeGraph.ps1') `
-    -Action sensitive-data `
-    -SensitiveDataView $Category `
-    -SensitiveDataFilter:(-not [string]::IsNullOrWhiteSpace($searchInput)) `
-    -Query ($queryTokens -join ';') `
-    -ChangedPath $scopePaths `
-    -Limit $Limit `
-    -SkipRefresh `
-    -Format Json | ConvertFrom-Json
-if (-not [bool]$sqlResult.ready) {
-    throw "SQLite sensitive-data projection is unavailable ($($sqlResult.unavailableReason)). Run ./.llm-wiki/wiki.ps1 graph-build and retry."
+# The query validates its source hash in the same SQLite snapshot as the rows.
+# A concurrent edit outside that index does not require a graph refresh.
+$sqlResult = Invoke-LlmWikiSqliteQuery -Arguments @{
+    Action = 'sensitive-data'
+    SensitiveDataView = $Category
+    SensitiveDataFilter = -not [string]::IsNullOrWhiteSpace($searchInput)
+    Query = $queryTokens -join ';'
+    ChangedPath = $scopePaths
+    Limit = $Limit
 }
 $items = if (-not [string]::IsNullOrWhiteSpace($searchInput)) {
     @($sqlResult.matches |

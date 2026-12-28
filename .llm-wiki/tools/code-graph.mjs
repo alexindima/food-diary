@@ -39,7 +39,7 @@ const graphPhaseMs = {};
 let writerProfile;
 let roslynMode;
 function recordGraphPhase(name, started) {
-  if (graphProfileDirectory) graphPhaseMs[name] = (graphPhaseMs[name] ?? 0) + performance.now() - started;
+  if (graphProfileDirectory || options.timings === 'true') graphPhaseMs[name] = (graphPhaseMs[name] ?? 0) + performance.now() - started;
 }
 
 function graphDependencyInputs(result) {
@@ -71,7 +71,7 @@ function graphDependencyFingerprintPath(databasePath) {
     : `${databasePath}.fingerprint`;
 }
 
-async function withBuildLock(callback, lockTiming = () => {}, signal) {
+async function withBuildLock(callback, lockTiming = () => {}, signal, afterWait) {
   const lockStarted = performance.now();
   const lockPath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-graph/build.lock');
   const ownerPath = resolve(lockPath, 'owner.json');
@@ -80,8 +80,21 @@ async function withBuildLock(callback, lockTiming = () => {}, signal) {
   const timeoutMs = Number(process.env.LLM_WIKI_GRAPH_LOCK_TIMEOUT_MS ?? 300_000);
   const staleMs = Number(process.env.LLM_WIKI_GRAPH_LOCK_STALE_MS ?? 300_000);
   const deadline = Date.now() + timeoutMs;
+  let waited = false;
   while (true) {
     signal?.throwIfAborted();
+    // Waiters can validate the finished publication concurrently. A miss
+    // must take the lock and start over, including the worktree snapshot.
+    if (waited && afterWait && !existsSync(lockPath)) {
+      const waitedMs = performance.now() - lockStarted;
+      const current = await afterWait();
+      signal?.throwIfAborted();
+      if (current) {
+        lockTiming(waitedMs);
+        return current;
+      }
+      afterWait = undefined;
+    }
     try {
       mkdirSync(lockPath);
       writeFileSync(ownerPath, JSON.stringify({ pid: process.pid, token: ownerToken, createdAtUtc: new Date().toISOString() }));
@@ -102,6 +115,7 @@ async function withBuildLock(callback, lockTiming = () => {}, signal) {
         continue;
       }
       if (Date.now() >= deadline) throw new Error(`Timed out waiting for code graph build lock: ${lockPath}`);
+      waited = true;
       await new Promise(resolveWait => setTimeout(resolveWait, 100));
     }
   }
@@ -940,12 +954,21 @@ function compiledContext(database, options) {
   };
   if (selectionMode === 'test-plan') {
     // Diff ranks all matching projects before taking the test projects.
-    // No symbol, controller or frontend payload is used for this selection.
+    // Read scoped component consumers in this snapshot only if requested.
+    const impact = options['include-test-plan-contracts'] === 'true'
+      ? taskBriefImpactContext(database, scopePaths, { frontendOnly: true })
+      : undefined;
+    if (impact && !impact.ready) return impact;
+    if (impact) {
+      verifiedSources.sourceHashes.frontendContract = impact.sourceHashes.frontendContract;
+      verifiedSources.sourceBytesVerified.frontendContract = impact.sourceBytesVerified;
+    }
     return {
       ready: true,
       source: 'sqlite-compiled-index',
       selectionMode,
       catalog: projectCatalog,
+      frontendContracts: impact?.groups.frontendContract,
       ...verifiedSources,
       durationMs: Math.round((performance.now() - started) * 100) / 100,
     };
@@ -1108,8 +1131,8 @@ async function readContextDocumentation() {
   return candidates;
 }
 
-// Only the MCP recovery path for a snapshot mismatch may join another
-// writer's completed build. The caller still reads SQLite with a new snapshot.
+// Only implicit refreshes may join another writer's completed build.
+// The caller still reads SQLite with a new snapshot.
 function currentGraphForWaiter(database, databasePath, current) {
   const sidecar = graphDependencyFingerprintPath(databasePath);
   const read = database.prepare('SELECT value FROM metadata WHERE key = ?');
@@ -1117,6 +1140,7 @@ function currentGraphForWaiter(database, databasePath, current) {
   if (!publication || !existsSync(sidecar) || readFileSync(sidecar, 'utf8').trim() !== publication) return null;
   const fingerprint = read.get('change_set_fingerprint')?.value;
   if (!fingerprint || read.get('parser_version')?.value !== parserVersion ||
+      read.get('context_search_schema_version')?.value !== contextSearchSchemaVersion ||
       read.get('typescript_projection_complete')?.value !== 'true' ||
       !read.get('context_search_fingerprint')?.value) return null;
   if (current.fingerprint !== fingerprint || current.head !== read.get('change_set_git_head')?.value) return null;
@@ -1124,6 +1148,23 @@ function currentGraphForWaiter(database, databasePath, current) {
   if (!hasDenseContextProjection(database, search, Number(read.get('context_search_document_count')?.value))) return null;
   return { action: 'build', reusedCurrent: true, graphDependencyFingerprint: publication,
     changeSetFingerprint: fingerprint, changeSetGitHead: current.head };
+}
+
+async function readPublicationAfterWait() {
+  const started = performance.now();
+  const snapshot = await changeSetSnapshot();
+  recordGraphPhase('sourceSnapshot', started);
+  let reader;
+  try {
+    reader = new DatabaseSync(databasePath, { readOnly: true });
+    reader.exec('BEGIN');
+    return currentGraphForWaiter(reader, databasePath, snapshot);
+  } catch {
+    // Missing, damaged or incompatible databases require the locked writer.
+    return null;
+  } finally {
+    reader?.close();
+  }
 }
 
 function previousFiles(database) {
@@ -1168,12 +1209,13 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   repositoryPathsCache = undefined;
   const early = inventoryThreads(database.prepare('SELECT COUNT(*) count FROM files').get().count, force) > 0;
   const list = () => readGit(['-C', repositoryRoot, 'ls-files', '-z', '--cached']);
-  const [startingChangeSet, speculative, existing] = await joinGraphTasks(
+  const mayReuse = reuseCurrent && !force;
+  const [startingChangeSet, speculative, prefetchedFiles] = await joinGraphTasks(
     changeSetSnapshot,
     () => early ? prefetchTrackedPaths(repositoryRoot, list) : undefined,
-    () => previousFiles(database));
+    () => mayReuse ? undefined : previousFiles(database));
   recordGraphPhase('sourceSnapshot', started);
-  if (reuseCurrent && !force && !skipTypeScript) {
+  if (mayReuse) {
     const current = currentGraphForWaiter(database, databasePath, startingChangeSet);
     if (current) return current;
   }
@@ -1188,6 +1230,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       walFileBytesBefore: statSync(databasePath + '-wal', { throwIfNoEntry: false })?.size ?? 0 };
   }
   let phaseStarted = performance.now();
+  const existing = prefetchedFiles ?? previousFiles(database);
   // Only the tracked block can be prefetched. Untracked paths and generated
   // input contents must reflect the completed worktree snapshot.
   const cached = speculative?.();
@@ -1533,7 +1576,7 @@ function frontendContractContext(database, view, query, limit) {
   };
 }
 
-function taskBriefImpactContext(database, changedPaths) {
+function taskBriefImpactContext(database, changedPaths, { frontendOnly = false } = {}) {
   const started = performance.now();
   const sources = [
     ['quality', 'risks', '.llm-wiki/generated/quality-index.json'],
@@ -1547,6 +1590,7 @@ function taskBriefImpactContext(database, changedPaths) {
   const sourceHashes = {};
   let sourceBytesVerified = 0;
   for (const [name, category, sourcePath] of sources) {
+    if (frontendOnly && name !== 'frontendContract') continue;
     const projectedHash = database.prepare("SELECT value FROM metadata WHERE key = ?").get(`query_source:${category}`)?.value;
     if (!projectedHash) {
       return {
@@ -1594,6 +1638,28 @@ function taskBriefImpactContext(database, changedPaths) {
     `).all(category, recordKind, ...parameters));
   };
 
+  const changedFrontendComponents = selectByPaths('frontend-contracts', 'component', ['q.path', "json_extract(q.payload_json, '$.templatePath')"]);
+  const frontendComponentNames = [...new Set(changedFrontendComponents.map(item => item.class).filter(Boolean))];
+  const frontendConsumersByKey = new Map();
+  if (!frontendOnly || frontendComponentNames.length > 0) {
+    for (const item of selectByPaths('frontend-contracts', 'consumer', ["json_extract(q.payload_json, '$.componentPath')", 'q.path'])) {
+      frontendConsumersByKey.set(`${item.component}\0${item.consumerPath}`, item);
+    }
+  }
+  if (frontendComponentNames.length > 0) {
+    const placeholders = frontendComponentNames.map(() => '?').join(',');
+    for (const item of parseRows(database.prepare(`
+      SELECT payload_json payloadJson FROM query_documents WHERE category='frontend-contracts' AND record_kind='consumer'
+        AND json_extract(payload_json,'$.component') COLLATE NOCASE IN (${placeholders}) ORDER BY source_ordinal
+    `).all(...frontendComponentNames))) frontendConsumersByKey.set(`${item.component}\0${item.consumerPath}`, item);
+  }
+  if (frontendOnly) {
+    return {
+      ready: true, sourceHashes, sourceBytesVerified,
+      groups: { frontendContract: { components: changedFrontendComponents, consumerEdges: [...frontendConsumersByKey.values()] } },
+    };
+  }
+
   const changedBackendContracts = (() => {
     if (paths.length === 0) return [];
     return parseRows(database.prepare(`
@@ -1619,19 +1685,6 @@ function taskBriefImpactContext(database, changedPaths) {
     `).all(...changedBackendContractNames));
   })();
 
-  const changedFrontendComponents = selectByPaths('frontend-contracts', 'component', ['q.path', "json_extract(q.payload_json, '$.templatePath')"]);
-  const frontendComponentNames = [...new Set(changedFrontendComponents.map(item => item.class).filter(Boolean))];
-  const frontendConsumersByKey = new Map();
-  for (const item of selectByPaths('frontend-contracts', 'consumer', ["json_extract(q.payload_json, '$.componentPath')", 'q.path'])) {
-    frontendConsumersByKey.set(`${item.component}\0${item.consumerPath}`, item);
-  }
-  if (frontendComponentNames.length > 0) {
-    const placeholders = frontendComponentNames.map(() => '?').join(',');
-    for (const item of parseRows(database.prepare(`
-      SELECT payload_json payloadJson FROM query_documents WHERE category='frontend-contracts' AND record_kind='consumer'
-        AND json_extract(payload_json,'$.component') COLLATE NOCASE IN (${placeholders}) ORDER BY source_ordinal
-    `).all(...frontendComponentNames))) frontendConsumersByKey.set(`${item.component}\0${item.consumerPath}`, item);
-  }
   const groups = {
     quality: {
       files: selectByPaths('risks', 'file').map(({ recordKind, ...item }) => item),
@@ -2797,6 +2850,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const frontendFiles = ['any', 'tests', 'frontend'].includes(changeType) &&
     !backendIntent && !requestsGuidance && !wikiIntent;
   const template = boostTerms.includes('template') || boostTerms.includes('html');
+  const controlTemplate = !requestsDocumentation && !boostTerms.some(term =>
+    ['ts', 'typescript', 'spec', 'scss', 'css', 'styles', 'component', 'facade', 'state', 'service', 'api', 'backend', 'controller', 'handler', 'query', 'command'].includes(term));
+  const featureActivation = !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
+    !requestsGuidance && !wikiIntent && !frontendIntent && ['any', 'backend', 'api'].includes(changeType) &&
+    directTerms.some(term => ['rollout', 'pilot', 'enabled', 'enable', 'включается', 'включить', 'пилот'].includes(term));
   const componentNames = new Set(directTerms.filter(term => term.length > 'component'.length && term.endsWith('component')));
   const pairComponents = componentNames.size > 0 && frontendFiles && !explicitlyRequestsTest && !browserSpec &&
     !directTerms.some(term => ['spec', 'scss', 'css', 'styles'].includes(term));
@@ -2902,7 +2960,9 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         const words = stem.split(/[-.]/);
         const spec = normalizedPath.endsWith('.spec.ts');
         const view = ['card', 'page', 'form', 'component'].includes(words.at(-1));
-        const translated = !spec && (template || (view && words.length >= 3));
+        const control = controlTemplate && normalizedPath.endsWith('.html') && words.length >= 3 &&
+          ['bar', 'button', 'input'].includes(words.at(-1));
+        const translated = !spec && (template || control || (view && words.length >= 3));
         const complete = words.every(word => (translated ? boostTerms : directTerms).includes(word));
         const source = pairComponents && normalizedPath.endsWith('.html') ? normalizedPath.slice(0, -5) + '.ts' : normalizedPath;
         const relatedDialog = !namedComponents.size && relatedDialogs.has(source);
@@ -2919,7 +2979,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
           score += 500;
           reasons.push('related dialog source');
         } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
-            ((template && normalizedPath.endsWith('.html')) ||
+            (control || (template && normalizedPath.endsWith('.html')) ||
              (!template && view && words.length > 1 && normalizedPath.endsWith('.ts') &&
               !normalizedPath.endsWith('.d.ts') && !directTerms.some(t => ['scss','css','styles'].includes(t))))) {
           score += 500;
@@ -3145,6 +3205,13 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         score += roleAffinityScore;
         reasons.push(`matched-role file-name affinity ${fileNameMatches.join(', ')}`);
       }
+    }
+    // A rollout question can name the feature without spelling out its Options suffix.
+    // Require the full subject before preferring a configuration class.
+    if (featureActivation && !isTest && normalizedPath.endsWith('options.cs') &&
+        fullyNamedRole(path, [...boostTerms, 'options'], [])) {
+      score += 500;
+      reasons.push('named feature activation options');
     }
     if (preserveSubjects && isTest === stronglyRequestsTest && normalizedPath.endsWith('.cs') &&
         (isTest || directFileNameMatches.length >= 2 || boostTerms.includes(topLevelModuleIdentity))) {
@@ -3523,7 +3590,9 @@ try {
         recordGraphPhase('databaseClose', closeStarted);
         database = undefined;
       }
-    }, duration => { if (graphProfileDirectory) graphPhaseMs.lockWait = duration; }, graphCancellation.signal);
+    }, duration => { graphPhaseMs.lockWait = duration; }, graphCancellation.signal,
+    options['reuse-current'] === 'true' && options.force !== 'true' && options['write-cache-kib'] === undefined
+      ? readPublicationAfterWait : undefined);
   } else {
     database = openDatabase(databasePath);
     // Batch search already owns its transaction. Other read commands also need
@@ -3605,6 +3674,7 @@ try {
     };
   }
   if (action !== 'build' && action !== 'search-batch') database.exec('COMMIT');
+  if (action === 'build' && options.timings === 'true') result.phasesMs = graphPhaseMs;
   process.stdout.write(`${JSON.stringify(result)}\n`);
   graphProfileSucceeded = true;
 } finally {

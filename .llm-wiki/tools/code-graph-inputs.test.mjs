@@ -624,8 +624,8 @@ test('the real graph writer lock survives an awaited callback and releases on su
   const root = mkdtempSync(join(tmpdir(), 'wiki-async-writer-lock-'));
   const lock = join(root, '.artifacts/llm-wiki/code-graph/build.lock');
   const withLock = new Function('repositoryRoot', 'resolve', 'dirname', 'randomUUID', 'mkdirSync', 'writeFileSync',
-    'readFileSync', 'rmSync', 'statSync', 'isProcessAlive', source.slice(start, end) + '; return withBuildLock;')(
-    root, resolve, dirname, randomUUID, mkdirSync, writeFileSync, readFileSync, rmSync, statSync, () => true);
+    'readFileSync', 'rmSync', 'statSync', 'isProcessAlive', 'existsSync', source.slice(start, end) + '; return withBuildLock;')(
+    root, resolve, dirname, randomUUID, mkdirSync, writeFileSync, readFileSync, rmSync, statSync, () => true, existsSync);
   try {
     let entered;
     let release;
@@ -636,8 +636,18 @@ test('the real graph writer lock survives an awaited callback and releases on su
     await new Promise(resolve => setTimeout(resolve, 10));
     assert.ok(existsSync(lock), 'writer lock was released while input reads were pending');
     assert.equal(JSON.parse(readFileSync(join(lock, 'owner.json'), 'utf8')).pid, process.pid);
+    const waiters = [1, 2].map(id => withLock(() => assert.fail('reused publication must not write'), undefined, undefined,
+      () => { assert.ok(!existsSync(lock)); return { id }; }));
     release();
     assert.equal(await pending, 'completed');
+    assert.deepEqual(await Promise.all(waiters), [{ id: 1 }, { id: 2 }]);
+    const writer = withLock(async () => 'newer');
+    let probes = 0;
+    const missed = withLock(() => { assert.ok(existsSync(lock)); return 'repaired'; }, undefined, undefined,
+      () => { probes++; return null; });
+    await writer;
+    assert.equal(await missed, 'repaired');
+    assert.equal(probes, 1);
     assert.ok(!existsSync(lock));
     const failure = new Error('asynchronous input failure');
     await assert.rejects(withLock(async () => { await Promise.resolve(); throw failure; }), error => error === failure);

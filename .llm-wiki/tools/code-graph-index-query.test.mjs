@@ -435,6 +435,11 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
     const edited = run('build').contextSearch;
     assert.equal(edited.writtenRecords, 1);
     assert.equal(run('build', '--reuse-current').reusedCurrent, true);
+    const reuse = run('build', '--reuse-current', '--skip-typescript=true', '--timings');
+    assert.equal(reuse.reusedCurrent, true);
+    assert.ok(reuse.phasesMs.lockWait >= 0 && reuse.phasesMs.sourceSnapshot >= 0);
+    assert.equal(reuse.phasesMs.sourceInventory, undefined);
+    assert.equal(run('build', '--reuse-current').phasesMs, undefined);
     const damaged = new DatabaseSync(dbPath);
     try {
       assert.equal(damaged.prepare("SELECT title FROM context_search WHERE path='AGENTS.md'").get().title, 'Вторая');

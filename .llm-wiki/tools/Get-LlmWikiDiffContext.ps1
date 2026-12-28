@@ -16,11 +16,13 @@ param(
     [ValidateSet('Full', 'Brief', 'TestPlan')]
     [string]$Projection = 'Full',
     # Pass impact to the calling brief without a second JSON round trip.
-    [ref]$TaskBriefImpactOut
+    [ref]$TaskBriefImpactOut,
+    [ref]$TestPlanContractsOut
 )
 
 $ErrorActionPreference = 'Stop'
 if ($null -ne $TaskBriefImpactOut) { $TaskBriefImpactOut.Value = $null }
+if ($null -ne $TestPlanContractsOut) { $TestPlanContractsOut.Value = $null }
 if ($Projection -ne 'Full' -and $Format -ne 'Json') {
     throw 'A partial diff projection requires JSON output.'
 }
@@ -179,6 +181,9 @@ if ($reusedCompiledInput) {
 } else {
     . (Join-Path $PSScriptRoot 'Ensure-LlmWikiSqliteProjection.ps1')
     $combineImpact = $Projection -eq 'Brief' -and $null -ne $TaskBriefImpactOut -and -not $IncludeFrontendFeatures
+    $combineContracts = $Projection -eq 'TestPlan' -and $null -ne $TestPlanContractsOut -and -not $IncludeFrontendFeatures -and
+        @($changedPaths -match '^FoodDiary\.Web\.Client/|\.(?:ts|html)$').Count -gt 0 -and
+        (Test-Path -LiteralPath (Join-Path $wikiRoot 'generated/frontend-contract-index.json'))
     $compiledResult = Invoke-LlmWikiSqliteQuery -Arguments @{
         Action = 'compiled-context'
         CompiledMode = if ($combineImpact) { 'Brief' }
@@ -186,7 +191,9 @@ if ($reusedCompiledInput) {
             else { 'ChangedPaths' }
         ChangedPath = $changedPaths
         IncludeFrontendFeatures = [bool]$IncludeFrontendFeatures
+        IncludeTestPlanContracts = $combineContracts
     }
+    if ($combineContracts) { $TestPlanContractsOut.Value = $compiledResult.frontendContracts }
     if ($combineImpact) {
         $TaskBriefImpactOut.Value = [pscustomobject]@{
             result = $compiledResult.taskBriefImpact
