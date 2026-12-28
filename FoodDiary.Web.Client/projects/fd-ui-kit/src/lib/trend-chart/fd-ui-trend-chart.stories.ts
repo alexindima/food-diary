@@ -71,6 +71,21 @@ export const Composition: Story = {
     },
 };
 
+export const EmptyPeriod: Story = {
+    args: {
+        ...Composition.args,
+        categories: week.map(day => ({ label: day.label, values: [] })),
+    },
+    render: args => ({
+        props: args,
+        template: `
+            <fd-ui-trend-chart [title]="title" [categories]="categories" [axisUnit]="axisUnit" [referenceValue]="referenceValue">
+                <em fdTrendReferenceLabel>Goal {{ referenceValue }} kcal</em>
+            </fd-ui-trend-chart>
+        `,
+    }),
+};
+
 const lightDay = 1900;
 const regularDay = 2100;
 const activeDay = 2400;

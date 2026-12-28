@@ -40,6 +40,14 @@
     isolation: isolate;
 }
 
+.trend__reference-label {
+    position: absolute;
+    inset-inline-end: var(--fd-space-xxs);
+    z-index: var(--fd-bar-chart-reference-layer);
+    transform: translateY(calc(-100% - var(--fd-space-micro)));
+    pointer-events: none;
+}
+
 .trend__curve,
 .trend__overlay,
 .trend__targets {

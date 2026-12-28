@@ -87,8 +87,9 @@
 }
 
 .fd-ui-segmented-toggle--appearance-soft {
+    --soft-background: color-mix(in srgb, var(--fd-color-slate-400) 14%, transparent);
     justify-content: space-between;
-    background: color-mix(in srgb, var(--fd-color-slate-400) 14%, transparent);
+    background: var(--soft-background);
     border: var(--fd-border-muted);
     box-shadow: var(--fd-shadow-none);
 }
@@ -171,6 +172,57 @@
 
         .fd-ui-segmented-toggle__item {
             min-height: var(--fd-size-control-touch);
+        }
+    }
+}
+
+@media #{variables.$media-phone} {
+    :host(:where(.fd-ui-segmented-toggle-host--compact-surface))
+        .fd-ui-segmented-toggle--size-compact:where(.fd-ui-segmented-toggle--appearance-soft) {
+        // Keep the native controls and focus rings in flow. Only inset the painted surfaces.
+        position: relative;
+        isolation: isolate;
+        padding-block: 0;
+        background: transparent;
+        border: none;
+
+        &::before,
+        :where(.fd-ui-segmented-toggle__item)::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset-inline: 0;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        &::before {
+            inset-block: calc((var(--fd-size-control-touch) - var(--fd-size-control-sm)) / 2);
+            background: var(--soft-background);
+            border: var(--fd-border-muted);
+        }
+
+        .fd-ui-segmented-toggle__item {
+            --surface-inset: calc((var(--fd-size-control-touch) - var(--fd-size-control-xxs)) / 2);
+            position: relative;
+            isolation: isolate;
+            min-height: var(--fd-size-control-touch);
+            padding-block: var(--surface-inset);
+            font-size: var(--fd-text-body-nano-size);
+            background: transparent;
+            box-shadow: var(--fd-shadow-none);
+        }
+
+        :where(.fd-ui-segmented-toggle__item)::before {
+            inset-block: var(--surface-inset);
+            @media (prefers-reduced-motion: no-preference) {
+                transition: inherit;
+            }
+        }
+
+        :where(.fd-ui-segmented-toggle__item.is-active)::before {
+            background: var(--fd-segmented-toggle-active-background);
+            box-shadow: var(--fd-segmented-toggle-active-shadow);
         }
     }
 }

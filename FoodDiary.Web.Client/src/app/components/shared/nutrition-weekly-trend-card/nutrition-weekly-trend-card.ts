@@ -127,6 +127,10 @@ export class NutritionWeeklyTrendCardComponent {
             total: this.trendPoints().length,
         };
     });
+    // Stepped targets describe individual dates. A zero target shares the baseline with the missing-day marks.
+    protected readonly showGoalOnLine = computed(
+        () => this.average().count === 0 && this.varyingTargets() === null && (this.target() ?? 0) > 0,
+    );
     protected readonly selectedDate = linkedSignal(() => this.currentDateKey());
     protected readonly selectedPoint = computed(() => {
         const points = this.trendPoints();

@@ -239,6 +239,8 @@ Use this controlled chart for short, evenly spaced periods such as three or seve
 It shares the categorical axis and reference surface with `fd-ui-bar-chart`.
 The existing bar chart supports grouped comparisons and dense datasets.
 
+For a single horizontal reference, project a localized `<span fdTrendReferenceLabel>…</span>` into the chart. The label follows the reference scale and leaves the date buttons clickable. Supply it only when the plot has room. With varying daily targets, show the selected day's target in the caller's summary.
+
 - Set `title` to a localized group name and `categories` to a readonly array of `FdUiBarChartCategory`.
 - A newline in a category label separates the small caption from the main label, for example `Mon\n16`. Provide a localized `ariaLabel` for each date, especially a date with no records.
 - In `mode="bars"` each column stacks its nonnegative values in order and shows their sum. Supply parts in the same unit as the total. In `mode="line"` supply one value per date or set `multipleLines` for independent series. Keep the order consistent and supply null for each missing observation. All series share one unit.
@@ -828,6 +830,8 @@ Segmented toggle control.
 - `fullWidth?: boolean`
 - `fitContent?: boolean` (sizes the host to its segments for compact inline compositions)
 - `shrinkItems?: boolean`
+
+On a compact soft toggle, the host class `fd-ui-segmented-toggle-host--compact-surface` keeps the buttons at least 44px high below 768px. The visible track starts at 32px and the selected surface at 28px. The dashboard uses this for its three-day and seven-day choices.
 
 Supply `FdUiSegmentedToggleOption<Value>[]` with a string literal union to carry that union through the selected value and selection event.
 

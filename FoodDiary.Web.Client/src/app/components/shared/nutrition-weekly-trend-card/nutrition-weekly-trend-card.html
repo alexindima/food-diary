@@ -1,4 +1,10 @@
-<section class="nutrition-trend" [attr.aria-label]="'NUTRITION_TREND.TITLE' | translate">
+@let mean = interactive() ? average() : null;
+@let periodLabel = mean ? ((mean.count ? 'NUTRITION_TREND.AVERAGE' : 'NUTRITION_TREND.NO_PERIOD') | translate: mean) : null;
+<section
+    class="nutrition-trend"
+    [class.nutrition-trend--interactive]="interactive()"
+    [attr.aria-label]="'NUTRITION_TREND.TITLE' | translate"
+>
     <div class="nutrition-trend__header fd-row fd-align-center fd-gap-xs">
         <div class="nutrition-trend__back" [hidden]="!activeNutrient()">
             <fd-ui-button
@@ -21,10 +27,12 @@
                 interactive() ? ((activeNutrient() ? 'NUTRITION_TREND.LINE_NOTE' : 'NUTRITION_TREND.STACK_NOTE') | translate) : null
             "
         />
+        <div class="nutrition-trend__period fd-ui-text-muted">{{ periodLabel }}</div>
         <fd-ui-segmented-toggle
             class="nutrition-trend__range"
             size="compact"
             appearance="soft"
+            [class.fd-ui-segmented-toggle-host--compact-surface]="interactive()"
             [class.nutrition-trend__range--interactive]="interactive()"
             [fullWidth]="interactive()"
             [fitContent]="!interactive()"
@@ -36,17 +44,19 @@
         />
     </div>
 
-    @if (interactive()) {
-        @let mean = average();
+    @if (mean) {
         @let unit = unitKey() | translate;
         @let goal = target();
+        @let onLine = showGoalOnLine();
         <div class="nutrition-trend__content nutrition-trend__content--interactive">
             <div class="nutrition-trend__chart">
-                <div class="nutrition-trend__summary fd-row fd-justify-between fd-gap-xs">
+                <div
+                    class="nutrition-trend__summary fd-row fd-justify-between fd-gap-xs"
+                    [class.nutrition-trend__summary--empty]="!mean.count"
+                    [class.nutrition-trend__summary--on-line]="onLine"
+                >
                     <div class="fd-stack fd-gap-micro">
-                        <div class="fd-ui-text-muted">
-                            {{ (mean.count ? 'NUTRITION_TREND.AVERAGE' : 'NUTRITION_TREND.NO_PERIOD') | translate: mean }}
-                        </div>
+                        <div class="nutrition-trend__period-detail fd-ui-text-muted">{{ periodLabel }}</div>
                         <div class="nutrition-trend__average">
                             <strong class="nutrition-trend__average-value">{{ mean.label ?? '—' }}</strong>
                             <span [hidden]="!mean.count">{{ unit }}</span>
@@ -71,7 +81,11 @@
                     [allowZeroReference]="true"
                     [connectReferenceGaps]="true"
                     (categorySelected)="selectDay($event)"
-                />
+                >
+                    @if (onLine) {
+                        <span fdTrendReferenceLabel class="nutrition-trend__line-label">{{ targetLabel() }}</span>
+                    }
+                </fd-ui-trend-chart>
             </div>
             @if (selectedDay(); as day) {
                 <fd-nutrition-trend-day

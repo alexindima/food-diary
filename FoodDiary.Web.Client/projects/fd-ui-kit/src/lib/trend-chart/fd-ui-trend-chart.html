@@ -12,6 +12,9 @@
         <fd-ui-bar-chart-axis class="trend__axis" aria-hidden="true" [axisUnit]="axisUnit()" [tickLabels]="tickLabels()" />
     }
     <fd-ui-bar-chart-surface class="trend__surface" [tickLabels]="tickLabels()" [referenceLineViews]="references()">
+        <div class="trend__reference-label" [hidden]="!references().length" [style.top.%]="references()[0]?.top">
+            <ng-content select="[fdTrendReferenceLabel]" />
+        </div>
         @for (path of paths(); track $index) {
             <svg
                 viewBox="0 0 100 100"

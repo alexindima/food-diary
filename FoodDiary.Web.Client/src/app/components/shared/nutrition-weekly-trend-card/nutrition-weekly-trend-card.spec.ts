@@ -408,6 +408,34 @@ describe('Nutrition trend metric selection', () => {
     });
 });
 
+it('offers a single goal on the line only for an empty range and counts an explicit zero as a record', async () => {
+    const fixture = await setupInteractiveAsync();
+    const host = fixture.nativeElement as HTMLElement;
+    const empty = { date: FIRST_VISIBLE_DAY, calories: 0, calorieGoal: DAILY_GOAL };
+    const last = { ...empty, date: LATEST_VISIBLE_DAY };
+    const label = (): Element | null => host.querySelector('.trend__reference-label .nutrition-trend__line-label');
+
+    fixture.componentRef.setInput('points', [empty, last]);
+    fixture.detectChanges();
+    expect(label()?.textContent).toContain('2,258');
+    expect(host.querySelectorAll(DAY_BUTTON)).toHaveLength(2);
+
+    fixture.componentRef.setInput('points', [{ ...empty, hasEntries: true }, last]);
+    fixture.detectChanges();
+    expect(label()).toBeNull();
+    expect(host.querySelector('.nutrition-trend__average-value')?.textContent.trim()).toBe('0');
+
+    fixture.componentRef.setInput('points', [{ ...empty, calorieGoal: BASE_CALORIES }, last]);
+    fixture.detectChanges();
+    expect(label()).toBeNull();
+    expect(host.querySelector('.nutrition-trend__target')?.textContent).toContain('2,258');
+
+    fixture.componentRef.setInput('points', [{ ...last, calorieGoal: null }]);
+    fixture.detectChanges();
+    expect(label()).toBeNull();
+    expect(host.querySelector('.nutrition-trend__target')?.hasAttribute('hidden')).toBe(true);
+});
+
 it('keeps gaps selectable but averages only recorded days, including explicit zeros', async () => {
     const fixture = await setupInteractiveAsync();
     const host = fixture.nativeElement as HTMLElement;

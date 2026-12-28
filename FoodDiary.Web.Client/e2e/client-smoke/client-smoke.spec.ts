@@ -1875,6 +1875,68 @@ async function expectEntryInsetsAsync(bar: Locator, inset: number): Promise<void
     expect(face.x - row.x).toBeCloseTo(inset);
     expect(row.y + row.height - face.y - face.height).toBeCloseTo(inset);
 }
+
+async function expectTrendGoalPositionAsync(card: Locator, days: number, position: 'line' | 'summary'): Promise<void> {
+    const range = card.locator(`.nutrition-trend__range button[value="${days}"]`);
+    await range.tap();
+    await expect(range).toHaveAttribute('aria-checked', 'true');
+    await expect(range).toHaveCSS('height', '44px');
+    const chart = card.locator('fd-ui-trend-chart');
+    await expect(chart.locator('.trend__column')).toHaveCount(days);
+    const goal = 'Goal 1,900 kcal';
+    const lineGoal = chart.getByText(goal, { exact: true });
+    const summaryGoal = card.locator('.nutrition-trend__summary .nutrition-trend__target');
+    const average = card.locator('.nutrition-trend__average-value');
+    if (position === 'line') {
+        await expect(summaryGoal).toBeHidden();
+        await expect(average).toBeHidden();
+        await expect(lineGoal).toBeVisible();
+        await expect(lineGoal).toHaveCSS('font-style', 'italic');
+        const label = await dashboardBoundsAsync(lineGoal);
+        const line = await dashboardBoundsAsync(chart.locator('.fd-ui-bar-chart__reference-line'));
+        expect(label.y + label.height).toBeLessThanOrEqual(line.y);
+    } else {
+        await expect(lineGoal).toBeHidden();
+        await expect(summaryGoal).toBeVisible();
+        await expect(summaryGoal).toHaveText(goal);
+        await expect(summaryGoal).toHaveCSS('font-style', 'italic');
+        await expect(average).toBeVisible();
+        await expect(average).toHaveText('1,800');
+        const left = await dashboardBoundsAsync(average);
+        const right = await dashboardBoundsAsync(summaryGoal);
+        expect(left.x + left.width).toBeLessThan(right.x);
+        expect(right.y).toBeLessThan(left.y + left.height);
+    }
+}
+
+async function expectMobileTrendGoalsAsync(page: Page, style: 'modern' | 'classic'): Promise<void> {
+    await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+    const user = { ...createUser(), uiStyle: style, dashboardLayout: { setupHintDismissed: true } };
+    const session = await installClientAuthApiAsync(page, user);
+    session.authenticated = true;
+    let snapshot = createDashboardRegressionSnapshot(null);
+    await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
+    await page.goto('/dashboard');
+    await expect(page.locator('html')).toHaveAttribute('data-ui-style', style);
+    const card = page.locator('fd-nutrition-weekly-trend-card');
+    await card.scrollIntoViewIfNeeded();
+    await expectTrendGoalPositionAsync(card, DASHBOARD_WEEK_DAYS, 'line');
+    await page.setViewportSize({ width: MINIMUM_MOBILE_WIDTH, height: 752 });
+    await expectTrendGoalPositionAsync(card, DASHBOARD_SHORT_TREND_DAYS, 'line');
+    await expectNoHorizontalOverflowAsync(page);
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(card.locator('.nutrition-trend__line-label')).toBeHidden();
+    await expect(card.locator('.nutrition-trend__summary .nutrition-trend__target')).toBeVisible();
+    await page.setViewportSize({ width: DASHBOARD_MOBILE_WIDTH, height: 752 });
+
+    snapshot = createDashboardRegressionSnapshot(0);
+    await page.reload();
+    await card.scrollIntoViewIfNeeded();
+    await expectTrendGoalPositionAsync(card, DASHBOARD_WEEK_DAYS, 'summary');
+    await expectTrendGoalPositionAsync(card, DASHBOARD_SHORT_TREND_DAYS, 'line');
+    await expectTrendGoalPositionAsync(card, DASHBOARD_WEEK_DAYS, 'summary');
+}
+
 // Dashboard regressions run with intercepted APIs; no local diary is changed.
 test.describe('phone card density', () => {
     const desktopStart = 768;
@@ -1882,6 +1944,9 @@ test.describe('phone card density', () => {
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 386, height: 752 } });
 
     for (const style of ['modern', 'classic'] as const) {
+        test(`places the ${style} nutrition goal above the line only for an empty period`, async ({ page }) =>
+            expectMobileTrendGoalsAsync(page, style));
+
         test(`keeps touch targets inside compact ${style} cards below 768px`, async ({ page }) => {
             const user = { ...createUser(), uiStyle: style, dashboardLayout: { setupHintDismissed: true } };
             const session = await installClientAuthApiAsync(page, user);
@@ -4049,7 +4114,7 @@ test.describe('dashboard regression writes', () => {
     });
 });
 
-function createDashboardRegressionSnapshot(): Record<string, unknown> {
+function createDashboardRegressionSnapshot(recordedDayIndex: number | null = DASHBOARD_PREVIOUS_DAY_INDEX): Record<string, unknown> {
     return {
         ...createDashboardSnapshot(),
         tdeeInsight: createTdeeInsight(),
@@ -4071,7 +4136,7 @@ function createDashboardRegressionSnapshot(): Record<string, unknown> {
         })),
         weeklyCalories: Array.from({ length: DASHBOARD_WEEK_DAYS }, (_, index) => ({
             date: `2026-04-${DASHBOARD_WEEK_START_DAY + index}`,
-            ...(index === DASHBOARD_PREVIOUS_DAY_INDEX ? DASHBOARD_RECORDED_DAY : DASHBOARD_EMPTY_DAY),
+            ...(index === recordedDayIndex ? DASHBOARD_RECORDED_DAY : DASHBOARD_EMPTY_DAY),
         })),
     };
 }

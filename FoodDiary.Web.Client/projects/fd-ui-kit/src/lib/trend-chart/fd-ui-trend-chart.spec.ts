@@ -60,7 +60,9 @@ describe('FdUiTrendChartComponent', () => {
         expect(find('.trend__column').style.getPropertyValue('--level')).toBe('93.75%');
         expect(host().querySelectorAll('.trend__bar > span')).toHaveLength(SEGMENTS);
         expect(find('.trend__bar > span').style.height).toMatch(/^66\.66/);
-        expect(Number.parseFloat(find('.fd-ui-bar-chart__reference-line').style.top)).toBeCloseTo(TOP);
+        const referenceTop = find('.fd-ui-bar-chart__reference-line').style.top;
+        expect(Number.parseFloat(referenceTop)).toBeCloseTo(TOP);
+        expect(find('.trend__reference-label').style.top).toBe(referenceTop);
     });
 
     it('uses the highest daily reference on a common scale, stepping or leaving gaps by category', () => {
@@ -69,6 +71,7 @@ describe('FdUiTrendChartComponent', () => {
         fixture.componentRef.setInput('referenceValues', [highest, ENERGY, null]);
         fixture.detectChanges();
         expect(host().querySelector('.fd-ui-bar-chart__reference-line')).toBeNull();
+        expect(find('.trend__reference-label').hidden).toBe(true);
         expect(find('.fd-ui-bar-chart__axis-label').textContent.trim()).toBe(String(highest));
         expect(host().querySelector('.trend__targets path')?.getAttribute('d')).toMatch(/^M0,0H[\d.]+V50H[\d.]+$/);
         fixture.componentRef.setInput('referenceValues', [highest, 0, ENERGY]);

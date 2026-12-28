@@ -290,3 +290,74 @@
         flex-wrap: wrap;
     }
 }
+
+.nutrition-trend__period,
+.nutrition-trend__line-label {
+    display: none;
+}
+
+@media #{variables.$media-phone} {
+    .nutrition-trend--interactive {
+        padding: var(--fd-space-sm) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);
+
+        .nutrition-trend__header {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: var(--fd-space-micro) var(--fd-space-xxs);
+            margin-bottom: var(--fd-space-xxs);
+        }
+
+        fd-dashboard-widget-header {
+            grid-area: 1 / 1 / 2 / 3;
+        }
+
+        .nutrition-trend__back:where(:not([hidden])) {
+            grid-area: 1 / 1;
+            margin-block: calc(0px - var(--fd-space-sm));
+
+            + fd-dashboard-widget-header {
+                grid-column-start: 2;
+            }
+        }
+
+        .nutrition-trend__period {
+            display: block;
+            grid-area: 2 / 1 / 3 / 3;
+            font-size: var(--fd-text-helper-size);
+            line-height: var(--fd-text-body-sm-line-height);
+        }
+
+        .nutrition-trend__range {
+            grid-area: 1 / 3 / 3 / 4;
+        }
+
+        .nutrition-trend__content {
+            row-gap: var(--fd-space-card-inset-x);
+        }
+
+        .nutrition-trend__summary {
+            align-items: center;
+            margin-bottom: 0;
+        }
+
+        .nutrition-trend__period-detail,
+        .nutrition-trend__summary--empty .nutrition-trend__average,
+        .nutrition-trend__summary--on-line {
+            display: none;
+        }
+
+        .nutrition-trend__target,
+        .nutrition-trend__line-label {
+            margin: 0;
+            font-size: var(--fd-text-helper-size);
+            font-style: italic;
+            font-weight: var(--fd-font-weight-medium);
+            line-height: var(--fd-text-helper-line-height);
+        }
+
+        .nutrition-trend__line-label {
+            display: block;
+            color: color-mix(in srgb, var(--fd-color-text-muted) 78%, var(--fd-color-text));
+        }
+    }
+}
