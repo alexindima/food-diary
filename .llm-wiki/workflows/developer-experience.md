@@ -243,6 +243,8 @@ The Development MCP keeps an additional bounded in-memory cache for successful
 read-only Wiki results. The brief and test plan share a scoped snapshot.
 Live discovery through `get_development_context` checks the complete
 worktree fingerprint for ranked SQLite candidates and optional flow expansion.
+Supply `query`, `intent` or both. When only one is supplied, MCP uses its
+text for search and planning. Explicitly blank values are invalid.
 A unique exact filename or stem can anchor the plan. Cross-module contract links
 remain separate from the planning scope. Set `navigationOnly` to skip the brief
 and test planner during live discovery. Entries expire after two minutes.

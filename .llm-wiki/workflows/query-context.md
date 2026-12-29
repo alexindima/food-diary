@@ -104,6 +104,11 @@ alternative, missing name or duplicate still calls for a closer look.
 Compact MCP navigation favors a specific cross-module operation over shared
 IDs with more consumer areas than the sample can show. Check
 `compactOmittedLinks` and use `includeDetailedContext` to inspect those links.
+Path limits in `truncationReasons` apply to the visible links. For tests,
+name one operation and its caller, for example `IRecentItemUsageRecorder
+CreateMealCommandHandler tests`. That operation keeps the larger test
+sample, even when multiple sources match. A named integration suite stays
+visible ahead of incidental tests.
 For a broad list, navigation can show twenty source paths and use twelve
 sources for contract discovery. Follow `additionalContractSymbols` with a
 focused query to inspect contracts beyond the six sampled links.

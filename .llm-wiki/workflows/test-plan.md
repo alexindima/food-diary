@@ -140,7 +140,10 @@ in-memory cache first. After expiry or a restart, PowerShell can reuse a
 pending plan from the Git checkout's query cache. It checks verification
 receipts and their evidence before lookup. Executed checks, valid receipts
 and mutable baseline refs bypass this reuse. The key includes the full
-workspace content fingerprint, graph fingerprint and detected prerequisites.
+workspace content fingerprint, the catalog, symbol and frontend indexes,
+the graph fingerprint when present and detected prerequisites. An incomplete
+graph publication bypasses the disk cache. When both graph and marker are
+absent, the planner can use a private SQLite projection of the indexes.
 Changing the order of the same paths or rephrasing the objective can reuse
 this plan. Proposed paths remain a separate input because directories can
 select tests directly. The key uses the planner's rules for database,
@@ -155,7 +158,9 @@ plan is separate.
 The test-plan diff checks the catalog, C# and frontend source hashes before
 reading module ownership and .NET projects from SQLite. It ranks all matching
 projects before selecting test commands. Git still supplies tracked and new
-test files under the configured test roots.
+test files under the configured test roots. Before caching a new standalone
+MCP plan, the server rechecks the snapshot including planner inputs. Those
+extra dependencies do not expand the proposed changes.
 
 `-Verbose` reports phase durations without changing JSON output.
 

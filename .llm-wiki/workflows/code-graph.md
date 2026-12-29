@@ -176,9 +176,14 @@ counts and ownership check. The writer waits for both checks before committing.
 A changed worktree rolls back the projection and any ownership repairs
 together. The profile times for these two checks overlap.
 
-If the worktree changes during a build, the retry enumerates Git paths again,
-including new files, documentation and project ownership inputs. Concurrent
-discovery calls on one MCP process wait for the active refresh and check the
+If the worktree changes during a build, the writer rolls back and checks for
+a stable snapshot under the lock. That check supplies the initial snapshot
+for one retry. The retry enumerates Git paths again, including new files,
+documentation and project ownership inputs, and repeats the final check.
+Each snapshot hashes changed files in ordinal path order. Only missing
+files get the deletion marker.
+
+Concurrent discovery calls on one MCP process wait for the active refresh and check the
 result against their own snapshot before requesting another build. The gate
 protects publication only. Independent searches can finish in either order.
 Each caller checks freshness again before returning its navigation results.
@@ -202,13 +207,16 @@ SQLite retains automatic checkpoints at 65,536 pages and on last close.
 If maintenance is busy or interrupted, committed frames remain in the WAL.
 Never discard the WAL separately from its database. Profile the foreground
 commit and subsequent checkpoint separately when comparing response times.
-During automatic recovery of the compiled test-plan projection, Node reads
-the result directly. That recovery skips the separate PowerShell reader build
-and repeats the original readiness check.
+When a test plan needs a missing or stale compiled projection, Node loads
+the required generated indexes into an in-memory SQLite database, repeats
+the source hash checks and closes the database after the query. The shared
+source graph remains untouched.
 MCP already has its own SQLite reader. After a successful build, a save
 can overtake publication. MCP checks the published fingerprint against SQLite
 and retries once if the new worktree settles. A further change invalidates
-the result.
+the result. A changed snapshot after a slow navigation or failed build can
+still use a matching graph published by another process. This last read
+has a three-second budget and cannot start a writer.
 
 Input discovery and source reads use at most eight concurrent file operations.
 Local incremental Windows builds with at least 8192 paths can split metadata
