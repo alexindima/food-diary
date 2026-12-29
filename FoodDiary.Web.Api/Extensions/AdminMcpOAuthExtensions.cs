@@ -59,6 +59,15 @@ internal static class AdminMcpOAuthExtensions {
         }
     }
 
+    private static async Task EnsureAdminScopesAsync(
+        IOpenIddictScopeManager scopes, string resource, CancellationToken cancellationToken) {
+        foreach (string name in AdminMcpAccess.Scopes) {
+            if (await scopes.FindByNameAsync(name, cancellationToken) is null) {
+                await scopes.CreateAsync(new OpenIddictScopeDescriptor { Name = name, Resources = { resource } }, cancellationToken);
+            }
+        }
+    }
+
     extension(WebApplication app) {
         public async Task InitializeAdminMcpOAuthAsync(CancellationToken cancellationToken) {
             if (app.Services.GetService<AdminMcpOptions>() is not { } options) {
@@ -68,11 +77,7 @@ internal static class AdminMcpOAuthExtensions {
             await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
             string resource = scope.ServiceProvider.GetRequiredService<AdminMcpAuthorizationSettings>().Resource.AbsoluteUri;
             IOpenIddictScopeManager scopes = scope.ServiceProvider.GetRequiredService<IOpenIddictScopeManager>();
-            foreach (string name in AdminMcpAccess.Scopes) {
-                if (await scopes.FindByNameAsync(name, cancellationToken) is null) {
-                    await scopes.CreateAsync(new OpenIddictScopeDescriptor { Name = name, Resources = { resource } }, cancellationToken);
-                }
-            }
+            await EnsureAdminScopesAsync(scopes, resource, cancellationToken);
 
             IOpenIddictApplicationManager applications = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
             var client = new OpenIddictApplicationDescriptor {
