@@ -3,4 +3,5 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.DeleteMealPlan;
 
-public record DeleteMealPlanCommand(Guid? UserId, Guid PlanId) : ICommand<Result>, IUserRequest;
+public sealed record DeleteMealPlanCommand(
+    Guid? UserId, Guid PlanId, string? ExpectedScheduleRevision) : ICommand<Result>, IUserRequest;

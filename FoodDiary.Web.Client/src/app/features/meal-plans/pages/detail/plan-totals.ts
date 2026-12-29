@@ -25,6 +25,9 @@ export class PlanTotalsComponent {
     public readonly target = input<number | null | undefined>();
     public readonly shopping = output();
     protected readonly language = injectCurrentLanguage();
-    protected readonly macros = computed(() => MACROS.map(macro => ({ ...macro, value: totalOf(this.day().meals, macro.key) })));
+    protected readonly macros = computed(() => {
+        const day = this.day();
+        return day.hasUnavailableMeals ? [] : MACROS.map(macro => ({ ...macro, value: totalOf(day.meals, macro.key) }));
+    });
     protected readonly complete = computed(() => this.macros().every(m => m.value !== null) && this.macros().some(m => (m.value ?? 0) > 0));
 }

@@ -90,6 +90,8 @@ public partial class MealPlansFeatureTests {
     public async Task Schedule_StaleTabCannotMoveFinishOrReplaceCurrentSchedule() {
         var owner = Guid.NewGuid();
         var source = MealPlan.CreateCurated("Menu", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Oats", 1, []);
+        source.AddDay(1).AddMeal(MealType.Breakfast, recipe.Id, 1).SetRecipeSnapshot(recipe);
         var repository = new StubMealPlanRepository(source);
         var transaction = new InlineCatalogTransaction();
         ICurrentUserAccessService access = CreateCurrentUserAccessService();
@@ -109,6 +111,63 @@ public partial class MealPlansFeatureTests {
         Assert.Equal(current.ScheduleRevision, repository.AddedPlan?.ToModel().ScheduleRevision);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Start_LegacyCopyWithMissingOrEmptyDay_DoesNotReplaceActiveSchedule(bool hasEmptyDay) {
+        var owner = UserId.New();
+        var saved = MealPlan.CreateForUser(owner, "Old menu", description: null, DietType.Balanced, 2, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Oats", 1, []);
+        saved.AddDay(1).AddMeal(MealType.Breakfast, recipe.Id, 1).SetRecipeSnapshot(recipe);
+        if (hasEmptyDay) {
+            saved.AddDay(2);
+        }
+        string revision = new('a', 64);
+        IMealPlanWriteRepository repository = Substitute.For<IMealPlanWriteRepository>();
+        repository.GetActiveScheduleRevisionAsync(owner, Arg.Any<CancellationToken>()).Returns(revision);
+        repository.GetPersonalAsync(saved.Id, owner, bySource: false, includeDays: true, Arg.Any<CancellationToken>()).Returns(saved);
+        var handler = new StartMealPlanCommandHandler(repository, CreateCurrentUserAccessService(), new InlineCatalogTransaction());
+
+        ResultAssert.Failure(await handler.Handle(
+            new StartMealPlanCommand(owner.Value, saved.Id.Value, new DateOnly(2028, 3, 1), revision), CancellationToken.None),
+            "MealPlan.RecipeUnavailable");
+        Assert.Null(saved.StartDate);
+        await repository.DidNotReceive().FinishOtherAsync(owner, saved.Id, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task UnavailableMeals_PreventAdoptionAndStartButAllowFinishingAnExistingPlan() {
+        var owner = UserId.New();
+        var source = MealPlan.CreateCurated("Menu", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        MealPlanMeal meal = source.AddDay(1).AddMeal(MealType.Dinner, RecipeId.New(), 1);
+        var repository = new StubMealPlanRepository(source);
+        var transaction = new InlineCatalogTransaction();
+        ICurrentUserAccessService access = CreateCurrentUserAccessService();
+        var start = new StartMealPlanCommandHandler(repository, access, transaction);
+        var save = new AdoptMealPlanCommandHandler(repository, access, transaction);
+        var initial = new StartMealPlanCommand(owner.Value, source.Id.Value, new DateOnly(2028, 3, 1), MealPlanScheduleRevision.None);
+        ResultAssert.Failure(await save.Handle(new AdoptMealPlanCommand(owner.Value, source.Id.Value), CancellationToken.None),
+            "MealPlan.RecipeUnavailable");
+        ResultAssert.Failure(await start.Handle(initial, CancellationToken.None), "MealPlan.RecipeUnavailable");
+        Assert.Null(repository.AddedPlan);
+
+        meal.SetRecipeSnapshot(new MealPlanRecipeSnapshot(meal.RecipeId, "Dinner", 1, []));
+        MealPlanModel active = ResultAssert.Success(await start.Handle(initial, CancellationToken.None));
+        MealPlan personal = Assert.IsType<MealPlan>(repository.AddedPlan);
+        Assert.Single(Assert.Single(personal.Days).Meals).SetRecipeSnapshot(snapshot: null);
+        var move = new StartMealPlanCommand(owner.Value, active.Id, initial.StartDate.AddDays(1), active.ScheduleRevision);
+        ResultAssert.Failure(await start.Handle(move, CancellationToken.None), "MealPlan.RecipeUnavailable");
+        Assert.Equal(initial.StartDate, personal.StartDate);
+        MealPlanDayModel unavailable = Assert.Single(personal.ToModel().Days);
+        Assert.True(unavailable.HasUnavailableMeals);
+        Assert.Empty(unavailable.Meals);
+
+        var finish = new FinishMealPlanCommandHandler(repository, access, transaction);
+        ResultAssert.Success(await finish.Handle(
+            new FinishMealPlanCommand(owner.Value, active.Id, active.ScheduleRevision), CancellationToken.None));
+        Assert.Null(personal.StartDate);
+    }
+
     [Fact]
     public void ReadPlan_SortsMealsChronologicallyAndPreservesMissingNutrientsAndRealZeroes() {
         static MealPlanMealReadModel Meal(string type, double? calories) =>
@@ -120,6 +179,10 @@ public partial class MealPlansFeatureTests {
         var source = new MealPlanReadModel(Guid.NewGuid(), UserId: null, "Menu", Description: null, "Balanced",
             1, 2100, IsCurated: true, [day]);
         MealPlanModel model = source.ToModel();
+        Assert.False(Assert.Single(model.Days).HasUnavailableMeals);
+        MealPlanModel incomplete = (source with { Days = [day with { HasUnavailableMeals = true, Meals = [dinner] }] }).ToModel();
+        Assert.True(Assert.Single(incomplete.Days).HasUnavailableMeals);
+        Assert.Null(incomplete.AverageCaloriesPerDay);
         IReadOnlyList<MealPlanMealModel> meals = Assert.Single(model.Days).Meals;
         Assert.Multiple(
             () => Assert.Equal(["Breakfast", "Lunch", "Snack", "Dinner", "Other"], meals.Select(meal => meal.MealType), StringComparer.Ordinal),

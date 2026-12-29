@@ -68,8 +68,7 @@
                     icon="shopping_cart"
                     [disabled]="pendingAction() !== null"
                     [disabledReason]="'MEAL_PLANS.ACTION_PENDING' | translate"
-                    [loading]="pendingAction() === 'shopping'"
-                    (click)="generateShoppingList.emit()"
+                    (click)="shopping.emit()"
                 >
                     {{ 'MEAL_PLANS.GENERATE_SHOPPING_LIST' | translate }}
                 </fd-ui-button>

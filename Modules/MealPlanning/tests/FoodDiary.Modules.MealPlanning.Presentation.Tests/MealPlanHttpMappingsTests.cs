@@ -101,7 +101,10 @@ public sealed class MealPlanHttpMappingsTests {
     [Fact]
     public void MealPlanSummaryModelList_ToHttpResponse_MapsAllItems() {
         var models = new List<MealPlanSummaryModel> {
-            new(Guid.NewGuid(), "Balanced", "Description", "Balanced", 7, 2200, IsCurated: true, 12),
+            new(Guid.NewGuid(), "Balanced", "Description", "Balanced", 7, 2200, IsCurated: true, 12) {
+                StartDate = new DateOnly(2028, 2, 29),
+                ScheduleRevision = new string('b', 64),
+            },
             new(Guid.NewGuid(), "Low carb", Description: null, "LowCarb", 5, TargetCaloriesPerDay: null, IsCurated: false, 8),
         };
 
@@ -116,6 +119,8 @@ public sealed class MealPlanHttpMappingsTests {
             () => Assert.Equal(7, responses[0].DurationDays),
             () => Assert.Equal(2200, responses[0].TargetCaloriesPerDay),
             () => Assert.True(responses[0].IsCurated),
+            () => Assert.Equal(models[0].ScheduleRevision, responses[0].ScheduleRevision),
+            () => Assert.Null(responses[1].ScheduleRevision),
             () => Assert.Equal(12, responses[0].TotalRecipes),
             () => Assert.Null(responses[1].TargetCaloriesPerDay));
     }
@@ -147,7 +152,7 @@ public sealed class MealPlanHttpMappingsTests {
                             Proteins: 20,
                             Fats: 8,
                             Carbs: 40),
-                    ]),
+                    ]) { HasUnavailableMeals = true },
             ]);
 
         MealPlanHttpResponse response = model.ToHttpResponse();
@@ -158,6 +163,7 @@ public sealed class MealPlanHttpMappingsTests {
             () => Assert.Equal(2100, response.TargetCaloriesPerDay));
         MealPlanDayHttpResponse day = Assert.Single(response.Days);
         Assert.Equal(1, day.DayNumber);
+        Assert.True(day.HasUnavailableMeals);
         MealPlanMealHttpResponse meal = Assert.Single(day.Meals);
         Assert.Multiple(
             () => Assert.Equal(mealId, meal.Id),

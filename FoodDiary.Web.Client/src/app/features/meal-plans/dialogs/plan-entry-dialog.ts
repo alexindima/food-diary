@@ -1,23 +1,28 @@
 import { NgOptimizedImage } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { map } from 'rxjs';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { catchError, EMPTY, map, type Observable, throwError } from 'rxjs';
 
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
 import { roundNutrient } from '../../../shared/lib/nutrition-form.utils';
+import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanDiaryFacade } from '../lib/meal-plan-diary.facade';
 import { buildMealNutritionItems } from '../lib/meal-plan-view.mapper';
 import type { MenuMeal } from '../lib/plan-calendar';
 import { injectPlanAction } from './plan-action';
 export type PlanEntryDialogData = { meal: MenuMeal; date: string; caption: string; readonly: boolean };
+export type PlanEntryDialogResult = 'reloadDiary' | 'reloadPlan';
 const MAX_SERVINGS = 100;
 const PORTION_STEP = 0.5;
 
@@ -30,9 +35,11 @@ const PORTION_STEP = 0.5;
 })
 export class PlanEntryDialogComponent {
     protected readonly data = inject<PlanEntryDialogData>(FD_UI_DIALOG_DATA);
-    protected readonly ref = inject<FdUiDialogRef<PlanEntryDialogComponent, boolean>>(FdUiDialogRef);
+    protected readonly ref = inject<FdUiDialogRef<PlanEntryDialogComponent, PlanEntryDialogResult>>(FdUiDialogRef);
     private readonly diary = inject(MealPlanDiaryFacade);
     private readonly lookup = inject(RECIPE_LOOKUP);
+    private readonly toast = inject(FdUiToastService);
+    private readonly translate = inject(TranslateService);
 
     protected readonly language = injectCurrentLanguage();
 
@@ -76,18 +83,36 @@ export class PlanEntryDialogComponent {
         this.servings.update(current => Math.max(PORTION_STEP, Math.min(MAX_SERVINGS, current + step)));
     }
     protected save(): void {
-        if (this.data.readonly || this.data.date.length === 0) {
+        if (this.action.busy() || this.data.readonly || this.data.date.length === 0) {
             return;
         }
         const entry = this.meal.entry;
-        if (entry !== null && this.confirming()) {
-            this.action.submit(this.diary.remove(entry).pipe(map(() => true)), 'MEAL_PLANS.UI.WRITE_ERROR', 'MEAL_PLANS.UI.REMOVED');
-            return;
-        }
+        const removing = entry !== null && this.confirming();
+        const request: Observable<unknown> = removing
+            ? this.diary.remove(entry)
+            : this.diary.save(this.meal, this.data.date, this.servings(), entry);
         this.action.submit(
-            this.diary.save(this.meal, this.data.date, this.servings(), entry).pipe(map(() => true)),
+            request.pipe(
+                map((): PlanEntryDialogResult => 'reloadDiary'),
+                catchError((error: unknown) => this.handleConflict(error)),
+            ),
             'MEAL_PLANS.UI.WRITE_ERROR',
-            'MEAL_PLANS.UI.SAVED',
+            removing ? 'MEAL_PLANS.UI.REMOVED' : 'MEAL_PLANS.UI.SAVED',
         );
+    }
+    private handleConflict(error: unknown): Observable<never> {
+        if (
+            !(error instanceof HttpErrorResponse) ||
+            (error.status !== HTTP_STATUS.Conflict && !(error.status === HTTP_STATUS.NotFound && this.meal.entry !== null))
+        ) {
+            return throwError(() => error);
+        }
+        const body = getRecordProperty(error, 'error');
+        const code = getStringProperty(body, 'error') ?? getStringProperty(body, 'code');
+        const recipeChanged = code === 'Recipe.ServingConflict';
+        this.toast.error(this.translate.instant(recipeChanged ? 'MEAL_PLANS.UI.RECIPE_CONFLICT' : 'MEAL_PLANS.UI.ENTRY_CONFLICT'));
+        // The recipe revision comes from the menu, while recorded servings come from the diary.
+        this.ref.close(recipeChanged ? 'reloadPlan' : 'reloadDiary');
+        return EMPTY;
     }
 }

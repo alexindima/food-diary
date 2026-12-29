@@ -22,7 +22,7 @@ import { entityId, type MealPlanId, type ShoppingListId } from '../../../../shar
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { PlanDateDialogComponent, type PlanDateDialogData } from '../../dialogs/plan-date-dialog';
-import { PlanEntryDialogComponent, type PlanEntryDialogData } from '../../dialogs/plan-entry-dialog';
+import { PlanEntryDialogComponent, type PlanEntryDialogData, type PlanEntryDialogResult } from '../../dialogs/plan-entry-dialog';
 import { PlanShoppingDialogComponent, type PlanShoppingDialogData } from '../../dialogs/plan-shopping-dialog';
 import { MealPlanFacade } from '../../lib/meal-plan.facade';
 import { buildMealPlanDetailView } from '../../lib/meal-plan-view.mapper';
@@ -102,7 +102,13 @@ export class MealPlanDetailPageComponent {
 
     protected confirmDeletePlan(): void {
         const plan = this.facade.selectedPlan();
-        if (plan === null || plan.isCurated || this.facade.pendingAction() !== null || this.deleteDialog !== null) {
+        if (
+            plan === null ||
+            plan.isCurated ||
+            plan.isActive === true ||
+            this.facade.pendingAction() !== null ||
+            this.deleteDialog !== null
+        ) {
             return;
         }
         const dialog = this.dialogs.open<ConfirmDeleteDialogComponent, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialogComponent, {
@@ -139,16 +145,6 @@ export class MealPlanDetailPageComponent {
         this.facade.adopt(plan.id, () => void this.router.navigate(['/meal-plans'], { queryParams: { source: 'saved' } }));
     }
 
-    protected generateShoppingList(): void {
-        const plan = this.facade.selectedPlan();
-        if (plan === null) {
-            return;
-        }
-        this.facade.generateShoppingList(plan.id, id => {
-            this.openList(id);
-        });
-    }
-
     protected addMealToDiary(meal: MealPlanMeal): void {
         this.facade.addMealToDiary(meal);
     }
@@ -180,7 +176,7 @@ export class MealPlanDetailPageComponent {
     }
     protected shopping(): void {
         const plan = this.menu.plan();
-        if (plan === null || this.dismiss !== null) {
+        if (plan === null || this.dismiss !== null || this.facade.pendingAction() !== null) {
             return;
         }
         const dialog = this.dialogs.open<PlanShoppingDialogComponent, PlanShoppingDialogData, ShoppingListId>(PlanShoppingDialogComponent, {
@@ -204,12 +200,16 @@ export class MealPlanDetailPageComponent {
             caption,
             readonly: day.date.length === 0 || this.menu.diaryError() || (!Boolean(meal.recipeServingRevision) && meal.entry === null),
         };
-        const dialog = this.dialogs.open<PlanEntryDialogComponent, PlanEntryDialogData, boolean>(PlanEntryDialogComponent, {
+        const dialog = this.dialogs.open<PlanEntryDialogComponent, PlanEntryDialogData, PlanEntryDialogResult>(PlanEntryDialogComponent, {
             preset: 'confirm',
             injector: this.injector,
             data,
         });
-        this.watch(dialog, plan.id, () => {
+        this.watch(dialog, plan.id, result => {
+            if (result === 'reloadPlan') {
+                this.facade.retryPlan();
+                return;
+            }
             this.menu.reloadDiary();
         });
     }

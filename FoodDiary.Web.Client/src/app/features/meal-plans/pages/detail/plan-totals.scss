@@ -25,6 +25,9 @@ h3,
 .macros {
     display: grid;
     gap: var(--fd-space-sm);
+    &[hidden] {
+        display: none;
+    }
 }
 .pair {
     justify-content: space-between;

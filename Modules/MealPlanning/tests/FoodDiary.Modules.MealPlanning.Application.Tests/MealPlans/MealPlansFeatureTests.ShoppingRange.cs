@@ -18,6 +18,43 @@ namespace FoodDiary.Modules.MealPlanning.Application.Tests.MealPlans;
 
 public partial class MealPlansFeatureTests {
     [Theory]
+    [InlineData(null, null, true, "MealPlan.RecipeUnavailable")]
+    [InlineData(1, 1, true, "MealPlan.RecipeUnavailable")]
+    [InlineData(null, null, false, "MealPlan.NoIngredients")]
+    [InlineData(1, 1, false, "MealPlan.NoIngredients")]
+    public async Task Shopping_RejectsIncompleteAndEmptyListsBeforeCreation(
+        int? first, int? count, bool hidden, string code) {
+        var owner = UserId.New();
+        var plan = MealPlan.CreateCurated("Plan", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Rice", 1, hidden
+            ? [new MealPlanRecipeIngredientSnapshot(ProductId.New(), 100, "Rice", MeasurementUnit.G, Category: null)]
+            : []);
+        MealPlanDay day = plan.AddDay(1);
+        day.AddMeal(MealType.Lunch, recipe.Id, 1).SetRecipeSnapshot(recipe);
+        var repository = new StubMealPlanRepository(plan);
+        // Viewer projections omit hidden meal details, unlike generation's private aggregate.
+        MealPlanReadModel model = (await repository.GetReadModelByIdAsync(plan.Id, owner))!;
+        if (hidden) {
+            day.AddMeal(MealType.Breakfast, RecipeId.New(), 1);
+            model = model with { Days = [Assert.Single(model.Days) with { HasUnavailableMeals = true }] };
+        }
+        IMealPlanCompositionReader reader = Substitute.For<IMealPlanCompositionReader>();
+        reader.GetReadModelByIdAsync(plan.Id, owner, Arg.Any<CancellationToken>()).Returns(model);
+        reader.GetRecipeSnapshotsAsync(Arg.Any<IReadOnlyCollection<RecipeId>>(), owner, Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<RecipeId, MealPlanRecipeSnapshot> { [recipe.Id] = recipe });
+        var lists = new RecordingShoppingListRepository();
+        ICurrentUserAccessService access = CreateCurrentUserAccessService();
+        var preview = new PreviewShoppingListQueryHandler(reader, access, new TestReadSnapshot());
+        var generate = new GenerateShoppingListCommandHandler(repository, lists, access, new InlineCatalogTransaction());
+
+        ResultAssert.Failure(await preview.Handle(
+            new PreviewShoppingListQuery(owner.Value, plan.Id.Value, first, count), CancellationToken.None), code);
+        ResultAssert.Failure(await generate.Handle(
+            new GenerateShoppingListCommand(owner.Value, plan.Id.Value, first, count), CancellationToken.None), code);
+        Assert.Null(lists.Added);
+    }
+
+    [Theory]
     [InlineData(0, 1)]
     [InlineData(2, 2)]
     [InlineData(1, int.MaxValue)]

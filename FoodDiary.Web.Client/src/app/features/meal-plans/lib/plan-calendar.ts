@@ -116,8 +116,24 @@ export type MenuDay = {
     dayOfMonth: string;
     meals: MenuMeal[];
     count: number;
+    fullyLogged: boolean;
+    hasUnavailableMeals: boolean;
     calories: number | null;
 };
+
+function summarizeDay(
+    meals: MenuMeal[],
+    hasUnavailableMeals: boolean,
+): Pick<MenuDay, 'count' | 'fullyLogged' | 'hasUnavailableMeals' | 'calories'> {
+    const count = meals.filter(meal => meal.entry !== null).length;
+    return {
+        count,
+        fullyLogged: !hasUnavailableMeals && count > 0 && count === meals.length,
+        hasUnavailableMeals,
+        calories: hasUnavailableMeals ? null : totalOf(meals, 'calories'),
+    };
+}
+
 export function menuDays(plan: MealPlan, today: string, language: string, entries: readonly MealPlanDiaryEntry[]): MenuDay[] {
     const mapped = buildMealPlanDetailView(plan);
     const log = new Map(entries.map(e => [`${e.planMealId}@${e.date}`, e]));
@@ -144,8 +160,7 @@ export function menuDays(plan: MealPlan, today: string, language: string, entrie
             caption: dateCaption(date, language, { weekday: 'long', day: 'numeric', month: 'short' }),
             today: date === today,
             meals,
-            count: meals.filter(meal => meal.entry !== null).length,
-            calories: totalOf(meals, 'calories'),
+            ...summarizeDay(meals, day?.hasUnavailableMeals === true),
         };
     });
 }

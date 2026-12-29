@@ -91,10 +91,11 @@ describe('MealPlanDetailPageComponent', () => {
         const component = createComponent(facade, null);
 
         component['adopt']();
-        component['generateShoppingList']();
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        component['shopping']();
 
         expect(facade.adopt).not.toHaveBeenCalled();
-        expect(facade.generateShoppingList).not.toHaveBeenCalled();
+        expect(open).not.toHaveBeenCalled();
     });
 
     it('adopts selected plan and navigates back through facade callback', () => {
@@ -129,30 +130,32 @@ describe('MealPlanDetailPageComponent', () => {
         expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
     });
 
-    it('generates shopping list and navigates to shopping lists through facade callback', () => {
-        const facade = createFacadeStub(createMealPlan());
+    it('opens a preview for the selected plan and navigates only once a list is created', () => {
+        const plan = createMealPlan();
+        const facade = createFacadeStub(plan);
         const router = createRouterStub();
         const component = createComponent(facade, 'plan-1', router);
-
-        component['generateShoppingList']();
-        const onSuccess = requiredItem(facade.generateShoppingList.mock.calls, 0)[1];
-        onSuccess();
-
-        expect(facade.generateShoppingList).toHaveBeenCalledWith('plan-1', expect.any(Function));
-        expect(router.navigate).toHaveBeenCalledWith(['/shopping-lists']);
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        component['shopping']();
+        expect(open).toHaveBeenCalledWith(
+            expect.any(Function),
+            expect.objectContaining({
+                data: { plan, day: 1 },
+            }),
+        );
+        expect(router.navigate).not.toHaveBeenCalled();
     });
 });
 
 type FacadeStub = Pick<MealPlanFacade, 'actionErrorKey' | 'addingMealId' | 'hasDetailLoadError' | 'hasMealDraft'> & {
     addMealToDiary: ReturnType<typeof vi.fn>;
-    pendingAction: ReturnType<typeof signal<'adopt' | 'shopping' | 'delete' | null>>;
+    pendingAction: ReturnType<typeof signal<'adopt' | 'delete' | null>>;
     deletePlan: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
     selectedPlan: ReturnType<typeof signal<MealPlan | null>>;
     personalDestination: ReturnType<typeof signal<null>>;
     isDetailLoading: ReturnType<typeof signal<boolean>>;
     loadPlan: ReturnType<typeof vi.fn<MealPlanFacade['loadPlan']>>;
     adopt: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
-    generateShoppingList: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
 };
 
 function createComponent(
@@ -211,7 +214,6 @@ function createFacadeStub(plan: MealPlan | null): FacadeStub {
         hasMealDraft: signal(false),
         loadPlan: vi.fn(),
         adopt: vi.fn(),
-        generateShoppingList: vi.fn(),
     };
 }
 

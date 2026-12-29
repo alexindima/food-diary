@@ -5276,6 +5276,9 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "hasUnavailableMeals": {
+                        "type": "boolean"
+                    },
                     "id": {
                         "format": "uuid",
                         "type": "string"
@@ -5460,6 +5463,10 @@
                     },
                     "savedPlanId": {
                         "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "scheduleRevision": {
                         "nullable": true,
                         "type": "string"
                     },
@@ -36744,6 +36751,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedScheduleRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -36815,6 +36830,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {
@@ -36968,6 +37003,16 @@
                     "400": {
                         "content": {
                             "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
@@ -37417,6 +37462,16 @@
                     "400": {
                         "content": {
                             "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }

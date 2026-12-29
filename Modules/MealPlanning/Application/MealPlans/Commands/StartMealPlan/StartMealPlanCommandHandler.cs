@@ -27,7 +27,7 @@ public sealed class StartMealPlanCommandHandler(
         if (request.PlanId == Guid.Empty) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.InvalidId);
         }
-        if (!MealPlanScheduleRevision.IsValidForStart(request.ExpectedScheduleRevision)) {
+        if (!MealPlanScheduleRevision.IsValidOrNone(request.ExpectedScheduleRevision)) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.InvalidScheduleRevision);
         }
         // Check the owner's active schedule before adopting a new copy or clearing another plan.
@@ -36,11 +36,12 @@ public sealed class StartMealPlanCommandHandler(
             return Result.Failure<MealPlanModel>(MealPlanErrors.ScheduleConflict);
         }
         var id = new MealPlanId(request.PlanId);
-        MealPlan? plan = await repository.GetPersonalAsync(id, access.Value, bySource: false, includeDays: true, cancellationToken)
-            ?? await PersonalMealPlans.GetOrAdoptAsync(repository, id, access.Value, cancellationToken);
-        if (plan is null) {
-            return Result.Failure<MealPlanModel>(MealPlanErrors.NotFound(request.PlanId));
+        Result<MealPlan> personal = await PersonalMealPlans.GetOrAdoptAsync(
+            repository, id, access.Value, allowPersonalId: true, cancellationToken);
+        if (personal.IsFailure) {
+            return Result.Failure<MealPlanModel>(personal.Error);
         }
+        MealPlan plan = personal.Value;
         if (!plan.CanStartOn(request.StartDate)) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.InvalidStartDate);
         }

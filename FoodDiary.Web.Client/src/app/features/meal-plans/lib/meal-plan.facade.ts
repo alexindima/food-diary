@@ -5,11 +5,12 @@ import { HTTP_STATUS } from 'fd-api/http-status';
 import { finalize, type Observable, of, Subject, takeUntil } from 'rxjs';
 
 import { normalizeMealType } from '../../../shared/lib/meal-type.util';
-import type { MealPlanId, MealPlanMealId, ShoppingListId } from '../../../shared/models/semantics/entity-id';
+import type { MealPlanId, MealPlanMealId } from '../../../shared/models/semantics/entity-id';
 import { QuickMealService } from '../../meals/contracts/quick-meal';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanService } from '../api/meal-plan.service';
 import type { MealPlan, MealPlanMeal } from '../models/meal-plan.data';
+import { mealPlanErrorKey } from './meal-plan-errors';
 
 @Injectable()
 export class MealPlanFacade {
@@ -22,7 +23,7 @@ export class MealPlanFacade {
     private readonly selectedPlanId = signal<MealPlanId | null>(null);
     private readonly selectionChanged = new Subject<void>();
 
-    public readonly pendingAction = signal<'adopt' | 'shopping' | 'delete' | null>(null);
+    public readonly pendingAction = signal<'adopt' | 'delete' | null>(null);
     public readonly actionErrorKey = signal<string | null>(null);
     private readonly selectedPlanResource = rxResource({
         params: () => this.selectedPlanId(),
@@ -38,16 +39,16 @@ export class MealPlanFacade {
     private readonly loadedPlan = computed(() =>
         this.selectedPlanResource.hasValue() ? (this.selectedPlanResource.value() ?? null) : null,
     );
-    // Active catalog entries describe a schedule, but their meal IDs belong to the template.
-    private readonly activeTemplate = computed(() => {
+    // Starting a saved template uses its personal copy, which may predate later catalog edits.
+    private readonly savedTemplate = computed(() => {
         const plan = this.loadedPlan();
-        return plan?.isCurated === true && plan.isActive === true ? plan : null;
+        return plan?.isCurated === true && (plan.isActive === true || Boolean(plan.savedPlanId)) ? plan : null;
     });
     public readonly personalDestination = computed(() => {
-        const template = this.activeTemplate();
+        const template = this.savedTemplate();
         return template?.savedPlanId !== template?.id ? (template?.savedPlanId ?? null) : null;
     });
-    public readonly selectedPlan = computed(() => (this.activeTemplate() === null ? this.loadedPlan() : null));
+    public readonly selectedPlan = computed(() => (this.savedTemplate() === null ? this.loadedPlan() : null));
     public readonly isDetailLoading = computed(() => this.selectedPlanResource.isLoading() || this.personalDestination() !== null);
     public readonly hasDetailLoadError = computed(() => {
         const error = this.selectedPlanResource.error();
@@ -115,46 +116,21 @@ export class MealPlanFacade {
                 next: () => {
                     onSuccess();
                 },
-                error: () => {
-                    this.actionErrorKey.set('MEAL_PLANS.ERROR_ADOPT');
-                },
-            });
-    }
-
-    public generateShoppingList(id: MealPlanId, onSuccess: (id: ShoppingListId) => void): void {
-        if (this.pendingAction() !== null) {
-            return;
-        }
-        this.pendingAction.set('shopping');
-        this.actionErrorKey.set(null);
-        this.service
-            .generateShoppingList(id)
-            .pipe(
-                takeUntil(this.selectionChanged),
-                takeUntilDestroyed(this.destroyRef),
-                finalize(() => {
-                    this.pendingAction.set(null);
-                }),
-            )
-            .subscribe({
-                next: list => {
-                    onSuccess(list.id);
-                },
-                error: () => {
-                    this.actionErrorKey.set('MEAL_PLANS.ERROR_SHOPPING_LIST');
+                error: (error: unknown) => {
+                    this.actionErrorKey.set(mealPlanErrorKey(error, 'MEAL_PLANS.ERROR_ADOPT'));
                 },
             });
     }
 
     public deletePlan(id: MealPlanId, onSuccess: () => void): void {
         const plan = this.selectedPlan();
-        if (plan?.id !== id || plan.isCurated || this.pendingAction() !== null) {
+        if (plan?.id !== id || plan.isCurated || plan.isActive === true || this.pendingAction() !== null) {
             return;
         }
         this.pendingAction.set('delete');
         this.actionErrorKey.set(null);
         this.service
-            .deletePlan(id)
+            .deletePlan(id, 'none')
             .pipe(
                 takeUntil(this.selectionChanged),
                 takeUntilDestroyed(this.destroyRef),
@@ -167,7 +143,12 @@ export class MealPlanFacade {
                     this.selectedPlanId.set(null);
                     onSuccess();
                 },
-                error: () => {
+                error: (error: unknown) => {
+                    if (error instanceof HttpErrorResponse && error.status === HTTP_STATUS.Conflict) {
+                        this.actionErrorKey.set('MEAL_PLANS.UI.SCHEDULE_CONFLICT');
+                        this.retryPlan();
+                        return;
+                    }
                     this.actionErrorKey.set('MEAL_PLANS.ERROR_DELETE');
                 },
             });

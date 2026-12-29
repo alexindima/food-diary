@@ -51,9 +51,9 @@ export class MealPlanService {
         );
     }
 
-    public deletePlan(id: MealPlanId): Observable<void> {
+    public deletePlan(id: MealPlanId, expectedScheduleRevision: string): Observable<void> {
         return this.sdk.client
-            .deleteMealPlansById({ version: this.sdk.version, id })
+            .deleteMealPlansById({ version: this.sdk.version, id, expectedScheduleRevision })
             .pipe(catchError((error: unknown) => rethrowApiError('Delete meal plan error', error)));
     }
 
@@ -83,7 +83,7 @@ export class MealPlanService {
             .pipe(map(items => items.map(item => requireSdkFields(item, ['name']))));
     }
 
-    public generateShoppingList(id: MealPlanId, range?: MealPlanRange): Observable<ShoppingList> {
+    public generateShoppingList(id: MealPlanId, range: MealPlanRange): Observable<ShoppingList> {
         return replayableCreate(idempotencyKey =>
             this.sdk.client.postMealPlansByIdShoppingList({ version: this.sdk.version, id, idempotencyKey, ...range }),
         ).pipe(

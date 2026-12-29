@@ -4396,6 +4396,9 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "hasUnavailableMeals": {
+                        "type": "boolean"
+                    },
                     "id": {
                         "format": "uuid",
                         "type": "string"
@@ -4580,6 +4583,10 @@
                     },
                     "savedPlanId": {
                         "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "scheduleRevision": {
                         "nullable": true,
                         "type": "string"
                     },

@@ -20,6 +20,7 @@ export interface MealPlanSummaryHttpResponse {
     mealsPerDay?: number | null;
     name?: string;
     savedPlanId?: string | null;
+    scheduleRevision?: string | null;
     sourcePlanId?: string | null;
     startDate?: string | null;
     targetCaloriesPerDay?: number | null;

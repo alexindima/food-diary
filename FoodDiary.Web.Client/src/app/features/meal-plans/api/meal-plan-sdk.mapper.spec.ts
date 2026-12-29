@@ -15,6 +15,7 @@ describe('Meal plan SDK nutrition', () => {
                 {
                     id: 'day',
                     dayNumber: 1,
+                    hasUnavailableMeals: true,
                     meals: [
                         {
                             id: 'meal',
@@ -30,6 +31,7 @@ describe('Meal plan SDK nutrition', () => {
                 },
             ],
         });
+        expect(requiredItem(plan.days, 0).hasUnavailableMeals).toBe(true);
         expect(requiredItem(plan.days, 0).meals[0]).toMatchObject({
             servings: 0.75,
             calories: 333.33,

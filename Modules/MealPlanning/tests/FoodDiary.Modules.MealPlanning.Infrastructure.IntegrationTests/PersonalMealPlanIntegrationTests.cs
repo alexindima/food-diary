@@ -4,6 +4,7 @@ using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.DeleteMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
@@ -27,6 +28,59 @@ namespace FoodDiary.Modules.MealPlanning.Infrastructure.IntegrationTests;
 [ExcludeFromCodeCoverage]
 public sealed class PersonalMealPlanIntegrationTests(PostgresDatabaseFixture fixture) {
     [RequiresDockerFact]
+    public async Task CatalogCards_FilterAndPageBySavedContentWithoutChangingTemplateIdentityOrOrder() {
+        await using FoodDiaryDbContext db = await fixture.CreateDbContextAsync();
+        var owner = User.Create("saved-catalog@example.test", "hash");
+        var other = User.Create("original-catalog@example.test", "hash");
+        var rice = Recipe.Create(other.Id, "Rice", 1, visibility: Visibility.Public);
+        rice.SetManualNutrition(320, 10, 4, 60, 2, 0);
+        var source = MealPlan.CreateCurated("Original", "Two days", DietType.Balanced, 2, 1900);
+        var snapshot = new MealPlanRecipeSnapshot(rice.Id, "Rice", 1, [], TotalCalories: 320);
+        source.AddDay(1).AddMeal(MealType.Lunch, rice.Id, 1).SetRecipeSnapshot(snapshot);
+        source.AddDay(2).AddMeal(MealType.Dinner, rice.Id, 2).SetRecipeSnapshot(snapshot);
+        var sibling = MealPlan.CreateCurated("Another plan", description: null, DietType.Keto, 1, 1800);
+        sibling.AddDay(1).AddMeal(MealType.Dinner, rice.Id, 1);
+        MealPlan copy = source.Adopt(owner.Id);
+        source.UpdateCatalogDetails("Revised", "One day", DietType.Keto, 1, 2100, isPublished: true);
+        source.AddDay(1).AddMeal(MealType.Breakfast, rice.Id, 3);
+        source.Days.Single().AddMeal(MealType.Dinner, rice.Id, 1);
+        db.AddRange(owner, other, rice, source, sibling, copy);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var repository = new MealPlanRepository(db.MealPlans, new MealPlanCompositionReader(db));
+
+        (IReadOnlyList<MealPlanSummaryReadModel> saved, int savedTotal) =
+            await repository.GetPageSummaryReadModelsAsync(owner.Id, DietType.Balanced, 1, 1, isCurated: true);
+        MealPlanSummaryReadModel card = Assert.Single(saved);
+        Assert.Multiple(
+            () => Assert.Equal(1, savedTotal),
+            () => Assert.Equal(source.Id.Value, card.Id),
+            () => Assert.Equal(copy.Id.Value, card.SavedPlanId),
+            () => Assert.True(card.IsCurated),
+            () => Assert.Null(card.SourcePlanId),
+            () => Assert.Equal("Original", card.Name),
+            () => Assert.Equal("Two days", card.Description),
+            () => Assert.Equal(nameof(DietType.Balanced), card.DietType),
+            () => Assert.Equal(1900, card.TargetCaloriesPerDay),
+            () => Assert.Equal(2, card.DurationDays),
+            () => Assert.Equal(1, card.MealsPerDay),
+            () => Assert.Equal(480, card.AverageCaloriesPerDay));
+        (IReadOnlyList<MealPlanSummaryReadModel> keto, int ketoTotal) =
+            await repository.GetPageSummaryReadModelsAsync(owner.Id, DietType.Keto, 1, 1, isCurated: true);
+        Assert.Equal(1, ketoTotal);
+        Assert.Equal(sibling.Id.Value, Assert.Single(keto).Id);
+        (IReadOnlyList<MealPlanSummaryReadModel> original, _) =
+            await repository.GetPageSummaryReadModelsAsync(other.Id, DietType.Keto, 1, 2, isCurated: true);
+        MealPlanSummaryReadModel current = Assert.Single(original, item => item.Id == source.Id.Value);
+        Assert.Null(current.SavedPlanId);
+        Assert.Equal("Revised", current.Name);
+        Assert.Equal(1280, current.AverageCaloriesPerDay);
+        (IReadOnlyList<MealPlanSummaryReadModel> unfiltered, _) =
+            await repository.GetPageSummaryReadModelsAsync(owner.Id, dietType: null, 1, 2, isCurated: true);
+        Assert.Equal(original.Select(item => item.Id), unfiltered.Select(item => item.Id));
+    }
+
+    [RequiresDockerFact]
     public async Task PersonalSchedule_UpdatesBothViewsAndReplacesOnlyTheOwnersActiveCopy() {
         await using FoodDiaryDbContext db = await fixture.CreateDbContextAsync();
         var owner = User.Create("schedule@example.test", "hash");
@@ -37,6 +91,7 @@ public sealed class PersonalMealPlanIntegrationTests(PostgresDatabaseFixture fix
         source.AddDay(1).AddMeal(MealType.Lunch, recipe.Id, 1);
         source.AddDay(2).AddMeal(MealType.Dinner, recipe.Id, 3);
         var next = MealPlan.CreateForUser(owner.Id, "Replacement", description: null, DietType.Keto, 1, targetCaloriesPerDay: null);
+        next.AddDay(1).AddMeal(MealType.Lunch, recipe.Id, 1);
         var separate = MealPlan.CreateForUser(other.Id, "Separate", description: null, DietType.Keto, 1, targetCaloriesPerDay: null);
         var date = new DateOnly(2028, 2, 29);
         separate.Start(date);
@@ -73,6 +128,8 @@ public sealed class PersonalMealPlanIntegrationTests(PostgresDatabaseFixture fix
             () => Assert.Equal(source.Id.Value, copy.SourcePlanId),
             () => Assert.Equal(date, summary.StartDate),
             () => Assert.Equal(date, copy.StartDate),
+            () => Assert.Equal(first.ScheduleRevision, summary.ScheduleRevision),
+            () => Assert.Equal(first.ScheduleRevision, copy.ScheduleRevision),
             () => Assert.Equal(480, summary.AverageCaloriesPerDay),
             () => Assert.Equal(480, first.AverageCaloriesPerDay),
             () => Assert.Equal(1, summary.MealsPerDay),
@@ -106,12 +163,58 @@ public sealed class PersonalMealPlanIntegrationTests(PostgresDatabaseFixture fix
     }
 
     [RequiresDockerFact]
+    public async Task Delete_WhenStartCommitsAfterConfirmationCheck_RejectsStaleDeleteOnSerializableRetry() {
+        await using FoodDiaryDbContext seed = await fixture.CreateDbContextAsync();
+        var owner = User.Create("delete-race@example.test", "hash");
+        var recipe = Recipe.Create(owner.Id, "Porridge", 1, visibility: Visibility.Public);
+        var plan = MealPlan.CreateForUser(owner.Id, "Reserved", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        plan.AddDay(1).AddMeal(MealType.Breakfast, recipe.Id, 1);
+        seed.AddRange(owner, recipe, plan);
+        await seed.SaveChangesAsync();
+        seed.ChangeTracker.Clear();
+        var access = new Access();
+        var reader = new MealPlanRepository(seed.MealPlans, new MealPlanCompositionReader(seed));
+        var start = new StartMealPlanCommandHandler(reader, access, new SerializableRunner(seed));
+        var begin = new StartMealPlanCommand(owner.Id.Value, plan.Id.Value, new DateOnly(2028, 3, 1), MealPlanScheduleRevision.None);
+        var delete = new DeleteMealPlanCommand(owner.Id.Value, plan.Id.Value, MealPlanScheduleRevision.None);
+        int starts = 0;
+        async Task CommitStartAsync(CancellationToken token) {
+            Assert.Equal(1, ++starts);
+            Assert.True((await start.Handle(begin, token)).IsSuccess);
+        }
+
+        await using FoodDiaryDbContext writer = fixture.CreateDbContext(seed.Database.GetConnectionString()!, enableRetries: true);
+        var repository = new MealPlanRepository(writer.MealPlans, new MealPlanCompositionReader(writer));
+        var staleDelete = new DeleteMealPlanCommandHandler(repository, access, new SerializableRunner(writer, CommitStartAsync));
+        Result conflict = await staleDelete.Handle(delete, CancellationToken.None);
+        Assert.Equal(MealPlanErrors.ScheduleConflict, conflict.Error);
+        Assert.Equal(1, starts);
+        MealPlanReadModel? active = await reader.GetActiveReadModelAsync(owner.Id);
+        Assert.NotNull(active);
+        Assert.NotNull(active.ScheduleRevision);
+        Assert.Equal(plan.Id.Value, active.Id);
+
+        var handler = new DeleteMealPlanCommandHandler(repository, access, new SerializableRunner(writer));
+        DeleteMealPlanCommand confirmed = delete with { ExpectedScheduleRevision = active.ScheduleRevision };
+        StartMealPlanCommand move = begin with { StartDate = begin.StartDate.AddDays(1), ExpectedScheduleRevision = active.ScheduleRevision };
+        MealPlanModel moved = (await start.Handle(move, CancellationToken.None)).Value;
+        Assert.Equal(MealPlanErrors.ScheduleConflict, (await handler.Handle(confirmed, CancellationToken.None)).Error);
+        DeleteMealPlanCommand latest = delete with { ExpectedScheduleRevision = moved.ScheduleRevision };
+        Assert.True((await handler.Handle(latest, CancellationToken.None)).IsSuccess);
+        Assert.Null(await reader.GetActiveReadModelAsync(owner.Id));
+        Assert.Null(await reader.GetReadModelByIdAsync(plan.Id, owner.Id));
+    }
+
+    [RequiresDockerFact]
     public async Task ParallelStarts_RejectStaleFirstStartEvenAfterSerializableRetry() {
         await using FoodDiaryDbContext seed = await fixture.CreateDbContextAsync();
         var owner = User.Create("parallel-start@example.test", "hash");
         var one = MealPlan.CreateForUser(owner.Id, "One", description: null, DietType.Keto, 1, targetCaloriesPerDay: null);
         var two = MealPlan.CreateForUser(owner.Id, "Two", description: null, DietType.Keto, 1, targetCaloriesPerDay: null);
-        seed.AddRange(owner, one, two);
+        var recipe = Recipe.Create(owner.Id, "Rice", 1, visibility: Visibility.Public);
+        one.AddDay(1).AddMeal(MealType.Lunch, recipe.Id, 1);
+        two.AddDay(1).AddMeal(MealType.Dinner, recipe.Id, 1);
+        seed.AddRange(owner, recipe, one, two);
         await seed.SaveChangesAsync();
         var bothReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         int waiting = 0;
@@ -139,7 +242,9 @@ public sealed class PersonalMealPlanIntegrationTests(PostgresDatabaseFixture fix
         await using FoodDiaryDbContext seed = await fixture.CreateDbContextAsync();
         var owner = User.Create("parallel-save@example.test", "hash");
         var source = MealPlan.CreateCurated("Plan", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
-        seed.AddRange(owner, source);
+        var recipe = Recipe.Create(owner.Id, "Soup", 1, visibility: Visibility.Public);
+        source.AddDay(1).AddMeal(MealType.Lunch, recipe.Id, 1);
+        seed.AddRange(owner, recipe, source);
         await seed.SaveChangesAsync();
         var bothReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         int waiting = 0;

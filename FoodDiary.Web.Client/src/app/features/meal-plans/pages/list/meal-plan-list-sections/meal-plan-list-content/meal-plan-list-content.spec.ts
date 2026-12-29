@@ -20,6 +20,13 @@ beforeEach(() => {
 });
 
 describe('MealPlanListContentComponent', () => {
+    it('opens the saved copy for an inactive catalog card even if its template has changed', () => {
+        const card = { ...createPlanCard(), savedPlanId: entityId<'meal-plan'>('mine'), isActive: false };
+        const fixture = createComponent({ plans: [card] });
+        const link = getElement(fixture).querySelector('a');
+        expect(link?.getAttribute('href')).toBe('/meal-plans/mine?catalog=1');
+    });
+
     it('renders empty state when there are no plans', () => {
         const fixture = createComponent({ plans: [] });
         const element = getElement(fixture);

@@ -15,7 +15,15 @@
             />
         }
         <div class="summary fd-ui-caption">
-            {{ caption() }}
+            <span>
+                @if (caption(); as dates) {
+                    {{ dates }}
+                } @else if (scope() === 'one') {
+                    {{ 'MEAL_PLANS.DAY' | translate: { number: data.day } }}
+                } @else {
+                    {{ 'MEAL_PLANS.UI.SHOPPING_DAYS' | translate: { first: scope() === 'all' ? 1 : data.day, last: lastDay() } }}
+                }
+            </span>
             <strong [hidden]="!items().length">{{ 'MEAL_PLANS.UI.COUNT' | translate: { count: items().length } }}</strong>
         </div>
         @if (preview.isLoading()) {
@@ -23,7 +31,7 @@
                 <fd-skeleton width="100%" />
             }
         } @else if (preview.error()) {
-            <div role="alert">{{ 'MEAL_PLANS.ERROR_SHOPPING_LIST' | translate }}</div>
+            <div role="alert">{{ previewError() | translate }}</div>
             <fd-ui-button variant="secondary" (click)="preview.reload()">{{ 'MEAL_PLANS.RETRY' | translate }}</fd-ui-button>
         } @else {
             <div>
@@ -54,7 +62,14 @@
             >{{ 'MEAL_PLANS.UI.CANCEL' | translate }}</fd-ui-button><fd-ui-button
             icon="playlist_add"
             [disabled]="action.busy() || !items().length || preview.isLoading()"
-            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            [disabledReason]="
+                (action.busy() || preview.isLoading()
+                    ? 'DISABLED_HINTS.OPERATION_BUSY'
+                    : preview.error()
+                      ? previewError()
+                      : 'MEAL_PLANS.UI.NO_PRODUCTS'
+                ) | translate
+            "
             [loading]="action.busy()"
             (click)="create()"
             >{{ 'MEAL_PLANS.UI.CREATE' | translate }}</fd-ui-button

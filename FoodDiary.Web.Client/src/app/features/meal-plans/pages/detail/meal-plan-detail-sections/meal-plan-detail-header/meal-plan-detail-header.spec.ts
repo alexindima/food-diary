@@ -32,9 +32,9 @@ describe('MealPlanDetailHeaderComponent', () => {
         const adoptPlan = vi.fn();
         const schedule = vi.fn();
         fixture.componentInstance['editDates'].subscribe(schedule);
-        const generateShoppingList = vi.fn();
+        const shopping = vi.fn();
         fixture.componentInstance['adoptPlan'].subscribe(adoptPlan);
-        fixture.componentInstance['generateShoppingList'].subscribe(generateShoppingList);
+        fixture.componentInstance['shopping'].subscribe(shopping);
         const buttons = getElement(fixture).querySelectorAll<HTMLElement>('fd-ui-button');
 
         requiredItem(buttons, 0).click();
@@ -43,7 +43,7 @@ describe('MealPlanDetailHeaderComponent', () => {
 
         expect(schedule).toHaveBeenCalledOnce();
         expect(adoptPlan).toHaveBeenCalled();
-        expect(generateShoppingList).toHaveBeenCalled();
+        expect(shopping).toHaveBeenCalled();
     });
 
     it('shows removal progress and disables the native actions while deleting', () => {

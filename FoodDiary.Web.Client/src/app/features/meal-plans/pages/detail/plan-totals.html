@@ -1,7 +1,8 @@
 <fd-ui-card>
     <div class="fd-stack fd-gap-sm">
         <h3 class="fd-ui-section-title">{{ 'MEAL_PLANS.UI.TOTALS' | translate }}</h3>
-        <div>
+        <span class="fd-ui-body-sm" [hidden]="!day().hasUnavailableMeals">{{ 'MEAL_PLANS.UI.INCOMPLETE_TOTALS' | translate }}</span>
+        <div [hidden]="day().hasUnavailableMeals">
             <strong class="fd-ui-display-sm">{{ day().calories === null ? '—' : (day().calories | localizedNumber: language()) }}</strong>
             {{ 'GENERAL.UNITS.KCAL' | translate }}
         </div>
@@ -12,7 +13,7 @@
                 }
             </div>
         }
-        <div class="macros">
+        <div class="macros" [hidden]="day().hasUnavailableMeals">
             @for (macro of macros(); track macro.key) {
                 <div class="pair fd-ui-body-sm">
                     <span><i [class]="macro.key"></i>{{ macro.label | translate }}</span

@@ -5,6 +5,8 @@ import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, type Observable } from 'rxjs';
 
+import { mealPlanErrorKey } from '../lib/meal-plan-errors';
+
 export function injectPlanAction<C, T>(
     ref: FdUiDialogRef<C, T>,
 ): { busy: Signal<boolean>; submit: (request: Observable<T>, errorKey: string, successKey: string) => void } {
@@ -31,7 +33,7 @@ export function injectPlanAction<C, T>(
                     toast.success(i18n.instant(successKey));
                     ref.close(value);
                 },
-                error: () => toast.error(i18n.instant(errorKey)),
+                error: (error: unknown) => toast.error(i18n.instant(mealPlanErrorKey(error, errorKey))),
             });
     }
     return { busy: busy.asReadonly(), submit };

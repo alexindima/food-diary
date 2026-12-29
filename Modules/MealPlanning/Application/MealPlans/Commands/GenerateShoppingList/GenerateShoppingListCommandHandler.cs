@@ -63,18 +63,17 @@ public sealed class GenerateShoppingListCommandHandler(
         foreach (MealPlanDay day in plan.Days.Where(day => range.Contains(day.DayNumber)).OrderBy(day => day.DayNumber)) {
             foreach (MealPlanMeal meal in day.Meals.OrderBy(meal => meal.Id.Value)) {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (meal.RecipeSnapshot is null && command.FromDay.HasValue) {
+                if (meal.RecipeSnapshot is not { } recipe) {
                     return Result.Failure<ShoppingListModel>(MealPlanErrors.RecipeUnavailable);
                 }
-                if (meal.RecipeSnapshot is { } recipe &&
-                    ingredients.Add(recipe, meal.Servings, cancellationToken, (day, meal)) is { } error) {
+                if (ingredients.Add(recipe, meal.Servings, cancellationToken, (day, meal)) is { } error) {
                     return Result.Failure<ShoppingListModel>(error);
                 }
             }
         }
 
         IReadOnlyList<ShoppingListCreationItem> items = ingredients.ToItems();
-        if (command.FromDay.HasValue && items.Count == 0) {
+        if (items.Count == 0) {
             return Result.Failure<ShoppingListModel>(ShoppingPlanRange.Empty);
         }
 

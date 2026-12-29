@@ -206,8 +206,9 @@ function remainingFeatureMeanings(
     const image = entityId<'image-asset'>('image');
     void plans.getById(plan);
     void plans.adopt(plan);
-    void plans.deletePlan(plan);
-    void plans.generateShoppingList(plan);
+    const range = { fromDay: 1, dayCount: 3 };
+    void plans.deletePlan(plan, 'none');
+    void plans.generateShoppingList(plan, range);
     void lessons.getById(lesson);
     void lessons.markRead(lesson);
     void recognition.resume(task);
@@ -218,9 +219,9 @@ function remainingFeatureMeanings(
     // @ts-expect-error A day cannot be adopted as a plan.
     void plans.adopt(day);
     // @ts-expect-error A planned meal cannot address deletion of its plan.
-    void plans.deletePlan(plannedMeal);
+    void plans.deletePlan(plannedMeal, 'none');
     // @ts-expect-error A recipe cannot address generation for a plan.
-    void plans.generateShoppingList(entityId<'recipe'>('recipe'));
+    void plans.generateShoppingList(entityId<'recipe'>('recipe'), range);
     // @ts-expect-error A plan cannot be marked as a read lesson.
     void lessons.markRead(plan);
     // @ts-expect-error A lesson cannot address a recognition task.

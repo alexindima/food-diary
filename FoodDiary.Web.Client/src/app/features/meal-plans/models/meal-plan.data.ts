@@ -1,6 +1,7 @@
 import type { MealPlanDayId, MealPlanId, MealPlanMealId, RecipeId } from '../../../shared/models/semantics/entity-id';
 import type { PlanDayNumber, PlanDurationDays, PlannedMealType, PlannedServings } from './meal-plan-values';
 type PlanSchedule = {
+    scheduleRevision?: string | null;
     sourcePlanId?: MealPlanId | null;
     savedPlanId?: MealPlanId | null;
     isActive?: boolean;
@@ -22,7 +23,6 @@ export type MealPlanSummary = PlanSchedule & {
 };
 
 export type MealPlan = PlanSchedule & {
-    scheduleRevision?: string | null;
     id: MealPlanId;
     name: string;
     description?: string | null;
@@ -36,6 +36,7 @@ export type MealPlan = PlanSchedule & {
 export type MealPlanDay = {
     id: MealPlanDayId;
     dayNumber: PlanDayNumber;
+    hasUnavailableMeals?: boolean;
     meals: MealPlanMeal[];
 };
 

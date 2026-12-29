@@ -21,7 +21,8 @@ public static class MealPlanHttpMappings {
 
     extension(Guid userId) {
         public GetActiveMealPlanQuery ToActiveMealPlanQuery() => new(userId);
-        public DeleteMealPlanCommand ToDeleteMealPlanCommand(Guid planId) => new(userId, planId);
+        public DeleteMealPlanCommand ToDeleteMealPlanCommand(Guid planId, string expectedScheduleRevision) =>
+            new(userId, planId, expectedScheduleRevision);
         public GetMealPlansQuery ToQuery(string? dietType, int page, int limit, bool? isCurated = null) =>
             new(userId, dietType, page, limit, isCurated);
         public GetMealPlanByIdQuery ToGetByIdQuery(Guid planId) =>
@@ -45,6 +46,7 @@ public static class MealPlanHttpMappings {
                     SourcePlanId = model.SourcePlanId,
                     SavedPlanId = model.SavedPlanId,
                     StartDate = model.StartDate,
+                    ScheduleRevision = model.ScheduleRevision,
                     AverageCaloriesPerDay = model.AverageCaloriesPerDay,
                     CoverImageUrl = model.CoverImageUrl,
                     MealsPerDay = model.MealsPerDay,
@@ -69,7 +71,9 @@ public static class MealPlanHttpMappings {
     extension(MealPlanDayModel day) {
         private MealPlanDayHttpResponse ToHttpResponse() =>
                 new(day.Id, day.DayNumber,
-                    day.Meals.Select(m => m.ToHttpResponse()).ToList());
+                    day.Meals.Select(m => m.ToHttpResponse()).ToList()) {
+                    HasUnavailableMeals = day.HasUnavailableMeals,
+                };
     }
 
     extension(MealPlanMealModel meal) {

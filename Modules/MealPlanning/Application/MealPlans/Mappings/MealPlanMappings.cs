@@ -16,13 +16,15 @@ public static class MealPlanMappings {
                 [.. plan.Days.OrderBy(day => day.DayNumber).Select(day => new MealPlanDayModel(
                     day.Id.Value, day.DayNumber, OrderMeals(day.Meals
                         .Where(meal => plan.UserId is null || meal.RecipeSnapshot is not null)
-                        .Select(meal => meal.ToModel(recipes?.GetValueOrDefault(meal.RecipeId) ?? meal.RecipeSnapshot)))))]) {
+                        .Select(meal => meal.ToModel(recipes?.GetValueOrDefault(meal.RecipeId) ?? meal.RecipeSnapshot)))) {
+                    HasUnavailableMeals = day.Meals.Any(meal => meal.RecipeSnapshot is null && recipes?.ContainsKey(meal.RecipeId) != true),
+                })]) {
                 SourcePlanId = plan.SourcePlanId?.Value,
                 SavedPlanId = plan.UserId.HasValue ? plan.Id.Value : null,
                 StartDate = plan.StartDate,
                 ScheduleRevision = MealPlanScheduleRevision.Compute(plan.Id.Value, plan.StartDate, plan.ModifiedOnUtc),
             };
-            return WithOverview(model, plan.Days.Any(day => day.Meals.Any(meal => meal.RecipeSnapshot is null)) && recipes is null);
+            return WithOverview(model);
         }
 
         public MealPlanSummaryModel ToSummaryModel() =>
@@ -32,6 +34,7 @@ public static class MealPlanMappings {
                 SourcePlanId = plan.SourcePlanId?.Value,
                 SavedPlanId = plan.UserId.HasValue ? plan.Id.Value : null,
                 StartDate = plan.StartDate,
+                ScheduleRevision = MealPlanScheduleRevision.Compute(plan.Id.Value, plan.StartDate, plan.ModifiedOnUtc),
             };
     }
 
@@ -40,13 +43,15 @@ public static class MealPlanMappings {
             var model = new MealPlanModel(plan.Id, plan.Name, plan.Description, plan.DietType, plan.DurationDays,
                 plan.TargetCaloriesPerDay, plan.IsCurated,
                 [.. plan.Days.OrderBy(day => day.DayNumber).Select(day => new MealPlanDayModel(
-                    day.Id, day.DayNumber, OrderMeals(day.Meals.Select(meal => meal.ToModel()))))]) {
+                    day.Id, day.DayNumber, OrderMeals(day.Meals.Select(meal => meal.ToModel()))) {
+                    HasUnavailableMeals = day.HasUnavailableMeals,
+                })]) {
                 SourcePlanId = plan.SourcePlanId,
                 SavedPlanId = plan.SavedPlanId,
                 StartDate = plan.StartDate,
                 ScheduleRevision = plan.ScheduleRevision,
             };
-            return WithOverview(model, plan.Days.Any(day => day.HasUnavailableMeals));
+            return WithOverview(model);
         }
     }
 
@@ -57,16 +62,17 @@ public static class MealPlanMappings {
                 SourcePlanId = plan.SourcePlanId,
                 SavedPlanId = plan.SavedPlanId,
                 StartDate = plan.StartDate,
+                ScheduleRevision = plan.ScheduleRevision,
                 AverageCaloriesPerDay = plan.AverageCaloriesPerDay,
                 CoverImageUrl = plan.CoverImageUrl,
                 MealsPerDay = plan.MealsPerDay,
             };
     }
 
-    private static MealPlanModel WithOverview(MealPlanModel model, bool hasUnavailableMeals) {
+    private static MealPlanModel WithOverview(MealPlanModel model) {
         MealPlanMealModel[] meals = [.. model.Days.SelectMany(day => day.Meals)];
-        bool complete = !hasUnavailableMeals && model.DurationDays > 0 && model.Days.Count == model.DurationDays
-            && model.Days.All(day => day.Meals.Count > 0) && meals.All(meal => meal.Calories.HasValue);
+        bool complete = model.DurationDays > 0 && model.Days.Count == model.DurationDays
+            && model.Days.All(day => !day.HasUnavailableMeals && day.Meals.Count > 0) && meals.All(meal => meal.Calories.HasValue);
         return model with {
             CoverImageUrl = meals.Select(meal => meal.RecipeImageUrl).FirstOrDefault(url => !string.IsNullOrWhiteSpace(url)),
             AverageCaloriesPerDay = complete

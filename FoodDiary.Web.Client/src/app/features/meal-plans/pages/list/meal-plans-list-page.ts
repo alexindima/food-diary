@@ -72,7 +72,17 @@ export class MealPlansListPageComponent {
     public readonly dietType = input(undefined, { transform: firstQueryValue });
     public readonly source = input(undefined, { transform: firstQueryValue });
     protected readonly planCards = computed(() => buildMealPlanCards(this.facade.plans()));
-    protected readonly activeId = linkedSignal(() => this.activePlanId());
+    protected readonly activeId = linkedSignal({
+        source: () => ({ initial: this.activePlanId(), cards: this.facade.plans() }),
+        computation: ({ initial, cards }, previous): MealPlanId | null => {
+            const active = cards.find(plan => plan.isActive === true);
+            if (active !== undefined) {
+                return savedPlanId(active);
+            }
+            const current = previous?.source.initial === initial ? previous.value : initial;
+            return cards.some(plan => savedPlanId(plan) === current && plan.isActive === false) ? null : current;
+        },
+    });
     protected readonly showWelcome = computed(() => this.activeId() === null && this.facade.sourceFilter() !== 'saved');
     private deleteDialog: FdUiDialogRef<ConfirmDeleteDialogComponent, boolean> | null = null;
 

@@ -12,6 +12,7 @@ public sealed record MealPlanSummaryHttpResponse(
     public Guid? SourcePlanId { get; init; }
     public Guid? SavedPlanId { get; init; }
     public DateOnly? StartDate { get; init; }
+    public string? ScheduleRevision { get; init; }
     public string? CoverImageUrl { get; init; }
     public double? AverageCaloriesPerDay { get; init; }
     public bool IsActive => StartDate.HasValue;

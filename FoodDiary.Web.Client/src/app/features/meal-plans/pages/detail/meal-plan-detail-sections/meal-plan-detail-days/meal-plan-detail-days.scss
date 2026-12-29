@@ -114,7 +114,8 @@ img {
         padding-top: var(--fd-space-sm);
     }
 }
-.progress[hidden] {
+.progress[hidden],
+.progress fd-ui-icon[hidden] {
     display: none;
 }
 @container (max-width:21rem) {

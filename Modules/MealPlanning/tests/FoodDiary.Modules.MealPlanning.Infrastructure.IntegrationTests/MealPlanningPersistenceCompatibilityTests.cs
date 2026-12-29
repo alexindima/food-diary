@@ -153,9 +153,9 @@ public sealed class MealPlanningPersistenceCompatibilityTests(PostgresDatabaseFi
         var repository = new MealPlanRepository(
             context.MealPlans, new MealPlanCompositionReader(context));
 
-        Assert.False(await repository.DeletePersonalAsync(foreign.Id, owner.Id));
-        Assert.False(await repository.DeletePersonalAsync(template.Id, owner.Id));
-        Assert.True(await repository.DeletePersonalAsync(personal.Id, owner.Id));
+        Assert.Equal(PersonalPlanDeleteResult.NotFound, await repository.DeletePersonalAsync(foreign.Id, owner.Id, MealPlanScheduleRevision.None));
+        Assert.Equal(PersonalPlanDeleteResult.NotFound, await repository.DeletePersonalAsync(template.Id, owner.Id, MealPlanScheduleRevision.None));
+        Assert.Equal(PersonalPlanDeleteResult.Deleted, await repository.DeletePersonalAsync(personal.Id, owner.Id, MealPlanScheduleRevision.None));
         Assert.True(await context.MealPlans.AsNoTracking().AnyAsync(plan => plan.Id == personal.Id));
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
@@ -175,8 +175,10 @@ public sealed class MealPlanningPersistenceCompatibilityTests(PostgresDatabaseFi
         Assert.True(await context.ShoppingLists.AnyAsync(value => value.Id == list.Id));
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.DeletePersonalAsync(foreign.Id, other.Id, cancellation.Token));
-        Assert.False(await repository.DeletePersonalAsync(personal.Id, owner.Id, CancellationToken.None));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            repository.DeletePersonalAsync(foreign.Id, other.Id, MealPlanScheduleRevision.None, cancellation.Token));
+        Assert.Equal(PersonalPlanDeleteResult.NotFound, await repository.DeletePersonalAsync(
+            personal.Id, owner.Id, MealPlanScheduleRevision.None, CancellationToken.None));
     }
 
     [RequiresDockerFact]

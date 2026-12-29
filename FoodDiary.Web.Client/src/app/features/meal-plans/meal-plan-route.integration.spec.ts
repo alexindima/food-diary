@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -6,7 +6,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
@@ -74,7 +74,9 @@ const GENERATED_LIST: ShoppingList = {
 class MealPlanShoppingDestinationComponent {}
 
 type MealPlansApi = {
-    [Method in 'getActive' | 'getPage' | 'getById' | 'adopt' | 'deletePlan' | 'generateShoppingList']: Mock<MealPlanService[Method]>;
+    [Method in 'getActive' | 'getPage' | 'getById' | 'adopt' | 'deletePlan' | 'previewShoppingList' | 'generateShoppingList']: Mock<
+        MealPlanService[Method]
+    >;
 };
 
 afterEach(() => {
@@ -98,6 +100,9 @@ function setupMealPlans(getRecipe = vi.fn<RecipeLookup['getById']>()): MealPlans
         getById: vi.fn<MealPlanService['getById']>().mockImplementation(id => of(id === PERSONAL_PLAN.id ? PERSONAL_PLAN : CURATED_PLAN)),
         adopt: vi.fn<MealPlanService['adopt']>().mockReturnValue(of(PERSONAL_PLAN)),
         deletePlan: vi.fn<MealPlanService['deletePlan']>(),
+        previewShoppingList: vi
+            .fn<MealPlanService['previewShoppingList']>()
+            .mockReturnValue(of([{ name: 'Rice', amount: 250, unit: 'g' }])),
         generateShoppingList: vi.fn<MealPlanService['generateShoppingList']>(),
     };
     TestBed.configureTestingModule({
@@ -300,43 +305,43 @@ describe('Meal plan adoption lifecycle', () => {
     });
 });
 
-describe('Meal plan shopping generation', () => {
+function createListButton(): HTMLButtonElement {
+    return renderedAction(document, 'MEAL_PLANS.UI.CREATE');
+}
+
+describe('Meal plan shopping preview', () => {
+    const wholePlan = { fromDay: 1, dayCount: PLAN_DAYS };
     it.each([
-        { plan: CURATED_PLAN, url: CURATED_PLAN_URL, otherAction: ADOPT },
-        { plan: PERSONAL_PLAN, url: PERSONAL_PLAN_URL, otherAction: DELETE_ACTION },
-    ])('retains $plan.name after a failure and opens shopping lists only after a successful retry', async ({ plan, url, otherAction }) => {
+        { plan: CURATED_PLAN, url: CURATED_PLAN_URL },
+        { plan: PERSONAL_PLAN, url: PERSONAL_PLAN_URL },
+    ])('previews $plan.name and creates the list only after confirmation, with retry after failure', async ({ plan, url }) => {
         const api = setupMealPlans();
         const firstWrite = new Subject<ShoppingList>();
-        const secondWrite = new Subject<ShoppingList>();
-        api.generateShoppingList.mockReturnValueOnce(firstWrite).mockReturnValueOnce(secondWrite);
+        api.generateShoppingList.mockReturnValueOnce(firstWrite).mockReturnValueOnce(of(GENERATED_LIST));
         const harness = await RouterTestingHarness.create(url);
         const detail = await waitForPlanAsync(harness, plan);
         const router = TestBed.inject(Router);
-        const generate = renderedAction(detail, SHOPPING_ACTION);
-
-        generate.click();
-        harness.detectChanges();
-        expect(generate.disabled).toBe(true);
-        expect(generate.getAttribute('aria-busy')).toBe('true');
-        expect(renderedAction(detail, otherAction).disabled).toBe(true);
-        generate.click();
-        expect(api.generateShoppingList).toHaveBeenCalledExactlyOnceWith(plan.id);
-
-        firstWrite.error(new Error('Shopping list generation temporarily unavailable'));
+        renderedAction(detail, SHOPPING_ACTION).click();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(document.querySelector('fd-plan-shopping-dialog')?.textContent).toContain('Rice');
+            expect(createListButton().disabled).toBe(false);
+        });
+        expect(api.previewShoppingList).toHaveBeenCalledExactlyOnceWith(plan.id, wholePlan);
+        expect(api.generateShoppingList).not.toHaveBeenCalled();
+        createListButton().click();
+        createListButton().click();
+        expect(api.generateShoppingList).toHaveBeenCalledExactlyOnceWith(plan.id, wholePlan);
+        firstWrite.error(new Error('Creation temporarily unavailable'));
         harness.detectChanges();
         expect(router.url).toBe(url);
         expect(detail.querySelector(TITLE)?.textContent).toBe(plan.name);
-        expect(detail.querySelector('[role="alert"]')?.textContent).toContain('MEAL_PLANS.ERROR_SHOPPING_LIST');
-        expect(generate.disabled).toBe(false);
-        expect(renderedAction(detail, otherAction).disabled).toBe(false);
-
-        generate.click();
-        harness.detectChanges();
-        expect(api.generateShoppingList.mock.calls).toEqual([[plan.id], [plan.id]]);
-        expect(detail.querySelector('[role="alert"]')).toBeNull();
-        expect(router.url).toBe(url);
-        secondWrite.next(GENERATED_LIST);
-        secondWrite.complete();
+        await vi.waitFor(() => {
+            expect(createListButton().disabled).toBe(false);
+        });
+        createListButton().click();
+        expect(api.generateShoppingList).toHaveBeenCalledTimes(2);
+        expect(api.generateShoppingList).toHaveBeenLastCalledWith(plan.id, wholePlan);
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(router.url).toBe(`${SHOPPING_URL}?listId=${GENERATED_LIST.id}`);
@@ -344,32 +349,67 @@ describe('Meal plan shopping generation', () => {
         });
     });
 
-    it('cancels a pending generation when the detail route opens a different plan', async () => {
+    it('cancels an obsolete preview without creating a list on a different plan', async () => {
         const api = setupMealPlans();
-        const pending = new Subject<ShoppingList>();
-        api.generateShoppingList.mockReturnValueOnce(pending);
+        const pending = new Subject<Array<{ name: string }>>();
+        api.previewShoppingList.mockReturnValueOnce(pending);
         const harness = await RouterTestingHarness.create(CURATED_PLAN_URL);
         const first = await waitForPlanAsync(harness, CURATED_PLAN);
         renderedAction(first, SHOPPING_ACTION).click();
-        harness.detectChanges();
-        expect(pending.observed).toBe(true);
-
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(pending.observed).toBe(true);
+            expect(createListButton().disabled).toBe(true);
+        });
         await harness.navigateByUrl(PERSONAL_PLAN_URL);
         const current = await waitForPlanAsync(harness, PERSONAL_PLAN);
-        expect(pending.observed).toBe(false);
-        pending.next(GENERATED_LIST);
-        pending.complete();
-        await harness.fixture.whenStable();
-        harness.detectChanges();
-
+        await vi.waitFor(() => {
+            expect(pending.observed).toBe(false);
+        });
         expect(TestBed.inject(Router).url).toBe(PERSONAL_PLAN_URL);
         expect(renderedAction(current, SHOPPING_ACTION).disabled).toBe(false);
-        expect(current.querySelector('[role="alert"]')).toBeNull();
-        expect(api.generateShoppingList).toHaveBeenCalledExactlyOnceWith(CURATED_PLAN.id);
+        expect(api.generateShoppingList).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['MealPlan.RecipeUnavailable', 'MEAL_PLANS.UI.RECIPE_UNAVAILABLE'],
+        ['MealPlan.NoIngredients', 'MEAL_PLANS.UI.NO_PRODUCTS'],
+    ])('blocks creation and explains %s', async (error, key) => {
+        const api = setupMealPlans();
+        api.previewShoppingList.mockReturnValueOnce(
+            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.BadRequest, error: { error } })),
+        );
+        const harness = await RouterTestingHarness.create(CURATED_PLAN_URL);
+        const detail = await waitForPlanAsync(harness, CURATED_PLAN);
+        renderedAction(detail, SHOPPING_ACTION).click();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(document.querySelector('fd-plan-shopping-dialog [role="alert"]')?.textContent).toContain(key);
+            expect(createListButton().disabled).toBe(true);
+        });
+        expect(api.generateShoppingList).not.toHaveBeenCalled();
     });
 });
 
 describe('Meal plan catalogue entry', () => {
+    it('opens the inactive saved copy before date selection when the catalog has a longer version', async () => {
+        const api = setupMealPlans();
+        const shortDuration = 3;
+        const copy = { ...PERSONAL_PLAN, durationDays: planDurationDaysFromStored(shortDuration) };
+        api.getById
+            .mockReturnValueOnce(of({ ...CURATED_PLAN, isActive: false, savedPlanId: PERSONAL_PLAN.id }))
+            .mockReturnValueOnce(of(copy));
+        const harness = await RouterTestingHarness.create(`${CURATED_PLAN_URL}?catalog=1`);
+        const host = await waitForPlanAsync(harness, copy);
+        expect(TestBed.inject(Router).url).toBe(`${PERSONAL_PLAN_URL}?catalog=1`);
+        expect(host.textContent).not.toContain(CURATED_PLAN.name);
+        renderedAction(host, 'MEAL_PLANS.UI.START').click();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(document.querySelector('fd-plan-date-dialog')?.textContent).toContain(copy.name);
+        });
+    });
+
     it('replaces a bookmarked active template with its personal copy before exposing any action', async () => {
         const api = setupMealPlans();
         const copy = new Subject<MealPlan>();
@@ -470,7 +510,7 @@ describe('Meal plan catalogue bookmarks', () => {
             harness.detectChanges();
             expect(renderedAction(host, 'MEAL_PLANS.CATALOG_UI.SAVE').disabled).toBe(false);
         });
-        expect(api.deletePlan).toHaveBeenCalledExactlyOnceWith(PERSONAL_PLAN.id);
+        expect(api.deletePlan).toHaveBeenCalledExactlyOnceWith(PERSONAL_PLAN.id, 'none');
         expect(api.getById).not.toHaveBeenCalled();
     });
 });
@@ -564,7 +604,7 @@ describe('Meal plan removal and recovery', () => {
         expect(remove.disabled).toBe(true);
         expect(remove.getAttribute('aria-busy')).toBe('true');
         expect(renderedAction(detail, SHOPPING_ACTION).disabled).toBe(true);
-        expect(api.deletePlan).toHaveBeenCalledExactlyOnceWith(PERSONAL_PLAN.id);
+        expect(api.deletePlan).toHaveBeenCalledExactlyOnceWith(PERSONAL_PLAN.id, 'none');
 
         firstDelete.error(new Error('Meal plan removal temporarily unavailable'));
         harness.detectChanges();
@@ -579,7 +619,10 @@ describe('Meal plan removal and recovery', () => {
             expect(router.url).toBe(`${SAVED_PLANS_URL}&catalog=1`);
             expect(pageHost(harness).querySelector('.meal-plans-list__empty')?.textContent).toContain('MEAL_PLANS.CATALOG_UI.EMPTY_MINE');
         });
-        expect(api.deletePlan.mock.calls).toEqual([[PERSONAL_PLAN.id], [PERSONAL_PLAN.id]]);
+        expect(api.deletePlan.mock.calls).toEqual([
+            [PERSONAL_PLAN.id, 'none'],
+            [PERSONAL_PLAN.id, 'none'],
+        ]);
     });
 });
 

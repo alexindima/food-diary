@@ -11,7 +11,7 @@ public sealed class StartMealPlanCommandValidator : AbstractValidator<StartMealP
             .WithErrorCode("MealPlan.InvalidId").WithMessage("Plan ID is required.");
         RuleFor(request => request.StartDate).NotEmpty()
             .WithErrorCode("MealPlan.InvalidStartDate").WithMessage("Start date is required.");
-        RuleFor(request => request.ExpectedScheduleRevision).Must(MealPlanScheduleRevision.IsValidForStart)
+        RuleFor(request => request.ExpectedScheduleRevision).Must(MealPlanScheduleRevision.IsValidOrNone)
             .WithErrorCode("MealPlan.InvalidScheduleRevision").WithMessage("Provide the original meal plan schedule revision.");
     }
 }

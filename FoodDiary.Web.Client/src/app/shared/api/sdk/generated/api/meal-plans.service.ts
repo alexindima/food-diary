@@ -32,6 +32,7 @@ import { BASE_PATH } from '../variables';
 
 export interface DeleteMealPlansByIdRequestParams {
     id: string;
+    expectedScheduleRevision: string;
     version: string;
 }
 
@@ -132,10 +133,24 @@ export class MealPlansSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling deleteMealPlansById.');
         }
+        const expectedScheduleRevision = requestParameters?.expectedScheduleRevision;
+        if (expectedScheduleRevision === null || expectedScheduleRevision === undefined) {
+            throw new Error('Required parameter expectedScheduleRevision was null or undefined when calling deleteMealPlansById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteMealPlansById.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedScheduleRevision',
+            <any>expectedScheduleRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -169,6 +184,7 @@ export class MealPlansSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

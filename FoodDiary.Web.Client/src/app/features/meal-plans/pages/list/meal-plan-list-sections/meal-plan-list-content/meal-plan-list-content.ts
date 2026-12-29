@@ -93,7 +93,7 @@ export class MealPlanListContentComponent {
                 active,
                 saved: savedId !== null,
                 hasAverage: Number.isFinite(plan.averageCaloriesPerDay),
-                destination: active ? (savedId ?? plan.id) : plan.id,
+                destination: savedId ?? plan.id,
                 bookmarkKey: savedId === null ? 'MEAL_PLANS.CATALOG_UI.SAVE' : 'MEAL_PLANS.CATALOG_UI.REMOVE',
                 daysLabelKey: `MEAL_PLANS.DAYS_${rules.select(plan.durationDays).toUpperCase()}`,
                 count,

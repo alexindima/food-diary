@@ -160,7 +160,6 @@ public partial class MealPlansFeatureTests {
 
         var plan = MealPlan.CreateCurated("High protein", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
         MealPlanDay day = plan.AddDay(1);
-        day.AddMeal(MealType.Breakfast, RecipeId.New(), servings: 1);
         MealPlanMeal lunch = day.AddMeal(MealType.Lunch, recipe.Id, servings: 3);
         MealPlanMeal dinner = day.AddMeal(MealType.Dinner, recipe.Id, servings: 1);
         lunch.SetRecipeSnapshot(ToRecipeSnapshot(recipe));
@@ -482,7 +481,8 @@ public partial class MealPlansFeatureTests {
         public Task FinishOtherAsync(UserId owner, MealPlanId selected, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 
-        public Task<bool> DeletePersonalAsync(MealPlanId id, UserId userId, CancellationToken cancellationToken = default) =>
+        public Task<PersonalPlanDeleteResult> DeletePersonalAsync(
+            MealPlanId id, UserId userId, string expectedScheduleRevision, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<MealPlan?> GetByIdAsync(MealPlanId id, bool includeDays = false, CancellationToken ct = default) =>

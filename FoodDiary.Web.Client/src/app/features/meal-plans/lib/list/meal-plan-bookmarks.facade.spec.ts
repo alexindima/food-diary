@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -68,6 +69,28 @@ describe('Meal plan bookmarks', () => {
         await vi.waitFor(() => {
             expect(bookmarks.savedCount()).toBe(1);
         });
+    });
+
+    it('deletes an active plan only with the revision displayed at confirmation', () => {
+        const { bookmarks, api, plans, retryPlans, toast } = setupBookmarks();
+        const saved = { ...plan, savedPlanId: personalId, isActive: true, scheduleRevision: 'original' };
+        plans.set([saved]);
+        api.deletePlan.mockReturnValue(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        const removed = vi.fn();
+        bookmarks.remove(saved, removed);
+        expect(api.deletePlan).toHaveBeenCalledExactlyOnceWith(personalId, 'original');
+        expect(toast.error).toHaveBeenCalledWith('MEAL_PLANS.UI.SCHEDULE_CONFLICT');
+        expect(retryPlans).toHaveBeenCalledOnce();
+        expect(removed).not.toHaveBeenCalled();
+    });
+
+    it('does not silently treat an active plan with a missing revision as inactive', () => {
+        const { bookmarks, api, plans, retryPlans } = setupBookmarks();
+        const saved = { ...plan, savedPlanId: personalId, isActive: true };
+        plans.set([saved]);
+        bookmarks.remove(saved, vi.fn());
+        expect(api.deletePlan).not.toHaveBeenCalled();
+        expect(retryPlans).toHaveBeenCalledOnce();
     });
 
     it('does not adopt a saved plan or remove a different copy after the card changes', () => {

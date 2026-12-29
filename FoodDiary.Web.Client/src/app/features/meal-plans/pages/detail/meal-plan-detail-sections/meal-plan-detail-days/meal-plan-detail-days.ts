@@ -35,6 +35,8 @@ export class MealPlanDetailDaysComponent {
                   dateLabel: '',
                   today: false,
                   count: 0,
+                  fullyLogged: false,
+                  hasUnavailableMeals: day.hasUnavailableMeals === true,
                   meals: day.meals.map(meal => ({
                       ...meal,
                       entry: null,

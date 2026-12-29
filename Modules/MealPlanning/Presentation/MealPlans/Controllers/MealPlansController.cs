@@ -12,6 +12,7 @@ using ShoppingListResponseMappings = FoodDiary.Modules.MealPlanning.Presentation
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Controllers;
 
@@ -48,8 +49,10 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> Delete([FromCurrentUser] Guid userId, Guid id) =>
-        HandleNoContent(userId.ToDeleteMealPlanCommand(id));
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Delete(
+        [FromCurrentUser] Guid userId, Guid id, [FromQuery, BindRequired] string expectedScheduleRevision) =>
+        HandleNoContent(userId.ToDeleteMealPlanCommand(id, expectedScheduleRevision));
 
     [HttpGet]
     [ProducesResponseType<PagedHttpResponse<MealPlanSummaryHttpResponse>>(StatusCodes.Status200OK)]
@@ -71,6 +74,7 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
 
     [HttpPost("{id:guid}/adopt")]
     [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status201Created)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [EnableIdempotency(ReplayCommitted = true)]
     public Task<IActionResult> Adopt(
         [FromCurrentUser] Guid userId,
@@ -81,6 +85,7 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
 
     [HttpPost("{id:guid}/shopping-list")]
     [ProducesResponseType<ShoppingListHttpResponse>(StatusCodes.Status201Created)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [EnableIdempotency(ReplayCommitted = true)]
     public Task<IActionResult> GenerateShoppingList(
         [FromCurrentUser] Guid userId,

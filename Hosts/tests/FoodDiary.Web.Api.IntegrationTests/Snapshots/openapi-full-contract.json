@@ -16893,7 +16893,16 @@
             "401",
             "403",
             "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedScheduleRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -38180,6 +38189,12 @@
           "Nullable": false
         },
         {
+          "Name": "hasUnavailableMeals",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "id",
           "Required": false,
           "Type": "string",
@@ -38454,6 +38469,12 @@
           "Required": false,
           "Type": "string",
           "Format": "uuid",
+          "Nullable": true
+        },
+        {
+          "Name": "scheduleRevision",
+          "Required": false,
+          "Type": "string",
           "Nullable": true
         },
         {

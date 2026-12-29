@@ -48,8 +48,19 @@ h3 {
     background: var(--fd-bg-brand-tint);
     border-inline-start: var(--fd-space-xxs) solid var(--fd-color-primary-600);
 }
+.name {
+    flex-wrap: wrap;
+    row-gap: var(--fd-space-xxs);
+}
 .name fd-ui-icon {
     color: var(--fd-color-nutrition-plot-proteins);
+}
+.progress,
+.incomplete {
+    color: var(--fd-color-text-muted);
+}
+.progress {
+    white-space: nowrap;
 }
 .cell {
     display: grid;

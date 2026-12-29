@@ -11,7 +11,8 @@ public interface IMealPlanWriteRepository {
 
     Task FinishOtherAsync(UserId owner, MealPlanId selected, CancellationToken cancellationToken);
 
-    Task<bool> DeletePersonalAsync(MealPlanId id, UserId userId, CancellationToken cancellationToken = default);
+    Task<PersonalPlanDeleteResult> DeletePersonalAsync(
+        MealPlanId id, UserId userId, string expectedScheduleRevision, CancellationToken cancellationToken = default);
 
     Task<MealPlan> AddAsync(MealPlan plan, CancellationToken cancellationToken = default);
 

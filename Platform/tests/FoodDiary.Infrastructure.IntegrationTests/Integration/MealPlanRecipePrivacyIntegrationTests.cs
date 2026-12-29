@@ -107,7 +107,11 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         foreach (MealPlanMeal meal in day.Meals) {
             legacyDay.AddMeal(meal.MealType, meal.RecipeId, meal.Servings);
         }
-        context.AddRange(author, viewer, product, hidden, published, owned, catalog, legacy);
+        var available = MealPlan.CreateCurated("Available", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        MealPlanDay availableDay = available.AddDay(1);
+        availableDay.AddMeal(MealType.Lunch, published.Id, 1);
+        availableDay.AddMeal(MealType.Dinner, owned.Id, 1);
+        context.AddRange(author, viewer, product, hidden, published, owned, catalog, legacy, available);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         await using ServiceProvider provider = CreateProvider(context);
@@ -127,7 +131,10 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         Assert.NotEqual(CatalogMealPlanRevision.Compute(catalog), admin.Value.Revision, StringComparer.Ordinal);
         var adoption = new AdoptMealPlanCommandHandler(provider.GetRequiredService<IMealPlanWriteRepository>(),
             access, provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
-        Result<MealPlanModel> created = await adoption.Handle(new AdoptMealPlanCommand(viewer.Id.Value, catalog.Id.Value), CancellationToken.None);
+        Result<MealPlanModel> incomplete = await adoption.Handle(new AdoptMealPlanCommand(viewer.Id.Value, catalog.Id.Value), CancellationToken.None);
+        ResultAssert.Failure(incomplete, "MealPlan.RecipeUnavailable");
+        Assert.False(await context.MealPlans.AnyAsync(plan => plan.UserId == viewer.Id && plan.SourcePlanId == catalog.Id));
+        Result<MealPlanModel> created = await adoption.Handle(new AdoptMealPlanCommand(viewer.Id.Value, available.Id.Value), CancellationToken.None);
         ResultAssert.Success(created);
         Guid[] expected = [published.Id.Value, owned.Id.Value];
         Array.Sort(expected);
@@ -141,7 +148,9 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         foreach (MealPlan plan in new[] { catalog, legacy, adopted }) {
             Result<MealPlanModel> result = await detail.Handle(new GetMealPlanByIdQuery(viewer.Id.Value, plan.Id.Value), CancellationToken.None);
             ResultAssert.Success(result);
-            Assert.Equal(expected, Assert.Single(result.Value.Days).Meals.Select(meal => meal.RecipeId).Order());
+            MealPlanDayModel detailDay = Assert.Single(result.Value.Days);
+            Assert.Equal(plan.Id != adoptedId, detailDay.HasUnavailableMeals);
+            Assert.Equal(expected, detailDay.Meals.Select(meal => meal.RecipeId).Order());
             Assert.Empty(context.ChangeTracker.Entries());
 
             var shopping = new GenerateShoppingListCommandHandler(provider.GetRequiredService<IMealPlanReadRepository>(),
@@ -149,6 +158,11 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
                 provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
             Result<ShoppingListModel> generated = await shopping.Handle(
                 new GenerateShoppingListCommand(viewer.Id.Value, plan.Id.Value), CancellationToken.None);
+            if (plan.Id != adoptedId) {
+                ResultAssert.Failure(generated, "MealPlan.RecipeUnavailable");
+                Assert.False(await context.ShoppingLists.AnyAsync(list => list.UserId == viewer.Id));
+                continue;
+            }
             ResultAssert.Success(generated);
             ShoppingListItemModel item = Assert.Single(generated.Value.Items);
             Assert.Multiple(
@@ -192,11 +206,10 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         step.AddTextIngredient("Garnish", amountText: null);
         var hidden = Recipe.Create(author.Id, "Private text recipe", 1, visibility: Visibility.Private);
         hidden.AddStep(1, "Secret").AddTextIngredient("Secret ingredient", "private quantity");
-        var plan = MealPlan.CreateForUser(viewer.Id, "Literal quantities", description: null, DietType.Balanced, 2, targetCaloriesPerDay: null);
-        MealPlanDay first = plan.AddDay(1);
-        first.AddMeal(MealType.Lunch, published.Id, 2);
-        first.AddMeal(MealType.Breakfast, hidden.Id, 1);
+        var plan = MealPlan.CreateForUser(viewer.Id, "Literal quantities", description: null, DietType.Balanced, 3, targetCaloriesPerDay: null);
+        plan.AddDay(1).AddMeal(MealType.Lunch, published.Id, 2);
         plan.AddDay(2).AddMeal(MealType.Dinner, published.Id, 1);
+        plan.AddDay(3).AddMeal(MealType.Breakfast, hidden.Id, 1);
         context.AddRange(author, viewer, product, published, hidden, plan);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
@@ -210,8 +223,10 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         var handler = new GenerateShoppingListCommandHandler(provider.GetRequiredService<IMealPlanReadRepository>(),
             provider.GetRequiredService<IShoppingListCreationService>(), new OwnedUserAccess(viewer.Id),
             provider.GetRequiredService<IMealPlanCatalogTransactionRunner>());
+        ResultAssert.Failure(await handler.Handle(
+            new GenerateShoppingListCommand(viewer.Id.Value, plan.Id.Value), CancellationToken.None), "MealPlan.RecipeUnavailable");
         Result<ShoppingListModel> generated = await handler.Handle(
-            new GenerateShoppingListCommand(viewer.Id.Value, plan.Id.Value), CancellationToken.None);
+            new GenerateShoppingListCommand(viewer.Id.Value, plan.Id.Value, 1, 2), CancellationToken.None);
 
         ResultAssert.Success(generated);
         Assert.Equal(7, generated.Value.Items.Count);

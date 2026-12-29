@@ -3,7 +3,7 @@
         appearance="soft"
         size="sm"
         [shrinkItems]="true"
-        [options]="options"
+        [options]="options()"
         [selectedValue]="menu.view()"
         [ariaLabel]="'MEAL_PLANS.UI.VIEW' | translate"
         [fitContent]="true"
@@ -37,7 +37,7 @@
             }
         </div>
     } @else {
-        <span class="count fd-ui-caption" [hidden]="!menu.active() || menu.busy() || menu.diaryError()">{{
+        <span class="count fd-ui-caption" [hidden]="!menu.active() || menu.busy() || menu.diaryError() || menu.hasUnavailableMeals()">{{
             'MEAL_PLANS.UI.LOGGED' | translate: { count: menu.count(), total: menu.total() }
         }}</span>
     }

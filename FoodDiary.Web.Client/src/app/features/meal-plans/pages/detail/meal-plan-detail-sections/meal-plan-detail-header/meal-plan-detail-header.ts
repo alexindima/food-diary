@@ -34,8 +34,8 @@ export class MealPlanDetailHeaderComponent {
     public readonly editDates = output();
     public readonly finishPlan = output();
     public readonly plan = input.required<MealPlanDetailHeaderViewModel>();
-    public readonly pendingAction = input<'adopt' | 'shopping' | 'delete' | null>(null);
+    public readonly pendingAction = input<'adopt' | 'delete' | null>(null);
     public readonly adoptPlan = output();
-    public readonly generateShoppingList = output();
+    public readonly shopping = output();
     public readonly deletePlan = output();
 }

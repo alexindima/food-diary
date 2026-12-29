@@ -13,14 +13,15 @@
                     'MEAL_PLANS.RETRY' | translate
                 }}</fd-ui-button>
             } @else {
-                <span class="progress fd-ui-caption" [hidden]="!day.date || blocked()"
-                    ><fd-ui-icon name="done_all" size="sm" />{{
+                <span class="progress fd-ui-caption" [hidden]="!day.date || blocked() || day.hasUnavailableMeals"
+                    ><fd-ui-icon name="done_all" size="sm" [hidden]="!day.fullyLogged" />{{
                         'MEAL_PLANS.UI.LOGGED' | translate: { count: day.count, total: day.meals.length }
                     }}</span
                 >
             }
         </div>
         <p role="status" class="fd-ui-caption" [hidden]="!error()">{{ 'MEAL_PLANS.UI.DIARY_ERROR' | translate }}</p>
+        <p class="fd-ui-caption" [hidden]="!day.hasUnavailableMeals">{{ 'MEAL_PLANS.UI.UNAVAILABLE_MEALS' | translate }}</p>
         @for (meal of day.meals; track meal.id) {
             <div class="meal-plan-meal">
                 <button class="recipe" type="button" [disabled]="blocked()" (click)="openMeal.emit(meal)">
@@ -80,7 +81,7 @@
                 }
             </div>
         } @empty {
-            <p class="fd-ui-caption">{{ 'MEAL_PLANS.UI.EMPTY' | translate }}</p>
+            <p class="fd-ui-caption" [hidden]="day.hasUnavailableMeals">{{ 'MEAL_PLANS.UI.EMPTY' | translate }}</p>
         }
     </fd-ui-card>
 }

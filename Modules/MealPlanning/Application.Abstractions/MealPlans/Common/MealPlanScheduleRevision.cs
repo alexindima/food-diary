@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -6,7 +7,7 @@ namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Comm
 public static class MealPlanScheduleRevision {
     public const string None = "none";
 
-    public static bool IsValidForStart(string? revision) =>
+    public static bool IsValidOrNone([NotNullWhen(true)] string? revision) =>
         string.Equals(revision, None, StringComparison.Ordinal) || IsValid(revision);
 
     public static bool IsValid(string? revision) =>

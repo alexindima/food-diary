@@ -12,6 +12,7 @@ import { SkeletonComponent } from '../../../components/shared/skeleton/skeleton'
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
 import type { ShoppingListId } from '../../../shared/models/semantics/entity-id';
+import { mealPlanErrorKey } from '../lib/meal-plan-errors';
 import { dateSpan, shiftDay } from '../lib/plan-calendar';
 import { type MealPlanRange, PlanWorkflowService } from '../lib/plan-workflow.service';
 import type { MealPlan } from '../models/meal-plan.data';
@@ -43,7 +44,7 @@ export class PlanShoppingDialogComponent {
 
     protected readonly action = injectPlanAction(this.ref);
 
-    protected readonly scope = signal<Scope>('one');
+    protected readonly scope = signal<Scope>(this.data.plan.isActive === true || this.data.plan.durationDays === 1 ? 'one' : 'all');
     protected readonly options = this.buildOptions();
     private buildOptions(): Array<FdUiSegmentedToggleOption<Scope>> {
         const choices: Array<FdUiSegmentedToggleOption<Scope>> = [{ value: 'one', labelKey: 'MEAL_PLANS.UI.ONE' }];
@@ -60,6 +61,8 @@ export class PlanShoppingDialogComponent {
             ? { fromDay: 1, dayCount: this.data.plan.durationDays }
             : { fromDay: this.data.day, dayCount: this.scope() === 'three' ? THREE_DAYS : 1 },
     );
+    protected readonly lastDay = computed(() => this.range().fromDay + this.range().dayCount - 1);
+    protected readonly previewError = computed(() => mealPlanErrorKey(this.preview.error(), 'MEAL_PLANS.ERROR_SHOPPING_LIST'));
     protected readonly caption = computed(() => {
         const start = this.data.plan.startDate;
         return typeof start === 'string' ? dateSpan(shiftDay(start, this.range().fromDay - 1), this.range().dayCount, this.language()) : '';
@@ -70,7 +73,7 @@ export class PlanShoppingDialogComponent {
     });
     protected readonly items = computed(() => (this.preview.hasValue() ? this.preview.value() : []));
     protected create(): void {
-        if (this.items().length === 0 || this.preview.isLoading()) {
+        if (this.action.busy() || this.items().length === 0 || this.preview.isLoading()) {
             return;
         }
         this.action.submit(

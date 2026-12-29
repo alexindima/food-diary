@@ -23,9 +23,18 @@ export class PlanMenuFacade {
         const plan = this.plan();
         return plan?.isActive === true || plan?.durationDays === 1 || plan?.days.length === 1 ? 'day' : 'week';
     });
-    public readonly selected = linkedSignal(() => {
-        const plan = this.plan();
-        return plan !== null ? currentNumber(plan, this.today()) : 1;
+    public readonly selected = linkedSignal({
+        source: () => ({ plan: this.plan(), today: this.today() }),
+        computation: ({ plan, today }, previous): number => {
+            const prior = previous?.source.plan;
+            if (plan === null) {
+                return 1;
+            }
+            if (previous?.source.today === today && prior?.id === plan.id && prior.startDate === plan.startDate) {
+                return Math.min(previous.value, plan.durationDays);
+            }
+            return currentNumber(plan, today);
+        },
     });
     public readonly range = computed(() => {
         const plan = this.plan();
@@ -49,6 +58,8 @@ export class PlanMenuFacade {
             : [];
     });
     public readonly day = computed(() => this.days().find(d => d.number === this.selected()) ?? null);
+    public readonly shortPlan = computed(() => this.days().length < DAYS_IN_WEEK);
+    public readonly hasUnavailableMeals = computed(() => this.days().some(day => day.hasUnavailableMeals));
     public readonly visibleDay = computed(() => (this.view() === 'day' ? this.day() : null));
     public readonly current = computed(() => this.days().find(d => d.today)?.number ?? null);
     public readonly first = computed(() => Math.floor((this.selected() - 1) / DAYS_IN_WEEK) * DAYS_IN_WEEK);

@@ -11,6 +11,7 @@ import { MealPlanMealHttpResponse } from './meal-plan-meal-http-response';
 
 export interface MealPlanDayHttpResponse {
     dayNumber?: number;
+    hasUnavailableMeals?: boolean;
     id?: string;
     meals?: Array<MealPlanMealHttpResponse>;
 }

@@ -18,8 +18,8 @@ export class PlanNavigationComponent {
     protected readonly menu = inject(PlanMenuFacade);
     public readonly shopping = output();
     protected readonly more = computed(() => this.menu.days().length > DAYS_IN_WEEK);
-    protected readonly options: Array<FdUiSegmentedToggleOption<PlanView>> = [
+    protected readonly options = computed<Array<FdUiSegmentedToggleOption<PlanView>>>(() => [
         { value: 'day', labelKey: 'MEAL_PLANS.UI.DAY' },
-        { value: 'week', labelKey: 'MEAL_PLANS.UI.WEEK' },
-    ];
+        { value: 'week', labelKey: this.menu.shortPlan() ? 'MEAL_PLANS.UI.ALL_DAYS' : 'MEAL_PLANS.UI.WEEK' },
+    ]);
 }

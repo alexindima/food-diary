@@ -17,6 +17,8 @@ import { MealPlanService } from './meal-plan.service';
 const TEST_PLAN_DURATION_DAYS = 7;
 const REVISION_LENGTH = 64;
 const PLAN_ID = entityId<'meal-plan'>('b597e9bd-a038-4743-8889-390ba8917f3e');
+const RANGE = { fromDay: 1, dayCount: TEST_PLAN_DURATION_DAYS };
+const RANGE_QUERY = '?fromDay=1&dayCount=7';
 const PLAN_URL = `${environment.apiUrls.mealPlans}/${PLAN_ID}`;
 let service: MealPlanService;
 let httpMock: HttpTestingController;
@@ -100,10 +102,10 @@ describe('MealPlanService', () => {
 
     it('deletes a personal plan through the owner-scoped endpoint', () => {
         let completed = false;
-        service.deletePlan(entityId<'meal-plan'>('plan-1')).subscribe(() => {
+        service.deletePlan(entityId<'meal-plan'>('plan-1'), 'none').subscribe(() => {
             completed = true;
         });
-        const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/plan-1`);
+        const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/plan-1?expectedScheduleRevision=none`);
         expect(request.request.method).toBe('DELETE');
         request.flush(null, { status: 204, statusText: 'No Content' });
         expect(completed).toBe(true);
@@ -112,9 +114,9 @@ describe('MealPlanService', () => {
     it('generates shopping list from meal plan', async () => {
         const shoppingList = createShoppingList();
 
-        const pending = firstValueFrom(service.generateShoppingList(entityId<'meal-plan'>('plan-1')));
+        const pending = firstValueFrom(service.generateShoppingList(entityId<'meal-plan'>('plan-1'), RANGE));
 
-        const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/plan-1/shopping-list`);
+        const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/plan-1/shopping-list${RANGE_QUERY}`);
         expect(request.request.method).toBe('POST');
         expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
         request.flush(shoppingList);
@@ -126,12 +128,17 @@ describe('Unavailable meal plan operations', () => {
     it.each([
         { operation: 'read', method: 'GET', suffix: '', run: (): Observable<unknown> => service.getById(PLAN_ID) },
         { operation: 'adopt', method: 'POST', suffix: '/adopt', run: (): Observable<unknown> => service.adopt(PLAN_ID) },
-        { operation: 'delete', method: 'DELETE', suffix: '', run: (): Observable<unknown> => service.deletePlan(PLAN_ID) },
+        {
+            operation: 'delete',
+            method: 'DELETE',
+            suffix: '?expectedScheduleRevision=none',
+            run: (): Observable<unknown> => service.deletePlan(PLAN_ID, 'none'),
+        },
         {
             operation: 'generate shopping list',
             method: 'POST',
-            suffix: '/shopping-list',
-            run: (): Observable<unknown> => service.generateShoppingList(PLAN_ID),
+            suffix: `/shopping-list${RANGE_QUERY}`,
+            run: (): Observable<unknown> => service.generateShoppingList(PLAN_ID, RANGE),
         },
     ])('propagates a removed plan from the $operation operation', async ({ method, suffix, run }) => {
         const pending = firstValueFrom(run());
@@ -146,7 +153,7 @@ describe('Unavailable meal plan operations', () => {
 
 describe('Generated plan shopping list data', () => {
     it('preserves recipe provenance, amount units and optional text ingredients', async () => {
-        const pending = firstValueFrom(service.generateShoppingList(PLAN_ID));
+        const pending = firstValueFrom(service.generateShoppingList(PLAN_ID, RANGE));
         const list = { ...createShoppingList(), id: entityId<'shopping-list'>('1c153d43-a360-4a63-abb4-32b8bbacab42') };
         const riceSource = {
             id: 'ddce6ec8-18cb-4425-9d94-9506f6ef29a7',
@@ -186,7 +193,7 @@ describe('Generated plan shopping list data', () => {
             sources: [],
         };
         const payload = { ...list, items: [rice, seasoning] } satisfies ShoppingListHttpResponse;
-        const request = httpMock.expectOne({ method: 'POST', url: `${PLAN_URL}/shopping-list` });
+        const request = httpMock.expectOne({ method: 'POST', url: `${PLAN_URL}/shopping-list${RANGE_QUERY}` });
         expect(request.request.body).toBeNull();
         request.flush(payload, { status: HttpStatusCode.Created, statusText: 'Created' });
 

@@ -26,13 +26,17 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
         UserId userId, DietType? dietType, int page, int limit, bool? isCurated = null, CancellationToken cancellationToken = default) {
         int normalizedPage = Math.Clamp(page, 1, 10_000);
         int normalizedLimit = Math.Clamp(limit, 1, 100);
-        IQueryable<MealPlan> query = plans.AsNoTracking().Where(plan =>
-            (plan.UserId == userId || plan.IsCurated) && (!dietType.HasValue || plan.DietType == dietType.Value) &&
-            (!isCurated.HasValue || plan.IsCurated == isCurated.Value));
-        int total = await query.CountAsync(cancellationToken);
-        var rows = await query
+        // Keep the catalog identity and ordering, but filter and display the same copy the card opens.
+        var query = plans.AsNoTracking()
+            .Where(plan => (plan.UserId == userId || plan.IsCurated) &&
+                (!isCurated.HasValue || plan.IsCurated == isCurated.Value))
             .LeftJoin(plans.AsNoTracking().Where(copy => copy.UserId == userId && copy.SourcePlanId != null),
                 plan => (MealPlanId?)plan.Id, copy => copy.SourcePlanId, (plan, copy) => new { Plan = plan, Copy = copy })
+            .Join(plans.AsNoTracking(), row => row.Plan.IsCurated && row.Copy != null ? row.Copy.Id : row.Plan.Id,
+                content => content.Id, (row, content) => new { row.Plan, Content = content })
+            .Where(row => !dietType.HasValue || row.Content.DietType == dietType.Value);
+        int total = await query.CountAsync(cancellationToken);
+        var rows = await query
             .OrderByDescending(row => row.Plan.IsCurated)
             .ThenByDescending(row => row.Plan.CreatedOnUtc)
             .ThenByDescending(row => row.Plan.Id)
@@ -40,16 +44,17 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
             .Take(normalizedLimit)
             .Select(row => new {
                 row.Plan.Id,
-                row.Plan.Name,
-                row.Plan.Description,
-                row.Plan.DietType,
-                row.Plan.DurationDays,
-                row.Plan.TargetCaloriesPerDay,
+                row.Content.Name,
+                row.Content.Description,
+                row.Content.DietType,
+                row.Content.DurationDays,
+                row.Content.TargetCaloriesPerDay,
                 row.Plan.IsCurated,
                 row.Plan.SourcePlanId,
-                SavedPlanId = row.Copy == null ? (MealPlanId?)null : row.Copy.Id,
-                StartDate = !row.Plan.IsCurated || row.Copy == null ? row.Plan.StartDate : row.Copy.StartDate,
-                Days = row.Plan.Days.OrderBy(day => day.DayNumber).Select(day => day.Meals
+                SavedPlanId = row.Content.IsCurated ? (MealPlanId?)null : row.Content.Id,
+                row.Content.StartDate,
+                ScheduleModified = row.Content.ModifiedOnUtc,
+                Days = row.Content.Days.OrderBy(day => day.DayNumber).Select(day => day.Meals
                     .OrderBy(meal => meal.MealType).ThenBy(meal => meal.Id)
                     .Select(meal => new { meal.RecipeId, meal.Servings }).ToList()).ToList(),
             })
@@ -75,8 +80,9 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
             items.Add(new MealPlanSummaryReadModel(row.Id.Value, row.Name, row.Description, row.DietType.ToString(),
                 row.DurationDays, row.TargetCaloriesPerDay, row.IsCurated, meals.Select(meal => meal.RecipeId).Distinct().Count()) {
                 SourcePlanId = row.SourcePlanId?.Value,
-                SavedPlanId = row.IsCurated ? row.SavedPlanId?.Value : row.Id.Value,
+                SavedPlanId = row.SavedPlanId?.Value,
                 StartDate = row.StartDate,
+                ScheduleRevision = MealPlanScheduleRevision.Compute(row.SavedPlanId?.Value ?? row.Id.Value, row.StartDate, row.ScheduleModified),
                 AverageCaloriesPerDay = totalCalories.HasValue
                     ? Math.Round(totalCalories.Value / row.DurationDays, 1, MidpointRounding.ToEven) : null,
                 CoverImageUrl = image,
@@ -121,16 +127,21 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
                 .SetProperty(plan => plan.ModifiedOnUtc, DateTime.UtcNow), cancellationToken);
     }
 
-    public async Task<bool> DeletePersonalAsync(MealPlanId id, UserId userId, CancellationToken cancellationToken = default) {
-        MealPlan? plan = await plans.AsTracking()
-            .FirstOrDefaultAsync(value => value.Id == id && value.UserId == userId && !value.IsCurated, cancellationToken);
+    public async Task<PersonalPlanDeleteResult> DeletePersonalAsync(
+        MealPlanId id, UserId userId, string expectedScheduleRevision, CancellationToken cancellationToken = default) {
+        MealPlan? plan = await GetPersonalAsync(id, userId, bySource: false, includeDays: false, cancellationToken);
         if (plan is null) {
-            return false;
+            return PersonalPlanDeleteResult.NotFound;
+        }
+        // "none" describes this copy, even if another plan is currently active.
+        string current = MealPlanScheduleRevision.Compute(plan.Id.Value, plan.StartDate, plan.ModifiedOnUtc) ?? MealPlanScheduleRevision.None;
+        if (!string.Equals(current, expectedScheduleRevision, StringComparison.Ordinal)) {
+            return PersonalPlanDeleteResult.ScheduleConflict;
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         plans.Remove(plan);
-        return true;
+        return PersonalPlanDeleteResult.Deleted;
     }
 
     public async Task<MealPlan?> GetByIdAsync(

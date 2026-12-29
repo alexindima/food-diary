@@ -44,7 +44,7 @@ public sealed class PreviewShoppingListQueryHandler(
         }
 
         MealPlanDayReadModel[] days = [.. plan.Days.Where(day => range.Contains(day.DayNumber)).OrderBy(day => day.DayNumber)];
-        if (query.FromDay.HasValue && days.Any(day => day.HasUnavailableMeals)) {
+        if (days.Any(day => day.HasUnavailableMeals)) {
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(MealPlanErrors.RecipeUnavailable);
         }
         MealPlanMealReadModel[] meals = [.. days.SelectMany(day => day.Meals.OrderBy(meal => meal.Id))];
@@ -53,7 +53,11 @@ public sealed class PreviewShoppingListQueryHandler(
         if (ingredients.AddPreview(meals, await reader.GetRecipeSnapshotsAsync(ids, owner, cancellationToken), cancellationToken) is { } error) {
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(error);
         }
-        return Result.Success<IReadOnlyList<PlannedIngredientModel>>([.. ingredients.ToItems()
+        IReadOnlyList<ShoppingListCreationItem> items = ingredients.ToItems();
+        if (items.Count == 0) {
+            return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(ShoppingPlanRange.Empty);
+        }
+        return Result.Success<IReadOnlyList<PlannedIngredientModel>>([.. items
             .Select(item => new PlannedIngredientModel(item.Name, item.Amount, item.Unit?.ToString(), item.Note))]);
     }
 }

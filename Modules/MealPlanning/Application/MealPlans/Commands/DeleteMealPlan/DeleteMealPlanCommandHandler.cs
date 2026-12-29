@@ -10,9 +10,13 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.DeleteMe
 
 public sealed class DeleteMealPlanCommandHandler(
     IMealPlanWriteRepository repository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IMealPlanCatalogTransactionRunner transactionRunner)
     : ICommandHandler<DeleteMealPlanCommand, Result> {
-    public async Task<Result> Handle(DeleteMealPlanCommand command, CancellationToken cancellationToken) {
+    public Task<Result> Handle(DeleteMealPlanCommand command, CancellationToken cancellationToken) =>
+        transactionRunner.ExecuteAsync(token => HandleCoreAsync(command, token), cancellationToken);
+
+    private async Task<Result> HandleCoreAsync(DeleteMealPlanCommand command, CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
         Result<MealPlanId> planId = RequiredIdParser.Parse(
             command.PlanId, nameof(command.PlanId), "Meal plan ID is required.", value => new MealPlanId(value));
@@ -26,8 +30,16 @@ public sealed class DeleteMealPlanCommandHandler(
             return Result.Failure(access.Error);
         }
 
-        bool removed = await repository.DeletePersonalAsync(
-            planId.Value, access.Value, cancellationToken);
-        return removed ? Result.Success() : Result.Failure(MealPlanErrors.NotFound(command.PlanId));
+        if (!MealPlanScheduleRevision.IsValidOrNone(command.ExpectedScheduleRevision)) {
+            return Result.Failure(MealPlanErrors.InvalidScheduleRevision);
+        }
+
+        PersonalPlanDeleteResult removed = await repository.DeletePersonalAsync(
+            planId.Value, access.Value, command.ExpectedScheduleRevision, cancellationToken);
+        return removed switch {
+            PersonalPlanDeleteResult.Deleted => Result.Success(),
+            PersonalPlanDeleteResult.ScheduleConflict => Result.Failure(MealPlanErrors.ScheduleConflict),
+            _ => Result.Failure(MealPlanErrors.NotFound(command.PlanId)),
+        };
     }
 }

@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
@@ -5,9 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
 import type { PageOf } from '../../../shared/models/page-of.data';
-import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
-import type { ShoppingList } from '../../../shared/models/shopping-list.data';
 import { QuickMealService } from '../../meals/contracts/quick-meal';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanService } from '../api/meal-plan.service';
@@ -29,7 +28,6 @@ const TOTAL_RECIPES = 21;
 type MealPlanServiceMock = {
     deletePlan: ReturnType<typeof vi.fn>;
     adopt: ReturnType<typeof vi.fn>;
-    generateShoppingList: ReturnType<typeof vi.fn>;
     getPage: ReturnType<typeof vi.fn>;
     getById: ReturnType<typeof vi.fn>;
 };
@@ -51,7 +49,6 @@ beforeEach(() => {
         getPage: vi.fn(() => of({ data: [createSummary()], page: 1, limit: PAGE_SIZE, totalPages: 1, totalItems: 1 })),
         getById: vi.fn(() => of(createMealPlan())),
         adopt: vi.fn(() => of(createMealPlan())),
-        generateShoppingList: vi.fn(() => of(createShoppingList())),
     };
 
     const initial: MealPlanListQuery = { page: 1, dietType: null, source: 'all' };
@@ -152,29 +149,26 @@ describe('MealPlanFacade request lifetime', () => {
 });
 
 describe('MealPlanFacade selection action lifetime', () => {
-    it.each(['adopt', 'generateShoppingList', 'deletePlan'] as const)(
-        'cancels %s callbacks when another plan is selected',
-        async action => {
-            mealPlanService.getById.mockReturnValueOnce(of({ ...createMealPlan(), isCurated: false }));
-            facade.loadPlan(entityId<'meal-plan'>('plan-1'));
-            await waitForAsync(() => facade.selectedPlan() !== null);
-            const pending = new Subject<MealPlan | ShoppingList | void>();
-            mealPlanService[action].mockReturnValueOnce(pending);
-            const success = vi.fn();
-            facade[action](entityId<'meal-plan'>('plan-1'), success);
-            mealPlanService.getById.mockReturnValueOnce(of({ ...createMealPlan(), id: entityId<'meal-plan'>('plan-2') }));
-            facade.loadPlan(entityId<'meal-plan'>('plan-2'));
-            await waitForAsync(() => facade.selectedPlan()?.id === 'plan-2');
+    it.each(['adopt', 'deletePlan'] as const)('cancels %s callbacks when another plan is selected', async action => {
+        mealPlanService.getById.mockReturnValueOnce(of({ ...createMealPlan(), isCurated: false }));
+        facade.loadPlan(entityId<'meal-plan'>('plan-1'));
+        await waitForAsync(() => facade.selectedPlan() !== null);
+        const pending = new Subject<MealPlan | void>();
+        mealPlanService[action].mockReturnValueOnce(pending);
+        const success = vi.fn();
+        facade[action](entityId<'meal-plan'>('plan-1'), success);
+        mealPlanService.getById.mockReturnValueOnce(of({ ...createMealPlan(), id: entityId<'meal-plan'>('plan-2') }));
+        facade.loadPlan(entityId<'meal-plan'>('plan-2'));
+        await waitForAsync(() => facade.selectedPlan()?.id === 'plan-2');
 
-            expect(pending.observed).toBe(false);
-            expect(facade.pendingAction()).toBeNull();
-            pending.next(action === 'adopt' ? createMealPlan() : action === 'generateShoppingList' ? createShoppingList() : undefined);
-            pending.complete();
-            expect(success).not.toHaveBeenCalled();
-            expect(facade.selectedPlan()?.id).toBe('plan-2');
-            expect(facade.actionErrorKey()).toBeNull();
-        },
-    );
+        expect(pending.observed).toBe(false);
+        expect(facade.pendingAction()).toBeNull();
+        pending.next(action === 'adopt' ? createMealPlan() : undefined);
+        pending.complete();
+        expect(success).not.toHaveBeenCalled();
+        expect(facade.selectedPlan()?.id).toBe('plan-2');
+        expect(facade.actionErrorKey()).toBeNull();
+    });
 
     it('finishes adding a recipe when the same meal plan is selected again', async () => {
         const planId = entityId<'meal-plan'>('plan-1');
@@ -225,6 +219,21 @@ describe('MealPlanFacade personal deletion', () => {
         expect(mealPlanService.deletePlan).not.toHaveBeenCalled();
     });
 
+    it('reloads the personal plan on a stale delete without retrying or leaving the page', async () => {
+        const plan = { ...createMealPlan(), isCurated: false };
+        mealPlanService.getById.mockReturnValueOnce(of(plan)).mockReturnValueOnce(of({ ...plan, isActive: true }));
+        mealPlanService.deletePlan.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        facade.loadPlan(plan.id);
+        await waitForAsync(() => facade.selectedPlan() !== null);
+        const onSuccess = vi.fn();
+        facade.deletePlan(plan.id, onSuccess);
+        await waitForAsync(() => facade.selectedPlan()?.isActive === true);
+        facade.deletePlan(plan.id, onSuccess);
+        expect(mealPlanService.deletePlan).toHaveBeenCalledExactlyOnceWith(plan.id, 'none');
+        expect(facade.actionErrorKey()).toBe('MEAL_PLANS.UI.SCHEDULE_CONFLICT');
+        expect(onSuccess).not.toHaveBeenCalled();
+    });
+
     it('locks repeated actions while deleting, reports errors and permits retry without losing the plan', async () => {
         mealPlanService.getById.mockReturnValue(of({ ...createMealPlan(), isCurated: false }));
         facade.loadPlan(entityId<'meal-plan'>('plan-1'));
@@ -234,10 +243,10 @@ describe('MealPlanFacade personal deletion', () => {
         const onSuccess = vi.fn();
         facade.deletePlan(entityId<'meal-plan'>('plan-1'), onSuccess);
         facade.deletePlan(entityId<'meal-plan'>('plan-1'), onSuccess);
-        facade.generateShoppingList(entityId<'meal-plan'>('plan-1'), vi.fn());
+        facade.adopt(entityId<'meal-plan'>('plan-1'), vi.fn());
         expect(facade.pendingAction()).toBe('delete');
         expect(mealPlanService.deletePlan).toHaveBeenCalledOnce();
-        expect(mealPlanService.generateShoppingList).not.toHaveBeenCalled();
+        expect(mealPlanService.adopt).not.toHaveBeenCalled();
         response.error(new Error('Unavailable'));
         expect(facade.pendingAction()).toBeNull();
         expect(facade.actionErrorKey()).toBe('MEAL_PLANS.ERROR_DELETE');
@@ -313,37 +322,6 @@ describe('MealPlanFacade', () => {
         expect(listFacade.hasLoadError()).toBe(false);
         expect(mealPlanService.getPage).toHaveBeenLastCalledWith('Keto', 1, PAGE_SIZE, true);
         expect(listFacade.plans()).toEqual([createSummary()]);
-    });
-
-    it('runs success callback after generating a shopping list', () => {
-        const onSuccess = vi.fn();
-
-        facade.generateShoppingList(entityId<'meal-plan'>('plan-1'), onSuccess);
-
-        expect(mealPlanService.generateShoppingList).toHaveBeenCalledWith('plan-1');
-        expect(onSuccess).toHaveBeenCalledOnce();
-    });
-
-    it('blocks repeated actions until shopping creation fails and permits retry', () => {
-        const response = new Subject<ShoppingList>();
-        mealPlanService.generateShoppingList.mockReturnValueOnce(response);
-        const onSuccess = vi.fn();
-        facade.generateShoppingList(entityId<'meal-plan'>('plan-1'), onSuccess);
-        facade.generateShoppingList(entityId<'meal-plan'>('plan-1'), onSuccess);
-        facade.adopt(entityId<'meal-plan'>('plan-1'), onSuccess);
-        expect(mealPlanService.generateShoppingList).toHaveBeenCalledOnce();
-        expect(mealPlanService.adopt).not.toHaveBeenCalled();
-        expect(facade.pendingAction()).toBe('shopping');
-
-        response.error(new Error('Unavailable'));
-        expect(facade.pendingAction()).toBeNull();
-        expect(facade.actionErrorKey()).toBe('MEAL_PLANS.ERROR_SHOPPING_LIST');
-        expect(onSuccess).not.toHaveBeenCalled();
-
-        facade.generateShoppingList(entityId<'meal-plan'>('plan-1'), onSuccess);
-        expect(facade.actionErrorKey()).toBeNull();
-        expect(onSuccess).toHaveBeenCalledOnce();
-        expect(facade.pendingAction()).toBeNull();
     });
 });
 
@@ -502,15 +480,5 @@ function createMealPlan(): MealPlan {
     return {
         ...createSummary(),
         days: [],
-    };
-}
-
-function createShoppingList(): ShoppingList {
-    return {
-        revision: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-        id: entityId<'shopping-list'>('shopping-list-1'),
-        name: 'Keto plan',
-        items: [],
-        createdAt: utcInstant('2026-05-15T00:00:00Z'),
     };
 }

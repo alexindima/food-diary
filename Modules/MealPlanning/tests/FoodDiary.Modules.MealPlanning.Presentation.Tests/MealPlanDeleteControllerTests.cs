@@ -21,17 +21,19 @@ public sealed class MealPlanDeleteControllerTests {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { RequestAborted = cancellation.Token } },
         };
 
-        IActionResult response = await controller.Delete(userId, planId);
+        string revision = new('a', 64);
+        IActionResult response = await controller.Delete(userId, planId, revision);
 
         Assert.IsType<NoContentResult>(response);
-        await sender.Received(1).Send(Arg.Is<IRequest<Result>>(new DeleteMealPlanCommand(userId, planId)), cancellation.Token);
+        await sender.Received(1).Send(Arg.Is<IRequest<Result>>(new DeleteMealPlanCommand(userId, planId, revision)), cancellation.Token);
     }
 
     [Fact]
     public void ToDeleteCommand_PreservesCurrentUserAndPlanId() {
         var userId = Guid.NewGuid();
         var planId = Guid.NewGuid();
-        var command = userId.ToDeleteMealPlanCommand(planId);
-        Assert.Multiple(() => Assert.Equal(userId, command.UserId), () => Assert.Equal(planId, command.PlanId));
+        var command = userId.ToDeleteMealPlanCommand(planId, "none");
+        Assert.Multiple(() => Assert.Equal(userId, command.UserId), () => Assert.Equal(planId, command.PlanId),
+            () => Assert.Equal("none", command.ExpectedScheduleRevision));
     }
 }
