@@ -1,22 +1,28 @@
 import type { Recipe, RecipeIngredient } from '../../../../shared/models/recipe.data';
 import type { ShoppingListItemDto } from '../../../../shared/models/shopping-list.data';
 import { resolveServingsUnitKey } from '../recipe-servings.utils';
+import { cookingAmount } from './recipe-cooking-amounts';
 
 const MAX_SHOPPING_AMOUNT = 1_000_000;
 
 export function buildRecipeShoppingItems(
     recipe: Recipe,
     translate: (key: string) => string,
+    servings = recipe.servings,
 ): Array<{ index: number; item: ShoppingListItemDto }> {
     return recipe.steps
         .flatMap(step => step.ingredients)
         .flatMap((ingredient, index) => {
-            const item = toShoppingItem(ingredient, translate);
+            const item = toShoppingItem(ingredient, translate, cookingAmount(ingredient, servings, recipe.servings));
             return item === null ? [] : [{ index, item }];
         });
 }
 
-function toShoppingItem(ingredient: RecipeIngredient, translate: (key: string) => string): ShoppingListItemDto | null {
+function toShoppingItem(
+    ingredient: RecipeIngredient,
+    translate: (key: string) => string,
+    scaledAmount: number,
+): ShoppingListItemDto | null {
     const name = ingredientName(ingredient);
     if (name.length === 0) {
         return null;
@@ -27,7 +33,7 @@ function toShoppingItem(ingredient: RecipeIngredient, translate: (key: string) =
         return { ...item, note: ingredient.amountText?.trim() ?? null };
     }
 
-    const amount = shoppingAmount(ingredient.amount);
+    const amount = shoppingAmount(scaledAmount);
     const productId = ingredient.productId ?? null;
     if (productId !== null) {
         return { ...item, productId, amount, unit: ingredient.productBaseUnit ?? null };

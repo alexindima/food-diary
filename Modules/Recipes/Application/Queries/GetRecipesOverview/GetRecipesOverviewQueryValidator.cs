@@ -6,6 +6,12 @@ namespace FoodDiary.Modules.Recipes.Application.Queries.GetRecipesOverview;
 
 public sealed class GetRecipesOverviewQueryValidator : AbstractValidator<GetRecipesOverviewQuery> {
     public GetRecipesOverviewQueryValidator() {
+        RuleFor(x => x.Scope).Must(scope => scope is null or "mine" or "favorites" or "recent").WithErrorCode("Validation.Invalid");
+        RuleFor(x => x.SortBy).Must(sort => sort is "newest" or "fastest" or "name").WithErrorCode("Validation.Invalid");
+        RuleFor(x => x.CaloriesFrom).Must(IsValidEnergy).WithErrorCode("Validation.Invalid");
+        RuleFor(x => x.CaloriesTo).Must(IsValidEnergy).WithErrorCode("Validation.Invalid")
+            .Must((query, upper) => !upper.HasValue || !query.CaloriesFrom.HasValue || upper >= query.CaloriesFrom)
+            .WithErrorCode("Validation.Invalid");
         RuleFor(query => query.Category).Must(code => code is null || RecipeCategoryCodes.IsValid(code)).WithErrorCode("Validation.Invalid");
         RuleFor(x => x.UserId)
             .Cascade(CascadeMode.Stop)
@@ -29,4 +35,6 @@ public sealed class GetRecipesOverviewQueryValidator : AbstractValidator<GetReci
             .InclusiveBetween(0, 50)
             .WithErrorCode("Validation.Invalid");
     }
+
+    private static bool IsValidEnergy(double? value) => !value.HasValue || (double.IsFinite(value.Value) && value.Value >= 0);
 }

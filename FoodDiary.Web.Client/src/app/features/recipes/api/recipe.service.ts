@@ -14,12 +14,15 @@ import { fallbackApiError, rethrowApiError } from '../../../shared/lib/api-error
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { Recipe, RecipeDto, RecipeFilters, RecipeOverview } from '../../../shared/models/recipe.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
+import type { RecipeScope, RecipeSort } from '../lib/list/recipe-list-query';
 import { RECIPE_API_LIMITS } from './recipe-api.tokens';
 
 export type RecipeOverviewQuery = {
     page: number;
     limit: number;
     filters?: RecipeFilters;
+    scope?: RecipeScope;
+    sortBy?: RecipeSort;
     includePublic?: boolean;
     recentLimit?: number;
     favoriteLimit?: number;
@@ -74,7 +77,16 @@ export class RecipeService {
         } = query;
         return this.sdk.client
             .getRecipesOverview(
-                { ...this.recipeFiltersToSdk(filters), page, limit, includePublic, recentLimit, favoriteLimit },
+                {
+                    ...this.recipeFiltersToSdk(filters),
+                    page,
+                    limit,
+                    includePublic,
+                    recentLimit,
+                    favoriteLimit,
+                    scope: query.scope,
+                    sortBy: query.sortBy,
+                },
                 'body',
                 false,
                 { context },
@@ -84,6 +96,7 @@ export class RecipeService {
                     const value = requireSdkFields(response, ['recentItems', 'allRecipes', 'favoriteItems', 'favoriteTotalCount']);
                     return {
                         ...value,
+                        mineTotalCount: value.mineTotalCount ?? undefined,
                         recentItems: value.recentItems.map(recipeFromSdk),
                         allRecipes: sdkPage(value.allRecipes, recipeFromSdk),
                         favoriteItems: value.favoriteItems.map(favoriteRecipeFromSdk),

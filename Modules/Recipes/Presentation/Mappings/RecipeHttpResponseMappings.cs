@@ -63,7 +63,8 @@ public static class RecipeHttpResponseMappings {
                 model.RecentItems.ToHttpResponseList(ToHttpResponse),
                 model.AllRecipes.ToHttpResponse(),
                 model.FavoriteItems.Select(FavoriteRecipeHttpResponseMappings.ToHttpResponse).ToList(),
-                model.FavoriteTotalCount
+                model.FavoriteTotalCount,
+                model.MineTotalCount
             );
         }
     }

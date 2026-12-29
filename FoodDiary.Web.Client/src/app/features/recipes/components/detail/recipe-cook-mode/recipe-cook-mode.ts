@@ -10,7 +10,7 @@ import { injectImagePreviews } from '../../../../../shared/lib/image-owner-previ
 import { recipePhotoSources, recipeUsesOwnerImagePreviews } from '../../../../../shared/lib/recipe-image.util';
 import { capitalizeFirstLetter } from '../../../../../shared/lib/text-display.utils';
 import type { Recipe, RecipeIngredient, RecipeStep } from '../../../../../shared/models/recipe.data';
-import { resolveIngredientUnitKey } from '../../../lib/recipe-servings.utils';
+import { cookingMeasurement } from '../../../lib/detail/recipe-cooking-amounts';
 
 const PERCENT_SCALE = 100;
 
@@ -30,6 +30,7 @@ type CookModeIngredientView = {
 export class RecipeCookModeComponent {
     private readonly dialogService = inject(FdUiDialogService);
     public readonly recipe = input.required<Recipe>();
+    public readonly servings = input<number>();
 
     protected readonly language = injectCurrentLanguage();
     protected readonly currentStepIndex = signal(0);
@@ -80,10 +81,14 @@ export class RecipeCookModeComponent {
     }
 
     private buildIngredientViews(ingredients: readonly RecipeIngredient[]): CookModeIngredientView[] {
-        return ingredients.map(ingredient => ({
-            name: capitalizeFirstLetter(ingredient.textName ?? ingredient.productName ?? ingredient.nestedRecipeName),
-            amount: typeof ingredient.textName === 'string' ? (ingredient.amountText ?? '') : ingredient.amount,
-            unitKey: resolveIngredientUnitKey(ingredient) ?? '',
-        }));
+        const original = this.recipe().servings;
+        return ingredients.map(ingredient => {
+            const { amount, unitKey } = cookingMeasurement(ingredient, this.servings() ?? original, original);
+            return {
+                name: capitalizeFirstLetter(ingredient.textName ?? ingredient.productName ?? ingredient.nestedRecipeName),
+                amount,
+                unitKey: unitKey ?? '',
+            };
+        });
     }
 }

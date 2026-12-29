@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -14,6 +15,7 @@ namespace FoodDiary.Modules.Recipes.Application.Queries.GetRecentRecipes;
 
 public sealed class GetRecentRecipesQueryHandler(
     RecentRecipeLoader recentRecipeLoader,
+    IRecipeOverviewReadService recipeOverviewReadService,
     ICurrentUserAccessService currentUserAccessService,
     IReadSnapshotExecutor snapshots,
     IRecipePublicationQueue? publicationQueue = null)
@@ -44,10 +46,14 @@ public sealed class GetRecentRecipesQueryHandler(
         int limit,
         bool includePublic,
         CancellationToken cancellationToken = default) {
-        IReadOnlyList<RecipeOverviewReadItem> items = await recentRecipeLoader.LoadAsync(
+        IReadOnlyList<RecipeId> ids = await recentRecipeLoader.LoadIdsAsync(userId, cancellationToken);
+        if (ids.Count == 0) { return []; }
+        (IReadOnlyList<RecipeOverviewReadItem> items, _) = await recipeOverviewReadService.GetPagedAsync(
             userId,
-            limit,
             includePublic,
+            1,
+            limit,
+            new RecipeQueryFilters(Search: null, RecentIds: ids),
             cancellationToken);
 
         RecipeModel[] models = [.. items.Select(item => item.ToModel())];

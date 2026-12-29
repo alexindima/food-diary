@@ -1,25 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiHintDirective, FdUiSegmentedToggleComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogHeaderDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-header.directive';
-import { type FdUiTab, FdUiTabsComponent } from 'fd-ui-kit/tabs/fd-ui-tabs';
+import { FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective } from 'fd-ui-kit/menu';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
 import { injectImagePreviews } from '../../../../../shared/lib/image-owner-preview';
 import { recipePhotoSources, recipeUsesOwnerImagePreviews } from '../../../../../shared/lib/recipe-image.util';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
-import { ChartColorsService } from '../../../../../shared/theme/chart-colors.service';
 import { ShoppingListAddFacade } from '../../../../shopping-lists/contracts/shopping-list-add';
 import { RecipeDetailFacade } from '../../../lib/detail/recipe-detail.facade';
 import { buildRecipeShoppingItems } from '../../../lib/detail/recipe-shopping-items';
+import { recipeIllustration } from '../../../lib/recipe-illustration';
 import { PublicRecipeGalleryComponent } from '../../public-gallery/public-gallery';
-import { RecipeCookModeComponent } from '../recipe-cook-mode/recipe-cook-mode';
+import { RecipeCookingChecklistComponent } from '../recipe-cooking-checklist/recipe-cooking-checklist';
+import { RecipeDetailIngredientPreviewComponent } from '../recipe-detail-ingredient-preview/recipe-detail-ingredient-preview';
 import { buildRecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-nutrition.mapper';
 import { RecipeDetailSummaryComponent } from '../recipe-detail-summary/recipe-detail-summary';
 import { RecipePublicationNoticeComponent } from '../recipe-publication-notice/recipe-publication-notice';
+
+type RecipeDetailData = Recipe & { openCooking?: boolean; onFavoriteChange?: (changed: boolean) => void };
 
 @Component({
     selector: 'fd-recipe-detail',
@@ -30,10 +34,14 @@ import { RecipePublicationNoticeComponent } from '../recipe-publication-notice/r
         FdUiDialogFooterDirective,
         FdUiDialogHeaderDirective,
         FdUiButtonComponent,
-        FdUiTabsComponent,
+        FdUiMenuComponent,
+        FdUiMenuItemComponent,
+        FdUiMenuTriggerDirective,
+        FdUiSegmentedToggleComponent,
         RecipeDetailSummaryComponent,
+        RecipeDetailIngredientPreviewComponent,
         RecipePublicationNoticeComponent,
-        RecipeCookModeComponent,
+        RecipeCookingChecklistComponent,
         PublicRecipeGalleryComponent,
     ],
     templateUrl: './recipe-detail.html',
@@ -42,20 +50,29 @@ import { RecipePublicationNoticeComponent } from '../recipe-publication-notice/r
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeDetailComponent {
-    protected readonly recipe = inject<Recipe>(FD_UI_DIALOG_DATA);
-    private readonly palette = inject(ChartColorsService).palette;
+    protected readonly recipe = inject<RecipeDetailData>(FD_UI_DIALOG_DATA);
+    private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     private readonly recipeDetailFacade = inject(RecipeDetailFacade);
     protected readonly shopping = inject(ShoppingListAddFacade);
+    protected readonly illustration = recipeIllustration(this.recipe.category);
+    protected readonly servings = signal(Math.max(1, this.recipe.servings));
+    protected readonly atHome = signal<ReadonlySet<number>>(new Set());
     protected readonly shoppingItems = computed(() => {
         this.translate.currentLang();
-        return buildRecipeShoppingItems(this.recipe, key => this.translate.instant(key));
+        return buildRecipeShoppingItems(this.recipe, key => this.translate.instant(key), this.servings());
     });
-    protected readonly shoppingItemsAdded = computed(() => this.shoppingItems().every(({ index }) => this.shopping.isAdded(index)));
+    protected readonly needed = computed(() => this.shoppingItems().filter(({ index }) => !this.atHome().has(index)));
+    protected readonly shoppingItemsAdded = computed(
+        () => this.needed().length > 0 && this.needed().every(({ index }) => this.shopping.isAdded(index)),
+    );
+    protected readonly shoppingDisabledReason = computed(() =>
+        this.needed().length === 0 ? 'RECIPE_DETAIL.ALL_AT_HOME' : 'PUBLIC_RECIPES.SHOPPING_ALL_ADDED',
+    );
 
     protected readonly isFavorite = this.recipeDetailFacade.isFavorite;
     protected readonly isFavoriteLoading = this.recipeDetailFacade.isFavoriteLoading;
-    protected readonly duplicateError = this.recipeDetailFacade.duplicateError;
+    protected readonly busy = computed(() => this.shopping.busy() || this.isFavoriteLoading());
     protected readonly publicationStatus = this.recipeDetailFacade.publicationStatus;
     protected readonly publicationReason = this.recipeDetailFacade.publicationReason;
     protected readonly publicationLoading = this.recipeDetailFacade.publicationLoading;
@@ -67,42 +84,31 @@ export class RecipeDetailComponent {
 
     protected readonly mediaRecipe = computed(() => this.recipeDetailFacade.refreshedRecipe() ?? this.recipe);
     private readonly coverPreviews = injectImagePreviews(
-        computed(() => {
-            const recipe = this.mediaRecipe();
-            return recipe.isOwnedByCurrentUser ? recipePhotoSources(recipe, recipeUsesOwnerImagePreviews(recipe)) : [];
-        }),
+        computed(() => recipePhotoSources(this.mediaRecipe(), recipeUsesOwnerImagePreviews(this.mediaRecipe()))),
     );
     protected readonly coverImages = computed(() => this.coverPreviews.urls().filter((url): url is string => url !== null));
     protected readonly viewModel = computed(() => {
         this.translate.currentLang();
-        return buildRecipeDetailViewModel(this.recipe, this.translate.instant('RECIPE_DETAIL.UNKNOWN_INGREDIENT'), {
-            ...this.palette,
-            proteins: 'var(--fd-color-primary-600)',
-            fats: 'var(--fd-color-orange-500)',
-            carbs: 'var(--fd-color-sky-500)',
-            fiber: 'var(--fd-color-rose-500)',
-        });
+        return buildRecipeDetailViewModel(this.recipe, this.translate.instant('RECIPE_DETAIL.UNKNOWN_INGREDIENT'), this.servings());
     });
-    protected readonly tabs: FdUiTab[] = [
-        { value: 'summary', labelKey: 'RECIPE_DETAIL.TABS.SUMMARY' },
+    protected readonly tabs = [
+        { value: 'summary', labelKey: 'RECIPE_DETAIL.SUMMARY.INGREDIENTS' },
         { value: 'cook', labelKey: 'RECIPE_DETAIL.TABS.COOK' },
     ];
-    protected activeTab = 'summary';
-    protected readonly isDeleteDisabled: boolean;
-    protected readonly isEditDisabled: boolean;
-    protected readonly canModify: boolean;
-    protected readonly warningMessage: string | null;
-
-    protected readonly isDuplicateInProgress = this.recipeDetailFacade.isDuplicateInProgress.asReadonly();
+    protected readonly activeTab = signal(this.recipe.openCooking === true ? 'cook' : 'summary');
+    protected readonly canModify = this.recipe.isOwnedByCurrentUser && this.recipe.usageCount === 0;
+    protected readonly warningMessage = this.recipe.isOwnedByCurrentUser
+        ? 'RECIPE_DETAIL.WARNING_IN_USE'
+        : 'RECIPE_DETAIL.WARNING_NOT_OWNER';
 
     public constructor() {
         this.shopping.setScope(this.recipe.id, this.recipe.name);
-        this.isDeleteDisabled = !this.recipe.isOwnedByCurrentUser || this.recipe.usageCount > 0;
-        this.isEditDisabled = !this.recipe.isOwnedByCurrentUser || this.recipe.usageCount > 0;
-        this.canModify = !this.isEditDisabled;
-        this.warningMessage = this.resolveWarningMessage();
-
-        this.recipeDetailFacade.initialize(this.recipe);
+        this.recipeDetailFacade.initialize(this.recipe, this.recipe.onFavoriteChange);
+        effect(() => {
+            if (this.shopping.message() === 'PUBLIC_RECIPES.SHOPPING_ERROR') {
+                untracked(() => this.toast.error(this.translate.instant('RECIPE_DETAIL.SHOPPING_LIST_ERROR')));
+            }
+        });
     }
 
     protected close(): void {
@@ -114,19 +120,15 @@ export class RecipeDetailComponent {
     }
 
     protected onEdit(): void {
-        if (this.isEditDisabled) {
-            return;
+        if (this.canModify) {
+            this.recipeDetailFacade.edit(this.recipe);
         }
-
-        this.recipeDetailFacade.edit(this.recipe);
     }
 
     protected onDelete(): void {
-        if (this.isDeleteDisabled) {
-            return;
+        if (this.canModify) {
+            this.recipeDetailFacade.delete(this.recipe);
         }
-
-        this.recipeDetailFacade.delete(this.recipe);
     }
 
     protected onDuplicate(): void {
@@ -139,13 +141,5 @@ export class RecipeDetailComponent {
 
     protected toggleFavorite(): void {
         this.recipeDetailFacade.toggleFavorite(this.recipe);
-    }
-
-    private resolveWarningMessage(): string | null {
-        if (!this.isDeleteDisabled && !this.isEditDisabled) {
-            return null;
-        }
-
-        return this.recipe.isOwnedByCurrentUser ? 'RECIPE_DETAIL.WARNING_IN_USE' : 'RECIPE_DETAIL.WARNING_NOT_OWNER';
     }
 }

@@ -1,169 +1,36 @@
 @use 'variables' as variables;
 
-:host {
-    --fd-dialog-header-border: var(--fd-border-none);
-    --fd-space-dialog-header-padding-bottom: 0;
-    --fd-space-dialog-header-margin-bottom: 0;
-    --fd-dialog-body-padding-block: 0;
-}
-
-.recipe-detail {
-    min-width: 0;
-    &__header {
-        display: grid;
-        gap: var(--fd-space-sm);
-    }
-    &__header-row,
-    &__title-group {
-        display: flex;
-        align-items: flex-start;
-        gap: var(--fd-space-sm);
-        min-width: 0;
-    }
-    &__header-row {
-        justify-content: space-between;
-    }
-    &__heading {
-        min-width: 0;
-    }
-    &__title {
-        margin: 0;
-        font-size: var(--fd-text-section-title-size);
-        line-height: var(--fd-text-section-title-line-height);
-    }
-    &__subtitle {
-        margin: var(--fd-space-xs) 0 0;
-        color: var(--fd-color-text-muted);
-        font-size: var(--fd-text-body-sm-size);
-    }
-    &__hero-value {
-        font-size: var(--fd-text-title-md-size);
-        line-height: var(--fd-text-title-md-line-height);
-        color: var(--fd-color-text);
-    }
-    &__overview,
-    &__summary {
-        padding-block: var(--fd-space-lg);
-        border-block-start: var(--fd-border-subtle);
-    }
-    &__summary {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    &__macro-summary {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--fd-space-md);
-        margin: 0;
-    }
-    &__macro-summary dt {
-        display: flex;
-        align-items: center;
-        gap: var(--fd-space-xs);
-        color: var(--fd-color-text-muted);
-        font-size: var(--fd-text-body-sm-size);
-    }
-    &__macro-summary dd {
-        margin: var(--fd-space-xs) 0 0;
-        font-weight: var(--fd-text-action-weight);
-        font-variant-numeric: tabular-nums;
-    }
-    &__nutrient-dot {
-        width: var(--fd-space-xs);
-        height: var(--fd-space-xs);
-        border-radius: var(--fd-radius-pill);
-        flex-shrink: 0;
-    }
-    &__quality-row {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        gap: var(--fd-space-sm);
-        align-items: center;
-    }
-    &__quality-label {
-        color: var(--fd-color-text-muted);
-    }
-    &__quality-bar {
-        --fd-progress-height: var(--fd-size-progress-height-md);
-        --fd-progress-radius: var(--fd-radius-pill);
-        --fd-progress-track-background: var(--fd-bg-muted-tint-strong);
-    }
-    &__quality-fill--green {
-        background: var(--fd-bg-quality-good);
-    }
-    &__quality-fill--yellow {
-        background: var(--fd-bg-quality-warning);
-    }
-    &__quality-fill--red {
-        background: var(--fd-bg-quality-danger);
-    }
-    &__list {
-        gap: 0;
-    }
-    &__list-title {
-        display: flex;
-        align-items: center;
-        gap: var(--fd-space-sm);
-        margin: 0 0 var(--fd-space-xs);
-    }
-    &__list-count {
-        color: var(--fd-color-text-muted);
-    }
-    &__list-row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        gap: var(--fd-space-md);
-        padding-block: var(--fd-space-xxs);
-        border-bottom: var(--fd-border-subtle);
-    }
-    &__list-row > span,
-    &__list-row > strong {
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-    &__list-row > strong {
-        text-align: end;
-    }
-    &__list-more {
-        align-self: flex-start;
-        border: 0;
-        background: transparent;
-        color: var(--fd-color-primary-500);
-        padding: var(--fd-space-xs) 0;
-        font-family: inherit;
-        font-size: inherit;
-        line-height: inherit;
-        cursor: pointer;
-        &:focus-visible {
-            outline: var(--fd-outline-focus);
-        }
-    }
-    &__surface--comment {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-    &__footer {
-        align-items: stretch;
-    }
-    &__actions {
-        align-self: flex-end;
-    }
-    @media #{variables.$media-compact} {
-        &__macro-summary {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        &__summary {
-            grid-template-columns: 1fr;
-            gap: var(--fd-space-lg);
-        }
-    }
-}
-
-.recipe-detail__description {
+.recipe-detail__header h2 {
+    flex: 1;
     margin: 0;
-    white-space: pre-wrap;
+    min-width: 0;
     overflow-wrap: anywhere;
+    font-size: var(--fd-text-section-title-size);
+    line-height: var(--fd-text-section-title-line-height);
 }
-.recipe-detail__warning {
-    color: var(--fd-color-text-muted);
+
+.recipe-detail__plate {
+    aspect-ratio: 1;
+    background: var(--fd-bg-brand-tint) center/contain no-repeat;
+    border-radius: var(--fd-radius-lg);
+}
+
+.recipe-detail__actions {
+    width: 100%;
+}
+
+.recipe-detail__meal {
+    margin-inline-start: auto;
+}
+
+@media #{variables.$media-compact} {
+    .recipe-detail__meal {
+        flex: 1;
+    }
+}
+
+@media #{variables.$media-xs} {
+    .recipe-detail__shop-label {
+        display: none;
+    }
 }

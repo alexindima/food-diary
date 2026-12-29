@@ -1,0 +1,59 @@
+@use 'variables' as variables;
+
+.recipe-summary {
+    grid-template-columns: min(23%, 6.5rem) minmax(0, 1fr);
+    align-items: center;
+}
+
+.recipe-summary__kcal {
+    font-size: var(--fd-text-section-title-size);
+    color: var(--fd-color-text);
+}
+
+.recipe-summary__body span {
+    white-space: nowrap;
+}
+
+.recipe-summary__body > span {
+    white-space: normal;
+}
+
+.protein {
+    color: var(--fd-color-nutrition-proteins-text);
+}
+
+.fat {
+    color: var(--fd-color-nutrition-fats-text);
+}
+
+.carbs {
+    color: var(--fd-color-nutrition-carbs-text);
+}
+
+details {
+    margin-block-start: var(--fd-space-sm);
+}
+
+summary {
+    color: var(--fd-color-primary-600);
+    cursor: pointer;
+    width: fit-content;
+}
+
+p,
+dl {
+    margin: var(--fd-space-sm) 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+dd {
+    margin: 0;
+    font-weight: var(--fd-text-action-weight);
+}
+
+@media #{variables.$media-compact} {
+    .recipe-summary {
+        gap: var(--fd-space-sm);
+    }
+}

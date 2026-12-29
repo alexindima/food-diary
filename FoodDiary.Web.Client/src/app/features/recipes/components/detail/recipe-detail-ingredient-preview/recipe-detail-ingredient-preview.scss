@@ -1,0 +1,45 @@
+@use 'variables' as variables;
+
+.portion-control > :first-child {
+    margin-inline-end: auto;
+}
+
+.portion-value {
+    min-width: 2ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+p {
+    margin: var(--fd-space-xs) 0;
+}
+
+.recipe-detail__list-row {
+    justify-content: space-between;
+    min-height: var(--fd-size-control-lg);
+    overflow-wrap: anywhere;
+    padding-block: var(--fd-space-xs);
+}
+
+.recipe-detail__list-row + .recipe-detail__list-row {
+    border-block-start: var(--fd-border-subtle);
+}
+
+.recipe-detail__list-row strong {
+    flex: none;
+    max-width: 45%;
+    text-align: end;
+}
+
+.at-home {
+    --fd-checkbox-label-color: var(--fd-color-text-muted);
+    color: var(--fd-color-text-muted);
+    text-decoration: line-through;
+}
+
+@media #{variables.$media-compact} {
+    .portion-control {
+        gap: var(--fd-space-xs);
+        font-size: var(--fd-text-body-sm-size);
+    }
+}

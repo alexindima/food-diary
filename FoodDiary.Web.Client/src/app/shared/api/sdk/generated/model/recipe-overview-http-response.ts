@@ -15,5 +15,6 @@ export interface RecipeOverviewHttpResponse {
     allRecipes?: RecipeHttpResponsePagedHttpResponse;
     favoriteItems?: Array<FavoriteRecipeHttpResponse>;
     favoriteTotalCount?: number;
+    mineTotalCount?: number;
     recentItems?: Array<RecipeHttpResponse>;
 }

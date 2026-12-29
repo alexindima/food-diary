@@ -2,10 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
@@ -141,6 +142,7 @@ beforeEach(async () => {
         imports: [RecipeDetailComponent],
         providers: [
             provideTranslateTesting(),
+            provideRouter([]),
             provideHttpClient(),
             provideHttpClientTesting(),
             { provide: FD_UI_DIALOG_DATA, useValue: mockRecipe },
@@ -183,31 +185,54 @@ describe('RecipeDetailComponent summary state', () => {
         expect(requiredItem(component['tabs'], 1).value).toBe('cook');
     });
 
-    it('links tabs to their panels and selects exactly one with click and keyboard', () => {
+    it('switches modes with clicks and arrows, preserving checked cooking steps', () => {
         const host = fixture.nativeElement as HTMLElement;
-        const tabs = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-        const activePanel = (): HTMLElement | null => host.querySelector('[role="tabpanel"]:not([hidden])');
-        for (const tab of tabs) {
-            const panel = host.querySelector<HTMLElement>(`[id="${tab.getAttribute('aria-controls')}"]`);
-            expect(panel?.getAttribute('role')).toBe('tabpanel');
-            expect(panel?.getAttribute('aria-labelledby')).toBe(tab.id);
-            expect(panel?.hidden).toBe(tab.getAttribute('aria-selected') !== 'true');
+        const [summary, cook] = host.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+        if (summary === undefined || cook === undefined) {
+            throw new Error('Missing recipe mode switch');
         }
-        requiredItem(tabs, 1).click();
+        const step = host.querySelector<HTMLInputElement>('fd-recipe-cooking-checklist input');
+        if (step === null) {
+            throw new Error('Missing cooking step');
+        }
+        cook.click();
         fixture.detectChanges();
-        expect(host.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
-        expect(activePanel()?.getAttribute('aria-labelledby')).toBe(requiredItem(tabs, 1).id);
-        expect(activePanel()?.querySelector('fd-recipe-cook-mode')).toBeInstanceOf(Element);
-
-        requiredItem(tabs, 1).focus();
-        requiredItem(tabs, 1).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+        expect(cook.getAttribute('aria-checked')).toBe('true');
+        expect(step.closest('section')?.hidden).toBe(false);
+        step.click();
         fixture.detectChanges();
+        cook.focus();
+        cook.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(summary);
+        expect(summary.getAttribute('aria-checked')).toBe('true');
+        expect(step.closest('section')?.hidden).toBe(true);
+        cook.click();
+        fixture.detectChanges();
+        expect(step.checked).toBe(true);
+    });
 
-        expect(document.activeElement).toBe(tabs[0]);
-        expect(requiredItem(tabs, 0).getAttribute('aria-selected')).toBe('true');
-        expect(host.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
-        expect(activePanel()?.getAttribute('aria-labelledby')).toBe(requiredItem(tabs, 0).id);
-        expect(activePanel()?.querySelector('fd-recipe-detail-summary')).toBeInstanceOf(Element);
+    it('scales ingredients for cooking and shopping only, excludes pantry items and keeps authored quantities', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const less = host.querySelector<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.FEWER"]');
+        const pantry = host.querySelector<HTMLInputElement>('fd-recipe-detail-ingredient-preview input');
+        const shopping = host.querySelector<HTMLButtonElement>('[aria-label="RECIPE_DETAIL.ADD_TO_SHOPPING_LIST"]');
+        if (less === null || pantry === null || shopping === null) {
+            throw new Error('Missing cooking controls');
+        }
+        less.click();
+        fixture.detectChanges();
+        pantry.click();
+        fixture.detectChanges();
+        const scaled = (SUGAR_AMOUNT * (SERVINGS_COUNT - 1)) / SERVINGS_COUNT;
+        expect(requiredItem(component['viewModel']().ingredientPreview, 1).amount).toBe(scaled);
+        expect(component['viewModel']().calories).toBe(TOTAL_CALORIES / SERVINGS_COUNT);
+        expect(mockRecipe.servings).toBe(SERVINGS_COUNT);
+        shopping.click();
+        expect(mockShopping.addAllAsync).toHaveBeenCalledExactlyOnceWith([
+            { index: 1, item: { name: 'Sugar', productId: 'p2', amount: scaled, unit: 'G', isChecked: false } },
+            { index: 2, item: { name: 'Salt', note: 'to taste', isChecked: false } },
+        ]);
     });
 });
 
@@ -252,7 +277,7 @@ describe('RecipeDetailComponent actions', () => {
     });
 
     it('should not emit delete when delete is disabled', () => {
-        Object.defineProperty(component, 'isDeleteDisabled', { get: () => true });
+        Object.defineProperty(component, 'canModify', { get: () => false });
 
         component['onDelete']();
 
@@ -261,33 +286,17 @@ describe('RecipeDetailComponent actions', () => {
     });
 
     it('should not emit edit when edit is disabled', () => {
-        Object.defineProperty(component, 'isEditDisabled', { get: () => true });
+        Object.defineProperty(component, 'canModify', { get: () => false });
 
         component['onEdit']();
 
         expect(mockDialogRef.close).not.toHaveBeenCalled();
     });
 
-    it('should handle duplicate', () => {
+    it('opens a draft from the current recipe without persisting a copy', () => {
         component['onDuplicate']();
-
-        expect(mockRecipeService.duplicate).toHaveBeenCalledWith('1');
-        expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: '2', action: 'Duplicate' }));
-    });
-
-    it('renders copy failure inside the open recipe dialog and clears it on retry', () => {
-        mockRecipeService.duplicate.mockReturnValueOnce(throwError(() => new Error('copy failed')));
-        component['onDuplicate']();
-        fixture.detectChanges();
-
-        const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
-        expect(alert?.textContent).toContain('RECIPE_DETAIL.DUPLICATE_ERROR');
-        expect(mockDialogRef.close).not.toHaveBeenCalled();
-
-        component['onDuplicate']();
-        fixture.detectChanges();
-        expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')).toBeNull();
-        expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: '2', action: 'Duplicate' }));
+        expect(mockRecipeService.duplicate).not.toHaveBeenCalled();
+        expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: '1', action: 'Duplicate' }));
     });
 
     it('should detect canModify based on ownership and usage', () => {

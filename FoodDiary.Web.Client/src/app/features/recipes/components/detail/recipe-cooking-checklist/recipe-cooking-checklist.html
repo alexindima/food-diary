@@ -1,0 +1,33 @@
+@if (steps().length > 0) {
+    <div class="fd-row fd-gap-sm fd-wrap heading">
+        <strong>{{ 'RECIPE_DETAIL.COOKING_FOR' | translate: { count: servings() } }} {{ servingKey() | translate }}</strong>
+        <span class="fd-ui-caption" aria-live="polite">{{
+            'RECIPE_DETAIL.STEPS_COMPLETED' | translate: { done: done(), total: steps().length }
+        }}</span>
+    </div>
+    <div class="fd-ui-progress-track" aria-hidden="true"><span class="fd-ui-progress-fill" [style.width.%]="progress()"></span></div>
+    <fd-ui-button variant="secondary" fill="text" size="sm" [icon]="guided() ? 'list' : 'restaurant'" (click)="guided.set(!guided())">
+        {{ (guided() ? 'RECIPE_DETAIL.CHECKLIST' : 'RECIPE_DETAIL.GUIDED') | translate }}
+    </fd-ui-button>
+    @if (guided()) {
+        <fd-recipe-cook-mode [recipe]="recipe()" [servings]="servings()" />
+    } @else {
+        <ol>
+            @for (step of steps(); track step.id) {
+                <li [class.done]="step.done">
+                    <fd-ui-checkbox [checked]="step.done" (checkedChange)="mark(step.id, $event)">
+                        <span
+                            ><strong
+                                >{{ 'RECIPE_DETAIL.COOK_MODE.STEP_TITLE' | translate: { index: step.stepNumber } }}.
+                                {{ step.title }}</strong
+                            >
+                            {{ step.instruction }}</span
+                        >
+                    </fd-ui-checkbox>
+                </li>
+            }
+        </ol>
+    }
+} @else {
+    <span class="fd-ui-helper-text">{{ 'RECIPE_DETAIL.COOK_MODE.EMPTY' | translate }}</span>
+}

@@ -6,6 +6,7 @@ using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteProducts;
+using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteRecipes;
 using FoodDiary.Modules.Favorites.Infrastructure;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadFavoriteRecipeOverview;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
@@ -183,6 +184,58 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         Assert.Equal(after.TotalItems, after.Data.Count);
     }
 
+    [RequiresDockerFact]
+    public async Task Recipes_LibraryScopesReturnAccessibleTotalsAndPreviewAfterFilteringAsync() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("recipe-library@example.test", "hash");
+        var other = User.Create("shared-library@example.test", "hash");
+        var owned = Recipe.Create(owner.Id, "Rice", 4, visibility: Visibility.Private);
+        owned.SetManualNutrition(1200, 40, 20, 100, 0, 0);
+        var second = Recipe.Create(owner.Id, "Soup", 2, visibility: Visibility.Private);
+        second.SetManualNutrition(1400, 40, 20, 100, 0, 0);
+        var shared = Recipe.Create(other.Id, "Salsa", 2, visibility: Visibility.Public);
+        DateTime today = new(2026, 5, 1, 9, 0, 0, DateTimeKind.Utc);
+        writer.AddRange(owner, other, owned, second, shared, FavoriteRecipe.Create(owner.Id, shared.Id),
+            RecentItem.Create(owner.Id, RecentItemType.Recipe, shared.Id.Value, today),
+            RecentItem.Create(owner.Id, RecentItemType.Recipe, owned.Id.Value, today.AddDays(-1)));
+        await writer.SaveChangesAsync();
+
+        await using ServiceProvider services = CreateProvider(writer, new ChangeBetweenQueries());
+        await using AsyncServiceScope scope = services.CreateAsyncScope();
+        IServiceProvider service = scope.ServiceProvider;
+        ISender sender = service.GetRequiredService<ISender>();
+        var handler = new GetRecipesOverviewQueryHandler(service.GetRequiredService<IRecipeOverviewReadService>(),
+            new RecentRecipeLoader(sender), sender, AccessFor(owner), service.GetRequiredService<IReadSnapshotExecutor>(),
+            service.GetRequiredService<IRecipePublicationQueue>());
+        var query = new GetRecipesOverviewQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: true,
+            RecentLimit: 1, FavoriteLimit: 0, Scope: "mine");
+
+        RecipeOverviewModel mine = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        Assert.Equal(2, mine.AllRecipes.TotalItems);
+        Assert.Equal(2, mine.MineTotalCount);
+        Assert.Equal(1, mine.FavoriteTotalCount);
+        Assert.Equal(owned.Id.Value, Assert.Single(mine.RecentItems).Id);
+        RecipeOverviewModel filtered = ResultAssert.Success(await handler.Handle(query with {
+            CaloriesFrom = 300, CaloriesTo = 400,
+        }, CancellationToken.None));
+        Assert.Equal(owned.Id.Value, Assert.Single(filtered.AllRecipes.Data).Id);
+        Assert.Empty(filtered.RecentItems);
+        Assert.Equal(2, filtered.MineTotalCount);
+        RecipeOverviewModel recent = ResultAssert.Success(await handler.Handle(query with {
+            Scope = "recent", IncludePublic = false, Limit = 1,
+        }, CancellationToken.None));
+        Assert.Equal(2, recent.AllRecipes.TotalItems);
+        Assert.Equal(shared.Id.Value, Assert.Single(recent.AllRecipes.Data).Id);
+        Assert.True(Assert.Single(recent.AllRecipes.Data).IsFavorite);
+        RecipeOverviewModel favorites = ResultAssert.Success(await handler.Handle(query with {
+            Scope = "favorites", IncludePublic = false,
+        }, CancellationToken.None));
+        Assert.Equal(shared.Id.Value, Assert.Single(favorites.AllRecipes.Data).Id);
+        Assert.Empty(favorites.RecentItems);
+        Assert.Equal(2, favorites.MineTotalCount);
+        Assert.Equal(1, favorites.FavoriteTotalCount);
+    }
+
     [RequiresDockerTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -215,7 +268,7 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
                     new GetRecipesQuery(owner.Id.Value, 1, 20, Search: null, IncludePublic: false), token));
                 return Assert.Single(page.Data);
             }
-            var overviewHandler = new GetRecipesOverviewQueryHandler(reader, new RecentRecipeLoader(sender, reader), sender, access, snapshots, queue);
+            var overviewHandler = new GetRecipesOverviewQueryHandler(reader, new RecentRecipeLoader(sender), sender, access, snapshots, queue);
             RecipeOverviewModel response = ResultAssert.Success(await overviewHandler.Handle(
                 new GetRecipesOverviewQuery(owner.Id.Value, 1, 20, Search: null, IncludePublic: false), token));
             RecipeModel item = Assert.Single(response.AllRecipes.Data);

@@ -926,11 +926,11 @@
         "INGREDIENTS_OTHER": "{{count}} ингредиента"
     },
     "RECIPE_LIST": {
-        "TITLE": "Рецепты",
+        "TITLE": "Мои рецепты",
         "SUBTITLE": "Ваши блюда и идеи",
         "SEARCH_LABEL": "Поиск",
         "SEARCH_TITLE": "Поиск:",
-        "SEARCH_PLACEHOLDER": "Поиск по названию",
+        "SEARCH_PLACEHOLDER": "Название или ингредиент",
         "ADD_RECIPE_BUTTON": "Создать",
         "ONLY_MY_RECIPES": "Только мои рецепты",
         "SHOW_ALL_RECIPES": "Показать все рецепты",

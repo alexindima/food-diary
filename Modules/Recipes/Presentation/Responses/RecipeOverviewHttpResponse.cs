@@ -7,4 +7,5 @@ public sealed record RecipeOverviewHttpResponse(
     IReadOnlyList<RecipeHttpResponse> RecentItems,
     PagedHttpResponse<RecipeHttpResponse> AllRecipes,
     IReadOnlyList<FavoriteRecipeHttpResponse> FavoriteItems,
-    int FavoriteTotalCount);
+    int FavoriteTotalCount,
+    int MineTotalCount = 0);

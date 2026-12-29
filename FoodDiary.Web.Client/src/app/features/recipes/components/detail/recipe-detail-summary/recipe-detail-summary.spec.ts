@@ -6,14 +6,13 @@ import { type Recipe, RecipeVisibility } from '../../../../../shared/models/reci
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { resolveServingsUnitKey } from '../../../lib/recipe-servings.utils';
+import { buildRecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-nutrition.mapper';
 import { RecipeDetailSummaryComponent } from './recipe-detail-summary';
 
 const RECIPE_CALORIES = 240;
 const TOTAL_TIME_MINUTES = 45;
 const QUALITY_SCORE_GREEN = 90;
 const PROTEIN_VALUE = 20;
-const PROTEIN_PERCENT = 50;
-const INGREDIENT_AMOUNT = 100;
 
 describe('RecipeDetailSummaryComponent', () => {
     it('derives quality hint from quality grade', () => {
@@ -22,13 +21,14 @@ describe('RecipeDetailSummaryComponent', () => {
         expect(component['qualityHintKey']()).toBe('QUALITY.GREEN');
     });
 
-    it('renders summary values and ingredient preview', () => {
+    it('renders per-serving summary and nutrition details', () => {
         const { fixture } = setupComponent();
         const text = getText(fixture);
 
         expect(text).toContain(RECIPE_CALORIES.toString());
-        expect(text).toContain('2');
-        expect(text).toContain('Rice');
+        expect(text).toContain(PROTEIN_VALUE.toString());
+        expect(text).toContain(TOTAL_TIME_MINUTES.toString());
+        expect(text).toContain('RECIPE_DETAIL.PER_SERVING');
         expect(text).toContain('RECIPE_DETAIL.SUMMARY.CALORIES_PER_SERVING');
     });
 });
@@ -57,22 +57,9 @@ function setupComponent(): { fixture: ComponentFixture<RecipeDetailSummaryCompon
     });
 
     const fixture = TestBed.createComponent(RecipeDetailSummaryComponent);
-    fixture.componentRef.setInput('recipe', createRecipe());
-    fixture.componentRef.setInput('calories', RECIPE_CALORIES);
-    fixture.componentRef.setInput('totalTime', TOTAL_TIME_MINUTES);
-    fixture.componentRef.setInput('qualityGrade', 'green');
-    fixture.componentRef.setInput('qualityScore', QUALITY_SCORE_GREEN);
-    fixture.componentRef.setInput('macroSummaryBlocks', [
-        {
-            labelKey: 'GENERAL.NUTRIENTS.PROTEIN',
-            value: PROTEIN_VALUE,
-            unitKey: 'GENERAL.UNITS.G',
-            color: '#000',
-            percent: PROTEIN_PERCENT,
-        },
-    ]);
-    fixture.componentRef.setInput('ingredientCount', 1);
-    fixture.componentRef.setInput('ingredientPreview', [{ name: 'Rice', amount: INGREDIENT_AMOUNT, unitKey: 'GENERAL.UNITS.G' }]);
+    const recipe = createRecipe();
+    fixture.componentRef.setInput('recipe', recipe);
+    fixture.componentRef.setInput('detail', buildRecipeDetailViewModel(recipe, 'unknown'));
     fixture.detectChanges();
 
     return { fixture, component: fixture.componentInstance };
@@ -86,7 +73,12 @@ function createRecipe(): Recipe {
     return {
         id: entityId<'recipe'>('recipe-1'),
         name: 'Recipe',
-        servings: 2,
+        servings: 1,
+        qualityGrade: 'green',
+        qualityScore: QUALITY_SCORE_GREEN,
+        totalCalories: RECIPE_CALORIES,
+        totalProteins: PROTEIN_VALUE,
+        cookTime: TOTAL_TIME_MINUTES,
         visibility: RecipeVisibility.Private,
         usageCount: 0,
         createdAt: utcInstant('2026-01-01T00:00:00Z'),

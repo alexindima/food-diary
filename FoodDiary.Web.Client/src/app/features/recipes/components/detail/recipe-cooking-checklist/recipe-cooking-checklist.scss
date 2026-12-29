@@ -1,0 +1,36 @@
+.heading {
+    justify-content: space-between;
+}
+
+.fd-ui-progress-track {
+    margin-block: var(--fd-space-sm);
+}
+
+.fd-ui-progress-fill {
+    background: var(--fd-color-primary);
+}
+
+ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+li {
+    padding-block: var(--fd-space-md);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+li + li {
+    border-block-start: var(--fd-border-subtle);
+}
+
+li strong {
+    color: var(--fd-color-primary-600);
+}
+
+.done span {
+    color: var(--fd-color-text-muted);
+    text-decoration: line-through;
+}

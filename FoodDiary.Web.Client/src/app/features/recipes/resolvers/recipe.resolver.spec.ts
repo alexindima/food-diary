@@ -3,10 +3,10 @@ import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/route
 import { type Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NavigationService } from '../../../services/navigation.service';
 import type { Recipe } from '../../../shared/models/recipe.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RecipeService } from '../api/recipe.service';
+import { RecipeNavigationService } from '../lib/recipe-navigation.service';
 import { recipeResolver } from './recipe.resolver';
 
 describe('recipeResolver', () => {
@@ -24,7 +24,7 @@ describe('recipeResolver', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: RecipeService, useValue: recipeServiceSpy },
-                { provide: NavigationService, useValue: navSpy },
+                { provide: RecipeNavigationService, useValue: navSpy },
             ],
         });
     });

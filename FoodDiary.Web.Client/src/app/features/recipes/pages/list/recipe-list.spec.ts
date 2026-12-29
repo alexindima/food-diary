@@ -26,7 +26,7 @@ import { RecipeListRouteStateFacade } from '../../lib/list/recipe-list-route-sta
 import { RecipeListFacade } from '../../lib/recipe-list.facade';
 import { RecipeListComponent } from './recipe-list';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
 const SECOND_PAGE_INDEX = 1;
 const SECOND_PAGE = 2;
 const ZERO_DEBOUNCE_MS = 0;
@@ -68,49 +68,32 @@ describe('RecipeListComponent initial loading and filters', () => {
             page: 1,
             limit: PAGE_SIZE,
             filters: emptyRecipeFilters(),
-            onlyMine: true,
+            scope: 'mine',
             initial: true,
         });
     });
 
-    it('allows including public recipes after initially showing only owned recipes', () => {
+    it('opens the full favorite collection on page one', () => {
         const { component } = setupComponent();
-
-        component['searchForm'].onlyMine().value.set(false);
-        TestBed.tick();
-
+        component['setScope']('favorites');
         expect(facade.requestView).toHaveBeenNthCalledWith(2, {
             page: 1,
             limit: PAGE_SIZE,
             filters: emptyRecipeFilters(),
-            onlyMine: false,
+            scope: 'favorites',
         });
     });
-
-    it('keeps the current page when the filter dialog returns the same filters', () => {
-        const { component } = setupComponent({ filterResult: { onlyMine: true } });
-
+    it('keeps the selected collection when opening filters and sorting', () => {
+        const { component } = setupComponent();
+        component['setScope']('recent');
+        component['setSort']('fastest');
         component['openFilters']();
-
-        expect(component['searchModel']().onlyMine).toBe(true);
-        expect(facade.requestView).toHaveBeenCalledOnce();
-    });
-
-    it('restarts the list on page one when the filter dialog includes public recipes', () => {
-        const { component } = setupComponent({ filterResult: { onlyMine: false } });
-
-        component['openFilters']();
-
-        expect(component['searchModel']().onlyMine).toBe(false);
-        expect(facade.requestView).toHaveBeenNthCalledWith(2, {
-            page: 1,
-            limit: PAGE_SIZE,
-            filters: emptyRecipeFilters(),
-            onlyMine: false,
-        });
+        expect(facade.openFilters).toHaveBeenCalledWith(expect.objectContaining({ scope: 'recent', sortBy: 'fastest' }));
+        expect(facade.requestView).toHaveBeenLastCalledWith(
+            expect.objectContaining({ scope: 'recent', filters: { ...emptyRecipeFilters(), sortBy: 'fastest' } }),
+        );
     });
 });
-
 describe('RecipeListComponent detail actions', () => {
     it('ignores detail actions after the list is destroyed', async () => {
         const { fixture, component } = setupComponent();
@@ -136,7 +119,10 @@ describe('RecipeListComponent detail actions', () => {
         await component['openRecipeAsync'](recipe);
 
         expect(facade.getRecipeDetailAsync).toHaveBeenCalledWith(recipe.id, expect.any(AbortSignal));
-        expect(dialogService.open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: currentRecipe }));
+        expect(dialogService.open).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ data: expect.objectContaining(currentRecipe) as unknown }),
+        );
     });
 
     it('reloads the overview including favorite state after a detail change', async () => {
@@ -151,7 +137,7 @@ describe('RecipeListComponent detail actions', () => {
             page: 1,
             limit: PAGE_SIZE,
             filters: emptyRecipeFilters(),
-            onlyMine: true,
+            scope: 'mine',
         });
     });
 
@@ -163,7 +149,7 @@ describe('RecipeListComponent detail actions', () => {
 
         await component['openRecipeAsync'](recipe);
 
-        expect(facade.handleDetailActionAsync).toHaveBeenCalledWith(expect.any(RecipeDetailActionResult), recipe, null, true);
+        expect(facade.handleDetailActionAsync).toHaveBeenCalledWith(expect.any(RecipeDetailActionResult), recipe, null, 'mine');
     });
 });
 
@@ -180,34 +166,18 @@ describe('RecipeListComponent actions', () => {
             page: SECOND_PAGE,
             limit: PAGE_SIZE,
             filters: emptyRecipeFilters(),
-            onlyMine: true,
+            scope: 'mine',
         });
     });
 
-    it('opens favorite recipe from favorite entry', () => {
+    it('opens a private copy draft without modifying the original', async () => {
         const { component } = setupComponent();
-        const recipe = createRecipe();
-        facade.getFavoriteRecipe.mockReturnValueOnce(of(recipe));
-        facade.getRecipeDetailAsync.mockResolvedValueOnce(null);
-
-        component['openFavoriteRecipe'](createFavoriteRecipe());
-
-        expect(facade.getFavoriteRecipe).toHaveBeenCalledWith(createFavoriteRecipe());
-        expect(facade.getRecipeDetailAsync).toHaveBeenCalledWith(recipe.id, expect.any(AbortSignal));
-    });
-
-    it('adds favorite recipe to meal after resolving recipe', () => {
-        const { component } = setupComponent();
-        const recipe = createRecipe();
-        facade.getFavoriteRecipe.mockReturnValueOnce(of(recipe));
-
-        component['addFavoriteRecipeToMeal'](createFavoriteRecipe());
-
-        expect(facade.addToMeal).toHaveBeenCalledWith(recipe);
+        await component['editAsync'](createRecipe(), true);
+        expect(facade.navigateToCopyRecipeAsync).toHaveBeenCalledWith('recipe-1');
     });
 });
 
-type SetupOptions = { detailResult?: RecipeDetailActionResult; filterResult?: { onlyMine: boolean } | null };
+type SetupOptions = { detailResult?: RecipeDetailActionResult; filterResult?: { sortBy: string } | null };
 
 function setupComponent(options: SetupOptions = {}): { fixture: ComponentFixture<RecipeListComponent>; component: RecipeListComponent } {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -282,11 +252,16 @@ function createRecipeListFacadeMock(): RecipeListFacadeMock {
         errorKey: signal(null),
         favoriteLoadingIds: signal<ReadonlySet<string>>(new Set<string>()),
         favoriteRecipes: signal<FavoriteRecipe[]>([]),
+        mineTotalCount: signal(1),
+        navigateToCopyRecipeAsync: vi.fn(),
+        navigateToEditRecipeAsync: vi.fn(async (id: string) =>
+            TestBed.inject(Router).navigate(['/recipes', id, 'edit'], { queryParamsHandling: 'preserve' }),
+        ),
         favoriteTotalCount: signal(0),
         getFavoriteRecipe: vi.fn().mockReturnValue(of(createRecipe())),
         getRecipeDetailAsync: vi.fn().mockResolvedValue(createRecipe()),
         handleDetailActionAsync: vi.fn().mockResolvedValue(void 0),
-        hasActiveFilters: vi.fn((onlyMine: boolean) => onlyMine),
+        hasActiveFilters: vi.fn(() => false),
         hasSearch: vi.fn((search: string | null) => search !== null && search.length > 0),
         isQueryActive: vi.fn().mockReturnValue(false),
         hasVisibleRecipes: computed(() => recipeData.items().length > 0),
@@ -337,9 +312,10 @@ function createFavoriteRecipe(): FavoriteRecipe {
     };
 }
 
-function emptyRecipeFilters(): RecipeFilters {
+function emptyRecipeFilters(): RecipeFilters & { sortBy: 'newest' } {
     return {
         search: null,
+        sortBy: 'newest',
         category: null,
         maxTotalTime: null,
         caloriesFrom: null,
@@ -358,7 +334,7 @@ describe('RecipeListComponent search and recovery', () => {
             page: 1,
             limit: PAGE_SIZE,
             filters: { ...emptyRecipeFilters(), search: 'Rice' },
-            onlyMine: true,
+            scope: 'mine',
         });
         const nextRequest = facade.requestView.mock.calls.length + 1;
         component['clearSearch']();
@@ -369,7 +345,7 @@ describe('RecipeListComponent search and recovery', () => {
             page: 1,
             limit: PAGE_SIZE,
             filters: { ...emptyRecipeFilters(), search: '' },
-            onlyMine: true,
+            scope: 'mine',
         });
     });
 
@@ -386,7 +362,7 @@ describe('RecipeListComponent search and recovery', () => {
             page: 1,
             limit: PAGE_SIZE,
             filters: emptyRecipeFilters(),
-            onlyMine: true,
+            scope: 'mine',
         });
         await component['onAddRecipeClickAsync']();
         expect(facade.navigateToAddRecipeAsync).toHaveBeenCalledTimes(1);
@@ -401,7 +377,7 @@ describe('RecipeListComponent search and recovery', () => {
             totalItems: PAGE_SIZE + 1,
             totalPages: SECOND_PAGE,
         });
-        component['searchModel'].update(model => ({ ...model, search: 'Rice', onlyMine: true, hasImage: false }));
+        component['searchModel'].update(model => ({ ...model, search: 'Rice', scope: 'mine', hasImage: false }));
 
         component['retryLoad']();
 
@@ -411,33 +387,18 @@ describe('RecipeListComponent search and recovery', () => {
             page: SECOND_PAGE,
             limit: PAGE_SIZE,
             filters: { ...emptyRecipeFilters(), search: 'Rice', hasImage: false },
-            onlyMine: true,
+            scope: 'mine',
         });
     });
 });
 
 describe('RecipeListComponent favorite actions', () => {
-    it('keeps unavailable favorites from opening or adding a meal', () => {
-        const { component } = setupComponent();
-        facade.getFavoriteRecipe.mockReturnValue(of(null));
-        component['openFavoriteRecipe'](createFavoriteRecipe());
-        component['addFavoriteRecipeToMeal'](createFavoriteRecipe());
-        expect(dialogService.open).not.toHaveBeenCalled();
-        expect(facade.addToMeal).not.toHaveBeenCalled();
-    });
-
-    it('toggles mobile search and delegates favorite actions', () => {
-        const { component } = setupComponent();
-        component['toggleMobileSearch']();
-        expect(component['isMobileSearchOpen']()).toBe(true);
-        component['toggleMobileSearch']();
-        expect(component['isMobileSearchOpen']()).toBe(false);
+    it('keeps search in the mobile toolbar and delegates favorite actions', () => {
+        isMobile.set(true);
+        const { component, fixture } = setupComponent();
+        expect((fixture.nativeElement as HTMLElement).querySelector('.recipe-search-row input')).toBeInstanceOf(HTMLInputElement);
         component['onRecipeFavoriteToggle'](createRecipe());
-        component['removeFavorite'](createFavoriteRecipe());
-        component['loadFavorites']();
         expect(facade.toggleRecipeFavorite).toHaveBeenCalledWith(createRecipe());
-        expect(facade.removeFavorite).toHaveBeenCalledWith(createFavoriteRecipe());
-        expect(facade.loadFavorites).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -454,11 +415,9 @@ describe('RecipeListComponent presentation state', () => {
     it('distinguishes an empty collection from an empty search result', () => {
         const { component } = setupComponent();
         facade.recipeData.setData({ data: [], page: 1, limit: PAGE_SIZE, totalItems: 0, totalPages: 0 });
-        expect(component['emptyState']()).toBe('empty');
+        expect(component['emptyState']()).toBe('mine');
         component['searchForm'].search().value.set('Rice');
         expect(component['emptyState']()).toBe('no-results');
-        expect(component['isMobileSearchVisible']()).toBe(true);
-        expect(component['allRecipesSectionLabelKey']()).toBe('RECIPE_LIST.ALL_RECIPES');
         expect(component['pageIndex']()).toBe(0);
     });
 
@@ -474,7 +433,7 @@ describe('RecipeListComponent presentation state', () => {
         component['searchModel'].update(model => ({
             ...model,
             search: 'Rice',
-            onlyMine: true,
+            scope: 'mine',
             category: 'soups',
             maxTotalTime: 0,
             caloriesFrom: 0,
@@ -482,7 +441,6 @@ describe('RecipeListComponent presentation state', () => {
             hasImage: false,
         }));
         expect(component['activeFilterChips']().map(chip => chip.id)).toEqual([
-            'onlyMine',
             'category',
             'maxTotalTime',
             'caloriesFrom',
@@ -501,7 +459,7 @@ describe('RecipeListComponent presentation state', () => {
         component['resetFilters']();
         expect(component['searchModel']()).toMatchObject({
             search: 'Rice',
-            onlyMine: false,
+            scope: 'mine',
             category: null,
             caloriesTo: null,
             hasImage: null,
@@ -511,14 +469,14 @@ describe('RecipeListComponent presentation state', () => {
             page: 1,
             limit: PAGE_SIZE,
             filters: { ...emptyRecipeFilters(), search: 'Rice' },
-            onlyMine: false,
+            scope: 'mine',
         });
     });
 
     it('does not reload when filters are unchanged', () => {
         const { component } = setupComponent();
         facade.openFilters.mockReturnValue(
-            of({ onlyMine: true, category: null, maxTotalTime: null, caloriesFrom: null, caloriesTo: null, hasImage: null }),
+            of({ sortBy: 'newest', category: null, maxTotalTime: null, caloriesFrom: null, caloriesTo: null, hasImage: null }),
         );
         component['openFilters']();
         expect(facade.requestView).toHaveBeenCalledTimes(1);
@@ -533,12 +491,14 @@ describe('RecipeListComponent presentation state', () => {
 });
 
 describe('RecipeListComponent rendered catalogue', () => {
-    it('opens the favorites picker from the count button and delegates its three operations', async () => {
+    it('opens the favorites picker from favorite management and delegates its three operations', async () => {
         const savedCount = 3;
         facade.favoriteTotalCount.set(savedCount);
         const { fixture } = setupComponent();
-        const button = recipeListButton(fixture, '[data-tour-id="recipe-list-favorites"] button');
-        expect(button.querySelector('.fd-ui-button__label')?.textContent.trim()).toBe(String(savedCount));
+        fixture.componentInstance['setScope']('favorites');
+        fixture.detectChanges();
+        const button = recipeListButton(fixture, '.recipe-favorites button');
+        expect(button.textContent).toContain('RECIPE_LIST.MANAGE_FAVORITES');
         button.click();
 
         expect(dialogService.open).toHaveBeenCalledTimes(1);
@@ -566,22 +526,14 @@ describe('RecipeListComponent rendered catalogue', () => {
         expect(recipeListButton(fixture, 'button[aria-label="Recipe"]').isConnected).toBe(true);
     });
 
-    it('reloads the visible list when the detail dialog closes without an action', async () => {
-        const { fixture } = setupComponent();
-        dialogService.open.mockReturnValue({ afterClosed: (): Observable<undefined> => of(undefined) });
-        recipeListButton(fixture, 'button[aria-label="Recipe"]').click();
-        await vi.waitUntil(() => facade.requestView.mock.calls.length > 1);
-
-        expect(facade.requestView).toHaveBeenCalledTimes(2);
-        expect(facade.requestView).toHaveBeenNthCalledWith(2, {
-            page: 1,
-            limit: PAGE_SIZE,
-            filters: emptyRecipeFilters(),
-            onlyMine: true,
-        });
+    it('keeps results in place when detail closes without an action', async () => {
+        const { component } = setupComponent();
+        dialogService.open.mockReturnValue({ afterClosed: () => of(undefined) });
+        await component['openRecipeAsync'](createRecipe());
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        expect(facade.requestView).toHaveBeenCalledOnce();
         expect(facade.handleDetailActionAsync).not.toHaveBeenCalled();
     });
-
     it('starts the recipe tour from the help button', () => {
         const { fixture } = setupComponent();
         const start = vi.spyOn(TestBed.inject(FdTourService), 'start').mockReturnValue(true);
@@ -617,16 +569,16 @@ it('publishes the visible recipes and routes only known recipe IDs from the deve
     expect(screen.kind).toBe('recipe-list');
     expect(screen.read()).toMatchObject({ totalItems: 1, items: [{ id: 'recipe-1', name: 'Recipe', servings: 1 }] });
 
-    await screen.setFiltersAsync({ search: '  Soup  ', onlyMine: false, category: 'soups', hasImage: false });
+    await screen.setFiltersAsync({ search: '  Soup  ', scope: 'favorites', category: 'soups', hasImage: false });
     const router = TestBed.inject(Router);
-    expect(router.parseUrl(router.url).queryParams).toEqual({ search: 'Soup', onlyMine: 'false', category: 'soups', hasImage: 'false' });
+    expect(router.parseUrl(router.url).queryParams).toEqual({ search: 'Soup', scope: 'favorites', category: 'soups', hasImage: 'false' });
     await expect(screen.openEntityAsync('outside-list')).rejects.toThrow('ID is not in the current recipe list.');
     expect(router.url).toMatch(/^\/recipes\?/);
 
     const requestId = facade.recipeData.begin();
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('fd-skeleton-card')).toBeInstanceOf(Element);
-    expect(harness.routeNativeElement?.querySelector('button[aria-label="Recipe"]')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('fd-recipe-list-results.refreshing')).toBeInstanceOf(Element);
+    expect(harness.routeNativeElement?.querySelector('button[aria-label="Recipe"]')).toBeInstanceOf(Element);
     await expect(screen.openEntityAsync('recipe-1')).rejects.toThrow('ID is not in the current recipe list.');
     expect(router.url).toMatch(/^\/recipes\?/);
 
@@ -637,7 +589,7 @@ it('publishes the visible recipes and routes only known recipe IDs from the deve
     expect(screen.read()).toMatchObject({ items: [{ id: 'soup-1', name: 'Soup' }] });
     await expect(screen.openEntityAsync('recipe-1')).rejects.toThrow('ID is not in the current recipe list.');
     await screen.openEntityAsync('soup-1');
-    expect(router.url).toBe('/recipes/soup-1/edit');
+    expect(router.url).toContain('/recipes/soup-1/edit?');
     expect(harness.routeNativeElement?.textContent).toContain('Recipe editor');
     expect(detach).toHaveBeenCalledTimes(1);
 });

@@ -1,13 +1,13 @@
+import { Location, NgTemplateOutlet } from '@angular/common';
 import {
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
     DestroyRef,
-    effect,
     type ElementRef,
     inject,
     input,
-    signal,
     viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -15,25 +15,26 @@ import { form, FormField } from '@angular/forms/signals';
 import { convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiHintDirective, FdUiLoaderComponent, FdUiSegmentedToggleComponent, FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
-import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
+import { debounceTime, skip } from 'rxjs';
 
 import { ActiveFiltersComponent } from '../../../../components/shared/active-filters/active-filters';
 import { ErrorStateComponent } from '../../../../components/shared/error-state/error-state';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { SkeletonCardComponent } from '../../../../components/shared/skeleton-card/skeleton-card';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { devQuery } from '../../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shared/development/development-tools';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { resolveRecipeImageUrl } from '../../../../shared/lib/recipe-image.util';
-import type { FavoriteRecipe, Recipe, RecipeFilters } from '../../../../shared/models/recipe.data';
+import { getNumberProperty, isRecord } from '../../../../shared/lib/unknown-value.utils';
+import type { FavoriteRecipe, Recipe } from '../../../../shared/models/recipe.data';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
@@ -43,9 +44,16 @@ import {
     type RecipeListEmptyState,
     RecipeListResultsComponent,
 } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-list-results';
+import { PublicRecipeCardSkeletonComponent } from '../../components/public-card/public-card-skeleton';
 import { RecipeFavoritesPickerComponent } from '../../dialogs/recipe-favorites-picker/recipe-favorites-picker';
 import { recipeFilterChips } from '../../lib/list/recipe-list-filter-chips';
-import { readRecipeListQuery } from '../../lib/list/recipe-list-query';
+import {
+    readRecipeListQuery,
+    type RecipeListFilters,
+    type RecipeScope,
+    recipeSort,
+    recipeSortOptions,
+} from '../../lib/list/recipe-list-query';
 import { RECIPE_LIST_QUERY_STATE } from '../../lib/list/recipe-list-query-state';
 import { RecipeListRouteStateFacade } from '../../lib/list/recipe-list-route-state.facade';
 import { RecipeListFacade } from '../../lib/recipe-list.facade';
@@ -66,11 +74,16 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         FdUiInputComponent,
         FdUiButtonComponent,
         FdUiPaginationComponent,
-        SkeletonCardComponent,
+        PublicRecipeCardSkeletonComponent,
+        NgTemplateOutlet,
+        FdUiSegmentedToggleComponent,
+        FdUiSelectComponent,
+        FdUiLoaderComponent,
         ErrorStateComponent,
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
+        SkeletonComponent,
         ActiveFiltersComponent,
         RecipeListResultsComponent,
     ],
@@ -84,6 +97,8 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeListComponent {
+    private readonly location = inject(Location);
+    private readonly router = inject(Router);
     private readonly translateService = inject(TranslateService);
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly viewportService = inject(ViewportService);
@@ -96,7 +111,12 @@ export class RecipeListComponent {
 
     public readonly page = input(undefined, { transform: firstQueryValue });
     public readonly search = input(undefined, { transform: firstQueryValue });
-    public readonly onlyMine = input(undefined, { transform: firstQueryValue });
+    public readonly scope = input(undefined, { transform: firstQueryValue });
+    public readonly sortBy = input(undefined, { transform: firstQueryValue });
+    public readonly layout = input(undefined, { transform: firstQueryValue });
+    protected readonly compact = computed(() => this.layout() === 'list');
+    protected readonly initialLoading = computed(() => this.recipeData.isLoading() && this.recipeData.state().data === null);
+    protected readonly placeholders = Array.from({ length: this.recipeListFacade.pageSize / 2 }, (_, index) => index);
     public readonly category = input(undefined, { transform: firstQueryValue });
     public readonly maxTotalTime = input(undefined, { transform: firstQueryValue });
     public readonly caloriesFrom = input(undefined, { transform: firstQueryValue });
@@ -110,10 +130,9 @@ export class RecipeListComponent {
     protected readonly pageSize = this.recipeListFacade.pageSize;
     protected recipeData = this.recipeListFacade.recipeData;
     protected readonly recentRecipes = this.recipeListFacade.recentRecipes;
-    protected readonly favorites = this.recipeListFacade.favoriteRecipes;
+
     protected readonly favoriteTotalCount = this.recipeListFacade.favoriteTotalCount;
-    protected readonly isFavoritesOpen = signal(false);
-    protected readonly isFavoritesLoadingMore = this.recipeListFacade.isFavoritesLoadingMore;
+
     protected readonly errorKey = this.recipeListFacade.errorKey;
     protected readonly isMobileView = this.viewportService.isMobile;
     protected readonly recentRecipeItems = computed<RecipeCardViewModel[]>(() =>
@@ -138,15 +157,27 @@ export class RecipeListComponent {
             !this.hasVisibleRecipes() &&
             this.recipeData.totalItems === 0 &&
             !this.recipeListFacade.hasSearch(this.searchModel().search) &&
-            !this.recipeListFacade.hasActiveFilters(false, this.buildRecipeFilters()),
+            !this.recipeListFacade.hasActiveFilters(this.buildRecipeFilters()),
     );
-    protected readonly allRecipesSectionLabelKey = this.recipeListFacade.allRecipesSectionLabelKey;
-    protected readonly emptyState = computed<RecipeListEmptyState>(() => (this.isEmptyState() ? 'empty' : 'no-results'));
-    protected readonly isMobileSearchVisible = computed(
-        () => this.isMobileSearchOpen() || this.recipeListFacade.hasSearch(this.searchModel().search),
-    );
+    protected readonly emptyState = computed<RecipeListEmptyState>(() => (this.isEmptyState() ? this.searchModel().scope : 'no-results'));
     protected readonly pageIndex = this.recipeListFacade.currentPageIndex;
-    private readonly isMobileSearchOpen = signal(false);
+    protected readonly scopeOptions = computed(() => {
+        this.currentLanguage();
+        const labels = this.translateService;
+        const count = (n: number): string => (this.isMobileView() || this.initialLoading() ? '' : ` ${n}`);
+        return [
+            { value: 'mine', label: labels.instant('RECIPE_LIST.MINE') + count(this.recipeListFacade.mineTotalCount()) },
+            { value: 'favorites', label: labels.instant('RECIPE_LIST.FAVORITES_TITLE') + count(this.favoriteTotalCount()) },
+            { value: 'recent', label: labels.instant('RECIPE_LIST.RECENT') },
+        ] satisfies Array<{ value: RecipeScope; label: string }>;
+    });
+    protected readonly sorting = computed(() => {
+        this.currentLanguage();
+        return recipeSortOptions(this.searchModel().scope === 'recent').map(({ value, labelKey }) => ({
+            value,
+            label: this.translateService.instant(labelKey),
+        }));
+    });
     protected readonly searchModel = this.routeState.current;
     protected readonly searchForm = form(this.searchModel);
     protected readonly isDeleting = this.recipeListFacade.isDeleting;
@@ -159,7 +190,8 @@ export class RecipeListComponent {
                     convertToParamMap({
                         page: this.page() ?? null,
                         search: this.search() ?? null,
-                        onlyMine: this.onlyMine() ?? null,
+                        scope: this.scope() ?? null,
+                        sortBy: this.sortBy() ?? null,
                         category: this.category() ?? null,
                         maxTotalTime: this.maxTotalTime() ?? null,
                         caloriesFrom: this.caloriesFrom() ?? null,
@@ -169,8 +201,8 @@ export class RecipeListComponent {
                 ),
             ),
         );
-        const router = inject(Router);
-        const fields = ['search', 'page', 'onlyMine', 'category', 'maxTotalTime', 'caloriesFrom', 'caloriesTo', 'hasImage'];
+
+        const fields = ['search', 'page', 'scope', 'sortBy', 'category', 'maxTotalTime', 'caloriesFrom', 'caloriesTo', 'hasImage'];
         connectDevelopmentScreen({
             kind: 'recipe-list',
             read: () => ({
@@ -190,20 +222,26 @@ export class RecipeListComponent {
                 if (this.recipeData.isLoading() || !this.recipeData.items().some(recipe => recipe.id === id)) {
                     throw new DevelopmentToolError('ID is not in the current recipe list.');
                 }
-                await router.navigate(['/recipes', id, 'edit']);
+                this.rememberScroll();
+                await this.recipeListFacade.navigateToEditRecipeAsync(id);
             },
         });
-        effect(() => {
-            if (!this.isMobileView()) {
-                this.isMobileSearchOpen.set(false);
-            }
-        });
+        const saved = getNumberProperty(this.location.getState(), 'recipeScroll');
+        if (typeof saved === 'number' && Number.isFinite(saved) && saved > 0) {
+            const restore = afterRenderEffect(() => {
+                if (this.recipeData.state().status !== 'success') {
+                    return;
+                }
+                this.container().nativeElement.closest('.fd-root__viewport')?.scrollTo({ top: saved, behavior: 'instant' });
+                restore.destroy();
+            });
+        }
 
         this.recipeListFacade.requestView({
             page: this.routeState.initial.page,
             limit: this.pageSize,
             filters: this.buildRecipeFilters(),
-            onlyMine: this.searchModel().onlyMine,
+            scope: this.searchModel().scope,
             initial: true,
         });
 
@@ -212,12 +250,42 @@ export class RecipeListComponent {
             .subscribe(() => {
                 this.requestChangedQuery();
             });
+    }
 
-        toObservable(computed(() => this.searchModel().onlyMine))
-            .pipe(skip(1), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                this.requestChangedQuery();
-            });
+    private rememberScroll(): void {
+        const recipeScroll = this.container().nativeElement.closest('.fd-root__viewport')?.scrollTop ?? 0;
+        const state = this.location.getState();
+        this.location.replaceState(this.router.url, '', { ...(isRecord(state) ? state : {}), recipeScroll });
+    }
+
+    protected setScope(scope: RecipeScope): void {
+        this.searchModel.update(query => ({ ...query, scope, sortBy: 'newest', page: 1 }));
+        this.requestPage(1);
+    }
+    protected setSort(value: string | null): void {
+        const sortBy = recipeSort(value);
+        if (this.searchModel().sortBy === sortBy) {
+            return;
+        }
+        this.searchModel.update(query => ({ ...query, sortBy, page: 1 }));
+        this.requestPage(1);
+    }
+    protected setLayout(compact: boolean): void {
+        void this.router.navigate([], {
+            queryParams: { layout: compact ? 'list' : null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+            scroll: 'manual',
+        });
+    }
+
+    protected async editAsync(recipe: Recipe, copy = false): Promise<void> {
+        this.rememberScroll();
+        if (copy) {
+            await this.recipeListFacade.navigateToCopyRecipeAsync(recipe.id);
+        } else if (recipe.isOwnedByCurrentUser && recipe.usageCount === 0) {
+            await this.recipeListFacade.navigateToEditRecipeAsync(recipe.id);
+        }
     }
 
     protected resolveImage(recipe: Recipe): string | undefined {
@@ -229,10 +297,11 @@ export class RecipeListComponent {
     }
 
     protected async onAddRecipeClickAsync(): Promise<void> {
+        this.rememberScroll();
         await this.recipeListFacade.navigateToAddRecipeAsync();
     }
 
-    protected async openRecipeAsync(recipe: Recipe): Promise<void> {
+    protected async openRecipeAsync(recipe: Recipe, openCooking = false): Promise<void> {
         this.detailRequest?.abort();
         const request = new AbortController();
         this.detailRequest = request;
@@ -244,26 +313,38 @@ export class RecipeListComponent {
         if (this.destroyRef.destroyed || request.signal.aborted) {
             return;
         }
+        let favoriteChanged = false;
         this.fdDialogService
             .open(RecipeDetailComponent, {
                 preset: 'detail',
-                data: currentRecipe,
+                size: 'md',
+                data: {
+                    ...currentRecipe,
+                    openCooking,
+                    onFavoriteChange: (changed: boolean) => {
+                        favoriteChanged = changed;
+                    },
+                },
             })
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                this.reloadCurrentPage();
-                if (!(result instanceof RecipeDetailActionResult)) {
-                    return;
+                if (result instanceof RecipeDetailActionResult) {
+                    this.onDetailClosed(result, currentRecipe, favoriteChanged);
+                } else if (favoriteChanged) {
+                    this.reloadCurrentPage();
                 }
-
-                void this.recipeListFacade.handleDetailActionAsync(
-                    result,
-                    currentRecipe,
-                    this.searchModel().search,
-                    this.searchModel().onlyMine,
-                );
             });
+    }
+
+    private onDetailClosed(result: RecipeDetailActionResult, recipe: Recipe, favoriteChanged: boolean): void {
+        if (result.action === 'Duplicate' || result.action === 'Edit') {
+            this.rememberScroll();
+        } else if (favoriteChanged || result.favoriteChanged || result.action === 'FavoriteChanged') {
+            this.reloadCurrentPage();
+        }
+        const { search, scope } = this.searchModel();
+        void this.recipeListFacade.handleDetailActionAsync(result, recipe, search, scope);
     }
 
     protected onPageChange(pageIndex: number): void {
@@ -271,16 +352,12 @@ export class RecipeListComponent {
         this.requestPage(pageIndex + 1);
     }
 
-    protected toggleMobileSearch(): void {
-        this.isMobileSearchOpen.update(value => !value);
-    }
-
     protected openFilters(): void {
-        const currentOnlyMine = this.searchModel().onlyMine;
         const currentFilters = this.buildRecipeFilters();
         this.recipeListFacade
             .openFilters({
-                onlyMine: currentOnlyMine,
+                scope: this.searchModel().scope,
+                sortBy: this.searchModel().sortBy,
                 category: currentFilters.category ?? null,
                 maxTotalTime: currentFilters.maxTotalTime ?? null,
                 caloriesFrom: currentFilters.caloriesFrom ?? null,
@@ -300,6 +377,11 @@ export class RecipeListComponent {
         this.requestPage(1);
     }
 
+    protected resetSearchAndFilters(): void {
+        this.clearSearch();
+        this.resetFilters();
+    }
+
     protected resetFilters(): void {
         this.routeState.resetFilters();
         this.requestPage(1);
@@ -317,49 +399,28 @@ export class RecipeListComponent {
         this.recipeListFacade.addToMeal(recipe);
     }
 
-    protected loadFavorites(): void {
-        this.recipeListFacade.loadFavorites().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
-    }
-
     protected onRecipeFavoriteToggle(recipe: Recipe): void {
         this.recipeListFacade.toggleRecipeFavorite(recipe).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     }
 
     protected toggleFavorites(): void {
-        this.fdDialogService.open(RecipeFavoritesPickerComponent, {
-            size: 'md',
-            data: {
-                repeat: (favorite: FavoriteRecipe) => this.recipeListFacade.addFavoriteToMeal(favorite),
-                remove: (favorite: FavoriteRecipe) => this.recipeListFacade.removePickerFavorite(favorite),
-                restore: (favorite: FavoriteRecipe) => this.recipeListFacade.restorePickerFavorite(favorite),
-            },
-        });
-    }
-
-    protected openFavoriteRecipe(favorite: FavoriteRecipe): void {
-        this.recipeListFacade
-            .getFavoriteRecipe(favorite)
+        const before = this.favoriteTotalCount();
+        this.fdDialogService
+            .open(RecipeFavoritesPickerComponent, {
+                size: 'md',
+                data: {
+                    repeat: (favorite: FavoriteRecipe) => this.recipeListFacade.addFavoriteToMeal(favorite),
+                    remove: (favorite: FavoriteRecipe) => this.recipeListFacade.removePickerFavorite(favorite),
+                    restore: (favorite: FavoriteRecipe) => this.recipeListFacade.restorePickerFavorite(favorite),
+                },
+            })
+            .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(recipe => {
-                if (recipe !== null) {
-                    void this.openRecipeAsync(recipe);
+            .subscribe(() => {
+                if (before !== this.favoriteTotalCount()) {
+                    this.reloadCurrentPage();
                 }
             });
-    }
-
-    protected addFavoriteRecipeToMeal(favorite: FavoriteRecipe): void {
-        this.recipeListFacade
-            .getFavoriteRecipe(favorite)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(recipe => {
-                if (recipe !== null) {
-                    this.onAddToMeal(recipe);
-                }
-            });
-    }
-
-    protected removeFavorite(favorite: FavoriteRecipe): void {
-        this.recipeListFacade.removeFavorite(favorite).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     }
 
     private scrollToTop(): void {
@@ -371,7 +432,7 @@ export class RecipeListComponent {
     }
 
     private requestChangedQuery(): void {
-        if (!this.recipeListFacade.isQueryActive(this.buildRecipeFilters(), this.searchModel().onlyMine)) {
+        if (!this.recipeListFacade.isQueryActive(this.buildRecipeFilters(), this.searchModel().scope)) {
             this.requestPage(1);
         }
     }
@@ -381,14 +442,15 @@ export class RecipeListComponent {
             page,
             limit: this.pageSize,
             filters: this.buildRecipeFilters(),
-            onlyMine: this.searchModel().onlyMine,
+            scope: this.searchModel().scope,
         });
     }
 
-    private buildRecipeFilters(): RecipeFilters {
+    private buildRecipeFilters(): RecipeListFilters {
         const model = this.searchModel();
         return {
             search: model.search,
+            sortBy: model.sortBy,
             category: model.category,
             maxTotalTime: model.maxTotalTime,
             caloriesFrom: model.caloriesFrom,

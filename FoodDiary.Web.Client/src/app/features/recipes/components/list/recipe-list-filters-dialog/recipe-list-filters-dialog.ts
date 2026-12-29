@@ -10,9 +10,14 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
-import { RECIPE_FILTER_MAX_TOTAL_TIME } from '../../../lib/list/recipe-list-query';
+import { RECIPE_FILTER_MAX_TOTAL_TIME, recipeSort, recipeSortOptions } from '../../../lib/list/recipe-list-query';
 import { injectRecipeCategoryOptions } from '../../../lib/recipe-category-options';
-import type { RecipeListFiltersDialogData, RecipeListFiltersDialogResult } from './recipe-list-filters-dialog.types';
+import type {
+    RecipeLibraryFiltersData,
+    RecipeLibraryFiltersResult,
+    RecipeListFiltersDialogData,
+    RecipeListFiltersDialogResult,
+} from './recipe-list-filters-dialog.types';
 
 @Component({
     selector: 'fd-recipe-list-filters-dialog',
@@ -31,11 +36,22 @@ import type { RecipeListFiltersDialogData, RecipeListFiltersDialogResult } from 
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeListFiltersDialogComponent {
-    private readonly dialogRef = inject(FdUiDialogRef<RecipeListFiltersDialogComponent, RecipeListFiltersDialogResult | null>);
+    private readonly dialogRef = inject(
+        FdUiDialogRef<RecipeListFiltersDialogComponent, RecipeLibraryFiltersResult | RecipeListFiltersDialogResult | null>,
+    );
     private readonly translate = inject(TranslateService);
-    private readonly data = inject<RecipeListFiltersDialogData>(FD_UI_DIALOG_DATA);
+    private readonly data = inject<RecipeListFiltersDialogData | RecipeLibraryFiltersData>(FD_UI_DIALOG_DATA);
 
     private readonly language = injectCurrentLanguage();
+    protected readonly library = 'scope' in this.data ? this.data : null;
+    protected sortBy: string = this.library?.sortBy ?? 'newest';
+    protected readonly sortOptions = computed(() => {
+        this.language();
+        return recipeSortOptions(this.library?.scope === 'recent').map(({ value, labelKey }) => ({
+            value,
+            label: this.translate.instant(labelKey),
+        }));
+    });
     protected readonly visibilityOptions = computed<FdUiSegmentedToggleOption[]>(() => {
         this.language();
         return [
@@ -52,7 +68,7 @@ export class RecipeListFiltersDialogComponent {
         ];
     });
 
-    protected visibilityValue: 'all' | 'mine' = this.data.onlyMine ? 'mine' : 'all';
+    protected visibilityValue: 'all' | 'mine' = 'onlyMine' in this.data && this.data.onlyMine ? 'mine' : 'all';
     protected readonly categoryOptions = injectRecipeCategoryOptions(true);
     protected categoryValue: string = this.data.category ?? '';
     protected maxTotalTimeValue: string | number | null = this.data.maxTotalTime;
@@ -78,7 +94,7 @@ export class RecipeListFiltersDialogComponent {
         const to = this.toNumberOrNull(this.caloriesToValue);
         const maxTotalTime = this.toNumberOrNull(this.maxTotalTimeValue);
         const fromError = this.calorieBoundError(this.caloriesFromValue, from);
-        const invalidRange = from !== null && to !== null && from > to;
+        const invalidRange = this.isReversed(from, to);
         const toError =
             this.calorieBoundError(this.caloriesToValue, to) ?? (invalidRange ? 'RECIPE_LIST.FILTER_CALORIES_ORDER_ERROR' : null);
         this.caloriesFromError.set(fromError);
@@ -89,7 +105,7 @@ export class RecipeListFiltersDialogComponent {
         }
         const category = this.categoryValue.trim();
         this.dialogRef.close({
-            onlyMine: this.visibilityValue === 'mine',
+            ...(this.library === null ? { onlyMine: this.visibilityValue === 'mine' } : { sortBy: recipeSort(this.sortBy) }),
             category: category.length > 0 ? category : null,
             maxTotalTime,
             caloriesFrom: from,
@@ -100,6 +116,10 @@ export class RecipeListFiltersDialogComponent {
 
     protected onCancel(): void {
         this.dialogRef.close(null);
+    }
+
+    private isReversed(from: number | null, to: number | null): boolean {
+        return from !== null && to !== null && from > to;
     }
 
     private hasInvalidMaxTime(value: number | null): boolean {

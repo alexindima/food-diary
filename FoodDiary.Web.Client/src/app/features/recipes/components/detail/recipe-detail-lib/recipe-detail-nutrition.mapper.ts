@@ -5,7 +5,7 @@ import { calculateMacroBarState } from '../../../../../shared/lib/nutrition-form
 import { normalizeQualityScore } from '../../../../../shared/lib/quality-score.utils';
 import { recipeNutrientPerServing } from '../../../../../shared/lib/recipe-nutrition-display.utils';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
-import { resolveIngredientUnitKey } from '../../../lib/recipe-servings.utils';
+import { cookingMeasurement } from '../../../lib/detail/recipe-cooking-amounts';
 import { RECIPE_DETAIL_MIN_MACRO_BAR_PERCENT } from './recipe-detail.config';
 import type { IngredientPreviewItem, MacroBlock } from './recipe-detail.types';
 
@@ -32,7 +32,7 @@ export type RecipeDetailViewModel = {
 export function buildRecipeDetailViewModel(
     recipe: Recipe,
     unknownIngredientName: string,
-    colors: ChartColorPalette = CHART_COLORS,
+    cookingServings = recipe.servings,
 ): RecipeDetailViewModel {
     const calories = recipeNutrientPerServing(resolveNutrientValue(recipe.totalCalories, recipe.manualCalories), recipe.servings);
     const proteins = recipeNutrientPerServing(resolveNutrientValue(recipe.totalProteins, recipe.manualProteins), recipe.servings);
@@ -41,7 +41,7 @@ export function buildRecipeDetailViewModel(
     const fiber = recipeNutrientPerServing(resolveFiberValue(recipe), recipe.servings);
     const alcohol = recipeNutrientPerServing(resolveAlcoholValue(recipe), recipe.servings);
     const macroReferenceValues = [proteins, fats, carbs];
-    const macroBlocks = buildMacroBlocks({ proteins, fats, carbs, fiber, alcohol }, macroReferenceValues, colors);
+    const macroBlocks = buildMacroBlocks({ proteins, fats, carbs, fiber, alcohol }, macroReferenceValues, CHART_COLORS);
 
     return {
         calories,
@@ -54,7 +54,7 @@ export function buildRecipeDetailViewModel(
         qualityGrade: recipe.qualityGrade ?? 'yellow',
         macroBlocks,
         macroSummaryBlocks: macroBlocks.filter(macro => macro.labelKey !== 'GENERAL.NUTRIENTS.ALCOHOL' || macro.value !== 0),
-        ingredientPreview: buildIngredientPreview(recipe, unknownIngredientName),
+        ingredientPreview: buildIngredientPreview(recipe, unknownIngredientName, cookingServings),
         nutritionModel: { calories, proteins, fats, carbs, fiber, alcohol },
         macroBarState: calculateMacroBarState(proteins, fats, carbs),
         totalTime: calculateTotalPreparationTime(recipe),
@@ -91,13 +91,12 @@ function resolveMacroPercent(value: number, values: number[]): number {
     return Math.max(RECIPE_DETAIL_MIN_MACRO_BAR_PERCENT, Math.round((value / max) * PERCENT_MULTIPLIER));
 }
 
-function buildIngredientPreview(recipe: Recipe, unknownIngredientName: string): IngredientPreviewItem[] {
+function buildIngredientPreview(recipe: Recipe, unknownIngredientName: string, servings: number): IngredientPreviewItem[] {
     return recipe.steps
         .flatMap(step => step.ingredients)
         .map(ingredient => ({
             name: ingredient.textName ?? ingredient.productName ?? ingredient.nestedRecipeName ?? unknownIngredientName,
-            amount: typeof ingredient.textName === 'string' ? (ingredient.amountText ?? '') : ingredient.amount,
-            unitKey: resolveIngredientUnitKey(ingredient),
+            ...cookingMeasurement(ingredient, servings, recipe.servings),
         }));
 }
 

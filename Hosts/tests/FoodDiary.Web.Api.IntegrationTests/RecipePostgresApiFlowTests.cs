@@ -78,6 +78,18 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
         Assert.True(favoriteRecipe.GetProperty("isFavorite").GetBoolean());
         Assert.NotEqual(Guid.Empty, favoriteRecipe.GetProperty("favoriteRecipeId").GetGuid());
         Assert.False(nonFavoriteRecipe.GetProperty("isFavorite").GetBoolean());
+
+        // Each recipe uses 200 g at 200 kcal / 100 g and yields two servings.
+        const string filter = "search=postgres&sortBy=name&caloriesFrom=200&caloriesTo=200&limit=1&favoriteLimit=0";
+        foreach (string scope in new[] { "mine", "favorites", "recent" }) {
+            JsonElement page = await client.GetFromJsonAsync<JsonElement>($"/api/v1/recipes/overview?scope={scope}&{filter}");
+            Assert.Equal(2, page.GetProperty("mineTotalCount").GetInt32());
+            Assert.Equal(1, page.GetProperty("favoriteTotalCount").GetInt32());
+            Assert.Equal(scope is "mine" ? 2 : 1, page["allRecipes"]["totalItems"].GetInt32());
+            JsonElement item = Assert.Single(page["allRecipes"]["data"].EnumerateArray());
+            Assert.Equal(scope is "mine" ? firstRecipeId : favoriteRecipeId, item.GetProperty("id").GetGuid());
+            Assert.Empty(page["recentItems"].EnumerateArray());
+        }
     }
 
     private static async Task<Guid> CreateRecipeAsync(HttpClient client, Guid ingredientId, string name) {

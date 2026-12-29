@@ -9,7 +9,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
-import { NavigationService } from '../../../services/navigation.service';
 import { ItemSelectDialogComponent } from '../../../shared/dialogs/item-select-dialog/item-select-dialog';
 import { DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../shared/lib/nutrition.constants';
 import { UserFacade } from '../../../shared/lib/user.facade';
@@ -20,6 +19,7 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RecipeService } from '../api/recipe.service';
 import type { IngredientFormValues } from '../components/manage/recipe-manage-lib/recipe-manage.types';
 import { type RecipeIngredientSelectionTarget, RecipeManageFacade, type RecipeStepsNutritionState } from './recipe-manage.facade';
+import { RecipeNavigationService } from './recipe-navigation.service';
 import { RecipePublicationService } from './recipe-publication.service';
 
 const PRODUCT_DEFAULT_PORTION_AMOUNT = 150;
@@ -78,7 +78,7 @@ beforeEach(() => {
             { provide: RecipePublicationService, useValue: { prepareAsync: vi.fn() } },
             { provide: UserFacade, useValue: { user: signal({ language: 'en' }) } },
             { provide: RecipeService, useValue: recipeService },
-            { provide: NavigationService, useValue: navigationService },
+            { provide: RecipeNavigationService, useValue: navigationService },
             { provide: FdUiDialogService, useValue: dialogService },
             provideTranslateTesting(),
         ],

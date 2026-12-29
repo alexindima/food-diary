@@ -33,7 +33,7 @@ export class RecipeListRouteStateFacade implements RecipeListQueryState {
         this.boundQuery.set(query);
     }
 
-    public applyFilters(filters: Omit<RecipeListQuery, 'page' | 'search'>): boolean {
+    public applyFilters(filters: Omit<RecipeListQuery, 'page' | 'search' | 'scope'>): boolean {
         const current = this.current();
         const updated = { ...current, ...filters };
         if (recipeListQueryKey(current) === recipeListQueryKey(updated)) {

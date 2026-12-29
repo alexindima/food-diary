@@ -1,0 +1,406 @@
+@use 'variables' as variables;
+:host {
+    display: block;
+    min-width: 0;
+}
+[hidden] {
+    display: none;
+}
+.cookbook-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--fd-bg-surface);
+    border: var(--fd-border-muted);
+    border-radius: var(--fd-radius-card);
+    box-shadow: var(--fd-shadow-sm);
+    overflow: hidden;
+    isolation: isolate;
+    --inset: var(--fd-space-md);
+    --photo: 8rem;
+}
+.cookbook-card:hover {
+    box-shadow: var(--fd-shadow-card-hover);
+}
+.cover {
+    position: relative;
+    width: 100%;
+    height: clamp(8rem, 12vw, 11rem);
+    background: var(--fd-bg-brand-tint) center/contain no-repeat;
+}
+.preview,
+.title {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    background: transparent;
+    cursor: pointer;
+}
+.preview {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.preview:focus-visible {
+    outline-offset: calc(-1 * var(--fd-space-xxs));
+}
+.body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--fd-space-xs);
+    min-width: 0;
+    padding: var(--inset);
+}
+.body h2 {
+    font-size: var(--fd-text-body-size);
+    line-height: var(--fd-text-body-line-height);
+    margin: 0;
+}
+.title {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-weight: var(--fd-text-section-title-weight);
+}
+.title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--fd-radius-card);
+}
+.title:hover {
+    color: var(--fd-color-primary-700);
+}
+.title:focus-visible::after {
+    box-shadow: inset 0 0 0 var(--fd-focus-ring-width) var(--fd-focus-ring-color);
+}
+.energy,
+.macros {
+    font-size: var(--fd-text-body-sm-size);
+    line-height: var(--fd-text-body-sm-line-height);
+}
+.energy {
+    color: var(--fd-color-text-muted);
+    strong {
+        font-size: var(--fd-text-body-size);
+        color: var(--fd-color-text);
+    }
+}
+.macros {
+    display: flex;
+    gap: var(--fd-space-xxs) var(--fd-space-sm);
+    flex-wrap: wrap;
+    span {
+        white-space: nowrap;
+    }
+}
+.protein {
+    color: var(--fd-color-nutrition-proteins-text);
+}
+.fat {
+    color: var(--fd-color-nutrition-fats-text);
+}
+.carbs {
+    color: var(--fd-color-nutrition-carbs-text);
+}
+.star,
+.time,
+.status {
+    position: absolute;
+    z-index: 2;
+}
+.star {
+    right: var(--fd-space-xs);
+    top: var(--fd-space-xs);
+    background: var(--fd-bg-surface);
+    border-radius: var(--fd-radius-pill);
+    box-shadow: var(--fd-shadow-sm);
+    --fd-button-border-radius: var(--fd-radius-pill);
+    --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+}
+.star.saved {
+    --fd-button-secondary-text-text-default: var(--fd-color-amber-600);
+}
+.time,
+.status {
+    display: flex;
+    align-items: center;
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-text-helper-weight);
+    gap: var(--fd-space-xxs);
+    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    border-radius: var(--fd-radius-sm);
+    left: var(--fd-space-xs);
+}
+.time {
+    pointer-events: none;
+    bottom: var(--fd-space-xs);
+    color: var(--fd-color-white);
+    background: color-mix(in srgb, var(--fd-color-slate-900) 78%, transparent);
+}
+.status {
+    top: var(--fd-space-xs);
+    max-width: calc(100% - var(--fd-size-control-xl) - var(--fd-space-md));
+    color: var(--fd-color-primary-700);
+    background: var(--fd-bg-surface);
+    box-shadow: var(--fd-shadow-sm);
+}
+.review {
+    color: var(--fd-color-notice-warning-action);
+}
+.actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: var(--fd-space-xs);
+    align-items: center;
+    margin-top: auto;
+    padding-top: var(--fd-space-xxs);
+}
+.actions fd-ui-button:first-child {
+    flex: 1;
+    background: var(--fd-bg-brand-tint-medium);
+    border-radius: var(--fd-radius-md);
+}
+@mixin horizontal {
+    display: grid;
+    grid-template-columns: var(--photo) minmax(0, 1fr);
+    gap: var(--fd-space-sm);
+    padding: var(--inset);
+    .body {
+        padding: 0;
+        gap: var(--fd-space-xxs);
+    }
+    .cover {
+        height: 100%;
+        min-height: var(--photo);
+        border-radius: var(--fd-radius-md);
+        overflow: hidden;
+    }
+    .preview {
+        position: absolute;
+        inset: 0;
+    }
+    .time {
+        left: var(--fd-space-xxs);
+        bottom: var(--fd-space-xxs);
+        font-size: var(--fd-text-helper-size);
+        padding: var(--fd-space-xxs);
+        fd-ui-icon {
+            display: none;
+        }
+    }
+    h2 {
+        padding-inline-end: var(--fd-size-control-lg);
+    }
+    .status {
+        position: static;
+        padding: 0;
+        box-shadow: none;
+        max-width: none;
+    }
+    .star {
+        top: 0;
+        right: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+}
+.compact {
+    @include horizontal;
+    --photo: 7rem;
+    --inset: var(--fd-space-sm);
+}
+@media #{variables.$media-compact} {
+    .cookbook-card {
+        @include horizontal;
+        --photo: clamp(4.5rem, 24vw, 7rem);
+        --inset: var(--fd-space-card-padding-x);
+        gap: var(--fd-space-xs);
+    }
+    .cookbook-card.compact {
+        --photo: clamp(3rem, 15vw, 4rem);
+        .cover {
+            height: var(--photo);
+            align-self: center;
+        }
+        .time {
+            display: none;
+        }
+    }
+    .macros,
+    .actions {
+        gap: var(--fd-space-xxs) var(--fd-space-xs);
+    }
+    .body h2,
+    .energy strong {
+        font-size: var(--fd-text-body-sm-size);
+        line-height: var(--fd-text-body-sm-line-height);
+    }
+    .energy,
+    .macros {
+        font-size: var(--fd-text-helper-size);
+    }
+}
+
+.cookbook-card fd-ui-menu {
+    display: contents;
+}
+.inline-time,
+.category {
+    display: none;
+}
+@media #{variables.$media-phone-up} {
+    .inline-time::after {
+        content: ' · ';
+    }
+}
+.caption {
+    min-width: 0;
+}
+.meta {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
+    line-height: var(--fd-text-helper-line-height);
+}
+@media #{variables.$media-phone-up} {
+    .cookbook-card.compact {
+        --photo: var(--fd-size-control-xl);
+        grid-template-columns: var(--photo) minmax(0, 1fr) auto auto auto auto;
+        gap: var(--fd-space-sm);
+        align-items: center;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        .cover {
+            height: var(--photo);
+        }
+        .body {
+            display: contents;
+        }
+        .caption {
+            grid-column: 2;
+        }
+        .energy {
+            grid-column: 3;
+        }
+        .macros {
+            grid-column: 4;
+            max-width: 16rem;
+        }
+        .star {
+            position: relative;
+            grid-column: 5;
+            grid-row: 1;
+        }
+        .actions {
+            grid-column: 6;
+            grid-row: 1;
+            margin: 0;
+            padding: 0;
+        }
+        .add-caption,
+        .time {
+            display: none;
+        }
+        .meta {
+            margin-top: var(--fd-space-xxs);
+        }
+        .inline-time,
+        .category {
+            display: inline;
+        }
+        .status {
+            display: inline;
+            margin-inline-start: var(--fd-space-xs);
+        }
+        h2 {
+            padding: 0;
+        }
+        &:hover {
+            background: var(--fd-bg-brand-tint);
+        }
+    }
+}
+@media (min-width: 768px) and (max-width: 1120px) {
+    .cookbook-card.compact {
+        grid-template-columns: var(--photo) minmax(0, 1fr) auto auto auto;
+        grid-template-rows: 1fr 1fr;
+        row-gap: 0;
+        .cover,
+        .caption {
+            grid-row: span 2;
+        }
+        .energy,
+        .macros {
+            grid-column: 3;
+        }
+        .star {
+            grid-column: 4;
+            grid-row: 1/3;
+        }
+        .actions {
+            grid-column: 5;
+            grid-row: 1/3;
+        }
+    }
+}
+@media #{variables.$media-phone} {
+    .cookbook-card.compact {
+        grid-template-columns: var(--photo) minmax(0, 1fr) auto;
+        align-items: center;
+        .body {
+            display: contents;
+        }
+        .cover {
+            grid-column: 1;
+            grid-row: 1/4;
+        }
+        .caption,
+        .energy,
+        .macros {
+            grid-column: 2;
+        }
+        h2 {
+            padding: 0;
+        }
+        .star {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+            position: relative;
+        }
+        .actions {
+            grid-column: 3;
+            grid-row: 2/4;
+            padding: 0;
+            align-self: end;
+        }
+        .add-caption {
+            display: none;
+        }
+        .inline-time {
+            display: inline;
+        }
+        .meta {
+            display: flex;
+            align-items: baseline;
+            gap: var(--fd-space-xxs);
+            flex-wrap: wrap;
+        }
+    }
+}

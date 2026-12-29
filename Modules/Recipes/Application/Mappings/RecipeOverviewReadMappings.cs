@@ -39,7 +39,7 @@ public static class RecipeOverviewReadMappings {
             recipe.IsOwnedByCurrentUser,
             recipe.QualityScore,
             recipe.QualityGrade,
-            [.. recipe.Steps.Select(ToStepModel)],
+            [.. recipe.Steps.Select(step => ToStepModel(step, recipe.IsOwnedByCurrentUser))],
             isFavorite,
             favoriteRecipeId) {
             ServingRevision = recipe.ServingRevision,
@@ -50,7 +50,7 @@ public static class RecipeOverviewReadMappings {
             Images = recipe.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
         }.WithEditRevision();
 
-    private static RecipeStepModel ToStepModel(RecipeOverviewStepReadItem step) =>
+    private static RecipeStepModel ToStepModel(RecipeOverviewStepReadItem step, bool isOwner) =>
         new(
             step.Id,
             step.StepNumber,
@@ -58,10 +58,27 @@ public static class RecipeOverviewReadMappings {
             step.Instruction,
             step.ImageUrl,
             step.ImageAssetId,
-            [.. step.Ingredients.Select(ToIngredientModel)]) { Images = step.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList() };
+            [.. step.Ingredients.Select(item => ToIngredientModel(item, isOwner))]) {
+            Images = step.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
+        };
 
-    private static RecipeIngredientModel ToIngredientModel(RecipeOverviewIngredientReadItem ingredient) =>
-        new(
+    private static RecipeIngredientModel ToIngredientModel(RecipeOverviewIngredientReadItem ingredient, bool isOwner) {
+        // A public text description can seed a new recipe without restoring a redacted reference.
+        // Keep the owner's edit projection unchanged, including missing references.
+        if (!isOwner && (!ingredient.ProductIsAccessible || !ingredient.NestedRecipeIsAccessible)) {
+            return new RecipeIngredientModel(
+                ingredient.Id, ingredient.Amount, ProductId: null, ProductName: null, ProductBaseUnit: null,
+                ProductBaseAmount: null, ProductCaloriesPerBase: null, ProductProteinsPerBase: null,
+                ProductFatsPerBase: null, ProductCarbsPerBase: null, ProductFiberPerBase: null, ProductAlcoholPerBase: null,
+                NestedRecipeId: null, NestedRecipeName: null, NestedRecipeServings: null, NestedRecipeTotalCalories: null,
+                NestedRecipeTotalProteins: null, NestedRecipeTotalFats: null, NestedRecipeTotalCarbs: null,
+                NestedRecipeTotalFiber: null, NestedRecipeTotalAlcohol: null) {
+                TextName = ingredient.PublicName,
+                AmountText = ingredient.PublicName is null ? null : PublishedIngredientText.FormatAmount(ingredient.Amount, ingredient.PublicUnit),
+            };
+        }
+
+        return new RecipeIngredientModel(
             ingredient.Id,
             ingredient.Amount,
             ingredient.ProductId,
@@ -90,4 +107,5 @@ public static class RecipeOverviewReadMappings {
             AmountText = ingredient.AmountText,
             NestedRecipeMissingIngredientCount = ingredient.NestedRecipeMissingIngredientCount,
         };
+    }
 }

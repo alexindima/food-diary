@@ -38,7 +38,9 @@ public static class RecipeHttpQueryMappings {
                 NormalizePositive(query.MaxTotalTime),
                 NormalizeNonNegative(query.CaloriesFrom),
                 NormalizeNonNegative(query.CaloriesTo),
-                query.HasImage);
+                query.HasImage,
+                SanitizeText(query.Scope),
+                query.SortBy);
         }
     }
 

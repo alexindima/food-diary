@@ -86,6 +86,17 @@ public class RecipesAdditionalValidatorTests {
     // â”€â”€ GetRecipesWithRecent â”€â”€
 
     [Fact]
+    public async Task GetRecipesOverview_RejectsUnknownScopeSortAndInvertedServingRange() {
+        TestValidationResult<GetRecipesOverviewQuery> result = await new GetRecipesOverviewQueryValidator().TestValidateAsync(
+            new GetRecipesOverviewQuery(Guid.NewGuid(), 1, 10, Search: null, IncludePublic: false,
+                CaloriesFrom: 401, CaloriesTo: 400, Scope: "shared", SortBy: "unknown"));
+        Assert.Multiple(
+            () => result.ShouldHaveValidationErrorFor(c => c.Scope),
+            () => result.ShouldHaveValidationErrorFor(c => c.SortBy),
+            () => result.ShouldHaveValidationErrorFor(c => c.CaloriesTo));
+    }
+
+    [Fact]
     public async Task GetRecipesOverview_WithNullUserId_HasError() {
         TestValidationResult<GetRecipesOverviewQuery> result = await new GetRecipesOverviewQueryValidator().TestValidateAsync(
             new GetRecipesOverviewQuery(UserId: null, 1, 10, Search: null, IncludePublic: false));

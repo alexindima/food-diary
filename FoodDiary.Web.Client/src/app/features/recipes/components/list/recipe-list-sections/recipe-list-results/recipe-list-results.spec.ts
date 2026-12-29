@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -32,11 +33,24 @@ describe('RecipeListResultsComponent', () => {
         element.querySelector<HTMLButtonElement>('.recent-recipes__item fd-ui-button button')?.click();
         expect(added).toHaveBeenCalledOnce();
         expect(opened).toHaveBeenCalledOnce();
-        expect(element.querySelectorAll('fd-recipe-card')).toHaveLength(1);
+        expect(element.querySelectorAll('fd-recipe-library-card')).toHaveLength(1);
     });
 
     it.each([
-        { emptyState: 'empty', visible: 'RECIPE_LIST.EMPTY_TITLE', hidden: 'RECIPE_LIST.NO_RESULTS_TITLE' },
+        ['mine', 'recipeAdd'],
+        ['no-results', 'resetSearch'],
+        ['favorites', 'showMine'],
+        ['recent', 'showMine'],
+    ] as const)('offers a recovery action when %s is empty', (emptyState, event) => {
+        const { component, fixture } = setupComponent({ recentCount: 0, allCount: 0, emptyState });
+        const action = vi.fn();
+        component[event].subscribe(action);
+        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.recipe-empty button')?.click();
+        expect(action).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        { emptyState: 'mine', visible: 'RECIPE_LIST.EMPTY_TITLE', hidden: 'RECIPE_LIST.NO_RESULTS_TITLE' },
         { emptyState: 'no-results', visible: 'RECIPE_LIST.NO_RESULTS_TITLE', hidden: 'RECIPE_LIST.EMPTY_TITLE' },
     ] as const)('renders only the $emptyState message when the list has no items', ({ emptyState, visible, hidden }) => {
         const { fixture } = setupComponent({ recentCount: 0, allCount: 0, emptyState });
@@ -111,8 +125,8 @@ describe('Recipe catalog photo preview', () => {
         fixture.componentRef.setInput('allRecipeItems', [{ recipe, imageUrl: cover.imageUrl }]);
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        const thumb = previewControl(host, '.entity-card__thumb[role="button"]');
-        thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        const thumb = previewControl(host, 'button.preview');
+        thumb.click();
         fixture.detectChanges();
         await fixture.whenStable();
         const pageDocument = TestBed.inject(DOCUMENT);
@@ -137,7 +151,7 @@ describe('Recipe catalog photo preview', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         expect(pageDocument.querySelector('fd-ui-image-preview-dialog')).toBeNull();
-        previewControl(host, '.entity-card__open-button').click();
+        previewControl(host, 'button.title').click();
         expect(opened).toHaveBeenCalledExactlyOnceWith(recipe);
         expect(added).not.toHaveBeenCalled();
     });
@@ -151,20 +165,20 @@ function previewControl(root: ParentNode, selector: string): HTMLElement {
     return control;
 }
 
-function setupComponent(options: { allCount: number; emptyState?: 'empty' | 'no-results'; recentCount: number }): {
+function setupComponent(options: { allCount: number; emptyState?: 'mine' | 'no-results' | 'recent' | 'favorites'; recentCount: number }): {
     component: RecipeListResultsComponent;
     fixture: ComponentFixture<RecipeListResultsComponent>;
 } {
     TestBed.configureTestingModule({
         imports: [RecipeListResultsComponent],
-        providers: [provideTranslateTesting()],
+        providers: [provideRouter([]), provideTranslateTesting()],
     });
 
     const fixture = TestBed.createComponent(RecipeListResultsComponent);
     fixture.componentRef.setInput('recentRecipeItems', createRecipeItems(options.recentCount));
     fixture.componentRef.setInput('allRecipeItems', createRecipeItems(options.allCount));
-    fixture.componentRef.setInput('allRecipesSectionLabelKey', 'RECIPE_LIST.ALL_RECIPES');
-    fixture.componentRef.setInput('emptyState', options.emptyState ?? 'empty');
+
+    fixture.componentRef.setInput('emptyState', options.emptyState ?? 'mine');
     fixture.componentRef.setInput('favoriteLoadingIds', new Set<string>());
     fixture.detectChanges();
 

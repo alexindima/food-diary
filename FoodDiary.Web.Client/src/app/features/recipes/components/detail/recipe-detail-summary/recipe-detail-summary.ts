@@ -1,31 +1,29 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
+import { resolveRussianPluralCategory } from '../../../../../shared/i18n/russian-plural.utils';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
-import { resolveServingsUnitKey } from '../../../lib/recipe-servings.utils';
-import { RecipeDetailIngredientPreviewComponent } from '../recipe-detail-ingredient-preview/recipe-detail-ingredient-preview';
-import type { IngredientPreviewItem, MacroBlock } from '../recipe-detail-lib/recipe-detail.types';
+import type { RecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-nutrition.mapper';
 
 @Component({
     selector: 'fd-recipe-detail-summary',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiHintDirective, LocalizedNumberPipe, RecipeDetailIngredientPreviewComponent],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent, LocalizedNumberPipe],
     templateUrl: './recipe-detail-summary.html',
-    styleUrl: '../recipe-detail/recipe-detail.scss',
+    styleUrl: './recipe-detail-summary.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeDetailSummaryComponent {
     protected readonly locale = injectCurrentLanguage();
     public readonly recipe = input.required<Recipe>();
-    public readonly calories = input.required<number>();
-    public readonly totalTime = input.required<number | null>();
-    public readonly qualityGrade = input.required<string>();
-    public readonly qualityScore = input.required<number>();
-    public readonly macroSummaryBlocks = input.required<readonly MacroBlock[]>();
-    public readonly ingredientCount = input.required<number>();
-    public readonly ingredientPreview = input.required<readonly IngredientPreviewItem[]>();
-    protected readonly qualityHintKey = computed(() => `QUALITY.${this.qualityGrade().toUpperCase()}`);
-    protected readonly servingsUnitKey = computed(() => resolveServingsUnitKey(this.recipe().servings));
+    public readonly detail = input.required<RecipeDetailViewModel>();
+    protected readonly qualityHintKey = computed(() => `QUALITY.${this.detail().qualityGrade.toUpperCase()}`);
+    protected readonly countKey = computed(() => {
+        const count = this.detail().ingredientCount;
+        const category = this.locale() === 'ru' ? resolveRussianPluralCategory(count) : count === 1 ? 'one' : 'many';
+        return `RECIPE_DETAIL.COUNT_${category.toUpperCase()}`;
+    });
+    protected readonly hasNutrition = computed(() => typeof (this.recipe().manualCalories ?? this.recipe().totalCalories) === 'number');
 }

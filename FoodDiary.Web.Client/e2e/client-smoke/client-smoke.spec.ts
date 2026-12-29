@@ -5545,17 +5545,27 @@ async function mockRecipeDetailAsync(page: Page, recipe: Record<string, unknown>
 }
 
 async function verifyRecipeSummaryAsync(page: Page, detail: Locator): Promise<void> {
-    await expect(detail.getByRole('tab')).toHaveCount(2);
+    await expect(detail.getByRole('radio')).toHaveCount(2);
+    const about = detail.locator('summary');
+    await about.click();
     const qualityHelp = detail.getByRole('button', { name: 'How healthiness is calculated', exact: true });
     await qualityHelp.click();
     await expect(page.getByRole('tooltip')).toContainText('A rough score from 0 to 100');
     await qualityHelp.click();
-    await expect(detail.locator('.recipe-detail__macro-summary dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT);
-    await expect(detail.locator('.recipe-detail__list-row')).toHaveCount(MEAL_DIALOG_PREVIEW_COUNT);
-    await detail.getByRole('button', { name: /Show 2 more/ }).click();
+    await expect(detail.locator('details dl dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT);
+    await about.click();
     await expect(detail.locator('.recipe-detail__list-row')).toHaveCount(MEAL_DIALOG_ITEM_COUNT);
     await expect(detail).toContainText('Ingredient 1');
     await expect(detail).toContainText('Ingredient 7');
+    const quantities = detail.locator('.recipe-detail__list-row strong');
+    await expect(quantities.first()).toContainText('100');
+    await detail.locator('.portion-control button').last().click();
+    await expect(quantities.first()).toContainText('150');
+    await expect(detail.locator('.recipe-summary__kcal')).toHaveText('320');
+    const pantry = detail.locator('fd-recipe-detail-ingredient-preview fd-ui-checkbox').first();
+    await pantry.locator('label').click();
+    await expect(pantry.locator('input')).toBeChecked();
+    expect(await detail.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 }
 
 type RecipeFavorite = FavoriteRecipeHttpResponse & { id: string; recipeId: string };
@@ -5605,6 +5615,46 @@ async function mockRecipeFavoritesAsync(page: Page, initial: RecipeFavorite): Pr
     return state;
 }
 
+function recipeOverviewGate(): { release: () => void; pending: Promise<void> } {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    return { release, pending };
+}
+
+async function openRecipeOverviewAsync(
+    page: Page,
+    recipe: Record<string, unknown>,
+    state: RecipeFavoriteState,
+): Promise<{ refresh: ReturnType<typeof recipeOverviewGate>; requests: string[] }> {
+    const initial = recipeOverviewGate();
+    const refresh = recipeOverviewGate();
+    const requests: string[] = [];
+    await page.route('**/api/v1/recipes/overview**', async route => {
+        const scope = new URL(route.request().url()).searchParams.get('scope') ?? 'mine';
+        requests.push(scope);
+        await (scope === 'favorites' ? refresh : initial).pending;
+        await route.fulfill({
+            json: {
+                recentItems: [],
+                allRecipes: { data: [recipe], page: 1, limit: 10, totalPages: 1, totalItems: 1 },
+                favoriteItems: [],
+                mineTotalCount: 1,
+                favoriteTotalCount: state.removed ? 0 : 1,
+            },
+        });
+    });
+    await mockRecipeDetailAsync(page, recipe);
+    try {
+        await page.goto('/recipes', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('fd-public-recipe-card-skeleton').first()).toBeVisible();
+    } finally {
+        initial.release();
+    }
+    return { refresh, requests };
+}
+
 test.describe('recipe redesign regression', () => {
     for (const width of MEAL_DIALOG_VIEWPORTS) {
         test(`recipe summary, cooking, photos and favorite undo at ${width}px`, async ({ page }, testInfo) => {
@@ -5614,39 +5664,44 @@ test.describe('recipe redesign regression', () => {
             const fixtures = createRecipeRedesignFixtures();
             const recipe = fixtures.recipe;
             const state = await mockRecipeFavoritesAsync(page, fixtures.favorite);
-            await page.route('**/api/v1/recipes/overview**', async route =>
-                route.fulfill({
-                    json: {
-                        recentItems: [],
-                        allRecipes: { data: [recipe], page: 1, limit: 10, totalPages: 1, totalItems: 1 },
-                        favoriteItems: [],
-                        favoriteTotalCount: state.removed ? 0 : 1,
-                    },
-                }),
-            );
-            await mockRecipeDetailAsync(page, recipe);
-            await page.goto('/recipes');
-            const card = page.locator('fd-recipe-card').first();
+            const { refresh, requests } = await openRecipeOverviewAsync(page, recipe, state);
+            const card = page.locator('fd-recipe-library-card').first();
             await expect(card).toContainText('Roasted vegetable bowl');
-            await expect(card).toContainText('7 ingredients · 45 min');
-            await expect(card.locator('.entity-card__calories-value')).toHaveText('320');
+            await expect(card).toContainText('45 min');
+            await expect(card.locator('.energy strong')).toHaveText('320');
             await expect(card).not.toContainText('Ingredient 1');
             await expect(card.getByRole('button', { name: 'Add to meal', exact: true })).toBeVisible();
             expect(state.pageRequests).toBe(0);
-            await card.locator('.entity-card__thumb').press('Enter');
+            await card.locator('button.preview').press('Enter');
             const gallery = page.locator('fd-ui-image-preview-dialog');
             await expect(gallery).toContainText('1 / 2');
             await gallery.press('ArrowRight');
             await expect(gallery).toContainText('2 / 2');
             await page.keyboard.press('Escape');
-            await card.locator('.entity-card__open-button').click();
+            await card.locator('button.title').click();
             const detail = page.locator('fd-recipe-detail');
             await verifyRecipeSummaryAsync(page, detail);
             await page.screenshot({ path: testInfo.outputPath(`recipe-summary-${width}.png`) });
-            await detail.getByRole('tab').nth(1).click();
-            await expect(detail).toContainText('Mix and roast.');
+            await detail.getByRole('radio').nth(1).click();
+            const checklist = detail.locator('fd-recipe-cooking-checklist');
+            await expect(checklist).toContainText('Mix and roast.');
+            await checklist.locator('fd-ui-checkbox label').click();
+            await expect(checklist.locator('fd-ui-checkbox input')).toBeChecked();
+            await detail.getByRole('radio').first().click();
+            await expect(detail.locator('fd-recipe-detail-ingredient-preview input').first()).toBeChecked();
             await page.keyboard.press('Escape');
-            await page.getByRole('button', { name: 'Favorites, 1', exact: true }).click();
+            await expect(detail).toHaveCount(0);
+            try {
+                await page.locator('.recipe-toolbar').getByRole('radio').nth(1).click();
+                await expect(page.locator('.recipe-loader')).toBeVisible();
+                await expect(page.locator('fd-recipe-list-results')).toHaveAttribute('inert', '');
+                await expect(card).toBeVisible();
+            } finally {
+                refresh.release();
+            }
+            await expect(page.locator('.recipe-loader')).toBeHidden();
+            expect(requests).toEqual(['mine', 'favorites']);
+            await page.locator('.recipe-favorites button').click();
             const picker = page.locator('fd-recipe-favorites-picker');
             await expect(picker).toContainText('Rice, Carrots');
             const row = picker.locator('fd-favorite-recipe-row');

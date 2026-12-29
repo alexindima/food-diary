@@ -17,7 +17,8 @@ describe('Recipe list bookmarks', () => {
         const params = {
             page: '2',
             search: '  Rice  ',
-            onlyMine: 'false',
+            scope: 'favorites',
+            sortBy: 'name',
             category: 'soups',
             maxTotalTime: '1',
             caloriesFrom: '0',
@@ -26,16 +27,17 @@ describe('Recipe list bookmarks', () => {
         };
         const query = readRecipeListQuery(convertToParamMap(params));
         expect(query.page).toBe(2);
-        expect(query.onlyMine).toBe(false);
+        expect(query.scope).toBe('favorites');
         expect(recipeQueryFilters(query)).toEqual({
             search: 'Rice',
+            sortBy: 'name',
             category: 'soups',
             maxTotalTime: 1,
             caloriesFrom: 0,
             caloriesTo: 1000,
             hasImage: false,
         });
-        expect(writeRecipeListQuery(query)).toEqual({ ...params, search: 'Rice' });
+        expect(writeRecipeListQuery(query)).toEqual({ ...params, search: 'Rice', onlyMine: null });
     });
 
     it('keeps the owned collection default and rejects unsupported page and filter values', () => {
@@ -45,7 +47,8 @@ describe('Recipe list bookmarks', () => {
         expect(query).toEqual({
             page: 1,
             search: null,
-            onlyMine: true,
+            scope: 'mine',
+            sortBy: 'newest',
             category: null,
             maxTotalTime: null,
             caloriesFrom: null,

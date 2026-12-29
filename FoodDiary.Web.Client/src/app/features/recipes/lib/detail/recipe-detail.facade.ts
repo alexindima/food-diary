@@ -3,6 +3,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { catchError, map, of, switchMap, take } from 'rxjs';
 
 import {
@@ -23,6 +24,7 @@ export class RecipeDetailFacade {
     private readonly dialogRef = inject(FdUiDialogRef<unknown, RecipeDetailActionResult>);
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly translateService = inject(TranslateService);
+    private readonly toast = inject(FdUiToastService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly requestedPublication = signal<{ id: Recipe['id'] } | undefined>(undefined);
     private readonly publication = rxResource({
@@ -45,8 +47,6 @@ export class RecipeDetailFacade {
 
     public readonly isFavorite = signal(false);
     public readonly isFavoriteLoading = signal(false);
-    public readonly isDuplicateInProgress = signal(false);
-    public readonly duplicateError = signal(false);
     public readonly refreshedRecipe = signal<Recipe | null>(null);
     public readonly publicationStatus = signal<RecipePublicationStatus | 'Published' | null>(null);
     public readonly publicationReason = signal<string | null>(null);
@@ -55,7 +55,9 @@ export class RecipeDetailFacade {
         () => this.publication.error() !== undefined || (this.publication.hasValue() && !this.publication.value()),
     );
 
+    private notifyFavoriteChange?: (changed: boolean) => void;
     private initialFavoriteState = false;
+    private initialFavoriteId: string | null = null;
     private favoriteRecipeId: string | null = null;
     private readonly requestedFavorite = signal<{ id: Recipe['id']; fallback: boolean } | undefined>(undefined);
     private readonly favoriteCheck = rxResource({
@@ -72,7 +74,8 @@ export class RecipeDetailFacade {
             ),
     });
 
-    public initialize(recipe: Recipe): void {
+    public initialize(recipe: Recipe, onFavoriteChange?: (changed: boolean) => void): void {
+        this.notifyFavoriteChange = onFavoriteChange;
         this.requestedPublication.set(undefined);
         this.publication.set(undefined);
         this.refreshedRecipe.set(null);
@@ -82,6 +85,7 @@ export class RecipeDetailFacade {
         this.initialFavoriteState = recipe.isFavorite ?? false;
         this.isFavorite.set(this.initialFavoriteState);
         this.favoriteRecipeId = recipe.favoriteRecipeId ?? null;
+        this.initialFavoriteId = this.favoriteRecipeId;
 
         this.requestedFavorite.set({ id: recipe.id, fallback: this.initialFavoriteState });
     }
@@ -126,24 +130,7 @@ export class RecipeDetailFacade {
     }
 
     public duplicate(recipe: Recipe): void {
-        if (this.isDuplicateInProgress()) {
-            return;
-        }
-
-        this.isDuplicateInProgress.set(true);
-        this.duplicateError.set(false);
-        this.recipeService
-            .duplicate(recipe.id)
-            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: duplicated => {
-                    this.dialogRef.close(new RecipeDetailActionResult(duplicated.id, 'Duplicate', this.hasFavoriteChanged()));
-                },
-                error: () => {
-                    this.isDuplicateInProgress.set(false);
-                    this.duplicateError.set(true);
-                },
-            });
+        this.dialogRef.close(new RecipeDetailActionResult(recipe.id, 'Duplicate', this.hasFavoriteChanged()));
     }
 
     public addToMeal(recipe: Recipe): void {
@@ -171,15 +158,21 @@ export class RecipeDetailFacade {
                     this.isFavorite.set(true);
                     this.favoriteRecipeId = favorite.id;
                     this.isFavoriteLoading.set(false);
+                    this.notifyFavoriteChange?.(this.hasFavoriteChanged());
                 },
                 error: () => {
-                    this.isFavoriteLoading.set(false);
+                    this.favoriteFailed();
                 },
             });
     }
 
+    private favoriteFailed(): void {
+        this.isFavoriteLoading.set(false);
+        this.toast.error(this.translateService.instant('RECIPE_LIST.FAVORITE_ERROR'));
+    }
+
     private hasFavoriteChanged(): boolean {
-        return this.initialFavoriteState !== this.isFavorite();
+        return this.initialFavoriteState !== this.isFavorite() || (this.isFavorite() && this.initialFavoriteId !== this.favoriteRecipeId);
     }
 
     private removeFavorite(recipe: Recipe): void {
@@ -199,9 +192,10 @@ export class RecipeDetailFacade {
                 this.isFavorite.set(false);
                 this.favoriteRecipeId = null;
                 this.isFavoriteLoading.set(false);
+                this.notifyFavoriteChange?.(this.hasFavoriteChanged());
             },
             error: () => {
-                this.isFavoriteLoading.set(false);
+                this.favoriteFailed();
             },
         });
     }

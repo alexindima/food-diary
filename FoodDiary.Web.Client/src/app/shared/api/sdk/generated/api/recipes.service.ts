@@ -111,6 +111,8 @@ export interface GetRecipesOverviewRequestParams {
     caloriesFrom?: number;
     caloriesTo?: number;
     hasImage?: boolean;
+    scope?: string;
+    sortBy?: string;
 }
 
 export interface GetRecipesPublicRequestParams {
@@ -905,6 +907,8 @@ export class RecipesSdk extends BaseService {
         const caloriesFrom = requestParameters?.caloriesFrom;
         const caloriesTo = requestParameters?.caloriesTo;
         const hasImage = requestParameters?.hasImage;
+        const scope = requestParameters?.scope;
+        const sortBy = requestParameters?.sortBy;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -959,6 +963,10 @@ export class RecipesSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'CaloriesTo', <any>caloriesTo, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'HasImage', <any>hasImage, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Scope', <any>scope, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'SortBy', <any>sortBy, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

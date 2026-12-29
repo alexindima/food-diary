@@ -35,6 +35,8 @@ public sealed class GetRecipesOverviewQueryHandler(
         int PageSize,
         int RecentLimit,
         int FavoriteLimit,
+        string? Scope,
+        bool IncludePublic,
         RecipeQueryFilters Filters);
 
     public async Task<Result<RecipeOverviewModel>> Handle(
@@ -50,27 +52,36 @@ public sealed class GetRecipesOverviewQueryHandler(
 
         RecipeOverviewOptions options = CreateOptions(query, userIdResult.Value);
         return await snapshots.ExecuteAsync(SnapshotBudget,
-            token => ReadAsync(options, query.IncludePublic, token), cancellationToken);
+            token => ReadAsync(options, token), cancellationToken);
     }
 
     private async Task<Result<RecipeOverviewModel>> ReadAsync(
-        RecipeOverviewOptions options, bool includePublic, CancellationToken cancellationToken) {
+        RecipeOverviewOptions options, CancellationToken cancellationToken) {
+        RecipeQueryFilters filters = options.Filters;
+        if (options.Scope is "recent") {
+            filters = filters with { RecentIds = await recentRecipeLoader.LoadIdsAsync(options.UserId, cancellationToken) };
+        }
         (IReadOnlyList<RecipeOverviewReadItem> items, int totalItems) = await recipeOverviewReadService.GetPagedAsync(
             options.UserId,
-            includePublic,
+            options.IncludePublic,
             options.PageNumber,
             options.PageSize,
-            options.Filters,
+            filters,
             cancellationToken);
 
-        var allRecipes = items.ToList();
-        IReadOnlyList<RecipeOverviewReadItem> recentItems = await GetRecentOverviewItemsAsync(
-            options.UserId,
-            options.RecentLimit,
-            includePublic,
-            options.Filters,
-            cancellationToken);
-        RecipeId[] favoriteRecipeIds = [.. allRecipes
+        int mineTotalCount = !options.IncludePublic && !HasFilters(filters)
+            ? totalItems
+            : await recipeOverviewReadService.CountOwnedAsync(options.UserId, cancellationToken);
+        IReadOnlyList<RecipeOverviewReadItem> recentItems = [];
+        if (ShouldLoadPreview(options)) {
+            IReadOnlyList<RecipeId> ids = await recentRecipeLoader.LoadIdsAsync(options.UserId, cancellationToken);
+            if (ids.Count > 0) {
+                (recentItems, _) = await recipeOverviewReadService.GetPagedAsync(
+                    options.UserId, options.IncludePublic, 1, options.RecentLimit,
+                    filters with { RecentIds = ids, SortBy = "newest" }, cancellationToken);
+            }
+        }
+        RecipeId[] favoriteRecipeIds = [.. items
             .Select(x => x.Id)
             .Concat(recentItems.Select(x => x.Id))
             .Distinct()];
@@ -78,7 +89,7 @@ public sealed class GetRecipesOverviewQueryHandler(
             favoriteRecipeIds, options.FavoriteLimit), cancellationToken);
         var favoritesByRecipeId = favorites.Items.ToDictionary(ToFavoriteRecipeId);
 
-        RecipeModel[] allModels = ToRecipeModels(allRecipes, favoritesByRecipeId);
+        RecipeModel[] allModels = ToRecipeModels(items, favoritesByRecipeId);
         RecipeModel[] recentModels = ToRecipeModels(recentItems, favoritesByRecipeId);
         IReadOnlyDictionary<RecipeId, RecipePublicationState> states =
             await RecipePublicationDraft.GetOwnedStatesAsync(allModels.Concat(recentModels), publicationQueue, cancellationToken);
@@ -89,8 +100,19 @@ public sealed class GetRecipesOverviewQueryHandler(
             (int)Math.Ceiling(totalItems / (double)options.PageSize),
             totalItems);
         RecipeModel[] recentResponses = [.. recentModels.Select(model => RecipePublicationDraft.WithPublication(model, states))];
-        return Result.Success(new RecipeOverviewModel(recentResponses, allPaged, favorites.Preview, favorites.Total));
+        return Result.Success(new RecipeOverviewModel(recentResponses, allPaged, favorites.Preview, favorites.Total, mineTotalCount));
     }
+
+    private static bool ShouldLoadPreview(RecipeOverviewOptions options) => options.Scope switch {
+        null => string.IsNullOrWhiteSpace(options.Filters.Search),
+        "mine" => options.PageNumber == 1 && !HasFilters(options.Filters),
+        _ => false,
+    };
+
+    private static bool HasFilters(RecipeQueryFilters filters) =>
+        !string.IsNullOrWhiteSpace(filters.Search) || filters.Category is not null || filters.MaxTotalTime.HasValue ||
+        filters.HasImage.HasValue || filters.Serving is { IsActive: true } ||
+        filters.CaloriesFrom.HasValue || filters.CaloriesTo.HasValue;
 
     private static RecipeId ToFavoriteRecipeId(FavoriteRecipeModel favorite) =>
         new(favorite.RecipeId);
@@ -102,13 +124,20 @@ public sealed class GetRecipesOverviewQueryHandler(
             PaginationPolicy.NormalizePageSize(query.Limit, defaultPageSize: 1),
             Math.Clamp(query.RecentLimit, 1, 50),
             Math.Clamp(query.FavoriteLimit, 0, 50),
+            query.Scope,
+            query.Scope is null ? query.IncludePublic : query.Scope is "favorites" or "recent",
             new RecipeQueryFilters(
                 query.Search,
                 query.Category,
                 query.MaxTotalTime,
-                query.CaloriesFrom,
-                query.CaloriesTo,
-            query.HasImage));
+                query.Scope is null ? query.CaloriesFrom : null,
+                query.Scope is null ? query.CaloriesTo : null,
+                query.HasImage,
+                query.SortBy,
+                Serving: query.Scope is null ? null : new RecipeServingFilters(
+                    MaxCaloriesPerServing: query.CaloriesTo, MinCaloriesPerServing: query.CaloriesFrom),
+                FavoriteOwnerId: query.Scope is "favorites" ? userId : null,
+                SearchIngredients: query.Scope is not null));
 
     private static RecipeModel[] ToRecipeModels(
         IEnumerable<RecipeOverviewReadItem> recipes,
@@ -121,34 +150,4 @@ public sealed class GetRecipesOverviewQueryHandler(
         FavoriteRecipeModel? favorite = favoritesByRecipeId.GetValueOrDefault(recipe.Id);
         return recipe.ToModel(favorite is not null, favorite?.Id);
     }
-    private async Task<IReadOnlyList<RecipeOverviewReadItem>> GetRecentOverviewItemsAsync(
-        UserId userId,
-        int limit,
-        bool includePublic,
-        RecipeQueryFilters filters,
-        CancellationToken cancellationToken = default) {
-        if (!string.IsNullOrWhiteSpace(filters.Search)) {
-            return [];
-        }
-
-        IReadOnlyList<RecipeOverviewReadItem> items = await recentRecipeLoader.LoadAsync(
-            userId,
-            limit,
-            includePublic,
-            cancellationToken);
-
-        return [.. items.Where(item => MatchesFilters(item, filters))];
-    }
-    private static bool MatchesFilters(RecipeOverviewReadItem recipe, RecipeQueryFilters filters) =>
-        (string.IsNullOrWhiteSpace(filters.Category) ||
-         string.Equals(recipe.Category, filters.Category, StringComparison.Ordinal)) &&
-        (!filters.MaxTotalTime.HasValue || ((recipe.PrepTime.HasValue || recipe.CookTime.HasValue) &&
-            (long)(recipe.PrepTime ?? 0) + (recipe.CookTime ?? 0) <= filters.MaxTotalTime.Value)) &&
-        (!filters.CaloriesFrom.HasValue || (recipe.TotalCalories ?? 0) >= filters.CaloriesFrom.Value) &&
-        (!filters.CaloriesTo.HasValue || (recipe.TotalCalories ?? 0) <= filters.CaloriesTo.Value) &&
-        (!filters.HasImage.HasValue || HasImage(recipe) == filters.HasImage.Value);
-
-    private static bool HasImage(RecipeOverviewReadItem recipe) =>
-        recipe.ImageUrl is not null || recipe.ImageAssetId is not null;
-
 }

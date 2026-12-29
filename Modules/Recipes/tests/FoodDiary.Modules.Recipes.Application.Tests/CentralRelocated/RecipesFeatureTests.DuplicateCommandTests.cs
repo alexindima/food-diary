@@ -101,6 +101,10 @@ public partial class RecipesFeatureTests {
         ResultAssert.Success(result);
         Assert.NotNull(repository.LastAddedRecipe);
         Assert.NotEqual(original.Id, repository.LastAddedRecipe.Id);
+        Assert.Equal(visibility, original.Visibility);
+        Assert.Equal(Visibility.Private, repository.LastAddedRecipe.Visibility);
+        Assert.Equal(nameof(Visibility.Private), result.Value.Visibility);
+        Assert.Null(result.Value.PublicationStatus);
         Assert.Equal(original.Name, repository.LastAddedRecipe.Name);
         Assert.Equal(original.ImageUrl, repository.LastAddedRecipe.ImageUrl);
         Assert.Equal(original.ImageAssetId, repository.LastAddedRecipe.ImageAssetId);
@@ -142,6 +146,10 @@ public partial class RecipesFeatureTests {
         await evaluations.DidNotReceive().EnqueueAsync(owner.Id, Arg.Any<CancellationToken>());
         Assert.NotNull(repository.LastAddedRecipe);
         Assert.Null(repository.LastAddedRecipe.Comment);
+        Assert.Equal(Visibility.Public, original.Visibility);
+        Assert.Equal(Visibility.Private, repository.LastAddedRecipe.Visibility);
+        Assert.Equal(nameof(Visibility.Private), result.Value.Visibility);
+        Assert.Null(result.Value.PublicationStatus);
         Assert.Null(repository.LastAddedRecipe.ImageAssetId);
         Assert.Equal(managed ? null : original.ImageUrl, repository.LastAddedRecipe.ImageUrl);
         Assert.Equal(repository.LastAddedRecipe.ImageUrl, result.Value.ImageUrl);

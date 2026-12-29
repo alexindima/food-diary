@@ -1,53 +1,56 @@
 @if (hasVisibleRecipes()) {
-    <div class="recipe-list__groups fd-stack fd-gap-page-card">
+    <div class="fd-stack fd-gap-page-card">
         @if (showRecentSection()) {
-            <div class="recipe-list__section fd-stack fd-gap-sm">
-                <div class="recipe-list__section-header fd-row fd-gap-sm">
-                    <span class="recipe-list__section-label fd-ui-card-title"> {{ 'RECIPE_LIST.RECENT_RECIPES' | translate }} </span>
-                    <span class="recipe-list__section-line"></span>
+            <section>
+                <div class="recent-heading">
+                    <h2><fd-ui-icon name="history" />{{ 'RECIPE_LIST.REPEAT' | translate }}</h2>
+                    <fd-ui-button
+                        variant="primary"
+                        fill="text"
+                        size="sm"
+                        [icon]="collapsed() ? 'expand_more' : 'expand_less'"
+                        [ariaExpanded]="!collapsed()"
+                        (click)="collapsed.set(!collapsed())"
+                    >
+                        {{ (collapsed() ? 'RECIPE_LIST.EXPAND' : 'RECIPE_LIST.COLLAPSE') | translate }}
+                    </fd-ui-button>
                 </div>
                 <fd-recipe-list-recent
+                    [hidden]="collapsed()"
                     [recentRecipeItems]="recentRecipeItems()"
                     (recipeOpen)="recipeOpen.emit($event)"
                     (recipeAddToMeal)="recipeAddToMeal.emit($event)"
                 />
-            </div>
+            </section>
         }
-        @if (allRecipeItems().length > 0) {
-            <div class="recipe-list__section fd-stack fd-gap-sm">
-                <div class="recipe-list__section-header fd-row fd-gap-sm">
-                    <span class="recipe-list__section-label fd-ui-card-title"> {{ allRecipesSectionLabelKey() | translate }} </span>
-                    <span class="recipe-list__section-line"></span>
-                </div>
-                <div class="recipe-list__section-grid fd-grid fd-gap-page-card fd-align-start">
-                    @for (item of allRecipeItems(); track item.recipe.id) {
-                        <fd-recipe-card
-                            [catalogLayout]="true"
-                            [recipe]="item.recipe"
-                            [imageUrl]="item.imageUrl"
-                            [favoriteLoading]="favoriteLoadingIds().has(item.recipe.id)"
-                            (open)="recipeOpen.emit(item.recipe)"
-                            (addToMeal)="recipeAddToMeal.emit(item.recipe)"
-                            (favoriteToggle)="recipeFavoriteToggle.emit(item.recipe)"
-                        />
-                    }
-                </div>
-            </div>
-        }
-    </div>
-} @else if (emptyState() === 'empty') {
-    <div class="recipe-list__empty-state fd-stack fd-gap-xs fd-align-center">
-        <fd-ui-icon class="recipe-list__no-results-icon" name="menu_book" size="xl" />
-        <div class="recipe-list__empty-title fd-ui-card-title">{{ 'RECIPE_LIST.EMPTY_TITLE' | translate }}</div>
-        <div class="recipe-list__empty-copy fd-ui-body-sm">{{ 'RECIPE_LIST.EMPTY_COPY' | translate }}</div>
-        <fd-ui-button variant="primary" fill="solid" icon="add" (click)="recipeAdd.emit()">
-            {{ 'RECIPE_LIST.ADD_FIRST_RECIPE_BUTTON' | translate }}
-        </fd-ui-button>
+        <div class="recipe-grid" [class.compact]="compact()">
+            @for (item of allRecipeItems(); track item.recipe.id) {
+                <fd-recipe-library-card
+                    [recipe]="item.recipe"
+                    [compact]="compact()"
+                    [busy]="favoriteLoadingIds().has(item.recipe.id)"
+                    (open)="recipeOpen.emit(item.recipe)"
+                    (add)="recipeAddToMeal.emit(item.recipe)"
+                    (favorite)="recipeFavoriteToggle.emit(item.recipe)"
+                    (edit)="edit.emit(item.recipe)"
+                    (createFrom)="createFrom.emit(item.recipe)"
+                    (cook)="cook.emit(item.recipe)"
+                />
+            }
+        </div>
     </div>
 } @else {
-    <div class="recipe-list__no-results fd-stack fd-gap-xs fd-align-center">
-        <fd-ui-icon class="recipe-list__no-results-icon" name="search_off" size="xl" />
-        <div class="recipe-list__empty-title fd-ui-card-title">{{ 'RECIPE_LIST.NO_RESULTS_TITLE' | translate }}</div>
-        <div class="recipe-list__empty-copy fd-ui-body-sm">{{ 'RECIPE_LIST.NO_RESULTS_COPY' | translate }}</div>
+    <div class="recipe-empty fd-stack fd-gap-xs fd-align-center" role="status">
+        <fd-ui-icon name="menu_book" size="xl" />
+        @let empty = emptyCopy();
+        <h2 class="fd-ui-card-title">{{ `RECIPE_LIST.${empty.title}` | translate }}</h2>
+        <p>{{ `RECIPE_LIST.${empty.copy}` | translate }}</p>
+        <fd-ui-button
+            variant="primary"
+            [fill]="emptyState() === 'mine' ? 'solid' : 'text'"
+            [icon]="emptyState() === 'mine' ? 'add' : undefined"
+            (click)="onEmptyAction()"
+            >{{ `RECIPE_LIST.${empty.button}` | translate }}</fd-ui-button
+        >
     </div>
 }

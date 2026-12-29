@@ -1,148 +1,115 @@
-<fd-ui-dialog size="lg">
-    <header fdUiDialogHeader class="recipe-detail__header">
-        <div class="recipe-detail__header-row">
-            <div class="recipe-detail__title-group">
-                <fd-ui-button
-                    class="recipe-detail__favorite-btn fd-favorite-button fd-inline-center"
-                    appearance="plain-icon"
-                    variant="secondary"
-                    fill="text"
-                    iconSize="sm"
-                    [icon]="favoriteIcon()"
-                    [class.recipe-detail__favorite-btn--active]="isFavorite()"
-                    [class.fd-favorite-button--active]="isFavorite()"
-                    [disabled]="isFavoriteLoading()"
-                    [fdUiHint]="favoriteAriaLabelKey() | translate"
-                    [ariaLabel]="favoriteAriaLabelKey() | translate"
-                    (click)="toggleFavorite()"
-                />
-                <h2 class="recipe-detail__title">{{ recipe.name }}</h2>
-            </div>
-            <fd-ui-button
-                appearance="plain-icon"
-                variant="secondary"
-                fill="text"
-                icon="close"
-                [ariaLabel]="'COMMON.CLOSE' | translate"
-                (click)="close()"
-            />
-        </div>
+<fd-ui-dialog size="md" bodyScrollInset="edge" [disableClose]="busy()">
+    <header fdUiDialogHeader class="recipe-detail__header fd-row fd-gap-xs">
+        <h2>{{ recipe.name }}</h2>
+        <fd-ui-button
+            class="fd-favorite-button fd-inline-center"
+            appearance="plain-icon"
+            variant="secondary"
+            fill="text"
+            [icon]="favoriteIcon()"
+            [class.fd-favorite-button--active]="isFavorite()"
+            [disabled]="isFavoriteLoading()"
+            [fdUiHint]="favoriteAriaLabelKey() | translate"
+            [ariaLabel]="favoriteAriaLabelKey() | translate"
+            (click)="toggleFavorite()"
+        />
+        <fd-ui-button
+            appearance="plain-icon"
+            variant="secondary"
+            fill="text"
+            icon="close"
+            [disabled]="busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            (click)="close()"
+        />
     </header>
-
     <div class="recipe-detail fd-stack fd-gap-lg">
         <fd-recipe-publication-notice
+            [hidden]="!publicationStatus()"
             [status]="publicationStatus()"
             [reason]="publicationReason()"
             [loading]="publicationLoading()"
             [refreshFailed]="publicationRefreshFailed()"
             (refreshRequested)="refreshPublication()"
         />
-        <fd-ui-tabs #detailTabs [ariaLabel]="recipe.name" [tabs]="tabs" [(selectedValue)]="activeTab" />
-        <div
-            role="tabpanel"
-            tabindex="0"
-            [id]="detailTabs.panelIds().get('summary')"
-            [attr.aria-labelledby]="detailTabs.tabIds().get('summary')"
-            [hidden]="activeTab !== 'summary'"
-        >
-            @if (activeTab === 'summary') {
-                <div [hidden]="coverImages().length === 0">
-                    <fd-public-recipe-gallery aspect="wide" [images]="coverImages()" [name]="recipe.name" />
-                </div>
-                @let detail = viewModel();
-                <fd-recipe-detail-summary
-                    [recipe]="recipe"
-                    [calories]="detail.calories"
-                    [totalTime]="detail.totalTime"
-                    [qualityGrade]="detail.qualityGrade"
-                    [qualityScore]="detail.qualityScore"
-                    [macroSummaryBlocks]="detail.macroSummaryBlocks"
-                    [ingredientCount]="detail.ingredientCount"
-                    [ingredientPreview]="detail.ingredientPreview"
-                >
-                    <div [hidden]="shoppingItems().length === 0">
-                        <div class="fd-row fd-wrap fd-gap-sm">
-                            <fd-ui-button
-                                size="sm"
-                                variant="secondary"
-                                fill="text"
-                                icon="add_shopping_cart"
-                                [loading]="shopping.busy()"
-                                [disabled]="shoppingItemsAdded()"
-                                [disabledReason]="'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' | translate"
-                                (click)="shopping.addAllAsync(shoppingItems())"
-                            >
-                                {{ 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST' | translate }}
-                            </fd-ui-button>
-                            <span role="status" class="fd-ui-caption" [hidden]="!shoppingItemsAdded()">{{
-                                'RECIPE_DETAIL.ADDED_TO_SHOPPING_LIST' | translate: { name: shopping.target()?.name }
-                            }}</span>
-                        </div>
-                        <p
-                            class="fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-body-sm"
-                            aria-live="assertive"
-                            [hidden]="shopping.message() !== 'PUBLIC_RECIPES.SHOPPING_ERROR'"
-                        >
-                            {{ 'RECIPE_DETAIL.SHOPPING_LIST_ERROR' | translate }}
-                        </p>
-                    </div>
-                </fd-recipe-detail-summary>
-            }
-        </div>
-        <div
-            role="tabpanel"
-            tabindex="0"
-            [id]="detailTabs.panelIds().get('cook')"
-            [attr.aria-labelledby]="detailTabs.tabIds().get('cook')"
-            [hidden]="activeTab !== 'cook'"
-        >
-            @if (activeTab === 'cook') {
-                <fd-recipe-cook-mode [recipe]="mediaRecipe()" />
-            }
-        </div>
-    </div>
-
-    <div fdUiDialogFooter class="recipe-detail__footer fd-stack fd-gap-sm">
-        @if (duplicateError()) {
-            <p class="fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-body-sm" role="alert">
-                {{ 'RECIPE_DETAIL.DUPLICATE_ERROR' | translate }}
-            </p>
-        }
-        @if (warningMessage) {
-            <span class="recipe-detail__warning fd-ui-body-sm">{{ warningMessage | translate }}</span>
-        }
-        <div class="recipe-detail__actions fd-ui-actions fd-ui-actions--end">
-            <fd-ui-button size="md" variant="secondary" icon="restaurant" (click)="onAddToMeal()">{{
-                'RECIPE_CARD.ADD_TO_MEAL' | translate
-            }}</fd-ui-button>
-            @if (canModify) {
-                <fd-ui-button size="md" variant="secondary" icon="edit" (click)="onEdit()">
-                    {{ 'RECIPE_DETAIL.EDIT_BUTTON' | translate }}
-                </fd-ui-button>
-                <fd-ui-button
-                    size="md"
-                    variant="danger"
-                    fill="text"
-                    icon="delete"
-                    [disabled]="isDeleteDisabled"
-                    [disabledReason]="isDeleteDisabled && warningMessage ? (warningMessage | translate) : null"
-                    (click)="onDelete()"
-                >
-                    {{ 'RECIPE_DETAIL.DELETE_BUTTON' | translate }}
-                </fd-ui-button>
+        <fd-recipe-detail-summary [recipe]="recipe" [detail]="viewModel()">
+            @if (coverImages().length > 0) {
+                <fd-public-recipe-gallery [images]="coverImages()" [name]="recipe.name" />
             } @else {
-                <fd-ui-button
-                    size="md"
-                    variant="secondary"
-                    fill="outline"
-                    icon="content_copy"
-                    [disabled]="isDuplicateInProgress()"
-                    [disabledReason]="isDuplicateInProgress() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                    (click)="onDuplicate()"
-                >
-                    {{ 'RECIPE_DETAIL.DUPLICATE_BUTTON' | translate }}
-                </fd-ui-button>
+                <div class="recipe-detail__plate" aria-hidden="true" [style.background-image]="illustration"></div>
             }
-        </div>
+        </fd-recipe-detail-summary>
+        <fd-ui-segmented-toggle
+            appearance="soft"
+            [fullWidth]="true"
+            [stackOnNarrow]="false"
+            [ariaLabel]="recipe.name"
+            [options]="tabs"
+            [(selectedValue)]="activeTab"
+        />
+        <section [hidden]="activeTab() !== 'summary'" [attr.aria-label]="'RECIPE_DETAIL.SUMMARY.INGREDIENTS' | translate">
+            <fd-recipe-detail-ingredient-preview
+                [ingredients]="viewModel().ingredientPreview"
+                [originalServings]="recipe.servings"
+                [busy]="shopping.busy()"
+                [(servings)]="servings"
+                [(atHome)]="atHome"
+            />
+        </section>
+        <section [hidden]="activeTab() !== 'cook'" [attr.aria-label]="'RECIPE_DETAIL.TABS.COOK' | translate">
+            <fd-recipe-cooking-checklist [recipe]="mediaRecipe()" [servings]="servings()" />
+        </section>
+        <span role="status" class="fd-ui-caption" [hidden]="!shoppingItemsAdded()">{{
+            'RECIPE_DETAIL.ADDED_TO_SHOPPING_LIST' | translate: { name: shopping.target()?.name }
+        }}</span>
+        @if (!canModify) {
+            <span class="fd-ui-caption">{{ warningMessage | translate }}</span>
+        }
+    </div>
+    <div fdUiDialogFooter class="recipe-detail__actions fd-row fd-gap-xs">
+        @if (shoppingItems().length > 0) {
+            <fd-ui-button
+                size="sm"
+                variant="secondary"
+                icon="add_shopping_cart"
+                [loading]="shopping.busy()"
+                [ariaLabel]="'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST' | translate"
+                [disabled]="needed().length === 0 || shoppingItemsAdded()"
+                [disabledReason]="shoppingDisabledReason() | translate"
+                (click)="shopping.addAllAsync(needed())"
+            >
+                <span class="recipe-detail__shop-label">{{ 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST' | translate }}</span>
+            </fd-ui-button>
+        }
+        <fd-ui-button
+            size="sm"
+            variant="secondary"
+            fill="text"
+            icon="more_horiz"
+            [ariaLabel]="'RECIPE_DETAIL.ACTIONS' | translate"
+            [disabled]="busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            [fdUiMenuTrigger]="actions"
+        />
+        <fd-ui-menu #actions>
+            <fd-ui-menu-item (itemClick)="onDuplicate()">{{ 'RECIPE_DETAIL.CREATE_FROM' | translate }}</fd-ui-menu-item>
+            @if (canModify) {
+                <fd-ui-menu-item (itemClick)="onEdit()">{{ 'RECIPE_DETAIL.EDIT_BUTTON' | translate }}</fd-ui-menu-item>
+                <fd-ui-menu-item variant="danger" (itemClick)="onDelete()">{{ 'RECIPE_DETAIL.DELETE_BUTTON' | translate }}</fd-ui-menu-item>
+            }
+        </fd-ui-menu>
+        <fd-ui-button
+            class="recipe-detail__meal"
+            size="sm"
+            appearance="brand-action"
+            icon="add"
+            [disabled]="busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            [fullWidth]="true"
+            (click)="onAddToMeal()"
+        >
+            {{ 'RECIPE_DETAIL.MEAL_SHORT' | translate }}
+        </fd-ui-button>
     </div>
 </fd-ui-dialog>

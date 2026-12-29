@@ -1,10 +1,37 @@
 @if (ingredients().length) {
-    <section class="recipe-detail__list fd-stack fd-gap-xs">
-        <h3 class="recipe-detail__list-title fd-ui-card-title">{{ 'RECIPE_DETAIL.SUMMARY.INGREDIENTS' | translate }}</h3>
-        @for (ingredient of visibleIngredients(); track $index) {
-            <div class="recipe-detail__list-row">
+    <section>
+        <div class="portion-control fd-row fd-gap-sm">
+            <strong>{{ 'RECIPE_DETAIL.SERVING_QUESTION' | translate }}</strong>
+            <fd-ui-button
+                variant="outline"
+                size="sm"
+                icon="remove"
+                [disabled]="busy() || servings() <= 1"
+                [disabledReason]="(busy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'PUBLIC_RECIPES.MIN_SERVINGS') | translate"
+                [ariaLabel]="'PUBLIC_RECIPES.FEWER' | translate"
+                (click)="changeServings(-1)"
+            />
+            <strong class="portion-value" aria-live="polite">{{ servings() }}</strong>
+            <fd-ui-button
+                variant="outline"
+                size="sm"
+                icon="add"
+                [disabled]="busy() || servings() >= maxServings()"
+                [disabledReason]="
+                    (busy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'PUBLIC_RECIPES.MAX_SERVINGS') | translate: { count: maxServings() }
+                "
+                [ariaLabel]="'PUBLIC_RECIPES.MORE' | translate"
+                (click)="changeServings(1)"
+            />
+        </div>
+        <p class="fd-ui-caption">{{ 'RECIPE_DETAIL.AT_HOME' | translate }}</p>
+        <p class="fd-ui-caption" [hidden]="!hasUnscaledAmount()">{{ 'RECIPE_DETAIL.TEXT_HINT' | translate }}</p>
+        @for (ingredient of rows(); track ingredient.index) {
+            <div class="recipe-detail__list-row fd-row fd-gap-md" [class.at-home]="ingredient.checked">
                 @let amount = ingredient.amount;
-                <span class="fd-ui-body-sm">{{ ingredient.name | capitalizeFirstLetter }}</span>
+                <fd-ui-checkbox [checked]="ingredient.checked" [disabled]="busy()" (checkedChange)="mark(ingredient.index, $event)">
+                    {{ ingredient.name | capitalizeFirstLetter }}
+                </fd-ui-checkbox>
                 <strong class="fd-ui-body-sm">
                     {{ typeof amount === 'number' ? (amount | localizedNumber: language() : 0 : 20) : amount }}
                     @if (ingredient.unitKey) {
@@ -13,14 +40,7 @@
                 </strong>
             </div>
         }
-        @if (ingredients().length > previewLimit) {
-            <button type="button" class="recipe-detail__list-more" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
-                {{
-                    (expanded() ? 'RECIPE_DETAIL.SUMMARY.ITEMS_HIDE' : 'RECIPE_DETAIL.SUMMARY.ITEMS_MORE')
-                        | translate: { count: ingredients().length - previewLimit }
-                }}
-                <span aria-hidden="true">{{ expanded() ? '↑' : '↓' }}</span>
-            </button>
-        }
     </section>
+} @else {
+    <span class="fd-ui-helper-text">{{ 'RECIPE_DETAIL.NO_INGREDIENTS' | translate }}</span>
 }

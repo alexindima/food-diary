@@ -109,9 +109,12 @@ export class RecipeManageComponent implements UnsavedEditor {
     private readonly stepsTouched = signal(false);
 
     public readonly recipe = input<Recipe | null>(null);
-    private readonly recipeChanges = toObservable(this.recipe);
+    public readonly draft = input<Recipe | null>(null);
+    // A draft provides form data only. The recipe input alone authorizes the edit path.
+    private readonly source = computed(() => this.recipe() ?? this.draft());
+    private readonly recipeChanges = toObservable(this.source);
     protected readonly globalError = this.recipeManageFacade.globalError;
-    protected readonly photoOwnerId = computed(() => this.recipe()?.id ?? null);
+    protected readonly photoOwnerId = computed(() => this.source()?.id ?? null);
     protected readonly stepPhotosUploading = linkedSignal({ source: this.photoOwnerId, computation: () => false });
     protected readonly photosUploading = linkedSignal({ source: this.photoOwnerId, computation: () => false });
     protected readonly anyPhotosUploading = computed(() => this.photosUploading() || this.stepPhotosUploading());
@@ -121,7 +124,7 @@ export class RecipeManageComponent implements UnsavedEditor {
     protected readonly importUrl = signal('');
     protected readonly importText = signal('');
     protected readonly importErrorKey = signal<string | null>(null);
-    protected readonly isImportPanelVisible = computed(() => this.recipe() === null);
+    protected readonly isImportPanelVisible = computed(() => this.source() === null);
     protected readonly publicationNotice = computed(() => {
         const recipe = this.recipe();
         const status = recipe?.publicationStatus;
@@ -246,7 +249,7 @@ export class RecipeManageComponent implements UnsavedEditor {
             },
         });
         effect(() => {
-            const recipe = this.recipe();
+            const recipe = this.source();
             untracked(() => {
                 if (recipe !== null) {
                     if (this.lastRecipe !== recipe) {
@@ -319,12 +322,12 @@ export class RecipeManageComponent implements UnsavedEditor {
             this.updateSummaryFromCurrentForm();
             return;
         }
-        const recipe = this.recipe();
+        const recipe = this.source();
         this.recipeManageFacade
-            .openItemSelectionDialog(itemType, recipe?.id ?? null)
+            .openItemSelectionDialog(itemType, this.recipe()?.id ?? null)
             .pipe(takeUntil(this.recipeChanges.pipe(filter(current => current !== recipe))), takeUntilDestroyed(this.destroyRef))
             .subscribe(selection => {
-                if (selection === null || this.recipe() !== recipe) {
+                if (selection === null || this.source() !== recipe) {
                     return;
                 }
                 this.recipeManageFacade.applyItemSelection(
@@ -439,7 +442,7 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
 
     private saveWithLanguageCheck(recipeData: RecipeFormSubmission): void {
-        const previous = this.recipe();
+        const previous = this.source();
         const text = recipeLanguageText(recipeData);
         const detected = detectRecipeLanguage(text);
         const acknowledged =
@@ -458,7 +461,7 @@ export class RecipeManageComponent implements UnsavedEditor {
     private languageAcknowledgement: { language: string; text: string } | null = null;
 
     private async confirmLanguageAndSaveAsync(data: RecipeFormSubmission, detected: string): Promise<void> {
-        const recipe = this.recipe();
+        const recipe = this.source();
         this.checkingLanguage.set(true);
         try {
             const choice = await this.recipeManageFacade.confirmRecipeLanguageAsync(detected, data.language);
@@ -469,7 +472,7 @@ export class RecipeManageComponent implements UnsavedEditor {
             if (
                 recipeLanguageText(this.prepareRecipeDto()) !== recipeLanguageText(data) ||
                 this.recipeFormModel().language !== data.language ||
-                this.recipe() !== recipe
+                this.source() !== recipe
             ) {
                 return;
             }
@@ -487,12 +490,12 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
 
     private async persistPublishedRecipeAsync(recipeData: RecipeDto): Promise<void> {
-        const recipe = this.recipe();
+        const recipe = this.source();
         const formVersion = JSON.stringify(this.prepareRecipeDto());
         const isCurrent = (): boolean =>
-            !this.destroyRef.destroyed && this.recipe() === recipe && formVersion === JSON.stringify(this.prepareRecipeDto());
+            !this.destroyRef.destroyed && this.source() === recipe && formVersion === JSON.stringify(this.prepareRecipeDto());
         const cancelLookup = this.recipeChanges.pipe(
-            filter(() => this.recipe() !== recipe),
+            filter(() => this.source() !== recipe),
             // The recipe observable completes when the editor is destroyed.
             endWith(null),
         );

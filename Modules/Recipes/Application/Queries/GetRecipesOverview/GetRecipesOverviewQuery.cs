@@ -16,5 +16,7 @@ public sealed record GetRecipesOverviewQuery(
     int? MaxTotalTime = null,
     double? CaloriesFrom = null,
     double? CaloriesTo = null,
-    bool? HasImage = null)
+    bool? HasImage = null,
+    string? Scope = null,
+    string SortBy = "newest")
     : IQuery<Result<RecipeOverviewModel>>, IUserRequest;

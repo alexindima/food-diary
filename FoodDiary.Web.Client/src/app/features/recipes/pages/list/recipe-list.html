@@ -1,141 +1,176 @@
-<div #container class="recipe-list" fdPageContainer>
-    <fd-page-header
-        class="recipe-list__header"
-        [title]="'RECIPE_LIST.TITLE' | translate"
-        [subtitle]="'RECIPE_LIST.SUBTITLE' | translate"
-        [compactActions]="true"
+@let model = searchModel();
+@let mobile = isMobileView();
+@let filters = activeFilterChips();
+@let searchLabel = 'RECIPE_LIST.SEARCH_PLACEHOLDER' | translate;
+<ng-template #searchBox>
+    <form method="post" class="recipe-search" data-tour-id="recipe-list-search" [formRoot]="searchForm">
+        <fd-ui-input
+            prefixIcon="search"
+            inputMode="search"
+            autocomplete="off"
+            floatLabel="always"
+            [suffixButtonIcon]="model.search ? 'close' : undefined"
+            [formField]="searchForm.search"
+            [ariaLabel]="searchLabel"
+            [placeholder]="searchLabel"
+            [suffixButtonAriaLabel]="'RECIPE_LIST.SEARCH_CLEAR' | translate"
+            (suffixButtonClicked)="clearSearch()"
+        />
+    </form>
+</ng-template>
+<ng-template #filterButton>
+    <fd-ui-button
+        icon="tune"
+        ariaHasPopup="dialog"
+        [variant]="filters.length ? 'primary' : 'secondary'"
+        [fill]="filters.length ? 'solid' : 'outline'"
+        [ariaLabel]="'RECIPE_LIST.FILTERS_BUTTON' | translate"
+        (click)="openFilters()"
     >
-        @if (isMobileView()) {
-            <div class="recipe-list__mobile-toolbar" data-tour-id="recipe-list-actions">
-                <fd-ui-button
-                    class="recipe-list__icon-button recipe-list__icon-button--primary"
-                    appearance="toolbar"
-                    variant="primary"
-                    fill="solid"
-                    icon="add"
-                    data-fd-overflow-primary
-                    [fdUiHint]="'RECIPE_LIST.ADD_RECIPE_BUTTON' | translate"
-                    [ariaLabel]="'RECIPE_LIST.ADD_RECIPE_BUTTON' | translate"
-                    (click)="onAddRecipeClickAsync()"
-                />
-                <fd-ui-button
-                    class="recipe-list__icon-button recipe-list__filter-button"
-                    appearance="toolbar"
-                    variant="secondary"
-                    fill="outline"
-                    icon="filter_alt"
-                    [fdUiHint]="'RECIPE_LIST.FILTERS_BUTTON' | translate"
-                    [ariaLabel]="'RECIPE_LIST.FILTERS_BUTTON' | translate"
-                    (click)="openFilters()"
-                />
-
-                <fd-ui-button
-                    class="recipe-list__icon-button"
-                    data-tour-id="recipe-list-tour-help"
-                    appearance="toolbar"
-                    variant="secondary"
-                    fill="outline"
-                    icon="help_outline"
-                    [fdUiHint]="'RECIPE_LIST.TOUR.START_TOUR' | translate"
-                    [ariaLabel]="'RECIPE_LIST.TOUR.START_TOUR' | translate"
-                    (click)="startRecipeListTour()"
-                />
-            </div>
-        } @else {
-            <div class="recipe-list__header-actions" data-tour-id="recipe-list-actions">
-                <fd-ui-button
-                    class="recipe-list__add-button"
-                    appearance="brand-action"
-                    variant="primary"
-                    fill="solid"
-                    icon="add"
-                    data-fd-overflow-primary
-                    [ariaLabel]="'RECIPE_LIST.ADD_RECIPE_BUTTON' | translate"
-                    (click)="onAddRecipeClickAsync()"
-                >
-                    {{ 'RECIPE_LIST.ADD_RECIPE_BUTTON' | translate }}
-                </fd-ui-button>
-                <fd-ui-button
-                    class="recipe-list__icon-button recipe-list__filter-button"
-                    appearance="toolbar"
-                    variant="secondary"
-                    fill="outline"
-                    icon="filter_alt"
-                    [fdUiHint]="'RECIPE_LIST.FILTERS_BUTTON' | translate"
-                    [ariaLabel]="'RECIPE_LIST.FILTERS_BUTTON' | translate"
-                    (click)="openFilters()"
-                />
-                <fd-ui-button
-                    class="recipe-list__icon-button"
-                    data-tour-id="recipe-list-tour-help"
-                    appearance="toolbar"
-                    variant="secondary"
-                    fill="outline"
-                    icon="help_outline"
-                    [fdUiHint]="'RECIPE_LIST.TOUR.START_TOUR' | translate"
-                    [ariaLabel]="'RECIPE_LIST.TOUR.START_TOUR' | translate"
-                    (click)="startRecipeListTour()"
-                />
+        <span [hidden]="mobile">{{ 'RECIPE_LIST.FILTERS_BUTTON' | translate }}</span>
+    </fd-ui-button>
+</ng-template>
+<div #container class="recipe-list fd-compact-cards" fdPageContainer [fullHeight]="false">
+    <fd-page-header [title]="'RECIPE_LIST.TITLE' | translate" [compactActions]="true">
+        @if (!mobile) {
+            <ng-container fdPageHeaderPinned [ngTemplateOutlet]="searchBox" />
+        }
+        <fd-ui-button
+            fdPageHeaderPinned
+            appearance="brand-action"
+            variant="primary"
+            fill="solid"
+            icon="add"
+            data-tour-id="recipe-list-actions"
+            (click)="onAddRecipeClickAsync()"
+        >
+            {{ 'RECIPE_LIST.ADD_RECIPE_BUTTON' | translate }}
+        </fd-ui-button>
+        <fd-ui-button
+            data-tour-id="recipe-list-tour-help"
+            appearance="toolbar"
+            variant="secondary"
+            fill="outline"
+            icon="help_outline"
+            [fdUiHint]="'RECIPE_LIST.TOUR.START_TOUR' | translate"
+            [ariaLabel]="'RECIPE_LIST.TOUR.START_TOUR' | translate"
+            (click)="startRecipeListTour()"
+        />
+    </fd-page-header>
+    <fd-page-body>
+        @if (mobile) {
+            <div class="recipe-search-row">
+                <ng-container [ngTemplateOutlet]="searchBox" /><ng-container [ngTemplateOutlet]="filterButton" />
             </div>
         }
-    </fd-page-header>
-
-    <fd-page-body>
-        <div class="recipe-list__search-toolbar">
-            <div class="recipe-list__desktop-search" data-tour-id="recipe-list-search">
-                <form method="post" class="recipe-list__search-form recipe-list__search-form--desktop" [formRoot]="searchForm">
-                    <fd-ui-input
-                        class="recipe-list__search-input"
-                        prefixIcon="search"
-                        [suffixButtonIcon]="searchModel().search?.length ? 'close' : undefined"
-                        [formField]="searchForm.search"
-                        [label]="'RECIPE_LIST.SEARCH_LABEL' | translate"
-                        [suffixButtonAriaLabel]="'RECIPE_LIST.SEARCH_CLEAR' | translate"
-                        [placeholder]="'RECIPE_LIST.SEARCH_PLACEHOLDER' | translate"
-                        (suffixButtonClicked)="clearSearch()"
-                    />
-                </form>
-            </div>
-            <fd-ui-button
-                class="recipe-list__favorites-trigger"
+        <div class="recipe-toolbar">
+            <fd-ui-segmented-toggle
                 data-tour-id="recipe-list-favorites"
-                variant="secondary"
-                fill="outline"
-                icon="star"
-                [ariaLabel]="'RECIPE_LIST.FAVORITES_WITH_COUNT' | translate: { count: favoriteTotalCount() }"
-                [fdUiHint]="'RECIPE_LIST.FAVORITES_TITLE' | translate"
-                (click)="toggleFavorites()"
-            >
-                {{ favoriteTotalCount() }}
+                appearance="soft"
+                size="sm"
+                [options]="scopeOptions()"
+                [ariaLabel]="'RECIPE_LIST.COLLECTIONS' | translate"
+                [stackOnNarrow]="false"
+                [shrinkItems]="true"
+                [fullWidth]="mobile"
+                [fitContent]="!mobile"
+                [selectedValue]="model.scope"
+                (selectedValueChange)="setScope($event)"
+            />
+            <div class="recipe-sort">
+                <fd-ui-select
+                    appearance="text"
+                    size="sm"
+                    [value]="model.sortBy"
+                    [options]="sorting()"
+                    [ariaLabel]="'RECIPE_LIST.SORT' | translate"
+                    (valueChange)="setSort($event)"
+                />
+                <ng-container [ngTemplateOutlet]="filterButton" />
+            </div>
+            <div class="recipe-views">
+                <fd-ui-button
+                    size="sm"
+                    variant="secondary"
+                    fill="text"
+                    icon="grid_view"
+                    [class.active]="!compact()"
+                    [ariaPressed]="!compact()"
+                    [ariaLabel]="'RECIPE_LIST.GRID' | translate"
+                    [fdUiHint]="'RECIPE_LIST.GRID' | translate"
+                    (click)="setLayout(false)"
+                />
+                <fd-ui-button
+                    size="sm"
+                    variant="secondary"
+                    fill="text"
+                    icon="format_list_bulleted"
+                    [class.active]="compact()"
+                    [ariaPressed]="compact()"
+                    [ariaLabel]="'RECIPE_LIST.LIST' | translate"
+                    [fdUiHint]="'RECIPE_LIST.LIST' | translate"
+                    (click)="setLayout(true)"
+                />
+            </div>
+        </div>
+        <fd-active-filters
+            [hidden]="!filters.length"
+            [chips]="filters"
+            (filterRemoved)="removeFilter($event)"
+            (filtersReset)="resetFilters()"
+        />
+        <div class="recipe-favorites" [hidden]="model.scope !== 'favorites' || !favoriteTotalCount()">
+            <fd-ui-button variant="primary" fill="text" size="sm" icon="star" (click)="toggleFavorites()">
+                {{ 'RECIPE_LIST.MANAGE_FAVORITES' | translate }}
             </fd-ui-button>
         </div>
-        @if (activeFilterChips().length > 0) {
-            <fd-active-filters [chips]="activeFilterChips()" (filterRemoved)="removeFilter($event)" (filtersReset)="resetFilters()" />
-        }
-        @if (errorKey()) {
-            <fd-error-state (retry)="retryLoad()" />
-        } @else if (recipeData.isLoading()) {
-            <div class="recipe-list__section-grid fd-grid fd-gap-page-card fd-align-start">
-                <fd-skeleton-card />
-                <fd-skeleton-card />
-                <fd-skeleton-card />
-            </div>
-        } @else {
-            <fd-recipe-list-results
-                data-tour-id="recipe-list-results"
-                [recentRecipeItems]="recentRecipeItems()"
-                [allRecipeItems]="allRecipeItems()"
-                [allRecipesSectionLabelKey]="allRecipesSectionLabelKey()"
-                [emptyState]="emptyState()"
-                [favoriteLoadingIds]="favoriteLoadingIds()"
-                (recipeOpen)="openRecipeAsync($event)"
-                (recipeAddToMeal)="onAddToMeal($event)"
-                (recipeFavoriteToggle)="onRecipeFavoriteToggle($event)"
-                (recipeAdd)="onAddRecipeClickAsync()"
-            />
-        }
+        <section
+            class="recipe-region"
+            data-tour-id="recipe-list-results"
+            [attr.aria-busy]="recipeData.isLoading()"
+            [attr.aria-label]="'RECIPE_LIST.TITLE' | translate"
+        >
+            @if (errorKey()) {
+                <fd-error-state (retry)="retryLoad()" />
+            } @else if (initialLoading()) {
+                <div class="recipe-grid" [class.compact]="compact()">
+                    @for (placeholder of placeholders; track placeholder) {
+                        @if (compact()) {
+                            <div class="loading-row" aria-hidden="true">
+                                <fd-skeleton width="var(--fd-size-control-xl)" height="var(--fd-size-control-xl)" />
+                                <div class="fd-stack fd-gap-xs">
+                                    <fd-skeleton width="74%" /><fd-skeleton width="45%" height="var(--fd-text-caption-size)" />
+                                </div>
+                            </div>
+                        } @else {
+                            <fd-public-recipe-card-skeleton [showFooter]="true" />
+                        }
+                    }
+                </div>
+            } @else {
+                <div class="recipe-loader" [hidden]="!recipeData.isLoading()"><fd-ui-loader /></div>
+                <fd-recipe-list-results
+                    [attr.inert]="recipeData.isLoading() ? '' : null"
+                    [class.refreshing]="recipeData.isLoading()"
+                    [compact]="compact()"
+                    [recentRecipeItems]="recentRecipeItems()"
+                    [allRecipeItems]="allRecipeItems()"
+                    [emptyState]="emptyState()"
+                    [favoriteLoadingIds]="favoriteLoadingIds()"
+                    (recipeOpen)="openRecipeAsync($event)"
+                    (cook)="openRecipeAsync($event, true)"
+                    (edit)="editAsync($event)"
+                    (createFrom)="editAsync($event, true)"
+                    (recipeAddToMeal)="onAddToMeal($event)"
+                    (recipeFavoriteToggle)="onRecipeFavoriteToggle($event)"
+                    (recipeAdd)="onAddRecipeClickAsync()"
+                    (resetSearch)="resetSearchAndFilters()"
+                    (showMine)="setScope('mine')"
+                />
+            }
+        </section>
         <fd-ui-pagination
-            class="recipe-list__pagination"
+            [hidden]="errorKey() || recipeData.totalPages < 2"
             [length]="recipeData.totalItems"
             [pageSize]="pageSize"
             [pageIndex]="pageIndex()"

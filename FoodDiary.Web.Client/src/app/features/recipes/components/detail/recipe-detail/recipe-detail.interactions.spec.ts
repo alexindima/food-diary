@@ -2,6 +2,7 @@ import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -70,6 +71,7 @@ async function renderDetailsAsync(data: Recipe): Promise<{
         imports: [RecipeDetailComponent],
         providers: [
             provideTranslateTesting(),
+            provideRouter([]),
             provideHttpClient(),
             provideHttpClientTesting(),
             { provide: FD_UI_DIALOG_DATA, useValue: data },
@@ -115,7 +117,7 @@ it('allows a used recipe to pass its localized nested servings to the shopping l
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
 
     expect(host.textContent).toContain('RECIPE_DETAIL.WARNING_IN_USE');
-    expect(host.textContent).toContain('RECIPE_DETAIL.DUPLICATE_BUTTON');
+    expect(button(host, 'RECIPE_DETAIL.ACTIONS')).toBeInstanceOf(HTMLButtonElement);
     expect(host.textContent).not.toContain('RECIPE_DETAIL.EDIT_BUTTON');
     expect(host.textContent).not.toContain('RECIPE_DETAIL.DELETE_BUTTON');
     button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
@@ -159,7 +161,7 @@ it('localizes the summary quantity of a nested recipe and keeps the authored amo
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
     const amounts = (): string[] =>
         Array.from(
-            host.querySelectorAll('[role="tabpanel"]:not([hidden]) fd-recipe-detail-ingredient-preview .recipe-detail__list-row strong'),
+            host.querySelectorAll('section:not([hidden]) fd-recipe-detail-ingredient-preview .recipe-detail__list-row strong'),
             amount => amount.textContent.replaceAll(/\s+/gu, ' ').trim(),
         );
 

@@ -926,11 +926,11 @@
         "INGREDIENTS_OTHER": "{{count}} ingredients"
     },
     "RECIPE_LIST": {
-        "TITLE": "Recipes",
+        "TITLE": "My recipes",
         "SUBTITLE": "Your dishes and ideas",
         "SEARCH_LABEL": "Search",
         "SEARCH_TITLE": "Searching:",
-        "SEARCH_PLACEHOLDER": "Search by name",
+        "SEARCH_PLACEHOLDER": "Recipe or ingredient",
         "ADD_RECIPE_BUTTON": "Create",
         "ONLY_MY_RECIPES": "Show only my recipes",
         "SHOW_ALL_RECIPES": "Show all recipes",

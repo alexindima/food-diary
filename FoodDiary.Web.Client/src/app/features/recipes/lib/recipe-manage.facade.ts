@@ -9,7 +9,6 @@ import {
     ConfirmDeleteDialogComponent,
     type ConfirmDeleteDialogData,
 } from '../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
-import { NavigationService } from '../../../services/navigation.service';
 import { ItemSelectDialogComponent } from '../../../shared/dialogs/item-select-dialog/item-select-dialog';
 import type {
     ItemSelectDialogData,
@@ -32,6 +31,7 @@ import {
     type RecipeLanguageDialogData,
 } from '../dialogs/recipe-language-dialog/recipe-language-dialog';
 import { normalizeRecipeLanguage } from './recipe-language.utils';
+import { RecipeNavigationService } from './recipe-navigation.service';
 import { RecipePublicationService } from './recipe-publication.service';
 
 export type RecipeNutritionSummary = {
@@ -55,7 +55,7 @@ export class RecipeManageFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly recipeService = inject(RecipeService);
     private readonly translateService = inject(TranslateService);
-    private readonly navigationService = inject(NavigationService);
+    private readonly navigationService = inject(RecipeNavigationService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly dialogRef = inject(FdUiDialogRef<unknown, Recipe | null>, { optional: true });
     private readonly userFacade = inject(UserFacade);

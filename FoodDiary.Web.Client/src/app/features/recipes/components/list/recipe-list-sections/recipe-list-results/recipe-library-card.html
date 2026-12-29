@@ -1,0 +1,114 @@
+@let r = recipe();
+@let info = facts();
+@let photo = gallery.displayImage();
+<article class="cookbook-card" [class.compact]="compact()">
+    <div class="cover" [style.background-image]="placeholder()">
+        @if (photo && !failed()) {
+            <!-- Photo preview and recipe details are independent keyboard targets. -->
+            <button
+                class="preview"
+                type="button"
+                [attr.aria-label]="'IMAGE_PREVIEW.ALT' | translate: { name: r.name }"
+                (click)="gallery.previewCardImage()"
+            >
+                <img alt="" loading="lazy" [src]="photo" (error)="failed.set(true)" />
+            </button>
+        }
+        <span class="time" [hidden]="!info.minutes"
+            ><fd-ui-icon name="schedule" size="sm" />{{ info.minutes }} {{ 'PUBLIC_RECIPES.MIN' | translate }}</span
+        >
+    </div>
+    <div class="body">
+        <div class="caption">
+            <h2>
+                <button
+                    type="button"
+                    class="title"
+                    [attr.aria-label]="r.name"
+                    [attr.lang]="r.language"
+                    [title]="r.name"
+                    (click)="open.emit()"
+                >
+                    {{ r.name }}
+                </button>
+            </h2>
+            <div class="meta">
+                <span class="inline-time" [hidden]="!info.minutes">{{ info.minutes }} {{ 'PUBLIC_RECIPES.MIN' | translate }}</span>
+                <span class="category">{{ info.category | translate }}</span>
+                @if (status(); as label) {
+                    <span class="status" [class.review]="r.publicationStatus" [attr.title]="r.publicationReason || (label | translate)">{{
+                        label | translate
+                    }}</span>
+                }
+            </div>
+        </div>
+        @if (info.calories !== null && !info.incomplete) {
+            <div class="energy">
+                <strong>{{ info.calories | number: '1.0-0' : locale() }}</strong> {{ 'RECIPE_DETAIL.PER_SERVING' | translate }}
+            </div>
+            <div class="macros">
+                <span
+                    ><b class="protein">{{ 'PUBLIC_RECIPES.CARD.PROTEIN' | translate }}</b>
+                    {{ (info.protein | number: '1.0-1' : locale()) ?? '—' }} {{ 'GENERAL.UNITS.G' | translate }}</span
+                >
+                <span
+                    ><b class="fat">{{ 'PUBLIC_RECIPES.CARD.FAT' | translate }}</b> {{ (info.fat | number: '1.0-1' : locale()) ?? '—' }}
+                    {{ 'GENERAL.UNITS.G' | translate }}</span
+                >
+                <span
+                    ><b class="carbs">{{ 'PUBLIC_RECIPES.CARD.CARBS' | translate }}</b>
+                    {{ (info.carbs | number: '1.0-1' : locale()) ?? '—' }} {{ 'GENERAL.UNITS.G' | translate }}</span
+                >
+            </div>
+        } @else {
+            <span class="energy">{{ (info.incomplete ? 'PUBLIC_RECIPES.PARTIAL_SHORT' : 'PUBLIC_RECIPES.NO_NUTRITION') | translate }}</span>
+        }
+        <div class="actions">
+            <fd-ui-button
+                fullWidth
+                variant="primary"
+                size="sm"
+                fill="text"
+                icon="add"
+                [ariaLabel]="'RECIPE_CARD.ADD_TO_MEAL' | translate"
+                (click)="add.emit()"
+                ><span class="add-caption">{{ 'RECIPE_DETAIL.MEAL_SHORT' | translate }}</span></fd-ui-button
+            >
+            <fd-ui-button
+                variant="secondary"
+                size="sm"
+                fill="text"
+                icon="more_horiz"
+                fdUiMenuAlign="end"
+                [fdUiMenuTrigger]="menu"
+                [ariaLabel]="'RECIPE_DETAIL.ACTIONS' | translate"
+            />
+        </div>
+    </div>
+    <fd-ui-button
+        class="star"
+        variant="secondary"
+        size="sm"
+        fill="text"
+        [class.saved]="r.isFavorite"
+        [ariaPressed]="!!r.isFavorite"
+        [icon]="r.isFavorite ? 'star' : 'star_border'"
+        [ariaLabel]="savedLabel() | translate"
+        [fdUiHint]="savedLabel() | translate"
+        [disabled]="busy()"
+        [ariaBusy]="busy()"
+        (click)="favorite.emit()"
+    />
+    <fd-ui-menu #menu="fdUiMenu">
+        <fd-ui-menu-item (itemClick)="cook.emit()"
+            ><fd-ui-icon name="restaurant_menu" />{{ 'RECIPE_LIST.COOK' | translate }}</fd-ui-menu-item
+        >
+        <fd-ui-menu-item (itemClick)="open.emit()"><fd-ui-icon name="shopping_cart" />{{ 'RECIPE_LIST.SHOP' | translate }}</fd-ui-menu-item>
+        @if (r.isOwnedByCurrentUser && !r.usageCount) {
+            <fd-ui-menu-item (itemClick)="edit.emit()"><fd-ui-icon name="edit" />{{ 'RECIPE_LIST.EDIT' | translate }}</fd-ui-menu-item>
+        }
+        <fd-ui-menu-item (itemClick)="createFrom.emit()"
+            ><fd-ui-icon name="content_copy" />{{ 'RECIPE_DETAIL.CREATE_FROM' | translate }}</fd-ui-menu-item
+        >
+    </fd-ui-menu>
+</article>

@@ -14,4 +14,6 @@ public sealed record GetRecipesOverviewHttpQuery(
     [OpenApiNumericRange(1)] int? MaxTotalTime = null,
     [OpenApiNumericRange(0)] double? CaloriesFrom = null,
     [OpenApiNumericRange(0)] double? CaloriesTo = null,
-    bool? HasImage = null);
+    bool? HasImage = null,
+    string? Scope = null,
+    string SortBy = "newest");

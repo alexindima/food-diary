@@ -6,6 +6,8 @@ public sealed record RecipeServingFilters(
     double? RemainingCalories = null,
     double? RemainingProtein = null,
     double? RemainingFat = null,
-    double? RemainingCarbs = null) {
-    public bool IsActive => MaxCaloriesPerServing.HasValue || MinProteinPerServing.HasValue || RemainingCalories.HasValue;
+    double? RemainingCarbs = null,
+    double? MinCaloriesPerServing = null) {
+    public bool IsActive => MaxCaloriesPerServing.HasValue || MinCaloriesPerServing.HasValue ||
+        MinProteinPerServing.HasValue || RemainingCalories.HasValue;
 }

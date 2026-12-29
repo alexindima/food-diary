@@ -5,14 +5,17 @@ using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Recipes.Domain.Nutrition;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.ReadModel.Composition.Recipes;
 
 internal static class RecipeServingSearch {
     internal static async Task<(RecipeId[] Ids, int Total)> GetPageAsync(ICompositionReadContext context,
-        IQueryable<Recipe> candidates, RecipeServingFilters filters, string sortBy, int page, int limit, CancellationToken token) {
-        IQueryable<ServingRow> rows = Servings(context, candidates);
+        IQueryable<Recipe> candidates, RecipeServingFilters filters, string sortBy, int page, int limit,
+        UserId viewer, RecipeId[]? recentIds, CancellationToken token) {
+        IQueryable<ServingRow> rows = Servings(context, candidates, viewer);
+        if (filters.MinCaloriesPerServing is { } lower) { rows = rows.Where(x => x.Calories >= lower); }
         if (filters.MaxCaloriesPerServing is { } maximum) { rows = rows.Where(x => x.Calories <= maximum); }
         if (filters.MinProteinPerServing is { } minimum) { rows = rows.Where(x => x.Protein >= minimum); }
         if (filters.RemainingCalories is { } energy) { rows = rows.Where(x => x.Calories <= energy); }
@@ -26,6 +29,7 @@ internal static class RecipeServingSearch {
         IOrderedQueryable<ServingRow> ranked = rows
             .OrderByDescending(x => protein > 0 && x.Protein >= protein && x.Fat <= fat && x.Carbs <= carbs);
         IOrderedQueryable<ServingRow> ordered = sortBy switch {
+            "newest" when recentIds is not null => ranked.ThenBy(x => Array.IndexOf(recentIds, x.Id)),
             "oldest" => ranked.ThenBy(x => x.Created),
             "fastest" => ranked.ThenBy(x => x.Minutes == null).ThenBy(x => x.Minutes),
             "slowest" => ranked.ThenBy(x => x.Minutes == null).ThenByDescending(x => x.Minutes),
@@ -40,8 +44,8 @@ internal static class RecipeServingSearch {
         return (ids, total);
     }
 
-    private static IQueryable<ServingRow> Servings(ICompositionReadContext context, IQueryable<Recipe> candidates) {
-        var calculated = Ingredients(context, candidates)
+    private static IQueryable<ServingRow> Servings(ICompositionReadContext context, IQueryable<Recipe> candidates, UserId viewer) {
+        var calculated = Ingredients(context, candidates, viewer)
             .Select(RecipeServingNutrition.Contribution)
             .GroupBy(x => x.Id)
             .Select(group => new RecipeServingNutrition {
@@ -89,7 +93,7 @@ internal static class RecipeServingSearch {
             });
     }
 
-    private static IQueryable<RecipeServingNutrition> Ingredients(ICompositionReadContext context, IQueryable<Recipe> candidates) =>
+    private static IQueryable<RecipeServingNutrition> Ingredients(ICompositionReadContext context, IQueryable<Recipe> candidates, UserId viewer) =>
         from recipe in candidates.AsNoTracking()
         where recipe.IsNutritionAutoCalculated
         from step in recipe.Steps
@@ -100,9 +104,9 @@ internal static class RecipeServingSearch {
             Id = recipe.Id,
             Amount = item.Amount,
             Incomplete = item.TextName != null || (source != null
-                ? source.UnknownNutrients != ProductNutrient.None || (source.Visibility != Visibility.Public && item.PublicName == null)
+                ? source.UnknownNutrients != ProductNutrient.None || (source.UserId != viewer && source.Visibility != Visibility.Public && item.PublicName == null)
                 : item.NestedRecipe == null || item.NestedRecipe.UnknownNutrients != ProductNutrient.None ||
-                    item.NestedRecipe.MissingIngredientCount != 0 || (item.NestedRecipe.Visibility != Visibility.Public && item.PublicName == null) ||
+                    item.NestedRecipe.MissingIngredientCount != 0 || (item.NestedRecipe.UserId != viewer && item.NestedRecipe.Visibility != Visibility.Public && item.PublicName == null) ||
                     item.NestedRecipe.TotalCalories == null || item.NestedRecipe.TotalProteins == null ||
                     item.NestedRecipe.TotalFats == null || item.NestedRecipe.TotalCarbs == null),
             SourceBase = source != null ? source.BaseAmount : (int?)item.NestedRecipe!.Servings ?? 0,

@@ -28,12 +28,12 @@ import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { SKIP_AUTH } from '../../constants/http-context.tokens';
 import { AuthService } from '../../services/auth.service';
-import { NavigationService } from '../../services/navigation.service';
 import type { FavoriteRecipeHttpResponse } from '../../shared/api/sdk/generated/model/favorite-recipe-http-response';
 import type { ProductHttpResponse } from '../../shared/api/sdk/generated/model/product-http-response';
 import type { RecipeHttpResponse } from '../../shared/api/sdk/generated/model/recipe-http-response';
 import { recipeFromSdk } from '../../shared/api/sdk/recipe-sdk.mapper';
 import { DEVELOPMENT_SCREENS } from '../../shared/development/development-tools';
+import { LocalizationService } from '../../shared/i18n/localization.service';
 import { UserFacade } from '../../shared/lib/user.facade';
 import { type Recipe, type RecipeOverview, RecipeVisibility } from '../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../shared/models/recipe-ingredient';
@@ -42,6 +42,7 @@ import { entityId } from '../../shared/models/semantics/entity-id';
 import { BrowserClipboardService } from '../../shared/platform/browser-clipboard.service';
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { RecipeService } from './api/recipe.service';
+import { RecipeNavigationService } from './lib/recipe-navigation.service';
 import routes from './recipe.routes';
 
 const RECIPES = '/recipes';
@@ -150,7 +151,7 @@ it(
         await harness.fixture.whenStable();
         harness.detectChanges();
         expect(loadRecipes).toHaveBeenCalled();
-        const add = getButton(harness.routeNativeElement, 'button[aria-label="RECIPE_LIST.ADD_RECIPE_BUTTON"]');
+        const add = recipeTextButton(harness.routeNativeElement, 'RECIPE_LIST.ADD_RECIPE_BUTTON');
         expect(add.disabled).toBe(false);
         const opened = firstValueFrom(
             router.events.pipe(filter(event => event instanceof NavigationEnd && event.urlAfterRedirects === ADD_RECIPE)),
@@ -511,7 +512,7 @@ it('keeps a newer typed search usable when the previous catalogue request fails 
     );
     const harness = await RouterTestingHarness.create(RECIPES);
     const host = harness.routeNativeElement;
-    const input = host?.querySelector('.recipe-list__desktop-search input');
+    const input = host?.querySelector('.recipe-search input');
     if (!(input instanceof HTMLInputElement)) {
         throw new Error('Expected the rendered recipe search field');
     }
@@ -559,10 +560,11 @@ it('keeps both rapid filter removals in the URL and renders the final catalogue 
         expect(host?.textContent).not.toContain(RECIPE.name);
     });
     const remainingChips = [...(host?.querySelectorAll('fd-active-filters .active-filters__chip button') ?? [])];
-    expect(remainingChips.map(chip => chip.getAttribute('aria-label'))).toEqual(['Remove RECIPE_LIST.FILTER_MY_RECIPES']);
+    expect(remainingChips).toHaveLength(0);
     expect(loadRecipes.mock.lastCall?.[0]).toMatchObject({
         page: 1,
         includePublic: false,
+        scope: 'mine',
         filters: { search: 'soup', category: undefined, hasImage: undefined },
     });
 });
@@ -620,6 +622,44 @@ it('retries the chosen catalogue filter after the browser rejects its History wr
     expect(loadRecipes.mock.lastCall?.[0]).toMatchObject({ filters: { search: 'soup', category: undefined } });
 });
 
+async function openRecipeDetailAsync(harness: RouterTestingHarness): Promise<HTMLElement> {
+    getButton(harness.routeNativeElement, `fd-recipe-library-card button.title[aria-label="${RECIPE.name}"]`).click();
+    const detail = await vi.waitFor(
+        () => {
+            harness.detectChanges();
+            const modal = document.querySelector('fd-recipe-detail');
+            if (!(modal instanceof HTMLElement)) {
+                throw new Error('Expected the recipe detail dialog');
+            }
+            return modal;
+        },
+        { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
+    );
+    const check = TestBed.inject(HttpTestingController).expectOne({
+        method: 'GET',
+        url: `${environment.apiUrls.favoriteRecipes}/check/${RECIPE.id}`,
+    });
+    check.flush(false);
+    harness.detectChanges();
+    return detail;
+}
+
+it(
+    'keeps the loaded recipe list when closing an unchanged detail',
+    async () => {
+        const harness = await RouterTestingHarness.create('/recipes?search=soup');
+        const detail = await openRecipeDetailAsync(harness);
+        getButton(detail, 'button[aria-label="COMMON.CLOSE"]').click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(document.querySelector('fd-recipe-detail')).toBeNull();
+        expect(loadRecipes).toHaveBeenCalledOnce();
+        expect(harness.routeNativeElement?.textContent).toContain(RECIPE.name);
+        TestBed.inject(HttpTestingController).verify();
+    },
+    LAZY_ROUTE_TEST_TIMEOUT_MS,
+);
+
 it(
     'refreshes the filtered catalogue once after favoriting and closing a recipe detail',
     async () => {
@@ -643,18 +683,8 @@ it(
         expect(getButton(harness.routeNativeElement, `fd-recipe-list-results ${addFavorite}`).disabled).toBe(false);
         loadRecipes.mockClear();
 
-        getButton(harness.routeNativeElement, `button[aria-label="${RECIPE.name}"]`).click();
+        const detail = await openRecipeDetailAsync(harness);
         const url = environment.apiUrls.favoriteRecipes;
-        const check = await vi.waitFor(
-            () => {
-                harness.detectChanges();
-                return http.expectOne({ method: 'GET', url: `${url}/check/${RECIPE.id}` });
-            },
-            { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
-        );
-        check.flush(false);
-        harness.detectChanges();
-        const detail = document.querySelector('fd-recipe-detail');
         getButton(detail, addFavorite).click();
         const favoriteId = entityId<'favorite-recipe'>('added-favorite');
         const add = http.expectOne({ method: 'POST', url });
@@ -723,15 +753,12 @@ it(
             dialogs.closeAll();
         });
 
-        const item = getButton(host, `button[aria-label="${RECIPE.name}"]`);
-        item.click();
-        const deleteButton = await vi.waitFor(
-            () => {
-                harness.detectChanges();
-                return recipeTextButton(document.querySelector('fd-recipe-detail'), 'RECIPE_DETAIL.DELETE_BUTTON');
-            },
-            { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
-        );
+        const detail = await openRecipeDetailAsync(harness);
+        getButton(detail, 'button[aria-label="RECIPE_DETAIL.ACTIONS"]').click();
+        const deleteButton = await vi.waitFor(() => {
+            harness.detectChanges();
+            return recipeTextButton(document.querySelector('[role="menu"]'), 'RECIPE_DETAIL.DELETE_BUTTON');
+        });
         deleteButton.click();
         await chooseRecipeConfirmationAsync(harness, 'CONFIRM_DELETE.CONFIRM');
         expect(deleteRecipe).toHaveBeenCalledExactlyOnceWith(RECIPE.id);
@@ -992,7 +1019,7 @@ it('preserves the draft on publication cancel and converts only the private ingr
     readRecipe.mockReturnValueOnce(of(recipeWithSeasoning));
     updateRecipe.mockReturnValueOnce(of({ ...recipeWithSeasoning, name: draftName, visibility: RecipeVisibility.Public }));
     const http = TestBed.inject(HttpTestingController);
-    const harness = await RouterTestingHarness.create(EDIT_RECIPE);
+    const harness = await openLocalizedRecipeAsync(EDIT_RECIPE);
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/core.json?')).flush({});
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/app.json?')).flush({ PRODUCT_AMOUNT_UNITS_SHORT: { G: 'g' } });
     const dialogs = TestBed.inject(FdUiDialogService);
@@ -1285,7 +1312,7 @@ it('keeps the destination open when an already submitted recipe edit finishes af
     updateRecipe.mockReturnValueOnce(response);
     const router = TestBed.inject(Router);
     router.setUpLocationChangeListener();
-    const listNavigation = vi.spyOn(TestBed.inject(NavigationService), 'navigateToRecipeListAsync');
+    const listNavigation = vi.spyOn(TestBed.inject(RecipeNavigationService), 'navigateToRecipeListAsync');
     const harness = await RouterTestingHarness.create(ADD_RECIPE);
     await harness.navigateByUrl(EDIT_RECIPE);
     expect(recipeName(harness).value).toBe(stored.name);
@@ -1571,7 +1598,7 @@ async function openRecipeWithHeldGalleryUploadAsync(owner: string): Promise<Held
     const router = TestBed.inject(Router);
     router.setUpLocationChangeListener();
     const earlierUrl = `/recipes/${earlier.id}/edit`;
-    const harness = await RouterTestingHarness.create(earlierUrl);
+    const harness = await openLocalizedRecipeAsync(earlierUrl);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/core.json?')).flush({});
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/app.json?')).flush({});
@@ -1595,7 +1622,7 @@ it('keeps an existing asset-only cover when the owner uploads an additional reci
     const recipe = { ...confirmedRecipe(), imageUrl: null, imageAssetId: legacyAssetId, images: [] };
     readRecipe.mockReturnValueOnce(of(recipe));
     updateRecipe.mockReturnValueOnce(NEVER);
-    const harness = await RouterTestingHarness.create(EDIT_RECIPE);
+    const harness = await openLocalizedRecipeAsync(EDIT_RECIPE);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/core.json?')).flush({});
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/app.json?')).flush({});
@@ -1634,7 +1661,7 @@ it.each([
     readRecipe.mockReturnValueOnce(of(legacy));
     const transport = TestBed.runInInjectionContext(() => new RecipeService());
     updateRecipe.mockImplementation((...args) => transport.update(...args));
-    const harness = await RouterTestingHarness.create(EDIT_RECIPE);
+    const harness = await openLocalizedRecipeAsync(EDIT_RECIPE);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/core.json?')).flush({});
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/app.json?')).flush({});
@@ -1965,9 +1992,7 @@ it.each([
         harness.detectChanges();
         expect(router.url).toBe(RECIPES);
         expect(harness.routeNativeElement?.querySelector('fd-recipe-basic-info')).toBeNull();
-        expect(harness.routeNativeElement?.querySelector('button[aria-label="RECIPE_LIST.ADD_RECIPE_BUTTON"]')).toBeInstanceOf(
-            HTMLButtonElement,
-        );
+        expect(recipeTextButton(harness.routeNativeElement, 'RECIPE_LIST.ADD_RECIPE_BUTTON')).toBeInstanceOf(HTMLButtonElement);
     });
     expect(readRecipe).toHaveBeenCalledExactlyOnceWith(RECIPE.id, false);
 });
@@ -2068,7 +2093,7 @@ it.each([
     const router = TestBed.inject(Router);
     const earlierUrl = `/recipes/${earlierId}/edit`;
     const earlierEndpoint = `${environment.apiUrls.recipes}/${earlierId}`;
-    const opening = RouterTestingHarness.create(earlierUrl);
+    const opening = openLocalizedRecipeAsync(earlierUrl);
     const firstRead = await readStoredRecipeAsync(earlierEndpoint);
     firstRead.flush(earlier);
     const harness = await opening;
@@ -2654,6 +2679,12 @@ function recipeNutritionInput(
     return input;
 }
 
+async function openLocalizedRecipeAsync(url: string): Promise<RouterTestingHarness> {
+    // These scenarios exercise the app's route-level translation requests.
+    TestBed.inject(LocalizationService);
+    return RouterTestingHarness.create(url);
+}
+
 function recipeName(harness: RouterTestingHarness): HTMLInputElement {
     const name = harness.routeNativeElement?.querySelector('fd-recipe-basic-info input');
     if (!(name instanceof HTMLInputElement)) {
@@ -2661,3 +2692,115 @@ function recipeName(harness: RouterTestingHarness): HTMLInputElement {
     }
     return name;
 }
+
+it('copies an in-use publication as a private draft and returns to the list without creating anything on cancel', async () => {
+    const source: Recipe = { ...confirmedRecipe(), usageCount: 2, publicationStatus: 'Pending', publicationRevisionId: 'pending' };
+    readRecipe.mockReturnValueOnce(of(source));
+    const listUrl = '/recipes?search=Tomato&sortBy=name';
+    const harness = await RouterTestingHarness.create(listUrl);
+    const navigation = TestBed.inject(RecipeNavigationService);
+    const router = TestBed.inject(Router);
+    const location = TestBed.inject(Location);
+    location.replaceState(router.url, '', { recipeScroll: 280 });
+
+    await navigation.navigateToRecipeCopyAsync(source.id);
+    harness.detectChanges();
+    expect(router.url).toBe(`/recipes/${source.id}/copy?search=Tomato&sortBy=name`);
+    expect(location.getState()).toMatchObject({ recipeScroll: 280 });
+    expect(readRecipe).toHaveBeenCalledWith(source.id, true);
+    expect(recipeName(harness).value).toBe(source.name);
+    expect(recipeTextButton(harness.routeNativeElement, 'RECIPE_MANAGE.ADD_BUTTON')).toBeInstanceOf(HTMLButtonElement);
+    expect(source.publicationStatus).toBe('Pending');
+    getButton(harness.routeNativeElement, '.recipe-manage__cancel-button button').click();
+    await vi.waitFor(() => {
+        expect(router.url).toBe(listUrl);
+    });
+    expect(location.getState()).toMatchObject({ recipeScroll: 280 });
+    expect(createRecipe).not.toHaveBeenCalled();
+    expect(updateRecipe).not.toHaveBeenCalled();
+});
+
+it('creates a new private recipe only on submit and keeps public text without reusing foreign photos or owner notes', async () => {
+    const source: Recipe = {
+        ...confirmedRecipe(),
+        visibility: RecipeVisibility.Public,
+        isOwnedByCurrentUser: false,
+        comment: 'private note',
+        imageAssetId: entityId<'image-asset'>('cover'),
+        imageUrl: 'https://test/cover',
+        images: [{ imageAssetId: 'gallery', imageUrl: 'https://test/gallery' }],
+        steps: [
+            {
+                id: 's1',
+                stepNumber: 1,
+                instruction: INITIAL_INSTRUCTIONS,
+                imageUrl: 'https://test/gallery',
+                ingredients: [recipeIngredientFromStored({ id: 'i1', amount: 10, textName: 'Sauce', amountText: '10 g' })],
+            },
+            { id: 's2', stepNumber: 2, instruction: 'Serve', imageUrl: 'https://test/external', ingredients: [] },
+        ],
+    };
+    readRecipe.mockReturnValueOnce(of(source));
+    const harness = await RouterTestingHarness.create(`/recipes/${source.id}/copy?scope=favorites`);
+    expect(recipeName(harness).value).toBe(source.name);
+    expect(createRecipe).not.toHaveBeenCalled();
+    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    await vi.waitFor(() => {
+        expect(TestBed.inject(Router).url).toBe('/recipes?scope=favorites');
+    });
+    expect(createRecipe).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+            name: source.name,
+            comment: null,
+            imageUrl: null,
+            imageAssetId: null,
+            visibility: RecipeVisibility.Private,
+            steps: [
+                expect.objectContaining({
+                    imageUrl: null,
+                    ingredients: [expect.objectContaining({ textName: 'Sauce', amountText: '10 g' })],
+                }),
+                expect.objectContaining({ imageUrl: 'https://test/external' }),
+            ],
+        }),
+    );
+    expect(updateRecipe).not.toHaveBeenCalled();
+    expect(source.imageAssetId).toBe('cover');
+});
+
+it('rejects a copy with a redacted ingredient instead of silently dropping the row', async () => {
+    const source = confirmedRecipe();
+    const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+    readRecipe.mockReturnValueOnce(
+        of({
+            ...source,
+            steps: source.steps.map(step => ({ ...step, ingredients: [recipeIngredientFromStored({ id: 'i1', amount: 10 })] })),
+        }),
+    );
+    await RouterTestingHarness.create(`/recipes/${source.id}/copy?search=Tomato`);
+    expect(error).toHaveBeenCalledWith('RECIPE_DETAIL.COPY_INCOMPLETE');
+    expect(TestBed.inject(Router).url).toBe('/recipes?search=Tomato');
+    expect(createRecipe).not.toHaveBeenCalled();
+    expect(updateRecipe).not.toHaveBeenCalled();
+});
+
+it('preserves the recipe query and scroll position after a normal edit', async () => {
+    const source = confirmedRecipe();
+    readRecipe.mockReturnValueOnce(of(source));
+    updateRecipe.mockReturnValueOnce(of(source));
+    const listUrl = '/recipes?search=Tomato&sortBy=name';
+    const harness = await RouterTestingHarness.create(listUrl);
+    const router = TestBed.inject(Router);
+    const location = TestBed.inject(Location);
+    location.replaceState(router.url, '', { recipeScroll: 435 });
+    await TestBed.inject(RecipeNavigationService).navigateToRecipeEditAsync(source.id);
+    harness.detectChanges();
+    expect(router.url).toBe(`${EDIT_RECIPE}?search=Tomato&sortBy=name`);
+    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    await vi.waitFor(() => {
+        expect(router.url).toBe(listUrl);
+    });
+    expect(location.getState()).toMatchObject({ recipeScroll: 435 });
+    expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(source.id, expect.objectContaining({ name: source.name }), source.revision);
+    expect(createRecipe).not.toHaveBeenCalled();
+});

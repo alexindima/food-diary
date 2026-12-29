@@ -22,10 +22,9 @@ import {
     tap,
 } from 'rxjs';
 
-import { NavigationService } from '../../../services/navigation.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
 import { RequestPagedData } from '../../../shared/lib/request-paged-data';
-import type { FavoriteRecipe, Recipe, RecipeFilters } from '../../../shared/models/recipe.data';
+import type { FavoriteRecipe, Recipe } from '../../../shared/models/recipe.data';
 import type { FavoriteRecipeId, RecipeId } from '../../../shared/models/semantics/entity-id';
 import { resolvePaginationPage } from '../../../shared/navigation/pagination-query.utils';
 import { QuickMealService } from '../../meals/contracts/quick-meal';
@@ -38,22 +37,33 @@ import {
     RECIPE_LIST_PAGE_SIZE,
 } from '../components/list/recipe-list.config';
 import { RecipeListFiltersDialogComponent } from '../components/list/recipe-list-filters-dialog/recipe-list-filters-dialog';
-import type { RecipeListFiltersDialogResult } from '../components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.types';
-import { createRecipeListQuery, type RecipeListQuery, recipeListQueryKey, recipeQueryFilters } from './list/recipe-list-query';
+import type {
+    RecipeLibraryFiltersData,
+    RecipeLibraryFiltersResult,
+} from '../components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.types';
+import {
+    createRecipeListQuery,
+    type RecipeListFilters,
+    type RecipeListQuery,
+    recipeListQueryKey,
+    recipeQueryFilters,
+    type RecipeScope,
+} from './list/recipe-list-query';
 import { RECIPE_LIST_QUERY_STATE } from './list/recipe-list-query-state';
+import { RecipeNavigationService } from './recipe-navigation.service';
 
 type RecipeListRequest = {
     page: number;
     limit: number;
-    filters: RecipeFilters;
-    onlyMine: boolean;
+    filters: RecipeListFilters;
+    scope: RecipeScope;
     initial?: boolean;
 };
 
 type RecipeOverviewRequest = {
     query: RecipeListQuery;
     limit: number;
-    filters: RecipeFilters;
+    filters: RecipeListFilters;
     initial: boolean;
     requestId: number;
 };
@@ -62,7 +72,7 @@ type RecipeOverviewRequest = {
 export class RecipeListFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly recipeService = inject(RecipeService);
-    private readonly navigationService = inject(NavigationService);
+    private readonly navigationService = inject(RecipeNavigationService);
     private readonly translateService = inject(TranslateService);
     private readonly toastService = inject(FdUiToastService);
     private readonly quickMealService = inject(QuickMealService);
@@ -91,6 +101,7 @@ export class RecipeListFacade {
     public readonly currentPageIndex = this.currentPageIndexState.asReadonly();
     public readonly recentRecipes = signal<Recipe[]>([]);
     public readonly favoriteRecipes = signal<FavoriteRecipe[]>([]);
+    public readonly mineTotalCount = signal(0);
     public readonly favoriteTotalCount = signal(0);
     public readonly errorKey = computed(() => this.navigationError() ?? this.recipeData.error());
     private readonly isFavoritesLoadingMoreState = signal(false);
@@ -98,10 +109,12 @@ export class RecipeListFacade {
     private readonly favoriteLoadingIdsState = signal<ReadonlySet<string>>(new Set<string>());
     public readonly favoriteLoadingIds = this.favoriteLoadingIdsState.asReadonly();
 
+    private readonly previewScope = signal<RecipeScope>('mine');
     private readonly filtersActive = signal(false);
     public readonly showRecentSection = computed(
         () =>
             this.currentPageIndex() === 0 &&
+            this.previewScope() === 'mine' &&
             !this.filtersActive() &&
             !this.hasSearchValue(this.searchValue()) &&
             this.recentRecipes().length > 0,
@@ -128,7 +141,7 @@ export class RecipeListFacade {
                         page: query.page,
                         limit: this.pageSize,
                         filters: recipeQueryFilters(query),
-                        onlyMine: query.onlyMine,
+                        scope: query.scope,
                     });
                 });
         }
@@ -140,29 +153,29 @@ export class RecipeListFacade {
         this.requestedView.set(overview);
     }
 
-    public isQueryActive(filters: RecipeFilters, onlyMine: boolean): boolean {
+    public isQueryActive(filters: RecipeListFilters, scope: RecipeScope): boolean {
         return (
             this.activeRouteQuery !== null &&
             recipeListQueryKey(this.activeRouteQuery) ===
-                recipeListQueryKey(createRecipeListQuery(this.activeRouteQuery.page, filters, onlyMine))
+                recipeListQueryKey(createRecipeListQuery(this.activeRouteQuery.page, filters, scope))
         );
     }
 
-    public openFilters(data: RecipeListFilterDialogData): Observable<RecipeListFiltersDialogResult | null | undefined> {
+    public openFilters(data: RecipeLibraryFiltersData): Observable<RecipeLibraryFiltersResult | null | undefined> {
         return this.dialogService
-            .open<RecipeListFiltersDialogComponent, RecipeListFilterDialogData, RecipeListFiltersDialogResult | null>(
+            .open<RecipeListFiltersDialogComponent, RecipeLibraryFiltersData, RecipeLibraryFiltersResult | null>(
                 RecipeListFiltersDialogComponent,
                 { preset: 'form', data },
             )
             .afterClosed();
     }
 
-    public loadRecipes(page: number, limit: number, filters: RecipeFilters, onlyMine: boolean): Observable<void> {
-        return this.loadOverview({ page, limit, filters, onlyMine });
+    public loadRecipes(page: number, limit: number, filters: RecipeListFilters, scope: RecipeScope): Observable<void> {
+        return this.loadOverview({ page, limit, filters, scope });
     }
 
-    public loadInitialOverview(page: number, limit: number, filters: RecipeFilters, onlyMine: boolean): Observable<void> {
-        return this.loadOverview({ page, limit, filters, onlyMine, initial: true });
+    public loadInitialOverview(page: number, limit: number, filters: RecipeListFilters, scope: RecipeScope): Observable<void> {
+        return this.loadOverview({ page, limit, filters, scope, initial: true });
     }
 
     private loadOverview(request: RecipeListRequest): Observable<void> {
@@ -170,16 +183,17 @@ export class RecipeListFacade {
         return overview === undefined ? EMPTY : this.readOverview(overview);
     }
 
-    private prepareOverview({ page, limit, filters, onlyMine, initial = false }: RecipeListRequest): RecipeOverviewRequest | undefined {
-        const query = createRecipeListQuery(page, filters, onlyMine);
+    private prepareOverview({ page, limit, filters, scope, initial = false }: RecipeListRequest): RecipeOverviewRequest | undefined {
+        const query = createRecipeListQuery(page, filters, scope);
         if (!initial && this.queryState !== null && !this.matchesActiveRouteQuery(query)) {
             this.writeRouteQuery(query);
             return undefined;
         }
 
-        const filtersActive = this.hasActiveFilters(onlyMine, filters);
+        const filtersActive = this.hasActiveFilters(filters);
         const includeInitialSections = initial || (page === 1 && !this.hasSearchValue(filters.search ?? null) && !filtersActive);
         this.filtersActive.set(filtersActive);
+        this.previewScope.set(query.scope);
         this.navigationVersion++;
         this.navigationError.set(null);
         const requestId = this.recipeData.begin();
@@ -204,7 +218,9 @@ export class RecipeListFacade {
                     page: query.page,
                     limit,
                     filters,
-                    includePublic: !query.onlyMine,
+                    includePublic: query.scope !== 'mine',
+                    scope: query.scope,
+                    sortBy: query.sortBy,
                     recentLimit: initial ? RECIPE_LIST_OVERVIEW_RECENT_LIMIT : 1,
                     favoriteLimit: initial ? RECIPE_LIST_OVERVIEW_FAVORITE_LIMIT : 0,
                 },
@@ -233,6 +249,9 @@ export class RecipeListFacade {
                         this.writeRouteQuery(query, true);
                     }
                     this.recipeData.succeed(requestId, data.allRecipes);
+                    this.mineTotalCount.set(
+                        data.mineTotalCount ?? (query.scope === 'mine' ? data.allRecipes.totalItems : this.mineTotalCount()),
+                    );
                     this.recentRecipes.set(initial ? data.recentItems : []);
                     this.currentPageIndexState.set(data.allRecipes.page - 1);
                 }),
@@ -264,11 +283,11 @@ export class RecipeListFacade {
             );
     }
 
-    private recoverPage(query: RecipeListQuery, filters: RecipeFilters, requestId: number): void {
+    private recoverPage(query: RecipeListQuery, filters: RecipeListFilters, requestId: number): void {
         if (this.queryState !== null) {
             this.writeRouteQuery(query, true, requestId);
         } else {
-            this.requestView({ page: query.page, limit: this.pageSize, filters, onlyMine: query.onlyMine });
+            this.requestView({ page: query.page, limit: this.pageSize, filters, scope: query.scope });
         }
     }
 
@@ -312,11 +331,15 @@ export class RecipeListFacade {
         await this.navigationService.navigateToRecipeEditAsync(recipeId);
     }
 
+    public async navigateToCopyRecipeAsync(recipeId: string): Promise<void> {
+        await this.navigationService.navigateToRecipeCopyAsync(recipeId);
+    }
+
     public async handleDetailActionAsync(
         result: RecipeDetailActionResult,
         recipe: Recipe,
         search: string | null,
-        onlyMine: boolean,
+        scope: RecipeScope,
     ): Promise<void> {
         if (result.action === 'Edit') {
             await this.navigateToEditRecipeAsync(recipe.id);
@@ -324,7 +347,7 @@ export class RecipeListFacade {
         }
 
         if (result.action === 'Duplicate') {
-            await this.navigateToEditRecipeAsync(result.id);
+            await this.navigateToCopyRecipeAsync(recipe.id);
             return;
         }
 
@@ -334,11 +357,11 @@ export class RecipeListFacade {
         }
 
         if (result.action === 'Delete') {
-            this.deleteRecipe(recipe, search, onlyMine).subscribe();
+            this.deleteRecipe(recipe, search, scope).subscribe();
         }
     }
 
-    public deleteRecipe(recipe: Recipe, search: string | null, onlyMine: boolean): Observable<void> {
+    public deleteRecipe(recipe: Recipe, search: string | null, scope: RecipeScope): Observable<void> {
         if (!recipe.isOwnedByCurrentUser || recipe.usageCount > 0 || this.isDeleting()) {
             return of(void 0);
         }
@@ -348,11 +371,11 @@ export class RecipeListFacade {
         return this.recipeService.deleteById(recipe.id).pipe(
             switchMap(() => {
                 if (this.queryState === null) {
-                    return this.loadRecipes(1, this.pageSize, { search }, onlyMine);
+                    return this.loadRecipes(1, this.pageSize, { search }, scope);
                 }
 
                 const query = this.queryState.current();
-                return this.loadRecipes(1, this.pageSize, recipeQueryFilters(query), query.onlyMine);
+                return this.loadRecipes(query.page, this.pageSize, recipeQueryFilters(query), query.scope);
             }),
             catchError(() => {
                 this.toastService.error(this.translateService.instant('RECIPE_LIST.DELETE_ERROR'));
@@ -482,8 +505,8 @@ export class RecipeListFacade {
         );
     }
 
-    public hasActiveFilters(onlyMine: boolean, filters: RecipeFilters): boolean {
-        return onlyMine || this.hasStructuredFilters(filters);
+    public hasActiveFilters(filters: RecipeListFilters): boolean {
+        return this.hasStructuredFilters(filters);
     }
 
     public hasSearch(search: string | null): boolean {
@@ -521,6 +544,10 @@ export class RecipeListFacade {
         return request$.pipe(
             tap(() => {
                 this.syncRecipeFavoriteState(recipe.id, false, null);
+                const query = this.queryState?.current();
+                if (query?.scope === 'favorites') {
+                    this.requestView({ page: query.page, limit: this.pageSize, filters: recipeQueryFilters(query), scope: query.scope });
+                }
             }),
             switchMap(() => this.loadFavorites()),
             catchError(() => {
@@ -550,7 +577,7 @@ export class RecipeListFacade {
         return value !== null && value.trim().length > 0;
     }
 
-    private hasStructuredFilters(filters: RecipeFilters): boolean {
+    private hasStructuredFilters(filters: RecipeListFilters): boolean {
         return (
             this.hasSearchValue(filters.category ?? null) ||
             this.hasOptionalValue(filters.maxTotalTime) ||
@@ -564,12 +591,3 @@ export class RecipeListFacade {
         return value !== null && value !== undefined;
     }
 }
-
-export type RecipeListFilterDialogData = {
-    onlyMine: boolean;
-    category: string | null;
-    maxTotalTime: number | null;
-    caloriesFrom: number | null;
-    caloriesTo: number | null;
-    hasImage: boolean | null;
-};

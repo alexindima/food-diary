@@ -54,7 +54,11 @@ public sealed class RecipeHttpMappingsTests {
             RecentLimit: 0,
             FavoriteLimit: 100,
             Search: "  salad  ",
-            IncludePublic: true);
+            IncludePublic: true,
+            CaloriesFrom: 120,
+            CaloriesTo: 400,
+            Scope: "favorites",
+            SortBy: "fastest");
 
         GetRecipesOverviewQuery query = request.ToQuery(userId);
 
@@ -64,6 +68,10 @@ public sealed class RecipeHttpMappingsTests {
             () => Assert.Equal(100, query.Limit),
             () => Assert.Equal("salad", query.Search),
             () => Assert.True(query.IncludePublic),
+            () => Assert.Equal("favorites", query.Scope),
+            () => Assert.Equal("fastest", query.SortBy),
+            () => Assert.Equal(120, query.CaloriesFrom),
+            () => Assert.Equal(400, query.CaloriesTo),
             () => Assert.Equal(1, query.RecentLimit),
             () => Assert.Equal(50, query.FavoriteLimit));
     }

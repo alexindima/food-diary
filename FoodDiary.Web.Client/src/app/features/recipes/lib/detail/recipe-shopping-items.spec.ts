@@ -79,6 +79,31 @@ describe('Recipe shopping-list ingredient projection', () => {
     });
 });
 
+it('recalculates nested serving plurals and item quantities from the original yield without changing the recipe', () => {
+    const originalAmount = 250;
+    const milk = recipeIngredientFromStored({
+        id: 'milk',
+        productId: 'milk-product',
+        productName: 'Milk',
+        amount: originalAmount,
+        productBaseUnit: 'Ml',
+    });
+    const starter = recipeIngredientFromStored({ id: 'starter', nestedRecipeId: 'starter-id', nestedRecipeName: 'Starter', amount: 2 });
+    const recipe = withSteps([milk], [starter]);
+    const translate = vi.fn<(key: string) => string>().mockReturnValue('serving');
+    const rows = buildRecipeShoppingItems(recipe, translate, 1);
+    expect(rows).toEqual([
+        {
+            index: 0,
+            item: { name: 'Milk', productId: 'milk-product', amount: originalAmount / recipe.servings, unit: 'Ml', isChecked: false },
+        },
+        { index: 1, item: { name: 'Starter', note: '1 serving', isChecked: false } },
+    ]);
+    expect(translate).toHaveBeenCalledExactlyOnceWith('RECIPE_DETAIL.SUMMARY.SERVINGS_ONE');
+    expect(milk.amount).toBe(originalAmount);
+    expect(starter.amount).toBe(recipe.servings);
+});
+
 function withSteps(...steps: RecipeIngredient[][]): Recipe {
     return {
         id: entityId<'recipe'>('meal-prep'),

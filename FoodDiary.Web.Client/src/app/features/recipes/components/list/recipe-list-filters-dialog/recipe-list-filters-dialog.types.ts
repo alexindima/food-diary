@@ -1,3 +1,5 @@
+import type { RecipeListQuery } from '../../../lib/list/recipe-list-query';
+
 export type RecipeListFiltersDialogData = {
     onlyMine: boolean;
     category: string | null;
@@ -15,3 +17,6 @@ export type RecipeListFiltersDialogResult = {
     caloriesTo: number | null;
     hasImage: boolean | null;
 };
+
+export type RecipeLibraryFiltersData = Omit<RecipeListQuery, 'page' | 'search'>;
+export type RecipeLibraryFiltersResult = Omit<RecipeLibraryFiltersData, 'scope'>;

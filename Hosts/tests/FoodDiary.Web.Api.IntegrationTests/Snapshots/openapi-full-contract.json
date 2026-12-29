@@ -20097,11 +20097,24 @@
               "Maximum": 50
             },
             {
+              "Name": "Scope",
+              "Location": "query",
+              "Required": false,
+              "Type": "string"
+            },
+            {
               "Name": "Search",
               "Location": "query",
               "Required": false,
               "Type": "string",
               "MaxLength": 128
+            },
+            {
+              "Name": "SortBy",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Default": "\u0022newest\u0022"
             }
           ],
           "PathParameters": [
@@ -41286,6 +41299,13 @@
         },
         {
           "Name": "favoriteTotalCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "mineTotalCount",
           "Required": false,
           "Type": "integer",
           "Format": "int32",

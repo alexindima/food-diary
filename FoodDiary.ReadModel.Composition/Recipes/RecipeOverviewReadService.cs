@@ -18,6 +18,9 @@ namespace FoodDiary.ReadModel.Composition.Recipes;
 internal sealed class RecipeOverviewReadService(ICompositionReadContext context) : IRecipeOverviewReadService {
     private const string LikeEscapeCharacter = "\\";
 
+    public Task<int> CountOwnedAsync(UserId userId, CancellationToken cancellationToken = default) =>
+        context.Recipes.AsNoTracking().CountAsync(recipe => recipe.UserId == userId, cancellationToken);
+
     public async Task<(IReadOnlyList<RecipeOverviewReadItem> Items, int TotalItems)> GetPagedAsync(
         UserId userId,
         bool includePublic,
@@ -28,7 +31,13 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         int pageNumber = PaginationPolicy.NormalizePage(page);
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
 
-        IQueryable<Recipe> query = ApplyFilters(CreateBaseQuery(userId, includePublic), filters);
+        IQueryable<Recipe> query = ApplyFilters(CreateBaseQuery(userId, includePublic), filters, userId);
+
+        RecipeId[]? recentIds = filters.RecentIds?.ToArray();
+        if (recentIds is { Length: 0 }) { return ([], 0); }
+        if (recentIds is not null) {
+            query = query.AsNoTracking().Where(recipe => Enumerable.Contains(recentIds, recipe.Id));
+        }
 
         if (filters.FavoriteOwnerId is { } favoriteOwner) {
             query = query.AsNoTracking().Where(recipe => context.FavoriteRecipes.AsNoTracking()
@@ -40,7 +49,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         if (filters.Serving is { IsActive: true } serving) {
             // Page IDs first so EF's split reads for ingredients and images never repeat the nutrition aggregation.
             (RecipeId[] ids, totalItems) = await RecipeServingSearch.GetPageAsync(context, query, serving, filters.SortBy,
-                pageNumber, pageSize, cancellationToken);
+                pageNumber, pageSize, userId, recentIds, cancellationToken);
             if (ids.Length == 0) { return ([], totalItems); }
             Dictionary<RecipeId, RecipeOverviewReadRow> selected = await ProjectRows(
                     query.AsNoTracking().Where(recipe => Enumerable.Contains(ids, recipe.Id)), userId)
@@ -48,7 +57,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             rows = [.. ids.Select(id => selected[id])];
         } else {
             totalItems = await query.AsNoTracking().CountAsync(cancellationToken);
-            rows = await ProjectRows(ApplyOrdering(query.AsNoTracking(), filters.SortBy).AsNoTracking()
+            rows = await ProjectRows(ApplyOrdering(query.AsNoTracking(), filters.SortBy, recentIds).AsNoTracking()
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize), userId)
                 .ToListAsync(cancellationToken);
@@ -121,7 +130,8 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                 ? r => r.UserId == userId || r.Visibility == Visibility.Public
                 : r => r.UserId == userId);
 
-    private static IOrderedQueryable<Recipe> ApplyOrdering(IQueryable<Recipe> query, string sortBy) => sortBy switch {
+    private static IOrderedQueryable<Recipe> ApplyOrdering(IQueryable<Recipe> query, string sortBy, RecipeId[]? recentIds) => sortBy switch {
+        "newest" when recentIds is not null => query.AsNoTracking().OrderBy(r => Array.IndexOf(recentIds, r.Id)).ThenBy(r => r.Id),
         "oldest" => query.AsNoTracking().OrderBy(r => r.CreatedOnUtc).ThenBy(r => r.Id),
         "slowest" => query.AsNoTracking().OrderBy(r => r.PrepTime == null && r.CookTime == null)
             .ThenByDescending(r => (long)(r.PrepTime ?? 0) + (r.CookTime ?? 0)).ThenBy(r => r.Id),
@@ -134,13 +144,21 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         _ => query.AsNoTracking().OrderByDescending(r => r.CreatedOnUtc).ThenBy(r => r.Id),
     };
 
-    private static IQueryable<Recipe> ApplyFilters(IQueryable<Recipe> query, RecipeQueryFilters filters) {
+    private IQueryable<Recipe> ApplyFilters(IQueryable<Recipe> query, RecipeQueryFilters filters, UserId viewer) {
         if (filters.Language is not null) { query = query.AsNoTracking().Where(r => r.Language == filters.Language); }
         if (!string.IsNullOrWhiteSpace(filters.Search)) {
             string normalized = $"%{EscapeLikePattern(filters.Search.Trim())}%";
             query = query.AsNoTracking().Where(r =>
                 EF.Functions.ILike(r.Name, normalized, LikeEscapeCharacter) ||
-                EF.Functions.ILike(r.Description ?? string.Empty, normalized, LikeEscapeCharacter));
+                EF.Functions.ILike(r.Description ?? string.Empty, normalized, LikeEscapeCharacter) ||
+                (filters.SearchIngredients && r.Steps.SelectMany(step => step.Ingredients).Any(item =>
+                    EF.Functions.ILike(item.TextName ?? string.Empty, normalized, LikeEscapeCharacter) ||
+                    EF.Functions.ILike(item.PublicName ?? string.Empty, normalized, LikeEscapeCharacter) ||
+                    context.Products.AsNoTracking().Any(product => product.Id == item.ProductId &&
+                        (product.UserId == viewer || product.Visibility == Visibility.Public) &&
+                        EF.Functions.ILike(product.Name, normalized, LikeEscapeCharacter)) ||
+                    (item.NestedRecipe != null && (item.NestedRecipe.UserId == viewer || item.NestedRecipe.Visibility == Visibility.Public) &&
+                        EF.Functions.ILike(item.NestedRecipe.Name, normalized, LikeEscapeCharacter)))));
         }
 
         if (!string.IsNullOrWhiteSpace(filters.Category)) {

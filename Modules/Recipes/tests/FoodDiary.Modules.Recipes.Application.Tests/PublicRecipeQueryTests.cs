@@ -163,6 +163,17 @@ public sealed class PublicRecipeQueryTests {
         Assert.Equal("G", snapshot.Unit);
         Assert.Null(snapshot.ProductId);
         Assert.Null(snapshot.RecipeId);
+        RecipeIngredientModel draft = (published with { IsOwnedByCurrentUser = false }).ToModel().Steps[0].Ingredients[0];
+        Assert.Equal("Published flour", draft.TextName);
+        Assert.Equal("100 G", draft.AmountText);
+        Assert.Null(draft.ProductId);
+        Assert.Null(draft.ProductName);
+        Assert.Null(draft.ProductCaloriesPerBase);
+        RecipeIngredientModel unavailable = (overview with { IsOwnedByCurrentUser = false }).ToModel().Steps[0].Ingredients[0];
+        Assert.Null(unavailable.TextName);
+        Assert.Null(unavailable.AmountText);
+        Assert.Null(unavailable.ProductId);
+        Assert.Null(published.ToModel().Steps[0].Ingredients[0].TextName);
         PublicRecipeIngredientModel accessible = (published with {
             Steps = [overview.Steps[0] with { Ingredients = [source with { ProductIsAccessible = true }] }],
         }).ToPublicModel().Steps[0].Ingredients[0];

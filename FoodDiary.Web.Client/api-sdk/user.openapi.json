@@ -7232,6 +7232,10 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "mineTotalCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "recentItems": {
                         "items": {
                             "$ref": "#/components/schemas/RecipeHttpResponse"
@@ -43393,6 +43397,21 @@
                         "name": "HasImage",
                         "schema": {
                             "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "Scope",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "SortBy",
+                        "schema": {
+                            "default": "newest",
+                            "type": "string"
                         }
                     },
                     {

@@ -7,4 +7,5 @@ public sealed record RecipeOverviewModel(
     IReadOnlyList<RecipeModel> RecentItems,
     PagedResponse<RecipeModel> AllRecipes,
     IReadOnlyList<FavoriteRecipeModel> FavoriteItems,
-    int FavoriteTotalCount);
+    int FavoriteTotalCount,
+    int MineTotalCount = 0);

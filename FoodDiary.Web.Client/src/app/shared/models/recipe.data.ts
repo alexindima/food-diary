@@ -82,6 +82,7 @@ export type RecipeFilters = {
 };
 
 export type RecipeOverview = {
+    mineTotalCount?: number;
     recentItems: Recipe[];
     allRecipes: PageOf<Recipe>;
     favoriteItems: FavoriteRecipe[];

@@ -1,4 +1,4 @@
-using System.Globalization;
+using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
@@ -7,11 +7,10 @@ using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
-using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Common;
-
+using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Recipes.Domain.Entities;
@@ -25,8 +24,7 @@ public sealed class DuplicateRecipeCommandHandler(
     IRecipeNutritionWriter recipeNutritionWriter,
     ICurrentUserAccessService currentUserAccessService,
     IRecipeMutationTransactionRunner transactionRunner,
-    IRecipeAchievementEvaluationRequest evaluations,
-    IRecipePublicationQueue? publicationQueue = null)
+    IRecipeAchievementEvaluationRequest evaluations)
     : ICommandHandler<DuplicateRecipeCommand, Result<RecipeModel>> {
     public Task<Result<RecipeModel>> Handle(DuplicateRecipeCommand command, CancellationToken cancellationToken) =>
         command.Operation is null
@@ -69,9 +67,8 @@ public sealed class DuplicateRecipeCommandHandler(
         await recipeWriteRepository.AddAsync(duplicate, cancellationToken);
         await RecipeNutritionUpdater.EnsureNutritionAsync(duplicate, recipeNutritionWriter, cancellationToken);
 
-        RecipeModel model = await RecipePublicationDraft.StageNewAsync(duplicate, publicationQueue, cancellationToken);
         await evaluations.EnqueueAsync(duplicate.UserId, cancellationToken);
-        return Result.Success(model);
+        return Result.Success(duplicate.ToModel(usageCount: 0, isOwnedByCurrentUser: true));
     }
 
     private static Recipe CreateDuplicate(UserId userId, Recipe original) {
@@ -87,7 +84,7 @@ public sealed class DuplicateRecipeCommandHandler(
             imageAssetId: isOwnerDuplicate ? original.ImageAssetId : null,
             original.PrepTime,
             original.CookTime,
-            original.Visibility, original.Language);
+            Visibility.Private, original.Language);
 
         if (isOwnerDuplicate && original.Images.Count > 0) {
             duplicate.ReplaceImages(original.Images.OrderBy(image => image.Position).ToList());
@@ -159,33 +156,10 @@ public sealed class DuplicateRecipeCommandHandler(
             copy = step.AddNestedRecipeIngredient(recipeId, RecipeServingQuantity.FromServings(ingredient.Amount));
         } else if (ingredient.PublicName is { } name) {
             // Published text is safe to copy. A text ingredient makes the automatic totals explicitly partial.
-            copy = step.AddTextIngredient(name, FormatPublishedAmount(ingredient));
+            copy = step.AddTextIngredient(name, PublishedIngredientText.FormatAmount(ingredient.Amount, ingredient.PublicUnit));
         } else {
             return;
         }
         copy.SetPublicDescription(ingredient.PublicName, ingredient.PublicUnit);
-    }
-
-    private static string FormatPublishedAmount(RecipeIngredient ingredient) {
-        string amount = ingredient.Amount.ToString(CultureInfo.InvariantCulture);
-        if (ingredient.PublicUnit is not { } unit) {
-            return amount;
-        }
-
-        string text = $"{amount} {unit}";
-        if (text.Length <= RecipeIngredient.AmountTextMaxLength) {
-            return text;
-        }
-
-        // A valid public unit can fill the whole amount field. Retain the original on the ingredient.
-        int length = amount.Length;
-        while (length < RecipeIngredient.AmountTextMaxLength - 1) {
-            int next = length + StringInfo.GetNextTextElementLength(text.AsSpan(length));
-            if (next >= RecipeIngredient.AmountTextMaxLength) {
-                break;
-            }
-            length = next;
-        }
-        return text[..length] + "…";
     }
 }

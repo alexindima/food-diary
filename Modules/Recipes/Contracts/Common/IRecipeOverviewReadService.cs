@@ -5,6 +5,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Recipes.Contracts.Common;
 
 public interface IRecipeOverviewReadService {
+    Task<int> CountOwnedAsync(UserId userId, CancellationToken cancellationToken = default);
 
     Task<(IReadOnlyList<RecipeOverviewReadItem> Items, int TotalItems)> GetPagedAsync(
         UserId userId,

@@ -22,37 +22,27 @@ describe('RecipeDetailIngredientPreviewComponent', () => {
         expect(requiredItem(fixture.componentInstance.ingredients(), 0).name).toBe('flour (GF)');
     });
 
-    it('expands all ingredients and collapses back without losing the last item', async () => {
+    it('shows the entire shopping selection and toggles only the requested ingredient', async () => {
         const count = 7;
-        const previewCount = 5;
         const fixture = await setupComponentAsync(
-            Array.from({ length: count }, (_, index) => ({
-                name: `Ingredient ${index}`,
-                amount: 1,
-                unitKey: null,
-            })),
+            Array.from({ length: count }, (_, index) => ({ name: `Ingredient ${index}`, amount: 1, unitKey: null })),
         );
         const element = fixture.nativeElement as HTMLElement;
-        const button = element.querySelector('button');
-        if (button === null) {
-            throw new Error('Missing ingredient expansion control');
-        }
-        expect(element.querySelectorAll('.recipe-detail__list-row')).toHaveLength(previewCount);
-        expect(button.getAttribute('aria-expanded')).toBe('false');
-        button.click();
+        const boxes = element.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+        expect(boxes).toHaveLength(count);
+        const last = requiredItem(boxes, count - 1);
+        last.click();
         fixture.detectChanges();
-        expect(element.querySelectorAll('.recipe-detail__list-row')).toHaveLength(count);
-        expect(element.textContent).toContain('Ingredient 6');
-        expect(button.getAttribute('aria-expanded')).toBe('true');
-        button.click();
+        expect(fixture.componentInstance.atHome()).toEqual(new Set([count - 1]));
+        last.click();
         fixture.detectChanges();
-        expect(element.querySelectorAll('.recipe-detail__list-row')).toHaveLength(previewCount);
+        expect(fixture.componentInstance.atHome().size).toBe(0);
     });
 
-    it('renders nothing when ingredient list is empty', async () => {
+    it('shows an empty state when the ingredient list is empty', async () => {
         const fixture = await setupComponentAsync([]);
 
-        expect(getTextContent(fixture).trim()).toBe('');
+        expect(getTextContent(fixture)).toContain('RECIPE_DETAIL.NO_INGREDIENTS');
     });
 });
 

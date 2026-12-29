@@ -126,7 +126,7 @@ public partial class RecipesFeatureTests {
         ICurrentUserAccessService currentUserAccessService) =>
         new(
             overviewReadService,
-            new RecentRecipeLoader(RequestTestSender.Create(new ReadRecentRecipesQueryHandler(recentRepository)), overviewReadService),
+            new RecentRecipeLoader(RequestTestSender.Create(new ReadRecentRecipesQueryHandler(recentRepository))),
             RequestTestSender.Create(new ReadFavoriteRecipeOverviewQueryHandler(favoriteRepository), new ReadRecipeFavoriteStatusQueryHandler(favoriteRepository)),
             currentUserAccessService,
             new TestReadSnapshot());
@@ -134,7 +134,7 @@ public partial class RecipesFeatureTests {
     private static GetRecentRecipesQueryHandler CreateRecentRecipesHandler(
         StubRecentItemRepository recentRepository,
         IRecipeOverviewReadService overviewReadService) =>
-        new(new RecentRecipeLoader(RequestTestSender.Create(new ReadRecentRecipesQueryHandler(recentRepository)), overviewReadService),
+        new(new RecentRecipeLoader(RequestTestSender.Create(new ReadRecentRecipesQueryHandler(recentRepository))), overviewReadService,
             Substitute.For<ICurrentUserAccessService>(), new TestReadSnapshot());
 
     private static CreateRecipeCommand CreateRecipeCommand(
@@ -304,14 +304,28 @@ public partial class RecipesFeatureTests {
         private readonly IReadOnlyList<(Recipe Recipe, int UsageCount)> _pagedItems = pagedItems ?? [];
         private readonly IReadOnlyDictionary<RecipeId, (Recipe Recipe, int UsageCount)> _recipesByIdWithUsage = recipesByIdWithUsage ?? new Dictionary<RecipeId, (Recipe Recipe, int UsageCount)>();
 
+        public Task<int> CountOwnedAsync(UserId userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(_pagedItems.Count(item => item.Recipe.UserId == userId));
+
         public Task<(IReadOnlyList<RecipeOverviewReadItem> Items, int TotalItems)> GetPagedAsync(
             UserId userId,
             bool includePublic,
             int page,
             int limit,
             RecipeQueryFilters filters,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult(((IReadOnlyList<RecipeOverviewReadItem>)[.. _pagedItems.Select(item => ToReadItem(item.Recipe, item.UsageCount, userId))], _pagedItems.Count));
+            CancellationToken cancellationToken = default) {
+            if (filters.RecentIds is not { } ids) {
+                return Task.FromResult(((IReadOnlyList<RecipeOverviewReadItem>)[.. _pagedItems.Select(item => ToReadItem(item.Recipe, item.UsageCount, userId))], _pagedItems.Count));
+            }
+            IEnumerable<(Recipe Recipe, int UsageCount)> candidates = ids.Where(_recipesByIdWithUsage.ContainsKey).Select(id => _recipesByIdWithUsage[id]);
+            RecipeOverviewReadItem[] items = [.. candidates.Select(item => ToReadItem(item.Recipe, item.UsageCount, userId))
+                .Where(item => item.UserId == userId || (includePublic && item.Visibility == Visibility.Public))
+                .Where(item => filters.HasImage is null || filters.HasImage == (item.ImageUrl != null || item.ImageAssetId != null))
+                .Where(item => filters.MaxTotalTime is null || ((item.PrepTime.HasValue || item.CookTime.HasValue) &&
+                    (long)(item.PrepTime ?? 0) + (item.CookTime ?? 0) <= filters.MaxTotalTime))];
+            IReadOnlyList<RecipeOverviewReadItem> rows = [.. items.Skip((page - 1) * limit).Take(limit)];
+            return Task.FromResult((rows, items.Length));
+        }
 
         public Task<IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem>> GetByIdsWithUsageAsync(
             IEnumerable<RecipeId> ids,

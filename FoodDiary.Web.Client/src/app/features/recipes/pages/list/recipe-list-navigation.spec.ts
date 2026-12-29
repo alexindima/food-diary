@@ -12,7 +12,6 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
-import { NavigationService } from '../../../../services/navigation.service';
 import type { RecipeOverview } from '../../../../shared/models/recipe.data';
 import { API_MAX_PAGE_NUMBER } from '../../../../shared/navigation/pagination-query.utils';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
@@ -20,11 +19,12 @@ import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { FavoriteRecipeService } from '../../api/favorite-recipe.service';
 import { RecipeService } from '../../api/recipe.service';
 import { RecipeListRouteStateFacade } from '../../lib/list/recipe-list-route-state.facade';
+import { RecipeNavigationService } from '../../lib/recipe-navigation.service';
 import { RecipeListComponent } from './recipe-list';
 
 const queryOverview = vi.fn<RecipeService['queryOverview']>();
 const STALE_PAGE = 3;
-const PAGE_LIMIT = 10;
+const PAGE_LIMIT = 12;
 
 beforeEach(() => {
     queryOverview.mockReset().mockImplementation(query => of(overview(query.page)));
@@ -37,7 +37,7 @@ beforeEach(() => {
             { provide: RecipeService, useValue: { queryOverview } },
             { provide: FavoriteRecipeService, useValue: {} },
             { provide: QuickMealService, useValue: {} },
-            { provide: NavigationService, useValue: {} },
+            { provide: RecipeNavigationService, useValue: {} },
             { provide: FdUiDialogService, useValue: {} },
             { provide: ViewportService, useValue: { isMobile: signal(false) } },
         ],
@@ -46,7 +46,7 @@ beforeEach(() => {
 
 it('restores the full bookmarked query and keeps its page when signal form effects settle', async () => {
     const harness = await RouterTestingHarness.create(
-        '/recipes?page=2&page=1&search=Rice&search=wrong&onlyMine=false&category=soups&maxTotalTime=60&caloriesFrom=100&caloriesTo=1000&hasImage=false',
+        '/recipes?page=2&page=1&search=Rice&search=wrong&scope=favorites&category=soups&maxTotalTime=60&caloriesFrom=100&caloriesTo=1000&hasImage=false',
     );
     await harness.fixture.whenStable();
     expect(queryOverview).toHaveBeenCalledTimes(1);
@@ -54,14 +54,22 @@ it('restores the full bookmarked query and keeps its page when signal form effec
         expect.objectContaining({
             page: 2,
             includePublic: true,
-            filters: { search: 'Rice', category: 'soups', maxTotalTime: 60, caloriesFrom: 100, caloriesTo: 1000, hasImage: false },
+            filters: {
+                sortBy: 'newest',
+                search: 'Rice',
+                category: 'soups',
+                maxTotalTime: 60,
+                caloriesFrom: 100,
+                caloriesTo: 1000,
+                hasImage: false,
+            },
         }),
         expect.any(HttpContext),
     );
 });
 
 it('keeps URL, form and query aligned across filter changes and real browser Back', async () => {
-    const harness = await RouterTestingHarness.create('/recipes?page=2&search=Rice&onlyMine=false&category=soups');
+    const harness = await RouterTestingHarness.create('/recipes?page=2&search=Rice&scope=favorites&category=soups');
     const component = activePage(harness).componentInstance as RecipeListComponent;
     const state = activePage(harness).injector.get(RecipeListRouteStateFacade);
     TestBed.inject(Router).setUpLocationChangeListener();
@@ -88,7 +96,7 @@ it('keeps URL, form and query aligned across filter changes and real browser Bac
 });
 
 it('replaces stale and unsupported bookmarks while preserving the query', async () => {
-    const harness = await RouterTestingHarness.create('/recipes?page=3&onlyMine=false&hasImage=false');
+    const harness = await RouterTestingHarness.create('/recipes?page=3&scope=favorites&hasImage=false');
     await waitForNavigationAsync(harness, () => {
         expect(TestBed.inject(Router).url).toContain('page=2');
     });

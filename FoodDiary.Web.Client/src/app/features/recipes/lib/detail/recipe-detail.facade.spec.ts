@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,7 +15,7 @@ import { RecipeDetailActionResult } from '../../components/detail/recipe-detail-
 import { RecipeDetailFacade } from './recipe-detail.facade';
 
 const RECIPE_ID = 'recipe-1';
-const DUPLICATED_RECIPE_ID = 'recipe-2';
+const toastError = vi.fn();
 const FAVORITE_ID = 'favorite-1';
 
 let facade: RecipeDetailFacade;
@@ -29,8 +30,9 @@ let dialogRef: { close: ReturnType<typeof vi.fn> };
 let dialogService: { open: ReturnType<typeof vi.fn> };
 
 beforeEach(() => {
+    toastError.mockClear();
     recipeService = {
-        duplicate: vi.fn().mockReturnValue(of(createRecipe({ id: entityId<'recipe'>(DUPLICATED_RECIPE_ID) }))),
+        duplicate: vi.fn(),
         getById: vi.fn().mockReturnValue(of(createRecipe({ visibility: RecipeVisibility.Public }))),
     };
     favoriteRecipeService = {
@@ -49,6 +51,7 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
             RecipeDetailFacade,
+            { provide: FdUiToastService, useValue: { error: toastError } },
             { provide: RecipeService, useValue: recipeService },
             { provide: FavoriteRecipeService, useValue: favoriteRecipeService },
             { provide: FdUiDialogRef, useValue: dialogRef },
@@ -140,30 +143,13 @@ describe('RecipeDetailFacade actions', () => {
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
-    it('duplicates recipe and closes with duplicated id', () => {
-        facade.initialize(createRecipe());
+    it.each([true, false])('passes the source id to a private draft without saving a duplicate (owned %s)', isOwnedByCurrentUser => {
+        const recipe = createRecipe({ isOwnedByCurrentUser });
+        facade.initialize(recipe);
         TestBed.tick();
-
-        facade.duplicate(createRecipe());
-
-        expect(recipeService.duplicate).toHaveBeenCalledWith(RECIPE_ID);
-        expect(dialogRef.close).toHaveBeenCalledWith(new RecipeDetailActionResult(DUPLICATED_RECIPE_ID, 'Duplicate', false));
-    });
-
-    it('keeps duplicate loading false after duplicate failure', () => {
-        recipeService.duplicate.mockReturnValueOnce(throwError(() => new Error('duplicate failed')));
-        facade.initialize(createRecipe());
-        TestBed.tick();
-
-        facade.duplicate(createRecipe());
-
-        expect(facade.isDuplicateInProgress()).toBe(false);
-        expect(dialogRef.close).not.toHaveBeenCalled();
-        expect(facade.duplicateError()).toBe(true);
-        facade.duplicate(createRecipe());
-        expect(facade.duplicateError()).toBe(false);
-        expect(recipeService.duplicate).toHaveBeenCalledTimes(2);
-        expect(dialogRef.close).toHaveBeenCalledWith(new RecipeDetailActionResult(DUPLICATED_RECIPE_ID, 'Duplicate', false));
+        facade.duplicate(recipe);
+        expect(recipeService.duplicate).not.toHaveBeenCalled();
+        expect(dialogRef.close).toHaveBeenCalledWith(new RecipeDetailActionResult(RECIPE_ID, 'Duplicate', false));
     });
 });
 
@@ -177,6 +163,19 @@ describe('RecipeDetailFacade favorites', () => {
         expect(favoriteRecipeService.add).toHaveBeenCalledWith(RECIPE_ID);
         expect(facade.isFavorite()).toBe(true);
         expect(facade.isFavoriteLoading()).toBe(false);
+    });
+
+    it('refreshes stale favorite identifiers after removing and restoring the same recipe', () => {
+        const changed = vi.fn();
+        const original = createRecipe({ isFavorite: true, favoriteRecipeId: entityId<'favorite-recipe'>('before-restore') });
+        favoriteRecipeService.isFavorite.mockReturnValueOnce(of(true));
+        facade.initialize(original, changed);
+        TestBed.tick();
+        facade.toggleFavorite(original);
+        facade.toggleFavorite(original);
+        facade.close(original);
+        expect(changed).toHaveBeenLastCalledWith(true);
+        expect(dialogRef.close).toHaveBeenCalledWith(new RecipeDetailActionResult(RECIPE_ID, 'FavoriteChanged', true));
     });
 
     it('removes favorite by existing favorite id', () => {
@@ -258,16 +257,15 @@ describe('RecipeDetailFacade request lifecycle', () => {
         expect(dialogRef.close).toHaveBeenCalledWith(new RecipeDetailActionResult(RECIPE_ID, 'FavoriteChanged', true));
     });
 
-    it('does not close a destroyed dialog when duplication finishes', () => {
-        const pending = new Subject<Recipe>();
-        recipeService.duplicate.mockReturnValue(pending);
-        facade.duplicate(createRecipe());
-        facade.duplicate(createRecipe());
-        expect(recipeService.duplicate).toHaveBeenCalledTimes(1);
-        TestBed.resetTestingModule();
-        expect(pending.observed).toBe(false);
-        pending.next(createRecipe());
-        expect(dialogRef.close).not.toHaveBeenCalled();
+    it('announces changes for backdrop dismissal and clears the change if the action is reverted', () => {
+        const changed = vi.fn();
+        facade.initialize(createRecipe(), changed);
+        TestBed.tick();
+        expect(changed).not.toHaveBeenCalled();
+        facade.toggleFavorite(createRecipe());
+        expect(changed).toHaveBeenLastCalledWith(true);
+        facade.toggleFavorite(createRecipe());
+        expect(changed).toHaveBeenLastCalledWith(false);
     });
 });
 
@@ -280,6 +278,7 @@ describe('RecipeDetailFacade favorite failures', () => {
         mutation.mockReturnValueOnce(throwError(() => new Error('offline')));
         facade.toggleFavorite(createRecipe());
         expect(facade.isFavorite()).toBe(isFavorite);
+        expect(toastError).toHaveBeenCalledExactlyOnceWith('RECIPE_LIST.FAVORITE_ERROR');
         expect(facade.isFavoriteLoading()).toBe(false);
         facade.toggleFavorite(createRecipe());
         expect(facade.isFavorite()).toBe(!isFavorite);

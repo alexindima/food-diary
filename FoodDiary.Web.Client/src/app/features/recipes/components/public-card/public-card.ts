@@ -5,21 +5,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { type RecipeCategory, recipeCategoryKey } from '../../../../shared/models/recipe-category';
+import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
 import { type CatalogNutrition, servingNutrition } from '../../lib/catalog-nutrition';
+import { recipeIllustration } from '../../lib/recipe-illustration';
 import type { PublicRecipe } from '../../models/public-recipe.data';
-
-const illustrations: Partial<Record<RecipeCategory, string>> = {
-    breakfast: '1',
-    soups: '6',
-    salads: '3',
-    main_courses: '2',
-    side_dishes: '5',
-    pasta: '0',
-    snacks: '1',
-    sandwiches: '2',
-    appetizers: '3',
-};
 
 const HALF_SERVING = 0.5;
 const PERCENT = 100;
@@ -101,10 +90,7 @@ export class PublicRecipeCardComponent {
     protected readonly missingLabel = computed(() =>
         this.recipe().totalCalories === null ? 'PUBLIC_RECIPES.NO_NUTRITION' : 'PUBLIC_RECIPES.PARTIAL_SHORT',
     );
-    protected readonly placeholder = computed(() => {
-        const plate = illustrations[this.recipe().category ?? 'other'] ?? '4';
-        return `url('/assets/images/meal-plans/plate-${plate}.svg')`;
-    });
+    protected readonly placeholder = computed(() => recipeIllustration(this.recipe().category));
     protected readonly imageState = linkedSignal({
         source: () => this.recipe().imageUrl,
         computation: (): 'loading' | 'loaded' | 'error' => 'loading',

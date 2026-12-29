@@ -82,18 +82,6 @@ export class NavigationService {
         await this.router.navigate([`/meals/${id}/edit`]);
     }
 
-    public async navigateToRecipeListAsync(): Promise<void> {
-        await this.router.navigate(['/recipes']);
-    }
-
-    public async navigateToRecipeAddAsync(): Promise<void> {
-        await this.router.navigate(['/recipes/add']);
-    }
-
-    public async navigateToRecipeEditAsync(id: string): Promise<void> {
-        await this.router.navigate([`/recipes/${id}/edit`]);
-    }
-
     public async navigateToFastingAsync(): Promise<void> {
         await this.router.navigate(['/fasting']);
     }

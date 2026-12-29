@@ -6,10 +6,27 @@ import { readPaginationPage } from '../../../../shared/navigation/pagination-que
 
 export const RECIPE_FILTER_MAX_TOTAL_TIME = 2_147_483_647;
 
+export type RecipeScope = 'mine' | 'favorites' | 'recent';
+export type RecipeSort = 'newest' | 'fastest' | 'name';
+export type RecipeListFilters = RecipeFilters & { sortBy?: RecipeSort };
+
+export function recipeSort(value: string | null): RecipeSort {
+    return value === 'fastest' || value === 'name' ? value : 'newest';
+}
+
+export function recipeSortOptions(recent: boolean): Array<{ value: RecipeSort; labelKey: string }> {
+    return [
+        { value: 'newest', labelKey: recent ? 'RECIPE_LIST.LAST_USED' : 'RECIPE_LIST.NEWEST' },
+        { value: 'fastest', labelKey: 'RECIPE_LIST.FASTEST' },
+        { value: 'name', labelKey: 'RECIPE_LIST.NAME_SORT' },
+    ];
+}
+
 export type RecipeListQuery = {
     page: number;
     search: string | null;
-    onlyMine: boolean;
+    scope: RecipeScope;
+    sortBy: RecipeSort;
     category: string | null;
     maxTotalTime: number | null;
     caloriesFrom: number | null;
@@ -19,11 +36,13 @@ export type RecipeListQuery = {
 
 export function readRecipeListQuery(params: ParamMap): RecipeListQuery {
     const category = params.get('category');
+    const scope = params.get('scope');
     const hasImage = params.get('hasImage');
     return {
         page: readPaginationPage(params.get('page')),
         search: normalizeRecipeSearch(params.get('search')),
-        onlyMine: params.get('onlyMine') !== 'false',
+        scope: scope === 'favorites' || scope === 'recent' ? scope : 'mine',
+        sortBy: recipeSort(params.get('sortBy')),
         category: isRecipeCategory(category) ? category : null,
         maxTotalTime: readRecipeTime(params.get('maxTotalTime')),
         caloriesFrom: readNumber(params.get('caloriesFrom')),
@@ -36,7 +55,9 @@ export function writeRecipeListQuery(query: RecipeListQuery): Record<string, str
     return {
         page: query.page === 1 ? null : String(query.page),
         search: normalizeRecipeSearch(query.search),
-        onlyMine: query.onlyMine ? null : 'false',
+        onlyMine: null,
+        scope: query.scope === 'mine' ? null : query.scope,
+        sortBy: query.sortBy === 'newest' ? null : query.sortBy,
         category: query.category,
         maxTotalTime: query.maxTotalTime === null ? null : String(query.maxTotalTime),
         caloriesFrom: query.caloriesFrom === null ? null : String(query.caloriesFrom),
@@ -49,9 +70,10 @@ export function recipeListQueryKey(query: RecipeListQuery): string {
     return JSON.stringify(writeRecipeListQuery(query));
 }
 
-export function recipeQueryFilters(query: RecipeListQuery): RecipeFilters {
+export function recipeQueryFilters(query: RecipeListQuery): RecipeListFilters {
     return {
         search: query.search,
+        sortBy: query.sortBy,
         category: query.category ?? undefined,
         maxTotalTime: query.maxTotalTime ?? undefined,
         caloriesFrom: query.caloriesFrom ?? undefined,
@@ -60,11 +82,12 @@ export function recipeQueryFilters(query: RecipeListQuery): RecipeFilters {
     };
 }
 
-export function createRecipeListQuery(page: number, filters: RecipeFilters, onlyMine: boolean): RecipeListQuery {
+export function createRecipeListQuery(page: number, filters: RecipeListFilters, scope: RecipeScope): RecipeListQuery {
     return {
         page,
         search: normalizeRecipeSearch(filters.search ?? null),
-        onlyMine,
+        scope,
+        sortBy: filters.sortBy ?? 'newest',
         category: filters.category ?? null,
         maxTotalTime: filters.maxTotalTime ?? null,
         caloriesFrom: filters.caloriesFrom ?? null,

@@ -1,6 +1,8 @@
 .recipe-list-filters-dialog {
-    &__visibility {
+    &__visibility,
+    &__sort {
         margin-bottom: var(--fd-space-md);
+        display: block;
         width: 100%;
     }
 
