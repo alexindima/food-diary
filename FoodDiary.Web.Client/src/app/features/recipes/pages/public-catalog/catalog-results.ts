@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent, FdUiPaginationComponent } from 'fd-ui-kit';
@@ -14,7 +13,6 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 @Component({
     selector: 'fd-catalog-results',
     imports: [
-        DecimalPipe,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiIconComponent,
@@ -68,7 +66,7 @@ export class CatalogResultsComponent {
         const sections = catalogSections(data);
         const plural = new Intl.PluralRules(this.appLanguage());
         return sections.map(section => {
-            const count = sections.length === 1 && section.label !== 'PROTEIN' ? data.page.totalItems : section.recipes.length;
+            const count = section.label === 'ALL' ? data.page.totalItems : section.recipes.length;
             return {
                 ...section,
                 count,

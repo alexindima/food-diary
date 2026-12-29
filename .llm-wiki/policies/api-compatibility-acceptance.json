@@ -8,7 +8,7 @@
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
       "beforeSha256": "55562dd962c122f0c43a318e84c122294288719d13df59f390d0dcc8c893c381",
-      "afterSha256": "a8d0718e3df26cc3965e94b1da0d60d274f62a5a080b3fa10f5b96ce2d695225"
+      "afterSha256": "4fe740b679a39979c6a014ed5a993e492ffaec38fe45ac39d0ae547d0634d2fc"
     },
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/payload-contract-snapshots.json",

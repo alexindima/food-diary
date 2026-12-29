@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 127,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 252,
+    "componentsWithoutDirectSpecs": 251,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -8356,35 +8356,6 @@
       "specPath": null
     },
     {
-      "class": "CatalogBalanceComponent",
-      "selector": "fd-catalog-balance",
-      "feature": "recipes",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.scss"
-      ],
-      "inputs": [
-        {
-          "name": "match",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "appLanguage",
-          "type": "string",
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "name": "matchChange",
-          "type": "boolean"
-        }
-      ],
-      "specPath": null
-    },
-    {
       "class": "CatalogResultsComponent",
       "selector": "fd-catalog-results",
       "feature": "recipes",
@@ -10479,12 +10450,12 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 140,
+      "line": 142,
       "marker": "#pragma warning disable"
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
-      "line": 36,
+      "line": 58,
       "marker": "#pragma warning disable"
     },
     {

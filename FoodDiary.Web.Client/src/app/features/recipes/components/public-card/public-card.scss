@@ -107,7 +107,7 @@
 }
 
 .catalog-time,
-.catalog-half {
+.catalog-portion {
     display: inline-flex;
     align-items: center;
     gap: var(--fd-space-xxs);
@@ -124,7 +124,7 @@
     bottom: var(--fd-space-xs);
 }
 
-.catalog-half {
+.catalog-portion {
     top: var(--fd-space-xs);
     background: var(--fd-bg-surface);
     color: var(--fd-color-primary-700);
@@ -279,7 +279,7 @@
         display: none;
     }
 
-    .catalog-half {
+    .catalog-portion {
         inset: auto 0 0;
         justify-content: center;
         text-align: center;

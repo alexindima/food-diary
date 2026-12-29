@@ -48,13 +48,15 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         List<RecipeOverviewReadRow> rows;
         if (filters.Serving is { IsActive: true } serving) {
             // Page IDs first so EF's split reads for ingredients and images never repeat the nutrition aggregation.
-            (RecipeId[] ids, totalItems) = await RecipeServingSearch.GetPageAsync(context, query, serving, filters.SortBy,
+            (RecipeServingSearch.Hit[] hits, totalItems) = await RecipeServingSearch.GetPageAsync(context, query, serving, filters.SortBy,
                 pageNumber, pageSize, userId, recentIds, cancellationToken);
-            if (ids.Length == 0) { return ([], totalItems); }
+            if (hits.Length == 0) { return ([], totalItems); }
+            RecipeId[] ids = Array.ConvertAll(hits, hit => hit.Id);
             Dictionary<RecipeId, RecipeOverviewReadRow> selected = await ProjectRows(
                     query.AsNoTracking().Where(recipe => Enumerable.Contains(ids, recipe.Id)), userId)
                 .ToDictionaryAsync(row => row.Id, cancellationToken);
-            rows = [.. ids.Select(id => selected[id])];
+            IReadOnlyDictionary<Guid, double?> pageMasses = await ReadNestedMassesAsync(selected.Values, userId, cancellationToken);
+            return (Array.ConvertAll(hits, hit => ToReadItem(selected[hit.Id], userId, pageMasses, hit.Suggestion)), totalItems);
         } else {
             totalItems = await query.AsNoTracking().CountAsync(cancellationToken);
             rows = await ProjectRows(ApplyOrdering(query.AsNoTracking(), filters.SortBy, recentIds).AsNoTracking()
@@ -305,7 +307,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
     }
 
     private static RecipeOverviewReadItem ToReadItem(RecipeOverviewReadRow row, UserId currentUserId,
-        IReadOnlyDictionary<Guid, double?> nestedMasses) {
+        IReadOnlyDictionary<Guid, double?> nestedMasses, RecipePortionSuggestion? suggestion = null) {
         RecipeNutritionValues nutrition = GetEffectiveNutrition(row);
         var quality = FoodQualityScore.Calculate(
             nutrition.TotalCalories ?? 0,
@@ -348,6 +350,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             quality.Score,
             quality.Grade.ToString().ToLowerInvariant(),
             SanitizeSteps(row.Steps, nestedMasses)) {
+            Suggestion = suggestion,
             AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(),
             LanguageConfirmed = row.LanguageConfirmed,
             Language = row.Language,

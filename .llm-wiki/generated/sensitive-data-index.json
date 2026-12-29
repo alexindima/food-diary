@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2101,
+    "candidateFields": 2105,
     "credential": 199,
     "identity": 241,
-    "health": 1010,
+    "health": 1014,
     "financial": 213,
     "privateContent": 438,
     "boundaryFiles": 281,
@@ -3130,28 +3130,21 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 438
+      "line": 441
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 444
+      "line": 447
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 445
-    },
-    {
-      "category": "health",
-      "name": "Calories",
-      "type": "double",
-      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
-      "line": 124
+      "line": 448
     },
     {
       "category": "health",
@@ -6924,7 +6917,7 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Application/Models/PublicRecipeModel.cs",
-      "line": 9
+      "line": 10
     },
     {
       "category": "health",
@@ -7089,6 +7082,13 @@
     },
     {
       "category": "health",
+      "name": "SnackCalories",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeServingFilters.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
@@ -7127,6 +7127,27 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Recipes/Domain/Nutrition/RecipeNutritionValues.cs",
+      "line": 4
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortionPolicy.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "SnackCalories",
+      "type": "double",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortionPolicy.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingBasis.cs",
       "line": 4
     },
     {
@@ -7233,6 +7254,13 @@
       "type": "double?",
       "path": "Modules/Recipes/Presentation/Requests/PublicRecipeSearchHttpRequest.cs",
       "line": 16
+    },
+    {
+      "category": "health",
+      "name": "SnackCalories",
+      "type": "double?",
+      "path": "Modules/Recipes/Presentation/Requests/PublicRecipeSearchHttpRequest.cs",
+      "line": 23
     },
     {
       "category": "health",
@@ -11796,21 +11824,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 431
+      "line": 434
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 433
+      "line": 436
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 434
+      "line": 437
     },
     {
       "category": "privateContent",
@@ -14190,7 +14218,7 @@
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Recipes/Application/Models/PublicRecipeModel.cs",
-      "line": 8
+      "line": 9
     },
     {
       "category": "privateContent",
@@ -16263,7 +16291,7 @@
       "categories": [
         "health"
       ],
-      "fieldCount": 2
+      "fieldCount": 3
     },
     {
       "path": "Modules/Recipes/Presentation/Requests/RecipeStepHttpRequest.cs",

@@ -42,6 +42,7 @@ public sealed record RecipeOverviewReadItem(
         TotalFats, TotalCarbs, TotalFiber, TotalAlcohol, UnknownNutrients, RecipeServingRevision.TotalGrams(
             Steps.SelectMany(step => step.Ingredients).Select(item => (item.Amount, item.ProductBaseUnit))));
     public ProductNutrient UnknownNutrients { get; init; }
+    public RecipePortionSuggestion? Suggestion { get; init; }
     public bool LanguageConfirmed { get; init; }
     public string? AuthorName { get; init; }
     public string Language { get; init; } = "en";

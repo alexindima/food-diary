@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 334,
+    "domainTypes": 337,
     "entities": 119,
     "valueObjects": 145,
     "invariants": 904,
@@ -127,6 +127,27 @@
       "name": "RecipeNutritionValues",
       "role": "domain-type",
       "path": "Modules/Recipes/Domain/Nutrition/RecipeNutritionValues.cs",
+      "line": 3
+    },
+    {
+      "area": "FoodDiary",
+      "name": "RecipePortion",
+      "role": "domain-type",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortion.cs",
+      "line": 3
+    },
+    {
+      "area": "FoodDiary",
+      "name": "RecipePortionPolicy",
+      "role": "domain-type",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortionPolicy.cs",
+      "line": 5
+    },
+    {
+      "area": "FoodDiary",
+      "name": "RecipeServingBasis",
+      "role": "domain-type",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingBasis.cs",
       "line": 3
     },
     {

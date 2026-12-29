@@ -22,5 +22,8 @@ export interface PublicRecipeSearchHttpRequest {
     remainingFat?: number | null;
     remainingProtein?: number | null;
     search?: string | null;
+    smartPortions?: boolean;
+    snack?: boolean;
+    snackCalories?: number | null;
     sortBy?: string;
 }

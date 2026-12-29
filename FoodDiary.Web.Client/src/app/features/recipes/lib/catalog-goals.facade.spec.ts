@@ -20,7 +20,7 @@ describe('CatalogGoalsFacade', () => {
         const owner = signal<string | null>(null);
         const user = signal({ id: 'first', timeZoneId: null });
         const today = signal(new Date('2026-12-01T00:00:00'));
-        const remaining = { calories: 200, protein: 14, fat: 5, carbs: 25 };
+        const remaining = { calorieGoal: 1800, calories: 200, protein: 14, fat: 5, carbs: 25 };
         const readDay = vi
             .fn()
             .mockReturnValueOnce(throwError(() => new Error('offline')))
@@ -59,6 +59,14 @@ describe('CatalogGoalsFacade', () => {
         expect(readDay).not.toHaveBeenCalled();
         expect(facade.remaining()).toBeNull();
         expect(getInfoSilently).toHaveBeenCalledOnce();
+        expect(facade.failed()).toBe(true);
+        getInfoSilently.mockReturnValueOnce(throwError(() => new Error('offline')));
+        facade.refresh();
+        await stabilizeAsync();
+        expect(getInfoSilently).toHaveBeenCalledTimes(2);
+        expect(facade.failed()).toBe(true);
+        expect(facade.remaining()).toBeNull();
+        expect(readDay).not.toHaveBeenCalled();
         user.set({ id: 'second', timeZoneId: null });
         await stabilizeAsync();
         expect(facade.remaining()).toEqual(remaining);

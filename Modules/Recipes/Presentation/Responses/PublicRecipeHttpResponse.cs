@@ -8,6 +8,11 @@ public sealed record PublicRecipeHttpResponse(
     IReadOnlyList<PublicRecipeStepHttpResponse> Steps) {
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public string? ServingRevision { get; init; }
+    public double? RecommendedPortions { get; init; }
+    public double? AlternatePortions { get; init; }
+    public string? PortionGroup { get; init; }
+    public string? PortionReason { get; init; }
+    public string? AlternateReason { get; init; }
     public string? AuthorName { get; init; }
     public string Language { get; init; } = "en";
     public IReadOnlyList<string> MissingIngredientNames { get; init; } = [];

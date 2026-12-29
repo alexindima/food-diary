@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DOCUMENT,
+    effect,
+    inject,
+    input,
+    linkedSignal,
+    signal,
+    untracked,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,12 +23,17 @@ import { ActiveFiltersComponent } from '../../../../components/shared/active-fil
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { AuthService } from '../../../../services/auth.service';
+import { fastingMinute } from '../../../../shared/lib/fasting-time';
+import { type MealTypeOption, normalizeMealType } from '../../../../shared/lib/meal-type.util';
+import { MINUTES_PER_HOUR, MS_PER_HOUR, MS_PER_MINUTE } from '../../../../shared/lib/time.constants';
 import { hasInvalidPaginationPage, readPaginationPage, resolvePaginationPage } from '../../../../shared/navigation/pagination-query.utils';
+import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
+import { profileDayFormatter } from '../../../../shared/platform/profile-calendar-day';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { PublicCategoryFilterComponent } from '../../components/public-category-filter/public-category-filter';
 import { PublicRecipeNavigationComponent } from '../../components/public-navigation/public-navigation';
-import { CatalogDiaryFacade } from '../../lib/catalog-diary.facade';
+import { CatalogDiaryFacade, mealTypeAt } from '../../lib/catalog-diary.facade';
 import {
     CALORIE_PRESETS,
     CATALOG_SEARCH_LIMIT,
@@ -39,7 +55,6 @@ import { normalizeRecipeLanguage } from '../../lib/recipe-language.utils';
 import type { PublicRecipe, PublicRecipeFilters } from '../../models/public-recipe.data';
 import { CatalogBalanceComponent } from './catalog-balance';
 import { CatalogResultsComponent } from './catalog-results';
-const HALF_PORTION = 0.5;
 const SEARCH_DELAY_MS = 350;
 const FAST = '15';
 
@@ -80,6 +95,8 @@ export class PublicRecipeCatalogComponent {
     private readonly facade = inject(PublicRecipesFacade);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+    private readonly document = inject(DOCUMENT);
+    private readonly browser = inject(BrowserWindowService);
     protected readonly owner = computed(() => (this.auth.isAuthenticated() ? this.auth.getUserId() : null));
     protected readonly expanded = signal(false);
     protected readonly maxLength = CATALOG_SEARCH_LIMIT;
@@ -93,6 +110,17 @@ export class PublicRecipeCatalogComponent {
     public readonly page = input(undefined, { transform: firstQueryValue });
     public readonly saved = input(undefined, { transform: firstQueryValue });
     public readonly match = input(undefined, { transform: firstQueryValue });
+    public readonly meal = input(undefined, { transform: firstQueryValue });
+    private readonly selectedMeal = computed(() => normalizeMealType(this.meal()));
+    private readonly autoClock = computed(() => {
+        if (this.selectedMeal() !== null || this.owner() === null || this.match() === '0' || this.goals.remaining() === null) {
+            return null;
+        }
+        return { calendar: profileDayFormatter(this.goals.zone()), day: this.goals.day() };
+    });
+    private readonly instant = linkedSignal({ source: this.autoClock, computation: () => new Date() });
+    protected readonly mealType = computed(() => this.selectedMeal() ?? mealTypeAt(this.instant(), this.autoClock()?.calendar ?? null));
+    private readonly snack = computed(() => this.mealType() === 'SNACK');
     public readonly maxCalories = input(undefined, { transform: firstQueryValue });
     public readonly minProtein = input(undefined, { transform: firstQueryValue });
     protected readonly appLanguage = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
@@ -168,13 +196,15 @@ export class PublicRecipeCatalogComponent {
             if (filters.match && this.goals.loading()) {
                 return undefined;
             }
+            const remaining = filters.match ? this.goals.remaining() : null;
             return {
                 query: { ...queryFilters(filters), page: readPaginationPage(this.page() ?? null) },
-                remaining: filters.match ? this.goals.remaining() : null,
+                remaining,
+                snack: remaining !== null && this.snack(),
                 owner: filters.saved ? this.owner() : null,
             };
         },
-        stream: ({ params }) => this.lookup(params.query, params.remaining),
+        stream: ({ params }) => this.lookup(params.query, params.remaining, params.snack),
     });
     private readonly current = computed(() => (this.catalog.hasValue() ? this.catalog.value() : null));
     protected readonly failed = computed(() => !this.pendingDraft() && this.catalog.error() !== undefined);
@@ -187,6 +217,7 @@ export class PublicRecipeCatalogComponent {
     });
     protected readonly results = this.retained.asReadonly();
     public constructor() {
+        this.watchMealTime();
         toObservable(this.filters)
             .pipe(skip(1), debounceTime(SEARCH_DELAY_MS), takeUntilDestroyed())
             .subscribe(() => {
@@ -227,6 +258,36 @@ export class PublicRecipeCatalogComponent {
         });
     }
 
+    private watchMealTime(): void {
+        const view = this.document.defaultView;
+        if (view === null || !this.browser.isAvailable()) {
+            return;
+        }
+        effect(onCleanup => {
+            const clock = this.autoClock();
+            if (clock === null) {
+                return;
+            }
+            const refresh = (): void => {
+                if (this.document.visibilityState === 'visible') {
+                    this.instant.set(new Date());
+                }
+            };
+            // Meal boundaries fall on whole profile hours, including in zones with fractional UTC offsets.
+            const now = this.instant();
+            const minute = fastingMinute(now, clock.calendar?.resolvedOptions().timeZone) % MINUTES_PER_HOUR;
+            const delay = MS_PER_HOUR - minute * MS_PER_MINUTE - (now.getTime() % MS_PER_MINUTE);
+            const timer = this.browser.setTimeout(refresh, delay);
+            this.document.addEventListener('visibilitychange', refresh);
+            view.addEventListener('focus', refresh);
+            onCleanup(() => {
+                this.browser.clearTimeout(timer);
+                this.document.removeEventListener('visibilitychange', refresh);
+                view.removeEventListener('focus', refresh);
+            });
+        });
+    }
+
     private options(presets: string[], empty: string, key: string): Array<{ value: string; label: string }> {
         this.appLanguage();
         return [
@@ -235,16 +296,9 @@ export class PublicRecipeCatalogComponent {
         ];
     }
 
-    private lookup(query: PublicRecipeFilters, remaining: CatalogNutrition | null): Observable<CatalogResults> {
-        return this.facade.query(catalogQuery(query, remaining)).pipe(
-            switchMap(page => {
-                if (remaining !== null && page.totalItems === 0 && remaining.calories > 0) {
-                    return this.facade
-                        .query(catalogQuery(query, remaining, HALF_PORTION))
-                        .pipe(map(half => ({ page: half, portions: HALF_PORTION, remaining })));
-                }
-                return of({ page, portions: 1, remaining });
-            }),
+    private lookup(query: PublicRecipeFilters, remaining: CatalogNutrition | null, snack: boolean): Observable<CatalogResults> {
+        return this.facade.query(catalogQuery(query, remaining, snack)).pipe(
+            map(page => ({ page, remaining })),
             switchMap(result => {
                 if (remaining === null || result.page.totalItems > 0) {
                     return of(result);
@@ -270,7 +324,8 @@ export class PublicRecipeCatalogComponent {
     }
 
     protected async addAsync(recipe: PublicRecipe, portions: number): Promise<void> {
-        if (await this.diary.chooseAsync(recipe, this.goals.remaining(), portions)) {
+        const mealType = (this.results()?.remaining ?? null) === null ? undefined : this.mealType();
+        if (await this.diary.chooseAsync(recipe, this.goals.remaining(), portions, mealType)) {
             this.catalog.reload();
         }
     }
@@ -283,8 +338,13 @@ export class PublicRecipeCatalogComponent {
         this.writePage(index + 1);
     }
 
-    private writePage(page: number, replaceUrl = false): void {
-        void this.router.navigate([], { relativeTo: this.route, queryParams: catalogParams(this.filters(), page), replaceUrl });
+    protected changeMeal(meal: MealTypeOption): void {
+        this.writePage(1, false, meal);
+    }
+
+    private writePage(page: number, replaceUrl = false, meal = this.selectedMeal()): void {
+        const queryParams = { ...catalogParams(this.filters(), page), meal };
+        void this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl });
     }
 
     protected apply(patch: Partial<CatalogFilters>): void {

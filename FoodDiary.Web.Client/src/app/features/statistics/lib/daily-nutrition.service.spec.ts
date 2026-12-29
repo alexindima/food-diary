@@ -20,7 +20,7 @@ describe('DailyNutritionService', () => {
         );
         TestBed.configureTestingModule({ providers: [{ provide: StatisticsService, useValue: { getSummary } }] });
         const result = await firstValueFrom(TestBed.inject(DailyNutritionService).remaining(day, zone));
-        expect(result).toEqual({ calories: 250, protein: 15, fat: -4, carbs: 61 });
+        expect(result).toEqual({ calorieGoal: 2000, calories: 250, protein: 15, fat: -4, carbs: 61 });
         expect(getSummary).toHaveBeenCalledWith(
             expect.objectContaining({
                 timeZoneId: zone,
@@ -37,18 +37,40 @@ describe('DailyNutritionService', () => {
         const getSummary = vi.fn().mockReturnValue(of({ days: [goals], nutrition }));
         TestBed.configureTestingModule({ providers: [{ provide: StatisticsService, useValue: { getSummary } }] });
         const service = TestBed.inject(DailyNutritionService);
-        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({ calories: -100, protein: -6, fat: -10, carbs: -4.5 });
+        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({
+            calorieGoal: 2000,
+            calories: -100,
+            protein: -6,
+            fat: -10,
+            carbs: -4.5,
+        });
     });
 
     it('distinguishes a scheduled zero on a day without meals from missing goals and a missing snapshot', async () => {
         const getSummary = vi
             .fn()
+            .mockReturnValueOnce(of({ days: [{ ...goals, calorieGoal: 0 }], nutrition: [empty] }))
+            .mockReturnValueOnce(of({ days: [{ ...goals, calorieGoal: null }], nutrition: [empty] }))
             .mockReturnValueOnce(of({ days: [{ ...goals, fatGoal: 0 }], nutrition: [empty] }))
             .mockReturnValueOnce(of({ days: [{ ...goals, fatGoal: null }], nutrition: [empty] }))
             .mockReturnValueOnce(of({ days: [], nutrition: [] }));
         TestBed.configureTestingModule({ providers: [{ provide: StatisticsService, useValue: { getSummary } }] });
         const service = TestBed.inject(DailyNutritionService);
-        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({ calories: 2000, protein: 135, fat: 0, carbs: 190 });
+        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({
+            calorieGoal: 0,
+            calories: 0,
+            protein: 135,
+            fat: 70,
+            carbs: 190,
+        });
+        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toBeNull();
+        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({
+            calorieGoal: 2000,
+            calories: 2000,
+            protein: 135,
+            fat: 0,
+            carbs: 190,
+        });
         await expect(firstValueFrom(service.remaining(day, zone))).resolves.toBeNull();
         await expect(firstValueFrom(service.remaining(day, zone))).rejects.toThrow('Daily nutrition summary unavailable');
     });

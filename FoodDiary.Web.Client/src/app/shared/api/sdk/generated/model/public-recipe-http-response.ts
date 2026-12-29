@@ -10,6 +10,8 @@
 import { PublicRecipeStepHttpResponse } from './public-recipe-step-http-response';
 
 export interface PublicRecipeHttpResponse {
+    alternatePortions?: number | null;
+    alternateReason?: string | null;
     authorName?: string | null;
     category?: string | null;
     cookTime?: number | null;
@@ -21,7 +23,10 @@ export interface PublicRecipeHttpResponse {
     missingIngredientCount?: number;
     missingIngredientNames?: Array<string>;
     name?: string;
+    portionGroup?: string | null;
+    portionReason?: string | null;
     prepTime?: number | null;
+    recommendedPortions?: number | null;
     servingRevision?: string | null;
     servings?: number;
     steps?: Array<PublicRecipeStepHttpResponse>;

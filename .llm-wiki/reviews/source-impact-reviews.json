@@ -84,14 +84,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "42c45f166b25d64432ed460564e6c7aff287e0a50683ab49bbf9c413467a840a",
-          "reviewReason": "The generated user SDK supports an optional Idempotency-Key on planned meal creation, the optional shopping day bounds and weekly nutrition and measurement fields. The meal plan schedule operations retain their paths and tags. Generated SDK ownership and update commands are unchanged."
+          "sha256": "f3a1bf0fc4bc6692a4a0e0e7ed5f399f90b9f18ef8857525ff790085e00e5335",
+          "reviewReason": "Compared the merged user OpenAPI export to master and the generated public recipe request and response models. Three optional search inputs and five optional nullable response fields pass through the existing recipe adapter. Planned meal idempotency, shopping day bounds, weekly data, client ownership and SDK generation remain unchanged."
         }
       ],
-      "reason": "The generated user SDK supports an optional Idempotency-Key on planned meal creation, the optional shopping day bounds and weekly nutrition and measurement fields. The meal plan schedule operations retain their paths and tags. Generated SDK ownership and update commands are unchanged.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:28:16.7076847Z"
+      "reason": "Compared the merged user OpenAPI export to master and the generated public recipe request and response models. Three optional search inputs and five optional nullable response fields pass through the existing recipe adapter. Planned meal idempotency, shopping day bounds, weekly data, client ownership and SDK generation remain unchanged.",
+      "baseRef": "51501a75dce58b37623daa6fef6b64b733f56788",
+      "gitHead": "51501a75dce58b37623daa6fef6b64b733f56788",
+      "reviewedAtUtc": "2026-12-29T13:33:20.3103028Z"
     },
     {
       "pageId": "module.mail-services",
@@ -597,8 +597,8 @@
         },
         {
           "path": ".llm-wiki/policies/api-compatibility-acceptance.json",
-          "sha256": "80b0e12d9b1fb8e45af7a39bda3b34283431a12c3650572ea5232f71ad777f8b",
-          "reviewReason": "The approved transition matches both snapshot pairs, including the schedule revision, recipe search limit of 256 and required fasting week. The contract guide records optional Idempotency-Key handling with cached replay for POST /api/v1/meals/planned. Schedule actions retain their routes. Client ordering and acceptance checks remain unchanged."
+          "sha256": "44ad981df1de76520616eb4f5d968575357438d1450ca3e1b353bad8737790e0",
+          "reviewReason": "The merged full snapshot adds only optional smartPortions, snack and snackCalories request fields and five optional nullable recommendation fields. The schedule revision, recipe search limit of 256, fasting week and existing headers and routes are unchanged from the merge base. Existing clients omit the new inputs. The accepted release comparison still lists those same three changes from 4c23f22927. Only the OpenAPI afterSha256 value was updated for the combined snapshot. Verification applied all three accepted changes with no unaccepted breaking changes or new behavioral restrictions."
         },
         {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
@@ -607,14 +607,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "043aa2e3371ed73bf6b7bdaf65339b87a5557607f695561849f226ff6ed6567f",
-          "reviewReason": "The approved transition matches both snapshot pairs, including the schedule revision, recipe search limit of 256 and required fasting week. The contract guide records optional Idempotency-Key handling with cached replay for POST /api/v1/meals/planned. Schedule actions retain their routes. Client ordering and acceptance checks remain unchanged."
+          "sha256": "4d2bb5d578dacc2853e72dddc7e9ac051e1dc1148bd7d3cb7671700217166291",
+          "reviewReason": "The merged full snapshot adds only optional smartPortions, snack and snackCalories request fields and five optional nullable recommendation fields. The schedule revision, recipe search limit of 256, fasting week and existing headers and routes are unchanged from the merge base. Existing clients omit the new inputs. The accepted release comparison still lists those same three changes from 4c23f22927. Only the OpenAPI afterSha256 value was updated for the combined snapshot. Verification applied all three accepted changes with no unaccepted breaking changes or new behavioral restrictions."
         }
       ],
-      "reason": "The approved transition matches both snapshot pairs, including the schedule revision, recipe search limit of 256 and required fasting week. The contract guide records optional Idempotency-Key handling with cached replay for POST /api/v1/meals/planned. Schedule actions retain their routes. Client ordering and acceptance checks remain unchanged.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:37:44.8907769Z"
+      "reason": "The merged full snapshot adds only optional smartPortions, snack and snackCalories request fields and five optional nullable recommendation fields. The schedule revision, recipe search limit of 256, fasting week and existing headers and routes are unchanged from the merge base. Existing clients omit the new inputs. The accepted release comparison still lists those same three changes from 4c23f22927. Only the OpenAPI afterSha256 value was updated for the combined snapshot. Verification applied all three accepted changes with no unaccepted breaking changes or new behavioral restrictions.",
+      "baseRef": "51501a75dce58b37623daa6fef6b64b733f56788",
+      "gitHead": "51501a75dce58b37623daa6fef6b64b733f56788",
+      "reviewedAtUtc": "2026-12-29T13:33:20.9256270Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

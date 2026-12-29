@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3511,
+    "typescriptFiles": 3514,
     "symbols": 1113,
     "routes": 123,
     "features": 48,
-    "specs": 1088,
+    "specs": 1090,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -1703,6 +1703,7 @@
         "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/pages/manage/recipe-add/recipe-add.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/pages/manage/recipe-edit/recipe-edit.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog-favorites-route.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.spec.ts",
@@ -7839,7 +7840,7 @@
       "role": "Component",
       "selector": "fd-catalog-portion",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/catalog-portion/catalog-portion.ts",
-      "line": 45
+      "line": 55
     },
     {
       "name": "PublicRecipeQrDialogComponent",
@@ -8014,21 +8015,21 @@
       "role": "Component",
       "selector": "fd-catalog-balance",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.ts",
-      "line": 16
+      "line": 19
     },
     {
       "name": "CatalogResultsComponent",
       "role": "Component",
       "selector": "fd-catalog-results",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.ts",
-      "line": 31
+      "line": 29
     },
     {
       "name": "PublicRecipeCatalogComponent",
       "role": "Component",
       "selector": "fd-public-recipe-catalog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.ts",
-      "line": 72
+      "line": 87
     },
     {
       "name": "PublicRecipeDetailComponent",
@@ -10403,8 +10404,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5627,
-      "russianProperties": 5627,
+      "englishProperties": 5638,
+      "russianProperties": 5638,
       "countsMatch": true
     },
     {

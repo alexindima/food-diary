@@ -11,6 +11,17 @@
             {{ `${key}MATCH` | translate
             }}<fd-ui-switch [checked]="match()" [ariaLabel]="`${key}MATCH` | translate" (checkedChange)="match.set($event)" />
         </div>
+        @if (mealTypes(); as options) {
+            <fd-ui-select
+                class="meal-picker"
+                appearance="text"
+                size="sm"
+                [ariaLabel]="'MEAL_MANAGE.MEAL_TYPE_LABEL' | translate"
+                [options]="options"
+                [value]="mealType()"
+                (optionSelected)="mealType.set($event.value)"
+            />
+        }
     </div>
     @if (balance) {
         <div class="balance-values">

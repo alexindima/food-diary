@@ -14,6 +14,11 @@ public static class PublicRecipeHttpMappings {
             step.Images, step.Ingredients.Select(item => new PublicRecipeIngredientHttpResponse(item.Name, item.Amount,
                 item.Unit, item.AmountText, item.RecipeId, item.IsAvailable) { ProductId = item.ProductId }).ToArray())).ToArray()) {
         ServingRevision = recipe.ServingRevision,
+        RecommendedPortions = recipe.Suggestion?.Portions,
+        AlternatePortions = recipe.Suggestion?.AlternatePortions,
+        PortionGroup = recipe.Suggestion?.Group,
+        PortionReason = recipe.Suggestion?.Reason,
+        AlternateReason = recipe.Suggestion?.AlternateReason,
         AuthorName = recipe.AuthorName,
         UnknownNutrients = recipe.UnknownNutrients,
         Language = recipe.Language,

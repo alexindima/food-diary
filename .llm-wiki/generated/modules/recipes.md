@@ -93,13 +93,13 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Recipe, RecipeIngredient, RecipeStep
-- Public contract files: 43
+- Public contract files: 44
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 43
+- Public contract types: 44
 - Interfaces: 18
 - DTO/read-model/projection types: 1
 - Enums: 1
@@ -138,13 +138,13 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `record RecipeModerationImage`
 - `record RecipeModerationItem`
 - `record RecipeModerationPage`
-- ... 13 more type(s)
+- ... 14 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 60 matching test files across 6 layers.
+Showing 30 of 61 matching test files across 6 layers.
 - [application] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/ApplicationDependencyInjectionTests.cs`
 - [domain] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/RecipeCategoryTests.cs`
 - [presentation] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Presentation.Tests/CatalogRecipeHttpMappingsTests.cs`

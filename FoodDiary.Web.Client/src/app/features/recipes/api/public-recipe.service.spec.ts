@@ -47,6 +47,22 @@ const categorizedRecipe: PublicRecipeHttpResponse = {
     ],
 };
 
+const smartCriteria = {
+    page: 1,
+    category: '',
+    search: 'rice',
+    smartPortions: true,
+    snack: false,
+    snackCalories: 200,
+    remainingCalories: 480,
+    remainingProtein: 30,
+    remainingFat: 15,
+    remainingCarbs: 56,
+    maxCaloriesPerServing: 500,
+    minProteinPerServing: 15,
+    favoritesOnly: true,
+};
+
 describe('PublicRecipeService', () => {
     let service: PublicRecipeService;
     let http: HttpTestingController;
@@ -67,6 +83,27 @@ describe('PublicRecipeService', () => {
         expect(request.request.params.get('maxTotalTime')).toBe('30');
         expect(request.request.params.has('includePublic')).toBe(false);
         request.flush({ data: [], totalItems: 0, totalPages: 0, page: 2, limit: 20 });
+    });
+    it('posts daily targets privately and preserves a missing snack alternative and the original revision', async () => {
+        const result = firstValueFrom(service.query(smartCriteria));
+        const request = http.expectOne({ method: 'POST', url: `${environment.apiUrls.recipes}/public/search` });
+        expect(request.request.body).toEqual({ ...smartCriteria, category: undefined, limit: 20 });
+        const suggestion = {
+            servingRevision: 'original',
+            recommendedPortions: 0.75,
+            alternatePortions: null,
+            portionGroup: 'protein',
+            portionReason: 'calories',
+            alternateReason: null,
+        };
+        request.flush({
+            data: [{ ...categorizedRecipe, ...suggestion, missingIngredientCount: 0, totalCalories: 1120 }],
+            totalItems: 1,
+            totalPages: 1,
+            page: 1,
+            limit: 20,
+        });
+        await expect(result).resolves.toMatchObject({ data: [{ ...suggestion, totalCalories: 1120, servings: 2 }] });
     });
     it('propagates not-found instead of pretending a private recipe is public', () => {
         const error = vi.fn();

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5772,
-    "symbols": 5759,
+    "sourceFiles": 5776,
+    "symbols": 5764,
     "interfaceImplementationLinks": 268,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2916,
+      "class": 2918,
       "enum": 90,
       "interface": 531,
-      "record": 2049,
+      "record": 2052,
       "record class": 5,
       "record struct": 158,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2590,
+      "Other": 2595,
       "Query": 362,
       "QueryHandler": 270,
       "ReadModelRepository": 33,
@@ -2289,6 +2289,13 @@
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
       "line": 13
+    },
+    {
+      "name": "Hit",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
+      "line": 14
     },
     {
       "name": "RecipeUsageQuery",
@@ -29637,7 +29644,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Application/Models/PublicRecipeModel.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "PublicRecipeStepModel",
@@ -29763,7 +29770,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetPublicRecipesQueryValidator",
@@ -30032,6 +30039,13 @@
       "line": 3
     },
     {
+      "name": "RecipePortionSuggestion",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Contracts/Models/RecipePortionSuggestion.cs",
+      "line": 4
+    },
+    {
       "name": "RecipeQueryFilters",
       "kind": "record",
       "role": "Other",
@@ -30253,6 +30267,27 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Domain/Nutrition/RecipeNutritionValues.cs",
+      "line": 3
+    },
+    {
+      "name": "RecipePortion",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortion.cs",
+      "line": 3
+    },
+    {
+      "name": "RecipePortionPolicy",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortionPolicy.cs",
+      "line": 5
+    },
+    {
+      "name": "RecipeServingBasis",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingBasis.cs",
       "line": 3
     },
     {

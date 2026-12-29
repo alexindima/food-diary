@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 
 namespace FoodDiary.Modules.Recipes.Application.Models;
 
@@ -11,6 +12,7 @@ public sealed record PublicRecipeModel(
     IReadOnlyList<PublicRecipeStepModel> Steps) {
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public string? ServingRevision { get; init; }
+    public RecipePortionSuggestion? Suggestion { get; init; }
     public string? AuthorName { get; init; }
     public string Language { get; init; } = "en";
     public IReadOnlyList<string> MissingIngredientNames { get; init; } = [];

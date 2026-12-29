@@ -16,11 +16,41 @@ namespace FoodDiary.Modules.Recipes.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class PublicRecipeQueryTests {
+    [Theory]
+    [InlineData(true, true, 200d, 80d, true)]
+    [InlineData(true, false, 0d, 0d, true)]
+    [InlineData(true, false, 400d, null, false)]
+    [InlineData(true, true, null, 80d, false)]
+    [InlineData(true, true, 400d, -1d, false)]
+    [InlineData(true, true, 400d, double.PositiveInfinity, false)]
+    [InlineData(true, false, 400d, double.NaN, false)]
+    [InlineData(false, true, 400d, null, false)]
+    [InlineData(false, false, 400d, 200d, false)]
+    public void Catalog_RequiresExplicitBudgetsForSmartPortions(
+        bool smart, bool snack, double? calories, double? cap, bool valid) {
+        var criteria = new RecipeServingFilters(RemainingCalories: calories, SmartPortions: smart, Snack: snack, SnackCalories: cap);
+        var query = new GetPublicRecipesQuery(1, 20, Search: null, Category: null, MaxTotalTime: null, Serving: criteria);
+        Assert.Equal(valid, new GetPublicRecipesQueryValidator().Validate(query).IsValid);
+    }
+
+    [Fact]
+    public void Projection_PortionRecommendationIsSpecificToTheSearchAndDoesNotChangeTheRecipeRevision() {
+        var recipe = Recipe.Create(UserId.New(), "Soup", 3);
+        RecipeOverviewReadItem raw = TestRecipeOverview.From(recipe, recipe.UserId);
+        var suggestion = new RecipePortionSuggestion(1.25, "protein", "protein", 0.5, "snack");
+        PublicRecipeModel result = (raw with { Suggestion = suggestion }).ToPublicModel();
+        Assert.Multiple(
+            () => Assert.Equal(suggestion, result.Suggestion),
+            () => Assert.Equal(raw.ServingRevision, result.ServingRevision),
+            () => Assert.Equal(3, result.Servings),
+            () => Assert.Null(raw.ToPublicModel().Suggestion));
+    }
+
     [Fact]
     public async Task Catalog_AnonymousFavoritesCannotFallBackToAllRecipes() {
         IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
         var query = new GetPublicRecipesQuery(1, 20, Search: null, Category: null, MaxTotalTime: null, FavoritesOnly: true);
-        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, new TestReadSnapshot()).Handle(query, CancellationToken.None);
+        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, Substitute.For<IRecipeNutritionReadService>(), new TestReadSnapshot()).Handle(query, CancellationToken.None);
         Assert.Empty(ResultAssert.Success(result).Data);
         Assert.Empty(read.ReceivedCalls());
     }
@@ -33,7 +63,7 @@ public sealed class PublicRecipeQueryTests {
         var query = new GetPublicRecipesQuery(1, 20, Search: null, Category: null, MaxTotalTime: null, Serving: criteria, FavoritesOnly: true, ViewerId: viewer.Value);
         read.GetPagedAsync(UserId.Empty, includePublic: true, 1, 20, Arg.Any<RecipeQueryFilters>(), Arg.Any<CancellationToken>())
             .Returns((Array.Empty<RecipeOverviewReadItem>(), 0));
-        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, new TestReadSnapshot()).Handle(query, CancellationToken.None);
+        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, Substitute.For<IRecipeNutritionReadService>(), new TestReadSnapshot()).Handle(query, CancellationToken.None);
         Assert.Empty(ResultAssert.Success(result).Data);
         await read.Received(1).GetPagedAsync(UserId.Empty, includePublic: true, 1, 20,
             Arg.Is<RecipeQueryFilters>(filters => filters.Serving == criteria && filters.FavoriteOwnerId == viewer), Arg.Any<CancellationToken>());
@@ -120,7 +150,7 @@ public sealed class PublicRecipeQueryTests {
         read.GetPagedAsync(UserId.Empty, includePublic: true, 2, 20, Arg.Any<RecipeQueryFilters>(), Arg.Any<CancellationToken>())
             .Returns(((IReadOnlyList<RecipeOverviewReadItem>)[TestRecipeOverview.From(recipe, UserId.Empty)], 41));
 
-        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, new TestReadSnapshot())
+        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, Substitute.For<IRecipeNutritionReadService>(), new TestReadSnapshot())
             .Handle(new GetPublicRecipesQuery(2, 20, "Soup", "Dinner", 30, "fastest"), CancellationToken.None);
 
         PagedResponse<PublicRecipeModel> page = ResultAssert.Success(result);

@@ -7,10 +7,10 @@ import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
 import { type CatalogNutrition, servingNutrition } from '../../lib/catalog-nutrition';
+import { portionLabel } from '../../lib/catalog-portion-label';
 import { recipeIllustration } from '../../lib/recipe-illustration';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 
-const HALF_SERVING = 0.5;
 const PERCENT = 100;
 const MIN_PROTEIN_SHARE = 20;
 
@@ -85,8 +85,14 @@ export class PublicRecipeCardComponent {
     protected readonly canAdd = computed(() => this.allowAdd() && this.nutrition() !== null);
     protected readonly showFooter = computed(() => this.canAdd() || this.summary() !== null);
     protected readonly favoriteLabel = computed(() => (this.saved() ? 'PUBLIC_RECIPES.UNSAVE' : 'PUBLIC_RECIPES.SAVE'));
-    protected readonly halfServing = computed(() => this.portions() === HALF_SERVING);
-    protected readonly portionKey = computed(() => (this.halfServing() ? 'PUBLIC_RECIPES.CARD.HALF' : 'PUBLIC_RECIPES.PER_SERVING'));
+    protected readonly showPortion = computed(() => (this.recipe().recommendedPortions ?? 0) > 0 || this.portions() !== 1);
+    protected readonly portionText = computed(() => portionLabel(this.portions()));
+    protected readonly portionKey = computed(() => {
+        if (this.portions() === 1) {
+            return 'PUBLIC_RECIPES.CARD.ONE';
+        }
+        return this.portions() > 1 ? 'PUBLIC_RECIPES.CARD.MULTIPLE' : 'PUBLIC_RECIPES.CARD.PORTION';
+    });
     protected readonly missingLabel = computed(() =>
         this.recipe().totalCalories === null ? 'PUBLIC_RECIPES.NO_NUTRITION' : 'PUBLIC_RECIPES.PARTIAL_SHORT',
     );

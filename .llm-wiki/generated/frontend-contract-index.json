@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "summary": {
     "components": 687,
-    "componentsWithoutDirectSpecs": 252,
-    "inputs": 2433,
-    "outputs": 787,
+    "componentsWithoutDirectSpecs": 251,
+    "inputs": 2435,
+    "outputs": 788,
     "apiCalls": 379,
     "templatesWithTranslations": 507,
     "translationKeys": 2870,
-    "consumerEdges": 1924,
+    "consumerEdges": 1925,
     "consumedComponents": 480,
     "unconsumedComponents": 206
   },
@@ -17829,6 +17829,11 @@
           "required": true
         },
         {
+          "name": "mealType",
+          "type": "MealTypeOption",
+          "required": true
+        },
+        {
           "name": "appLanguage",
           "type": "string",
           "required": true
@@ -17838,9 +17843,13 @@
         {
           "name": "matchChange",
           "type": "boolean"
+        },
+        {
+          "name": "mealTypeChange",
+          "type": "MealTypeOption"
         }
       ],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.spec.ts"
     },
     {
       "class": "CatalogPortionComponent",
@@ -18225,6 +18234,11 @@
         },
         {
           "name": "match",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "meal",
           "type": "",
           "required": false
         },
@@ -34421,13 +34435,13 @@
         "PUBLIC_RECIPES.CARD.ADD",
         "PUBLIC_RECIPES.CARD.CARBS",
         "PUBLIC_RECIPES.CARD.FAT",
-        "PUBLIC_RECIPES.CARD.HALF_BADGE",
         "PUBLIC_RECIPES.CARD.PROTEIN",
         "PUBLIC_RECIPES.FATS",
         "PUBLIC_RECIPES.KCAL",
         "PUBLIC_RECIPES.MIN",
         "PUBLIC_RECIPES.PARTIAL",
         "PUBLIC_RECIPES.PARTIAL_HINT",
+        "PUBLIC_RECIPES.PER_SERVING",
         "PUBLIC_RECIPES.PROTEINS"
       ]
     },
@@ -34515,6 +34529,7 @@
         "PUBLIC_RECIPES.PORTION.MINUTES",
         "PUBLIC_RECIPES.PORTION.MORE",
         "PUBLIC_RECIPES.PORTION.OVER",
+        "PUBLIC_RECIPES.PORTION.RESET",
         "PUBLIC_RECIPES.PORTION.UNAVAILABLE"
       ]
     },
@@ -34605,6 +34620,7 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.html",
       "keys": [
+        "MEAL_MANAGE.MEAL_TYPE_LABEL",
         "PUBLIC_RECIPES.RETRY"
       ]
     },
@@ -38051,10 +38067,12 @@
       "occurrences": 1,
       "inputsUsed": [
         "appLanguage",
-        "match"
+        "match",
+        "mealType"
       ],
       "outputsHandled": [
-        "matchChange"
+        "matchChange",
+        "mealTypeChange"
       ]
     },
     {
@@ -46135,7 +46153,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/catalog-portion/catalog-portion.html",
-      "occurrences": 4,
+      "occurrences": 5,
       "inputsUsed": [
         "ariaLabel",
         "disabled",
@@ -57795,6 +57813,24 @@
       ],
       "outputsHandled": [
         "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiSelectComponent",
+      "selector": "fd-ui-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "options",
+        "size",
+        "value"
+      ],
+      "outputsHandled": [
+        "optionSelected"
       ]
     },
     {

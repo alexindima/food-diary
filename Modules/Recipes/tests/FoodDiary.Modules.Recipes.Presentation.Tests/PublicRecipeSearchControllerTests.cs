@@ -3,6 +3,7 @@ using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Application.Queries.GetPublicRecipes;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Presentation.Controllers;
 using FoodDiary.Modules.Recipes.Presentation.Requests;
 using FoodDiary.Modules.Recipes.Presentation.Responses;
@@ -16,6 +17,31 @@ namespace FoodDiary.Modules.Recipes.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class PublicRecipeSearchControllerTests {
+    [Fact]
+    public async Task Search_SendsSmartSnackCriteriaAndReturnsBothSizesWithReasonsAsync() {
+        var item = new PublicRecipeModel(Guid.NewGuid(), "Rice", Description: null, Category: null, ImageUrl: null, [], PrepTime: null, CookTime: null, 2,
+            1120, 80, 32, 128, 0, 0, 0, []) {
+            Suggestion = new RecipePortionSuggestion(0.25, "balanced", "snack", 0.75, "calories"),
+        };
+        IRequest<Result<PagedResponse<PublicRecipeModel>>>? captured = null;
+        ISender sender = SubstituteSender.Create(
+            Result.Success(new PagedResponse<PublicRecipeModel>([item], 1, 20, 1, 1)), request => captured = request);
+        var controller = new PublicRecipesController(sender) {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+        var request = new PublicRecipeSearchHttpRequest(RemainingCalories: 480, SmartPortions: true, Snack: true, SnackCalories: 200);
+        OkObjectResult ok = Assert.IsType<OkObjectResult>(await controller.Search(request));
+        GetPublicRecipesQuery query = Assert.IsType<GetPublicRecipesQuery>(captured);
+        PublicRecipeHttpResponse result = Assert.Single(Assert.IsType<PagedHttpResponse<PublicRecipeHttpResponse>>(ok.Value).Data);
+        Assert.Multiple(
+            () => Assert.Equal(new RecipeServingFilters(RemainingCalories: 480, SmartPortions: true, Snack: true, SnackCalories: 200), query.Serving),
+            () => Assert.Equal(0.25, result.RecommendedPortions),
+            () => Assert.Equal(0.75, result.AlternatePortions),
+            () => Assert.Equal("balanced", result.PortionGroup),
+            () => Assert.Equal("snack", result.PortionReason),
+            () => Assert.Equal("calories", result.AlternateReason));
+    }
+
     [Theory]
     [InlineData(true, "soups", "soups")]
     [InlineData(true, "", null)]

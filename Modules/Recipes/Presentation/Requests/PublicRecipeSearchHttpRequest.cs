@@ -17,4 +17,7 @@ public sealed record PublicRecipeSearchHttpRequest(
     [OpenApiNumericRange(0)] double? RemainingProtein = null,
     [OpenApiNumericRange(0)] double? RemainingFat = null,
     [OpenApiNumericRange(0)] double? RemainingCarbs = null,
-    bool FavoritesOnly = false);
+    bool FavoritesOnly = false,
+    bool SmartPortions = false,
+    bool Snack = false,
+    [OpenApiNumericRange(0)] double? SnackCalories = null);

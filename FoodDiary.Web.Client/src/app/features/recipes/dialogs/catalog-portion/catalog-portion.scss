@@ -65,9 +65,12 @@
     .cover {
         height: clamp(5rem, 12dvh, 7rem);
     }
+    .macros,
+    .nutrition {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    }
     .nutrition {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--fd-space-xs) var(--fd-space-sm);
     }
     .nutrition > strong {
