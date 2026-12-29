@@ -120,6 +120,42 @@ test('escapes previously immutable install metadata without changing the PWA ide
     window.close();
 });
 
+test('serves Food Diary Local install metadata only in the live phone preview', () => {
+    const workspace = JSON.parse(readFileSync(new URL('../angular.json', import.meta.url), 'utf8'));
+    const { build, serve } = workspace.projects['food-diary-web-client'].architect;
+    const server = serve.configurations.local;
+    assert.equal(server.buildTarget, 'food-diary-web-client:build:local');
+    assert.equal(server.host, 'localhost');
+    assert.equal(serve.options.port, 4200);
+    assert.equal(server.hmr, true);
+    assert.equal(server.liveReload, true);
+    const shared = build.configurations.local;
+    assert.ok(!shared.serviceWorker && !build.options.serviceWorker, 'Live previews must not use a cached application shell.');
+    const proxy = JSON.parse(readFileSync(new URL('../' + server.proxyConfig, import.meta.url), 'utf8'));
+    assert.equal(proxy['/api/v1/**'].target, 'http://127.0.0.1:5300');
+    assert.equal(proxy['/hubs/**'].ws, true);
+    for (const config of [build.options, ...Object.values(build.configurations)]) {
+        assert.ok(!config.assets?.some(asset => asset.input === 'src/phone'));
+    }
+
+    const root = new URL('../src/phone/', import.meta.url);
+    const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', root), 'utf8'));
+    assert.equal(manifest.name, 'Food Diary Local');
+    assert.equal(manifest.short_name, 'Food Diary Local');
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.start_url, '/');
+    assert.equal(manifest.scope, '/');
+    assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable'));
+    for (const size of [192, 512]) {
+        const icon = manifest.icons.find(item => item.sizes === `${size}x${size}` && item.purpose === 'any');
+        assert.ok(icon?.src.startsWith('/assets/pwa/'));
+        const png = readFileSync(new URL(icon.src.slice('/assets/'.length), root));
+        assert.equal(png.toString('ascii', 1, 4), 'PNG');
+        assert.equal(png.readUInt32BE(16), size);
+        assert.equal(png.readUInt32BE(20), size);
+    }
+});
+
 test('publishes the notification icon and badge referenced by the push payload', () => {
     const sender = readFileSync(
         new URL('../../Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs', import.meta.url),

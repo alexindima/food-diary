@@ -1,11 +1,63 @@
 ---
 name: fooddiary-local-runtime
-description: Prepare or recover the complete local FoodDiary application for development or browser QA, including dependency readiness, frontend-to-API connectivity, and ownership of running processes. Use for local launch requests or environment blockers, not production operations.
+description: Prepare or recover the local FoodDiary application for development or browser QA. Includes Food Diary Local, phone PWA and Cloudflare live preview requests such as "запусти на телефоне". Covers dependency readiness, frontend-to-API connectivity and process ownership.
 ---
 
 # FoodDiary local runtime
 
 Return a working local application whose checkout, API, dependencies, and browser connections are known.
+
+## Shared desktop and phone development
+
+For "запусти локально", "перейди к локальной разработке" and Food Diary Local,
+build the client as specified in AGENTS.md and run
+`npm --prefix FoodDiary.Web.Client run start:local` in a persistent session.
+This single command starts or reuses the local API on 5300, one Angular server
+on http://localhost:4200 and the paired Cloudflare preview through port 4216.
+Do not launch a second frontend or API. Repeating the command reuses the managed
+session and can reconnect a failed tunnel. `start:phone` is an alias.
+
+The launcher retries a failed phone connection with delays of 5–60 seconds.
+It checks the public manifest every 30 seconds once online. Three consecutive
+Cloudflare 1033 responses replace the connector. A single failed probe leaves
+it running. An unexpected exit of an already ready Angular process triggers
+a frontend restart with the last requested phone mode.
+
+For parallel desktop QA, reuse the current session. A request to inspect the
+desktop layout does not request a phone shutdown. If the launcher itself must
+be restarted, preserve the active phone mode and loopback address.
+
+For "без телефона" use `npm --prefix FoodDiary.Web.Client run start:desktop`.
+With an existing session this disconnects only the phone. Desktop and phone
+use the same relative API paths and receive live updates from the same build.
+Use the desktop URL printed by the launcher and verify a real app API request.
+If another checkout occupies 4200, preserve it. When IPv6 localhost is occupied
+and IPv4 is free, pass `-- --ipv4` to explicitly bind to http://127.0.0.1:4200.
+Keep the port fixed and never route a different checkout through the tunnel.
+
+The named Cloudflare tunnel `fooddiary-local` must be free. This mode uses its own
+ingress file under the user's `.cloudflared/fooddiary-phone` and serves only
+`https://dev.fooddiary.club`. Never run the regular multi-host connector alongside it.
+Verify the public manifest names Food Diary Local, unpaired JS and API calls return
+403, and a paired browser can reach the app and the local API. WebMCP is disabled
+on the public host. Avoid opening the pairing page during a user's scan.
+
+On first use, open http://127.0.0.1:4217 on the PC. Ask the user to scan the
+one-time QR in Chrome on Android, install Food Diary Local and sign in with
+their local account. For an already installed app showing a pairing form,
+refresh the PC page and enter the six digits below the QR directly in the app.
+The QR and digits share one use and expire in ten minutes. Each refresh
+replaces both. Keep codes and pairing links out of logs, screenshots and chat. The same
+browser stays paired for 90 days across restarts. To reset all pairings, stop
+the preview and remove only `devices.json` in the phone profile on explicit request.
+
+Use `npm --prefix FoodDiary.Web.Client run stop:phone` to disconnect only the
+phone, or `npm --prefix FoodDiary.Web.Client run stop:local` to stop the managed
+session. A reused API stays running. Verify that the gateway and connector
+have stopped before switching tunnel profiles. Report desktop and phone
+availability separately if Cloudflare is unavailable.
+
+## Isolated tasks
 
 For an isolated task runtime, start with `scripts/Start-FoodDiaryTask.ps1` and
 `docs/ai/AI_DEVELOPMENT.md`. It prepares owned data, ports, configuration and
