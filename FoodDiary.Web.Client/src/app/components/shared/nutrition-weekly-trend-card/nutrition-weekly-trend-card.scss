@@ -299,7 +299,7 @@
 
 @media #{variables.$media-phone} {
     .nutrition-trend--interactive {
-        padding: var(--fd-space-sm) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);
+        padding: calc(var(--fd-space-sm) / 2) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);
 
         .nutrition-trend__header {
             display: grid;
@@ -331,7 +331,8 @@
         .nutrition-trend__range {
             grid-area: 1 / 3 / 3 / 4;
             align-self: start;
-            margin-block-start: calc(0px - var(--fd-space-xs));
+            margin-block-start: calc(var(--fd-space-micro) - var(--fd-space-xs));
+            --fd-segmented-toggle-surface-lift: var(--fd-space-micro);
         }
 
         fd-ui-trend-chart {

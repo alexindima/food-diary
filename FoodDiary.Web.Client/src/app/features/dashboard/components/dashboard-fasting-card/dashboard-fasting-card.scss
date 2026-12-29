@@ -277,6 +277,10 @@ button {
         --panel-padding: var(--fd-space-card-padding-x);
     }
 
+    .dashboard-fasting-card__scene {
+        padding-block-start: calc(var(--fd-space-sm) / 2);
+    }
+
     .dashboard-fasting-card__lower,
     fd-fasting-plan {
         padding-block-end: var(--fd-space-card-padding-y);

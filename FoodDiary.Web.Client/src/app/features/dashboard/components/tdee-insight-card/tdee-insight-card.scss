@@ -125,6 +125,10 @@
         padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
         gap: var(--fd-space-card-heading-gap);
 
+        &__heading:has(:where(.tdee-card__details[hidden])) {
+            min-height: var(--fd-size-control-xs);
+        }
+
         // Populated cards reserve the same space for the chart and its editor.
         &:has(.tdee-card__empty) {
             block-size: auto;

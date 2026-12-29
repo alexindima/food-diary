@@ -4,7 +4,7 @@
 @let action = `DASHBOARD.DAY_SUMMARY.${mode}` | translate;
 <section class="day-summary" [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.TITLE' | translate">
     <div class="overview">
-        <div class="heading">
+        <div class="heading fd-card-action-heading">
             <h2 class="fd-ui-card-title">
                 {{ (atEnd ? 'DASHBOARD.DAY_SUMMARY.TITLE' : 'DASHBOARD.DAY_SUMMARY.AS_OF') | translate: { time: time() } }}
             </h2>

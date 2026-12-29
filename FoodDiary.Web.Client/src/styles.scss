@@ -73,6 +73,29 @@ body.fd-scroll-lock {
         --fd-space-page-header-gap: var(--fd-space-page-card-gap);
         --fd-page-header-gap: var(--fd-space-page-card-gap);
     }
+
+    // Move a 44px row only as far as the 2px Modern inset allows.
+    // Shift the visible content the remaining 4px inside the touch target.
+    .fd-compact-cards .fd-card-action-heading:has(:where(fd-ui-button, a, fd-skeleton):not([hidden])) {
+        margin-block: calc(-1 * var(--fd-space-micro)) var(--fd-space-micro);
+        --title-shift: calc(-1 * var(--fd-space-xxs));
+    }
+
+    .fd-card-action-heading > :where(.fd-ui-card-title, fd-dashboard-widget-header, fd-skeleton) {
+        translate: 0 var(--title-shift);
+    }
+
+    .fd-compact-cards .fd-card-action-heading :is(a, button) {
+        min-block-size: var(--fd-size-control-touch);
+        padding-block-end: var(--fd-space-xs);
+    }
+
+    // A two-line heading already has its hit targets at the top edge.
+    .fd-compact-cards .fd-card-stacked-heading fd-ui-button button {
+        min-block-size: var(--fd-size-control-touch);
+        translate: 0 calc(var(--fd-space-sm) / 2);
+        padding-block-end: var(--fd-space-sm);
+    }
 }
 
 // Projected optional hosts belong to their page's Angular style scope.

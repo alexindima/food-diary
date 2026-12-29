@@ -12,7 +12,7 @@
             />
         }
         <div class="cycle-summary-card__overview" [attr.inert]="editing() ? '' : null">
-            <header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+            <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
                 <h3 class="cycle-summary-card__heading fd-ui-card-title fd-row fd-align-center fd-gap-xs">
                     <fd-ui-icon name="spa" />
                     {{ title }}
@@ -104,17 +104,8 @@
                 <fd-ui-icon name="spa" />
                 {{ title }}
             </h3>
-            <div class="fd-row fd-align-center fd-gap-md">
-                <svg class="cycle-summary-card__flower" viewBox="0 0 84 84" aria-hidden="true">
-                    <g fill="currentColor" opacity=".24">
-                        <ellipse cx="42" cy="42" rx="15" ry="40" />
-                        <ellipse cx="42" cy="42" rx="15" ry="40" transform="rotate(45 42 42)" />
-                        <ellipse cx="42" cy="42" rx="15" ry="40" transform="rotate(90 42 42)" />
-                        <ellipse cx="42" cy="42" rx="15" ry="40" transform="rotate(135 42 42)" />
-                    </g>
-                    <circle cx="42" cy="42" r="19" fill="var(--fd-bg-surface)" />
-                    <path d="M42 52 33 43 C26 35 37 28 42 36 C47 28 58 35 51 43Z" stroke="currentColor" stroke-width="2" fill="none" />
-                </svg>
+            <div class="fd-row fd-align-center fd-gap-card-content">
+                <span class="cycle-summary-card__illustration" aria-hidden="true"></span>
                 <div class="fd-stack fd-gap-xxs">
                     <strong class="fd-ui-action-text">{{ 'CYCLE_CARD.NO_DATA_TITLE' | translate }}</strong>
                     <span class="fd-ui-caption fd-ui-text-muted">{{ 'CYCLE_CARD.NO_DATA_BODY' | translate }}</span>

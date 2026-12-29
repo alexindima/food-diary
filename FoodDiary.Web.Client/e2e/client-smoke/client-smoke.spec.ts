@@ -1887,6 +1887,28 @@ const DASHBOARD_CYCLE_EAT_DAYS = 3;
 
 const DASHBOARD_PHONE_GUTTER = 8;
 const DASHBOARD_CARD_INSET = { modern: 6, classic: 8 } as const;
+const DASHBOARD_HEADING_SLACK = 4.5;
+
+async function expectPhoneActionHeadingsAsync(page: Page, inset: number): Promise<void> {
+    for (const [selector, title, action] of [
+        ['.day-summary', '.overview h2', '.info button'],
+        ['.hydration-card', '.dashboard-widget-header__title', '.hydration-card__history button'],
+        ['.nutrition-trend', '.dashboard-widget-header__title', '.dashboard-widget-header__help button'],
+        ['.weight-trend-card[data-measurement-kind="weight"]', 'h3', '.weight-trend-card__history'],
+        ['.weight-trend-card[data-measurement-kind="length"]', 'h3', '.weight-trend-card__history'],
+    ] as const) {
+        const card = page.locator(selector);
+        const control = card.locator(action);
+        await expect(control).toHaveCSS('height', '44px');
+        const frame = await dashboardBoundsAsync(card);
+        const heading = await dashboardBoundsAsync(card.locator(title));
+        const target = await dashboardBoundsAsync(control);
+        expect(heading.y - frame.y, selector).toBeGreaterThanOrEqual(0);
+        expect(heading.y - frame.y, selector).toBeLessThanOrEqual(inset + DASHBOARD_HEADING_SLACK);
+        expect(target.y, action).toBeGreaterThanOrEqual(frame.y);
+        expect(target.y + target.height, action).toBeLessThanOrEqual(frame.y + frame.height);
+    }
+}
 
 async function expectPhoneCardInsetsAsync(page: Page, inset: number): Promise<void> {
     const summary = page.locator('.day-summary');
@@ -1898,6 +1920,7 @@ async function expectPhoneCardInsetsAsync(page: Page, inset: number): Promise<vo
     }
     await expect(nutrient).toHaveCSS('padding-top', `${inset}px`);
     await expect(page.locator('.meal-timeline__list')).toHaveCSS('padding-left', `${inset}px`);
+    await expectPhoneActionHeadingsAsync(page, inset);
 }
 
 async function expectNoTapFlashAsync(controls: Locator): Promise<void> {
@@ -4017,6 +4040,7 @@ test.describe('dashboard regression measurement charts', () => {
         const cycle = page.locator('fd-cycle-summary-card');
         await cycle.scrollIntoViewIfNeeded();
         await expect(cycle.locator('fd-notice-banner')).toHaveCount(0);
+        await expect(cycle.locator('.cycle-summary-card__illustration')).toHaveCSS('background-image', /privacy\/cycle-calendar\.svg/u);
         await expectCompactDashboardActionsAsync(page);
         const advice = page.locator('fd-daily-advice-card');
         await advice.scrollIntoViewIfNeeded();

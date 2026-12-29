@@ -4,6 +4,7 @@
     --fd-segmented-toggle-active-background: var(--fd-bg-brand-tint-strong);
     --fd-segmented-toggle-active-color: var(--fd-color-primary-800);
     --fd-segmented-toggle-active-shadow: var(--fd-shadow-ring-inset-brand-strong);
+    --fd-segmented-toggle-surface-lift: 0%;
     --fd-segmented-toggle-padding-inline: max(14px, var(--fd-space-sm));
     --fd-segmented-toggle-item-min-width: 64px;
     --fd-segmented-toggle-item-min-width-sm: 58px;
@@ -193,6 +194,7 @@
             position: absolute;
             z-index: -1;
             inset-inline: 0;
+            translate: 0 calc(-1 * var(--fd-segmented-toggle-surface-lift));
             border-radius: inherit;
             pointer-events: none;
         }
@@ -208,7 +210,8 @@
             position: relative;
             isolation: isolate;
             min-height: var(--fd-size-control-touch);
-            padding-block: var(--surface-inset);
+            padding-block: calc(var(--surface-inset) - var(--fd-segmented-toggle-surface-lift))
+                calc(var(--surface-inset) + var(--fd-segmented-toggle-surface-lift));
             font-size: var(--fd-text-body-nano-size);
             background: transparent;
             box-shadow: var(--fd-shadow-none);

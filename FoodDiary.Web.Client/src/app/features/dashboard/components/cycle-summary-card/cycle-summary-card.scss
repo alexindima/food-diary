@@ -234,11 +234,15 @@
         }
     }
 
-    &__flower {
+    &__illustration {
         flex: none;
-        width: 26%;
-        max-width: var(--fd-size-icon-empty);
-        color: var(--cycle-accent);
+        align-self: stretch;
+        width: min(26%, 5rem);
+
+        // Let the transparent SVG edges use the row gaps while preserving the empty-state height.
+        min-block-size: calc(var(--fd-size-icon-empty) + 2 * var(--fd-space-xxs));
+        margin-block: calc(-1 * var(--fd-space-xxs));
+        background: url('/assets/images/privacy/cycle-calendar.svg') center / contain no-repeat;
     }
 }
 

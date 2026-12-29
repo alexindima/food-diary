@@ -289,7 +289,9 @@
     }
     .overview {
         --heading-height: var(--fd-size-control-touch);
-        gap: var(--fd-space-card-heading-gap);
+
+        // The raised row keeps its original slot. Reclaim 4px above the chart.
+        gap: calc(var(--fd-space-card-heading-gap) - var(--fd-space-xxs));
     }
 }
 
