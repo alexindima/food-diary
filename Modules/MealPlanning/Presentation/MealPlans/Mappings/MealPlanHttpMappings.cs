@@ -2,12 +2,14 @@ using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPla
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetActiveMealPlan;
-using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Requests;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.CreatePersonalMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.DeleteMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.GenerateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPlanById;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPlans;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.PreviewPersonalMealPlan;
+using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Requests;
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
 
 namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Mappings;
@@ -18,6 +20,23 @@ public static class MealPlanHttpMappings {
 
     public static FinishMealPlanCommand ToFinishMealPlanCommand(this FinishMealPlanHttpRequest request, Guid userId, Guid planId) =>
         new(userId, planId, request.ExpectedScheduleRevision);
+
+    extension(CreatePersonalMealPlanHttpRequest request) {
+        public PreviewPersonalMealPlanQuery ToPreviewQuery(Guid userId) => new(userId, request.Name, request.ToMeals());
+        public CreatePersonalMealPlanCommand ToCreateCommand(Guid userId) =>
+            new(userId, request.Name, request.ToMeals(), request.ExpectedRevision);
+
+        private PersonalPlanMealInput[] ToMeals() =>
+            [.. request.Meals.Select(meal => meal is null
+                ? new PersonalPlanMealInput(0, string.Empty, Guid.Empty, 0)
+                : new PersonalPlanMealInput(meal.Day, meal.MealType, meal.RecipeId, meal.Servings))];
+    }
+
+    extension(PersonalPlanPreviewModel preview) {
+        public PersonalPlanPreviewHttpResponse ToHttpResponse() => new(preview.Plan.ToHttpResponse(),
+            [.. preview.Ingredients.Select(item =>
+                new PersonalPlanIngredientHttpResponse(item.Name, item.Amount, item.Unit?.ToString(), item.Note))]);
+    }
 
     extension(Guid userId) {
         public GetActiveMealPlanQuery ToActiveMealPlanQuery() => new(userId);

@@ -11,6 +11,17 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
     // ADR 0037: immutable operation outcomes depend on the whole owner/operation key.
     // These receipts are not link tables and survive deletion of the recorded entry.
     private static readonly HashSet<string> AllowedCompositeKeyFacts = [with(StringComparer.Ordinal),
+        // ADR 0071. An operation ID is unique only within an owner. The charge and outcome
+        // describe the complete (UserId, OperationId) dispatch and survive conversation erasure.
+        "AssistantReceipt.Ambiguous",
+        "AssistantReceipt.InputTokens",
+        "AssistantReceipt.Microusd",
+        "AssistantReceipt.OutputTokens",
+        "AssistantReceipt.PriceVersion",
+        "AssistantReceipt.PromptVersion",
+        "AssistantReceipt.Published",
+        "AssistantReceipt.ReservedAtUtc",
+        "AssistantReceipt.Settled",
         "HydrationOperationReceipt.AmountMl",
         "HydrationOperationReceipt.EntryId",
         "HydrationOperationReceipt.TimestampUtc",
@@ -27,6 +38,11 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
     ];
 
     private static readonly HashSet<string> AllowedDocumentColumns = [with(StringComparer.Ordinal),
+        // ADRs 0070/0071. Each revision is one bounded, replaceable context. The independent
+        // allowance checkpoint survives a content wipe. Both are read and written atomically,
+        // with owner, revision and itemized dispatch receipts stored relationally.
+        "AssistantConversation.Content",
+        "AssistantConversation.Allowance",
         "BillingPayment.ProviderMetadataJson",
         "BillingSubscription.ProviderMetadataJson",
         "BillingWebhookEvent.PayloadJson",

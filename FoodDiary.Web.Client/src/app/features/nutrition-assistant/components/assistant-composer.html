@@ -1,0 +1,79 @@
+@if (vm.hasAllowance()) {
+    <div class="fd-stack fd-gap-sm" [attr.inert]="vm.busy() ? '' : null">
+        @if (vm.report() && vm.state()?.diaryEnabled) {
+            <fd-ui-checkbox
+                [formField]="fields.attachReport"
+                [label]="'NUTRITION_ASSISTANT.REPORT' | translate"
+                [hint]="'NUTRITION_ASSISTANT.REPORT_FIELDS' | translate"
+            />
+            <span role="status" [hidden]="!missingDiary()">{{ 'NUTRITION_ASSISTANT.REPORT_DIARY' | translate }}</span>
+        }
+        <div class="editor">
+            <fd-ui-textarea
+                [rows]="2"
+                [maximumLength]="limit"
+                [formField]="fields.text"
+                [label]="'NUTRITION_ASSISTANT.QUESTION' | translate"
+                [persistentPlaceholder]="hint() !== null"
+                [placeholder]="hint() ?? ('NUTRITION_ASSISTANT.PLACEHOLDER' | translate)"
+                (focusin)="revealComposer()"
+                (keydown)="useHintShortcut($event)"
+                (keydown.control.enter)="send()"
+                (keydown.meta.enter)="send()"
+            />
+            @if (hint()) {
+                <fd-ui-button
+                    class="insert-hint"
+                    variant="secondary"
+                    fill="outline"
+                    size="sm"
+                    [icon]="mobile() ? 'north_west' : undefined"
+                    [ariaLabel]="'NUTRITION_ASSISTANT.INSERT_REPLY' | translate"
+                    [title]="'NUTRITION_ASSISTANT.INSERT_REPLY' | translate"
+                    (click)="insertHint()"
+                    >{{ mobile() ? '' : ('NUTRITION_ASSISTANT.REPLY_TAB' | translate) }}</fd-ui-button
+                >
+            }
+        </div>
+        <div class="tools">
+            <div [hidden]="!vm.state()?.diaryEnabled">
+                <fd-ui-select
+                    size="sm"
+                    [formField]="fields.onceDiaryDays"
+                    [label]="'NUTRITION_ASSISTANT.ONCE' | translate"
+                    [options]="[
+                        { value: 0, label: 'NUTRITION_ASSISTANT.DEFAULT' | translate },
+                        { value: 1, label: 'NUTRITION_ASSISTANT.TODAY' | translate },
+                        { value: 7, label: 'NUTRITION_ASSISTANT.WEEK' | translate },
+                        { value: 28, label: 'NUTRITION_ASSISTANT.FOUR_WEEKS' | translate },
+                    ]"
+                />
+            </div>
+            <fd-ui-button
+                icon="send"
+                [loading]="vm.sending()"
+                [disabled]="!vm.canSend()"
+                [disabledReason]="(missingDiary() ? 'NUTRITION_ASSISTANT.REPORT_DIARY' : 'NUTRITION_ASSISTANT.QUESTION') | translate"
+                (click)="send()"
+                >{{ 'NUTRITION_ASSISTANT.SEND' | translate }}</fd-ui-button
+            >
+        </div>
+        <div class="details fd-row fd-wrap fd-gap-xs fd-ui-body-sm" aria-live="polite">
+            <span>{{ 'NUTRITION_ASSISTANT.TEXT' | translate }}</span>
+            <span [hidden]="!vm.days()">{{ 'NUTRITION_ASSISTANT.DIARY_USED' | translate: { days: vm.days() } }}</span>
+            <span [hidden]="!vm.state()?.settings?.includeGoals">{{ 'NUTRITION_ASSISTANT.GOALS' | translate }}</span>
+            <span [hidden]="!vm.state()?.settings?.memoryEnabled">{{ 'NUTRITION_ASSISTANT.MEMORY' | translate }}</span>
+            <span [hidden]="!vm.draft().attachReport">{{ 'SIDEBAR.WEEKLY_CHECK_IN' | translate }}</span>
+        </div>
+        <small [hidden]="!once()">{{ 'NUTRITION_ASSISTANT.ONCE_HELP' | translate }}</small>
+    </div>
+} @else {
+    <div class="fd-row fd-wrap fd-gap-sm fd-align-center">
+        <strong role="status">{{
+            (vm.state()?.remaining ? 'NUTRITION_ASSISTANT.DAILY_LIMIT' : 'NUTRITION_ASSISTANT.WEEKLY_LIMIT') | translate
+        }}</strong>
+        <fd-ui-button size="sm" variant="secondary" [loading]="vm.busy()" (click)="vm.refresh()">{{
+            'NUTRITION_ASSISTANT.REFRESH' | translate
+        }}</fd-ui-button>
+    </div>
+}

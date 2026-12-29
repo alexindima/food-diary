@@ -1,0 +1,47 @@
+<section class="fd-stack fd-gap-sm">
+    @if (shopping.confirmed()) {
+        <p role="status">{{ 'NUTRITION_ASSISTANT_ACTIONS.ADDED' | translate: { name: shopping.previewTarget()?.name } }}</p>
+        <a routerLink="/shopping-lists">{{ 'NUTRITION_ASSISTANT_ACTIONS.OPEN_SHOPPING' | translate }}</a>
+    } @else {
+        <p class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT_ACTIONS.SHOP_HINT' | translate }}</p>
+        <div class="fd-stack fd-gap-sm" [attr.inert]="shopping.busy() ? '' : null">
+            @for (row of rows(); track row.index) {
+                @if (fields[row.index]; as field) {
+                    <fd-ui-checkbox [formField]="field.selected">{{ row.name }}</fd-ui-checkbox>
+                    @if (row.selected) {
+                        <fd-ui-input
+                            size="sm"
+                            [formField]="field.amount"
+                            [maximumLength]="512"
+                            [label]="'NUTRITION_ASSISTANT_ACTIONS.QUANTITY' | translate: { name: row.name }"
+                        />
+                    }
+                }
+            }
+        </div>
+        <p role="alert" [hidden]="!shopping.message()">{{ 'NUTRITION_ASSISTANT_ACTIONS.SHOP_ERROR' | translate }}</p>
+        <fd-ui-button
+            type="button"
+            variant="secondary"
+            fill="outline"
+            [loading]="shopping.busy()"
+            [disabled]="!chosen().length"
+            [disabledReason]="'NUTRITION_ASSISTANT_ACTIONS.SHOP_HINT' | translate"
+            (click)="shopping.previewAsync()"
+        >
+            {{ 'NUTRITION_ASSISTANT_ACTIONS.CHOOSE_LIST' | translate }}
+        </fd-ui-button>
+        @if (shopping.previewTarget(); as target) {
+            <p>{{ 'NUTRITION_ASSISTANT_ACTIONS.TARGET' | translate: { name: target.name } }}</p>
+            <fd-ui-button
+                type="button"
+                [loading]="shopping.busy()"
+                [disabled]="!chosen().length"
+                [disabledReason]="'NUTRITION_ASSISTANT_ACTIONS.SHOP_HINT' | translate"
+                (click)="confirmAsync()"
+            >
+                {{ 'NUTRITION_ASSISTANT_ACTIONS.SHOP' | translate }}
+            </fd-ui-button>
+        }
+    }
+</section>

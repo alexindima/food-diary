@@ -30,6 +30,7 @@ import { MarketingSdk } from './api/marketing.service';
 import { MealPlansSdk } from './api/meal-plans.service';
 import { MealsSdk } from './api/meals.service';
 import { NotificationsSdk } from './api/notifications.service';
+import { NutritionAssistantSdk } from './api/nutrition-assistant.service';
 import { OpenFoodFactsSdk } from './api/open-food-facts.service';
 import { ProductsSdk } from './api/products.service';
 import { RecipesSdk } from './api/recipes.service';
@@ -81,6 +82,7 @@ import { WeightEntriesSdk } from './api/weight-entries.service';
         MealPlansSdk,
         MealsSdk,
         NotificationsSdk,
+        NutritionAssistantSdk,
         OpenFoodFactsSdk,
         ProductsSdk,
         RecipesSdk,

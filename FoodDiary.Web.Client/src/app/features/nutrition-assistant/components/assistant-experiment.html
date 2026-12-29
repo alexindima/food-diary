@@ -1,0 +1,37 @@
+<fd-ui-card>
+    <div class="fd-stack fd-gap-sm">
+        <strong>{{ 'NUTRITION_ASSISTANT.EXPERIMENT' | translate }}</strong>
+        @if (experiment(); as active) {
+            <span>{{ active.text }}</span>
+            <span class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT.REVIEW' | translate: { date: due() } }}</span>
+            @if (active.feedback) {
+                <span>{{ active.feedback }}</span>
+            }
+        }
+        <div class="fd-stack fd-gap-sm" [attr.inert]="vm.busy() ? '' : null">
+            <fd-ui-textarea
+                [formField]="fields.text"
+                [rows]="2"
+                [maximumLength]="limit()"
+                [label]="(experiment() ? 'NUTRITION_ASSISTANT.OUTCOME' : 'NUTRITION_ASSISTANT.PLAN') | translate"
+            />
+            <div class="fd-row fd-wrap fd-gap-xs fd-align-center">
+                <fd-ui-button
+                    size="sm"
+                    [disabled]="!hasText()"
+                    [disabledReason]="(experiment() ? 'NUTRITION_ASSISTANT.OUTCOME' : 'NUTRITION_ASSISTANT.PLAN') | translate"
+                    (click)="save()"
+                >
+                    {{ (experiment() ? 'NUTRITION_ASSISTANT.SAVE_FEEDBACK' : 'NUTRITION_ASSISTANT.TRY') | translate }}
+                </fd-ui-button>
+                @if (experiment()) {
+                    <fd-assistant-confirm
+                        label="NUTRITION_ASSISTANT.CLOSE_EXPERIMENT"
+                        description="NUTRITION_ASSISTANT.CLOSE_HELP"
+                        (confirmed)="vm.manage({ kind: 'closeExperiment' })"
+                    />
+                }
+            </div>
+        </div>
+    </div>
+</fd-ui-card>

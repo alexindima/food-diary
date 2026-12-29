@@ -22,6 +22,8 @@ export class FdUiTextareaComponent implements FormValueControl<string | number |
     public readonly id = input(`fd-ui-textarea-${uniqueId++}`);
     public readonly label = input<string>();
     public readonly placeholder = input<string>();
+    /** Show an empty field's placeholder even before focus, leaving its label visible above it. */
+    public readonly persistentPlaceholder = input(false);
     public readonly enterKeyHint = input<FdUiEnterKeyHint>();
     public readonly error = input<string | null>();
     public readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
@@ -47,7 +49,9 @@ export class FdUiTextareaComponent implements FormValueControl<string | number |
     protected readonly isFocused = signal(false);
 
     protected readonly sizeClass = computed(() => `fd-ui-textarea--size-${this.size()}`);
-    protected readonly shouldFloatLabel = computed(() => this.isFocused() || this.internalValue().trim().length > 0);
+    protected readonly shouldFloatLabel = computed(
+        () => this.isFocused() || this.internalValue().trim().length > 0 || this.persistentPlaceholder(),
+    );
     protected readonly hasError = computed(() => {
         const error = this.resolvedError();
 
@@ -57,7 +61,9 @@ export class FdUiTextareaComponent implements FormValueControl<string | number |
         () =>
             `fd-ui-textarea ${this.sizeClass()}${this.hasError() ? ' fd-ui-textarea--has-error' : ''}${this.shouldFloatLabel() ? ' fd-ui-textarea--floating' : ''}`,
     );
-    protected readonly shouldShowPlaceholder = computed(() => this.isFocused() && this.internalValue().trim().length === 0);
+    protected readonly shouldShowPlaceholder = computed(
+        () => (this.isFocused() || this.persistentPlaceholder()) && this.internalValue().trim().length === 0,
+    );
     protected readonly placeholderAttribute = computed(() => (this.shouldShowPlaceholder() ? (this.placeholder() ?? null) : null));
 
     protected onInput(value: string): void {

@@ -1,1 +1,3 @@
-<fd-recipe-manage [draft]="draft()" />
+@if (canEdit()) {
+    <fd-recipe-manage [draft]="draft()" [suggestion]="suggestion()" />
+}

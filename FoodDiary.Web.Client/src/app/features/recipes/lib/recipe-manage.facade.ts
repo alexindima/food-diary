@@ -30,6 +30,7 @@ import {
     RecipeLanguageDialogComponent,
     type RecipeLanguageDialogData,
 } from '../dialogs/recipe-language-dialog/recipe-language-dialog';
+import { parseRecipeAmount } from './recipe-amount';
 import { normalizeRecipeLanguage } from './recipe-language.utils';
 import { RecipeNavigationService } from './recipe-navigation.service';
 import { RecipePublicationService } from './recipe-publication.service';
@@ -103,7 +104,7 @@ export class RecipeManageFacade {
         );
     }
 
-    public applyItemSelection(foodGroup: RecipeIngredientSelectionTarget, selection: ItemSelection): void {
+    public applyItemSelection(foodGroup: RecipeIngredientSelectionTarget, selection: ItemSelection, amountText?: string | null): void {
         if (selection.type === 'Text') {
             foodGroup.patchValue({
                 textName: selection.name,
@@ -120,7 +121,9 @@ export class RecipeManageFacade {
         }
         if (selection.type === 'Product') {
             const food = selection.product;
-            const defaultAmount = food.defaultPortionAmount;
+            const proposed = parseRecipeAmount(amountText ?? '');
+            const defaultAmount =
+                (amountText?.trim() ?? '') !== '' ? (proposed?.unit === food.baseUnit ? proposed.amount : null) : food.defaultPortionAmount;
             foodGroup.patchValue({
                 textName: null,
                 amountText: null,
@@ -287,14 +290,14 @@ export class RecipeManageFacade {
         return this.roundNutrient(value);
     }
 
-    public addRecipe(recipeData: RecipeDto): void {
+    public addRecipe(recipeData: RecipeDto, key?: string): void {
         if (this.isSubmitting()) {
             return;
         }
 
         this.isSubmitting.set(true);
-        this.recipeService
-            .create(recipeData)
+        const request = key === undefined ? this.recipeService.create(recipeData) : this.recipeService.create(recipeData, key);
+        request
             .pipe(
                 finalize(() => {
                     this.isSubmitting.set(false);

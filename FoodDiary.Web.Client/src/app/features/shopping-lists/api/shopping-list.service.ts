@@ -73,12 +73,35 @@ export class ShoppingListService {
         );
     }
 
-    public create(data: ShoppingListCreateDto): Observable<ShoppingList> {
-        return replayableCreate(idempotencyKey =>
-            this.sdk.client.postShoppingLists({ version: this.sdk.version, idempotencyKey, createShoppingListHttpRequest: data }),
+    public create(data: ShoppingListCreateDto, key?: string): Observable<ShoppingList> {
+        return replayableCreate(
+            idempotencyKey =>
+                this.sdk.client.postShoppingLists({ version: this.sdk.version, idempotencyKey, createShoppingListHttpRequest: data }),
+            key,
         ).pipe(
             map(shoppingListFromSdk),
             catchError((error: unknown) => rethrowApiError('Create shopping list error', error)),
+        );
+    }
+
+    public append(
+        id: ShoppingListId,
+        expectedRevision: string,
+        items: Array<{ name: string; amountText: string | null }>,
+        key: string,
+    ): Observable<ShoppingList> {
+        return replayableCreate(
+            idempotencyKey =>
+                this.sdk.client.postShoppingListsByIdAppend({
+                    version: this.sdk.version,
+                    id,
+                    idempotencyKey,
+                    appendShoppingListItemsHttpRequest: { expectedRevision, items },
+                }),
+            key,
+        ).pipe(
+            map(shoppingListFromSdk),
+            catchError((error: unknown) => rethrowApiError('Append shopping items error', error)),
         );
     }
 

@@ -101,3 +101,5 @@ Architecture Decision Records (ADRs) capture significant decisions that constrai
 - [0067. Durable ownership and message lifecycle](0067-durable-ownership-and-message-lifecycle.md) (Proposed)
 - [0068. Production MailRelay crash capture](0068-production-mailrelay-diagnostics.md) (Proposed)
 - [0069. Weekly AI nutrition analysis and the trial report](0069-weekly-ai-nutrition-analysis.md) (Proposed)
+- [0070. Personal nutrition assistant and memory](0070-personal-nutrition-assistant-and-memory.md) (Proposed)
+- [0071. Assistant budgets and proactive delivery](0071-assistant-budgets-and-proactive-delivery.md) (Proposed)

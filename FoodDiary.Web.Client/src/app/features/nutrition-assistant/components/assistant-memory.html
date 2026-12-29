@@ -1,0 +1,86 @@
+<div class="fd-stack fd-gap-md">
+    <fd-ui-card>
+        <div class="fd-stack fd-gap-md">
+            <h2 class="fd-ui-card-title">{{ 'NUTRITION_ASSISTANT.MEMORY' | translate }}</h2>
+            <p class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT.MEMORY_NOTE' | translate }}</p>
+            @if (allowed()) {
+                <div class="fd-stack fd-gap-sm" [attr.inert]="vm.busy() ? '' : null">
+                    <fd-ui-textarea
+                        [rows]="2"
+                        [maximumLength]="limit"
+                        [formField]="fields.text"
+                        [label]="'NUTRITION_ASSISTANT.FACT' | translate"
+                        [placeholder]="'NUTRITION_ASSISTANT.FACT_EXAMPLE' | translate"
+                    />
+                    <span [hidden]="!full()">{{ 'NUTRITION_ASSISTANT.FULL' | translate }}</span>
+                    <div class="fd-row fd-gap-sm">
+                        <fd-ui-button
+                            size="sm"
+                            [disabled]="!canSave()"
+                            [disabledReason]="(full() ? 'NUTRITION_ASSISTANT.FULL' : 'NUTRITION_ASSISTANT.FACT') | translate"
+                            (click)="save()"
+                            >{{ (editing() ? 'NUTRITION_ASSISTANT.SAVE' : 'NUTRITION_ASSISTANT.REMEMBER') | translate }}</fd-ui-button
+                        >
+                        <fd-ui-button size="sm" variant="secondary" [hidden]="!editing()" (click)="edit(null, '')">{{
+                            'NUTRITION_ASSISTANT.CANCEL' | translate
+                        }}</fd-ui-button>
+                    </div>
+                </div>
+            } @else {
+                <span>{{ 'NUTRITION_ASSISTANT.MEMORY_OFF' | translate }}</span>
+                <fd-ui-button variant="secondary" size="sm" [loading]="vm.busy()" (click)="vm.panel.set('settings')">{{
+                    'NUTRITION_ASSISTANT.SETTINGS' | translate
+                }}</fd-ui-button>
+            }
+            @for (memory of memories(); track memory.id) {
+                <div class="fact fd-stack fd-gap-xs">
+                    <span>{{ memory.text }}</span>
+                    <div class="fd-row fd-wrap fd-gap-xs fd-align-center">
+                        <fd-ui-button
+                            variant="secondary"
+                            fill="text"
+                            size="sm"
+                            [hidden]="!allowed()"
+                            [loading]="vm.busy()"
+                            (click)="edit(memory.id, memory.text)"
+                        >
+                            {{ 'NUTRITION_ASSISTANT.EDIT' | translate }}
+                        </fd-ui-button>
+                        <fd-assistant-confirm
+                            label="NUTRITION_ASSISTANT.FORGET"
+                            description="NUTRITION_ASSISTANT.FORGET_HELP"
+                            (confirmed)="vm.manage({ kind: 'deleteMemory', id: memory.id })"
+                        />
+                    </div>
+                </div>
+            } @empty {
+                <span>{{ 'NUTRITION_ASSISTANT.NO_MEMORY' | translate }}</span>
+            }
+        </div>
+    </fd-ui-card>
+    <fd-ui-card>
+        <div class="fd-stack fd-gap-sm">
+            <h2 class="fd-ui-card-title">{{ 'NUTRITION_ASSISTANT.DATA' | translate }}</h2>
+            <span class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT.EXPORT_HELP' | translate }}</span>
+            <fd-ui-button size="sm" variant="secondary" fill="outline" icon="download" [loading]="vm.busy()" (click)="vm.download()">
+                {{ 'NUTRITION_ASSISTANT.EXPORT' | translate }}
+            </fd-ui-button>
+            <fd-assistant-confirm
+                label="NUTRITION_ASSISTANT.CLEAR_MEMORY"
+                description="NUTRITION_ASSISTANT.CLEAR_MEMORY_HELP"
+                [hidden]="!memories().length && !vm.state()?.experiment"
+                (confirmed)="vm.manage({ kind: 'clearMemory' })"
+            />
+            <fd-assistant-confirm
+                label="NUTRITION_ASSISTANT.CLEAR_HISTORY"
+                description="NUTRITION_ASSISTANT.CLEAR_HISTORY_HELP"
+                (confirmed)="vm.manage({ kind: 'clearHistory' })"
+            />
+            <fd-assistant-confirm
+                label="NUTRITION_ASSISTANT.ERASE"
+                description="NUTRITION_ASSISTANT.ERASE_HELP"
+                (confirmed)="vm.manage({ kind: 'eraseAll' })"
+            />
+        </div>
+    </fd-ui-card>
+</div>

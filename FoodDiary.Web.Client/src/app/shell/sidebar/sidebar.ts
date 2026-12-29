@@ -12,6 +12,7 @@ import {
     type UnsavedChangesDialogResult,
 } from '../../components/shared/unsaved-changes-dialog/unsaved-changes-dialog';
 import { SIDEBAR_MOBILE_VIEWPORT_QUERY } from '../../config/runtime-ui.tokens';
+import { ASSISTANT_AVAILABLE } from '../../features/nutrition-assistant/contracts/assistant-availability';
 import { AuthService } from '../../services/auth.service';
 import { UnsavedChangesService } from '../../services/unsaved-changes.service';
 import { SubscriptionPlanService } from '../../shared/auth/subscription-plan.service';
@@ -30,7 +31,7 @@ import type {
     SidebarNavItem,
     SidebarRouteItem,
 } from './sidebar-lib/sidebar.models';
-import { BODY_TRACKING_ITEMS, DESKTOP_BOTTOM_ITEMS, FOOD_TRACKING_ITEMS } from './sidebar-lib/sidebar-navigation.config';
+import { ASSISTANT_ITEM, BODY_TRACKING_ITEMS, DESKTOP_BOTTOM_ITEMS, FOOD_TRACKING_ITEMS } from './sidebar-lib/sidebar-navigation.config';
 import { buildPrimarySidebarNavItems, isSidebarActionItem, isSidebarRouteItem } from './sidebar-lib/sidebar-view.utils';
 import { SidebarMobileComponent } from './sidebar-mobile/sidebar-mobile';
 
@@ -44,6 +45,7 @@ const MOBILE_USER_TRIGGER = 'fd-sidebar-mobile nav button[data-mobile-sheet="use
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
+    protected readonly assistantAvailable = inject(ASSISTANT_AVAILABLE);
     private readonly document = inject(DOCUMENT);
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly destroyRef = inject(DestroyRef);
@@ -73,7 +75,9 @@ export class SidebarComponent {
     protected readonly primaryActionItems = computed<SidebarActionItem[]>(() => this.primaryNavItems().filter(isSidebarActionItem));
     protected readonly foodTrackingItems = FOOD_TRACKING_ITEMS;
     protected readonly bodyTrackingItems = BODY_TRACKING_ITEMS;
-    protected readonly desktopBottomItems = DESKTOP_BOTTOM_ITEMS;
+    protected readonly desktopBottomItems = computed(() =>
+        this.assistantAvailable() ? [...DESKTOP_BOTTOM_ITEMS, ASSISTANT_ITEM] : DESKTOP_BOTTOM_ITEMS,
+    );
     protected readonly currentUser = this.sidebarFacade.currentUser;
     protected readonly brandStatusKey = computed(() => {
         if (this.isAdmin()) {

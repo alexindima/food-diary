@@ -44,6 +44,9 @@
             </div>
 
             <p class="fd-ui-body-sm" [hidden]="!requestsPublication()">{{ 'RECIPE_PUBLICATION.DATA_NOTICE' | translate }}</p>
+            <p class="fd-ui-body-sm fd-ui-notice-surface" [hidden]="suggestion() === null">
+                {{ 'NUTRITION_ASSISTANT_ACTIONS.PRIVATE_DRAFT' | translate }}
+            </p>
 
             @if (isImporting()) {
                 <p class="fd-ui-body-sm" role="status">{{ 'RECIPE_MANAGE.IMPORT.RECOGNIZING' | translate }}</p>
@@ -125,6 +128,7 @@
 
                     <fd-recipe-basic-info
                         data-tour-id="recipe-manage-basic-info"
+                        [privateOnly]="suggestion() !== null"
                         [form]="recipeSignalForm"
                         [photoOwnerId]="photoOwnerId()"
                         (photosUploading)="photosUploading.set($event)"

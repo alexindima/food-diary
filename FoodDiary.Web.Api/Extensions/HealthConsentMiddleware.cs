@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Cycles.Presentation.Controllers;
+using FoodDiary.Modules.WeeklyCheckIn.Presentation.Controllers;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -30,7 +31,14 @@ public sealed class HealthConsentMiddleware(RequestDelegate next, IOptions<Priva
         bool cyclePrivacy = HttpMethods.IsGet(context.Request.Method)
             && action?.ControllerTypeInfo.AsType() == typeof(CyclesController)
             && string.Equals(action.ActionName, nameof(CyclesController.GetPrivacy), StringComparison.Ordinal);
-        if (!options.Value.RequireHealthConsent || !healthAction || HttpMethods.IsDelete(context.Request.Method) || cyclePrivacy
+        // Permit the owner to revoke or erase. The assistant owner redacts the read model
+        // and rejects all personal writes when health consent is absent. Never bypass Messages.
+        bool assistantPrivacy = action?.ControllerTypeInfo.AsType() == typeof(NutritionAssistantController)
+            && ((HttpMethods.IsGet(context.Request.Method) && action.ActionName is nameof(NutritionAssistantController.Availability)
+                or nameof(NutritionAssistantController.Get))
+                || (HttpMethods.IsPost(context.Request.Method) && action.ActionName is nameof(NutritionAssistantController.Manage)
+                    or nameof(NutritionAssistantController.Settings)));
+        if (!options.Value.RequireHealthConsent || !healthAction || HttpMethods.IsDelete(context.Request.Method) || cyclePrivacy || assistantPrivacy
             || context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null
             || context.User.Identity?.IsAuthenticated != true || context.User.GetUserGuid() is not { } userId) {
             await next(context);

@@ -58,6 +58,20 @@ public sealed class ShoppingListsController(ISender mediator) : AuthorizedContro
             static value => new { id = value.Id },
             static value => value.ToHttpResponse());
 
+    [HttpPost("{id:guid}/append")]
+    [EnableIdempotency(requireKey: true, ReplayCommitted = true)]
+    [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
+    [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
+    [ProducesResponseType<ShoppingListHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
+    public Task<IActionResult> Append(Guid id, [FromCurrentUser] Guid userId, [FromBody] AppendShoppingListItemsHttpRequest request) =>
+        HandleOk(request.ToAppendCommand(userId, id) with {
+            Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId),
+        }, static value => value.ToHttpResponse());
+
     [HttpPatch("{id:guid}")]
     [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
     [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]

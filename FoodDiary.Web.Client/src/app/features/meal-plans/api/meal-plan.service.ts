@@ -14,6 +14,7 @@ import type { PageOf } from '../../../shared/models/page-of.data';
 import type { MealPlanId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingList } from '../../../shared/models/shopping-list.data';
 import type { MealPlan, MealPlanSummary } from '../models/meal-plan.data';
+import type { PersonalPlanDraft, PersonalPlanPreview } from '../models/personal-plan';
 import { mealPlanFromSdk, mealPlanSummaryFromSdk } from './meal-plan-sdk.mapper';
 
 export type MealPlanRange = { fromDay: number; dayCount: number };
@@ -27,6 +28,36 @@ export class MealPlanService {
 
     protected readonly baseUrl = environment.apiUrls.mealPlans;
     private readonly sdk = createSdkConnection(MealPlansSdk, this.baseUrl, this.http);
+
+    public previewPersonal(draft: PersonalPlanDraft): Observable<PersonalPlanPreview> {
+        return this.sdk.client.postMealPlansPreview({ version: this.sdk.version, createPersonalMealPlanHttpRequest: draft }).pipe(
+            map(response => {
+                const value = requireSdkFields(response, ['plan', 'ingredients']);
+                const plan = requireSdkFields(value.plan, ['revision']);
+                return {
+                    plan: mealPlanFromSdk(plan),
+                    revision: plan.revision,
+                    ingredients: value.ingredients.map(item => requireSdkFields(item, ['name'])),
+                };
+            }),
+            catchError((error: unknown) => rethrowApiError('Preview personal meal plan error', error)),
+        );
+    }
+
+    public createPersonal(draft: PersonalPlanDraft, expectedRevision: string, key: string): Observable<MealPlan> {
+        return replayableCreate(
+            idempotencyKey =>
+                this.sdk.client.postMealPlans({
+                    version: this.sdk.version,
+                    idempotencyKey,
+                    createPersonalMealPlanHttpRequest: { ...draft, expectedRevision },
+                }),
+            key,
+        ).pipe(
+            map(mealPlanFromSdk),
+            catchError((error: unknown) => rethrowApiError('Create personal meal plan error', error)),
+        );
+    }
 
     public getPage(dietType?: string, page = 1, limit = DEFAULT_PAGE_SIZE, isCurated?: boolean): Observable<PageOf<MealPlanSummary>> {
         return this.sdk.client.getMealPlans({ version: this.sdk.version, page, limit, dietType: sdkQueryString(dietType), isCurated }).pipe(

@@ -24,6 +24,15 @@
             <fd-analysis-body-trend [trend]="trend" />
         }
         <fd-analysis-facts [report]="result" />
+        @if (assistantAvailable() && !result.diaryChanged) {
+            <a
+                class="assistant-link fd-row fd-align-center fd-gap-xs"
+                routerLink="/nutrition-assistant"
+                [queryParams]="{ report: result.period.id }"
+            >
+                {{ 'NUTRITION_ASSISTANT.DISCUSS_REPORT' | translate }}<fd-ui-icon name="chevron_right" aria-hidden="true" />
+            </a>
+        }
         @if (result.period.trial) {
             <a routerLink="/premium" [hidden]="premium()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.UPGRADE' | translate }}</a>
         } @else if (result.period.localStart !== vm.week()) {

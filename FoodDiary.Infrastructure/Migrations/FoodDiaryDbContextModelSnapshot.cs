@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261229013812_SchedulePersonalMealPlans";
+        public override string LastMigrationId => "20261229020817_AddNutritionAssistant";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5881,6 +5881,73 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("WearableSyncEntries");
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.AssistantConversation", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Allowance")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("NutritionAssistantConversations");
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.AssistantReceipt", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Ambiguous")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("InputTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Microusd")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("OutputTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PriceVersion")
+                        .IsRequired()
+                        .HasMaxLength(96)
+                        .HasColumnType("character varying(96)");
+
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("Published")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("ReservedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Settled")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("UserId", "OperationId");
+
+                    b.HasIndex("UserId", "ReservedAtUtc");
+
+                    b.ToTable("NutritionAssistantReceipts");
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.WeeklyNutritionAnalysis", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7559,6 +7626,24 @@ namespace FoodDiary.Infrastructure.Migrations
             modelBuilder.Entity("FoodDiary.Modules.Wearables.Domain.Entities.WearableSyncEntry", b =>
                 {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.AssistantConversation", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.AssistantReceipt", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.AssistantConversation", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)

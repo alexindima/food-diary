@@ -1,0 +1,67 @@
+<div fdPageContainer class="assistant fd-compact-cards">
+    <fd-page-header [title]="'NUTRITION_ASSISTANT.SHORT_TITLE' | translate">
+        <div fdPageHeaderPinned class="fd-row fd-align-center fd-gap-xs" [hidden]="!showNav()" [attr.inert]="vm.busy() ? '' : null">
+            <fd-ui-button
+                variant="secondary"
+                size="sm"
+                fill="outline"
+                icon="chat_bubble_outline"
+                [hidden]="!vm.canChat()"
+                [ariaLabel]="'NUTRITION_ASSISTANT.CHAT' | translate"
+                [ariaPressed]="page() === 'chat'"
+                (click)="vm.panel.set('chat')"
+            >
+                <span class="label">{{ 'NUTRITION_ASSISTANT.CHAT' | translate }}</span>
+            </fd-ui-button>
+            <fd-ui-button
+                variant="secondary"
+                size="sm"
+                fill="outline"
+                icon="bookmarks"
+                [ariaLabel]="'NUTRITION_ASSISTANT.MEMORY' | translate"
+                [ariaPressed]="page() === 'memory'"
+                (click)="vm.panel.set('memory')"
+            >
+                <span class="label">{{ 'NUTRITION_ASSISTANT.MEMORY' | translate }}</span>
+            </fd-ui-button>
+            <fd-ui-button
+                variant="secondary"
+                size="sm"
+                fill="outline"
+                icon="settings"
+                [ariaLabel]="'NUTRITION_ASSISTANT.SETTINGS' | translate"
+                [ariaPressed]="page() === 'settings'"
+                (click)="vm.panel.set('settings')"
+            >
+                <span class="label">{{ 'NUTRITION_ASSISTANT.SETTINGS' | translate }}</span>
+            </fd-ui-button>
+        </div>
+    </fd-page-header>
+    <fd-page-body>
+        <div class="surface fd-stack fd-gap-md">
+            <p class="notice fd-row fd-gap-xs fd-ui-body-sm">
+                <fd-ui-icon name="info_outline" aria-hidden="true" />
+                <span>{{ 'NUTRITION_ASSISTANT.SAFETY' | translate }}</span>
+            </p>
+            @if (vm.problem(); as error) {
+                <p class="error" role="alert">{{ error | translate }}</p>
+            }
+            @let current = page();
+            @switch (current) {
+                @case ('chat') {
+                    <fd-assistant-chat />
+                }
+                @case ('settings') {
+                    <fd-assistant-settings />
+                }
+                @case ('memory') {
+                    <fd-assistant-memory />
+                }
+                @case ('unavailable') {
+                    <fd-assistant-unavailable />
+                }
+                @default never;
+            }
+        </div>
+    </fd-page-body>
+</div>

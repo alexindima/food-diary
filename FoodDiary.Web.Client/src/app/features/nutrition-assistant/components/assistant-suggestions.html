@@ -1,0 +1,23 @@
+<div class="fd-stack fd-gap-sm">
+    @if (latest(); as message) {
+        @if (vm.state()?.actionsEnabled && message.action; as action) {
+            <fd-assistant-actions [action]="action" [messageId]="message.id" />
+        }
+    }
+    @if (memory(); as fact) {
+        <div class="fd-row fd-wrap fd-gap-xs fd-align-center">
+            <span>{{ fact }}</span>
+            <fd-ui-button variant="secondary" size="sm" (click)="vm.manage({ kind: 'saveMemory', text: fact })">{{
+                'NUTRITION_ASSISTANT.REMEMBER' | translate
+            }}</fd-ui-button>
+        </div>
+    }
+    @if (experiment(); as idea) {
+        <div class="fd-row fd-wrap fd-gap-xs fd-align-center">
+            <span>{{ idea }}</span>
+            <fd-ui-button variant="secondary" size="sm" (click)="vm.manage({ kind: 'startExperiment', text: idea })">{{
+                'NUTRITION_ASSISTANT.TRY' | translate
+            }}</fd-ui-button>
+        </div>
+    }
+</div>

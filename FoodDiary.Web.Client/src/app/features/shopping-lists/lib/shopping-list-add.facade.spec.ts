@@ -18,7 +18,7 @@ import { SHOPPING_LIST_PICKER_LOADER, ShoppingListAddFacade } from './shopping-l
 
 const REVISION_LENGTH = 64;
 const authenticated = signal(true);
-const api = { getSelectionPage: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() };
+const api = { getSelectionPage: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn(), append: vi.fn() };
 const dialogs = { open: vi.fn() };
 const authDialog = { openAsync: vi.fn() };
 const list: ShoppingList = {
@@ -50,6 +50,44 @@ beforeEach(() => {
     facade = TestBed.inject(ShoppingListAddFacade);
     TestBed.tick();
     facade.setScope('recipe-1', 'Soup');
+});
+describe('reviewed shopping suggestions', () => {
+    const items = [{ name: 'Canned beans', amountText: 'one can' }];
+    it('does not write on preview and sends the original revision once on double confirmation', async () => {
+        dialogs.open.mockReturnValue({ afterClosed: () => of({ id: list.id, name: list.name }) });
+        const pending = new Subject<ShoppingList>();
+        api.append.mockReturnValue(pending);
+        await facade.previewAsync();
+        expect(api.append).not.toHaveBeenCalled();
+        const saved = facade.confirmAsync(items, 'suggestion-1');
+        await facade.confirmAsync(items, 'suggestion-1');
+        pending.next(list);
+        await saved;
+        expect(api.append).toHaveBeenCalledExactlyOnceWith(list.id, list.revision, items, 'suggestion-1');
+        expect(api.update).not.toHaveBeenCalled();
+        expect(facade.confirmed()).toBe(true);
+    });
+    it('keeps the literal quantity and reuses the message key for a new list', async () => {
+        await facade.previewAsync();
+        expect(api.create).not.toHaveBeenCalled();
+        await facade.confirmAsync(items, 'suggestion-1');
+        expect(api.create).toHaveBeenCalledExactlyOnceWith(
+            { name: 'Soup', items: [{ name: 'Canned beans', note: 'one can' }] },
+            'suggestion-1',
+        );
+    });
+    it('blocks another confirmation after a conflict and resets on a change of suggestion', async () => {
+        dialogs.open.mockReturnValue({ afterClosed: () => of({ id: list.id, name: list.name }) });
+        api.append.mockReturnValue(throwError(() => new Error('stale')));
+        await facade.previewAsync();
+        await facade.confirmAsync(items, 'suggestion-1');
+        expect(facade.previewTarget()).toBeNull();
+        await facade.confirmAsync(items, 'suggestion-1');
+        await facade.previewAsync();
+        facade.setScope('different', 'Other');
+        await facade.confirmAsync(items, 'suggestion-2');
+        expect(api.append).toHaveBeenCalledOnce();
+    });
 });
 describe('recipe shopping additions', () => {
     it('adds remaining ingredients in one request and keeps earlier additions', async () => {

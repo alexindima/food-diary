@@ -1,4 +1,5 @@
-import { inject, type InjectionToken, Injector, type Provider, type Type } from '@angular/core';
+import { computed, inject, type InjectionToken, Injector, type Provider, type Signal, type Type } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { map, type Observable } from 'rxjs';
 
 import { PREMIUM_TRIAL_ACTIONS, type PremiumTrialActions } from '../components/shared/premium-required-dialog/premium-trial-actions';
@@ -10,10 +11,12 @@ import { CALORIE_GOAL_ACTIONS } from '../features/goals/contracts/calorie-goal-a
 import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../features/goals/contracts/profile-goal-actions';
 import { HYDRATION_ACTIONS, type HydrationActions } from '../features/hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, type FavoriteMealActions, MEAL_ACTIONS, type MealActions } from '../features/meals/contracts/meal-actions';
+import { ASSISTANT_AVAILABLE } from '../features/nutrition-assistant/contracts/assistant-availability';
 import type { PremiumBillingService } from '../features/premium/api/premium-billing.service';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../features/recipes/contracts/recipe-lookup';
 import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/contracts/daily-nutrition';
 import { USDA_PRODUCT_LINK, type UsdaProductLink } from '../features/usda/contracts/usda-product-link';
+import { AuthService } from '../services/auth.service';
 import { type PlanLookup, READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { lazyFeatureAction } from './lazy-feature-action';
@@ -35,6 +38,21 @@ function provideFeatureActions<T, A>(provide: InjectionToken<A>, load: () => Pro
 }
 // Bind capabilities to their owning implementation only at the composition root.
 export const FEATURE_ACTION_PROVIDERS: Provider[] = [
+    provideFeatureActions(
+        ASSISTANT_AVAILABLE,
+        async () => {
+            const { NutritionAssistantService } = await import('../features/nutrition-assistant/api/nutrition-assistant.service');
+            return NutritionAssistantService;
+        },
+        (run): Signal<boolean> => {
+            const auth = inject(AuthService);
+            const availability = rxResource({
+                params: () => auth.getUserId() ?? undefined,
+                stream: () => run(service => service.availability()),
+            });
+            return computed(() => availability.hasValue() && availability.value());
+        },
+    ),
     provideFeatureActions(
         READ_SUBSCRIPTION_PLAN,
         loadBillingAsync,

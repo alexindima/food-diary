@@ -163,6 +163,11 @@ const configuredRoutes: Routes = [
         data: { seo: { titleKey: 'SEO.WEEKLY_CHECK_IN', descriptionKey: 'SEO.WEEKLY_CHECK_IN_DESCRIPTION', noIndex: true } },
     },
     {
+        path: 'nutrition-assistant',
+        canActivate: [authGuard],
+        loadChildren: async () => import('./features/nutrition-assistant/nutrition-assistant.routes'),
+    },
+    {
         path: 'lessons',
         canActivate: [authGuard],
         loadChildren: async () => import('./features/lessons/lesson.routes'),

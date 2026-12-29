@@ -32,6 +32,7 @@ export const environment: AppConfig = {
         favoriteRecipes: `${apiBasePath}/favorite-recipes`,
         gamification: `${apiBasePath}/gamification`,
         weeklyCheckIn: `${apiBasePath}/weekly-check-in`,
+        nutritionAssistant: `${apiBasePath}/nutrition-assistant`,
         weeklyGoals: `${apiBasePath}/weekly-goals`,
         tdee: `${apiBasePath}/tdee`,
         mealPlans: `${apiBasePath}/meal-plans`,

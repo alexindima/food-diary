@@ -1,0 +1,22 @@
+<div class="fd-stack fd-gap-sm">
+    <p class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT_ACTIONS.PLAN_COST' | translate }}</p>
+    @for (day of preview().plan.days; track day.id) {
+        @for (meal of day.meals; track meal.id) {
+            <span>
+                {{ 'NUTRITION_ASSISTANT_ACTIONS.DAY' | translate: { day: day.dayNumber } }} · {{ meal.recipeName }} × {{ meal.servings }}
+                @if (meal.calories !== null && meal.calories !== undefined) {
+                    · {{ 'NUTRITION_ASSISTANT_ACTIONS.ENERGY' | translate: { amount: meal.calories } }}
+                }
+            </span>
+        }
+    }
+    @if (!plan.saved()) {
+        <fd-ui-button type="button" [loading]="plan.busy() || picking()" (click)="plan.confirm(operation())">
+            {{ 'NUTRITION_ASSISTANT_ACTIONS.SAVE_PLAN' | translate }}
+        </fd-ui-button>
+    }
+    @if (groceries().length) {
+        <strong>{{ 'NUTRITION_ASSISTANT_ACTIONS.PREVIEW_ITEMS' | translate }}</strong>
+        <fd-assistant-shopping [ingredients]="groceries()" [title]="title()" [operation]="`${operation()}:shopping`" />
+    }
+</div>

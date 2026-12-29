@@ -100,6 +100,24 @@ public sealed class PresentationServiceCollectionExtensionsTests {
     }
 
     [Fact]
+    public void AddPresentationApi_MergesBodyAndParameterErrorsForTheSameWireKey() {
+        ApiBehaviorOptions options = ResolveApiBehaviorOptions(out ServiceProvider provider);
+        using (provider) {
+            var context = new ActionContext { HttpContext = new DefaultHttpContext { RequestServices = provider } };
+            context.ModelState.AddModelError(string.Empty, "A request body is required.");
+            context.ModelState.AddModelError("request", "The request field is required.");
+            context.ModelState.AddModelError("Language", "Unsupported language.");
+
+            BadRequestObjectResult result = Assert.IsType<BadRequestObjectResult>(options.InvalidModelStateResponseFactory(context));
+            ApiErrorHttpResponse response = Assert.IsType<ApiErrorHttpResponse>(result.Value);
+            Assert.Equal("Validation.Invalid", response.Error);
+            Assert.NotNull(response.Errors);
+            Assert.Equal(["A request body is required.", "The request field is required."], response.Errors["request"]);
+            Assert.Equal(["Unsupported language."], response.Errors["language"]);
+        }
+    }
+
+    [Fact]
     public void AddPresentationApi_InvalidModelStateFactory_WithNoErrors_OmitsErrorDetails() {
         ApiBehaviorOptions options = ResolveApiBehaviorOptions(out ServiceProvider provider);
         using (provider) {

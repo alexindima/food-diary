@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using FoodDiary.Modules.WeeklyCheckIn.Presentation.Controllers;
 using System.Security.Claims;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -14,6 +15,29 @@ namespace FoodDiary.Web.Api.Tests.Extensions;
 
 [ExcludeFromCodeCoverage]
 public sealed class HealthConsentMiddlewareTests {
+    [Theory]
+    [InlineData("GET", nameof(NutritionAssistantController.Availability), true)]
+    [InlineData("GET", nameof(NutritionAssistantController.Get), true)]
+    [InlineData("POST", nameof(NutritionAssistantController.Manage), true)]
+    [InlineData("POST", nameof(NutritionAssistantController.Settings), true)]
+    [InlineData("POST", nameof(NutritionAssistantController.Messages), false)]
+    [InlineData("POST", "Unknown", false)]
+    public async Task AssistantOwnerRetainsExplicitPrivacyControlsOnly(string method, string action, bool allowed) {
+        await using ServiceProvider services = new ServiceCollection().BuildServiceProvider();
+        var context = new DefaultHttpContext { RequestServices = services };
+        context.Response.Body = new MemoryStream();
+        context.Request.Method = method;
+        context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())], "test"));
+        context.SetEndpoint(new Endpoint(_ => Task.CompletedTask, new EndpointMetadataCollection(new ControllerActionDescriptor {
+            ControllerName = "NutritionAssistant", ActionName = action, ControllerTypeInfo = typeof(NutritionAssistantController).GetTypeInfo(),
+        }), "assistant-privacy"));
+        bool continued = false;
+        var middleware = new HealthConsentMiddleware(_ => { continued = true; return Task.CompletedTask; }, MsOptions.Create(new PrivacyOptions()));
+        await middleware.InvokeAsync(context, Substitute.For<IUserPrivacyStateReader>());
+        Assert.Equal(allowed, continued);
+        Assert.Equal(allowed ? 200 : 403, context.Response.StatusCode);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

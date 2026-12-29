@@ -1,0 +1,15 @@
+h2,
+p {
+    margin: 0;
+}
+p {
+    color: var(--fd-color-text-muted);
+}
+.fact {
+    padding: var(--fd-space-sm) var(--fd-space-md);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-brand-tint);
+}
+[hidden] {
+    display: none;
+}

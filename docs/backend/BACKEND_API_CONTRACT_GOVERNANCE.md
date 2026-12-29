@@ -226,6 +226,7 @@ Three routes need additional checks when a response is replayed.
 | POST | `/api/v1/marketing/attribution-events` | required | cache |
 | POST | `/api/v1/meal-plans/{id:guid}/adopt` | optional | receipt |
 | POST | `/api/v1/meal-plans/{id:guid}/shopping-list` | optional | receipt |
+| POST | `/api/v1/meal-plans` | optional | receipt |
 | POST | `/api/v1/meals/{id:guid}/repeat` | optional | receipt |
 | POST | `/api/v1/meals` | optional | receipt |
 | POST | `/api/v1/notifications/test/schedule` | optional | cache |
@@ -237,6 +238,7 @@ Three routes need additional checks when a response is replayed.
 | POST | `/api/v1/recipes` | optional | receipt |
 | POST | `/api/v1/recommendations/{recommendationId:guid}/comments` | optional | receipt |
 | POST | `/api/v1/reports` | optional | cache |
+| POST | `/api/v1/shopping-lists/{id:guid}/append` | required | receipt |
 | POST | `/api/v1/shopping-lists` | optional | receipt |
 | POST | `/api/v1/waist-entries` | required | cache |
 | POST | `/api/v1/wearables/{provider}/connect` | required | cache |

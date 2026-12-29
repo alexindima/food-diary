@@ -7,7 +7,7 @@
     [pendingRoute]="pendingRoute()"
     [foodTrackingItems]="foodTrackingItems"
     [bodyTrackingItems]="bodyTrackingItems"
-    [desktopBottomItems]="desktopBottomItems"
+    [desktopBottomItems]="desktopBottomItems()"
     [isFoodTrackingOpen]="isFoodTrackingOpen()"
     [isBodyTrackingOpen]="isBodyTrackingOpen()"
     [currentUser]="currentUser()"
@@ -26,6 +26,7 @@
 />
 
 <fd-sidebar-mobile
+    [assistantAvailable]="assistantAvailable()"
     [pendingRoute]="pendingRoute()"
     [unreadNotificationCount]="unreadNotificationCount()"
     [mobileSheet]="mobileSheet()"

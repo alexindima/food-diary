@@ -1,0 +1,47 @@
+@let proposal = action();
+@if (valid()) {
+    <section class="fd-ui-notice-surface fd-stack fd-gap-sm">
+        <div class="fd-row fd-wrap fd-align-center fd-gap-sm">
+            <strong>{{ proposal.title }}</strong>
+            <fd-ui-button type="button" size="sm" fill="outline" variant="secondary" [loading]="busy()" (click)="toggle()">
+                {{ (expanded() ? 'NUTRITION_ASSISTANT_ACTIONS.HIDE' : 'NUTRITION_ASSISTANT_ACTIONS.REVIEW') | translate }}
+            </fd-ui-button>
+        </div>
+        @if (expanded()) {
+            <p class="fd-ui-body-sm" [hidden]="!proposal.description">{{ proposal.description }}</p>
+            <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'NUTRITION_ASSISTANT_ACTIONS.CHECK_INGREDIENTS' | translate }}</p>
+            @if (proposal.kind === 'shopping') {
+                <fd-assistant-shopping [ingredients]="proposal.ingredients" [title]="proposal.title" [operation]="key()" />
+            } @else if (proposal.kind === 'recipe') {
+                <p>{{ 'NUTRITION_ASSISTANT_ACTIONS.PORTIONS' | translate: { count: proposal.servings } }}</p>
+                <p class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT_ACTIONS.RECIPE_HINT' | translate }}</p>
+                <ul>
+                    @for (ingredient of proposal.ingredients; track $index) {
+                        <li>{{ ingredient.name }} {{ ingredient.amount }}</li>
+                    }
+                </ul>
+                <ol>
+                    @for (step of proposal.steps; track $index) {
+                        <li>{{ step }}</li>
+                    }
+                </ol>
+                <fd-ui-button type="button" [loading]="busy()" (click)="openRecipeAsync()">
+                    {{ 'NUTRITION_ASSISTANT_ACTIONS.OPEN_RECIPE' | translate }}
+                </fd-ui-button>
+            } @else if (proposal.kind === 'meal' && hasDraft()) {
+                <p role="status">
+                    {{ (ready() ? 'NUTRITION_ASSISTANT_ACTIONS.DRAFT_READY' : 'NUTRITION_ASSISTANT_ACTIONS.HAS_DRAFT') | translate }}
+                </p>
+            } @else if (proposal.kind === 'meal') {
+                <p>{{ 'NUTRITION_ASSISTANT_ACTIONS.MEAL_HINT' | translate }}</p>
+                <fd-ui-button type="button" [loading]="busy()" (click)="mealDraftAsync()">
+                    {{ 'NUTRITION_ASSISTANT_ACTIONS.DRAFT_MEAL' | translate }}
+                </fd-ui-button>
+            } @else if (proposal.kind === 'plan') {
+                <fd-assistant-plan [proposal]="proposal" [operation]="key()" />
+            }
+        }
+    </section>
+} @else {
+    <p role="status">{{ 'NUTRITION_ASSISTANT_ACTIONS.UNAVAILABLE' | translate }}</p>
+}

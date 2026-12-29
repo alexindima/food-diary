@@ -119,6 +119,7 @@ public sealed class UserDataLifecycleGuardrailTests {
             "WearableConnection(UserId):Cascade",
             "WearableSyncEntry(UserId):Cascade",
             "WebPushSubscription(UserId):Cascade",
+            "AssistantConversation(UserId):Cascade",
             "WeeklyAnalysisWindow(UserId):Cascade",
             "WeeklyGoal(UserId):Cascade",
             "WeeklyNutritionAnalysis(UserId):Cascade",

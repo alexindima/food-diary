@@ -9,6 +9,15 @@ footer {
     margin: 0;
 }
 
+.assistant-link {
+    color: var(--fd-color-primary);
+    font-weight: var(--fd-font-weight-semibold);
+
+    @media print {
+        display: none;
+    }
+}
+
 .dates {
     color: var(--fd-color-primary);
 }

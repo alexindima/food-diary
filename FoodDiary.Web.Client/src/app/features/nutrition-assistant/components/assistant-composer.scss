@@ -1,0 +1,37 @@
+:host {
+    display: block;
+}
+.editor {
+    position: relative;
+}
+.editor:has(.insert-hint) fd-ui-textarea {
+    --fd-textarea-end-inset: calc(var(--fd-size-control-compact) + var(--fd-space-lg));
+}
+.insert-hint {
+    position: absolute;
+    inset-inline-end: var(--fd-space-sm);
+    inset-block-start: var(--fd-space-sm);
+}
+.tools {
+    display: grid;
+    gap: var(--fd-space-sm);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+}
+.tools fd-ui-button {
+    justify-self: end;
+}
+.details {
+    color: var(--fd-color-text-muted);
+}
+.details span:not(:first-child) {
+    color: var(--fd-color-primary);
+}
+[hidden] {
+    display: none;
+}
+@container (max-width: 385px) {
+    .tools {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

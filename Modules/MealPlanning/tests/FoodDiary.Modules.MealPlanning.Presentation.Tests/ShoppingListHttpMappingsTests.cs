@@ -1,6 +1,7 @@
 using System.Text.Json;
 using FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Mappings;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.CreateShoppingList;
+using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.ChangeShoppingListItems;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.DeleteShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.UpdateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Models;
@@ -15,6 +16,20 @@ namespace FoodDiary.Modules.MealPlanning.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ShoppingListHttpMappingsTests {
+    [Fact]
+    public void Append_BindsOwnerAndOriginalRevisionAndKeepsLiteralPurchaseInstructions() {
+        var owner = Guid.NewGuid();
+        var listId = Guid.NewGuid();
+        string version = new('d', 64);
+        var request = new AppendShoppingListItemsHttpRequest(version, [new("Canned chickpeas", "one small can")]);
+        ChangeShoppingListItemsCommand command = request.ToAppendCommand(owner, listId);
+        Assert.Equal(owner, command.UserId);
+        Assert.Equal(listId, command.ShoppingListId);
+        Assert.Equal(version, command.ExpectedRevision);
+        ShoppingListItemChange.Append append = Assert.IsType<ShoppingListItemChange.Append>(command.Change);
+        Assert.Equal(new ShoppingListItemChange.NewItem("Canned chickpeas", "one small can"), Assert.Single(append.Items));
+    }
+
     [Fact]
     public void ToCurrentQuery_MapsUserId() {
         var userId = Guid.NewGuid();

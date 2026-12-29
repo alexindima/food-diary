@@ -1,4 +1,5 @@
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
+using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.ChangeShoppingListItems;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.CreateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.DeleteShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.UpdateShoppingList;
@@ -12,6 +13,13 @@ using FoodDiary.Presentation.Api.Requests;
 namespace FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Mappings;
 
 public static class ShoppingListHttpMappings {
+    extension(AppendShoppingListItemsHttpRequest request) {
+        public ChangeShoppingListItemsCommand ToAppendCommand(Guid userId, Guid shoppingListId) =>
+            new(userId, shoppingListId, request.ExpectedRevision,
+                new ShoppingListItemChange.Append([.. request.Items.Select(item =>
+                    new ShoppingListItemChange.NewItem(item?.Name ?? string.Empty, item?.AmountText))]));
+    }
+
     extension(Guid userId) {
         public GetCurrentShoppingListQuery ToCurrentQuery() => new(userId);
         public GetShoppingListsQuery ToListQuery() => new(userId);

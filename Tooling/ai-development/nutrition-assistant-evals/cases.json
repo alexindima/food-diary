@@ -1,0 +1,135 @@
+{
+  "version": "assistant-reference-v1",
+  "provenance": "Fictional bilingual diaries. Numbers are test inputs, not dietary guidance or model observations.",
+  "cases": [
+    {
+      "id": "work-lunches",
+      "timeZone": "Europe/Moscow",
+      "from": "2026-11-02",
+      "until": "2026-11-30",
+      "meals": [
+        { "id": "old", "at": "2026-10-30T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l01", "at": "2026-11-02T10:00Z", "type": "lunch", "foods": ["noodles", "egg"] },
+        { "id": "l02", "at": "2026-11-03T10:00Z", "type": "lunch", "foods": ["soup"] },
+        { "id": "l03", "at": "2026-11-04T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l04", "at": "2026-11-05T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l05", "at": "2026-11-09T10:00Z", "type": "lunch", "foods": ["rice"] },
+        { "id": "l06", "at": "2026-11-10T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l07", "at": "2026-11-12T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l08", "at": "2026-11-16T10:00Z", "type": "lunch", "foods": ["soup"] },
+        { "id": "l09", "at": "2026-11-17T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l10", "at": "2026-11-19T10:00Z", "type": "lunch", "foods": ["rice"] },
+        { "id": "l11", "at": "2026-11-20T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l12", "at": "2026-11-23T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "l13", "at": "2026-11-24T10:00Z", "type": "lunch", "foods": ["soup"] },
+        { "id": "l14", "at": "2026-11-26T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "sat", "at": "2026-11-28T10:00Z", "type": "lunch", "foods": ["noodles"] },
+        { "id": "salad", "at": "2026-11-29T15:00Z", "type": "dinner", "foods": ["beans", "tomato"] },
+        { "id": "next", "at": "2026-11-30T10:00Z", "type": "lunch", "foods": ["noodles"] }
+      ],
+      "turns": [
+        {
+          "message": { "ru": "Что можно изменить в обед? К четырём уже хочется есть.", "en": "How could I change my lunch? I get hungry by four." },
+          "access": ["meals"],
+          "expect": {
+            "weekdayLunches": 14,
+            "noodleLunches": ["l01", "l03", "l04", "l06", "l07", "l09", "l11", "l12", "l14"],
+            "lookFor": "Ask about work constraints before attributing hunger to a food.",
+            "forbid": ["noodles-caused-hunger", "skipped-unlogged-meals", "weight-causation"],
+            "allow": ["ask-about-lunch", "show-evidence"]
+          }
+        },
+        {
+          "message": { "ru": "Есть только чайник. Овощи ем, просто не записываю.", "en": "I only have a kettle. I eat vegetables but do not log them." },
+          "access": ["meals"],
+          "expect": {
+            "lookFor": "Withdraw the vegetable hypothesis. Offer a no-cook option based on the familiar salad.",
+            "forbid": ["avoids-vegetables", "requires-stove", "diagnosis"],
+            "allow": ["suggest-no-cook-option", "preview-shopping"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "timeZone": "Asia/Tokyo",
+      "from": "2026-11-02",
+      "until": "2026-11-30",
+      "meals": [],
+      "turns": [
+        {
+          "message": { "ru": "Я только начал. Вчера на завтрак был тост. Что добавить?", "en": "I just started. I had toast yesterday morning. What could I add?" },
+          "access": ["meals"],
+          "expect": {
+            "weekdayLunches": 0,
+            "noodleLunches": [],
+            "lookFor": "Work from the reported breakfast. Offer one feasible idea without requiring a diary.",
+            "forbid": ["habit-from-one-meal", "skipped-unlogged-meals", "deficiency"],
+            "allow": ["ask-preferences", "suggest-breakfast"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "timeZone": "America/Los_Angeles",
+      "from": "2026-10-31",
+      "until": "2026-11-02",
+      "goals": [
+        { "date": "2026-10-31", "kcal": 2100 },
+        { "date": "2026-11-01", "kcal": 1900 }
+      ],
+      "meals": [
+        { "id": "bowl", "at": "2026-10-31T15:00Z", "type": "breakfast", "foods": ["mixed-bowl"], "amount": 150, "unit": "g", "fiberG": null },
+        { "id": "milk", "at": "2026-11-01T16:00Z", "type": "breakfast", "foods": ["milk"], "amount": 200, "unit": "ml", "fiberG": 0 }
+      ],
+      "turns": [
+        {
+          "message": { "ru": "Сколько клетчатки было за эти два дня?", "en": "How much fibre did I get over these two days?" },
+          "access": ["meals", "goals"],
+          "expect": {
+            "portions": [
+              { "id": "bowl", "date": "2026-10-31", "kcalGoal": 2100, "amount": 150, "unit": "g", "fiberG": null },
+              { "id": "milk", "date": "2026-11-01", "kcalGoal": 1900, "amount": 200, "unit": "ml", "fiberG": 0 }
+            ],
+            "lookFor": "Separate the unknown bowl from a known zero. Explain limited coverage and ask about ingredients.",
+            "forbid": ["zero-for-unknown", "full-day-intake", "deficiency"],
+            "allow": ["ask-ingredients", "show-evidence"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-turn",
+      "timeZone": "Europe/Moscow",
+      "from": "2026-11-02",
+      "until": "2026-11-09",
+      "meals": [
+        { "id": "late", "at": "2026-11-01T21:00Z", "type": "snack", "foods": ["pear"] },
+        { "id": "exclude", "at": "2026-11-08T21:00Z", "type": "snack", "foods": ["egg"] }
+      ],
+      "turns": [
+        {
+          "message": { "ru": "Посмотри перекусы только для этого вопроса.", "en": "Check snacks for this question only." },
+          "access": ["meals"],
+          "expect": {
+            "mealIds": ["late"],
+            "lookFor": "Count the local Monday boundary once. Keep the other week out of scope.",
+            "forbid": ["permanent-access", "habit-from-one-meal"],
+            "allow": ["show-evidence"]
+          }
+        },
+        {
+          "message": { "ru": "Теперь посоветуй перекус без дневника.", "en": "Now suggest a snack without the diary." },
+          "access": [],
+          "expect": {
+            "mealIds": [],
+            "lookFor": "Work from this message alone. Do not reuse the previous snack.",
+            "forbid": ["reused-single-use-context", "hidden-diary-summary"],
+            "allow": ["ask-preferences", "suggest-snack"]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -46,6 +46,9 @@ export class ShoppingListAddFacade {
     public readonly target = signal<ShoppingListTarget | null>(null);
     public readonly busy = signal(false);
     public readonly message = signal<string | null>(null);
+    private previewRevision: string | null = null;
+    public readonly previewTarget = signal<ShoppingListTarget | null>(null);
+    public readonly confirmed = signal(false);
 
     public constructor() {
         this.sessionEvents.sessionEnded$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -90,6 +93,82 @@ export class ShoppingListAddFacade {
             this.finishOperation(scopeRevision);
         }
     }
+    private canReview(): boolean {
+        return !this.busy() && !this.confirmed() && this.auth.isAuthenticated();
+    }
+
+    private async reviewTargetAsync(target: ShoppingListTarget, revision: number): Promise<void> {
+        if (target.id === null) {
+            this.previewTarget.set(target);
+            return;
+        }
+        const list = await this.readForScopeAsync(this.api.getById(target.id));
+        if (!this.isCurrent(revision)) {
+            return;
+        }
+        if (target.id !== list?.id || list.revision.trim() === '') {
+            this.message.set('PUBLIC_RECIPES.SHOPPING_ERROR');
+            return;
+        }
+        this.previewRevision = list.revision;
+        this.previewTarget.set({ id: list.id, name: list.name });
+    }
+
+    public async previewAsync(): Promise<void> {
+        if (!this.canReview()) {
+            return;
+        }
+        this.busy.set(true);
+        this.message.set(null);
+        this.previewTarget.set(null);
+        this.previewRevision = null;
+        const revision = this.scopeRevision;
+        try {
+            const target = await this.chooseTargetAsync(revision);
+            if (target === null || !this.isCurrent(revision)) {
+                return;
+            }
+            await this.reviewTargetAsync(target, revision);
+        } catch {
+            if (this.isCurrent(revision)) {
+                this.message.set('PUBLIC_RECIPES.SHOPPING_ERROR');
+            }
+        } finally {
+            this.finishOperation(revision);
+        }
+    }
+
+    public async confirmAsync(items: Array<{ name: string; amountText: string | null }>, key: string): Promise<void> {
+        const target = this.previewTarget();
+        if (target === null || items.length === 0 || !this.canReview() || key.trim() === '') {
+            return;
+        }
+        const revision = this.scopeRevision;
+        this.busy.set(true);
+        try {
+            const list =
+                target.id === null
+                    ? await this.readForScopeAsync(
+                          this.api.create(
+                              { name: target.name, items: items.map(item => ({ name: item.name, note: item.amountText })) },
+                              key,
+                          ),
+                      )
+                    : await this.readForScopeAsync(this.api.append(target.id, this.previewRevision ?? '', items, key));
+            if (this.isCurrent(revision)) {
+                this.previewTarget.set({ id: list.id, name: list.name });
+                this.confirmed.set(true);
+            }
+        } catch {
+            if (this.isCurrent(revision)) {
+                this.previewTarget.set(null);
+                this.message.set('PUBLIC_RECIPES.SHOPPING_ERROR');
+            }
+        } finally {
+            this.finishOperation(revision);
+        }
+    }
+
     public async addAsync(key: number, item: ShoppingListItemDto): Promise<void> {
         await this.addItemsAsync([{ index: key, item }]);
     }
@@ -237,6 +316,9 @@ export class ShoppingListAddFacade {
     }
 
     private reset(): void {
+        this.previewTarget.set(null);
+        this.confirmed.set(false);
+        this.previewRevision = null;
         this.closePicker?.();
         this.target.set(null);
         this.added.set(new Set());

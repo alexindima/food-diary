@@ -15,7 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective, FdUiIconComponent, FdUiModalDirective } from 'fd-ui-kit';
 
 import type { MobileSheetId, SidebarActionId, SidebarDirectRouteRequest, SidebarRouteItem } from '../sidebar-lib/sidebar.models';
-import { BODY_TRACKING_ITEMS, FOOD_TRACKING_ITEMS, MOBILE_REPORT_ITEMS } from '../sidebar-lib/sidebar-navigation.config';
+import { ASSISTANT_ITEM, BODY_TRACKING_ITEMS, FOOD_TRACKING_ITEMS, MOBILE_REPORT_ITEMS } from '../sidebar-lib/sidebar-navigation.config';
 import {
     getSidebarMobileSheetLabelKey,
     getSidebarMobileSheetRouteItems,
@@ -43,6 +43,7 @@ export class SidebarMobileComponent {
     public readonly unreadNotificationCount = input.required<number>();
     public readonly mobileSheet = input.required<MobileSheetId>();
     public readonly isAdmin = input.required<boolean>();
+    public readonly assistantAvailable = input(false);
 
     public readonly directRouteClick = output<SidebarDirectRouteRequest>();
     public readonly closeMenus = output();
@@ -63,7 +64,12 @@ export class SidebarMobileComponent {
     protected readonly isSheetOpen = computed(() => this.mobileSheet() !== null);
     protected readonly activeSheetLabelKey = computed(() => getSidebarMobileSheetLabelKey(this.mobileSheet()));
     protected readonly activeRouteItems = computed<SidebarRouteItem[]>(() =>
-        getSidebarMobileSheetRouteItems(this.mobileSheet(), FOOD_TRACKING_ITEMS, BODY_TRACKING_ITEMS, MOBILE_REPORT_ITEMS),
+        getSidebarMobileSheetRouteItems(
+            this.mobileSheet(),
+            FOOD_TRACKING_ITEMS,
+            BODY_TRACKING_ITEMS,
+            this.assistantAvailable() ? [...MOBILE_REPORT_ITEMS, ASSISTANT_ITEM] : MOBILE_REPORT_ITEMS,
+        ),
     );
 
     public constructor() {

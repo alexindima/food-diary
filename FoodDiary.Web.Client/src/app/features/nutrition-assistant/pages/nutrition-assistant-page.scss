@@ -1,0 +1,32 @@
+[hidden] {
+    display: none;
+}
+.assistant {
+    container-type: inline-size;
+}
+.surface {
+    max-width: 54rem;
+    width: 100%;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+}
+.notice,
+.error {
+    margin: 0;
+    color: var(--fd-color-text-muted);
+}
+.notice fd-ui-icon {
+    flex-shrink: 0;
+    color: var(--fd-color-primary);
+}
+.error {
+    color: var(--fd-color-text-strong);
+    background: var(--fd-bg-category-orange);
+    border-radius: var(--fd-radius-md);
+    padding: var(--fd-space-sm) var(--fd-space-md);
+}
+@container (max-width: 620px) {
+    .label {
+        display: none;
+    }
+}

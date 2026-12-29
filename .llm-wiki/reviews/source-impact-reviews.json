@@ -48,14 +48,14 @@
         },
         {
           "path": "docs/README.md",
-          "sha256": "9201cd802372eb449a62a4b8f4bed02fed498501dd4a3bf944abf4851c0b25ee",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "d8ea8cf829138e0ad5ae0ad79ed88464412a2ad51e9dcd30e57252c7452b46a8",
+          "reviewReason": "The docs landing page links the personal nutrition assistant plan and proposed decisions 0070 and 0071. The documentation discovery path is unchanged."
         }
       ],
-      "reason": "Reviewed the weekly nutrition rollout and erasure sections in the backend module map. They remain under WeeklyCheckIn and the existing index points to the correct backend ownership and recovery references.",
-      "baseRef": "b2dd7603b4",
-      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
-      "reviewedAtUtc": "2026-12-27T21:31:52.9443848Z"
+      "reason": "The docs landing page links the personal nutrition assistant plan and proposed decisions 0070 and 0071. The documentation discovery path is unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "855e21c34555b2b216d1cd3cdbe3c05457c1aa45",
+      "reviewedAtUtc": "2026-12-29T09:09:20.7053066Z"
     },
     {
       "pageId": "module.frontend",
@@ -83,20 +83,15 @@
           "reviewReason": "The client guide now links to the initial loading standard. The wrapper lives in app components/shared and the widget placeholders stay in their features, preserving the documented UI ownership and import boundaries."
         },
         {
-          "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "9f7c804df85e49f2ae15519aa88bea52f24fa236f025544738a31ff4635ce0fb",
-          "reviewReason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow."
-        },
-        {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "e03c9e165a8cc381be88c8bfd649c995fd929615e73a917dc3511ac9f0ebd89a",
-          "reviewReason": "Reviewed the user OpenAPI weekly summary and analysis history with their regenerated Angular models. The weekly feature uses the existing API client and UI kit. The client build, API usage guard and focused tests passed. SDK generation and frontend boundaries remain unchanged."
+          "sha256": "32ac81ded3345d321f4503e7c0640720719d77fe2f2e7758cfd451518bea904c",
+          "reviewReason": "The user SDK gains the assistant conversation and settings, plus personal plan preview and creation and an append operation for shopping lists. Typed UI adapters still use feature actions and standard generated HttpClient services. Existing scheduling, recipe copy and catalog paths are preserved."
         }
       ],
-      "reason": "Reviewed the user OpenAPI weekly summary and analysis history with their regenerated Angular models. The weekly feature uses the existing API client and UI kit. The client build, API usage guard and focused tests passed. SDK generation and frontend boundaries remain unchanged.",
+      "reason": "The user SDK gains the assistant conversation and settings, plus personal plan preview and creation and an append operation for shopping lists. Typed UI adapters still use feature actions and standard generated HttpClient services. Existing scheduling, recipe copy and catalog paths are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "63169c1f23b9db21d4143da6ace74845e9e263e9",
-      "reviewedAtUtc": "2026-12-28T13:34:12.4968732Z"
+      "gitHead": "855e21c34555b2b216d1cd3cdbe3c05457c1aa45",
+      "reviewedAtUtc": "2026-12-29T09:09:07.1989771Z"
     },
     {
       "pageId": "module.mail-services",
@@ -375,19 +370,19 @@
         },
         {
           "path": "docs/adr/README.md",
-          "sha256": "01a57fbf44980aea405c1ca44058d5c10a1e7b6a273d91945e7934e182a0bacb",
-          "reviewReason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged."
+          "sha256": "e65f714e22d2881353d08888764ce0795022e954a3fe01ac03551185f0e5b51d",
+          "reviewReason": "The documentation index distinguishes the proposed assistant design and implementation plan from accepted ADRs. Compiled navigation and authoritative source roles are unchanged."
         },
         {
           "path": "docs/README.md",
-          "sha256": "9201cd802372eb449a62a4b8f4bed02fed498501dd4a3bf944abf4851c0b25ee",
-          "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
+          "sha256": "d8ea8cf829138e0ad5ae0ad79ed88464412a2ad51e9dcd30e57252c7452b46a8",
+          "reviewReason": "The documentation index distinguishes the proposed assistant design and implementation plan from accepted ADRs. Compiled navigation and authoritative source roles are unchanged."
         }
       ],
-      "reason": "Local navigation uses the existing discovery tool and preserves the authority of project guides, current code and tests in the selected worktree.",
+      "reason": "The documentation index distinguishes the proposed assistant design and implementation plan from accepted ADRs. Compiled navigation and authoritative source roles are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:42.9057141Z"
+      "gitHead": "855e21c34555b2b216d1cd3cdbe3c05457c1aa45",
+      "reviewedAtUtc": "2026-12-29T09:09:12.3633584Z"
     },
     {
       "pageId": "system.quality-index",
@@ -586,15 +581,20 @@
           "reviewReason": "The workflow timeout change applies only to the browser smoke matrix job. Contract baseline selection, contract acceptance and SDK generation remain in their original CI jobs. The approval workflow remains accurate."
         },
         {
+          "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
+          "sha256": "6d6ab20d87ea513b91dfe06374d97f175bce2242f575e9548d75cca8fb218de8",
+          "reviewReason": "The assistant, personal meal plan preview and create and shopping list append add endpoints and schemas. Confirmed the existing start, finish, active and shopping routes remain. The HTTP contract table now documents the idempotency receipt for personal plan creation and required key on shopping append. Existing snapshot comparison rules remain applicable."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "436586f51d2961564c9311df60a250906d62d8ead219ce96131a3013c120ee50",
-          "reviewReason": "Compared the full snapshot and the weekly response models against HEAD. The original summary and history constructors remain supported. The compatibility guard classified logged averages, daily detail and analysis availability as 18 additive changes with no structural breaks or new restrictions. The snapshot and comparison workflow is unchanged."
+          "sha256": "c0083cdaa46359c695debeaf4292545615413edcb2ab92ea7777586698f76120",
+          "reviewReason": "The assistant, personal meal plan preview and create and shopping list append add endpoints and schemas. Confirmed the existing start, finish, active and shopping routes remain. The HTTP contract table now documents the idempotency receipt for personal plan creation and required key on shopping append. Existing snapshot comparison rules remain applicable."
         }
       ],
-      "reason": "Compared the full snapshot and the weekly response models against HEAD. The original summary and history constructors remain supported. The compatibility guard classified logged averages, daily detail and analysis availability as 18 additive changes with no structural breaks or new restrictions. The snapshot and comparison workflow is unchanged.",
+      "reason": "The assistant, personal meal plan preview and create and shopping list append add endpoints and schemas. Confirmed the existing start, finish, active and shopping routes remain. The HTTP contract table now documents the idempotency receipt for personal plan creation and required key on shopping append. Existing snapshot comparison rules remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "63169c1f23b9db21d4143da6ace74845e9e263e9",
-      "reviewedAtUtc": "2026-12-28T13:34:13.7650996Z"
+      "gitHead": "855e21c34555b2b216d1cd3cdbe3c05457c1aa45",
+      "reviewedAtUtc": "2026-12-29T09:09:08.7960203Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -963,14 +963,14 @@
       "sources": [
         {
           "path": "docs/adr/README.md",
-          "sha256": "01a57fbf44980aea405c1ca44058d5c10a1e7b6a273d91945e7934e182a0bacb",
-          "reviewReason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged."
+          "sha256": "e65f714e22d2881353d08888764ce0795022e954a3fe01ac03551185f0e5b51d",
+          "reviewReason": "The ADR catalog links proposed assistant memory and budget decisions 0070 and 0071. Decision context rules still require accepted decisions to be treated separately from proposals."
         }
       ],
-      "reason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged.",
+      "reason": "The ADR catalog links proposed assistant memory and budget decisions 0070 and 0071. Decision context rules still require accepted decisions to be treated separately from proposals.",
       "baseRef": "HEAD",
-      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "reviewedAtUtc": "2026-12-27T03:32:28.7583072Z"
+      "gitHead": "855e21c34555b2b216d1cd3cdbe3c05457c1aa45",
+      "reviewedAtUtc": "2026-12-29T09:09:25.6554307Z"
     },
     {
       "pageId": "workflow-dependency-rollout",

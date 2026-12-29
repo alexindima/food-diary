@@ -1,4 +1,6 @@
 using FoodDiary.Mediator;
+using FoodDiary.Results;
+using FoodDiary.Modules.Ai.Contracts.Assistant;
 using FoodDiary.Modules.Ai.Contracts.Commands.GenerateWeeklyReport;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Domain.Primitives;
@@ -25,7 +27,13 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Infrastructure;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
+using FoodDiary.Modules.WeeklyCheckIn.Application;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.ChangeAssistantSettings;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.SendAssistantMessage;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Models.Assistant;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetAssistant;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services.Assistant;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.DeleteWeeklyAnalysis;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.MarkWeeklyAnalysisViewed;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
@@ -49,6 +57,60 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     // fixture setup precedes the simulated closing instant regardless of the run date.
     private static readonly DateTime Monday = DateTime.UtcNow.Date.AddDays(14 - (((int)DateTime.UtcNow.DayOfWeek + 6) % 7));
     private static readonly DateOnly Week = DateOnly.FromDateTime(Monday);
+
+    [RequiresDockerFact]
+    public async Task Assistant_RevocationFromSecondDeviceFencesPaidAnswerAndPreservesReceipt() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db);
+        var clock = new Clock(Monday.AddDays(2));
+        IAssistantClient client = Substitute.For<IAssistantClient>();
+        client.AssistantModel.Returns(AssistantBudget.Model);
+        await using ServiceProvider provider = CreateServices(db, clock,
+            pilot: new AssistantOptions { Enabled = true, PilotUsers = [user.Id.Value], DiaryEnabled = true },
+            assistantClient: client);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(40));
+        CancellationToken token = timeout.Token;
+        var settings = new AssistantSettings(0, Accepted: true, 7, IncludeGoals: false, MemoryEnabled: false, "off", "en");
+        await using AsyncServiceScope first = provider.CreateAsyncScope();
+        ISender owner = first.ServiceProvider.GetRequiredService<ISender>();
+        AssistantState state = (await owner.Send(new ChangeAssistantSettingsCommand(user.Id.Value, settings, "nutrition-assistant-v2"), token)).Value;
+        var question = new SendAssistantMessageCommand(user.Id.Value, Guid.NewGuid(), state.Revision,
+            "What can I add to lunch?", 0, ReportId: null);
+        client.CountAssistantAsync(Arg.Any<AssistantProviderRequest>(), Arg.Any<CancellationToken>()).Returns(async call => {
+            AssistantProviderRequest input = call.Arg<AssistantProviderRequest>();
+            Assert.True(await input.CanTransferAsync(token));
+            Assert.DoesNotContain(user.Id.Value.ToString(), input.Data, StringComparison.Ordinal);
+            return new AssistantProviderResponse(InputTokens: 180);
+        });
+        client.SendAssistantAsync(Arg.Any<AssistantProviderRequest>(), Arg.Any<CancellationToken>()).Returns(async call => {
+            AssistantProviderRequest input = call.Arg<AssistantProviderRequest>();
+            Assert.True(await input.CanTransferAsync(token));
+            await using AsyncServiceScope otherScope = provider.CreateAsyncScope();
+            ISender other = otherScope.ServiceProvider.GetRequiredService<ISender>();
+            Result<AssistantState> concurrent = await other.Send(question with { OperationId = Guid.NewGuid() }, token);
+            Assert.Equal("Assistant.Changed", concurrent.Error.Code);
+            AssistantSettings revoke = settings with { Revision = state.Revision, Accepted = false };
+            Assert.True((await other.Send(new ChangeAssistantSettingsCommand(user.Id.Value, revoke, NoticeVersion: null), token)).IsSuccess);
+            Assert.False(await input.CanTransferAsync(token));
+            return new AssistantProviderResponse(Output: """
+                {"askExperience":false,"text":"Try a side salad.","followUp":null,"offTopic":false,"suggestedMemory":null,"suggestedExperiment":null,"action":null}
+                """, Usage: AiTokenUsage.FromCounts(180, 30, 210));
+        });
+
+        Result<AssistantState> result = await owner.Send(question, token);
+        Assert.Equal("Assistant.Changed", result.Error.Code);
+        await using AsyncServiceScope after = provider.CreateAsyncScope();
+        Result<AssistantState> read = await after.ServiceProvider.GetRequiredService<ISender>().Send(new GetAssistantQuery(user.Id.Value), token);
+        Assert.Empty(read.Value.Messages);
+        Assert.False(read.Value.Settings.Accepted);
+        AssistantReceipt receipt = await db.Set<AssistantReceipt>().AsNoTracking().SingleAsync(x => x.UserId == user.Id, token);
+        Assert.True(receipt.Settled);
+        Assert.False(receipt.Published);
+        Assert.Equal(180, receipt.InputTokens);
+        Assert.Equal(30, receipt.OutputTokens);
+        Assert.True(receipt.Microusd > 0);
+        await client.Received(1).SendAssistantAsync(Arg.Any<AssistantProviderRequest>(), Arg.Any<CancellationToken>());
+    }
 
     [RequiresDockerFact]
     public async Task Rollout_StagedPilotRestrictsExistingQueueAndDefersPushUntilResume() {
@@ -966,7 +1028,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
 
     private static ServiceProvider CreateServices(FoodDiaryDbContext context, Clock clock, DateTime? enabled = null,
         Func<CancellationToken, Task>? beforeGoals = null, IWeeklyAnalysisClient? weeklyClient = null,
-        WeeklyAnalysisOptions? rollout = null) {
+        WeeklyAnalysisOptions? rollout = null, AssistantOptions? pilot = null, IAssistantClient? assistantClient = null) {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(clock);
         services.AddInfrastructure(new ConfigurationBuilder().AddInMemoryCollection(
@@ -984,6 +1046,10 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             NotificationEnabled = true,
             EnabledFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
         });
+        if (pilot is not null && assistantClient is not null) {
+            services.AddSingleton(pilot).AddWeeklyCheckInModule();
+            services.Replace(ServiceDescriptor.Singleton(assistantClient));
+        }
         if (weeklyClient is not null) {
             services.Replace(ServiceDescriptor.Singleton(weeklyClient));
         }

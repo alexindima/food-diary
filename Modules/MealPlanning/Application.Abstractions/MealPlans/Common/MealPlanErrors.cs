@@ -19,6 +19,16 @@ public static class MealPlanErrors {
         "Select a start date that allows the entire plan to fit in the calendar.",
         Kind: ErrorKind.Validation);
 
+    public static Error InvalidPersonalPlan => new(
+        "MealPlan.InvalidPersonalPlan",
+        "Choose at least one recipe, a valid serving count and a different time slot for each meal.",
+        Kind: ErrorKind.Validation);
+
+    public static Error PersonalPlanChanged => new(
+        "MealPlan.PersonalPlanChanged",
+        "A recipe or the selected meals changed. Review the plan again before saving.",
+        Kind: ErrorKind.Conflict);
+
     public static Error RecipeUnavailable => new(
         "MealPlan.RecipeUnavailable",
         "Select existing public recipes. Private or missing recipes cannot be used in catalog plans.",

@@ -245,9 +245,13 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             .Where(item => item.NestedRecipeId.HasValue)
             .ToLookup(item => item.RecipeId, item => new NestedRecipeServing(
                 item.NestedRecipeId!.Value, item.Amount, item.PublicName, item.PublicUnit));
+        // The published name remains useful to existing readers but cannot establish the full composition.
+        HashSet<RecipeId> hiddenProducts = [.. ingredients
+            .Where(item => !item.IsText && !item.NestedRecipeId.HasValue && !item.ProductId.HasValue)
+            .Select(item => item.RecipeId)];
         return ([.. recipes.Select(recipe => new MealPlanRecipeNode(
             recipe.Id, recipe.Name, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
             [.. byRecipe[recipe.Id]],
-            [.. nestedByRecipe[recipe.Id]]))], ingredients.Count);
+            [.. nestedByRecipe[recipe.Id]]) { HasHiddenIngredients = hiddenProducts.Contains(recipe.Id) })], ingredients.Count);
     }
 }

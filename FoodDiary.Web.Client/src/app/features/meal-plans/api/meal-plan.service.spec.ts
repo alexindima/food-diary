@@ -56,6 +56,24 @@ describe('MealPlanService', () => {
         await ending;
     });
 
+    it('previews a personal plan and sends exactly its revision on explicit confirmation', async () => {
+        const draft = { name: 'Soups', meals: [{ day: 1, mealType: 'Lunch', recipeId: 'recipe-1', servings: 2 }] };
+        const preview = firstValueFrom(service.previewPersonal(draft));
+        const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/preview`);
+        expect(request.request.method).toBe('POST');
+        expect(request.request.body).toEqual(draft);
+        const plan = createMealPlan();
+        request.flush({ plan: { ...plan, revision: 'preview-1' }, ingredients: [{ name: 'Beans', amount: 200, unit: 'G' }] });
+        const result = await preview;
+        expect(result.ingredients).toEqual([{ name: 'Beans', amount: 200, unit: 'G' }]);
+        const saving = firstValueFrom(service.createPersonal(draft, result.revision, 'action-1'));
+        const confirm = httpMock.expectOne(environment.apiUrls.mealPlans);
+        expect(confirm.request.body).toEqual({ ...draft, expectedRevision: 'preview-1' });
+        expect(confirm.request.headers.get('Idempotency-Key')).toBe('action-1');
+        confirm.flush(plan);
+        await expect(saving).resolves.toEqual(plan);
+    });
+
     it.each([undefined, true, false])('loads meal plans with diet and optional source %s', async isCurated => {
         const page = { data: [createSummary()], page: 1, limit: 50, totalPages: 1, totalItems: 1 };
 

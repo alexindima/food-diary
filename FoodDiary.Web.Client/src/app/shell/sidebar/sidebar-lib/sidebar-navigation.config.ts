@@ -1,5 +1,12 @@
 import type { SidebarRouteItem } from './sidebar.models';
 
+export const ASSISTANT_ITEM: SidebarRouteItem = {
+    id: 'nutrition-assistant',
+    icon: 'auto_awesome',
+    labelKey: 'NUTRITION_ASSISTANT.SHORT_TITLE',
+    route: '/nutrition-assistant',
+};
+
 export const FOOD_TRACKING_ITEMS: SidebarRouteItem[] = [
     { id: 'meals', icon: 'restaurant_menu', labelKey: 'SIDEBAR.FOOD_DIARY', route: '/meals' },
     { id: 'products', icon: 'inventory_2', labelKey: 'SIDEBAR.PRODUCTS', route: '/products' },

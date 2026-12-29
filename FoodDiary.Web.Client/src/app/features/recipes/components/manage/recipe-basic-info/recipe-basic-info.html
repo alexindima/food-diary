@@ -94,7 +94,7 @@
                     { value: 'en', label: 'RECIPE_LANGUAGE.EN' | translate },
                 ]"
             />
-            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-xs">
+            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-xs" [hidden]="privateOnly()">
                 <fd-ui-select
                     size="lg"
                     [formField]="recipeForm.visibility"

@@ -74,6 +74,10 @@ export const serverRoutes: ServerRoute[] = [
         renderMode: RenderMode.Client,
     },
     {
+        path: 'nutrition-assistant',
+        renderMode: RenderMode.Client,
+    },
+    {
         path: 'lessons',
         renderMode: RenderMode.Client,
     },

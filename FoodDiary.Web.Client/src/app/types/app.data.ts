@@ -52,6 +52,7 @@ export type AppConfigApiUrls = {
     favoriteRecipes: string;
     gamification: string;
     weeklyCheckIn: string;
+    nutritionAssistant: string;
     weeklyGoals: string;
     tdee: string;
     mealPlans: string;

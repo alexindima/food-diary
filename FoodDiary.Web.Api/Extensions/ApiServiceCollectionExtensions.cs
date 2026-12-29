@@ -90,6 +90,7 @@ using FoodDiary.Modules.Notifications.Application;
 
 using FoodDiary.Modules.WeeklyCheckIn.Application;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services.Assistant;
 using FoodDiary.Modules.WeeklyCheckIn.Infrastructure;
 using FoodDiary.Modules.DailyAdvices.Infrastructure;
 using FoodDiary.Modules.Images.Infrastructure;
@@ -123,6 +124,12 @@ public static class ApiServiceCollectionExtensions {
                 .AddConfiguredOpenTelemetry(configuration)
                 .AddApiHealthChecks();
         }
+        private IServiceCollection AddWeeklyCheckInServices(IConfiguration configuration) =>
+            services.AddSingleton(configuration.GetSection("NutritionAssistant").Get<AssistantOptions>() ?? new AssistantOptions())
+                .AddWeeklyCheckInModule()
+                .AddWeeklyAnalysisPersistence(
+                    configuration.GetSection("WeeklyNutritionAnalysis").Get<WeeklyAnalysisOptions>() ?? new WeeklyAnalysisOptions());
+
         private IServiceCollection AddApplicationModules(IConfiguration configuration, IHostEnvironment? environment) {
             return services
                 .AddApplicationRuntime()
@@ -150,9 +157,7 @@ public static class ApiServiceCollectionExtensions {
                 .AddWearablesModule()
                 .AddWeeklyGoalsModule()
                 .AddUsdaModule()
-                .AddWeeklyCheckInModule()
-                .AddWeeklyAnalysisPersistence(
-                    configuration.GetSection("WeeklyNutritionAnalysis").Get<WeeklyAnalysisOptions>() ?? new WeeklyAnalysisOptions())
+                .AddWeeklyCheckInServices(configuration)
                 .AddDailyAdvicesModule()
                 .AddContentReportsModule()
                 .AddGamificationModule()

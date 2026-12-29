@@ -77,6 +77,8 @@ This directory contains long-form repository documentation. Keep root-level mark
 
 `plans/` contains active product, feature, SEO, and integration plans. Remove implemented or stale plans once durable decisions are captured in ADRs, current guides, or project instructions.
 
+- [Personal nutrition assistant implementation plan](plans/personal-nutrition-assistant-plan.md) (Russian). Proposed decisions cover [conversation and memory ownership](adr/0070-personal-nutrition-assistant-and-memory.md) and [budgets and proactive delivery](adr/0071-assistant-budgets-and-proactive-delivery.md).
+
 ## Archive
 
 `archive/` contains outdated or historical root documents that are not current operational guidance. Do not use archived files as source of truth unless a current guide explicitly references them.

@@ -31,6 +31,7 @@ import { type Recipe, type RecipeDto, RecipeVisibility } from '../../../../../sh
 import type { RecipeImportResult } from '../../../../../shared/models/recipe-import.data';
 import { LocalizedTourDefinitionService } from '../../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../../shared/ui/layout/page-container.directive';
+import type { RecipeSuggestion } from '../../../contracts/recipe-suggestion';
 import { detectRecipeLanguage, hasSubstantiallyChangedRecipeText, recipeLanguageText } from '../../../lib/recipe-language.utils';
 import { RecipeManageFacade } from '../../../lib/recipe-manage.facade';
 import { RecipeBasicInfoComponent } from '../recipe-basic-info/recipe-basic-info';
@@ -109,6 +110,7 @@ export class RecipeManageComponent implements UnsavedEditor {
     private readonly stepsTouched = signal(false);
 
     public readonly recipe = input<Recipe | null>(null);
+    public readonly suggestion = input<RecipeSuggestion | null>(null);
     public readonly draft = input<Recipe | null>(null);
     // A draft provides form data only. The recipe input alone authorizes the edit path.
     private readonly source = computed(() => this.recipe() ?? this.draft());
@@ -124,7 +126,7 @@ export class RecipeManageComponent implements UnsavedEditor {
     protected readonly importUrl = signal('');
     protected readonly importText = signal('');
     protected readonly importErrorKey = signal<string | null>(null);
-    protected readonly isImportPanelVisible = computed(() => this.source() === null);
+    protected readonly isImportPanelVisible = computed(() => this.source() === null && this.suggestion() === null);
     protected readonly publicationNotice = computed(() => {
         const recipe = this.recipe();
         const status = recipe?.publicationStatus;
@@ -186,7 +188,12 @@ export class RecipeManageComponent implements UnsavedEditor {
 
         return {
             titleKey: isEdit ? 'RECIPE_MANAGE.EDIT_TITLE' : 'RECIPE_MANAGE.ADD_TITLE',
-            submitLabelKey: isEdit ? 'RECIPE_MANAGE.SAVE_BUTTON' : 'RECIPE_MANAGE.ADD_BUTTON',
+            submitLabelKey:
+                this.suggestion() !== null
+                    ? 'NUTRITION_ASSISTANT_ACTIONS.SAVE_RECIPE'
+                    : isEdit
+                      ? 'RECIPE_MANAGE.SAVE_BUTTON'
+                      : 'RECIPE_MANAGE.ADD_BUTTON',
         };
     });
     protected readonly stepListItems = computed<readonly RecipeStepListItem[]>(() => {
@@ -250,6 +257,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         });
         effect(() => {
             const recipe = this.source();
+            const suggestion = this.suggestion();
             untracked(() => {
                 if (recipe !== null) {
                     if (this.lastRecipe !== recipe) {
@@ -259,6 +267,9 @@ export class RecipeManageComponent implements UnsavedEditor {
                 } else {
                     this.lastRecipe = null;
                     this.nutritionFormManager.updateNutrientSummary(null);
+                    if (suggestion !== null && !this.recipeSignalForm().dirty()) {
+                        this.applyRecognizedDraft({ ...suggestion.draft, nutrition: null, authorNutrition: null });
+                    }
                 }
             });
         });
@@ -337,6 +348,7 @@ export class RecipeManageComponent implements UnsavedEditor {
                         },
                     },
                     selection,
+                    this.steps[stepIndex]?.ingredients[ingredientIndex]?.amountText,
                 );
                 this.recipeSignalForm().markAsDirty();
                 this.updateSummaryFromCurrentForm();
@@ -521,6 +533,8 @@ export class RecipeManageComponent implements UnsavedEditor {
 
         if (existingRecipe !== null) {
             this.recipeManageFacade.updateRecipe(existingRecipe.id, recipeData, existingRecipe.revision);
+        } else if (this.suggestion() !== null) {
+            this.recipeManageFacade.addRecipe({ ...recipeData, visibility: RecipeVisibility.Private }, this.suggestion()?.key);
         } else {
             this.recipeManageFacade.addRecipe(recipeData);
         }

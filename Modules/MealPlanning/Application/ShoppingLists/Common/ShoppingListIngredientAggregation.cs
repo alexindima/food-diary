@@ -29,6 +29,24 @@ internal sealed class ShoppingListIngredientAggregation {
         return null;
     }
 
+    // Preview revisions compare the complete visible composition, independent of database row order.
+    public static MealPlanRecipeSnapshot? ForReview(MealPlanRecipeSnapshot recipe) {
+        if (recipe.IngredientStatus != RecipeIngredientStatus.Complete || recipe.HasHiddenIngredients) {
+            return null;
+        }
+        return recipe with {
+            Ingredients = [.. recipe.Ingredients
+                .OrderBy(item => item.ProductId?.Value)
+                .ThenBy(item => item.Name, StringComparer.Ordinal)
+                .ThenBy(item => item.Amount)
+                .ThenBy(item => item.BaseUnit)
+                .ThenBy(item => item.Category, StringComparer.Ordinal)
+                .ThenBy(item => item.PublishedUnit, StringComparer.Ordinal)
+                .ThenBy(item => item.IsText)
+                .ThenBy(item => item.AmountText, StringComparer.Ordinal)],
+        };
+    }
+
     // Publication uses the same quantities and limits, without allocating a source for every serving.
     public Error? Add(MealPlanRecipeSnapshot recipe, int servings, CancellationToken cancellationToken,
         (MealPlanDay Day, MealPlanMeal Meal)? source = null) {

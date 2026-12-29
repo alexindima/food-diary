@@ -1,6 +1,7 @@
 @use '../field-states';
 
 :host {
+    --fd-textarea-end-inset: 0;
     display: block;
 }
 
@@ -63,6 +64,7 @@
 }
 
 .fd-ui-textarea__control {
+    box-sizing: border-box;
     display: block;
     width: 100%;
     min-height: 96px;
@@ -77,6 +79,7 @@
     line-height: inherit;
     line-height: var(--fd-text-body-line-height);
     padding: 0;
+    padding-inline-end: var(--fd-textarea-end-inset);
 }
 
 .fd-ui-textarea__control::placeholder {

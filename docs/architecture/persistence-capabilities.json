@@ -1601,6 +1601,34 @@
       "reason": "Joins the caller transaction and locks one Users row with a parameterized identifier. Reads the current grant and bounded historical coverage without tracking or independent saves.",
       "technicalSourceSha256": "fd9c357bf92f337f50b37c26116dbcb5d9703cabcec8cb95d132ea9e886838e1"
     },
+    "Modules/Users/Infrastructure/Persistence/Users/UserAssistantAccessService.cs": {
+      "module": "Users",
+      "capabilities": [
+        "context:CurrentTransaction",
+        "context:Database",
+        "entity:Role",
+        "entity:User",
+        "entity:UserPreferences"
+      ],
+      "reason": "Locks only the authenticated Users row in the caller transaction. Projects current grants, calendar and trial or paid entitlement without loading user aggregates or taking a second connection.",
+      "technicalSourceSha256": "551a222a4d499a2c181ea9ecbf7cf8ab641da7c967f6312d41e60b7d92494f4b"
+    },
+    "Modules/WeeklyCheckIn/Infrastructure/Persistence/AssistantStore.cs": {
+      "module": "WeeklyCheckIn",
+      "capabilities": [
+        "context:ChangeTracker",
+        "context:Database",
+        "context:ExecuteAsync",
+        "entity:AssistantConversation",
+        "entity:AssistantReceipt",
+        "tracked:AssistantConversation",
+        "tracked:AssistantReceipt",
+        "write:AssistantConversation",
+        "write:AssistantReceipt"
+      ],
+      "reason": "Reads the single owner conversation and the matching operation. Enlists in the shared transaction, detaches only committed assistant entities before a new attempt, and never performs a provider call under lock.",
+      "technicalSourceSha256": "b18c5585bdc282ac350ee96067e9fe0466dcc951141406da7ae3ee487cf7b75e"
+    },
     "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs": {
       "module": "WeeklyCheckIn",
       "capabilities": [
@@ -1623,7 +1651,7 @@
         "context:CreateModuleContext"
       ],
       "reason": "Creates the scoped WeeklyCheckIn context through the shared factory without taking ownership of the transaction.",
-      "technicalSourceSha256": "f677208b9ae9e44b0ebe505ec0f97d1927612639bf7faca675f979ee1c9bda78"
+      "technicalSourceSha256": "afc6630bae716c691dc5063559617a30e65707945fbe51a5cbc4aeab8efb6c1d"
     },
     "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalTransactionRunner.cs": {
       "module": "WeeklyGoals",
@@ -2139,7 +2167,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "67a340170388ce2503f4bfaa41153e306cb2247b6cdaf327ee9254cfcf9af946"
+      "technicalSourceSha256": "bc6d90ac13ae166ffffbf5a56d1191da6c045f1a1223d8fe9f296ff9bf89e4bd"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",

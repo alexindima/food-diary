@@ -16,6 +16,18 @@ beforeEach(() => {
 });
 
 describe('SidebarMobileComponent', () => {
+    it('adds the assistant to reports only while its availability flag is set', () => {
+        const fixture = createComponent('reports');
+        const link = 'a[href="/nutrition-assistant"]';
+        expect(document.querySelector(link)).toBeNull();
+        fixture.componentRef.setInput('assistantAvailable', true);
+        fixture.detectChanges();
+        expect(document.querySelector(link)?.textContent).toContain('NUTRITION_ASSISTANT.SHORT_TITLE');
+        fixture.componentRef.setInput('assistantAvailable', false);
+        fixture.detectChanges();
+        expect(document.querySelector(link)).toBeNull();
+    });
+
     it('derives open state and report links from selected mobile sheet', () => {
         createComponent('reports');
         const host = document.body;

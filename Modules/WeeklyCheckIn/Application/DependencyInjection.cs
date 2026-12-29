@@ -9,6 +9,7 @@ using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.RenewWeeklyReportLeas
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services.Assistant;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application;
@@ -30,6 +31,10 @@ public static class DependencyInjection {
     }
 
     public static IServiceCollection AddWeeklyCheckInModule(this IServiceCollection services) {
+        services.TryAddSingleton<AssistantOptions>();
+        services.AddScoped<AssistantReader>();
+        services.AddScoped<AssistantService>();
+        services.AddScoped<AssistantContextBuilder>();
         services.AddFoodDiaryMediator(configuration =>
             configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);

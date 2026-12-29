@@ -849,6 +849,8 @@
         "MEAL_PLANS": "Планы питания",
         "MEAL_PLANS_DESCRIPTION": "Готовые планы питания по типу диеты.",
         "WEEKLY_CHECK_IN": "Итоги недели",
+        "NUTRITION_ASSISTANT": "ИИ-помощник по питанию",
+        "NUTRITION_ASSISTANT_DESCRIPTION": "Обсудите привычный рацион и выберите, что попробовать изменить.",
         "WEEKLY_CHECK_IN_DESCRIPTION": "Разберите итоги недели и выберите один полезный фокус на следующую.",
         "PREMIUM": "Подписка",
         "PREMIUM_DESCRIPTION": "Ваш план, подключение Premium и управление подпиской.",

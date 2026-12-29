@@ -89,6 +89,22 @@ describe('FdUiTextareaComponent', () => {
 });
 
 describe('FdUiTextareaComponent rendering', () => {
+    it('floats the label for a persistent empty hint without inserting a value', async () => {
+        const { fixture, textarea, el } = await setupTextareaAsync();
+        fixture.componentRef.setInput('label', 'Message');
+        fixture.componentRef.setInput('placeholder', 'Ask about dinner');
+        fixture.detectChanges();
+        expect(textarea().placeholder).toBe('');
+        fixture.componentRef.setInput('persistentPlaceholder', true);
+        fixture.detectChanges();
+        expect(textarea().placeholder).toBe('Ask about dinner');
+        expect(textarea().value).toBe('');
+        expect(el.querySelector('.fd-ui-textarea--floating label')).toBeInstanceOf(HTMLLabelElement);
+        fixture.componentRef.setInput('value', 'My question');
+        fixture.detectChanges();
+        expect(textarea().placeholder).toBe('');
+    });
+
     it('associates a static-id label with the native textarea rather than the component host', async () => {
         await TestBed.configureTestingModule({ imports: [LabeledTextareaHostComponent] }).compileComponents();
         const fixture = TestBed.createComponent(LabeledTextareaHostComponent);

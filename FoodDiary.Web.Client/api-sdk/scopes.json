@@ -156,6 +156,17 @@
         }
     },
     {
+        "prefix": "/api/v{version}/nutrition-assistant",
+        "name": "NutritionAssistant",
+        "operations": {
+            "GET /api/v{version}/nutrition-assistant/availability": "getNutritionAssistantAvailability",
+            "GET /api/v{version}/nutrition-assistant": "getNutritionAssistant",
+            "POST /api/v{version}/nutrition-assistant/settings": "postNutritionAssistantSettings",
+            "POST /api/v{version}/nutrition-assistant/manage": "postNutritionAssistantManage",
+            "POST /api/v{version}/nutrition-assistant/messages": "postNutritionAssistantMessages"
+        }
+    },
+    {
         "prefix": "/api/v{version}/goals",
         "name": "Goals",
         "operations": {
@@ -207,7 +218,8 @@
             "GET /api/v{version}/shopping-lists/{id}": "getShoppingListsById",
             "PATCH /api/v{version}/shopping-lists/{id}": "patchShoppingListsById",
             "DELETE /api/v{version}/shopping-lists/{id}": "deleteShoppingListsById",
-            "POST /api/v{version}/shopping-lists": "postShoppingLists"
+            "POST /api/v{version}/shopping-lists": "postShoppingLists",
+            "POST /api/v{version}/shopping-lists/{id}/append": "postShoppingListsByIdAppend"
         }
     },
     {
@@ -221,6 +233,8 @@
             "POST /api/v{version}/meal-plans/{id}/start": "postMealPlansByIdStart",
             "POST /api/v{version}/meal-plans/{id}/finish": "postMealPlansByIdFinish",
             "GET /api/v{version}/meal-plans/{id}/shopping-list": "getMealPlansByIdShoppingList",
+            "POST /api/v{version}/meal-plans": "postMealPlans",
+            "POST /api/v{version}/meal-plans/preview": "postMealPlansPreview",
             "POST /api/v{version}/meal-plans/{id}/adopt": "postMealPlansByIdAdopt",
             "POST /api/v{version}/meal-plans/{id}/shopping-list": "postMealPlansByIdShoppingList"
         }

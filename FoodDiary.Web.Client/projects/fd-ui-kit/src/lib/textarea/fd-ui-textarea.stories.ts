@@ -32,6 +32,10 @@ export const Default: Story = {
     },
 };
 
+export const PersistentPlaceholder: Story = {
+    args: { label: 'Message', placeholder: 'How could I use these leftovers?', persistentPlaceholder: true },
+};
+
 export const WithValue: Story = {
     render: () => ({
         template:

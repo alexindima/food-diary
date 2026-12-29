@@ -106,9 +106,10 @@ export class RecipeService {
             );
     }
 
-    public create(data: RecipeDto): Observable<Recipe> {
-        return replayableCreate(idempotencyKey =>
-            this.sdk.client.postRecipes({ version: this.sdk.version, idempotencyKey, createRecipeHttpRequest: data }),
+    public create(data: RecipeDto, key?: string): Observable<Recipe> {
+        return replayableCreate(
+            idempotencyKey => this.sdk.client.postRecipes({ version: this.sdk.version, idempotencyKey, createRecipeHttpRequest: data }),
+            key,
         ).pipe(
             map(recipeFromSdk),
             catchError((error: unknown) => rethrowApiError('Create recipe error', error)),

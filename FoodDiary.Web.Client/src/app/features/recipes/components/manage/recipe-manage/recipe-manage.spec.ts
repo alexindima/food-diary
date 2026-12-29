@@ -18,6 +18,7 @@ import type { RecipeImportResult } from '../../../../../shared/models/recipe-imp
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { RecipeDevelopmentDraft } from '../../../contracts/recipe-development-draft';
+import { RecipeSuggestion } from '../../../contracts/recipe-suggestion';
 import { RecipeManageFacade, type RecipeNutritionSummary } from '../../../lib/recipe-manage.facade';
 import type { IngredientFormValues, RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import { createRecipeIngredientValue, createRecipeStepValue } from '../recipe-manage-lib/recipe-manage-form.mapper';
@@ -475,6 +476,30 @@ const manualRecipeEdits: Array<[string, (component: RecipeManageComponent) => vo
 ];
 
 describe('RecipeManageComponent manual edit cancellation', () => {
+    it('opens an unsaved private suggestion with literal ingredients and no manual AI nutrition', async () => {
+        const { component, fixture, facade } = await setupComponentAsync();
+        const draft = new RecipeSuggestion('owner', 'action-1', {
+            name: 'Soup',
+            description: null,
+            cookMinutes: null,
+            prepMinutes: null,
+            servings: 2,
+            sourceUrl: null,
+            authorNutrition: null,
+            ingredients: [{ name: 'Tomato', amount: '150 г', stepIndex: 1 }],
+            steps: ['Heat', 'Add tomatoes'],
+        });
+        fixture.componentRef.setInput('suggestion', draft);
+        fixture.detectChanges();
+        const value = component['recipeFormModel']();
+        expect(value.visibility).toBe(RecipeVisibility.Private);
+        expect(value.servings).toBe(2);
+        expect(value.steps[1]?.ingredients[0]).toMatchObject({ textName: 'Tomato', amountText: '150 г' });
+        expect(value.calculateNutritionAutomatically).toBe(true);
+        expect(value.manualCalories).toBeNull();
+        expect(component['recipeSignalForm']().dirty()).toBe(true);
+        expect(facade.addRecipe).not.toHaveBeenCalled();
+    });
     it.each(manualRecipeEdits)('preserves %s after choosing to stay', async (_name, edit) => {
         const { component, facade, fixture } = await setupComponentAsync();
         prepareRecipeStepEdits(component);

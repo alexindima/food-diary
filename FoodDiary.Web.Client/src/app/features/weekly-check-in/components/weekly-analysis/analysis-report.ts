@@ -8,6 +8,7 @@ import { AuthService } from '../../../../services/auth.service';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
+import { ASSISTANT_AVAILABLE } from '../../../nutrition-assistant/contracts/assistant-availability';
 import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
 import { AnalysisAdviceComponent } from './analysis-advice';
 import { AnalysisBodyTrendComponent } from './analysis-body-trend';
@@ -32,6 +33,7 @@ import { AnalysisNutrientsComponent } from './analysis-nutrients';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnalysisReportComponent {
+    protected readonly assistantAvailable = inject(ASSISTANT_AVAILABLE);
     protected readonly premium = inject(AuthService).isPremium;
     protected readonly vm = inject(WeeklyAnalysisFacade);
     protected readonly language = injectCurrentLanguage();

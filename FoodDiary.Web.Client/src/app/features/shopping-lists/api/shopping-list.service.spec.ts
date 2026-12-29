@@ -149,6 +149,16 @@ describe('ShoppingListService picker and overview contracts', () => {
 });
 
 describe('ShoppingListService mutations', () => {
+    it('appends confirmed quantities without replacing the original collection', async () => {
+        const items = [{ name: 'Chickpeas', amountText: 'one can' }];
+        const pending = firstValueFrom(service.append(MOCK_LIST.id, MOCK_LIST.revision, items, 'action-1'));
+        const request = httpMock.expectOne(`${BASE_URL}/${MOCK_LIST.id}/append`);
+        expect(request.request.method).toBe('POST');
+        expect(request.request.body).toEqual({ expectedRevision: MOCK_LIST.revision, items });
+        expect(request.request.headers.get('Idempotency-Key')).toBe('action-1');
+        request.flush(MOCK_LIST);
+        await expect(pending).resolves.toEqual(MOCK_LIST);
+    });
     it('should create shopping list', async () => {
         const createData: ShoppingListCreateDto = { name: 'New List' };
         const response: ShoppingList = { ...MOCK_LIST, id: entityId<'shopping-list'>('new-1'), name: 'New List' };

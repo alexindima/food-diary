@@ -31,9 +31,12 @@ public static class PresentationServiceCollectionExtensions {
                     options.InvalidModelStateResponseFactory = context => {
                         var errors = context.ModelState
                             .Where(static entry => entry.Value!.Errors.Count > 0)
-                            .ToDictionary(
+                            .GroupBy(
                                 static entry => ApiErrorDetailsMapper.ToCamelCasePath(string.IsNullOrWhiteSpace(entry.Key) ? "request" : entry.Key),
-                                static entry => entry.Value!.Errors
+                                StringComparer.Ordinal)
+                            .ToDictionary(
+                                static group => group.Key,
+                                static group => group.SelectMany(static entry => entry.Value!.Errors)
                                     .Select(static error => error.ErrorMessage)
                                     .Where(static message => !string.IsNullOrWhiteSpace(message))
                                     .DefaultIfEmpty("The value is invalid.")

@@ -1,0 +1,17 @@
+@if (open()) {
+    <div class="fd-stack fd-gap-xs">
+        <strong role="alert">{{ description() | translate }}</strong>
+        <div class="fd-row fd-wrap fd-gap-sm">
+            <fd-ui-button size="sm" variant="secondary" [loading]="vm.busy()" (click)="open.set(false)">{{
+                'NUTRITION_ASSISTANT.CANCEL' | translate
+            }}</fd-ui-button>
+            <fd-ui-button size="sm" variant="danger" [loading]="vm.busy()" (click)="confirmed.emit(); open.set(false)">{{
+                label() | translate
+            }}</fd-ui-button>
+        </div>
+    </div>
+} @else {
+    <fd-ui-button size="sm" variant="danger" fill="text" [loading]="vm.busy()" (click)="open.set(true)">{{
+        label() | translate
+    }}</fd-ui-button>
+}

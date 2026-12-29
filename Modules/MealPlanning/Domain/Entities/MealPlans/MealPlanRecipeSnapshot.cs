@@ -16,5 +16,6 @@ public sealed record MealPlanRecipeSnapshot(
     public RecipeIngredientStatus IngredientStatus { get; init; }
     public string? ImageUrl { get; init; }
     public string? ServingRevision { get; init; }
+    public bool HasHiddenIngredients { get; init; }
 }
 

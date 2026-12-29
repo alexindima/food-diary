@@ -62,6 +62,9 @@ public static class AiProviderRegistration {
         // from opening the interactive recognition circuit.
         AddCircuit(services.AddHttpClient<IOpenAiFoodClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60)));
         AddCircuit(services.AddHttpClient<IWeeklyAnalysisClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60)));
+        AddCircuit(services.AddHttpClient<IAssistantClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60))
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false }));
         return services;
     }
 

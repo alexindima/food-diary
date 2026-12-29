@@ -1,0 +1,37 @@
+.intro {
+    --fd-bg-card-surface: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--fd-bg-category-purple) 45%, var(--fd-bg-surface)),
+        var(--fd-bg-surface) 52%
+    );
+}
+.spark {
+    display: grid;
+    flex-shrink: 0;
+    width: var(--fd-size-control-md);
+    height: var(--fd-size-control-md);
+    place-items: center;
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-category-purple);
+    color: var(--fd-color-purple-500);
+}
+h2,
+p {
+    margin: 0;
+}
+.note {
+    color: var(--fd-color-text-muted);
+}
+.preview {
+    padding: var(--fd-space-md);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-brand-tint);
+}
+.options {
+    display: grid;
+    gap: var(--fd-space-md);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+[hidden] {
+    display: none;
+}

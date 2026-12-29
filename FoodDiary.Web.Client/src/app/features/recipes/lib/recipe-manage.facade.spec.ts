@@ -23,6 +23,8 @@ import { RecipeNavigationService } from './recipe-navigation.service';
 import { RecipePublicationService } from './recipe-publication.service';
 
 const PRODUCT_DEFAULT_PORTION_AMOUNT = 150;
+const IMPORTED_DECIMAL_GRAMS = 150.5;
+const IMPORTED_FRACTIONAL_GRAMS = 12.5;
 const APPLE_CALORIES = 52;
 const APPLE_PROTEINS = 0.3;
 const APPLE_FATS = 0.2;
@@ -49,6 +51,18 @@ let dialogService: {
 };
 
 describe('text ingredient selection', () => {
+    it.each([
+        ['150 г', PRODUCT_DEFAULT_PORTION_AMOUNT],
+        ['150.5 g', IMPORTED_DECIMAL_GRAMS],
+        ['12,5 г', IMPORTED_FRACTIONAL_GRAMS],
+        ['1 шт.', null],
+        ['150 ml', null],
+        ['1 cup', null],
+    ])('keeps compatible grams and requests input when replacing %s with a weighed product', (amount, expected) => {
+        const target = createIngredientSelectionTarget();
+        facade.applyItemSelection(target, { type: 'Product', product: createNutritionProduct() }, amount);
+        expect(target.value.amount).toBe(expected);
+    });
     it('clears structured references when using text', () => {
         const patchValue = vi.fn();
         facade.applyItemSelection({ patchValue }, { type: 'Text', name: 'Tomatoes' });

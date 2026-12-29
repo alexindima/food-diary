@@ -45,6 +45,23 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
         [FromCurrentUser] Guid userId, Guid id, [FromBody] FinishMealPlanHttpRequest request) =>
         HandleNoContent(request.ToFinishMealPlanCommand(userId, id));
 
+    [HttpPost("preview")]
+    [ProducesResponseType<PersonalPlanPreviewHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Preview([FromCurrentUser] Guid userId, [FromBody] CreatePersonalMealPlanHttpRequest request) =>
+        HandleOk(request.ToPreviewQuery(userId), static preview => preview.ToHttpResponse());
+
+    [HttpPost]
+    [EnableIdempotency(ReplayCommitted = true)]
+    [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status201Created)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Create([FromCurrentUser] Guid userId, [FromBody] CreatePersonalMealPlanHttpRequest request) =>
+        HandleCreated(
+            request.ToCreateCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static plan => plan.ToHttpResponse());
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]

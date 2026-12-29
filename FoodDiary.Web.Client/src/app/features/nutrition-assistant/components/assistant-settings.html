@@ -1,0 +1,131 @@
+<div class="fd-stack fd-gap-md">
+    <fd-ui-card class="intro">
+        <div class="fd-stack fd-gap-md">
+            <header class="fd-row fd-align-center fd-gap-sm">
+                <span class="spark"><fd-ui-icon name="auto_awesome" aria-hidden="true" /></span>
+                <h2 class="fd-ui-card-title">
+                    {{ (accepted() ? 'NUTRITION_ASSISTANT.SETTINGS' : 'NUTRITION_ASSISTANT.WELCOME') | translate }}
+                </h2>
+            </header>
+            <p [hidden]="accepted()">{{ 'NUTRITION_ASSISTANT.INTRO' | translate }}</p>
+            @if (vm.state()?.canChat) {
+                <div class="fd-stack fd-gap-md" [attr.inert]="vm.busy() ? '' : null">
+                    <p role="status" [hidden]="!vm.reviewRequired()">{{ 'NUTRITION_ASSISTANT.REVIEW_SETTINGS' | translate }}</p>
+                    <div class="fd-row fd-wrap fd-gap-xs" [hidden]="accepted() || !vm.state()?.diaryEnabled">
+                        <fd-ui-button
+                            size="sm"
+                            [variant]="preset() === 'chat' ? 'primary' : 'secondary'"
+                            [ariaPressed]="preset() === 'chat'"
+                            (click)="choose(false)"
+                            >{{ 'NUTRITION_ASSISTANT.ONLY_CHAT' | translate }}</fd-ui-button
+                        >
+                        <fd-ui-button
+                            size="sm"
+                            [variant]="preset() === 'analysis' ? 'primary' : 'secondary'"
+                            [ariaPressed]="preset() === 'analysis'"
+                            (click)="choose(true)"
+                            >{{ 'NUTRITION_ASSISTANT.ANALYSIS' | translate }}</fd-ui-button
+                        >
+                        <fd-ui-button
+                            size="sm"
+                            [variant]="preset() === 'custom' ? 'primary' : 'secondary'"
+                            [ariaPressed]="preset() === 'custom'"
+                            (click)="custom.set(true)"
+                            >{{ 'NUTRITION_ASSISTANT.CUSTOM' | translate }}</fd-ui-button
+                        >
+                    </div>
+                    <section class="preview fd-stack fd-gap-xs" aria-live="polite">
+                        <strong>{{ 'NUTRITION_ASSISTANT.PREVIEW' | translate }}</strong>
+                        <span>{{ 'NUTRITION_ASSISTANT.TEXT_TRANSFER' | translate }}</span>
+                        <span [hidden]="choices().diaryDays === 0">{{
+                            'NUTRITION_ASSISTANT.DIARY_TRANSFER' | translate: { days: choices().diaryDays }
+                        }}</span>
+                        <span [hidden]="!choices().includeGoals">{{ 'NUTRITION_ASSISTANT.GOALS_TRANSFER' | translate }}</span>
+                        <span [hidden]="!choices().memoryEnabled">{{ 'NUTRITION_ASSISTANT.MEMORY_TRANSFER' | translate }}</span>
+                    </section>
+                    <p class="note fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT.STORAGE' | translate }}</p>
+                    <div class="fd-stack fd-gap-md" [hidden]="preset() !== 'custom' || !vm.state()?.diaryEnabled">
+                        <fd-ui-select
+                            [formField]="fields.diaryDays"
+                            [label]="'NUTRITION_ASSISTANT.DIARY' | translate"
+                            [options]="[
+                                { value: 0, label: 'NUTRITION_ASSISTANT.NONE' | translate },
+                                { value: 1, label: 'NUTRITION_ASSISTANT.TODAY' | translate },
+                                { value: 7, label: 'NUTRITION_ASSISTANT.WEEK' | translate },
+                                { value: 28, label: 'NUTRITION_ASSISTANT.FOUR_WEEKS' | translate },
+                            ]"
+                        />
+                        <fd-ui-checkbox [formField]="fields.includeGoals" [label]="'NUTRITION_ASSISTANT.GOALS' | translate" />
+                    </div>
+                    <div [hidden]="!vm.state()?.memoryEnabled">
+                        <fd-ui-checkbox
+                            [formField]="fields.memoryEnabled"
+                            [label]="'NUTRITION_ASSISTANT.MEMORY' | translate"
+                            [hint]="'NUTRITION_ASSISTANT.MEMORY_HELP' | translate"
+                        />
+                    </div>
+                    <fd-ui-checkbox
+                        [formField]="hints.enabled"
+                        [label]="'NUTRITION_ASSISTANT.REPLY_HINTS' | translate"
+                        [hint]="'NUTRITION_ASSISTANT.REPLY_HINTS_HELP' | translate"
+                    />
+                    <div class="options">
+                        <div [hidden]="!vm.state()?.initiativesEnabled">
+                            <fd-ui-select
+                                [formField]="fields.initiativeMode"
+                                [label]="'NUTRITION_ASSISTANT.INITIATIVE' | translate"
+                                [options]="[
+                                    { value: 'off', label: 'NUTRITION_ASSISTANT.OFF' | translate },
+                                    { value: 'weekly', label: 'NUTRITION_ASSISTANT.WEEKLY' | translate },
+                                    { value: 'gentle', label: 'NUTRITION_ASSISTANT.GENTLE' | translate },
+                                ]"
+                            />
+                        </div>
+                        <fd-ui-select
+                            [formField]="fields.language"
+                            [label]="'NUTRITION_ASSISTANT.LANGUAGE' | translate"
+                            [options]="[
+                                { value: 'ru', label: 'RECIPE_LANGUAGE.RU' | translate },
+                                { value: 'en', label: 'RECIPE_LANGUAGE.EN' | translate },
+                            ]"
+                        />
+                    </div>
+                    <p class="note fd-ui-body-sm" [hidden]="choices().initiativeMode === 'off'">
+                        {{ 'NUTRITION_ASSISTANT.INITIATIVE_HINT' | translate }}
+                    </p>
+                    <p class="note fd-ui-body-sm" [hidden]="!accepted()">{{ 'NUTRITION_ASSISTANT.RESET_CONTEXT' | translate }}</p>
+                    <div [hidden]="accepted()">
+                        <fd-ui-checkbox [formField]="fields.accepted" [label]="'NUTRITION_ASSISTANT.ACCEPT' | translate" />
+                    </div>
+                </div>
+                <div class="fd-row fd-wrap fd-gap-sm fd-align-center">
+                    <fd-ui-button
+                        [disabled]="!canSave()"
+                        [disabledReason]="'NUTRITION_ASSISTANT.ACCEPT' | translate"
+                        (click)="vm.save(choices(), hints.enabled().value())"
+                        >{{ (accepted() ? 'NUTRITION_ASSISTANT.SAVE' : 'NUTRITION_ASSISTANT.START') | translate }}</fd-ui-button
+                    >
+                    <fd-ui-button
+                        variant="secondary"
+                        fill="text"
+                        [hidden]="!vm.canChat()"
+                        [loading]="vm.busy()"
+                        (click)="vm.panel.set('chat')"
+                        >{{ 'NUTRITION_ASSISTANT.CANCEL' | translate }}</fd-ui-button
+                    >
+                </div>
+            } @else {
+                <p>{{ 'NUTRITION_ASSISTANT.ACCESS' | translate }}</p>
+                <a class="fd-row fd-align-center fd-gap-xs" routerLink="/premium"
+                    >{{ 'NUTRITION_ASSISTANT.PREMIUM' | translate }}<fd-ui-icon name="chevron_right" aria-hidden="true"
+                /></a>
+            }
+            <a class="fd-row fd-align-center fd-gap-xs" routerLink="/privacy-settings"
+                >{{ 'NUTRITION_ASSISTANT.PRIVACY' | translate }}<fd-ui-icon name="chevron_right" aria-hidden="true"
+            /></a>
+        </div>
+    </fd-ui-card>
+    @if (accepted()) {
+        <fd-assistant-confirm label="NUTRITION_ASSISTANT.REVOKE" description="NUTRITION_ASSISTANT.REVOKE_HELP" (confirmed)="revoke()" />
+    }
+</div>

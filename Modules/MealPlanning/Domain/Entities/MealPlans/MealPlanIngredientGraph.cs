@@ -29,6 +29,7 @@ public static class MealPlanIngredientGraph {
         private readonly List<(RecipeId Owner, MealPlanRecipeIngredientSnapshot Item)> _rows = [];
         private readonly List<MealPlanRecipeIngredientSnapshot> _text = [];
         private readonly Dictionary<RecipeId, (int Start, int Count, int Height)?> _subtrees = [];
+        private bool _hasHiddenIngredients;
 
         public MealPlanRecipeSnapshot Expand(MealPlanRecipeNode root, ref int remainingWork) {
             RecipeIngredientStatus status = Visit(root, 1, ref remainingWork);
@@ -57,7 +58,7 @@ public static class MealPlanIngredientGraph {
                 (RecipeId owner, MealPlanRecipeIngredientSnapshot item) = _rows[index];
                 ingredients[index] = item.IsText ? item : item with { Amount = item.Amount * factors[owner] };
             }
-            return root.Snapshot(ingredients, RecipeIngredientStatus.Complete);
+            return root.Snapshot(ingredients, RecipeIngredientStatus.Complete) with { HasHiddenIngredients = _hasHiddenIngredients };
         }
 
         private RecipeIngredientStatus Visit(MealPlanRecipeNode recipe, int level, ref int remainingWork) {
@@ -79,6 +80,7 @@ public static class MealPlanIngredientGraph {
             }
             int start = _text.Count;
             int height = 1;
+            _hasHiddenIngredients |= recipe.HasHiddenIngredients;
             foreach (MealPlanRecipeIngredientSnapshot item in recipe.Ingredients) {
                 if (item.IsText) {
                     if (_text.Count == ShoppingList.MaximumItemCount) {
@@ -96,7 +98,9 @@ public static class MealPlanIngredientGraph {
                         return status;
                     }
                     height = Math.Max(height, 1 + _subtrees[child.Id]!.Value.Height);
-                } else if (!string.IsNullOrWhiteSpace(nested.PublicName)) {
+                } else {
+                    _hasHiddenIngredients = true;
+                    if (string.IsNullOrWhiteSpace(nested.PublicName)) { continue; }
                     // An inaccessible child may only contribute its explicitly published description.
                     _rows.Add((recipe.Id, new MealPlanRecipeIngredientSnapshot(ProductId: null, nested.Servings,
                         nested.PublicName, MealPlanRecipeIngredientSnapshot.ParsePublicUnit(nested.PublicUnit), Category: null, nested.PublicUnit)));

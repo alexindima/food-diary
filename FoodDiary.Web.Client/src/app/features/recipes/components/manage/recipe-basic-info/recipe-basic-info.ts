@@ -38,6 +38,7 @@ export class RecipeBasicInfoComponent {
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly form = input.required<FieldTree<RecipeFormValues>>();
+    public readonly privateOnly = input(false);
     public readonly photoOwnerId = input<RecipeId | null>(null);
     public readonly photosUploading = output<boolean>();
     protected readonly categoryOptions = injectRecipeCategoryOptions();

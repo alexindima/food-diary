@@ -26,6 +26,7 @@ export * from './marketing.service';
 export * from './meal-plans.service';
 export * from './meals.service';
 export * from './notifications.service';
+export * from './nutrition-assistant.service';
 export * from './open-food-facts.service';
 export * from './products.service';
 export * from './recipes.service';
@@ -71,6 +72,7 @@ import { MarketingSdk } from './marketing.service';
 import { MealPlansSdk } from './meal-plans.service';
 import { MealsSdk } from './meals.service';
 import { NotificationsSdk } from './notifications.service';
+import { NutritionAssistantSdk } from './nutrition-assistant.service';
 import { OpenFoodFactsSdk } from './open-food-facts.service';
 import { ProductsSdk } from './products.service';
 import { RecipesSdk } from './recipes.service';
@@ -117,6 +119,7 @@ export const APIS = [
     MealPlansSdk,
     MealsSdk,
     NotificationsSdk,
+    NutritionAssistantSdk,
     OpenFoodFactsSdk,
     ProductsSdk,
     RecipesSdk,

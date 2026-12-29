@@ -11,6 +11,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { AuthService } from '../../../../services/auth.service';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { type CalendarDate, calendarDate } from '../../../../shared/models/semantics/date-value';
+import { ASSISTANT_AVAILABLE } from '../../../nutrition-assistant/contracts/assistant-availability';
 import { analysisHistoryFromSdk, analysisReportFromSdk } from '../../api/weekly-analysis.mapper';
 import { WeeklyAnalysisService } from '../../api/weekly-analysis.service';
 import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
@@ -53,7 +54,10 @@ function clickButton(host: ParentNode, selector: string): void {
     button.click();
 }
 
-function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: period, weeks: [period] })): {
+function setup(
+    history: AnalysisHistory = analysisHistoryFromSdk({ selected: period, weeks: [period] }),
+    assistantAvailable = false,
+): {
     fixture: ComponentFixture<WeeklyAnalysisComponent>;
     host: HTMLElement;
     week: WritableSignal<CalendarDate>;
@@ -83,6 +87,7 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
             provideTranslateTesting(),
             provideRouter([]),
             { provide: AuthService, useValue: { isPremium: signal(false) } },
+            { provide: ASSISTANT_AVAILABLE, useValue: signal(assistantAvailable) },
             WeeklyAnalysisFacade,
             { provide: ActivatedRoute, useValue: { queryParamMap: route } },
             {
@@ -167,6 +172,20 @@ function renderedElement(parent: ParentNode, selector: string): HTMLElement {
 }
 
 describe('Weekly report preview', () => {
+    it.each([
+        { enabled: true, changed: false, expected: '/nutrition-assistant?report=first' },
+        { enabled: false, changed: false, expected: null },
+        { enabled: true, changed: true, expected: null },
+    ])('links to chat only for an available, unchanged report ($enabled, $changed)', async ({ enabled, changed, expected }) => {
+        const { api, fixture, host } = setup(undefined, enabled);
+        api.report.mockReturnValue(of({ ...report, diaryChanged: changed }));
+        await fixture.whenStable();
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        const reader = renderedElement(document, 'fd-analysis-report');
+        expect(reader.querySelector('.assistant-link')?.getAttribute('href') ?? null).toBe(expected);
+    });
+
     it('shows one complete sentence, keeping decimal values intact and the full summary in the reader', async () => {
         const { api, fixture, host } = setup();
         const first = 'Your average was 12.5 g per meal.';

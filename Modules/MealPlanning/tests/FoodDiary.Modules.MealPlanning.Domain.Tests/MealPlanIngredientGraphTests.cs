@@ -54,6 +54,19 @@ public sealed class MealPlanIngredientGraphTests {
     }
 
     [Fact]
+    public void Expand_FlagsHiddenIngredientsWithoutLeakingPrivateNamesOrChangingVisibleRows() {
+        MealPlanRecipeNode hidden = Node([], []) with { HasHiddenIngredients = true };
+        MealPlanRecipeNode root = Node([], [new(hidden.Id, 1, PublicName: null, PublicUnit: null)]);
+        MealPlanRecipeSnapshot inaccessible = Expand(root);
+        Assert.True(inaccessible.HasHiddenIngredients);
+        Assert.Empty(inaccessible.Ingredients);
+        MealPlanRecipeSnapshot hiddenProduct = Expand(root, hidden);
+        Assert.True(hiddenProduct.HasHiddenIngredients);
+        Assert.Empty(hiddenProduct.Ingredients);
+        Assert.False(Expand(root, hidden with { HasHiddenIngredients = false }).HasHiddenIngredients);
+    }
+
+    [Fact]
     public void Expand_Cancelled_StopsBeforeReadingRoots() {
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
