@@ -4,12 +4,15 @@ using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.SendAssistantMessage;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models.Assistant;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetAssistant;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetAssistantAvailability;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services.Assistant;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Requests;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Responses;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Presentation.Mappings;
 
 public static class AssistantHttpMappings {
+    internal const string FeatureKey = AssistantFeature.Key;
+
     public static GetAssistantAvailabilityQuery ToAvailabilityQuery(Guid owner) => new(owner);
     public static GetAssistantQuery ToAssistantQuery(Guid owner) => new(owner);
     public static ChangeAssistantSettingsCommand ToCommand(this AssistantSettingsHttpRequest request, Guid owner) =>

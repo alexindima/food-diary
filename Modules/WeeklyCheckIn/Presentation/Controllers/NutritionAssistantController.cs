@@ -1,5 +1,4 @@
 using FoodDiary.Mediator;
-using FoodDiary.Modules.WeeklyCheckIn.Application.Services.Assistant;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Mappings;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Requests;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Responses;
@@ -23,13 +22,13 @@ public sealed class NutritionAssistantController(ISender mediator) : AuthorizedC
         HandleOk(AssistantHttpMappings.ToAvailabilityQuery(userId), static state => state.ToHttpResponse());
 
     [HttpGet]
-    [RequireFeature(AssistantFeature.Key)]
+    [RequireFeature(AssistantHttpMappings.FeatureKey)]
     [ProducesResponseType<AssistantStateHttpResponse>(StatusCodes.Status200OK)]
     public Task<IActionResult> Get([FromCurrentUser] Guid userId) =>
         HandleOk(AssistantHttpMappings.ToAssistantQuery(userId), static state => state.ToHttpResponse());
 
     [HttpPost("settings")]
-    [RequireFeature(AssistantFeature.Key)]
+    [RequireFeature(AssistantHttpMappings.FeatureKey)]
     [EnableRateLimiting(PresentationPolicyNames.FoodDataRateLimitPolicyName)]
     [ProducesResponseType<AssistantStateHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
@@ -38,7 +37,7 @@ public sealed class NutritionAssistantController(ISender mediator) : AuthorizedC
         HandleOk(request.ToCommand(userId), static state => state.ToHttpResponse());
 
     [HttpPost("manage")]
-    [RequireFeature(AssistantFeature.Key)]
+    [RequireFeature(AssistantHttpMappings.FeatureKey)]
     [EnableRateLimiting(PresentationPolicyNames.FoodDataRateLimitPolicyName)]
     [ProducesResponseType<AssistantStateHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
@@ -47,7 +46,7 @@ public sealed class NutritionAssistantController(ISender mediator) : AuthorizedC
         HandleOk(request.ToCommand(userId), static state => state.ToHttpResponse());
 
     [HttpPost("messages")]
-    [RequireFeature(AssistantFeature.Key)]
+    [RequireFeature(AssistantHttpMappings.FeatureKey)]
     [EnableRateLimiting(PresentationPolicyNames.AiRateLimitPolicyName)]
     [ProducesResponseType<AssistantStateHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
