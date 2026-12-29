@@ -83,15 +83,20 @@
           "reviewReason": "The client guide now links to the initial loading standard. The wrapper lives in app components/shared and the widget placeholders stay in their features, preserving the documented UI ownership and import boundaries."
         },
         {
+          "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
+          "sha256": "494ea78a346baca5397398d8b2a6846b20265375913bb0071639024fcd6d18fd",
+          "reviewReason": "Compared the admin OpenAPI snapshots. Four meal-plan response schemas gain fields including scheduleRevision, recipeServingRevision and hasUnavailableMeals. Routes and replacement requests are unchanged. The editor still sends the loaded revision as expectedRevision through the generated client."
+        },
+        {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
           "sha256": "f3a1bf0fc4bc6692a4a0e0e7ed5f399f90b9f18ef8857525ff790085e00e5335",
           "reviewReason": "Compared the merged user OpenAPI export to master and the generated public recipe request and response models. Three optional search inputs and five optional nullable response fields pass through the existing recipe adapter. Planned meal idempotency, shopping day bounds, weekly data, client ownership and SDK generation remain unchanged."
         }
       ],
-      "reason": "Compared the merged user OpenAPI export to master and the generated public recipe request and response models. Three optional search inputs and five optional nullable response fields pass through the existing recipe adapter. Planned meal idempotency, shopping day bounds, weekly data, client ownership and SDK generation remain unchanged.",
-      "baseRef": "51501a75dce58b37623daa6fef6b64b733f56788",
-      "gitHead": "51501a75dce58b37623daa6fef6b64b733f56788",
-      "reviewedAtUtc": "2026-12-29T13:33:20.3103028Z"
+      "reason": "Compared the admin OpenAPI snapshots. Four meal-plan response schemas gain fields including scheduleRevision, recipeServingRevision and hasUnavailableMeals. Routes and replacement requests are unchanged. The editor still sends the loaded revision as expectedRevision through the generated client.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:49:32.1845407Z"
     },
     {
       "pageId": "module.mail-services",
@@ -204,28 +209,28 @@
     {
       "pageId": "system.architecture-health-index",
       "pagePath": ".llm-wiki/system/architecture-health-index.md",
-      "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
+      "pageSha256": "196c55b777c88d8d8f3f1eb9014ea5e6284a7c73368b2df80d55865d11f8b75e",
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "b62cb1414497f672ae550522935cb514343c33d899a35350400fcc0ec3075f39",
-          "reviewReason": "WeeklyCheckIn reads nutrient evidence from Usda.Contracts. The dependency matrix now shares ExpectedProductionReferences so the production and presentation expectations match across checks. The regenerated graph keeps test gaps distinct from enforced drift."
+          "sha256": "0d998e177b8ec6295145cbfbb512d2468452aa3c05adf865d1b3906c356bcd5a",
+          "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "5ac96bc58d73d2e97f020ba4bf1ae44c317613f15385867f9e1834371408d041",
-          "reviewReason": "WeeklyCheckIn reads nutrient evidence from Usda.Contracts. The dependency matrix now shares ExpectedProductionReferences so the production and presentation expectations match across checks. The regenerated graph keeps test gaps distinct from enforced drift."
+          "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "d87d4dc604d850bc4e23d12e27e9eb443d45caef392ce368836fd700d64fd4bc",
-          "reviewReason": "WeeklyCheckIn reads nutrient evidence from Usda.Contracts. The dependency matrix now shares ExpectedProductionReferences so the production and presentation expectations match across checks. The regenerated graph keeps test gaps distinct from enforced drift."
+          "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
         }
       ],
-      "reason": "WeeklyCheckIn reads nutrient evidence from Usda.Contracts. The dependency matrix now shares ExpectedProductionReferences so the production and presentation expectations match across checks. The regenerated graph keeps test gaps distinct from enforced drift.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:37:57.0692245Z"
+      "reason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:53:01.7964411Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -234,19 +239,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "30786c871c86c4a5c5930f1d50714e21ca1649d75a8aed36b791e5fdefd3d03f",
-          "reviewReason": "Reviewed the new meal plan schedule controller, planned meal idempotency and the nutrition assistant feature mapping. The consumer index keeps these HTTP references separate from application commands and fasting delivery tests. The documented declaration and consumer lookup rules remain valid."
+          "sha256": "7b76d2151b71275feed89ed1e1c0ea02cede9e72bb83ed1e920f53670fbfe862",
+          "reviewReason": "The regenerated indexes contain 2049 contracts and 21113 consumer edges. PublicRecipeSearchHttpRequest links to PublicRecipesController.Search, the HTTP query mappings and controller tests. RecipeServingSearch constructs RecipePortionSuggestion. PublicRecipeQueryTests use the existing handlerTestEdges relationship. Lookup semantics remain unchanged."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a2143d6e9ab36d1b09f93ecffaff1ae1a673eee4baf9f8fbf0b9b79cb30afe11",
-          "reviewReason": "Reviewed the new meal plan schedule controller, planned meal idempotency and the nutrition assistant feature mapping. The consumer index keeps these HTTP references separate from application commands and fasting delivery tests. The documented declaration and consumer lookup rules remain valid."
+          "sha256": "6a399a3d1db0fe54c4fb4bbeb669973238107b8b5f823ade56c0d5825d7bc76d",
+          "reviewReason": "The regenerated indexes contain 2049 contracts and 21113 consumer edges. PublicRecipeSearchHttpRequest links to PublicRecipesController.Search, the HTTP query mappings and controller tests. RecipeServingSearch constructs RecipePortionSuggestion. PublicRecipeQueryTests use the existing handlerTestEdges relationship. Lookup semantics remain unchanged."
         }
       ],
-      "reason": "Reviewed the new meal plan schedule controller, planned meal idempotency and the nutrition assistant feature mapping. The consumer index keeps these HTTP references separate from application commands and fasting delivery tests. The documented declaration and consumer lookup rules remain valid.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:28:18.0619297Z"
+      "reason": "The regenerated indexes contain 2049 contracts and 21113 consumer edges. PublicRecipeSearchHttpRequest links to PublicRecipesController.Search, the HTTP query mappings and controller tests. RecipeServingSearch constructs RecipePortionSuggestion. PublicRecipeQueryTests use the existing handlerTestEdges relationship. Lookup semantics remain unchanged.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:53:04.0469454Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -297,14 +302,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "899e99229ea84b9917c0c07e32baf736b63d9fad656756bf00373ad24cc23932",
-          "reviewReason": "The refreshed model inventory includes assistant persistence alongside existing weekly records. Domain data lookups and persistence ownership checks still apply to the projected entities."
+          "sha256": "f1ba531a6679e7b82697a203c9dca634307df299de391077ac64f4021990bda2",
+          "reviewReason": "The index adds RecipeServingNutrition, RecipeServingBasis, RecipePortion, RecipePortionPolicy, AssistantConversation and AssistantReceipt. Only the two assistant entities add persistence mappings. The portion policy requires no new table. Existing index navigation still applies."
         }
       ],
-      "reason": "The refreshed model inventory includes assistant persistence alongside existing weekly records. Domain data lookups and persistence ownership checks still apply to the projected entities.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:16.9412825Z"
+      "reason": "The index adds RecipeServingNutrition, RecipeServingBasis, RecipePortion, RecipePortionPolicy, AssistantConversation and AssistantReceipt. Only the two assistant entities add persistence mappings. The portion policy requires no new table. Existing index navigation still applies.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:52:49.9310282Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -313,8 +318,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "686af23a77244a31e32787fad99ccdcf2bb0ecd095c9e55e5c9e63d401743553",
-          "reviewReason": "Meal plan dialogs and weekly report components have updated contract and test records. Selectors, binding consumers, translation keys and adjacent specs still come from the existing Angular indexer."
+          "sha256": "f289fd78b080763a162ced2857bc8045a9c213f64da63b7fd7d8ede26e1b1253",
+          "reviewReason": "The regenerated index includes the fd-catalog-portion and fd-catalog-balance selectors with their templates and adjacent specs. The component, translation and consumer views still use the same schema and generator. The page describes these queries without pinning component counts."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -322,10 +327,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Meal plan dialogs and weekly report components have updated contract and test records. Selectors, binding consumers, translation keys and adjacent specs still come from the existing Angular indexer.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:18.0763522Z"
+      "reason": "The regenerated index includes the fd-catalog-portion and fd-catalog-balance selectors with their templates and adjacent specs. The component, translation and consumer views still use the same schema and generator. The page describes these queries without pinning component counts.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:49:32.6481519Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -392,23 +397,23 @@
     {
       "pageId": "system.quality-index",
       "pagePath": ".llm-wiki/system/quality-index.md",
-      "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
+      "pageSha256": "1a2f8d0bc9769bfa773c52687d9483e34347428eaa3c8e5b2cfc45dc342c66a4",
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a2143d6e9ab36d1b09f93ecffaff1ae1a673eee4baf9f8fbf0b9b79cb30afe11",
-          "reviewReason": "The HTTP write policy test now covers Start and Finish in MealPlanScheduleController and Preview in MealPlansController. Reviewed the new ownership references with the fasting delivery and migration tests. The quality lookup and test selection guidance remains valid."
+          "sha256": "6a399a3d1db0fe54c4fb4bbeb669973238107b8b5f823ade56c0d5825d7bc76d",
+          "reviewReason": "The refreshed indexes cover 1166 critical symbols with 69 lacking indexed references. RecipeStepInputValidator inherits six test file references through CreateRecipeCommandValidator and UpdateRecipeCommandValidator. The page now explains how the index reports inherited references."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "ab4b547f0bd54818b9cdc08a78ef9c5ade15e9fd80215848a71e329f2b9b390e",
-          "reviewReason": "The HTTP write policy test now covers Start and Finish in MealPlanScheduleController and Preview in MealPlansController. Reviewed the new ownership references with the fasting delivery and migration tests. The quality lookup and test selection guidance remains valid."
+          "sha256": "ae66dc2112f3a4d2e17b628f3b1cfd93350b88e92a600c3021a8b29d8a4a7516",
+          "reviewReason": "The refreshed indexes cover 1166 critical symbols with 69 lacking indexed references. RecipeStepInputValidator inherits six test file references through CreateRecipeCommandValidator and UpdateRecipeCommandValidator. The page now explains how the index reports inherited references."
         }
       ],
-      "reason": "The HTTP write policy test now covers Start and Finish in MealPlanScheduleController and Preview in MealPlansController. Reviewed the new ownership references with the fasting delivery and migration tests. The quality lookup and test selection guidance remains valid.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:37:57.7453673Z"
+      "reason": "The refreshed indexes cover 1166 critical symbols with 69 lacking indexed references. RecipeStepInputValidator inherits six test file references through CreateRecipeCommandValidator and UpdateRecipeCommandValidator. The page now explains how the index reports inherited references.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:53:02.4057176Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -463,8 +468,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "daf98609458f4d641c1a0d36f0e7542bf973437470881b0638c6b7efb6d4c48c",
-          "reviewReason": "Reviewed the assistant mapping, scheduled meal endpoints and owner-scoped weekly reservation lookup. The weekly jobs retain their owners and delivery responsibilities. Runtime client detections remain code-level signals."
+          "sha256": "a5894f8f8efa16205014a95c471553efeffea21876138cf13017fe659baea33d",
+          "reviewReason": "The inventory now includes AssistantService and OpenAiFoodClient.Assistant as network policy candidates. AiProviderRegistration still wires both clients. The inventory retains 20 Compose services, 18 hosted workers and 26 recurring registrations. Existing topology queries and their scope remain accurate."
         },
         {
           "path": "docker-compose.yml",
@@ -487,10 +492,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Reviewed the assistant mapping, scheduled meal endpoints and owner-scoped weekly reservation lookup. The weekly jobs retain their owners and delivery responsibilities. Runtime client detections remain code-level signals.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:28:18.8905322Z"
+      "reason": "The inventory now includes AssistantService and OpenAiFoodClient.Assistant as network policy candidates. AiProviderRegistration still wires both clients. The inventory retains 20 Compose services, 18 hosted workers and 26 recurring registrations. Existing topology queries and their scope remain accurate.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:50:07.4650423Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -499,8 +504,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "e13d557a29dce73e2203a368c2ca9f24c9fd309ad920e83fc380688d9b607e80",
-          "reviewReason": "The refreshed inventory includes nutritional measurements, recipe and plan quantities, and assistant usage cost fields. They remain candidates for inspection under the same declaration and classification rules."
+          "sha256": "2f9afa23eb60e54977b7638a6c868523c57546946e2be188ab9c4cb93bbbc2cd",
+          "reviewReason": "The inventory grew to 2105 candidate fields and 281 boundary files. PlannedMealHttpResponse, PublicRecipeSearchHttpRequest, WeekDayHttpResponse and WeeklyAnalysisBodyTrendHttpResponse are new boundaries. SnackCalories is a health candidate. The inventory still has eight potential logging sites and four external transfer leads."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -508,10 +513,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "The refreshed inventory includes nutritional measurements, recipe and plan quantities, and assistant usage cost fields. They remain candidates for inspection under the same declaration and classification rules.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:21.1144416Z"
+      "reason": "The inventory grew to 2105 candidate fields and 281 boundary files. PlannedMealHttpResponse, PublicRecipeSearchHttpRequest, WeekDayHttpResponse and WeeklyAnalysisBodyTrendHttpResponse are new boundaries. SnackCalories is a health candidate. The inventory still has eight potential logging sites and four external transfer leads.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:52:48.9284471Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -623,8 +628,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "b62cb1414497f672ae550522935cb514343c33d899a35350400fcc0ec3075f39",
-          "reviewReason": "The matrix now shares expected production references and includes the Usda contract for weekly analysis and test consumers. The matching health report preserves the documented review of drift, candidates and test coverage."
+          "sha256": "0d998e177b8ec6295145cbfbb512d2468452aa3c05adf865d1b3906c356bcd5a",
+          "reviewReason": "WeeklyCheckIn fan-out rose from six to eight after adding the feature rollout and USDA contracts. Dependencies remain within the matrix. CatalogPortionComponent has no static consumers because catalog-diary.facade.ts loads it dynamically. Both candidates fit the existing investigation procedure."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +642,10 @@
           "reviewReason": "The matrix now shares expected production references and includes the Usda contract for weekly analysis and test consumers. The matching health report preserves the documented review of drift, candidates and test coverage."
         }
       ],
-      "reason": "The matrix now shares expected production references and includes the Usda contract for weekly analysis and test consumers. The matching health report preserves the documented review of drift, candidates and test coverage.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:37:57.9952238Z"
+      "reason": "WeeklyCheckIn fan-out rose from six to eight after adding the feature rollout and USDA contracts. Dependencies remain within the matrix. CatalogPortionComponent has no static consumers because catalog-diary.facade.ts loads it dynamically. Both candidates fit the existing investigation procedure.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:53:02.8063314Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1041,8 +1046,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "899e99229ea84b9917c0c07e32baf736b63d9fad656756bf00373ad24cc23932",
-          "reviewReason": "Refreshed records include recipe serving calculations and assistant entities, mappings and indexes. The guide still separates navigation results from invariant tests, migrations and persistence evidence."
+          "sha256": "f1ba531a6679e7b82697a203c9dca634307df299de391077ac64f4021990bda2",
+          "reviewReason": "RecipePortionPolicy evaluates four snack or five meal sizes. RecipeServingSearchIntegrationTests cover paging. The assistant migration and configurations use a per-user conversation, a composite receipt key, cascading deletion and an optimistic conversation revision. The workflow still requires checking the full migration."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1050,10 +1055,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Refreshed records include recipe serving calculations and assistant entities, mappings and indexes. The guide still separates navigation results from invariant tests, migrations and persistence evidence.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:23.947126Z"
+      "reason": "RecipePortionPolicy evaluates four snack or five meal sizes. RecipeServingSearchIntegrationTests cover paging. The assistant migration and configurations use a per-user conversation, a composite receipt key, cascading deletion and an optimistic conversation revision. The workflow still requires checking the full migration.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:52:50.3009019Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1135,14 +1140,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "238aec467d633565974346fb33babf52809170580e899a28f6ca7567fde31be9",
-          "reviewReason": "The shared desktop and paired phone launch commands keep the frontend-only runner and Playwright evidence workflow intact. Both views now share one Angular build with separate install manifests."
+          "sha256": "d99f5f49af979d1d71cc02652520ea836eda3c4e5018abc944ca1661f915d349",
+          "reviewReason": "The manifest restores Sass 1.109.0 to satisfy the Storybook Angular Vite peer range. Playwright 1.66.1, visual QA scripts, Chrome selection and the required viewport and interaction evidence remain unchanged."
         }
       ],
-      "reason": "The shared desktop and paired phone launch commands keep the frontend-only runner and Playwright evidence workflow intact. Both views now share one Angular build with separate install manifests.",
-      "baseRef": "HEAD",
-      "gitHead": "b08d2f156da23d9da0dc4fb2edf0b59d4580559a",
-      "reviewedAtUtc": "2026-12-28T03:46:19.6127551Z"
+      "reason": "The manifest restores Sass 1.109.0 to satisfy the Storybook Angular Vite peer range. Playwright 1.66.1, visual QA scripts, Chrome selection and the required viewport and interaction evidence remain unchanged.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:53:33.7181450Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1549,8 +1554,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "e13d557a29dce73e2203a368c2ca9f24c9fd309ad920e83fc380688d9b607e80",
-          "reviewReason": "The scanner now lists additional food quantities, nutrition values and assistant cost records. Source inspection remains necessary for transmission, logging and retention decisions. The documented privacy review steps still apply."
+          "sha256": "2f9afa23eb60e54977b7638a6c868523c57546946e2be188ab9c4cb93bbbc2cd",
+          "reviewReason": "The no-store public recipe search accepts calorie and macro limits in the POST body. The separate assistant provider checks CanTransferAsync before dispatch and disables storage for generation. The four indexed transfer leads omit that call, so reviewing actual provider code remains necessary."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1573,10 +1578,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The scanner now lists additional food quantities, nutrition values and assistant cost records. Source inspection remains necessary for transmission, logging and retention decisions. The documented privacy review steps still apply.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:25.3487995Z"
+      "reason": "The no-store public recipe search accepts calorie and macro limits in the POST body. The separate assistant provider checks CanTransferAsync before dispatch and disables storage for generation. The four indexed transfer leads omit that call, so reviewing actual provider code remains necessary.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:52:49.3825724Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1782,8 +1787,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "daf98609458f4d641c1a0d36f0e7542bf973437470881b0638c6b7efb6d4c48c",
-          "reviewReason": "The updated inventory includes the assistant client and policy candidates. Inspection of the weekly worker composition confirms the same host and job ownership. Runtime behavior still requires separate deployment evidence."
+          "sha256": "a5894f8f8efa16205014a95c471553efeffea21876138cf13017fe659baea33d",
+          "reviewReason": "The assistant has a separate 60-second client with redirects and cookies disabled. Transfer permission is rechecked before counting or generation. WeeklyAnalysisStore checks reservations by owner and week. No recurring job was added. The existing workflow still requires runtime evidence for delivery and routing."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1796,10 +1801,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The updated inventory includes the assistant client and policy candidates. Inspection of the weekly worker composition confirms the same host and job ownership. Runtime behavior still requires separate deployment evidence.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T12:28:19.7517185Z"
+      "reason": "The assistant has a separate 60-second client with redirects and cookies disabled. Transfer permission is rechecked before counting or generation. WeeklyAnalysisStore checks reservations by owner and week. No recurring job was added. The existing workflow still requires runtime evidence for delivery and routing.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:50:08.0606553Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2080,8 +2085,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "e13d557a29dce73e2203a368c2ca9f24c9fd309ad920e83fc380688d9b607e80",
-          "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
+          "sha256": "2f9afa23eb60e54977b7638a6c868523c57546946e2be188ab9c4cb93bbbc2cd",
+          "reviewReason": "RecipeServingFilters and RecipePortionPolicy are in-process field matches. PublicRecipeSearchHttpRequest is also a boundary file and triggers lifecycle review. The updated inventory preserves the existing matching, exclusion and precedence rules."
         },
         {
           "path": "AGENTS.md",
@@ -2089,10 +2094,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:22.8355925Z"
+      "reason": "RecipeServingFilters and RecipePortionPolicy are in-process field matches. PublicRecipeSearchHttpRequest is also a boundary file and triggers lifecycle review. The updated inventory preserves the existing matching, exclusion and precedence rules.",
+      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
+      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
+      "reviewedAtUtc": "2026-12-29T13:52:49.6785880Z"
     },
     {
       "pageId": "workflow.evals",

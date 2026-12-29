@@ -21,7 +21,7 @@
       "source": "Directory.Packages.props"
     },
     "playwright": {
-      "version": "^1.65.2",
+      "version": "^1.66.1",
       "source": "FoodDiary.Web.Client/package.json"
     }
   }

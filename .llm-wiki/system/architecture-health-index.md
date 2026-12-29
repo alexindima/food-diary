@@ -19,7 +19,7 @@ WriteBoundaryTests verifies that the command supplies a transaction.
 
 This generated index compares actual project references with the executable dependency matrix and detects ungoverned production projects and module-cycle nodes.
 
-It also aggregates review candidates from other graphs: ambiguous or unconsumed backend contracts, selectors without a static template consumer, direct-spec gaps, critical symbols without direct test references, and explicit debt markers.
+It also aggregates review candidates from other graphs. These include ambiguous or unconsumed backend contracts, selectors without a static template consumer, direct-spec gaps, critical symbols without indexed test references, and explicit debt markers.
 
 ```powershell
 ./.llm-wiki/wiki.ps1 health -HealthView drift
