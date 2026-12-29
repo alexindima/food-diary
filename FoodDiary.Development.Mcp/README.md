@@ -138,8 +138,10 @@ the checkout produces `invalid_repository_path`.
   the complete worktree snapshot and returns three ranked hits in compact mode.
   If that snapshot changes during a lookup taking less than 30 seconds,
   navigation can retry once after Git reports a stable snapshot. Recovery
-  shares a 45-second budget with the original lookup. Further changes return
-  `snapshot_changed`.
+  shares a 45-second budget with the original lookup. After a longer lookup
+  or a failed graph command, navigation can spend up to three extra seconds
+  reading a graph already published for the new snapshot. This read-only
+  retry cannot start a build. Further changes return `snapshot_changed`.
   A stale graph can still trigger a refresh. A complete revision range takes
   precedence and always returns the normal plan.
   If the type and member are known, try `WikiQueryService.GetDevelopmentContextAsync`.

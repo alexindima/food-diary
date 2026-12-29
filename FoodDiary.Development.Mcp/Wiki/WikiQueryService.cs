@@ -159,28 +159,38 @@ public sealed class WikiQueryService(
 
         long started = Stopwatch.GetTimestamp();
         DevelopmentContext first = await CollectDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision,
-            navigationOnly, settledSnapshot: null, cancellationToken);
+            navigationOnly, settledSnapshot: null, allowGraphRefresh: true, cancellationToken);
         if (!first.NavigationOnly) { return first; }
 
         ChangeSetSnapshot observed = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
         if (string.Equals(observed.Fingerprint, first.SnapshotFingerprint, StringComparison.Ordinal)) { return first; }
         TimeSpan elapsed = Stopwatch.GetElapsedTime(started);
-        // Recover only a race with a fresh result or an interrupted publisher.
-        // An index still stale after publication already had its settling check.
-        if (elapsed >= TimeSpan.FromSeconds(30) || (first.SqlContextSearch is not { Ready: true, Fresh: true } &&
-            first.ContextFallbackReason is not ("graph-refresh-" + DevelopmentMcpErrorCodes.SnapshotChanged))) {
+        // A different MCP process may already have published the new snapshot.
+        // After a slow lookup or a failed writer, probe SQLite once without
+        // starting another build. A stale publication had its own settling check.
+        bool failedWriter = first.ContextFallbackReason is "graph-refresh-" + DevelopmentMcpErrorCodes.WikiCommandFailed;
+        bool readOnlyRetry = failedWriter || elapsed >= TimeSpan.FromSeconds(30);
+        if (!failedWriter && first.SqlContextSearch is not { Ready: true, Fresh: true } &&
+            first.ContextFallbackReason is not ("graph-refresh-" + DevelopmentMcpErrorCodes.SnapshotChanged)) {
             throw SnapshotChanged(first.SnapshotFingerprint, observed.Fingerprint, relevantPaths: null);
         }
         using var retry = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        retry.CancelAfter(TimeSpan.FromSeconds(45) - elapsed);
+        retry.CancelAfter(readOnlyRetry ? TimeSpan.FromSeconds(3) : TimeSpan.FromSeconds(45) - elapsed);
         long retryStarted = Stopwatch.GetTimestamp();
         try {
-            await Task.Delay(TimeSpan.FromMilliseconds(100), retry.Token);
-            ChangeSetSnapshot settled = await snapshots.RefreshAsync(relevantPaths: null, retry.Token);
+            ChangeSetSnapshot settled = observed;
+            if (!readOnlyRetry) {
+                await Task.Delay(TimeSpan.FromMilliseconds(100), retry.Token);
+                settled = await snapshots.RefreshAsync(relevantPaths: null, retry.Token);
+            }
             if (string.Equals(observed.Fingerprint, settled.Fingerprint, StringComparison.Ordinal)) {
                 // Discard all evidence, including links, and repeat only navigation.
                 DevelopmentContext current = await CollectDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision,
-                    navigationOnly: true, settled, retry.Token);
+                    navigationOnly: true, settled, allowGraphRefresh: !readOnlyRetry, retry.Token);
+                if (readOnlyRetry && (current.SqlContextSearch is not { Ready: true, Fresh: true } projection ||
+                    !string.Equals(projection.ChangeSetFingerprint, settled.Fingerprint, StringComparison.Ordinal))) {
+                    throw SnapshotChanged(first.SnapshotFingerprint, observed.Fingerprint, relevantPaths: null);
+                }
                 if (!string.Equals(current.SnapshotFingerprint, settled.Fingerprint, StringComparison.Ordinal)) {
                     throw SnapshotChanged(settled.Fingerprint, current.SnapshotFingerprint, relevantPaths: null);
                 }
@@ -207,6 +217,7 @@ public sealed class WikiQueryService(
         string? headRevision,
         bool navigationOnly,
         ChangeSetSnapshot? settledSnapshot,
+        bool allowGraphRefresh,
         CancellationToken cancellationToken) {
         string[] initialRelevantPaths = NormalizePaths([plannedPath], repositoryRoot);
         string? explicitPath = initialRelevantPaths.FirstOrDefault();
@@ -225,7 +236,7 @@ public sealed class WikiQueryService(
         string? refreshFailureReason = null;
         bool refreshAttempted = false;
         bool refreshSucceeded = false;
-        if (!hasRevisionRange && contextSearch is not null && ShouldRefreshSqlContext(sqlContext)) {
+        if (allowGraphRefresh && !hasRevisionRange && contextSearch is not null && ShouldRefreshSqlContext(sqlContext)) {
             // Serialize only publication. All callers (including the writer) then
             // validate their own Git snapshot and search independently.
             async Task<string?> PublishAndReadAsync(CancellationToken writerToken) {

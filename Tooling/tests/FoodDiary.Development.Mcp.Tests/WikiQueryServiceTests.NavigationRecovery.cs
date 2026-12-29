@@ -97,6 +97,43 @@ public sealed partial class WikiQueryServiceTests {
     }
 
     [Theory]
+    [InlineData("published", "published", true)]
+    [InlineData("stale", "published", false)]
+    [InlineData("published", "another-edit", false)]
+    public async Task NavigationAfterFailedBuild_OnlyReusesAnIndependentlyPublishedStableSnapshot(
+        string indexed, string final, bool succeeds) {
+        ChangeSetSnapshot published = new("head", "published", ["New.cs"], DateTimeOffset.UtcNow);
+        _snapshots.RefreshAsync(relevantPaths: null, Arg.Any<CancellationToken>())
+            .Returns(published, published with { Fingerprint = final });
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        WikiContextSearchResult stale = CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch");
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(stale, string.Equals(indexed, published.Fingerprint, StringComparison.Ordinal)
+                ? CreateSqlContext(ready: true, fresh: true) with { ChangeSetFingerprint = indexed }
+                : stale);
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<WikiCommandResult>(
+                new DevelopmentMcpException(DevelopmentMcpErrorCodes.WikiCommandFailed, "Graph publication failed.")));
+        var service = new WikiQueryService(_executor, _snapshots, contextSearch: search);
+
+        Task<DevelopmentContext> request = service.GetDevelopmentContextAsync("Inspect", "Candidate",
+            plannedPath: null, baseRevision: null, headRevision: null, navigationOnly: true, CancellationToken.None);
+        if (succeeds) {
+            DevelopmentContext result = await request;
+            Assert.Equal(published.Fingerprint, result.SnapshotFingerprint);
+            Assert.Equal("sqlite", result.ContextRetrievalSource);
+            Assert.Empty(result.ComponentErrors);
+        } else {
+            DevelopmentMcpException error = await Assert.ThrowsAsync<DevelopmentMcpException>(() => request);
+            Assert.Equal(DevelopmentMcpErrorCodes.SnapshotChanged, error.ErrorCode);
+        }
+        await search.Received(1).SearchAsync("Candidate", Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), published.Fingerprint);
+        await _executor.Received(1).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
     [InlineData(true, 2)]
     [InlineData(false, 3)]
     public async Task GetDevelopmentContextAsync_NavigationRejectsASecondChangeWithoutAnotherRetry(
