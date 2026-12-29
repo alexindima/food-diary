@@ -19,8 +19,8 @@
     "applicationModules": 0,
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
-    "controllers": 124,
-    "endpoints": 423,
+    "controllers": 125,
+    "endpoints": 431,
     "agentGuides": 304,
     "documentationPages": 265
   },
@@ -18421,29 +18421,44 @@
         "routePrefix": "api/v{version:apiVersion}/meal-plans",
         "endpoints": [
           {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/meal-plans/active",
+            "line": 24
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/start",
+            "line": 30
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/finish",
+            "line": 39
+          },
+          {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 22
+            "line": 48
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans",
-            "line": 29
+            "line": 57
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 40
+            "line": 68
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/adopt",
-            "line": 47
+            "line": 75
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list",
-            "line": 57
+            "line": 86
           }
         ]
       },
@@ -18545,6 +18560,33 @@
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
             "line": 80
+          }
+        ]
+      },
+      {
+        "name": "PlannedMealsController",
+        "path": "Modules/Meals/Presentation/Controllers/PlannedMealsController.cs",
+        "routePrefix": "api/v{version:apiVersion}/meals/planned",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/meals/planned",
+            "line": 16
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/planned",
+            "line": 22
+          },
+          {
+            "verb": "PATCH",
+            "route": "/api/v{version:apiVersion}/meals/planned/{id:guid}",
+            "line": 30
+          },
+          {
+            "verb": "DELETE",
+            "route": "/api/v{version:apiVersion}/meals/planned/{id:guid}",
+            "line": 42
           }
         ]
       },
@@ -18830,17 +18872,22 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public",
-            "line": 18
+            "line": 19
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/recipes/public/search",
+            "line": 26
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public/categories",
-            "line": 25
+            "line": 33
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public/{id:guid}",
-            "line": 31
+            "line": 39
           }
         ]
       },

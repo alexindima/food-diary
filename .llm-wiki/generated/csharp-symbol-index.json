@@ -8,25 +8,25 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5618,
-    "symbols": 5604,
-    "interfaceImplementationLinks": 262,
+    "sourceFiles": 5664,
+    "symbols": 5651,
+    "interfaceImplementationLinks": 263,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
-      "class": 2854,
-      "enum": 89,
-      "interface": 523,
-      "record": 1967,
+      "class": 2875,
+      "enum": 90,
+      "interface": 524,
+      "record": 1990,
       "record class": 5,
-      "record struct": 156,
+      "record struct": 157,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 289,
-      "CommandHandler": 279,
+      "Command": 293,
+      "CommandHandler": 283,
       "Configuration": 118,
-      "Controller": 127,
+      "Controller": 129,
       "Entity": 128,
       "Event": 20,
       "Factory": 16,
@@ -35,16 +35,16 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2514,
-      "Query": 354,
-      "QueryHandler": 263,
+      "Other": 2534,
+      "Query": 358,
+      "QueryHandler": 266,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 209,
-      "Response": 316,
+      "Request": 214,
+      "Response": 318,
       "Service": 202,
-      "Validator": 242,
+      "Validator": 245,
       "ValueObject": 186,
       "WriteRepository": 47
     }
@@ -2197,7 +2197,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "MealItemDisplayProjection",
@@ -2226,6 +2226,13 @@
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs",
       "line": 11
+    },
+    {
+      "name": "PlannedMealReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Meals/PlannedMealReader.cs",
+      "line": 10
     },
     {
       "name": "PersonalReminderReader",
@@ -2275,6 +2282,20 @@
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
       "line": 18
+    },
+    {
+      "name": "RecipeServingSearch",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
+      "line": 13
+    },
+    {
+      "name": "Hit",
+      "kind": "record",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
+      "line": 14
     },
     {
       "name": "RecipeUsageQuery",
@@ -23277,6 +23298,20 @@
       "line": 6
     },
     {
+      "name": "MealPlanScheduleRevision",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/MealPlanScheduleRevision.cs",
+      "line": 7
+    },
+    {
+      "name": "PersonalPlanDeleteResult",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/PersonalPlanDeleteResult.cs",
+      "line": 3
+    },
+    {
       "name": "CatalogRecipeReadModel",
       "kind": "record",
       "role": "Other",
@@ -23449,7 +23484,28 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/DeleteMealPlan/DeleteMealPlanCommandValidator.cs",
-      "line": 5
+      "line": 6
+    },
+    {
+      "name": "FinishMealPlanCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/FinishMealPlan/FinishMealPlanCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "FinishMealPlanCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/FinishMealPlan/FinishMealPlanCommandHandler.cs",
+      "line": 11
+    },
+    {
+      "name": "FinishMealPlanCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/FinishMealPlan/FinishMealPlanCommandValidator.cs",
+      "line": 6
     },
     {
       "name": "GenerateShoppingListCommand",
@@ -23463,7 +23519,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "GenerateShoppingListCommandValidator",
@@ -23508,11 +23564,32 @@
       "line": 9
     },
     {
+      "name": "StartMealPlanCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/StartMealPlan/StartMealPlanCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "StartMealPlanCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/StartMealPlan/StartMealPlanCommandHandler.cs",
+      "line": 13
+    },
+    {
+      "name": "StartMealPlanCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/StartMealPlan/StartMealPlanCommandValidator.cs",
+      "line": 6
+    },
+    {
       "name": "MealPlanMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/MealPlans/Mappings/MealPlanMappings.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "MealPlanDayModel",
@@ -23541,6 +23618,48 @@
       "role": "Other",
       "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanSummaryModel.cs",
       "line": 3
+    },
+    {
+      "name": "PlannedIngredientModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/PlannedIngredientModel.cs",
+      "line": 3
+    },
+    {
+      "name": "ShoppingPlanRange",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/ShoppingPlanRange.cs",
+      "line": 7
+    },
+    {
+      "name": "PersonalMealPlans",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/PersonalMealPlans.cs",
+      "line": 9
+    },
+    {
+      "name": "GetActiveMealPlanQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetActiveMealPlan/GetActiveMealPlanQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetActiveMealPlanQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetActiveMealPlan/GetActiveMealPlanQueryHandler.cs",
+      "line": 13
+    },
+    {
+      "name": "GetActiveMealPlanQueryValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetActiveMealPlan/GetActiveMealPlanQueryValidator.cs",
+      "line": 5
     },
     {
       "name": "GetCatalogMealPlanQuery",
@@ -23582,7 +23701,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlanById/GetMealPlanByIdQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetMealPlanByIdQueryValidator",
@@ -23611,6 +23730,20 @@
       "role": "Validator",
       "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQueryValidator.cs",
       "line": 7
+    },
+    {
+      "name": "PreviewShoppingListQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewShoppingList/PreviewShoppingListQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "PreviewShoppingListQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewShoppingList/PreviewShoppingListQueryHandler.cs",
+      "line": 15
     },
     {
       "name": "SearchCatalogRecipesQuery",
@@ -23771,7 +23904,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientAggregation.cs",
-      "line": 10
+      "line": 12
     },
     {
       "name": "ShoppingListIngredientKey",
@@ -24268,7 +24401,14 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs",
-      "line": 19
+      "line": 21
+    },
+    {
+      "name": "MealPlansController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.Shopping.cs",
+      "line": 10
     },
     {
       "name": "CatalogMealPlanHttpMappings",
@@ -24282,7 +24422,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Mappings/MealPlanHttpMappings.cs",
-      "line": 11
+      "line": 15
+    },
+    {
+      "name": "PlannedIngredientHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Mappings/PlannedIngredientHttpMappings.cs",
+      "line": 7
     },
     {
       "name": "CatalogDayHttpRequest",
@@ -24299,10 +24446,24 @@
       "line": 5
     },
     {
+      "name": "FinishMealPlanHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/FinishMealPlanHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "SaveCatalogMealPlanHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/SaveCatalogMealPlanHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "StartMealPlanHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/StartMealPlanHttpRequest.cs",
       "line": 5
     },
     {
@@ -24338,6 +24499,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanSummaryHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "PlannedIngredientHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/PlannedIngredientHttpResponse.cs",
       "line": 3
     },
     {
@@ -24509,6 +24677,13 @@
       "line": 6
     },
     {
+      "name": "IPlannedMealReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Common/IPlannedMealReader.cs",
+      "line": 6
+    },
+    {
       "name": "MealErrors",
       "kind": "class",
       "role": "Other",
@@ -24537,6 +24712,20 @@
       "line": 5
     },
     {
+      "name": "PlannedMealEntry",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Models/PlannedMealEntry.cs",
+      "line": 5
+    },
+    {
+      "name": "PlannedMealSource",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Models/PlannedMealSource.cs",
+      "line": 6
+    },
+    {
       "name": "CorrectMealCommand",
       "kind": "record",
       "role": "Command",
@@ -24548,7 +24737,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "MealAmountCorrection",
@@ -24605,6 +24794,20 @@
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs",
       "line": 20
+    },
+    {
+      "name": "CreatePlannedMealCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/CreatePlannedMeal/CreatePlannedMealCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "CreatePlannedMealCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/CreatePlannedMeal/CreatePlannedMealCommandHandler.cs",
+      "line": 18
     },
     {
       "name": "DeleteMealCommand",
@@ -24674,7 +24877,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "UpdateMealCommandValidator",
@@ -24703,6 +24906,20 @@
       "role": "Other",
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealValues.cs",
       "line": 10
+    },
+    {
+      "name": "UpdatePlannedMealCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/UpdatePlannedMeal/UpdatePlannedMealCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "UpdatePlannedMealCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/UpdatePlannedMeal/UpdatePlannedMealCommandHandler.cs",
+      "line": 15
     },
     {
       "name": "ManualNutritionInput",
@@ -24880,6 +25097,20 @@
       "line": 6
     },
     {
+      "name": "GetPlannedMealsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Meals/Application/Queries/GetPlannedMeals/GetPlannedMealsQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetPlannedMealsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Meals/Application/Queries/GetPlannedMeals/GetPlannedMealsQueryHandler.cs",
+      "line": 11
+    },
+    {
       "name": "IsMealRecognitionReservedQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -24961,7 +25192,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Services/MealDateChange.cs",
-      "line": 7
+      "line": 9
     },
     {
       "name": "MealItemValidator",
@@ -25423,7 +25654,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Infrastructure/Persistence/MealsDbContext.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "MealsDiaryContentTransfer",
@@ -25531,6 +25762,13 @@
       "line": 20
     },
     {
+      "name": "PlannedMealsController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/Meals/Presentation/Controllers/PlannedMealsController.cs",
+      "line": 15
+    },
+    {
       "name": "MealsPresentationServiceCollectionExtensions",
       "kind": "class",
       "role": "Other",
@@ -25557,6 +25795,13 @@
       "role": "Other",
       "path": "Modules/Meals/Presentation/Mappings/MealHttpResponseMappings.cs",
       "line": 13
+    },
+    {
+      "name": "PlannedMealHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Presentation/Mappings/PlannedMealHttpMappings.cs",
+      "line": 11
     },
     {
       "name": "RecognizedMealCreationHttpMappings",
@@ -25615,6 +25860,13 @@
       "line": 6
     },
     {
+      "name": "CreatePlannedMealHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/CreatePlannedMealHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "GetMealsHttpQuery",
       "kind": "record",
       "role": "Query",
@@ -25626,6 +25878,13 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Meals/Presentation/Requests/GetMealsOverviewHttpQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetPlannedMealsHttpQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Meals/Presentation/Requests/GetPlannedMealsHttpQuery.cs",
       "line": 6
     },
     {
@@ -25664,6 +25923,13 @@
       "line": 6
     },
     {
+      "name": "UpdatePlannedMealHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/UpdatePlannedMealHttpRequest.cs",
+      "line": 3
+    },
+    {
       "name": "MealDaySummaryHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -25676,6 +25942,13 @@
       "role": "Response",
       "path": "Modules/Meals/Presentation/Responses/MealOverviewHttpResponse.cs",
       "line": 7
+    },
+    {
+      "name": "PlannedMealHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Meals/Presentation/Responses/PlannedMealHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "RecognizedMealCreationHttpResponse",
@@ -28902,7 +29175,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs",
-      "line": 22
+      "line": 21
     },
     {
       "name": "DuplicateRecipeCommandValidator",
@@ -29031,6 +29304,13 @@
       "line": 7
     },
     {
+      "name": "PublishedIngredientText",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Application/Mappings/PublishedIngredientText.cs",
+      "line": 6
+    },
+    {
       "name": "RecipeEditRevision",
       "kind": "class",
       "role": "Other",
@@ -29077,7 +29357,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Application/Models/PublicRecipeModel.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "PublicRecipeStepModel",
@@ -29196,21 +29476,21 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQuery.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "GetPublicRecipesQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetPublicRecipesQueryValidator",
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryValidator.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "GetRecentRecipesQuery",
@@ -29224,7 +29504,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetRecentRecipes/GetRecentRecipesQueryHandler.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GetRecentRecipesQueryValidator",
@@ -29301,7 +29581,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Services/RecentRecipeLoader.cs",
-      "line": 11
+      "line": 9
     },
     {
       "name": "RecipeImageReferences",
@@ -29472,10 +29752,24 @@
       "line": 3
     },
     {
+      "name": "RecipePortionSuggestion",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Contracts/Models/RecipePortionSuggestion.cs",
+      "line": 4
+    },
+    {
       "name": "RecipeQueryFilters",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Contracts/Models/RecipeQueryFilters.cs",
+      "line": 6
+    },
+    {
+      "name": "RecipeServingFilters",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Contracts/Models/RecipeServingFilters.cs",
       "line": 3
     },
     {
@@ -29687,6 +29981,34 @@
       "role": "Other",
       "path": "Modules/Recipes/Domain/Nutrition/RecipeNutritionValues.cs",
       "line": 3
+    },
+    {
+      "name": "RecipePortion",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortion.cs",
+      "line": 3
+    },
+    {
+      "name": "RecipePortionPolicy",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipePortionPolicy.cs",
+      "line": 5
+    },
+    {
+      "name": "RecipeServingBasis",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingBasis.cs",
+      "line": 3
+    },
+    {
+      "name": "RecipeServingNutrition",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingNutrition.cs",
+      "line": 8
     },
     {
       "name": "RecipeDetailsState",
@@ -29973,7 +30295,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Recipes/Presentation/Controllers/PublicRecipesController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "RecipeExploreController",
@@ -30015,7 +30337,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Mappings/PublicRecipeHttpQueryMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "RecipeHttpMappings",
@@ -30120,6 +30442,13 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "PublicRecipeSearchHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Recipes/Presentation/Requests/PublicRecipeSearchHttpRequest.cs",
       "line": 6
     },
     {
@@ -40489,6 +40818,13 @@
       "interfacePath": "Modules/Notifications/Application.Abstractions/Common/IPersonalReminderReader.cs",
       "implementation": "PersonalReminderReader",
       "implementationPath": "FoodDiary.ReadModel.Composition/Notifications/PersonalReminderReader.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IPlannedMealReader",
+      "interfacePath": "Modules/Meals/Application.Abstractions/Common/IPlannedMealReader.cs",
+      "implementation": "PlannedMealReader",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Meals/PlannedMealReader.cs",
       "confidence": "naming-convention"
     },
     {
