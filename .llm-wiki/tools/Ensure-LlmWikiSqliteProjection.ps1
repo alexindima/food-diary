@@ -36,16 +36,17 @@ function Invoke-LlmWikiSqliteQuery {
     $queryArguments = @{} + $Arguments
     $queryArguments.SkipRefresh = $true
     $queryArguments.Format = 'Json'
+    $testPlan = $queryArguments.Action -eq 'compiled-context' -and $queryArguments['CompiledMode'] -eq 'TestPlan'
+    if ($testPlan) { $queryArguments.PrepareTestPlan = $true }
     $result = & $manager @queryArguments | ConvertFrom-Json
     if ([bool]$result.ready) { return $result }
+    if ($testPlan) {
+        # The private projection already re-read the planning inputs. Never
+        # substitute an older graph or start a full build during concurrent edits.
+        throw "SQLite test plan projection is unavailable ($($result.unavailableReason)). Check the generated indexes and retry."
+    }
     try {
-        # A test plan reads compiled context through Node. It doesn't load
-        # the separate .NET reader prepared by a public graph-build.
-        $buildOptions = @{}
-        if ($queryArguments.Action -eq 'compiled-context' -and $queryArguments['CompiledMode'] -eq 'TestPlan') {
-            $buildOptions.SkipReaderBuild = $true
-        }
-        $null = & $manager -Action build -BackendOnlyRefresh -Format Json @buildOptions
+        $null = & $manager -Action build -BackendOnlyRefresh -Format Json
     } catch {
         throw "SQLite query '$($queryArguments.Action)' could not prepare its projection. $($_.Exception.Message) Run ./.llm-wiki/wiki.ps1 graph-build and retry."
     }

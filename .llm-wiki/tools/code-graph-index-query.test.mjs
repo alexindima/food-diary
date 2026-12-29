@@ -277,6 +277,65 @@ test('standalone refresh retains unchanged records and handles edits, reorder, e
   }
 });
 
+function copyGraphTools(root) {
+  const tools = resolve(root, '.llm-wiki/tools');
+  for (const directory of [tools, resolve(root, '.llm-wiki/generated'), resolve(root, '.llm-wiki/policies')]) {
+    mkdirSync(directory, { recursive: true });
+  }
+  for (const file of readdirSync(import.meta.dirname)) {
+    if (/^(?:code-graph.*|wiki-markdown-links)\.mjs$/.test(file) && !file.endsWith('.test.mjs')) {
+      copyFileSync(resolve(import.meta.dirname, file), resolve(tools, file));
+    }
+  }
+  copyFileSync(resolve(import.meta.dirname, '../policies/context-search-ranking.json'),
+    resolve(root, '.llm-wiki/policies/context-search-ranking.json'));
+}
+
+test('a cold or stale test plan uses only verified indexes and leaves the shared graph unpublished', () => {
+  const root = mkdtempSync(resolve(tmpdir(), 'wiki-plan-projection-'));
+  const generated = resolve(root, '.llm-wiki/generated');
+  const dbPath = resolve(root, 'graph.sqlite');
+  try {
+    copyGraphTools(root);
+    const cli = resolve(root, '.llm-wiki/tools/code-graph.mjs');
+    const plan = (...args) => JSON.parse(execFileSync(process.execPath, [cli, 'compiled-context',
+      '--database=graph.sqlite', '--compiled-mode=test-plan', '--path=card.html', ...args], { cwd: root, timeout: 30000, encoding: 'utf8' }));
+    const recover = ['--prepare-test-plan', '--include-test-plan-contracts'];
+    const projects = [{ name: 'Card.Tests', isTestProject: true, path: 'Tests/Card.Tests.csproj' }];
+    const indexes = { 'repository-catalog': { dotnet: { projects } }, 'csharp-symbol-index': {}, 'frontend-index': {} };
+    for (const [name, value] of Object.entries(indexes)) writeFileSync(resolve(generated, name + '.json'), JSON.stringify(value));
+    assert.equal(plan(...recover).unavailableReason, 'task-brief-impact-frontend-contracts-projection-missing');
+    const save = consumerPath => writeFileSync(resolve(generated, 'frontend-contract-index.json'), JSON.stringify({
+      components: [{ class: 'Card', templatePath: 'card.html', path: 'card.ts' }],
+      consumerEdges: [{ component: 'Card', consumerPath }, { component: 'Unrelated', consumerPath: 'other.html' }],
+    }));
+    save('first.html');
+    const cold = plan(...recover);
+    assert.equal(cold.ready, true);
+    assert.deepEqual(cold.catalog.dotnet.projects, projects);
+    assert.deepEqual(cold.frontendContracts.consumerEdges, [{ component: 'Card', consumerPath: 'first.html' }]);
+    assert.equal(existsSync(dbPath), false);
+    assert.equal(plan().ready, false);
+    const db = new DatabaseSync(dbPath);
+    try {
+      for (const [index, name] of [['repository-catalog', 'catalog'], ['csharp-symbols', 'symbols'], ['frontend', 'frontend']]) {
+        const source = readStandaloneIndexSource(root, name);
+        db.prepare('INSERT INTO compiled_indexes(index_name, source_path, content_hash, payload_json) VALUES (?, ?, ?, ?)')
+          .run(index, source.sourcePath, 'stale', source.text);
+      }
+    } finally { db.close(); }
+    save('second.html');
+    const current = plan(...recover);
+    assert.notEqual(current.sourceHashes.frontendContract, cold.sourceHashes.frontendContract);
+    assert.deepEqual(current.frontendContracts.consumerEdges, [{ component: 'Card', consumerPath: 'second.html' }]);
+    assert.equal(plan().unavailableReason, 'compiled-index-projection-stale');
+    assert.equal(existsSync(dbPath + '.fingerprint'), false);
+  } finally {
+    assert.ok(resolve(root).startsWith(resolve(tmpdir()) + sep));
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('catalogue insertions reuse FTS rows and expose current keys for duplicate, numeric and same-line records', () => {
   const root = mkdtempSync(resolve(tmpdir(), 'wiki-catalogue-'));
   const tools = resolve(root, '.llm-wiki/tools');
@@ -284,14 +343,7 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
   const contracts = resolve(generated, 'backend-contract-index.json');
   const dbPath = resolve(root, 'graph.sqlite');
   try {
-    for (const directory of [tools, generated, resolve(root, '.llm-wiki/policies')]) mkdirSync(directory, { recursive: true });
-    for (const file of readdirSync(import.meta.dirname)) {
-      if (/^(?:code-graph.*|wiki-markdown-links)\.mjs$/.test(file) && !file.endsWith('.test.mjs')) {
-        copyFileSync(resolve(import.meta.dirname, file), resolve(tools, file));
-      }
-    }
-    copyFileSync(resolve(import.meta.dirname, '../policies/context-search-ranking.json'),
-      resolve(root, '.llm-wiki/policies/context-search-ranking.json'));
+    copyGraphTools(root);
     // Run the real CLI against just these catalogues, without requiring Git state or a developer's graph.
     const script = `
       import childProcess from 'node:child_process';

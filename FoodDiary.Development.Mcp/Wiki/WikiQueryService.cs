@@ -107,10 +107,23 @@ public sealed class WikiQueryService(
         string[] normalizedChangedPaths = NormalizePaths(changedPaths ?? [], repositoryRoot);
         string[] normalizedPlannedPaths = NormalizePaths(plannedPaths ?? [], repositoryRoot);
         string[] relevantPaths = [.. normalizedChangedPaths.Concat(normalizedPlannedPaths).Distinct(StringComparer.OrdinalIgnoreCase)];
+        // The standalone planner can read a private compiled projection before
+        // a shared graph marker exists. Track its inputs without adding them to
+        // the user's proposed edit or turning an implicit diff into a scope.
+        string[] snapshotPaths = relevantPaths.Length == 0 ? [] : [
+            .. relevantPaths,
+            ".llm-wiki/generated/repository-catalog.json",
+            ".llm-wiki/generated/csharp-symbol-index.json",
+            ".llm-wiki/generated/frontend-index.json",
+            ".llm-wiki/generated/frontend-contract-index.json",
+            "docs/architecture/module-dependencies.json",
+            "FoodDiary.Web.Client/package.json",
+            "FoodDiary.Web.Client/angular.json",
+        ];
         long snapshotStarted = Stopwatch.GetTimestamp();
         ChangeSetSnapshot snapshot;
         try {
-            snapshot = await snapshots.GetAsync(relevantPaths, cancellationToken);
+            snapshot = await snapshots.GetAsync(snapshotPaths, cancellationToken);
         } finally {
             _telemetry.RecordCommandStage("test-plan", "snapshot", Stopwatch.GetElapsedTime(snapshotStarted));
         }
@@ -132,7 +145,7 @@ public sealed class WikiQueryService(
                 "Provide plannedPaths, changedPaths, or both baseRevision and headRevision when the Git worktree is clean.");
         }
 
-        return await ExecuteCachedAsync("test-plan", arguments, snapshot, cancellationToken);
+        return await ExecuteCachedAsync("test-plan", arguments, snapshot, cancellationToken, snapshotPaths);
     }
 
     public Task<DevelopmentContext> GetDevelopmentContextAsync(
@@ -704,10 +717,21 @@ public sealed class WikiQueryService(
         string command,
         IReadOnlyList<string> arguments,
         ChangeSetSnapshot snapshot,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken,
+        string[]? standalonePlanScope = null) {
+        async Task<WikiCommandResult> ExecuteFreshAsync() {
+            WikiCommandResult result = await executor.ExecuteAsync(command, arguments, cancellationToken);
+            if (result is not null && standalonePlanScope is not null) {
+                // The aggregate context has its own final snapshot check. A
+                // standalone plan must discard races before filling the cache.
+                await EnsureSnapshotUnchangedAsync(snapshot.Fingerprint, standalonePlanScope, cancellationToken);
+            }
+            return result!;
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         string? fingerprint = PlannerCacheFingerprint(command, snapshot.Fingerprint);
-        if (fingerprint is null) { return await executor.ExecuteAsync(command, arguments, cancellationToken); }
+        if (fingerprint is null) { return await ExecuteFreshAsync(); }
         if (_queryCache.TryGet(fingerprint, command, arguments, out WikiCommandResult? cached)) {
             return cached!;
         }
@@ -724,9 +748,12 @@ public sealed class WikiQueryService(
         try {
             fingerprint = PlannerCacheFingerprint(command, snapshot.Fingerprint);
             if (fingerprint is not null && _queryCache.TryGet(fingerprint, command, arguments, out cached, recordMetrics: false)) {
+                if (standalonePlanScope is not null) {
+                    await EnsureSnapshotUnchangedAsync(snapshot.Fingerprint, standalonePlanScope, cancellationToken);
+                }
                 return cached!;
             }
-            WikiCommandResult? result = await executor.ExecuteAsync(command, arguments, cancellationToken);
+            WikiCommandResult? result = await ExecuteFreshAsync();
             if (result is not null && fingerprint is not null && !HasSatisfiedChecks(result) &&
                 string.Equals(fingerprint, PlannerCacheFingerprint(command, snapshot.Fingerprint), StringComparison.Ordinal)) {
                 _queryCache.Set(fingerprint, command, arguments, result);

@@ -20,6 +20,7 @@ param(
     [string]$CompiledMode = 'Context',
     [switch]$IncludeFrontendFeatures,
     [switch]$IncludeTestPlanContracts,
+    [switch]$PrepareTestPlan,
     [ValidateSet('all', 'contracts', 'consumers', 'production', 'tests', 'ambiguous', 'unconsumed')]
     [string]$BackendContractView = 'all',
     [ValidateSet('all', 'components', 'consumers', 'api', 'translations', 'spec-gaps')]
@@ -47,8 +48,8 @@ $ErrorActionPreference = 'Stop'
 if ($CompiledMode -in @('Brief', 'TestPlan') -and ($Action -ne 'compiled-context' -or $Format -ne 'Json' -or $IncludeFrontendFeatures)) {
     throw "$CompiledMode mode requires compiled-context JSON without a frontend feature catalog."
 }
-if ($IncludeTestPlanContracts -and $CompiledMode -ne 'TestPlan') {
-    throw 'Test plan contracts require the TestPlan compiled-context mode.'
+if (($IncludeTestPlanContracts -or $PrepareTestPlan) -and $CompiledMode -ne 'TestPlan') {
+    throw 'Test plan projection options require the TestPlan compiled-context mode.'
 }
 $scriptPath = Join-Path $PSScriptRoot 'code-graph.mjs'
 $insideReadOnlySnapshot = -not [string]::IsNullOrWhiteSpace([string]$env:LLM_WIKI_READ_ONLY_SNAPSHOT_ROOT)
@@ -76,6 +77,7 @@ if ($Action -eq 'compiled-context') { $arguments += "--compiled-mode=$($Compiled
 if ($Action -eq 'read-index') { $arguments += "--index=$Index" }
 if ($IncludeFrontendFeatures) { $arguments += '--include-frontend-features=true' }
 if ($IncludeTestPlanContracts) { $arguments += '--include-test-plan-contracts=true' }
+if ($PrepareTestPlan) { $arguments += '--prepare-test-plan=true' }
 if ($Action -eq 'backend-contract') { $arguments += "--view=$BackendContractView" }
 if ($Action -eq 'frontend-contract') { $arguments += "--view=$FrontendContractView" }
 if ($Action -eq 'sensitive-data') { $arguments += "--view=$SensitiveDataView" }

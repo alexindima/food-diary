@@ -105,9 +105,9 @@ if ($McpScopedPlan -and $cacheEligible) {
     if ($worktreeExecutedChecks -or @($verificationReceipts | Where-Object validForCurrentState).Count) {
         Write-Verbose 'Test plan skipped the PowerShell response cache for verification evidence.'
         $cacheEligible = $false
-    } elseif (-not [IO.File]::Exists((Join-Path $repositoryRoot $graphMarker)) -or
-        -not [IO.File]::Exists((Join-Path $repositoryRoot '.artifacts/llm-wiki/code-graph/code-graph.sqlite'))) {
-        Write-Verbose 'Test plan skipped the PowerShell response cache for an unavailable graph.'
+    } elseif ([IO.File]::Exists((Join-Path $repositoryRoot $graphMarker)) -xor
+        [IO.File]::Exists((Join-Path $repositoryRoot '.artifacts/llm-wiki/code-graph/code-graph.sqlite'))) {
+        Write-Verbose 'Test plan skipped the PowerShell response cache for an incomplete graph publication.'
         $cacheEligible = $false
     }
 }
@@ -136,7 +136,15 @@ if ($cacheEligible) {
             assessment = $repositoryAssessment; retry = $retryIntent; fixedParent = $fixedParentIntent; bug = $bugIntent
         }
         $cacheArguments.McpPrerequisites = $detected
-        $cacheOptions.DependencyPath = $graphMarker
+        # Planning can use a verified private projection before a graph has
+        # been published. A shared marker alone cannot identify its inputs.
+        $cacheOptions.DependencyPath = @(
+            $graphMarker
+            '.llm-wiki/generated/repository-catalog.json'
+            '.llm-wiki/generated/csharp-symbol-index.json'
+            '.llm-wiki/generated/frontend-index.json'
+            '.llm-wiki/generated/frontend-contract-index.json'
+        )
     }
     $queryCacheEntry = Get-LlmWikiQueryCacheEntry @cacheOptions -VerifiedWorkspace $queryWorkspace
     $cachedTestPlan = Read-LlmWikiQueryCache -Entry $queryCacheEntry

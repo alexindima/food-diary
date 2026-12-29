@@ -7,7 +7,7 @@ import { basename, dirname, extname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { findLexicalCandidates, findWeightedIdentityCandidates } from './code-graph-candidates.mjs';
 import { contextDocumentCount, searchContextBatch } from './code-graph-batch.mjs';
-import { captureIndexSources, refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
+import { captureIndexSources, readStandaloneIndexSource, refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { expandSearchText, prefetchContextCatalog, readContextCatalog, refreshContextSearch, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
@@ -591,7 +591,7 @@ function reconcileContractEdges(database, edges) {
   for (const ids of previous.values()) for (const id of ids) remove.run(id);
 }
 
-function refreshQueryLayer(database, { byPath }) {
+function refreshQueryLayer(database, { byPath }, { frontendOnly = false } = {}) {
   const hasContractTable = database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'module_contract_edges'").get();
   // Store the navigation keys alongside the full query documents, within
   // the same writer transaction. Include every definition of ambiguous types.
@@ -625,6 +625,7 @@ function refreshQueryLayer(database, { byPath }) {
   const schemaChanged = database.prepare("SELECT value FROM metadata WHERE key = 'query_document_schema_version'").get()?.value !== queryDocumentSchemaVersion;
   let refreshed = 0;
   for (const [category, sourcePath] of sources) {
+    if (frontendOnly && category !== 'frontend-contracts') continue;
     const source = byPath.get(sourcePath);
     const metadataKey = 'query_source:' + category;
     if (source === null) {
@@ -854,6 +855,31 @@ function indexSourceFingerprint(sourcePath) {
   if (!bytes.includes(13) && isUtf8(bytes)) return { hash: sha256(bytes), length: bytes.length };
   const text = bytes.toString('utf8');
   return { hash: normalizedTextHash(text), length: Buffer.byteLength(text, 'utf8') };
+}
+
+// A standalone test plan consumes the catalog and, optionally, frontend
+// contract edges. Keep a stale/missing shared projection out of the result
+// without rebuilding unrelated source symbols, ownership and search indexes.
+function privateTestPlanContext(options) {
+  const local = openDatabase(':memory:');
+  try {
+    const insert = local.prepare('INSERT INTO compiled_indexes(index_name, source_path, content_hash, payload_json) VALUES (?, ?, ?, ?)');
+    for (const [name, index] of [['repository-catalog', 'catalog'], ['csharp-symbols', 'symbols'], ['frontend', 'frontend']]) {
+      const source = readStandaloneIndexSource(repositoryRoot, index);
+      if (!source) return { ready: false, unavailableReason: 'compiled-index-projection-missing' };
+      JSON.parse(source.text); // Reject malformed indexes even when only their fingerprints are returned.
+      insert.run(name, source.sourcePath, source.contentHash, source.text);
+    }
+    if (options['include-test-plan-contracts'] === 'true') {
+      const source = readStandaloneIndexSource(repositoryRoot, 'frontend-contract');
+      if (!source) return { ready: false, unavailableReason: 'task-brief-impact-frontend-contracts-projection-missing' };
+      refreshQueryLayer(local, { byPath: new Map([[source.sourcePath, source]]) }, { frontendOnly: true });
+    }
+    // The normal query re-reads and validates each source hash after capture.
+    return compiledContext(local, options);
+  } finally {
+    local.close();
+  }
 }
 
 function compiledContext(database, options) {
@@ -3652,6 +3678,8 @@ try {
     options.path = paths.join(';');
   }
   let result;
+  const prepareTestPlan = action === 'compiled-context' && options['compiled-mode'] === 'test-plan' &&
+    options['prepare-test-plan'] === 'true';
   if (action === 'build') {
     result = await withBuildLock(async () => {
       const openStarted = performance.now();
@@ -3700,7 +3728,7 @@ try {
     options['reuse-current'] === 'true' && options.force !== 'true' && options['write-cache-kib'] === undefined
       ? readPublicationAfterWait : undefined);
   } else {
-    database = openDatabase(databasePath);
+    database = openDatabase(prepareTestPlan && !existsSync(databasePath) ? ':memory:' : databasePath);
     // Batch search already owns its transaction. Other read commands also need
     // one snapshot across metadata validation, payloads and diagnostics.
     if (action !== 'search-batch') database.exec('BEGIN');
@@ -3742,7 +3770,10 @@ try {
   else if (action === 'sensitive-data') result = sensitiveDataContext(database, options.view ?? 'all', (options.query ?? '').split(';').filter(Boolean), (options.path ?? '').split(';').filter(Boolean), options.filter === 'true', Number(options.limit ?? 30));
   else if (action === 'frontend-runtime-owner') result = frontendRuntimeOwnerContext(database, options.query ?? '', (options.path ?? '').split(';').filter(Boolean), Number(options.limit ?? 5));
   else if (action === 'frontend-trace') result = frontendTraceContext(database, options.query ?? '', Number(options.limit ?? 10));
-  else if (action === 'compiled-context') result = compiledContext(database, options);
+  else if (action === 'compiled-context') {
+    result = compiledContext(database, options);
+    if (!result.ready && prepareTestPlan) result = privateTestPlanContext(options);
+  }
   else if (action === 'read-index') result = queryStandaloneIndex(database, repositoryRoot, {
     index: options.index, query: options.query ?? '', limit: Number(options.limit ?? 12),
   });

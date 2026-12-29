@@ -298,9 +298,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or $historyHead -notmatch '^[a-f0-9]{40}$') { throw 'Could not resolve the Node history fixture baseline.' }
     $graph = Join-Path $historyFixture '.artifacts/llm-wiki/code-graph'
     $null = [IO.Directory]::CreateDirectory($graph)
-    [IO.File]::WriteAllText((Join-Path $graph 'code-graph.sqlite'), '')
     $marker = Join-Path $graph 'code-graph.fingerprint'
-    [IO.File]::WriteAllText($marker, 'first')
     $planRequest = Join-Path $historyFixture '.git/request.json'
     function Get-FixturePlan([bool]$ExpectHit, [hashtable]$Overrides = @{}) {
         $requestArguments = @{ ChangedPath = @($oldSource); NoBaseline = $true; Format = 'Json' }
@@ -356,6 +354,14 @@ try {
     $null = Get-FixturePlan $false @{ ProposedPath = @($crossSource) }
     $null = Get-FixturePlan $false @{ ProposedPath = @($crossSource, $oldSource) }
     $null = Get-FixturePlan $true @{ ProposedPath = @($oldSource, $crossSource) }
+    # Previous calls used a cold checkout. A partial publication cannot
+    # authorize a cache hit or fill, even for a previously cached request.
+    [IO.File]::WriteAllText((Join-Path $graph 'code-graph.sqlite'), '')
+    $null = Get-FixturePlan $false
+    $null = Get-FixturePlan $false
+    [IO.File]::WriteAllText($marker, 'first')
+    $null = Get-FixturePlan $false
+    $null = Get-FixturePlan $true
     [IO.File]::WriteAllText($marker, 'other')
     $null = Get-FixturePlan $false
     $null = [IO.Directory]::CreateDirectory((Join-Path $historyFixture 'FoodDiary.Web.Client/node_modules'))
