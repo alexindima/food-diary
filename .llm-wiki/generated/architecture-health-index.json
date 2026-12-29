@@ -9170,8 +9170,13 @@
       ],
       "inputs": [
         {
-          "name": "days",
-          "type": "readonly WeeklyFoodDay[]",
+          "name": "week",
+          "type": "WeekSummary",
+          "required": true
+        },
+        {
+          "name": "weekStart",
+          "type": "Date",
           "required": true
         },
         {

@@ -44,6 +44,10 @@
 }
 
 @media #{variables.$media-phone} {
+    .meals {
+        padding-inline: var(--fd-space-card-padding-x);
+    }
+
     .meal {
         min-height: var(--fd-size-control-touch);
     }

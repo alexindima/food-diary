@@ -474,6 +474,8 @@ test.describe('authenticated client smoke', () => {
         const action = page.getByRole('button', { name: 'Customize home screen', exact: true });
         await expect(action).toBeVisible();
         await expect(target).toHaveCount(1);
+        await expect(action).toHaveCSS('height', '44px');
+        await expect(action.locator('.fd-ui-button__content')).toHaveCSS('height', '36px');
         await page.getByRole('button', { name: 'More actions', exact: true }).click();
         await page.getByRole('menuitem', { name: 'Customize home screen' }).click();
         const hint = page.locator('fd-dashboard-edit-hint');
@@ -1884,7 +1886,19 @@ const DASHBOARD_DAY_HOURS = 24;
 const DASHBOARD_CYCLE_EAT_DAYS = 3;
 
 const DASHBOARD_PHONE_GUTTER = 8;
-const DASHBOARD_ENTRY_INSET = { modern: 6, classic: 8 } as const;
+const DASHBOARD_CARD_INSET = { modern: 6, classic: 8 } as const;
+
+async function expectPhoneCardInsetsAsync(page: Page, inset: number): Promise<void> {
+    const summary = page.locator('.day-summary');
+    const nutrient = summary.locator('.day-summary__nutrient').first();
+    for (const card of [summary, nutrient]) {
+        await expect(card).toHaveCSS('padding-left', `${inset}px`);
+        await expect(card).toHaveCSS('padding-right', `${inset}px`);
+        await expect(card).toHaveCSS('padding-bottom', `${inset}px`);
+    }
+    await expect(nutrient).toHaveCSS('padding-top', `${inset}px`);
+    await expect(page.locator('.meal-timeline__list')).toHaveCSS('padding-left', `${inset}px`);
+}
 
 async function expectNoTapFlashAsync(controls: Locator): Promise<void> {
     await expect(controls.first()).toBeAttached();
@@ -1893,7 +1907,7 @@ async function expectNoTapFlashAsync(controls: Locator): Promise<void> {
     }
 }
 
-async function expectEntryInsetsAsync(bar: Locator, inset: number): Promise<void> {
+async function expectCompactDashboardInsetsAsync(bar: Locator, inset: number): Promise<void> {
     const row = await dashboardBoundsAsync(bar.locator('.ai-input-bar__row'));
     const capture = await dashboardBoundsAsync(bar.locator('.ai-input-bar__capture button').last());
     const divider = await dashboardBoundsAsync(bar.locator('.ai-input-bar__actions'));
@@ -1905,6 +1919,7 @@ async function expectEntryInsetsAsync(bar: Locator, inset: number): Promise<void
     expect(row.x + row.width - capture.x - capture.width).toBeCloseTo(inset);
     expect(face.x - row.x).toBeCloseTo(inset);
     expect(row.y + row.height - face.y - face.height).toBeCloseTo(inset);
+    await expectPhoneCardInsetsAsync(bar.page(), inset);
 }
 
 async function expectEntryFeedbackAsync(manual: Locator, history: Locator): Promise<void> {
@@ -2109,13 +2124,13 @@ test.describe('phone card density', () => {
             const input = bar.getByRole('textbox');
             await expect(input).toBeVisible();
             await expectEntryFeedbackAsync(manual, history);
-            const inset = DASHBOARD_ENTRY_INSET[style];
-            await expectEntryInsetsAsync(bar, inset);
+            const inset = DASHBOARD_CARD_INSET[style];
+            await expectCompactDashboardInsetsAsync(bar, inset);
             await expectCompactEmptyPulseAsync(page);
             await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
             await expectStableHydrationPanelsAsync(page);
             await page.setViewportSize({ width: 320, height: 752 });
-            await expectEntryInsetsAsync(bar, inset);
+            await expectCompactDashboardInsetsAsync(bar, inset);
             await expectNoHorizontalOverflowAsync(page);
             const button = await dashboardBoundsAsync(manual);
             const recent = await dashboardBoundsAsync(history);
@@ -2130,10 +2145,12 @@ test.describe('phone card density', () => {
                 const glass = page.locator('.hydration-card__vessel-wrap');
                 await expect(glass).toBeVisible();
                 if (width === DASHBOARD_DESKTOP_START) {
+                    await expect(page.locator('.day-summary')).toHaveCSS('padding-bottom', '12px');
                     expect(gutter).toBeGreaterThan(DASHBOARD_PHONE_GUTTER);
                     const { height } = await dashboardBoundsAsync(glass);
                     expect(height).toBeGreaterThan(DASHBOARD_PHONE_GLASS_HEIGHT);
                 } else {
+                    await expectPhoneCardInsetsAsync(page, inset);
                     expect(gutter).toBeCloseTo(DASHBOARD_PHONE_GUTTER);
                     await expect(glass).toHaveCSS('height', `${DASHBOARD_PHONE_GLASS_HEIGHT}px`);
                 }
@@ -4006,6 +4023,10 @@ test.describe('dashboard regression measurement charts', () => {
         await expect(advice.getByRole('heading', { name: 'Совет дня' })).toBeVisible();
         const category = advice.getByText('Питание в загруженные дни', { exact: true });
         await expect(category).toBeVisible();
+        const inset = await advice.locator('.daily-advice-card').evaluate(card => getComputedStyle(card).paddingBottom);
+        const footer = advice.locator('.daily-advice-card__category');
+        await expect(footer).toHaveCSS('margin-top', inset);
+        await expect(footer).toHaveCSS('padding-top', inset);
         const body = await dashboardBoundsAsync(advice.getByText('Держите овощи', { exact: false }));
         const label = await dashboardBoundsAsync(category);
         const frame = await dashboardBoundsAsync(advice);

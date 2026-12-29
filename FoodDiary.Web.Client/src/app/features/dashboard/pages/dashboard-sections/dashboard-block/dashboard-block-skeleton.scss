@@ -65,18 +65,21 @@
 }
 
 @media #{variables.$media-phone} {
+    .metric {
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    }
+
     .water,
     :host([data-skeleton='weight']) .metric,
     :host([data-skeleton='waist']) .metric {
         box-sizing: content-box;
-        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-action-bottom);
         gap: var(--fd-space-card-content-gap);
         height: measurement.$first-entry-height;
     }
 
     .water {
         height: hydration.$panel-height;
-        padding-block-end: hydration.$bottom-inset;
     }
 
     .portions {

@@ -250,6 +250,10 @@
             padding-block-start: var(--fd-space-card-action-top);
         }
 
+        &:has(.cycle-summary-card__setup) {
+            padding-block-end: var(--fd-space-card-action-bottom);
+        }
+
         &__setup {
             padding-block: 0;
             gap: var(--fd-space-card-content-gap);

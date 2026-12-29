@@ -197,6 +197,10 @@
             margin-block: var(--fd-space-card-content-gap) var(--fd-space-card-heading-gap);
         }
 
+        &--empty {
+            padding-block-end: var(--fd-space-card-action-bottom);
+        }
+
         &--empty &__overview {
             min-block-size: layout.$first-entry-height;
         }

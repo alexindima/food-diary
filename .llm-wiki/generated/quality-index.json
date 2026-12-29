@@ -7978,19 +7978,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.stories.ts",
-      "nonBlankLines": 29,
+      "nonBlankLines": 36,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.58
+      "structuralRiskScore": 0.72
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.ts",
-      "nonBlankLines": 148,
-      "decisionPoints": 14,
+      "nonBlankLines": 155,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.96
+      "structuralRiskScore": 25.6
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/public-api.ts",
@@ -19314,11 +19314,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.ts",
-      "nonBlankLines": 103,
-      "decisionPoints": 24,
+      "nonBlankLines": 112,
+      "decisionPoints": 29,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.06
+      "structuralRiskScore": 45.74
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.ts",
@@ -19330,11 +19330,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
-      "nonBlankLines": 131,
-      "decisionPoints": 25,
+      "nonBlankLines": 140,
+      "decisionPoints": 27,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 40.12
+      "structuralRiskScore": 43.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.ts",
@@ -19418,11 +19418,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/models/weekly-analysis.data.ts",
-      "nonBlankLines": 84,
+      "nonBlankLines": 86,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.68
+      "structuralRiskScore": 1.72
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/models/weekly-check-in.data.ts",
@@ -19458,27 +19458,27 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-days.ts",
-      "nonBlankLines": 69,
-      "decisionPoints": 5,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.88
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.ts",
-      "nonBlankLines": 19,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.ts",
-      "nonBlankLines": 90,
+      "nonBlankLines": 87,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.8
+      "structuralRiskScore": 10.74
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.ts",
+      "nonBlankLines": 18,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.36
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.ts",
+      "nonBlankLines": 93,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.36
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/weekly-check-in.routes.ts",

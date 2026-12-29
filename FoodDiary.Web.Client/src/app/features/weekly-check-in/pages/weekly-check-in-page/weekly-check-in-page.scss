@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 .check-in {
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
     container-type: inline-size;
@@ -31,6 +33,12 @@
 .overview-placeholder {
     min-height: 12.25rem;
     justify-content: space-evenly;
+}
+@media #{variables.$media-phone} {
+    .overview-placeholder {
+        min-height: auto;
+        gap: var(--fd-space-card-content-gap);
+    }
 }
 @container (max-width: 355px) {
     .history-label {

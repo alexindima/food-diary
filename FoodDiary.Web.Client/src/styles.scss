@@ -45,9 +45,10 @@ body.fd-scroll-lock {
     --fd-page-container-padding: 0 var(--fd-layout-page-horizontal-padding) var(--fd-space-page-card-gap);
 }
 
-// Opt in at the page boundary so the loaded view and its skeleton share density.
-// Aliases must resolve here, not at the root where the desktop gaps are computed.
+// Apply card density to signed-in content, including nested cards and placeholders.
+// Keep the page grid separate so changing an inset never changes the outer gutter.
 @media #{variables.$media-phone} {
+    .fd-root:not(.fd-root--no-sidebar) .fd-root__viewport,
     .fd-compact-cards {
         --fd-space-card-padding-x: var(--fd-space-card-inset-x);
         --fd-space-card-padding-y: var(--fd-space-card-inset-y);
@@ -60,7 +61,10 @@ body.fd-scroll-lock {
         --fd-space-card-relaxed-bottom: var(--fd-space-card-inset-y);
         --fd-space-card-profile-gap: var(--fd-space-card-inset-y);
         --fd-space-card-profile-padding-mobile: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
-        --fd-space-page-card-gap: var(--fd-space-card-inset-y);
+    }
+
+    .fd-compact-cards {
+        --fd-space-page-card-gap: var(--fd-space-phone-page-card-gap);
         --fd-space-dashboard-grid-gap: var(--fd-space-page-card-gap);
         --fd-space-dashboard-column-gap: var(--fd-space-page-card-gap);
         --fd-space-dashboard-aside-gap: var(--fd-space-page-card-gap);

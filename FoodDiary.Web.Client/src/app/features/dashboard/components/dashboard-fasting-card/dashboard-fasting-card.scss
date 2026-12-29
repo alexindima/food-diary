@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     width: 100%;
@@ -267,5 +269,16 @@ button {
     .dashboard-fasting-card__cycle .dashboard-fasting-card__protocol {
         padding-inline-start: 0;
         border-left: none;
+    }
+}
+
+@media #{variables.$media-phone} {
+    .dashboard-fasting-card-shell {
+        --panel-padding: var(--fd-space-card-padding-x);
+    }
+
+    .dashboard-fasting-card__lower,
+    fd-fasting-plan {
+        padding-block-end: var(--fd-space-card-padding-y);
     }
 }

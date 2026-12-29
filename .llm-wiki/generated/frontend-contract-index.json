@@ -3,11 +3,11 @@
   "summary": {
     "components": 662,
     "componentsWithoutDirectSpecs": 232,
-    "inputs": 2372,
+    "inputs": 2373,
     "outputs": 755,
     "apiCalls": 363,
     "templatesWithTranslations": 483,
-    "translationKeys": 2707,
+    "translationKeys": 2711,
     "consumerEdges": 1808,
     "consumedComponents": 460,
     "unconsumedComponents": 201
@@ -23916,8 +23916,13 @@
       ],
       "inputs": [
         {
-          "name": "days",
-          "type": "readonly WeeklyFoodDay[]",
+          "name": "week",
+          "type": "WeekSummary",
+          "required": true
+        },
+        {
+          "name": "weekStart",
+          "type": "Date",
           "required": true
         },
         {
@@ -34493,6 +34498,7 @@
       "feature": "weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.html",
       "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.MISSING_COMPARISONS",
         "WEEKLY_CHECK_IN.ANALYSIS.MISSING_DAYS"
       ]
     },
@@ -34512,6 +34518,7 @@
       "feature": "weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
       "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.ADDITIONS",
         "WEEKLY_CHECK_IN.ANALYSIS.IDEA",
         "WEEKLY_CHECK_IN.ANALYSIS.NEW",
         "WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW",
@@ -34588,7 +34595,9 @@
       "keys": [
         "GENERAL.UNITS.KCAL",
         "WEEKLY_CHECK_IN.PAGE.DAYS",
-        "WEEKLY_CHECK_IN.PAGE.NO_CHART"
+        "WEEKLY_CHECK_IN.PAGE.EMPTY_DAYS",
+        "WEEKLY_CHECK_IN.PAGE.NO_CHART",
+        "WEEKLY_CHECK_IN.PAGE.OPEN_DIARY"
       ]
     },
     {
@@ -34608,7 +34617,6 @@
       "keys": [
         "WEEKLY_CHECK_IN.PAGE.AVERAGE",
         "WEEKLY_CHECK_IN.PAGE.DETAILS",
-        "WEEKLY_CHECK_IN.PAGE.GOAL",
         "WEEKLY_CHECK_IN.PAGE.RETRY_GOAL"
       ]
     },
@@ -39335,6 +39343,7 @@
       "inputsUsed": [
         "appearance",
         "ariaControls",
+        "ariaDescribedBy",
         "ariaExpanded",
         "ariaHasPopup",
         "ariaLabel",
@@ -50983,10 +50992,9 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
-        "name",
-        "size"
+        "name"
       ],
       "outputsHandled": []
     },
@@ -51032,9 +51040,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-days.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -61691,8 +61700,9 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "days",
-        "today"
+        "today",
+        "week",
+        "weekStart"
       ],
       "outputsHandled": []
     },

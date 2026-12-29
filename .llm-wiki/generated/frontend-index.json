@@ -2597,7 +2597,7 @@
       "role": "Component",
       "selector": "fd-ui-week-picker",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.ts",
-      "line": 38
+      "line": 50
     },
     {
       "name": "WebmcpError",
@@ -8141,7 +8141,7 @@
       "role": "Component",
       "selector": "fd-weekly-analysis",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "WeeklyCheckInSuggestionsCardComponent",
@@ -8197,21 +8197,21 @@
       "role": "Component",
       "selector": "fd-weekly-days",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-days.ts",
-      "line": 25
+      "line": 36
     },
     {
       "name": "WeeklyGoalContentComponent",
       "role": "Component",
       "selector": "fd-weekly-goal-content",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.ts",
-      "line": 16
+      "line": 15
     },
     {
       "name": "WeeklyOverviewComponent",
       "role": "Component",
       "selector": "fd-weekly-overview",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.ts",
-      "line": 48
+      "line": 49
     },
     {
       "name": "WeightEntriesService",
@@ -10039,8 +10039,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5253,
-      "russianProperties": 5253,
+      "englishProperties": 5257,
+      "russianProperties": 5257,
       "countsMatch": true
     },
     {

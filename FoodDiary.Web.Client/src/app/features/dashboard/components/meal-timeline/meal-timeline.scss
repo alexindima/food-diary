@@ -147,13 +147,14 @@
 }
 
 @media #{variables.$media-phone} {
+    .meal-timeline__list {
+        --row-end-inset: var(--fd-space-card-padding-x);
+        padding-inline-start: var(--fd-space-card-padding-x);
+    }
+
     // The open composer already provides its own top inset.
     .meal-timeline__list:has(> .meal-timeline__row--active:first-child) {
         padding-block-start: 0;
-    }
-
-    .meal-timeline__row--active {
-        --row-end-inset: var(--fd-space-meal-entry-inset);
     }
 
     // A collapsed slot can sit beside a full meal or an open editor.

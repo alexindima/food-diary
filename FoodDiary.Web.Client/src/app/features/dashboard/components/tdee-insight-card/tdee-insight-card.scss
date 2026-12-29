@@ -129,6 +129,7 @@
         &:has(.tdee-card__empty) {
             block-size: auto;
             padding-block-start: var(--fd-space-card-padding-y);
+            padding-block-end: var(--fd-space-card-action-bottom);
         }
 
         &__empty {

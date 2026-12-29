@@ -26,8 +26,8 @@
     }
 
     &__category {
-        margin-block-start: var(--fd-space-sm);
-        padding-block-start: var(--fd-space-sm);
+        margin-block-start: var(--fd-space-card-padding-y);
+        padding-block-start: var(--fd-space-card-padding-y);
         border-block-start: var(--fd-border-subtle);
 
         fd-ui-icon {

@@ -170,18 +170,21 @@ Use `--fd-space-page-card-gap` or `fd-gap-page-card` for horizontal and vertical
 
 ### Phone cards
 
-Add `fd-compact-cards` once to the page container shared by the loading and loaded views. The dashboard, profile, reports, goals, achievements, shopping lists, weight, waist and cycle pages use this layout. It applies below 768px through `variables.$media-phone`. At 768px and above the standard spacing for each style applies. Palette and pointer type are independent of the layout breakpoint.
+Below 768px, cards in the signed-in app inherit their inner spacing from the viewport. Use `fd-compact-cards` once on the common page container to apply the compact page grid to both loading and loaded views. At 768px and above the standard spacing for each style applies. Palette and pointer type are independent of the layout breakpoint.
 
 | Space                                        | Modern | Classic | Token                                 |
 | -------------------------------------------- | ------ | ------- | ------------------------------------- |
 | Authenticated page sides                     | 8px    | 8px     | `--fd-layout-page-horizontal-padding` |
 | Dashboard meal entry to visible button edges | 6px    | 8px     | `--fd-space-meal-entry-inset`         |
 | Dashboard nutrient button sides              | 8px    | 8px     | `--fd-space-xs`                       |
-| Card sides                                   | 10px   | 12px    | `--fd-space-card-padding-x`           |
-| Card top and bottom                          | 8px    | 10px    | `--fd-space-card-padding-y`           |
+| Card sides                                   | 6px    | 8px     | `--fd-space-card-padding-x`           |
+| Card top and bottom                          | 6px    | 8px     | `--fd-space-card-padding-y`           |
 | Between cards                                | 8px    | 10px    | `--fd-space-page-card-gap`            |
 | Heading to content                           | 4px    | 6px     | `--fd-space-card-heading-gap`         |
 | Top above a full-height action row           | 2px    | 4px     | `--fd-space-card-action-top`          |
+| Bottom below a 36px surface in a 44px target | 2px    | 4px     | `--fd-space-card-action-bottom`       |
+
+Set the phone inset once per style with `--fd-space-phone-card-inset`. The card axes, nested nutrient panels and meal entry share it. Keep `--fd-space-phone-page-card-gap` independent so tighter content preserves the spacing between cards. Measure from the inside edge of the border to the visible control. If the bottom action has a transparent touch area, subtract its lower half from the inset and keep the full hit target.
 
 Below 768px the authenticated app viewport sets the shared page gutter for all pages, including those outside `fd-compact-cards`. Use it once in the page header and body. In stacked dashboard meal entry, `--fd-space-meal-entry-stacked-bottom` accounts for the space below the centered 28px surface inside the 40px target.
 
