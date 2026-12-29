@@ -5,6 +5,7 @@ const ruleName = 'food-diary/design-token-values';
 
 const messages = stylelint.utils.ruleMessages(ruleName, {
     spacing: property => `Use --fd-space-* tokens for non-zero ${property} values.`,
+    themedSpacing: (property, prefixes) => `Use ${prefixes.map(prefix => `${prefix}*`).join(' or ')} tokens for ${property}.`,
     radius: 'Use --fd-radius-* tokens for border-radius values.',
     repeatedSizing: property => `Use an existing --fd-size-* token or local custom property for repeated ${property} values.`,
     shadow: 'Use --fd-shadow-* or effect tokens for box-shadow values.',
@@ -83,7 +84,27 @@ const report = ({ result, declaration, message }) => {
     });
 };
 
-const checkSpacing = (property, value) => {
+const spacingOverride = /^--(?:fd-space-|(?:[\w-]+-)?(?:padding|margin|gap)(?:-|$))/;
+const spacingReset = /^(?:0(?:\.0+)?(?:px|r?em|%)?|auto|inherit|initial|unset|revert|revert-layer)$/;
+
+const checkThemedSpacing = (property, value, prefixes) => {
+    // Adjacent panels share one border. Its offset tracks the stroke width, independent of spacing.
+    if (property === 'margin-top' && /^calc\(0px\s+-\s+var\(--fd-border-width\)\)$/.test(value)) {
+        return null;
+    }
+
+    // Validate every shorthand item so a valid token or zero cannot mask a literal in another position.
+    const items = value
+        .trim()
+        .replaceAll(/var\(\s*(--[\w-]+)\s*\)/g, (match, token) => (prefixes.some(prefix => token.startsWith(prefix)) ? '0' : match));
+    return items.split(/\s+/).every(item => spacingReset.test(item)) ? null : messages.themedSpacing(property, prefixes);
+};
+
+const checkSpacing = (property, value, spacingTokenPrefixes) => {
+    if (spacingTokenPrefixes && (spacingProperties.has(property) || spacingOverride.test(property))) {
+        return checkThemedSpacing(property, value, spacingTokenPrefixes);
+    }
+
     if (!spacingProperties.has(property)) {
         return null;
     }
@@ -145,15 +166,15 @@ const checkTransitionTime = (property, value) => {
         : null;
 };
 
-const getDeclarationMessage = (property, value) =>
-    checkSpacing(property, value) ??
+const getDeclarationMessage = (property, value, spacingTokenPrefixes) =>
+    checkSpacing(property, value, spacingTokenPrefixes) ??
     checkRadius(property, value) ??
     checkRepeatedSizing(property, value) ??
     checkShadow(property, value) ??
     checkTypography(property, value) ??
     checkTransitionTime(property, value);
 
-const ruleFunction = primaryOption => {
+const ruleFunction = (primaryOption, { spacingTokenPrefixes } = {}) => {
     return (root, result) => {
         if (primaryOption !== true) {
             return;
@@ -163,11 +184,11 @@ const ruleFunction = primaryOption => {
             const property = declaration.prop.toLowerCase();
             const value = declaration.value;
 
-            if (isCustomProperty(property) || isSassVariable(property)) {
+            if ((!spacingTokenPrefixes && isCustomProperty(property)) || isSassVariable(property)) {
                 return;
             }
 
-            const message = getDeclarationMessage(property, value);
+            const message = getDeclarationMessage(property, value, spacingTokenPrefixes);
             if (message) {
                 report({ result, declaration, message });
             }

@@ -5,22 +5,26 @@
     display: block;
     min-width: 0;
     --ai-input-control-size: var(--fd-size-control-md);
-    --ai-input-action-gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
     --ai-entry-ink: color-mix(in srgb, var(--fd-color-ai) 75%, var(--fd-color-text));
     --manual-entry-ink: color-mix(in srgb, var(--fd-color-primary) 80%, var(--fd-color-text));
 }
 
 .ai-input-bar {
     --ai-input-transition: 180ms ease;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-meal-entry-content-gap);
     min-width: 0;
 
     &__row {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        padding: var(--fd-space-sm);
-        gap: var(--fd-space-sm);
+        padding: var(--fd-space-meal-entry-padding);
+        gap: var(--fd-space-meal-entry-padding);
+
+        @media #{variables.$media-phone} {
+            padding: var(--fd-space-meal-entry-inset);
+            gap: var(--fd-space-meal-entry-inset);
+        }
     }
 
     &__speech-feedback {
@@ -49,7 +53,7 @@
             &:where(:not(.ai-input-bar__composer--inline)):has(:where(.ai-input-bar__input:focus-visible)) {
                 border-color: var(--ai-entry-ink);
                 outline: var(--fd-border-width) solid var(--ai-entry-ink);
-                box-shadow: 0 0 0 var(--fd-space-xxs) var(--fd-bg-ai-button-surface);
+                box-shadow: 0 0 0 var(--fd-space-meal-entry-compact-gap) var(--fd-bg-ai-button-surface);
             }
         }
 
@@ -61,20 +65,27 @@
 
     &__actions {
         align-items: center;
-        padding-inline-start: var(--fd-space-sm);
+        gap: var(--fd-space-meal-entry-content-gap);
+        padding-inline-start: var(--fd-space-meal-entry-padding);
         border-inline-start: var(--fd-border-default);
         --fd-button-height: var(--ai-input-control-size);
-        --fd-button-gap: var(--ai-input-action-gap);
+        --fd-button-gap: var(--fd-space-meal-entry-action-gap);
+        --fd-button-text-padding-x: var(--fd-space-meal-entry-action-gap);
         --fd-button-font-size: var(--fd-text-caption-size);
         --fd-button-font-weight: var(--fd-font-weight-regular);
         --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
         --fd-button-text-hover: var(--fd-color-text);
         --fd-button-text-active: var(--fd-color-text);
+
+        @media #{variables.$media-phone} {
+            padding-inline-start: var(--fd-space-meal-entry-inset);
+        }
     }
 
     &__manual-actions {
         flex-shrink: 0;
-        --fd-button-padding-x: var(--fd-space-sm);
+        --fd-button-padding-x: var(--fd-space-meal-entry-padding);
+        --fd-button-compact-padding-x: var(--fd-space-meal-entry-content-gap);
         --fd-button-font-weight: var(--fd-font-weight-semibold);
         --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-primary) 9%, var(--fd-bg-surface-raised));
         --fd-button-secondary-background-hover: color-mix(in srgb, var(--fd-color-primary) 15%, var(--fd-bg-surface-raised));
@@ -91,7 +102,7 @@
 
     &__badge {
         display: inline-block;
-        padding: var(--fd-space-micro) var(--ai-input-action-gap);
+        padding: var(--fd-space-meal-entry-tight-inset) var(--fd-space-meal-entry-action-gap);
         border-radius: var(--fd-radius-sm);
         background: var(--fd-bg-ai-button-surface);
         font-size: var(--fd-text-helper-size);
@@ -169,7 +180,7 @@
     &__icon {
         color: var(--ai-entry-ink);
         flex-shrink: 0;
-        margin-inline-start: var(--fd-space-xxs);
+        margin-inline-start: var(--fd-space-meal-entry-compact-gap);
     }
 
     &__input {
@@ -209,7 +220,7 @@
     &__controls {
         position: relative;
         flex-shrink: 0;
-        width: calc(2 * var(--ai-input-control-size) + var(--ai-input-action-gap));
+        width: calc(2 * var(--ai-input-control-size) + var(--fd-space-meal-entry-action-gap));
         height: var(--ai-input-control-size);
         @media (prefers-reduced-motion: no-preference) {
             transition: width var(--ai-input-transition);
@@ -227,7 +238,7 @@
         inset-block: 0;
         inset-inline-end: 0;
         display: flex;
-        gap: var(--ai-input-action-gap);
+        gap: var(--fd-space-meal-entry-action-gap);
         @media (prefers-reduced-motion: no-preference) {
             transition:
                 opacity var(--ai-input-transition),
@@ -240,7 +251,7 @@
     &__controls--text &__capture {
         visibility: hidden;
         opacity: 0;
-        transform: translateX(var(--ai-control-shift, var(--fd-space-xs))) scale(0.9);
+        transform: translateX(var(--ai-control-shift, var(--fd-space-meal-entry-content-gap))) scale(0.9);
         pointer-events: none;
     }
 
@@ -317,13 +328,13 @@
 }
 
 :host .ai-input-bar__speech-error {
-    --fd-inline-alert-padding: var(--fd-space-xs) var(--fd-space-sm);
+    --fd-inline-alert-padding: var(--fd-space-meal-entry-content-gap) var(--fd-space-meal-entry-padding);
     --fd-inline-alert-icon-size: var(--fd-size-icon-md);
     --fd-inline-alert-icon-background: transparent;
     width: auto;
-    margin-block-start: var(--fd-space-xxs);
-    margin-inline: var(--fd-space-xs);
-    margin-block-end: var(--fd-space-xs);
+    margin-block-start: var(--fd-space-meal-entry-compact-gap);
+    margin-inline: var(--fd-space-meal-entry-content-gap);
+    margin-block-end: var(--fd-space-meal-entry-content-gap);
 }
 
 .ai-input-bar__result-panel {
@@ -333,17 +344,20 @@
 
 @mixin stacked-entry {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xs);
-
-    @media #{variables.$media-phone} {
-        row-gap: var(--fd-space-meal-entry-inset);
-    }
 
     .ai-input-bar__actions {
         border-inline-start: 0;
         border-block-start: var(--fd-border-default);
         padding-inline-start: 0;
-        padding-block-start: var(--fd-space-xs);
+    }
+
+    // On phones the centered action surface already provides space below the divider.
+    @media #{variables.$media-phone-up} {
+        row-gap: var(--fd-space-meal-entry-content-gap);
+
+        .ai-input-bar__actions {
+            padding-block-start: var(--fd-space-meal-entry-content-gap);
+        }
     }
 }
 
@@ -377,9 +391,9 @@
 
 @container meal-entry (width < 370px) {
     .ai-input-bar__actions {
-        gap: var(--fd-space-xxs);
-        --fd-button-text-padding-x: var(--fd-space-xxs);
-        --fd-button-gap: var(--fd-space-xxs);
+        gap: var(--fd-space-meal-entry-compact-gap);
+        --fd-button-text-padding-x: var(--fd-space-meal-entry-compact-gap);
+        --fd-button-gap: var(--fd-space-meal-entry-compact-gap);
     }
 }
 
@@ -397,7 +411,10 @@
 
     .ai-input-bar__row {
         padding-inline: 0;
-        padding-block: var(--fd-space-xs);
+
+        @media #{variables.$media-phone-up} {
+            padding-block: var(--fd-space-meal-entry-content-gap);
+        }
     }
 
     .ai-input-bar__icon {
@@ -406,7 +423,7 @@
 
     .ai-input-bar__input {
         border-radius: 0;
-        padding-inline: var(--fd-space-xxs);
+        padding-inline: var(--fd-space-meal-entry-compact-gap);
         background: linear-gradient(90deg, var(--fd-color-primary), var(--fd-color-ai)) left bottom / 100% var(--fd-border-width) no-repeat;
 
         &:focus {
@@ -461,23 +478,14 @@
 
 @media #{variables.$media-phone} {
     .ai-input-bar__composer {
-        .ai-input-bar__row {
-            padding-block: var(--fd-space-meal-entry-inset);
-        }
-
-        &:not(.ai-input-bar__composer--inline) .ai-input-bar__row {
-            padding-inline: var(--fd-space-meal-entry-inset);
-        }
-
         @container meal-entry (width < 620px) {
             .ai-input-bar__row {
-                column-gap: var(--fd-space-micro);
+                column-gap: var(--fd-space-meal-entry-tight-inset);
                 padding-block-end: var(--fd-space-meal-entry-stacked-bottom);
 
                 .ai-input-bar__actions {
                     --fd-button-touch-min-size: var(--fd-size-control-md);
                     --fd-button-font-size: var(--fd-text-body-nano-size);
-                    padding-block-start: 0;
                 }
 
                 .ai-input-bar__history {
@@ -488,7 +496,7 @@
 
         @container meal-entry (width < 340px) {
             .ai-input-bar {
-                gap: var(--fd-space-xxs);
+                gap: var(--fd-space-meal-entry-compact-gap);
             }
 
             .ai-input-bar__icon {
@@ -496,7 +504,7 @@
             }
 
             .ai-input-bar__badge {
-                padding-inline: var(--fd-space-micro);
+                padding-inline: var(--fd-space-meal-entry-tight-inset);
             }
         }
     }

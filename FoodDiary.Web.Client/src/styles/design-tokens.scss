@@ -745,6 +745,11 @@ $fd-theme-design-tokens: (
             phone-page-card-gap: calc(fd-token(spacing, xs) + fd-token(spacing, micro)),
             phone-card-heading-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             phone-card-action-top: fd-token(spacing, xxs),
+            meal-entry-padding: fd-token(spacing, sm),
+            meal-entry-content-gap: fd-token(spacing, xs),
+            meal-entry-action-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
+            meal-entry-compact-gap: fd-token(spacing, xxs),
+            meal-entry-tight-inset: fd-token(spacing, micro),
             page-card-gap: clamp(16px, 3vw, 24px),
             actions-gap: fd-token(spacing, sm),
             page-section-gap: clamp(24px, 4vw, 40px),
@@ -901,6 +906,11 @@ $fd-theme-design-tokens: (
             phone-page-card-gap: fd-token(spacing, xs),
             phone-card-heading-gap: fd-token(spacing, xxs),
             phone-card-action-top: fd-token(spacing, micro),
+            meal-entry-padding: fd-token(spacing, sm),
+            meal-entry-content-gap: fd-token(spacing, xs),
+            meal-entry-action-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
+            meal-entry-compact-gap: fd-token(spacing, xxs),
+            meal-entry-tight-inset: fd-token(spacing, micro),
             page-card-gap: clamp(12px, 1.8vw, 16px),
             actions-gap: fd-token(spacing, xs),
             page-section-gap: clamp(16px, 2.5vw, 24px),
@@ -2039,7 +2049,37 @@ $fd-theme-design-tokens: (
     }
 }
 
-@mixin fd-emit-ui-style-variables($style, $selector) {
+@mixin fd-emit-shared-ui-spacing($selector) {
+    #{$selector} {
+        --fd-space-card-inset-x: var(--fd-space-phone-card-inset);
+        --fd-space-card-inset-y: var(--fd-space-phone-card-inset);
+        --fd-space-meal-entry-inset: var(--fd-space-phone-card-inset);
+        --fd-space-card-relaxed-bottom: var(--fd-space-lg);
+        --fd-space-card-compact-gap: var(--fd-space-sm);
+        --fd-space-card-centered-header-margin: var(--fd-space-sm);
+        --fd-space-dashboard-grid-gap: var(--fd-space-page-card-gap);
+        --fd-space-dashboard-column-gap: var(--fd-space-page-card-gap);
+        --fd-space-dashboard-aside-gap: var(--fd-space-page-card-gap);
+        --fd-space-page-body-bottom-padding: var(--fd-space-page-card-gap);
+        --fd-space-page-header-gap: var(--fd-space-page-card-gap);
+
+        // A compact outline action has a 36px surface centered in a 44px touch target.
+        --fd-space-card-action-bottom: calc(
+            var(--fd-space-phone-card-inset) - (var(--fd-size-control-touch) - var(--fd-size-control-compact)) / 2
+        );
+
+        // The centered manual surface already leaves half the target-height difference below it.
+        --fd-space-meal-entry-stacked-bottom: calc(
+            var(--fd-space-meal-entry-inset) - (var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2
+        );
+    }
+}
+
+@mixin fd-emit-ui-style-variables($style, $selector, $include-shared-spacing: true) {
+    @if $include-shared-spacing {
+        @include fd-emit-shared-ui-spacing($selector);
+    }
+
     #{$selector} {
         --fd-radius-button: #{fd-ui-style-radius-token($style, button)};
         --fd-radius-input: #{fd-ui-style-radius-token($style, input)};
@@ -2077,41 +2117,26 @@ $fd-theme-design-tokens: (
         --fd-space-textarea-padding: #{fd-ui-style-spacing-token($style, textarea-padding)};
         --fd-space-phone-card-inset: #{fd-ui-style-spacing-token($style, phone-card-inset)};
         --fd-space-phone-page-card-gap: #{fd-ui-style-spacing-token($style, phone-page-card-gap)};
-        --fd-space-card-inset-x: var(--fd-space-phone-card-inset);
-        --fd-space-card-inset-y: var(--fd-space-phone-card-inset);
         --fd-space-card-heading-gap: #{fd-ui-style-spacing-token($style, phone-card-heading-gap)};
         --fd-space-card-action-top: #{fd-ui-style-spacing-token($style, phone-card-action-top)};
-        --fd-space-meal-entry-inset: var(--fd-space-phone-card-inset);
+        --fd-space-meal-entry-padding: #{fd-ui-style-spacing-token($style, meal-entry-padding)};
+        --fd-space-meal-entry-content-gap: #{fd-ui-style-spacing-token($style, meal-entry-content-gap)};
+        --fd-space-meal-entry-action-gap: #{fd-ui-style-spacing-token($style, meal-entry-action-gap)};
+        --fd-space-meal-entry-compact-gap: #{fd-ui-style-spacing-token($style, meal-entry-compact-gap)};
+        --fd-space-meal-entry-tight-inset: #{fd-ui-style-spacing-token($style, meal-entry-tight-inset)};
 
-        // A compact outline action has a 36px surface centered in a 44px touch target.
-        --fd-space-card-action-bottom: calc(
-            var(--fd-space-phone-card-inset) - (var(--fd-size-control-touch) - var(--fd-size-control-compact)) / 2
-        );
-
-        // The centered manual surface already leaves half the target-height difference below it.
-        --fd-space-meal-entry-stacked-bottom: calc(
-            var(--fd-space-meal-entry-inset) - (var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2
-        );
         --fd-space-card-gap: #{fd-ui-style-spacing-token($style, card-gap)};
         --fd-space-card-padding-x: #{fd-ui-style-spacing-token($style, card-padding-x)};
         --fd-space-card-padding-y: #{fd-ui-style-spacing-token($style, card-padding-y)};
         --fd-space-card-content-gap: #{fd-ui-style-spacing-token($style, card-content-gap)};
         --fd-space-card-header-gap: #{fd-ui-style-spacing-token($style, card-header-gap)};
-        --fd-space-card-relaxed-bottom: var(--fd-space-lg);
-        --fd-space-card-compact-gap: var(--fd-space-sm);
-        --fd-space-card-centered-header-margin: var(--fd-space-sm);
         --fd-space-card-relaxed-gap: #{fd-ui-style-spacing-token($style, card-relaxed-gap)};
         --fd-space-card-profile-gap: #{fd-ui-style-spacing-token($style, card-profile-gap)};
         --fd-space-card-profile-padding: #{fd-ui-style-spacing-token($style, card-profile-padding)};
         --fd-space-card-profile-padding-mobile: #{fd-ui-style-spacing-token($style, card-profile-padding-mobile)};
         --fd-space-page-card-gap: #{fd-ui-style-spacing-token($style, page-card-gap)};
-        --fd-space-dashboard-grid-gap: var(--fd-space-page-card-gap);
-        --fd-space-dashboard-column-gap: var(--fd-space-page-card-gap);
-        --fd-space-dashboard-aside-gap: var(--fd-space-page-card-gap);
         --fd-space-actions-gap: #{fd-ui-style-spacing-token($style, actions-gap)};
         --fd-space-page-section-gap: #{fd-ui-style-spacing-token($style, page-section-gap)};
-        --fd-space-page-body-bottom-padding: var(--fd-space-page-card-gap);
-        --fd-space-page-header-gap: var(--fd-space-page-card-gap);
         --fd-space-page-header-actions-gap: #{fd-ui-style-spacing-token($style, page-header-actions-gap)};
         --fd-space-page-header-mobile-column-gap: #{fd-ui-style-spacing-token($style, page-header-mobile-column-gap)};
         --fd-space-page-header-mobile-row-gap: #{fd-ui-style-spacing-token($style, page-header-mobile-row-gap)};

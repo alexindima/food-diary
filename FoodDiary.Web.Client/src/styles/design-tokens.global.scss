@@ -14,8 +14,17 @@
 @include design-tokens.fd-emit-css-variables(leaf, 'html[data-theme="leaf"]', $include-shared: false);
 @include design-tokens.fd-emit-css-variables(dark, 'html[data-theme="dark"]', $include-shared: false);
 
-@include design-tokens.fd-emit-ui-style-variables(classic, ':root, html[data-ui-style="classic"], .fd-root--public-site');
-@include design-tokens.fd-emit-ui-style-variables(modern, 'html[data-ui-style="modern"]');
+@include design-tokens.fd-emit-ui-style-variables(
+    classic,
+    ':root, html[data-ui-style="classic"], .fd-root--public-site',
+    $include-shared-spacing: false
+);
+@include design-tokens.fd-emit-ui-style-variables(modern, 'html[data-ui-style="modern"]', $include-shared-spacing: false);
+
+// Resolve spacing aliases on each style scope while emitting their formulas only once.
+@include design-tokens.fd-emit-shared-ui-spacing(
+    ':root, html[data-ui-style="classic"], .fd-root--public-site, html[data-ui-style="modern"]'
+);
 
 // Surface material is independent of palette, radii and spacing.
 html[data-surface-style='matte'] {

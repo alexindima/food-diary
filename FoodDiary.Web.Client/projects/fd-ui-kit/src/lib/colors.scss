@@ -382,6 +382,7 @@ html[data-theme='dark'],
     --fd-button-height: var(--fd-size-control-md);
     --fd-button-touch-min-size: var(--fd-size-control-touch);
     --fd-button-padding-x: var(--fd-space-sm);
+    --fd-button-compact-padding-x: var(--fd-space-xs);
     --fd-button-text-padding-x: calc(var(--fd-space-xxs) + var(--fd-space-micro));
     --fd-button-icon-size: var(--fd-size-icon-sm);
     --fd-button-spinner-size: var(--fd-size-icon-sm);

@@ -1930,6 +1930,20 @@ async function expectNoTapFlashAsync(controls: Locator): Promise<void> {
     }
 }
 
+async function expectStackedEntryDownToSmallPhoneAsync(bar: Locator): Promise<void> {
+    const inlineBreakpoint = 540;
+    const dashboardBreakpoint = 620;
+    const smallPhone = 320;
+    const gutters = DASHBOARD_PHONE_GUTTER + DASHBOARD_PHONE_GUTTER;
+    const { height: stackedHeight } = await dashboardBoundsAsync(bar);
+    for (const width of [inlineBreakpoint + gutters - 1, inlineBreakpoint + gutters, dashboardBreakpoint + gutters - 1, smallPhone]) {
+        await bar.page().setViewportSize({ width, height: 752 });
+        await expect(bar.locator('.ai-input-bar__actions')).toHaveCSS('padding-block-start', '0px');
+        const { height } = await dashboardBoundsAsync(bar);
+        expect(height).toBeCloseTo(stackedHeight);
+    }
+}
+
 async function expectCompactDashboardInsetsAsync(bar: Locator, inset: number): Promise<void> {
     const row = await dashboardBoundsAsync(bar.locator('.ai-input-bar__row'));
     const capture = await dashboardBoundsAsync(bar.locator('.ai-input-bar__capture button').last());
@@ -2152,7 +2166,7 @@ test.describe('phone card density', () => {
             await expectCompactEmptyPulseAsync(page);
             await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
             await expectStableHydrationPanelsAsync(page);
-            await page.setViewportSize({ width: 320, height: 752 });
+            await expectStackedEntryDownToSmallPhoneAsync(bar);
             await expectCompactDashboardInsetsAsync(bar, inset);
             await expectNoHorizontalOverflowAsync(page);
             const button = await dashboardBoundsAsync(manual);

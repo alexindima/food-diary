@@ -200,6 +200,15 @@ Use a link for History when it opens a dedicated page. Keep the selected day in 
 
 Check both styles at 320px, a typical phone width, 767px and 768px. Include Russian and English labels, empty and populated cards, and a touch pointer. Measure the native control, check taps at its edges, and verify that neighboring controls receive their own taps.
 
+### Meal entry spacing
+
+Use `--fd-space-meal-entry-*` for the composer and its projected actions. Use `--fd-space-card-*` for shared card layout. Define values for Modern and Classic in `fd-ui-style-spacing-token` and emit them in `design-tokens.scss`. Keep the spacing scale and arithmetic there. Avoid generic gap utilities such as `fd-gap-xs` in the templates.
+
+- Use `--fd-space-meal-entry-inset` on phones and `--fd-space-meal-entry-padding` on desktop for the row edges and both sides of a vertical divider. Use `content-gap` between groups, `action-gap` for the camera and microphone and their combined width, and `compact-gap` and `tight-inset` for smaller details.
+- Keep the stacked layout in one mixin. On phones the row gap separates the capture controls from the divider. The manual button's target provides the space below the divider. Apply extra padding there only from 768px up. Container width selects the layout independently of phone density.
+- Stylelint checks margins, padding, gaps and spacing overrides in `ai-input-bar.scss` and `ai-input-action-bar.scss` via `spacingTokenPrefixes`. Allow resets, automatic margins and the one-border overlap of the attached result panel. Add the same check when migrating another card.
+- Compare the dashboard at 555px and 556px in both styles. With 8px page gutters the container crosses 540px. The actions must stay on the second row at the same height until the layout changes at a container width of 620px.
+
 ## Initial Page Loading
 
 Apply this pattern when adding or redesigning a data-driven SPA page.

@@ -22,7 +22,10 @@ const legacyThemes = `
 @include design-tokens.fd-emit-css-variables(leaf, 'html[data-theme="leaf"]');
 @include design-tokens.fd-emit-css-variables(dark, 'html[data-theme="dark"]');
 `;
-const legacyEntry = entry.replace(
+const repeatedSpacing = entry
+    .replace(/@include design-tokens\.fd-emit-shared-ui-spacing\([^;]*\);/u, '')
+    .replaceAll(/,\s*\$include-shared-spacing: false/gu, '');
+const legacyEntry = repeatedSpacing.replace(
     /(?:\/\/[^\n]*\n|\s|@include design-tokens\.fd-emit-(?:shared-css-variables|css-variables)\([\s\S]*?\);)+(?=@include design-tokens\.fd-emit-ui-style-variables)/u,
     '\n' + legacyThemes + '\n',
 );
@@ -52,6 +55,10 @@ function declarationsByScope(css) {
 
 test('grouped theme tokens keep every declaration on every original selector and media condition', () => {
     assert.deepEqual(declarationsByScope(optimized), declarationsByScope(legacy));
+});
+
+test('grouped spacing aliases reduce CSS compared with emitting them separately for both UI styles', () => {
+    assert.ok(Buffer.byteLength(optimized) < Buffer.byteLength(compile(repeatedSpacing)));
 });
 
 test('shared theme tokens reduce the global stylesheet payload', () => {

@@ -124,6 +124,15 @@ export default {
     },
     overrides: [
         {
+            files: [
+                'src/app/components/shared/ai-input-bar/ai-input-bar.scss',
+                'src/app/components/shared/ai-input-bar/ai-input-action-bar.scss',
+            ],
+            rules: {
+                'food-diary/design-token-values': [true, { spacingTokenPrefixes: ['--fd-space-meal-entry-', '--fd-space-card-'] }],
+            },
+        },
+        {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],
             rules: {
                 'declaration-property-value-disallowed-list': {

@@ -415,7 +415,7 @@
 
         .fd-ui-button__content {
             min-height: var(--btn-compact-height);
-            padding-inline: var(--fd-space-xs);
+            padding-inline: var(--fd-button-compact-padding-x);
             background: var(--btn-fill);
             border-radius: inherit;
         }
