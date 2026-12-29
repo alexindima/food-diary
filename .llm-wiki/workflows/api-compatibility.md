@@ -77,22 +77,20 @@ different baseline, either changed snapshot, changed identity, missing payload
 or stale change list cannot inherit the acceptance; malformed records fail closed.
 Synthetic comparisons never load a repository release decision.
 
-The transition from `e3f1feca402a24a907765754603b996cb4cf9988` removes the
-optional account username from profile writes, user and admin responses, and
-recipe comment authors. The manifest covers four OpenAPI properties, four
-corresponding HTTP DTO properties and three payload keys. Telegram sign-in
-keeps the provider-supplied username. Two more changes allow a null
-`activityLevel` in user and admin responses. The web, admin and bot SDKs
-preserve that distinction until the user selects an activity level.
+The approved transition from `4c23f2292793e3598191e4427168d04b85399e44`
+covers three changes.
 
-The fourteenth change adds the required `days` collection to the statistics
-summary response. Serve it before upgrading readers that require daily data.
-Roll back those readers before reverting the server.
+- Meal plan deletion requires the original `expectedScheduleRevision`. An old
+  client that omits it receives a 400 response. A stale revision returns 409.
+  Refresh the plan and let the user decide whether to retry the deletion.
+- Recipe overview searches accept up to 256 characters. Queries within the
+  previous 128-character limit remain valid.
+- The fasting overview includes the required `week` field for weekly progress.
 
-Update the API, web client, PWA, admin client and Telegram bot together. Stop
-old writers before applying the Users migrations. Refresh installed clients
-and open tabs. Rolling back the schema recreates an empty username column
-and assigns Moderate to accounts with no activity level.
+Coordinate the API, web client and PWA update. Serve the updated API before
+enabling longer searches or displaying the fasting week. Refresh open tabs
+and installed clients before deleting a meal plan. Roll back the clients
+before the API.
 A new baseline or snapshot pair requires a fresh review.
 
 The guard understands both a raw OpenAPI document and this repository's compact

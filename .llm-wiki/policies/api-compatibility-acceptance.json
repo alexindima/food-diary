@@ -1,104 +1,38 @@
 {
   "schemaVersion": 1,
-  "id": "coordinate-profile-and-statistics-contracts-2026-12-28",
-  "baseCommit": "e3f1feca402a24a907765754603b996cb4cf9988",
-  "decision": "Remove the optional account username and leave activity unset for new profiles as requested before public use. The 11 removals cover username in profile writes, user and admin responses, and authorUsername in recipe comments. Telegram sign-in retains its provider field. Both user and admin responses allow a null activityLevel so the app can distinguish an unanswered question from a selection of Moderate. The statistics summary also requires the daily breakdown in days. Existing consumers can ignore the additional response field.",
-  "clientRollout": "Update the API, web and admin applications, PWA and Telegram bot together with the Users migrations. Stop previous writers before dropping the column and allowing null activity. Refresh open clients. A schema rollback recreates the empty username column and assigns Moderate to profiles with no activity. Serve the statistics response with days before starting clients that require it. Roll those clients back before removing the field.",
+  "id": "coordinate-meal-plans-recipes-and-fasting-2026-12-29",
+  "baseCommit": "4c23f2292793e3598191e4427168d04b85399e44",
+  "decision": "Require the original schedule revision for meal plan deletion so stale clients cannot remove a changed schedule. Allow recipe overview searches up to 256 characters instead of 128. Include the required week in the fasting overview for the weekly progress display.",
+  "clientRollout": "Coordinate the API, web client and PWA update. Serve the new API before enabling longer queries or reading the fasting week. Refresh open tabs and installed clients before deleting a meal plan. Reload the plan on a revision conflict and ask the user to retry. Roll back clients before the API.",
   "snapshots": [
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-      "beforeSha256": "38ef8d4a701cbe7eedc804efe2d0443be7491e285bfe21e518716fa7ab7ac556",
-      "afterSha256": "55562dd962c122f0c43a318e84c122294288719d13df59f390d0dcc8c893c381"
+      "beforeSha256": "55562dd962c122f0c43a318e84c122294288719d13df59f390d0dcc8c893c381",
+      "afterSha256": "a8d0718e3df26cc3965e94b1da0d60d274f62a5a080b3fa10f5b96ce2d695225"
     },
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/payload-contract-snapshots.json",
-      "beforeSha256": "a62ffee1611b8131897b724a090a8c9297e01a1d56c9ea8c1ec995f857d2bb7d",
+      "beforeSha256": "30079c8ac8a19082f461cdd7957a5e1ee8d690720762db0a6eb00b1a795a0dc9",
       "afterSha256": "30079c8ac8a19082f461cdd7957a5e1ee8d690720762db0a6eb00b1a795a0dc9"
     }
   ],
   "acceptedChanges": [
     {
-      "kind": "removed-schema-property",
-      "location": "AdminUserHttpResponse.username",
-      "description": "Schema property was removed.",
+      "kind": "added-required-parameter",
+      "location": "DELETE /api/v{version}/meal-plans/{id}::query.expectedScheduleRevision",
+      "description": "Required parameter was added.",
       "dimension": "structural"
     },
     {
-      "kind": "removed-schema-property",
-      "location": "RecipeCommentHttpResponse.authorUsername",
-      "description": "Schema property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-schema-property",
-      "location": "UpdateUserHttpRequest.username",
-      "description": "Schema property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-schema-property",
-      "location": "UserHttpResponse.username",
-      "description": "Schema property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-payload-property",
-      "location": "payload.admin-users-list.firstUserKeys.username",
-      "description": "Serialized response property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-payload-property",
-      "location": "payload.user-info.keys.username",
-      "description": "Serialized response property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-payload-property",
-      "location": "payload.user-overview.userKeys.username",
-      "description": "Serialized response property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminUserHttpResponse.cs::AdminUserHttpResponse.username",
-      "description": "Serialized HTTP DTO property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminUserHttpResponse.cs::AdminUserHttpResponse.activityLevel",
-      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-http-dto-property",
-      "location": "Modules/RecipeCommunity/Presentation/RecipeComments/Responses/RecipeCommentHttpResponse.cs::RecipeCommentHttpResponse.authorUsername",
-      "description": "Serialized HTTP DTO property was removed.",
+      "kind": "changed-parameter",
+      "location": "GET /api/v{version}/recipes/overview::query.Search",
+      "description": "Parameter shape changed from '{\"type\":\"string\",\"maxLength\":128}' to '{\"type\":\"string\",\"maxLength\":256}'.",
       "dimension": "structural"
     },
     {
       "kind": "added-required-http-dto-property",
-      "location": "Modules/Statistics/Presentation/Responses/StatisticsSummaryHttpResponse.cs::StatisticsSummaryHttpResponse.days",
+      "location": "Modules/Fasting/Presentation/Responses/FastingOverviewHttpResponse.cs::FastingOverviewHttpResponse.week",
       "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-http-dto-property",
-      "location": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs::UserHttpResponse.username",
-      "description": "Serialized HTTP DTO property was removed.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs::UserHttpResponse.activityLevel",
-      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "removed-http-dto-property",
-      "location": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs::UpdateUserHttpRequest.username",
-      "description": "Serialized HTTP DTO property was removed.",
       "dimension": "structural"
     }
   ]
