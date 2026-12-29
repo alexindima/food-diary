@@ -340,6 +340,10 @@
             --fd-trend-chart-date-inset: var(--fd-space-xs);
         }
 
+        .nutrition-trend__summary--empty + fd-ui-trend-chart {
+            --fd-trend-chart-height: #{layout.$empty-phone-chart-height};
+        }
+
         .nutrition-trend__content {
             grid-template-columns: minmax(0, 1fr);
             row-gap: var(--fd-space-card-inset-x);

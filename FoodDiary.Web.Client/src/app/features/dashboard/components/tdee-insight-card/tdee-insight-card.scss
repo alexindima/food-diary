@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use './tdee-layout' as layout;
 
 :host {
     display: block;
@@ -122,8 +123,23 @@
 
 @media #{variables.$media-phone} {
     .tdee-card {
+        block-size: layout.$phone-height;
         padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
         gap: var(--fd-space-card-heading-gap);
+
+        &__summary {
+            min-block-size: 4rem;
+
+            fd-tdee-emblem {
+                // Keep both tracking rows clear of the footer on wider phones.
+                max-inline-size: 6rem;
+            }
+        }
+
+        &__settings {
+            padding-inline: var(--fd-space-card-padding-x);
+            margin-inline: calc(0px - var(--fd-space-card-padding-x));
+        }
 
         &__heading:has(:where(.tdee-card__details[hidden])) {
             min-height: var(--fd-size-control-xs);

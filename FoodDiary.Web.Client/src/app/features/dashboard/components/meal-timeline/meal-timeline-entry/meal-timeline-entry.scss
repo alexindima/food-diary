@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 .meal-entry {
     --photo: 76px;
     --entry-action: var(--fd-size-control-sm);
@@ -229,5 +231,29 @@
     }
     .meal-entry__nutrition {
         gap: var(--fd-space-xxs);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .meal-entry {
+        --entry-action: var(--fd-size-control-touch);
+        --entry-inset: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+        min-height: 0;
+        padding-block: var(--entry-inset);
+        row-gap: var(--fd-space-micro);
+
+        // The score's touch target already provides space below the nutrients.
+        &:has(.meal-entry__quality):not(:has(.meal-entry__warning)) {
+            padding-block-end: 0;
+        }
+    }
+
+    .meal-entry__energy {
+        margin-top: 0;
+
+        &:has(.meal-entry__favorite) {
+            margin-top: calc(0px - var(--entry-inset));
+            margin-inline-end: calc(0px - var(--fd-space-card-padding-x));
+        }
     }
 }

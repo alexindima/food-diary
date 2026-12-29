@@ -1,4 +1,5 @@
-// Keep the chart and its loading slot on the same scale, including the date labels.
+// The loading slot follows the empty period, including the date labels.
+$empty-phone-chart-height: 165px;
 $stacked-chart-height: 225px;
 $range-width: clamp(6.375rem, 33cqi, 8.5rem);
 

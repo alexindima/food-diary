@@ -54,9 +54,8 @@
     }
 
     .nutrition-chart {
-        @include trend.phone-chart;
         display: block;
-        height: var(--fd-trend-chart-height);
+        height: trend.$empty-phone-chart-height;
     }
 
     .nutrition-day {
