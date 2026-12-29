@@ -16,6 +16,7 @@
 }
 
 .nutrition-heading {
+    --range-width: 6.375rem;
     grid-column: 1 / -1;
 }
 
@@ -25,6 +26,7 @@
 }
 
 .nutrition-metrics {
+    --metric-height: var(--fd-size-control-xxs);
     padding-top: var(--fd-space-xxs);
     border-top: var(--fd-border-subtle);
     grid-auto-rows: var(--fd-size-control-md);
@@ -33,14 +35,22 @@
 
 @media #{variables.$media-phone} {
     .nutrition {
+        @include trend.phone-card;
         display: block;
         height: auto;
-        padding: calc(var(--fd-space-sm) / 2) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);
     }
 
     .nutrition-heading {
-        height: var(--fd-size-control-md);
+        --range-width: #{trend.$range-width};
+        --title-height: calc(var(--fd-text-card-title-size) * var(--fd-text-card-title-line-height));
+        --period-height: calc(var(--fd-text-helper-size) * var(--fd-text-body-sm-line-height));
+        height: calc(var(--title-height) + var(--fd-space-micro) + var(--period-height));
         margin-bottom: var(--fd-space-xxs);
+
+        > fd-skeleton {
+            align-self: start;
+            margin-top: var(--range-offset);
+        }
     }
 
     .nutrition-chart {
@@ -55,7 +65,10 @@
     }
 
     .nutrition-metrics {
+        @include trend.phone-metrics;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        row-gap: 0;
+        grid-auto-rows: var(--metric-height);
+        padding-top: var(--metric-edge);
+        row-gap: var(--metric-gap);
     }
 }

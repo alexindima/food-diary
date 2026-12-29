@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use './nutrition-trend-layout' as layout;
 
 :host {
     display: block;
@@ -292,19 +293,37 @@
     }
 
     .nutrition-trend__metrics {
-        padding-top: var(--fd-space-xxs);
+        @include layout.phone-metrics;
+        padding-top: 0;
         row-gap: 0;
+        margin-bottom: calc(-1 * var(--metric-edge));
     }
 
     .nutrition-trend__metric {
-        --surface-inset: calc((var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2);
+        --surface-top: var(--metric-edge);
+        --surface-bottom: calc(var(--metric-gap) / 2);
         min-height: var(--fd-size-control-md);
-        padding: calc(var(--surface-inset) + var(--fd-space-xxs)) var(--fd-space-xs);
+        padding-block: calc(var(--surface-top) + var(--fd-space-xxs)) calc(var(--surface-bottom) + var(--fd-space-xxs));
+        padding-inline: var(--fd-space-xs);
         row-gap: 0;
         align-content: center;
 
+        &:nth-child(n + 3) {
+            --surface-top: calc(var(--metric-gap) / 2);
+            --surface-bottom: var(--metric-edge);
+        }
+
         &::before {
-            inset-block: var(--surface-inset);
+            inset-block: var(--surface-top) var(--surface-bottom);
+        }
+
+        // The lower touch targets reach the card edge. Outline the visible surface instead.
+        &:focus-visible {
+            outline: none;
+
+            &::before {
+                outline: var(--fd-outline-focus);
+            }
         }
     }
 

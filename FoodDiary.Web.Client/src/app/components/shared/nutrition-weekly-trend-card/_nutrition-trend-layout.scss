@@ -1,5 +1,20 @@
 // Keep the chart and its loading slot on the same scale, including the date labels.
 $stacked-chart-height: 225px;
+$range-width: clamp(6.375rem, 33cqi, 8.5rem);
+
+@mixin phone-card {
+    // The toggle paints a 32px track inside a 44px target. Keep the title in place.
+    --range-inset: calc((var(--fd-size-control-touch) - var(--fd-size-control-sm)) / 2);
+    --range-offset: calc(var(--fd-space-card-inset-y) - var(--range-inset));
+    padding: var(--range-inset) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);
+}
+
+@mixin phone-metrics {
+    // Each row contributes half the gap. Keep the remaining touch area at the outer edge.
+    --metric-height: var(--fd-size-control-sm);
+    --metric-gap: var(--fd-space-xxs);
+    --metric-edge: calc(var(--fd-size-control-md) - var(--metric-height) - var(--metric-gap) / 2);
+}
 
 @mixin phone-chart {
     --fd-trend-chart-height: 280px;
