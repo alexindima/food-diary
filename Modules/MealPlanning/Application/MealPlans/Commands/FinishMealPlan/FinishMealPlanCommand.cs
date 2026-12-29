@@ -3,4 +3,5 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
 
-public sealed record FinishMealPlanCommand(Guid? UserId, Guid PlanId) : ICommand<Result>, IUserRequest;
+public sealed record FinishMealPlanCommand(
+    Guid? UserId, Guid PlanId, string? ExpectedScheduleRevision) : ICommand<Result>, IUserRequest;

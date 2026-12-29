@@ -11,6 +11,10 @@ export type PlannedMealEntry = {
     recipeId: RecipeId;
     servings: number;
     revision: string;
+    caloriesPerServing: number | null;
+    proteinsPerServing: number | null;
+    fatsPerServing: number | null;
+    carbsPerServing: number | null;
 };
 
 export type PlannedMealInput = Pick<PlannedMealEntry, 'planMealId' | 'recipeId' | 'date' | 'servings'> & {

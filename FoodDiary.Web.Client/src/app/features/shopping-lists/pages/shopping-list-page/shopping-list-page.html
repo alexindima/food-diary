@@ -49,32 +49,32 @@
         }
         @if (isLoading() && !hasLists()) {
             <fd-shopping-list-skeleton class="shopping-list__loader" [isMobile]="isMobileView()" />
+        } @else if (facade.overviewLoadError()) {
+            <fd-ui-inline-alert
+                role="alert"
+                severity="danger"
+                [message]="'SHOPPING_LIST.LOAD_ERROR' | translate"
+                [primaryActionLabel]="'ERRORS.RETRY' | translate"
+                [secondaryActionLabel]="linkedListId() === null ? null : ('SHOPPING_LIST.ALL_LISTS' | translate)"
+                (primaryAction)="loadLinkedList()"
+                (secondaryAction)="replaceListLink(null)"
+            />
         } @else if (!hasLists()) {
-            @if (facade.overviewLoadError()) {
-                <fd-ui-inline-alert
-                    role="alert"
-                    severity="danger"
-                    [message]="'SHOPPING_LIST.LOAD_ERROR' | translate"
-                    [primaryActionLabel]="'ERRORS.RETRY' | translate"
-                    (primaryAction)="facade.initialize()"
-                />
-            } @else {
-                <fd-ui-card density="relaxed"
-                    ><section class="shopping-list__no-lists">
-                        <fd-ui-icon name="shopping_cart" size="xl" />
-                        <h2>{{ 'SHOPPING_LIST.NO_LISTS_TITLE' | translate }}</h2>
-                        <p>{{ 'SHOPPING_LIST.NO_LISTS_COPY' | translate }}</p>
-                        <fd-ui-button
-                            variant="primary"
-                            icon="add"
-                            [disabled]="isCreating()"
-                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                            (click)="createNewList()"
-                            >{{ 'SHOPPING_LIST.CREATE_LIST' | translate }}</fd-ui-button
-                        >
-                    </section></fd-ui-card
-                >
-            }
+            <fd-ui-card density="relaxed"
+                ><section class="shopping-list__no-lists">
+                    <fd-ui-icon name="shopping_cart" size="xl" />
+                    <h2>{{ 'SHOPPING_LIST.NO_LISTS_TITLE' | translate }}</h2>
+                    <p>{{ 'SHOPPING_LIST.NO_LISTS_COPY' | translate }}</p>
+                    <fd-ui-button
+                        variant="primary"
+                        icon="add"
+                        [disabled]="isCreating()"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        (click)="createNewList()"
+                        >{{ 'SHOPPING_LIST.CREATE_LIST' | translate }}</fd-ui-button
+                    >
+                </section></fd-ui-card
+            >
         } @else {
             <fd-shopping-list-manage-controls
                 [selectedListId]="selectedListId()"

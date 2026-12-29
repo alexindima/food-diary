@@ -96,7 +96,7 @@ function buildDietTypeTranslationKey(dietType: DietType): string {
     return `MEAL_PLANS.DIET_TYPE.${dietType.toUpperCase()}`;
 }
 
-function buildMealNutritionItems(meal: MealPlanMeal): MealPlanNutritionItem[] {
+export function buildMealNutritionItems(meal: Pick<MealPlanMeal, 'calories' | 'proteins' | 'fats' | 'carbs'>): MealPlanNutritionItem[] {
     return [
         { unitKey: 'GENERAL.UNITS.KCAL', value: meal.calories, prefix: '' },
         { unitKey: 'GENERAL.UNITS.G', value: meal.proteins, prefix: 'GENERAL.NUTRIENTS.PROTEIN' },

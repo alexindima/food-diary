@@ -9,9 +9,13 @@
  */
 
 export interface PlannedMealHttpResponse {
+    caloriesPerServing?: number | null;
+    carbsPerServing?: number | null;
     date?: string;
+    fatsPerServing?: number | null;
     mealId?: string;
     planMealId?: string;
+    proteinsPerServing?: number | null;
     recipeId?: string;
     revision?: string;
     servings?: number;

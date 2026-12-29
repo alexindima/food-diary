@@ -1,3 +1,4 @@
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
@@ -19,6 +20,7 @@ public static class MealPlanMappings {
                 SourcePlanId = plan.SourcePlanId?.Value,
                 SavedPlanId = plan.UserId.HasValue ? plan.Id.Value : null,
                 StartDate = plan.StartDate,
+                ScheduleRevision = MealPlanScheduleRevision.Compute(plan.Id.Value, plan.StartDate, plan.ModifiedOnUtc),
             };
             return WithOverview(model, plan.Days.Any(day => day.Meals.Any(meal => meal.RecipeSnapshot is null)) && recipes is null);
         }
@@ -42,6 +44,7 @@ public static class MealPlanMappings {
                 SourcePlanId = plan.SourcePlanId,
                 SavedPlanId = plan.SavedPlanId,
                 StartDate = plan.StartDate,
+                ScheduleRevision = plan.ScheduleRevision,
             };
             return WithOverview(model, plan.Days.Any(day => day.HasUnavailableMeals));
         }

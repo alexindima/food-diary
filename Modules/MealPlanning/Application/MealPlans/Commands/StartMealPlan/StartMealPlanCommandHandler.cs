@@ -27,6 +27,14 @@ public sealed class StartMealPlanCommandHandler(
         if (request.PlanId == Guid.Empty) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.InvalidId);
         }
+        if (!MealPlanScheduleRevision.IsValidForStart(request.ExpectedScheduleRevision)) {
+            return Result.Failure<MealPlanModel>(MealPlanErrors.InvalidScheduleRevision);
+        }
+        // Check the owner's active schedule before adopting a new copy or clearing another plan.
+        string current = await repository.GetActiveScheduleRevisionAsync(access.Value, cancellationToken) ?? MealPlanScheduleRevision.None;
+        if (!string.Equals(current, request.ExpectedScheduleRevision, StringComparison.Ordinal)) {
+            return Result.Failure<MealPlanModel>(MealPlanErrors.ScheduleConflict);
+        }
         var id = new MealPlanId(request.PlanId);
         MealPlan? plan = await repository.GetPersonalAsync(id, access.Value, bySource: false, includeDays: true, cancellationToken)
             ?? await PersonalMealPlans.GetOrAdoptAsync(repository, id, access.Value, cancellationToken);

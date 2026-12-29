@@ -1,3 +1,4 @@
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
@@ -33,7 +34,7 @@ public partial class MealPlansFeatureTests {
         var query = new GetActiveMealPlanQuery(owner.Value);
         Assert.Null((await active.Handle(query, CancellationToken.None)).Value);
         Result<MealPlanModel> first = await start.Handle(
-            new StartMealPlanCommand(owner.Value, source.Id.Value, date), CancellationToken.None);
+            new StartMealPlanCommand(owner.Value, source.Id.Value, date, MealPlanScheduleRevision.None), CancellationToken.None);
         ResultAssert.Success(first);
         Guid personalId = first.Value.Id;
         Assert.Multiple(
@@ -49,16 +50,63 @@ public partial class MealPlansFeatureTests {
         Assert.Equal(personalId, saved.Value.Id);
         Assert.Equal(date, saved.Value.StartDate);
         Result<MealPlanModel> moved = await start.Handle(
-            new StartMealPlanCommand(owner.Value, personalId, date.AddDays(1)), CancellationToken.None);
+            new StartMealPlanCommand(owner.Value, personalId, date.AddDays(1), first.Value.ScheduleRevision), CancellationToken.None);
         ResultAssert.Success(moved);
+        Assert.NotNull(first.Value.ScheduleRevision);
+        Assert.NotEqual(first.Value.ScheduleRevision, moved.Value.ScheduleRevision, StringComparer.Ordinal);
         Assert.Equal(date.AddDays(1), moved.Value.StartDate);
         Assert.Equal(personalId, (await active.Handle(query, CancellationToken.None)).Value?.Id);
         Assert.Null((await active.Handle(new GetActiveMealPlanQuery(Guid.NewGuid()), CancellationToken.None)).Value);
-        ResultAssert.Failure(await finish.Handle(new FinishMealPlanCommand(Guid.NewGuid(), personalId), CancellationToken.None));
-        ResultAssert.Success(await finish.Handle(new FinishMealPlanCommand(owner.Value, personalId), CancellationToken.None));
-        ResultAssert.Success(await finish.Handle(new FinishMealPlanCommand(owner.Value, personalId), CancellationToken.None));
+        var end = new FinishMealPlanCommand(owner.Value, personalId, moved.Value.ScheduleRevision);
+        ResultAssert.Failure(await finish.Handle(end with { UserId = Guid.NewGuid() }, CancellationToken.None));
+        ResultAssert.Success(await finish.Handle(end, CancellationToken.None));
+        Assert.Equal(MealPlanErrors.ScheduleConflict, (await finish.Handle(end, CancellationToken.None)).Error);
         Assert.Null((await active.Handle(query, CancellationToken.None)).Value);
         Assert.Equal(personalId, repository.AddedPlan?.Id.Value);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("malformed")]
+    public async Task Schedule_RejectsMissingOrMalformedRevisionBeforeWriting(string? revision) {
+        var owner = Guid.NewGuid();
+        var id = Guid.NewGuid();
+        var repository = new StubMealPlanRepository(plan: null);
+        var transaction = new InlineCatalogTransaction();
+        ICurrentUserAccessService access = CreateCurrentUserAccessService();
+        var start = new StartMealPlanCommandHandler(repository, access, transaction);
+        var finish = new FinishMealPlanCommandHandler(repository, access, transaction);
+        var begin = new StartMealPlanCommand(owner, id, new DateOnly(2028, 3, 1), revision);
+        var end = new FinishMealPlanCommand(owner, id, revision);
+        Assert.False((await new StartMealPlanCommandValidator().ValidateAsync(begin)).IsValid);
+        Assert.False((await new FinishMealPlanCommandValidator().ValidateAsync(end)).IsValid);
+        Assert.Equal(MealPlanErrors.InvalidScheduleRevision, (await start.Handle(begin, CancellationToken.None)).Error);
+        Assert.Equal(MealPlanErrors.InvalidScheduleRevision, (await finish.Handle(end, CancellationToken.None)).Error);
+        Assert.Null(repository.AddedPlan);
+    }
+
+    [Fact]
+    public async Task Schedule_StaleTabCannotMoveFinishOrReplaceCurrentSchedule() {
+        var owner = Guid.NewGuid();
+        var source = MealPlan.CreateCurated("Menu", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        var repository = new StubMealPlanRepository(source);
+        var transaction = new InlineCatalogTransaction();
+        ICurrentUserAccessService access = CreateCurrentUserAccessService();
+        var start = new StartMealPlanCommandHandler(repository, access, transaction);
+        var finish = new FinishMealPlanCommandHandler(repository, access, transaction);
+        var initial = new StartMealPlanCommand(owner, source.Id.Value, new DateOnly(2028, 3, 1), MealPlanScheduleRevision.None);
+        MealPlanModel first = (await start.Handle(initial, CancellationToken.None)).Value;
+        var move = new StartMealPlanCommand(owner, first.Id, initial.StartDate.AddDays(1), first.ScheduleRevision);
+        MealPlanModel current = (await start.Handle(move, CancellationToken.None)).Value;
+        var end = new FinishMealPlanCommand(owner, first.Id, first.ScheduleRevision);
+        Assert.Equal(MealPlanErrors.ScheduleConflict, (await start.Handle(initial, CancellationToken.None)).Error);
+        Assert.Equal(MealPlanErrors.ScheduleConflict, (await start.Handle(move, CancellationToken.None)).Error);
+        Assert.Equal(MealPlanErrors.ScheduleConflict, (await finish.Handle(end, CancellationToken.None)).Error);
+        Assert.Equal(MealPlanErrors.InvalidScheduleRevision, (await finish.Handle(
+            end with { ExpectedScheduleRevision = MealPlanScheduleRevision.None }, CancellationToken.None)).Error);
+        Assert.Equal(current.StartDate, repository.AddedPlan?.StartDate);
+        Assert.Equal(current.ScheduleRevision, repository.AddedPlan?.ToModel().ScheduleRevision);
     }
 
     [Fact]

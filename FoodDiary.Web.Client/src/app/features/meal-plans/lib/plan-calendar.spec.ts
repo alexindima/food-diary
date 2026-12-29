@@ -44,6 +44,10 @@ describe('Meal plan calendar', () => {
             date: calendarDate(leapDay),
             servings: 1,
             revision: 'v1',
+            caloriesPerServing: 200,
+            proteinsPerServing: 0,
+            fatsPerServing: null,
+            carbsPerServing: 15,
         };
         const days = menuDays(plan, leapDay, 'ru', [entry]);
         expect(days).toHaveLength(plan.durationDays);
@@ -53,12 +57,40 @@ describe('Meal plan calendar', () => {
             today: true,
             count: 1,
             calories: 1000,
-            meals: [{ entry, servings: 2 }, { entry: null }],
+            meals: [
+                { entry, servings: 2, comparison: { servings: 1, calories: 200 } },
+                { entry: null, comparison: null },
+            ],
         });
         expect(days[2]?.date).toBe('2028-03-01');
         expect(menuDays({ ...plan, startDate: leapDay }, leapDay, 'ru', [entry])[1]?.count).toBe(0);
         expect(menuDays({ ...plan, isActive: false }, leapDay, 'en', [entry])[1]).toMatchObject({ date: '', count: 0, today: false });
     });
+    it.each([
+        { servings: 2, caloriesPerServing: 250, comparison: null },
+        { servings: 2, caloriesPerServing: 200, comparison: { servings: 2, calories: 400 } },
+        { servings: 1.5, caloriesPerServing: null, comparison: { servings: 1.5, calories: null } },
+        { servings: 0.5, caloriesPerServing: 0, comparison: { servings: 0.5, calories: 0 } },
+    ])(
+        'compares the original diary serving with the plan for $servings × $caloriesPerServing kcal',
+        ({ servings, caloriesPerServing, comparison }) => {
+            const days = menuDays(plan, leapDay, 'en', [
+                {
+                    mealId: entityId<'meal'>('diary'),
+                    planMealId: meal.id,
+                    recipeId: meal.recipeId,
+                    date: calendarDate(leapDay),
+                    servings,
+                    revision: 'v1',
+                    caloriesPerServing,
+                    proteinsPerServing: null,
+                    fatsPerServing: null,
+                    carbsPerServing: null,
+                },
+            ]);
+            expect(days[1]?.meals[0]?.comparison).toEqual(comparison);
+        },
+    );
     it('clamps the initial selection to the plan and uses calendar days across DST and year boundaries', () => {
         expect(currentNumber(plan, '2028-02-26')).toBe(1);
         expect(currentNumber(plan, leapDay)).toBe(2);

@@ -61,9 +61,10 @@ public partial class MealsFeatureTests {
             () => Assert.Equal(new DateTime(2026, 3, utcDay, utcHour, utcMinute, 0, DateTimeKind.Utc), saved.Date),
             () => Assert.Equal(date, saved.SourcePlanDate),
             () => Assert.Equal(planMealId, saved.SourcePlanMealId),
+            () => Assert.Equal(200, result.Value.CaloriesPerServing),
             () => Assert.Equal(300, saved.TotalCalories));
 
-        recipe = recipe with { ServingRevision = "v2", TotalCalories = 800 };
+        recipe = recipe with { ServingRevision = "v2", TotalCalories = 800, TotalProteins = 50, TotalFats = 35, TotalCarbs = 75 };
         repository.GetByIdAsync(saved.Id, user.Id, includeItems: true, asTracking: true, CancellationToken.None).Returns(saved);
         var edit = new UpdatePlannedMealCommandHandler(CreateCurrentUserAccessService(user), repository, repository, nutrition);
         var update = new UpdatePlannedMealCommand(user.Id.Value, saved.Id.Value, result.Value.Revision, 0.5);
@@ -71,9 +72,29 @@ public partial class MealsFeatureTests {
         ResultAssert.Success(changed);
         Assert.Multiple(
             () => Assert.Equal(100, saved.TotalCalories),
+            () => Assert.Equal(200, changed.Value.CaloriesPerServing),
+            () => Assert.Equal(11, changed.Value.ProteinsPerServing),
+            () => Assert.Equal(10, changed.Value.FatsPerServing),
+            () => Assert.Equal(5, changed.Value.CarbsPerServing),
             () => Assert.Equal(0.5, changed.Value.Servings),
             () => Assert.NotEqual(result.Value.Revision, changed.Value.Revision, StringComparer.Ordinal));
         ResultAssert.Failure(await edit.Handle(update, CancellationToken.None));
+    }
+
+    [Fact]
+    public void PlannedMeal_PreservesUnknownNutrientsAndUnroundedServingValues() {
+        var user = User.Create("diary@example.com", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow, MealType.Lunch);
+        MealItem item = meal.AddRecipe(RecipeId.New(), RecipeServingQuantity.FromServings(0.5));
+        meal.AttributeToPlan(Guid.NewGuid(), DateOnly.FromDateTime(meal.Date));
+        item.ApplyRecipeSnapshot("Dish", imageUrl: null, 2, 333.33, 0, totalFats: null, 10, 0, 0, ProductNutrient.Carbs);
+
+        var entry = PlannedMealEntry.FromMeal(meal);
+        Assert.Multiple(
+            () => Assert.Equal(166.665, entry.CaloriesPerServing),
+            () => Assert.Equal(0, entry.ProteinsPerServing),
+            () => Assert.Null(entry.FatsPerServing),
+            () => Assert.Null(entry.CarbsPerServing));
     }
 
     [Fact]

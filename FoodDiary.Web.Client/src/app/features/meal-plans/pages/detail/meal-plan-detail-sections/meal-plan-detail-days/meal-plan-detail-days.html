@@ -25,18 +25,27 @@
             <div class="meal-plan-meal">
                 <button class="recipe" type="button" [disabled]="blocked()" (click)="openMeal.emit(meal)">
                     <img width="60" height="60" alt="" [ngSrc]="meal.image" />
-                    <span class="info"
-                        ><span class="fd-ui-caption"
-                            >{{ meal.mealTypeKey | translate }} · {{ meal.servings | localizedNumber: language() : 0 : 2 }}
-                            {{ meal.servingLabel | translate }}</span
-                        ><strong>{{ meal.recipeName || ('MEAL_PLANS.UI.UNAVAILABLE' | translate) }}</strong>
-                        <span class="fd-ui-caption" [hidden]="!meal.entry || meal.entry.servings === meal.servings">{{
-                            'MEAL_PLANS.UI.ACTUAL' | translate: { number: meal.entry?.servings | localizedNumber: language() : 0 : 2 }
-                        }}</span>
+                    @let portion = `${(meal.servings | localizedNumber: language() : 0 : 2)} ${(meal.servingLabel | translate)}`;
+                    @let kcal = 'GENERAL.UNITS.KCAL' | translate;
+                    @let energy = `${(meal.calories | localizedNumber: language()) || '—'} ${kcal}`;
+                    <span class="info">
+                        <span class="type fd-ui-caption">
+                            {{ meal.mealTypeKey | translate }}<span [hidden]="meal.comparison !== null"> · {{ portion }}</span>
+                        </span>
+                        <strong>{{ meal.recipeName || ('MEAL_PLANS.UI.UNAVAILABLE' | translate) }}</strong>
+                        <span class="comparison fd-ui-caption" [hidden]="meal.comparison === null">
+                            <span>{{ 'MEAL_PLANS.UI.PLANNED' | translate }} · {{ portion }}</span>
+                            <span class="kcal">{{ energy }}</span>
+                            <span class="logged">{{
+                                'MEAL_PLANS.UI.ACTUAL'
+                                    | translate: { number: meal.comparison?.servings | localizedNumber: language() : 0 : 2 }
+                            }}</span>
+                            <span class="kcal logged fd-ui-caption-strong"
+                                >{{ (meal.comparison?.calories | localizedNumber: language()) || '—' }} {{ kcal }}</span
+                            >
+                        </span>
                     </span>
-                    <span class="energy fd-ui-caption-strong">
-                        {{ (meal.calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}
-                    </span>
+                    <span class="energy fd-ui-caption-strong" [hidden]="meal.comparison !== null">{{ energy }}</span>
                     <span class="assist">
                         @for (item of meal.nutritionItems; track item.prefix) {
                             {{ item.prefix ? (item.prefix | translate) : '' }} {{ item.value | localizedNumber: language() }}

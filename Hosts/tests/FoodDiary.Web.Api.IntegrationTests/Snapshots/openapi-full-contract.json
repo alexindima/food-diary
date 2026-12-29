@@ -17026,13 +17026,35 @@
       "Operations": [
         {
           "Method": "post",
-          "HasRequestBody": false,
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/FinishMealPlanHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/FinishMealPlanHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/FinishMealPlanHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
           "ResponseCodes": [
             "204",
             "400",
             "401",
             "403",
             "404",
+            "409",
+            "413",
             "500"
           ],
           "PathParameters": [
@@ -17230,6 +17252,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -35695,6 +35718,17 @@
       ]
     },
     {
+      "Name": "FinishMealPlanHttpRequest",
+      "Properties": [
+        {
+          "Name": "expectedScheduleRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
       "Name": "FoodNutritionHttpRequest",
       "Properties": [
         {
@@ -38242,6 +38276,12 @@
           "Nullable": true
         },
         {
+          "Name": "scheduleRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "sourcePlanId",
           "Required": false,
           "Type": "string",
@@ -38968,11 +39008,32 @@
       "Name": "PlannedMealHttpResponse",
       "Properties": [
         {
+          "Name": "caloriesPerServing",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "carbsPerServing",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "date",
           "Required": false,
           "Type": "string",
           "Format": "date",
           "Nullable": false
+        },
+        {
+          "Name": "fatsPerServing",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
         },
         {
           "Name": "mealId",
@@ -38987,6 +39048,13 @@
           "Type": "string",
           "Format": "uuid",
           "Nullable": false
+        },
+        {
+          "Name": "proteinsPerServing",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
         },
         {
           "Name": "recipeId",
@@ -42340,6 +42408,12 @@
     {
       "Name": "StartMealPlanHttpRequest",
       "Properties": [
+        {
+          "Name": "expectedScheduleRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
         {
           "Name": "startDate",
           "Required": false,

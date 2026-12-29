@@ -108,6 +108,7 @@ export * from './favorite-recipe-http-response';
 export * from './favorite-recipe-http-response-paged-http-response';
 export * from './fertility-signal-http-model';
 export * from './fertility-signal-http-response';
+export * from './finish-meal-plan-http-request';
 export * from './food-nutrition-http-request';
 export * from './food-nutrition-http-response';
 export * from './food-nutrition-item-http-response';

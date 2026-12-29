@@ -15,6 +15,7 @@ import { planDurationDaysFromStored } from '../models/meal-plan-values';
 import { MealPlanService } from './meal-plan.service';
 
 const TEST_PLAN_DURATION_DAYS = 7;
+const REVISION_LENGTH = 64;
 const PLAN_ID = entityId<'meal-plan'>('b597e9bd-a038-4743-8889-390ba8917f3e');
 const PLAN_URL = `${environment.apiUrls.mealPlans}/${PLAN_ID}`;
 let service: MealPlanService;
@@ -34,6 +35,25 @@ afterEach(() => {
 });
 
 describe('MealPlanService', () => {
+    it('preserves the schedule revision from the read and sends it for both date edits and ending the plan', async () => {
+        const expectedScheduleRevision = 'a'.repeat(REVISION_LENGTH);
+        const active = { ...createMealPlan(), id: PLAN_ID, isCurated: false, isActive: true, scheduleRevision: expectedScheduleRevision };
+        const reading = firstValueFrom(service.getActive());
+        httpMock.expectOne(`${environment.apiUrls.mealPlans}/active`).flush(active);
+        await expect(reading).resolves.toMatchObject({ scheduleRevision: expectedScheduleRevision });
+        const startDate = '2026-12-28';
+        const saving = firstValueFrom(service.start(PLAN_ID, startDate, expectedScheduleRevision));
+        const start = httpMock.expectOne({ method: 'POST', url: `${PLAN_URL}/start` });
+        expect(start.request.body).toEqual({ startDate, expectedScheduleRevision });
+        start.flush(active);
+        await saving;
+        const ending = firstValueFrom(service.finish(PLAN_ID, expectedScheduleRevision));
+        const finish = httpMock.expectOne({ method: 'POST', url: `${PLAN_URL}/finish` });
+        expect(finish.request.body).toEqual({ expectedScheduleRevision });
+        finish.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
+        await ending;
+    });
+
     it.each([undefined, true, false])('loads meal plans with diet and optional source %s', async isCurated => {
         const page = { data: [createSummary()], page: 1, limit: 50, totalPages: 1, totalItems: 1 };
 

@@ -25,6 +25,10 @@ const entry: MealPlanDiaryEntry = {
     recipeId: meal.recipeId,
     servings: 1.5,
     revision: 'entry-version',
+    caloriesPerServing: 220,
+    proteinsPerServing: 15,
+    fatsPerServing: 0,
+    carbsPerServing: null,
 };
 
 describe('MealPlanDiaryFacade', () => {

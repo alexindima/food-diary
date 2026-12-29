@@ -5,11 +5,33 @@ using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPlanBy
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPlans;
 
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
+using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Requests;
 
 namespace FoodDiary.Modules.MealPlanning.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class MealPlanHttpMappingsTests {
+    [Fact]
+    public void Schedule_MapsTheOriginalRevisionToStartAndFinish() {
+        var user = Guid.NewGuid();
+        var id = Guid.NewGuid();
+        string revision = new('a', 64);
+        var date = new DateOnly(2028, 3, 1);
+        var model = new MealPlanModel(id, "Menu", Description: null, "Balanced", 1, 1600, IsCurated: false, []) {
+            StartDate = date,
+            ScheduleRevision = revision,
+        };
+        MealPlanHttpResponse response = model.ToHttpResponse();
+        Assert.Equal(revision, response.ScheduleRevision);
+        var start = new StartMealPlanHttpRequest(date, revision).ToStartMealPlanCommand(user, id);
+        var finish = new FinishMealPlanHttpRequest(revision).ToFinishMealPlanCommand(user, id);
+        Assert.Equal(revision, start.ExpectedScheduleRevision);
+        Assert.Equal(revision, finish.ExpectedScheduleRevision);
+        Assert.Equal(user, finish.UserId);
+        Assert.Equal(id, finish.PlanId);
+        Assert.Equal(date, start.StartDate);
+    }
+
     [Fact]
     public void ShoppingPreviewAndCreation_BindTheSameOneBasedRange() {
         var user = Guid.NewGuid();

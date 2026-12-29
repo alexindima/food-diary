@@ -39,6 +39,7 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
                     p.SourcePlanId,
                     SavedPlanId = copy == null ? (MealPlanId?)null : copy.Id,
                     StartDate = p.UserId != null || copy == null ? p.StartDate : copy.StartDate,
+                    ScheduleModified = p.UserId != null || copy == null ? p.ModifiedOnUtc : copy.ModifiedOnUtc,
                     Plan = new MealPlanReadModel(
                         p.Id.Value,
                         p.UserId == null ? null : p.UserId.Value.Value,
@@ -81,6 +82,7 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             SourcePlanId = row.SourcePlanId?.Value,
             SavedPlanId = row.Plan.UserId is null ? row.SavedPlanId?.Value : row.Plan.Id,
             StartDate = row.StartDate,
+            ScheduleRevision = MealPlanScheduleRevision.Compute(row.SavedPlanId?.Value ?? row.Plan.Id, row.StartDate, row.ScheduleModified),
         };
 
         if (viewerId is { } owner) {

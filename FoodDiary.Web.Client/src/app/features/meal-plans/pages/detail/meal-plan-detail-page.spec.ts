@@ -148,6 +148,7 @@ type FacadeStub = Pick<MealPlanFacade, 'actionErrorKey' | 'addingMealId' | 'hasD
     pendingAction: ReturnType<typeof signal<'adopt' | 'shopping' | 'delete' | null>>;
     deletePlan: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
     selectedPlan: ReturnType<typeof signal<MealPlan | null>>;
+    personalDestination: ReturnType<typeof signal<null>>;
     isDetailLoading: ReturnType<typeof signal<boolean>>;
     loadPlan: ReturnType<typeof vi.fn<MealPlanFacade['loadPlan']>>;
     adopt: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
@@ -202,6 +203,7 @@ function createFacadeStub(plan: MealPlan | null): FacadeStub {
         pendingAction: signal(null),
         deletePlan: vi.fn(),
         selectedPlan: signal(plan),
+        personalDestination: signal(null),
         isDetailLoading: signal(false),
         actionErrorKey: signal(null),
         addingMealId: signal(null),

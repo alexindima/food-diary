@@ -77,6 +77,12 @@ export class MealPlanDetailPageComponent {
     public constructor() {
         this.destroyRef.onDestroy(() => this.dismiss?.());
         effect(() => {
+            const personalId = this.facade.personalDestination();
+            if (personalId !== null) {
+                void this.router.navigate(['/meal-plans', personalId], { replaceUrl: true, queryParamsHandling: 'preserve' });
+            }
+        });
+        effect(() => {
             const key = this.facade.actionErrorKey();
             if (key !== null) {
                 untracked(() => this.toast.error(this.translate.instant(key)));
@@ -151,14 +157,14 @@ export class MealPlanDetailPageComponent {
         void this.router.navigate(['/meal-plans'], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
     }
 
-    protected schedule(): void {
+    protected schedule(finish = false): void {
         const plan = this.menu.plan();
         if (plan === null || this.dismiss !== null || this.facade.pendingAction() !== null) {
             return;
         }
         const dialog = this.dialogs.open<PlanDateDialogComponent, PlanDateDialogData, MealPlanId | null>(PlanDateDialogComponent, {
             preset: 'confirm',
-            data: { plan, today: this.menu.today() },
+            data: { plan, today: this.menu.today(), finish },
         });
         this.watch(dialog, plan.id, id => {
             if (id === null) {

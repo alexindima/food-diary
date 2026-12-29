@@ -63,14 +63,18 @@ export class MealPlanService {
             .pipe(map(response => (response.body === null ? null : mealPlanFromSdk(response.body))));
     }
 
-    public start(id: MealPlanId, startDate: string): Observable<MealPlan> {
+    public start(id: MealPlanId, startDate: string, expectedScheduleRevision: string): Observable<MealPlan> {
         return this.sdk.client
-            .postMealPlansByIdStart({ version: this.sdk.version, id, startMealPlanHttpRequest: { startDate } })
+            .postMealPlansByIdStart({ version: this.sdk.version, id, startMealPlanHttpRequest: { startDate, expectedScheduleRevision } })
             .pipe(map(mealPlanFromSdk));
     }
 
-    public finish(id: MealPlanId): Observable<void> {
-        return this.sdk.client.postMealPlansByIdFinish({ version: this.sdk.version, id });
+    public finish(id: MealPlanId, expectedScheduleRevision: string): Observable<void> {
+        return this.sdk.client.postMealPlansByIdFinish({
+            version: this.sdk.version,
+            id,
+            finishMealPlanHttpRequest: { expectedScheduleRevision },
+        });
     }
 
     public previewShoppingList(id: MealPlanId, range: MealPlanRange): Observable<PlannedIngredient[]> {

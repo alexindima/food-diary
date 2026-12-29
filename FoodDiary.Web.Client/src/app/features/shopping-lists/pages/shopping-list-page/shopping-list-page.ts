@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, type Type, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, type Type, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -83,13 +83,18 @@ export class ShoppingListPageComponent {
     private readonly approvedDeparture = toObservable(this.isDeparting).pipe(filter(Boolean));
 
     protected readonly list = this.facade.list;
+    protected readonly linkedListId = signal<ShoppingListId | null>(null);
+    private readonly linkPending = computed(
+        () => this.facade.isChangingList() && this.linkedListId() !== null && this.linkedListId() !== this.list()?.id,
+    );
     private readonly listIdChanges = toObservable(computed(() => this.list()?.id));
     protected readonly items = this.facade.items;
     protected readonly isLoading = this.facade.isLoading;
     protected readonly isSaving = this.facade.isSaving;
     protected readonly isClearing = this.facade.isClearing;
     protected readonly isItemWorkspaceBusy = computed(
-        () => this.isDeparting() || this.isLoading() || this.isClearing() || (this.list() === null && this.isSaving()),
+        () =>
+            this.isDeparting() || this.linkPending() || this.isLoading() || this.isClearing() || (this.list() === null && this.isSaving()),
     );
     protected readonly saveError = this.facade.saveError;
     protected readonly conflictListId = this.facade.conflictListId;
@@ -156,13 +161,18 @@ export class ShoppingListPageComponent {
                 takeUntilDestroyed(this.destroyRef),
             )
             .subscribe(value => {
-                const id = value.length > 0 ? entityId<'shopping-list'>(value) : null;
-                if (this.initialPage() === null) {
-                    this.facade.initialize(id);
-                } else if (id !== null) {
-                    this.selectList(id);
-                }
+                this.linkedListId.set(value.length > 0 ? entityId<'shopping-list'>(value) : null);
+                this.loadLinkedList();
             });
+        effect(() => {
+            if (this.linkedListId() === null || this.isResolving() || this.facade.isChangingList() || this.facade.overviewLoadError()) {
+                return;
+            }
+            // Keep the original link until a selection has actually succeeded, including pending autosaves.
+            if (this.router.currentNavigation() === null && this.selectedListId() !== this.linkedListId()) {
+                this.replaceListLink(this.selectedListId());
+            }
+        });
         // Switch drafts only when a different list has actually finished loading.
         const drafts = new Map<ShoppingListId, ShoppingListItemFormModel>();
         this.listIdChanges
@@ -180,6 +190,25 @@ export class ShoppingListPageComponent {
                 this.itemForm().reset(drafts.get(current) ?? { ...EMPTY_ITEM });
                 drafts.delete(current);
             });
+    }
+
+    protected loadLinkedList(): void {
+        const id = this.linkedListId();
+        const target = id ?? this.selectedListId();
+        if (target === null || this.initialPage() === null) {
+            this.facade.initialize(id);
+        } else if (target === this.selectedListId() || this.commitDraftAmount()) {
+            this.facade.selectList(target, id !== null);
+        }
+    }
+
+    protected replaceListLink(listId: ShoppingListId | null): void {
+        void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { listId },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+        });
     }
 
     // Commit to the current list before the facade decides whether it needs to wait for an autosave.

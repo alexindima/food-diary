@@ -13,6 +13,8 @@
                     {{ item.prefix ? (item.prefix | translate) : '' }}
                     <strong>{{ item.value | localizedNumber: language() : 0 : 1 }} {{ item.unitKey | translate }}</strong></span
                 >
+            } @empty {
+                <span>— {{ 'GENERAL.UNITS.KCAL' | translate }}</span>
             }
         </div>
         @if (!data.readonly) {

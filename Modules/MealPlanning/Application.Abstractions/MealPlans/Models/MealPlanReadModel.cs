@@ -13,5 +13,6 @@ public sealed record MealPlanReadModel(
     public Guid? SourcePlanId { get; init; }
     public Guid? SavedPlanId { get; init; }
     public DateOnly? StartDate { get; init; }
+    public string? ScheduleRevision { get; init; }
     public string? CatalogRevision { get; init; }
 }

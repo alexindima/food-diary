@@ -30,6 +30,7 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
     [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Start(
         [FromCurrentUser] Guid userId, Guid id, [FromBody] StartMealPlanHttpRequest request) =>
         HandleOk(request.ToStartMealPlanCommand(userId, id), static value => value.ToHttpResponse());
@@ -38,8 +39,10 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> Finish([FromCurrentUser] Guid userId, Guid id) =>
-        HandleNoContent(userId.ToFinishMealPlanCommand(id));
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Finish(
+        [FromCurrentUser] Guid userId, Guid id, [FromBody] FinishMealPlanHttpRequest request) =>
+        HandleNoContent(request.ToFinishMealPlanCommand(userId, id));
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -5,6 +5,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 public interface IMealPlanWriteRepository {
+    Task<string?> GetActiveScheduleRevisionAsync(UserId owner, CancellationToken cancellationToken);
+
     Task<MealPlan?> GetPersonalAsync(MealPlanId id, UserId owner, bool bySource, bool includeDays, CancellationToken cancellationToken);
 
     Task FinishOtherAsync(UserId owner, MealPlanId selected, CancellationToken cancellationToken);

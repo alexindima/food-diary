@@ -35,10 +35,20 @@ export class MealPlanFacade {
         },
     });
 
-    public readonly selectedPlan = computed(() =>
+    private readonly loadedPlan = computed(() =>
         this.selectedPlanResource.hasValue() ? (this.selectedPlanResource.value() ?? null) : null,
     );
-    public readonly isDetailLoading = this.selectedPlanResource.isLoading;
+    // Active catalog entries describe a schedule, but their meal IDs belong to the template.
+    private readonly activeTemplate = computed(() => {
+        const plan = this.loadedPlan();
+        return plan?.isCurated === true && plan.isActive === true ? plan : null;
+    });
+    public readonly personalDestination = computed(() => {
+        const template = this.activeTemplate();
+        return template?.savedPlanId !== template?.id ? (template?.savedPlanId ?? null) : null;
+    });
+    public readonly selectedPlan = computed(() => (this.activeTemplate() === null ? this.loadedPlan() : null));
+    public readonly isDetailLoading = computed(() => this.selectedPlanResource.isLoading() || this.personalDestination() !== null);
     public readonly hasDetailLoadError = computed(() => {
         const error = this.selectedPlanResource.error();
         return error !== undefined && !(error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound);

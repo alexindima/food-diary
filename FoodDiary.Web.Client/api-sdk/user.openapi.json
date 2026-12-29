@@ -3708,6 +3708,15 @@
                 },
                 "type": "object"
             },
+            "FinishMealPlanHttpRequest": {
+                "additionalProperties": false,
+                "properties": {
+                    "expectedScheduleRevision": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "FoodNutritionHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
@@ -5332,6 +5341,10 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "scheduleRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "sourcePlanId": {
                         "format": "uuid",
                         "nullable": true,
@@ -5833,9 +5846,24 @@
             "PlannedMealHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "caloriesPerServing": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "carbsPerServing": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "date": {
                         "format": "date",
                         "type": "string"
+                    },
+                    "fatsPerServing": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "mealId": {
                         "format": "uuid",
@@ -5844,6 +5872,11 @@
                     "planMealId": {
                         "format": "uuid",
                         "type": "string"
+                    },
+                    "proteinsPerServing": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "recipeId": {
                         "format": "uuid",
@@ -8014,6 +8047,9 @@
             "StartMealPlanHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedScheduleRevision": {
+                        "type": "string"
+                    },
                     "startDate": {
                         "format": "date",
                         "type": "string"
@@ -37023,6 +37059,37 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/*+json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/FinishMealPlanHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/FinishMealPlanHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/FinishMealPlanHttpRequest"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "204": {
                         "description": "No Content"
@@ -37086,6 +37153,36 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Payload Too Large"
                     },
                     "500": {
                         "content": {
@@ -37522,6 +37619,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {

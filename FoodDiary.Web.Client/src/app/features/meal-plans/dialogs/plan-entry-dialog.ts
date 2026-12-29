@@ -11,8 +11,10 @@ import { map } from 'rxjs';
 
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
+import { roundNutrient } from '../../../shared/lib/nutrition-form.utils';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanDiaryFacade } from '../lib/meal-plan-diary.facade';
+import { buildMealNutritionItems } from '../lib/meal-plan-view.mapper';
 import type { MenuMeal } from '../lib/plan-calendar';
 import { injectPlanAction } from './plan-action';
 export type PlanEntryDialogData = { meal: MenuMeal; date: string; caption: string; readonly: boolean };
@@ -52,9 +54,23 @@ export class PlanEntryDialogComponent {
             ),
         ].join(', ');
     });
-    protected readonly nutrition = computed(() =>
-        this.meal.nutritionItems.map(item => ({ ...item, value: (item.value * this.servings()) / this.plannedServings })),
-    );
+    protected readonly nutrition = computed(() => {
+        const entry = this.meal.entry;
+        const servings = this.servings();
+        if (entry === null) {
+            return this.meal.nutritionItems.map(item => ({
+                ...item,
+                value: roundNutrient((item.value * servings) / this.plannedServings),
+            }));
+        }
+        // The diary keeps the serving as recorded, even after a recipe edit.
+        return buildMealNutritionItems({
+            calories: entry.caloriesPerServing,
+            proteins: entry.proteinsPerServing,
+            fats: entry.fatsPerServing,
+            carbs: entry.carbsPerServing,
+        }).map(item => ({ ...item, value: roundNutrient(item.value * servings) }));
+    });
     protected readonly confirming = signal(false);
     protected adjust(step: number): void {
         this.servings.update(current => Math.max(PORTION_STEP, Math.min(MAX_SERVINGS, current + step)));

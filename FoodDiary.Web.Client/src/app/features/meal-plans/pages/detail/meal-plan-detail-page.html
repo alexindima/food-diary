@@ -62,6 +62,7 @@
                     [plan]="plan.header"
                     [pendingAction]="facade.pendingAction()"
                     (editDates)="schedule()"
+                    (finishPlan)="schedule(true)"
                     (adoptPlan)="adopt()"
                     (generateShoppingList)="generateShoppingList()"
                     (deletePlan)="confirmDeletePlan()"

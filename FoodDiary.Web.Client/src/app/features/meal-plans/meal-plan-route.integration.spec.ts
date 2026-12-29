@@ -370,6 +370,39 @@ describe('Meal plan shopping generation', () => {
 });
 
 describe('Meal plan catalogue entry', () => {
+    it('replaces a bookmarked active template with its personal copy before exposing any action', async () => {
+        const api = setupMealPlans();
+        const copy = new Subject<MealPlan>();
+        api.getById
+            .mockReturnValueOnce(of({ ...CURATED_PLAN, isActive: true, savedPlanId: PERSONAL_PLAN.id, startDate: '2026-12-29' }))
+            .mockReturnValueOnce(copy);
+        const harness = await RouterTestingHarness.create(`${CURATED_PLAN_URL}?source=saved`);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(api.getById).toHaveBeenLastCalledWith(PERSONAL_PLAN.id);
+            expect(pageHost(harness).querySelector(TITLE)).toBeNull();
+            expect(pageHost(harness).querySelector('fd-meal-plan-detail-header')).toBeNull();
+        });
+        copy.next(PERSONAL_PLAN);
+        copy.complete();
+        await waitForPlanAsync(harness, PERSONAL_PLAN);
+        const router = TestBed.inject(Router);
+        expect(router.url).toBe(`${PERSONAL_PLAN_URL}?source=saved`);
+        expect(router.lastSuccessfulNavigation()?.extras.replaceUrl).toBe(true);
+        expect(api.getById).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not expose active template actions when its copy ID is missing', async () => {
+        const api = setupMealPlans();
+        api.getById.mockReturnValue(of({ ...CURATED_PLAN, isActive: true, savedPlanId: null }));
+        const harness = await RouterTestingHarness.create(CURATED_PLAN_URL);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(pageHost(harness).textContent).toContain('MEAL_PLANS.DETAIL_UNAVAILABLE');
+        });
+        expect(api.getById).toHaveBeenCalledTimes(1);
+    });
+
     it('opens only the active personal plan on an unfiltered entry', async () => {
         const api = setupMealPlans();
         api.getActive.mockReturnValue(of(PERSONAL_PLAN));

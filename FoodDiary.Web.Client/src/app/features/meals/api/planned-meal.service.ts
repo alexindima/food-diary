@@ -20,6 +20,10 @@ function plannedMealFromSdk(response: PlannedMealHttpResponse): PlannedMealEntry
         date: calendarDate(value.date),
         servings: value.servings,
         revision: value.revision,
+        caloriesPerServing: value.caloriesPerServing ?? null,
+        proteinsPerServing: value.proteinsPerServing ?? null,
+        fatsPerServing: value.fatsPerServing ?? null,
+        carbsPerServing: value.carbsPerServing ?? null,
     };
 }
 

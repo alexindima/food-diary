@@ -1,8 +1,17 @@
 @use 'variables' as variables;
 
+:host {
+    display: block;
+    position: relative;
+}
+
 .meal-plans-list {
     &__grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        &[inert] {
+            opacity: 0.5;
+        }
 
         @media #{variables.$media-desktop-sm} {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -11,6 +20,20 @@
         @media #{variables.$media-phone} {
             grid-template-columns: minmax(0, 1fr);
         }
+    }
+
+    &__refresh {
+        position: absolute;
+        inset-block-start: var(--fd-space-md);
+        inset-inline: 0;
+        display: grid;
+        place-items: center;
+        width: var(--fd-size-control-touch);
+        aspect-ratio: 1;
+        margin-inline: auto;
+        border-radius: var(--fd-radius-pill);
+        background: var(--fd-bg-surface-raised);
+        box-shadow: var(--fd-shadow-md);
     }
 
     &__empty {

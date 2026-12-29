@@ -1,4 +1,5 @@
 using FluentValidation;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
 
@@ -10,5 +11,7 @@ public sealed class StartMealPlanCommandValidator : AbstractValidator<StartMealP
             .WithErrorCode("MealPlan.InvalidId").WithMessage("Plan ID is required.");
         RuleFor(request => request.StartDate).NotEmpty()
             .WithErrorCode("MealPlan.InvalidStartDate").WithMessage("Start date is required.");
+        RuleFor(request => request.ExpectedScheduleRevision).Must(MealPlanScheduleRevision.IsValidForStart)
+            .WithErrorCode("MealPlan.InvalidScheduleRevision").WithMessage("Provide the original meal plan schedule revision.");
     }
 }

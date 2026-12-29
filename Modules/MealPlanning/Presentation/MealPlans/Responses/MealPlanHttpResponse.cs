@@ -18,5 +18,7 @@ public sealed record MealPlanHttpResponse(
     public double? AverageCaloriesPerDay { get; init; }
     public bool IsActive => StartDate.HasValue;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ScheduleRevision { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Revision { get; init; }
 }

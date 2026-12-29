@@ -30,6 +30,7 @@ public static class PlannedMealHttpMappings {
 
     extension(PlannedMealEntry entry) {
         public PlannedMealHttpResponse ToHttpResponse() =>
-            new(entry.MealId, entry.PlanMealId, entry.Date, entry.RecipeId, entry.Servings, entry.Revision);
+            new(entry.MealId, entry.PlanMealId, entry.Date, entry.RecipeId, entry.Servings, entry.Revision,
+                entry.CaloriesPerServing, entry.ProteinsPerServing, entry.FatsPerServing, entry.CarbsPerServing);
     }
 }

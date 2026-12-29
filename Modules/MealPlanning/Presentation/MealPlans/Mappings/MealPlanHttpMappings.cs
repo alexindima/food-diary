@@ -14,11 +14,13 @@ namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Mappings;
 
 public static class MealPlanHttpMappings {
     public static StartMealPlanCommand ToStartMealPlanCommand(this StartMealPlanHttpRequest request, Guid userId, Guid planId) =>
-        new(userId, planId, request.StartDate);
+        new(userId, planId, request.StartDate, request.ExpectedScheduleRevision);
+
+    public static FinishMealPlanCommand ToFinishMealPlanCommand(this FinishMealPlanHttpRequest request, Guid userId, Guid planId) =>
+        new(userId, planId, request.ExpectedScheduleRevision);
 
     extension(Guid userId) {
         public GetActiveMealPlanQuery ToActiveMealPlanQuery() => new(userId);
-        public FinishMealPlanCommand ToFinishMealPlanCommand(Guid planId) => new(userId, planId);
         public DeleteMealPlanCommand ToDeleteMealPlanCommand(Guid planId) => new(userId, planId);
         public GetMealPlansQuery ToQuery(string? dietType, int page, int limit, bool? isCurated = null) =>
             new(userId, dietType, page, limit, isCurated);
@@ -55,6 +57,7 @@ public static class MealPlanHttpMappings {
                     model.DurationDays, model.TargetCaloriesPerDay, model.IsCurated,
                     model.Days.Select(d => d.ToHttpResponse()).ToList()) {
                     Revision = model.Revision,
+                    ScheduleRevision = model.ScheduleRevision,
                     SourcePlanId = model.SourcePlanId,
                     SavedPlanId = model.SavedPlanId,
                     StartDate = model.StartDate,

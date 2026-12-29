@@ -160,6 +160,20 @@ public sealed class MealItem : Entity<MealItemId> {
             (totalAlcohol.HasValue ? ProductNutrient.None : ProductNutrient.Alcohol);
     }
 
+    public (double? Calories, double? Proteins, double? Fats, double? Carbs) GetRecipeServingNutrition() {
+        if (!RecipeId.HasValue || !HasNutritionSnapshot) {
+            return default;
+        }
+
+        double basis = SnapshotBaseAmount is > 0 ? SnapshotBaseAmount.Value : 1;
+        double? Known(ProductNutrient nutrient, double? value) =>
+            (SnapshotUnknownNutrients & nutrient) == ProductNutrient.None ? value / basis : null;
+        return (Known(ProductNutrient.Calories, SnapshotCaloriesPerBase),
+            Known(ProductNutrient.Proteins, SnapshotProteinsPerBase),
+            Known(ProductNutrient.Fats, SnapshotFatsPerBase),
+            Known(ProductNutrient.Carbs, SnapshotCarbsPerBase));
+    }
+
     public void UpdateProductQuantity(ProductUnitQuantity amount) {
         ArgumentNullException.ThrowIfNull(amount);
         if (!ProductId.HasValue || RecipeId.HasValue) {

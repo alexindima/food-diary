@@ -91,6 +91,14 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
         return Task.FromResult(plan);
     }
 
+    public async Task<string?> GetActiveScheduleRevisionAsync(UserId owner, CancellationToken cancellationToken) {
+        var active = await plans.AsNoTracking()
+            .Where(plan => plan.UserId == owner && !plan.IsCurated && plan.StartDate != null)
+            .Select(plan => new { plan.Id, plan.StartDate, plan.ModifiedOnUtc })
+            .SingleOrDefaultAsync(cancellationToken);
+        return active is null ? null : MealPlanScheduleRevision.Compute(active.Id.Value, active.StartDate, active.ModifiedOnUtc);
+    }
+
     public async Task<MealPlan?> GetPersonalAsync(
         MealPlanId id, UserId owner, bool bySource, bool includeDays, CancellationToken cancellationToken) {
         IQueryable<MealPlan> query = plans.AsTracking().Where(plan => plan.UserId == owner && !plan.IsCurated);

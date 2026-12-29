@@ -14,17 +14,30 @@
         </div>
         <h2 class="meal-plan-detail__title fd-ui-display-sm">{{ plan().name }}</h2>
         @if (range()) {
-            <div>
-                <fd-ui-button
-                    variant="secondary"
-                    fill="text"
-                    size="sm"
-                    icon="calendar_month"
-                    [ariaLabel]="`${('MEAL_PLANS.UI.EDIT' | translate)} ${range()}`"
-                    (click)="editDates.emit()"
-                    >{{ range() }} <fd-ui-icon name="edit" size="sm"
-                /></fd-ui-button>
+            <div class="dates fd-row fd-gap-xs fd-ui-body-sm">
+                <fd-ui-icon name="calendar_month" size="sm" />
+                {{ range() }}
             </div>
+            <fd-ui-button
+                class="manage"
+                size="sm"
+                variant="secondary"
+                fill="outline"
+                icon="more_horiz"
+                fdUiMenuAlign="end"
+                [fdUiMenuTrigger]="planMenu"
+                [ariaLabel]="'MEAL_PLANS.UI.MANAGE' | translate"
+            />
+            <fd-ui-menu #planMenu="fdUiMenu">
+                <fd-ui-menu-item (itemClick)="editDates.emit()">
+                    <fd-ui-icon name="calendar_month" size="sm" />
+                    <span>{{ 'MEAL_PLANS.UI.EDIT' | translate }}</span>
+                </fd-ui-menu-item>
+                <fd-ui-menu-item (itemClick)="finishPlan.emit()">
+                    <fd-ui-icon name="event_busy" size="sm" />
+                    <span>{{ 'MEAL_PLANS.UI.FINISH' | translate }}</span>
+                </fd-ui-menu-item>
+            </fd-ui-menu>
         } @else {
             <p class="fd-ui-body" [hidden]="!plan().description">{{ plan().description }}</p>
             <div class="meal-plan-detail__actions fd-row fd-wrap fd-gap-sm">

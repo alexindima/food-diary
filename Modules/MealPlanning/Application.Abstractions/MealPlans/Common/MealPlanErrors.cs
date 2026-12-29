@@ -4,6 +4,16 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 public static class MealPlanErrors {
+    public static Error InvalidScheduleRevision => new(
+        "MealPlan.InvalidScheduleRevision",
+        "Provide the original meal plan schedule revision.",
+        Kind: ErrorKind.Validation);
+
+    public static Error ScheduleConflict => new(
+        "MealPlan.ScheduleConflict",
+        "The active meal plan or its dates have changed. Reload the schedule before applying your changes.",
+        Kind: ErrorKind.Conflict);
+
     public static Error InvalidStartDate => new(
         "MealPlan.InvalidStartDate",
         "Select a start date that allows the entire plan to fit in the calendar.",

@@ -4,4 +4,5 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
 
-public sealed record StartMealPlanCommand(Guid? UserId, Guid PlanId, DateOnly StartDate) : ICommand<Result<MealPlanModel>>, IUserRequest;
+public sealed record StartMealPlanCommand(
+    Guid? UserId, Guid PlanId, DateOnly StartDate, string? ExpectedScheduleRevision) : ICommand<Result<MealPlanModel>>, IUserRequest;

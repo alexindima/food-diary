@@ -64,6 +64,7 @@ public sealed partial class HttpCreationReplayTests {
         DateTime local = TimeZoneInfo.ConvertTimeFromUtc(diary.GetProperty("date").GetDateTime(), TimeZoneInfo.FindSystemTimeZoneById("Asia/Kathmandu"));
         Assert.Multiple(
             () => Assert.Equal(date, DateOnly.FromDateTime(local)),
+            () => Assert.Equal(120, created.CaloriesPerServing),
             () => Assert.Equal("Lunch", diary.GetProperty("mealType").GetString()),
             () => Assert.Equal(180, diary.GetProperty("totalCalories").GetDouble()),
             () => Assert.Equal(recipeId, diary.GetProperty("items")[0].GetProperty("recipeId").GetGuid()));
@@ -86,6 +87,7 @@ public sealed partial class HttpCreationReplayTests {
         using HttpResponseMessage missingRevision = await client.DeleteAsync(target);
         Assert.Multiple(
             () => Assert.Equal(0.5, changed.Servings),
+            () => Assert.Equal(created.CaloriesPerServing, changed.CaloriesPerServing),
             () => Assert.Equal(60, updated.GetProperty("totalCalories").GetDouble()),
             () => Assert.Equal(HttpStatusCode.Conflict, staleEdit.StatusCode),
             () => Assert.Equal(HttpStatusCode.Conflict, staleDelete.StatusCode),

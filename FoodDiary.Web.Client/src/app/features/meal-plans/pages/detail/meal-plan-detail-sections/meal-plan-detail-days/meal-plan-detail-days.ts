@@ -38,6 +38,7 @@ export class MealPlanDetailDaysComponent {
                   meals: day.meals.map(meal => ({
                       ...meal,
                       entry: null,
+                      comparison: null,
                       image: imageFor(meal),
                       servingLabel: servingLabel(meal.servings, this.language()),
                   })),

@@ -27,13 +27,13 @@
         }
     </div>
 } @else {
-    <div class="meal-plans-list__grid fd-grid fd-gap-page-card" [attr.aria-busy]="isLoading()">
+    <div class="meal-plans-list__grid fd-grid fd-gap-page-card" [attr.aria-busy]="isLoading()" [attr.inert]="isLoading() ? '' : null">
         @for (plan of planCards(); track plan.id) {
             <article class="meal-plan-card">
                 <a
                     class="meal-plan-card__body"
                     queryParamsHandling="merge"
-                    [routerLink]="['/meal-plans', plan.destination]"
+                    [routerLink]="isLoading() ? null : ['/meal-plans', plan.destination]"
                     [queryParams]="{ catalog: '1' }"
                 >
                     <div class="meal-plan-card__cover" [attr.data-plate]="plan.plate">
@@ -102,4 +102,7 @@
             </article>
         }
     </div>
+    @if (isLoading()) {
+        <fd-ui-loader class="meal-plans-list__refresh" />
+    }
 }

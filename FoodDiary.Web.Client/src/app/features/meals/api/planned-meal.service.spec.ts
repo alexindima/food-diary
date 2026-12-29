@@ -19,6 +19,10 @@ describe('PlannedMealService', () => {
         date: calendarDate('2028-02-29'),
         servings: 1.5,
         revision: 'saved-revision',
+        caloriesPerServing: 166.665,
+        proteinsPerServing: 0,
+        fatsPerServing: null,
+        carbsPerServing: 20,
     };
     let http: HttpTestingController;
     let service: PlannedMealService;
@@ -61,6 +65,7 @@ describe('PlannedMealService', () => {
         expect(create.request.body).toEqual(input);
         create.flush(entry);
         const created = await creating;
+        expect(created).toEqual(entry);
         const halfServing = 0.5;
         const saving = firstValueFrom(service.update(created, halfServing));
         const patch = http.expectOne(req => req.url === `${url}/meal` && req.method === 'PATCH');
@@ -68,6 +73,7 @@ describe('PlannedMealService', () => {
         expect(patch.request.body).toEqual({ servings: halfServing });
         patch.flush({ ...created, servings: halfServing, revision: 'revised' });
         const edited = await saving;
+        expect(edited).toEqual({ ...entry, servings: halfServing, revision: 'revised' });
         const removing = firstValueFrom(service.remove(edited));
         const remove = http.expectOne(req => req.url === `${url}/meal` && req.method === 'DELETE');
         expect(remove.request.params.get('expectedRevision')).toBe('revised');

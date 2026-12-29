@@ -25,10 +25,17 @@ public sealed class FinishMealPlanCommandHandler(
         if (request.PlanId == Guid.Empty) {
             return Result.Failure(MealPlanErrors.InvalidId);
         }
+        if (!MealPlanScheduleRevision.IsValid(request.ExpectedScheduleRevision)) {
+            return Result.Failure(MealPlanErrors.InvalidScheduleRevision);
+        }
         var id = new MealPlanId(request.PlanId);
         MealPlan? plan = await repository.GetPersonalAsync(id, access.Value, bySource: false, includeDays: false, cancellationToken);
         if (plan is null) {
             return Result.Failure(MealPlanErrors.NotFound(request.PlanId));
+        }
+        string? current = MealPlanScheduleRevision.Compute(plan.Id.Value, plan.StartDate, plan.ModifiedOnUtc);
+        if (!string.Equals(current, request.ExpectedScheduleRevision, StringComparison.Ordinal)) {
+            return Result.Failure(MealPlanErrors.ScheduleConflict);
         }
         plan.Finish();
         return Result.Success();

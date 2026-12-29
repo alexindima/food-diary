@@ -1,4 +1,5 @@
 import { toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
+import { roundNutrient } from '../../../shared/lib/nutrition-form.utils';
 import { MS_PER_DAY } from '../../../shared/lib/time.constants';
 import type { MealPlan, MealPlanMeal } from '../models/meal-plan.data';
 import type { MealPlanDiaryEntry } from './meal-plan-diary.facade';
@@ -89,7 +90,22 @@ export function servingLabel(count: number, language: string): string {
           ? 'MEAL_PLANS.UI.SERVINGS_FEW'
           : 'MEAL_PLANS.UI.SERVINGS_MANY';
 }
-export type MenuMeal = MealPlanMealViewModel & { servingLabel: string; image: string; entry: MealPlanDiaryEntry | null };
+type LoggedPortion = { servings: number; calories: number | null };
+export type MenuMeal = MealPlanMealViewModel & {
+    servingLabel: string;
+    image: string;
+    entry: MealPlanDiaryEntry | null;
+    comparison: LoggedPortion | null;
+};
+
+function changedPortion(meal: MealPlanMeal, entry: MealPlanDiaryEntry | null): LoggedPortion | null {
+    if (entry === null) {
+        return null;
+    }
+    const calories = entry.caloriesPerServing === null ? null : roundNutrient(entry.caloriesPerServing * entry.servings);
+    const changedEnergy = calories !== null && (typeof meal.calories !== 'number' || Math.round(calories) !== Math.round(meal.calories));
+    return changedEnergy || entry.servings !== meal.servings ? { servings: entry.servings, calories } : null;
+}
 export type MenuDay = {
     number: number;
     date: string;
@@ -109,12 +125,16 @@ export function menuDays(plan: MealPlan, today: string, language: string, entrie
         const number = idx + 1;
         const date = plan.isActive === true && typeof plan.startDate === 'string' ? shiftDay(plan.startDate, idx) : '';
         const day = mapped?.days.find(candidate => candidate.dayNumber === number);
-        const meals = (day?.meals ?? []).map((meal, i) => ({
-            ...meal,
-            image: imageFor(meal, i),
-            servingLabel: servingLabel(meal.servings, language),
-            entry: log.get(`${meal.id}@${date}`) ?? null,
-        }));
+        const meals = (day?.meals ?? []).map((meal, i) => {
+            const entry = log.get(`${meal.id}@${date}`) ?? null;
+            return {
+                ...meal,
+                image: imageFor(meal, i),
+                servingLabel: servingLabel(meal.servings, language),
+                entry,
+                comparison: changedPortion(meal, entry),
+            };
+        });
         return {
             number,
             date,

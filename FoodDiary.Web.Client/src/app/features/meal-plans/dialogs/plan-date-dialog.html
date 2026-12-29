@@ -1,33 +1,26 @@
-<fd-ui-dialog [title]="(data.plan.isActive ? 'MEAL_PLANS.UI.EDIT' : 'MEAL_PLANS.UI.WHEN') | translate" [dismissible]="!action.busy()">
+<fd-ui-dialog [title]="titleKey | translate" [dismissible]="!action.busy()">
     <div class="fd-stack fd-gap-md">
         <h3 class="fd-ui-section-title">{{ data.plan.name }}</h3>
-        <fd-ui-segmented-toggle
-            appearance="soft"
-            size="sm"
-            [shrinkItems]="true"
-            [options]="options"
-            [fullWidth]="true"
-            [stackOnNarrow]="false"
-            [ariaLabel]="'MEAL_PLANS.UI.DATE' | translate"
-            [(selectedValue)]="choice"
-        />
-        @if (choice() === 'custom') {
-            <fd-ui-date-input [label]="'MEAL_PLANS.UI.DATE' | translate" [(value)]="custom" />
+        @if (!data.finish) {
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                size="sm"
+                [shrinkItems]="true"
+                [options]="options"
+                [fullWidth]="true"
+                [stackOnNarrow]="false"
+                [ariaLabel]="'MEAL_PLANS.UI.DATE' | translate"
+                [(selectedValue)]="choice"
+            />
+            @if (choice() === 'custom') {
+                <fd-ui-date-input [label]="'MEAL_PLANS.UI.DATE' | translate" [(value)]="custom" />
+            }
+            <strong>{{ range() }}</strong>
         }
-        <strong>{{ range() }}</strong>
-        <p class="fd-ui-body-sm">{{ (data.plan.isActive ? 'MEAL_PLANS.UI.KEEP' : 'MEAL_PLANS.UI.REPLACE') | translate }}</p>
-        @if (data.plan.isActive) {
-            <div>
-                <fd-ui-button
-                    variant="danger"
-                    size="sm"
-                    fill="text"
-                    [disabled]="action.busy()"
-                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                    (click)="finish()"
-                    >{{ 'MEAL_PLANS.UI.FINISH' | translate }}</fd-ui-button
-                >
-            </div>
+        @if (schedule.error()) {
+            <p class="fd-ui-body-sm" role="alert">{{ 'MEAL_PLANS.UI.CHECK_ERROR' | translate }}</p>
+        } @else if (original(); as snapshot) {
+            <p class="fd-ui-body-sm">{{ hintKey() | translate: { name: snapshot.replacing } }}</p>
         }
     </div>
     <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
@@ -39,12 +32,16 @@
             (click)="ref.close()"
             >{{ 'MEAL_PLANS.UI.CANCEL' | translate }}</fd-ui-button
         >
-        <fd-ui-button
-            [loading]="action.busy()"
-            [disabled]="!range() || action.busy()"
-            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-            (click)="save()"
-            >{{ (data.plan.isActive ? 'MEAL_PLANS.UI.SAVE' : 'MEAL_PLANS.UI.START') | translate }}</fd-ui-button
-        >
+        @if (schedule.error()) {
+            <fd-ui-button (click)="schedule.reload()">{{ 'MEAL_PLANS.RETRY' | translate }}</fd-ui-button>
+        } @else {
+            <fd-ui-button
+                [loading]="action.busy() || schedule.isLoading()"
+                [disabled]="!canSave()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="save()"
+                >{{ submitKey | translate }}</fd-ui-button
+            >
+        }
     </div></fd-ui-dialog
 >

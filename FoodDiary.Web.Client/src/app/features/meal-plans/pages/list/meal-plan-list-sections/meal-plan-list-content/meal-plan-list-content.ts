@@ -5,6 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
+import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 import { map } from 'rxjs';
 
 import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
@@ -43,6 +44,7 @@ function cardCover(plan: MealPlanCardViewModel, failed: ReadonlySet<string>): { 
         LocalizedNumberPipe,
         TranslatePipe,
         FdUiIconComponent,
+        FdUiLoaderComponent,
         PageSkeletonComponent,
         SkeletonComponent,
     ],

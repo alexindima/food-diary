@@ -5,9 +5,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
+import { calendarDate } from '../../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../../shared/models/semantics/entity-id';
 import type { MealPlanDayViewModel } from '../../../../lib/meal-plan-view.mapper';
-import { planDayNumberFromStored, plannedMealTypeFromStored, plannedServingsFromStored } from '../../../../models/meal-plan-values';
+import { menuDays } from '../../../../lib/plan-calendar';
+import {
+    planDayNumberFromStored,
+    planDurationDays,
+    plannedMealTypeFromStored,
+    plannedServingsFromStored,
+} from '../../../../models/meal-plan-values';
 import { MealPlanDetailDaysComponent } from './meal-plan-detail-days';
 
 describe('MealPlanDetailDaysComponent', () => {
@@ -25,6 +32,47 @@ describe('MealPlanDetailDaysComponent', () => {
         expect(textContent).toContain('Omelette');
         expect(textContent).toContain('450');
         expect(textContent).toContain('GENERAL.NUTRIENTS.PROTEIN');
+        expect(getElement(fixture).querySelector('.comparison:not([hidden])')).toBeNull();
+    });
+
+    it('shows the planned and actual calories separately for a different logged portion', () => {
+        const day = createDay();
+        const meal = requiredItem(day.meals, 0);
+        const date = calendarDate('2028-02-29');
+        const days = menuDays(
+            {
+                id: entityId<'meal-plan'>('plan'),
+                name: 'Plan',
+                dietType: 'Balanced',
+                isCurated: false,
+                isActive: true,
+                startDate: date,
+                durationDays: planDurationDays(1),
+                days: [day],
+            },
+            date,
+            'en',
+            [
+                {
+                    mealId: entityId<'meal'>('logged'),
+                    planMealId: meal.id,
+                    recipeId: meal.recipeId,
+                    date,
+                    servings: 1.5,
+                    revision: 'original',
+                    caloriesPerServing: 400,
+                    proteinsPerServing: null,
+                    fatsPerServing: null,
+                    carbsPerServing: null,
+                },
+            ],
+        );
+        const fixture = createComponent([]);
+        fixture.componentRef.setInput('selected', requiredItem(days, 0));
+        fixture.detectChanges();
+        const values = getElement(fixture).querySelectorAll('.comparison:not([hidden]) .kcal');
+        expect(Array.from(values, node => node.textContent.trim())).toEqual(['450 GENERAL.UNITS.KCAL', '600 GENERAL.UNITS.KCAL']);
+        expect(getElement(fixture).querySelector('.energy:not([hidden])')).toBeNull();
     });
 
     it('updates large nutrient values when the language changes', () => {

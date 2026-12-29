@@ -470,6 +470,11 @@ public partial class MealPlansFeatureTests {
         public Task<MealPlanReadModel?> GetActiveReadModelAsync(UserId id, CancellationToken cancellationToken = default) =>
             Task.FromResult(AddedPlan is { StartDate: not null } active && active.UserId == id ? ToReadModel(active) : null);
 
+        public Task<string?> GetActiveScheduleRevisionAsync(UserId owner, CancellationToken cancellationToken) =>
+            Task.FromResult(AddedPlan?.UserId == owner
+                ? MealPlanScheduleRevision.Compute(AddedPlan.Id.Value, AddedPlan.StartDate, AddedPlan.ModifiedOnUtc)
+                : null);
+
         public Task<MealPlan?> GetPersonalAsync(
             MealPlanId id, UserId owner, bool bySource, bool includeDays, CancellationToken cancellationToken) =>
             Task.FromResult(AddedPlan?.UserId == owner && (bySource ? AddedPlan.SourcePlanId : AddedPlan.Id) == id ? AddedPlan : null);
@@ -579,7 +584,10 @@ public partial class MealPlansFeatureTests {
                 plan.DurationDays,
                 plan.TargetCaloriesPerDay,
                 plan.IsCurated,
-                days);
+                days) {
+                StartDate = plan.StartDate,
+                ScheduleRevision = MealPlanScheduleRevision.Compute(plan.Id.Value, plan.StartDate, plan.ModifiedOnUtc),
+            };
         }
     }
 

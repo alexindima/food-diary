@@ -14,6 +14,8 @@ import { Inject, Injectable, Optional } from '@angular/core';
 import { Observable } from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
+import { FinishMealPlanHttpRequest } from '../model/finish-meal-plan-http-request';
+
 import { MealPlanHttpResponse } from '../model/meal-plan-http-response';
 
 import { MealPlanSummaryHttpResponsePagedHttpResponse } from '../model/meal-plan-summary-http-response-paged-http-response';
@@ -67,6 +69,7 @@ export interface PostMealPlansByIdAdoptRequestParams {
 export interface PostMealPlansByIdFinishRequestParams {
     id: string;
     version: string;
+    finishMealPlanHttpRequest?: FinishMealPlanHttpRequest;
 }
 
 export interface PostMealPlansByIdShoppingListRequestParams {
@@ -639,6 +642,7 @@ export class MealPlansSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling postMealPlansByIdFinish.');
         }
+        const finishMealPlanHttpRequest = requestParameters?.finishMealPlanHttpRequest;
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -657,6 +661,13 @@ export class MealPlansSdk extends BaseService {
 
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
+        // to determine the Content-Type header
+        const consumes: string[] = ['application/*+json', 'application/json', 'text/json'];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
         let responseType_: 'text' | 'json' | 'blob' = 'json';
         if (localVarHttpHeaderAcceptSelected) {
             if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
@@ -672,6 +683,7 @@ export class MealPlansSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('post', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            body: finishMealPlanHttpRequest,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

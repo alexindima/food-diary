@@ -60,7 +60,7 @@ export class ShoppingListFacade {
                 catchError(() => of(null)),
                 map(
                     acceptCurrentResourceResult({ params, abortSignal }, this.requestedOverview, overview => {
-                        this.acceptOverview(overview, params.id);
+                        this.acceptOverview(overview);
                     }),
                 ),
             ),
@@ -157,6 +157,7 @@ export class ShoppingListFacade {
     public readonly hasUnsavedChanges = computed(() => this.conflictListId() !== null || this.saveQueue.hasPending() || this.isSaving());
     public readonly initialPage = signal<ShoppingListPage | null>(null);
     private loadingListId: ShoppingListId | null = null;
+    private linkedSelectionId: ShoppingListId | null = null;
     public readonly lists = signal<ShoppingListSummary[]>([]);
     private readonly listCounts = signal<Partial<Record<ShoppingListId, { remaining: number; total: number }>>>({});
     public readonly navigationLists = computed(() =>
@@ -249,24 +250,18 @@ export class ShoppingListFacade {
         this.requestedOverview.set({ id });
     }
 
-    private selectOverviewList(overview: ShoppingListOverview, id: ShoppingListId | null): Observable<ShoppingListOverview> {
+    private selectOverviewList(overview: ShoppingListOverview, id: ShoppingListId | null): Observable<ShoppingListOverview | null> {
         if (id === null || id === overview.selectedList?.id) {
             return of(overview);
         }
-        // Keep the default list out of the editor while the linked list is being fetched.
-        return this.shoppingListService.getById(id).pipe(
-            map(list => (list?.id === id ? { ...overview, selectedList: list } : overview)),
-            catchError(() => of(overview)),
-        );
+        // A deep link must never open the default list under the requested ID.
+        return this.shoppingListService.getById(id).pipe(map(list => (list?.id === id ? { ...overview, selectedList: list } : null)));
     }
 
-    private acceptOverview(overview: ShoppingListOverview | null, requestedId: ShoppingListId | null): void {
+    private acceptOverview(overview: ShoppingListOverview | null): void {
         if (overview === null) {
             this.overviewLoadError.set(true);
         } else {
-            if (requestedId !== null && overview.selectedList?.id !== requestedId) {
-                this.toastService.error(this.translateService.instant('SHOPPING_LIST.LOAD_ERROR'));
-            }
             this.initialPage.set(overview.lists);
             this.replaceDirectorySummaries(overview.lists.items);
             if (overview.selectedList !== null) {
@@ -278,8 +273,17 @@ export class ShoppingListFacade {
         this.isLoading.set(false);
     }
 
-    public selectList(id: ShoppingListId): void {
-        if (this.conflictListId() !== null || id.length === 0 || id === this.lastLoadedListId() || id === this.loadingListId) {
+    public selectList(id: ShoppingListId, fromLink = false): void {
+        if (this.conflictListId() !== null || id.length === 0) {
+            return;
+        }
+        this.overviewLoadError.set(false);
+        if (id === this.lastLoadedListId()) {
+            this.cancelSelection();
+            return;
+        }
+        this.linkedSelectionId = fromLink ? id : null;
+        if (id === this.loadingListId) {
             return;
         }
 
@@ -293,6 +297,16 @@ export class ShoppingListFacade {
         }
         this.pendingSelection.set(null);
         this.loadListById(id);
+    }
+
+    private cancelSelection(): void {
+        this.linkedSelectionId = null;
+        this.pendingSelection.set(null);
+        if (this.loadingListId !== null) {
+            this.requestedList.set(undefined);
+            this.loadingListId = null;
+            this.isLoading.set(false);
+        }
     }
 
     public renameListById(listId: ShoppingListId, name: string): void {
@@ -798,8 +812,12 @@ export class ShoppingListFacade {
             }
             return;
         }
-        if (list === null) {
-            this.toastService.error(this.translateService.instant('SHOPPING_LIST.LOAD_ERROR'));
+        if (list?.id !== request.id) {
+            if (!request.conflict && this.linkedSelectionId === request.id) {
+                this.overviewLoadError.set(true);
+            } else {
+                this.toastService.error(this.translateService.instant('SHOPPING_LIST.LOAD_ERROR'));
+            }
             return;
         }
         if (request.conflict) {

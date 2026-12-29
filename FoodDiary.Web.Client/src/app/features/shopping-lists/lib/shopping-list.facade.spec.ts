@@ -239,6 +239,38 @@ describe('ShoppingListFacade linked lists', () => {
         expect(shoppingListService.getById).toHaveBeenCalledExactlyOnceWith(id);
         expect(facade.selectedListId()).toBe(id);
     });
+
+    it.each(['unexpected list', 'offline'] as const)('does not accept a fallback list for a failed link (%s)', reason => {
+        const { facade, shoppingListService, list } = setupShoppingListFacade();
+        const id = entityId<'shopping-list'>('missing-plan-list');
+        shoppingListService.getById.mockReturnValueOnce(reason === 'offline' ? throwError(() => new Error(reason)) : of(list));
+        facade.initialize(id);
+        TestBed.tick();
+
+        expect(facade.list()).toBeNull();
+        expect(facade.selectedListId()).toBeNull();
+        expect(facade.overviewLoadError()).toBe(true);
+        expect(facade.isLoading()).toBe(false);
+        expect(facade.items()).toEqual([]);
+    });
+
+    it('cancels a slow linked request when navigating back to the already selected list', () => {
+        const { facade, shoppingListService, list } = setupShoppingListFacade();
+        const pending = new Subject<ShoppingList>();
+        const id = entityId<'shopping-list'>('plan-list');
+        shoppingListService.getById.mockReturnValueOnce(pending);
+        facade.initialize(list.id);
+        TestBed.tick();
+        facade.selectList(id, true);
+        TestBed.tick();
+        expect(pending.observed).toBe(true);
+        facade.selectList(list.id, true);
+        pending.next({ ...list, id });
+        TestBed.tick();
+        expect(pending.observed).toBe(false);
+        expect(facade.isLoading()).toBe(false);
+        expect(facade.selectedListId()).toBe(list.id);
+    });
 });
 
 describe('ShoppingListFacade empty selections', () => {

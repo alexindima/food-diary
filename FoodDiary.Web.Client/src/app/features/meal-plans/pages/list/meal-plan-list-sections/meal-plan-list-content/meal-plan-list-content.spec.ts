@@ -54,12 +54,21 @@ describe('MealPlanListContentComponent', () => {
         expect(element.querySelector('button,a')).toBeNull();
     });
 
-    it('keeps the cards visible and blocks changes during refresh', () => {
+    it('keeps the cards visible but removes links and disables bookmarks until the new filter resolves', () => {
         const fixture = createComponent({ isLoading: true });
         const element = getElement(fixture);
-        expect(element.querySelector('[aria-busy="true"] a')).toBeInstanceOf(HTMLAnchorElement);
+        expect(element.querySelector('[inert][aria-busy="true"] a')).toBeInstanceOf(HTMLAnchorElement);
+        expect(element.querySelector('a[href]')).toBeNull();
+        expect(element.querySelector('fd-ui-loader [role="status"]')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('button:disabled')).toBeInstanceOf(HTMLButtonElement);
         expect(element.querySelector('fd-page-skeleton')).toBeNull();
+
+        fixture.componentRef.setInput('plans', [{ ...createPlanCard(), id: entityId<'meal-plan'>('saved-2') }]);
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(element.querySelector('[inert], fd-ui-loader')).toBeNull();
+        expect(element.querySelector('a')?.getAttribute('href')).toBe('/meal-plans/saved-2?catalog=1');
+        expect(element.querySelector('button:enabled')).toBeInstanceOf(HTMLButtonElement);
     });
 
     it('shows meals per day and falls back to an illustrated plate if the photo fails', () => {

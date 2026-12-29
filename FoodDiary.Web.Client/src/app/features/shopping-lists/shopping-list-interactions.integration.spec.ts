@@ -123,11 +123,57 @@ describe('Shopping list links from meal plans', () => {
         expect(api.getById).not.toHaveBeenCalled();
     });
 
-    it('reports a missing linked list and leaves the default selection usable', async () => {
-        const { harness, toastError } = await renderShoppingAsync(firstOverview(), false, undefined, `${SHOPPING_URL}?listId=missing`);
+    it('keeps the default list out of a failed link and retries exactly the requested list', async () => {
+        const url = `${SHOPPING_URL}?listId=linked`;
+        const { harness, api, toastError } = await renderShoppingAsync(firstOverview(), false, undefined, url);
         await harness.fixture.whenStable();
-        expect(toastError).toHaveBeenCalledWith('SHOPPING_LIST.LOAD_ERROR');
-        expect(page(harness).textContent).toContain('Red apples');
+        const host = page(harness);
+        const alert = requiredElement(host, 'fd-ui-inline-alert[role="alert"]');
+        expect(alert.textContent).toContain('SHOPPING_LIST.LOAD_ERROR');
+        expect(host.textContent).not.toContain(RED_APPLES.name);
+        expect(host.querySelector('fd-shopping-list-items-panel')).toBeNull();
+        expect(toastError).not.toHaveBeenCalled();
+        const linked = makeList('linked', 'Weekly shopping', ['Oats']);
+        api.getById.mockReturnValueOnce(of(linked));
+        nativeButton(alert, 'ERRORS.RETRY').click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(api.getById.mock.calls).toEqual([[linked.id], [linked.id]]);
+        expect(host.textContent).toContain('Oats');
+        expect(TestBed.inject(Router).url).toBe(url);
+    });
+
+    it('only opens the default list after explicitly leaving a broken link and keeps other parameters', async () => {
+        const { harness } = await renderShoppingAsync(firstOverview(), false, undefined, `${SHOPPING_URL}?listId=missing&source=plan`);
+        await harness.fixture.whenStable();
+        const host = page(harness);
+        nativeButton(host, 'SHOPPING_LIST.ALL_LISTS').click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(TestBed.inject(Router).url).toBe(`${SHOPPING_URL}?source=plan`);
+        expect(host.textContent).toContain(RED_APPLES.name);
+    });
+
+    it('blocks the old editor after a failed change of link and updates the link after a manual selection', async () => {
+        const url = `${SHOPPING_URL}?listId=${TRAVEL.id}`;
+        const { harness, api } = await renderShoppingAsync();
+        const host = page(harness);
+        api.getById.mockReturnValueOnce(throwError(() => new Error('offline')));
+        await harness.navigateByUrl(url);
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(TestBed.inject(Router).url).toBe(url);
+        expect(host.querySelector('fd-shopping-list-items-panel')).toBeNull();
+        nativeButton(host, 'ERRORS.RETRY').click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(host.textContent).toContain('Trail mix');
+        nativeButton(host, GROCERIES.name).click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(host.textContent).toContain(RED_APPLES.name);
+        expect(TestBed.inject(Router).url).toBe(`${SHOPPING_URL}?listId=${GROCERIES.id}`);
+        expect(api.getById.mock.calls).toEqual([[TRAVEL.id], [TRAVEL.id], [GROCERIES.id]]);
     });
 });
 

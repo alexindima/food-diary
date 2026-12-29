@@ -4461,6 +4461,10 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "scheduleRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "sourcePlanId": {
                         "format": "uuid",
                         "nullable": true,

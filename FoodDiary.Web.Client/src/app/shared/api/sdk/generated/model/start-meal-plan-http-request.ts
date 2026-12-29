@@ -9,5 +9,6 @@
  */
 
 export interface StartMealPlanHttpRequest {
+    expectedScheduleRevision?: string;
     startDate?: string;
 }

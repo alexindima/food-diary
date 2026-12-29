@@ -60,7 +60,22 @@ img {
     gap: var(--fd-space-xxs);
     flex: 1;
     overflow-wrap: anywhere;
-    span {
+    .type {
+        color: var(--fd-color-primary-700);
+    }
+}
+.comparison:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    color: var(--fd-color-text-muted);
+    font-variant-numeric: tabular-nums;
+    .kcal {
+        white-space: nowrap;
+        text-align: end;
+    }
+    .logged {
         color: var(--fd-color-primary-700);
     }
 }
@@ -110,6 +125,13 @@ img {
     }
     .recipe img {
         grid-row: span 2;
+    }
+    .info:has(.comparison:not([hidden])) {
+        display: contents;
+    }
+    .comparison {
+        grid-column: 1 / -1;
+        text-wrap: balance;
     }
     .energy {
         grid-column: 2;

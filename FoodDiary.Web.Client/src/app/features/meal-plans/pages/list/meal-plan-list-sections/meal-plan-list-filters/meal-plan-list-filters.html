@@ -24,15 +24,15 @@
             <fd-ui-icon name="expand_more" size="sm" />
         </span>
     </fd-ui-button>
-    <fd-ui-menu #dietMenu="fdUiMenu">
-        @for (option of options(); track option.value) {
-            <fd-ui-menu-item (itemClick)="filterChange.emit(option.value)">
-                <fd-ui-icon name="check" size="sm" [style.visibility]="option.fill === 'solid' ? 'visible' : 'hidden'" />
-                <span>{{ option.labelKey | translate }}</span>
-            </fd-ui-menu-item>
-        }
-    </fd-ui-menu>
 </div>
+<fd-ui-menu #dietMenu="fdUiMenu">
+    @for (option of options(); track option.value) {
+        <fd-ui-menu-item (itemClick)="filterChange.emit(option.value)">
+            <fd-ui-icon name="check" size="sm" [style.visibility]="option.fill === 'solid' ? 'visible' : 'hidden'" />
+            <span>{{ option.labelKey | translate }}</span>
+        </fd-ui-menu-item>
+    }
+</fd-ui-menu>
 @if (selectedLabelKey(); as labelKey) {
     <fd-ui-button
         class="diet-reset"
