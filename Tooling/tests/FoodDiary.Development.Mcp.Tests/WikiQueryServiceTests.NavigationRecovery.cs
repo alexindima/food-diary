@@ -1,9 +1,27 @@
 using FoodDiary.Development.Mcp.Tools;
+using ModelContextProtocol.Protocol;
 using NSubstitute;
 
 namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class WikiQueryServiceTests {
+    [Theory]
+    [InlineData("Найти порции рецепта", null, "Найти порции рецепта")]
+    [InlineData(null, "RecipeServingSearch", "RecipeServingSearch")]
+    [InlineData("Найти порции рецепта", "RecipeServingSearch", "RecipeServingSearch")]
+    public async Task ContextTool_UsesTheProvidedSearchTextForNavigation(string? intent, string? query, string expected) {
+        IWikiContextSearch search = CreateNavigationReader();
+        var tools = new WikiTools(new WikiQueryService(_executor, _snapshots, contextSearch: search),
+            Substitute.For<IServerStatusService>());
+
+        CallToolResult result = await tools.GetDevelopmentContextAsync(intent, query, navigationOnly: true);
+
+        Assert.False(result.IsError);
+        await search.Received(1).SearchAsync(expected, Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), "snapshot-hash");
+        Assert.Empty(_executor.ReceivedCalls());
+    }
+
     [Theory]
     [InlineData("DayNutritionSummaryComponent styles", "named component styles", true)]
     [InlineData("day nutrition summary styles", "named component styles", true)]

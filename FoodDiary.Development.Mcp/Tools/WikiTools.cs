@@ -72,10 +72,10 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
             cancellationToken);
 
     [McpServerTool(Name = "get_development_context", ReadOnly = true, Idempotent = true)]
-    [Description("Ranks sources and follows cross-module contracts to implementations, participants, transaction call sites and tests. Use navigationOnly for initial discovery. By default also returns a change brief and test plan. A complete revision range uses the committed Git diff.")]
+    [Description("Ranks sources and follows cross-module contracts to implementations, participants, transaction call sites and tests. Provide query, intent or both. Use navigationOnly for initial discovery. By default also returns a change brief and test plan. A complete revision range uses the committed Git diff.")]
     public Task<CallToolResult> GetDevelopmentContextAsync(
-        [Description("The intended code or architecture change.")] string intent,
-        [Description("The behavior, bug symptoms, symbol, or feature to find in backend, frontend, or tooling sources.")] string query,
+        [Description("The intended code or architecture change. Defaults to query.")] string? intent = null,
+        [Description("Behavior, symptoms, symbol or feature to find. Defaults to intent.")] string? query = null,
         [Description("Optional planned path inside the checkout. Accepts a repository-relative or absolute path.")] string? plannedPath = null,
         [Description("Optional immutable base revision for compatibility and diff analysis. Required for compatibility analysis on a clean worktree.")] string? baseRevision = null,
         [Description("Optional head revision. Defaults to the current worktree HEAD.")] string? headRevision = null,
@@ -86,7 +86,7 @@ public sealed class WikiTools(WikiQueryService queries, IServerStatusService sta
         ToolExecution.RunToolAsync(
             async () => {
                 DevelopmentContext result = await queries
-                    .GetDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision, navigationOnly, cancellationToken);
+                    .GetDevelopmentContextAsync(intent ?? query ?? "", query ?? intent ?? "", plannedPath, baseRevision, headRevision, navigationOnly, cancellationToken);
                 if (!includeDetailedContext) {
                     result = result.ToCompact(includeRawOutput);
                 }

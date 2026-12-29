@@ -131,7 +131,9 @@ the checkout produces `invalid_repository_path`.
   A clean plan without `baseRevision` reports that compatibility is unavailable.
 - `get_development_context` ranks navigation candidates through the in-process
   SQLite FTS projection, then runs a compact brief and test plan concurrently.
-  Both `intent` and `query` must contain non-whitespace text.
+  Supply `query`, `intent` or both. A single value serves as both search text
+  and task description. Explicitly blank values and requests without either
+  field return `invalid_context_input` before Git or SQLite runs.
   Use `navigationOnly: true` for a first look. It skips both planners, checks
   the complete worktree snapshot and returns three ranked hits in compact mode.
   If that snapshot changes during a lookup taking less than 30 seconds,

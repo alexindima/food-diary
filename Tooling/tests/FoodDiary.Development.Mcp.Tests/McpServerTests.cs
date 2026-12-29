@@ -8,6 +8,32 @@ namespace FoodDiary.Development.Mcp.Tests;
 [ExcludeFromCodeCoverage]
 [Collection("PowerShell Wiki process")]
 public sealed class McpServerTests {
+    [Fact]
+    public async Task DevelopmentContext_BindsEitherSearchFieldAndRejectsEmptyRequests() {
+        var configuration = CodexMcpTestConfiguration.LoadForCheckout(FindRepositoryRoot(), usePortableLauncher: true);
+        var transport = new StdioClientTransport(configuration.CreateTransportOptions("FoodDiary context binding test"));
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(40));
+        await using McpClient client = await McpClient.CreateAsync(transport, cancellationToken: timeout.Token);
+
+        // Stop at path validation so the protocol test never needs a populated graph.
+        foreach (string field in new[] { "intent", "query" }) {
+            CallToolResult result = await client.CallToolAsync("get_development_context",
+                new Dictionary<string, object?>(StringComparer.Ordinal) {
+                    [field] = "RecipeServingSearch", ["navigationOnly"] = true, ["plannedPath"] = "../outside.cs",
+                }, cancellationToken: timeout.Token);
+            Assert.True(result.IsError);
+            Assert.NotNull(result.StructuredContent);
+            Assert.Equal(DevelopmentMcpErrorCodes.InvalidRepositoryPath,
+                result.StructuredContent.Value.GetProperty("errorCode").GetString());
+        }
+        CallToolResult empty = await client.CallToolAsync("get_development_context",
+            new Dictionary<string, object?>(StringComparer.Ordinal), cancellationToken: timeout.Token);
+        Assert.True(empty.IsError);
+        Assert.NotNull(empty.StructuredContent);
+        Assert.Equal(DevelopmentMcpErrorCodes.InvalidContextInput,
+            empty.StructuredContent.Value.GetProperty("errorCode").GetString());
+    }
+
     [PowerShellFact]
     public async Task ConfiguredServer_CompactBackendTracePreservesBackendCandidates() {
         var configuration = CodexMcpTestConfiguration.LoadForCheckout(FindRepositoryRoot());

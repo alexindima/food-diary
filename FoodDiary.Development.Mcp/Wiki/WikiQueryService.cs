@@ -154,7 +154,7 @@ public sealed class WikiQueryService(
         CancellationToken cancellationToken) {
         if (string.IsNullOrWhiteSpace(intent) || string.IsNullOrWhiteSpace(query)) {
             throw new DevelopmentMcpException(DevelopmentMcpErrorCodes.InvalidContextInput,
-                "Provide both a non-empty intent and a non-empty query for development context.");
+                "Provide intent, query or both. Each supplied field must contain non-whitespace text.");
         }
 
         long started = Stopwatch.GetTimestamp();
