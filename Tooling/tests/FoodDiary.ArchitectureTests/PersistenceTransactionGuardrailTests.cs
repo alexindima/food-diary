@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -24,6 +25,7 @@ public sealed class PersistenceTransactionGuardrailTests {
     [Fact]
     public void PersistenceSaveChangesAsyncUsage_StaysInsideCurrentExplicitAllowlist() {
         string persistenceRoot = ArchitectureTestPaths.FromRoot("FoodDiary.Infrastructure", "Persistence");
+        string mealsContext = ArchitectureTestPaths.FromRoot("Modules", "Meals", "Infrastructure", "Persistence", "MealsDbContext.cs");
         string[] allowedFiles = [
             ArchitectureTestPaths.FromRoot("Modules", "Ai", "Infrastructure", "Persistence", "FoodRecognitionJobStore.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Admin", "Infrastructure", "Integrations", "MailInbox", "BugAcknowledgementReceipts.cs"),
@@ -32,6 +34,7 @@ public sealed class PersistenceTransactionGuardrailTests {
             ArchitectureTestPaths.FromRoot("Modules", "AiPromptTemplates", "Infrastructure", "Persistence", "AiPromptTemplatesDbContext.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "BodyMetrics", "Infrastructure", "Persistence", "BodyMetricsDbContext.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "MealPlanning", "Infrastructure", "Persistence", "MealPlanningDbContext.cs"),
+            mealsContext,
             ArchitectureTestPaths.FromRoot("Modules", "Fasting", "Infrastructure", "Persistence", "FastingDbContext.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "ContentReports", "Infrastructure", "Persistence", "ContentReportsDbContext.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "ContentReports", "Infrastructure", "Persistence", "ContentReportsDbContext.cs"),
@@ -68,6 +71,16 @@ public sealed class PersistenceTransactionGuardrailTests {
             .Order(StringComparer.Ordinal)];
 
         Assert.Empty(violations);
+
+        // Meals translates a duplicate plan entry into a concurrency conflict during the shared save.
+        CompilationUnitSyntax root = CSharpSyntaxTree.ParseText(File.ReadAllText(mealsContext)).GetCompilationUnitRoot();
+        InvocationExpressionSyntax save = Assert.Single(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            static call => call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SaveChangesAsync" }
+                or IdentifierNameSyntax { Identifier.ValueText: "SaveChangesAsync" });
+        Assert.Equal("base.SaveChangesAsync", save.Expression.ToString());
+        MethodDeclarationSyntax method = Assert.Single(save.Ancestors().OfType<MethodDeclarationSyntax>());
+        Assert.Equal("SaveChangesAsync", method.Identifier.ValueText);
+        Assert.Contains(method.Modifiers, static modifier => modifier.IsKind(SyntaxKind.OverrideKeyword));
     }
 
     [Fact]
@@ -114,6 +127,7 @@ public sealed class PersistenceTransactionGuardrailTests {
         string recipePublicationStore = ArchitectureTestPaths.FromRoot("Modules", "Recipes", "Infrastructure", "Moderation", "RecipePublicationStore.cs");
         string invitationRepository = ArchitectureTestPaths.FromRoot("Modules", "Dietologist", "Infrastructure", "Persistence", "DietologistInvitationRepository.cs");
         string adminMcpOperationStore = ArchitectureTestPaths.FromRoot("Modules", "Admin", "Infrastructure", "Persistence", "AdminMcpOperationRepository.cs");
+        string mealPlanRepository = ArchitectureTestPaths.FromRoot("Modules", "MealPlanning", "Infrastructure", "Persistence", "MealPlans", "MealPlanRepository.cs");
         string[] allowedFiles = [
             // ADR 0052: only shared receipts are deleted for expired-key replacement, bounded retention and owner purge.
             ArchitectureTestPaths.FromRoot("Shared", "FoodDiary.Persistence.Runtime", "Persistence", "Shared", "EfAtomicCommandExecutor.cs"),
@@ -146,6 +160,8 @@ public sealed class PersistenceTransactionGuardrailTests {
             ArchitectureTestPaths.FromRoot("Modules", "Images", "Infrastructure", "Persistence", "Images", "ImageAssetOwnershipService.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Images", "Infrastructure", "Persistence", "ImagesUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "MealPlanning", "Infrastructure", "Persistence", "MealPlanningUserDataPurgeParticipant.cs"),
+            // Release the active schedule slot before assigning the selected plan in the same transaction.
+            mealPlanRepository,
             ArchitectureTestPaths.FromRoot("Modules", "Meals", "Infrastructure", "Persistence", "MealsDiaryContentTransfer.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Meals", "Infrastructure", "Persistence", "MealsUserDataPurgeParticipant.cs"),
             ArchitectureTestPaths.FromRoot("Modules", "Products", "Infrastructure", "Persistence", "ProductsUserDataPurgeParticipant.cs"),
@@ -180,6 +196,7 @@ public sealed class PersistenceTransactionGuardrailTests {
             ["RecordFailureAsync.ExecuteUpdateAsync", "TryConsumeAsync.ExecuteUpdateAsync", "TryIssueAsync.ExecuteDeleteAsync"],
             ReadBulkMutationMethods(emailLoginCodes));
         Assert.Equal(["PrepareForInvitationAsync.ExecuteUpdateAsync"], ReadBulkMutationMethods(invitationRepository));
+        Assert.Equal(["FinishOtherAsync.ExecuteUpdateAsync"], ReadBulkMutationMethods(mealPlanRepository));
         Assert.Equal(["DeleteExpiredDraftBatchAsync.ExecuteDeleteAsync"], ReadBulkMutationMethods(adminMcpOperationStore));
         // The persistence capability manifest also pins the reviewed source fingerprint.
         Assert.Equal(

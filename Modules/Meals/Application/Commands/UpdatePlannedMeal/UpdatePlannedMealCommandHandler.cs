@@ -2,6 +2,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Application.Abstractions.Models;
+using FoodDiary.Modules.Meals.Application.Common.Validation;
 using FoodDiary.Modules.Meals.Application.Services;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Entities;
@@ -27,7 +28,11 @@ public sealed class UpdatePlannedMealCommandHandler(
             return Result.Failure<PlannedMealEntry>(Errors.Validation.Invalid(nameof(command.Servings), "Invalid serving count."));
         }
 
-        Meal? meal = await reads.GetByIdAsync(new MealId(command.MealId), owner.Value, includeItems: true, asTracking: true, cancellationToken);
+        Result<MealId> mealId = RequiredIdParser.Parse(command.MealId, MealErrors.NotFound(command.MealId), static value => new MealId(value));
+        if (mealId.IsFailure) {
+            return RequiredIdParser.ToFailure<PlannedMealEntry, MealId>(mealId);
+        }
+        Meal? meal = await reads.GetByIdAsync(mealId.Value, owner.Value, includeItems: true, asTracking: true, cancellationToken);
         if (meal is null) {
             return Result.Failure<PlannedMealEntry>(MealErrors.NotFound(command.MealId));
         }

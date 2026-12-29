@@ -2,6 +2,7 @@ using System.Globalization;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Common;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
@@ -16,8 +17,11 @@ internal sealed class ShoppingListIngredientAggregation {
     private readonly Dictionary<ShoppingListIngredientKey, Item> _measured = [];
     private readonly List<Item> _items = [];
 
-    public Error? AddPreview(IReadOnlyList<MealPlanMealReadModel> meals,
-        IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> recipes, CancellationToken cancellationToken) {
+    public async Task<Error?> AddPreviewAsync(IReadOnlyList<MealPlanMealReadModel> meals,
+        IMealPlanCompositionReader reader, UserId owner, CancellationToken cancellationToken) {
+        RecipeId[] ids = [.. meals.Select(meal => new RecipeId(meal.RecipeId)).Distinct()];
+        IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> recipes =
+            await reader.GetRecipeSnapshotsAsync(ids, owner, cancellationToken);
         foreach (MealPlanMealReadModel meal in meals) {
             if (!meal.RecipeAccessible || !recipes.TryGetValue(new RecipeId(meal.RecipeId), out MealPlanRecipeSnapshot? recipe)) {
                 return MealPlanErrors.RecipeUnavailable;

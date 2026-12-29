@@ -2,10 +2,10 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
+using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
-using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
@@ -26,20 +26,22 @@ public sealed class PreviewShoppingListQueryHandler(
         if (owner.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<IReadOnlyList<PlannedIngredientModel>>(owner);
         }
-        if (query.PlanId == Guid.Empty) {
-            return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(MealPlanErrors.InvalidId);
+        Result<MealPlanId> planId = RequiredIdParser.ParseMealPlanId(query.PlanId);
+        if (planId.IsFailure) {
+            return RequiredIdParser.ToFailure<IReadOnlyList<PlannedIngredientModel>, MealPlanId>(planId);
         }
 
-        return await snapshots.ExecuteAsync(Budget, token => ReadAsync(query, owner.Value, token), cancellationToken);
+        return await snapshots.ExecuteAsync(Budget,
+            token => ReadAsync(planId.Value, owner.Value, query.FromDay, query.DayCount, token), cancellationToken);
     }
 
     private async Task<Result<IReadOnlyList<PlannedIngredientModel>>> ReadAsync(
-        PreviewShoppingListQuery query, UserId owner, CancellationToken cancellationToken) {
-        MealPlanReadModel? plan = await reader.GetReadModelByIdAsync(new MealPlanId(query.PlanId), owner, cancellationToken);
+        MealPlanId planId, UserId owner, int? fromDay, int? dayCount, CancellationToken cancellationToken) {
+        MealPlanReadModel? plan = await reader.GetReadModelByIdAsync(planId, owner, cancellationToken);
         if (plan is null || (!plan.IsCurated && plan.UserId != owner.Value)) {
-            return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(MealPlanErrors.NotFound(query.PlanId));
+            return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(MealPlanErrors.NotFound(planId.Value));
         }
-        if (!ShoppingPlanRange.TryCreate(query.FromDay, query.DayCount, plan.DurationDays, out ShoppingPlanRange range)) {
+        if (!ShoppingPlanRange.TryCreate(fromDay, dayCount, plan.DurationDays, out ShoppingPlanRange range)) {
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(ShoppingPlanRange.InvalidRange);
         }
 
@@ -48,9 +50,8 @@ public sealed class PreviewShoppingListQueryHandler(
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(MealPlanErrors.RecipeUnavailable);
         }
         MealPlanMealReadModel[] meals = [.. days.SelectMany(day => day.Meals.OrderBy(meal => meal.Id))];
-        RecipeId[] ids = [.. meals.Select(meal => new RecipeId(meal.RecipeId)).Distinct()];
         var ingredients = new ShoppingListIngredientAggregation();
-        if (ingredients.AddPreview(meals, await reader.GetRecipeSnapshotsAsync(ids, owner, cancellationToken), cancellationToken) is { } error) {
+        if (await ingredients.AddPreviewAsync(meals, reader, owner, cancellationToken) is { } error) {
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(error);
         }
         IReadOnlyList<ShoppingListCreationItem> items = ingredients.ToItems();

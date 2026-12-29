@@ -6,6 +6,7 @@ using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPla
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Mappings;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetActiveMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.PreviewShoppingList;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
@@ -17,6 +18,27 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.Tests.MealPlans;
 
 public partial class MealPlansFeatureTests {
+    [Fact]
+    public async Task ScheduleAndShoppingPreview_RejectEmptyPlanBeforeRevisionAndRepositoryAccessAsync() {
+        var owner = Guid.NewGuid();
+        ICurrentUserAccessService access = CreateCurrentUserAccessService();
+        var transaction = new InlineCatalogTransaction();
+        IMealPlanWriteRepository writes = Substitute.For<IMealPlanWriteRepository>();
+        IMealPlanCompositionReader reader = Substitute.For<IMealPlanCompositionReader>();
+        var start = new StartMealPlanCommandHandler(writes, access, transaction);
+        var finish = new FinishMealPlanCommandHandler(writes, access, transaction);
+        var preview = new PreviewShoppingListQueryHandler(reader, access, new TestReadSnapshot());
+
+        Assert.Equal(MealPlanErrors.InvalidId, (await start.Handle(
+            new StartMealPlanCommand(owner, Guid.Empty, new DateOnly(2028, 3, 1), ExpectedScheduleRevision: null), CancellationToken.None)).Error);
+        Assert.Equal(MealPlanErrors.InvalidId, (await finish.Handle(
+            new FinishMealPlanCommand(owner, Guid.Empty, ExpectedScheduleRevision: null), CancellationToken.None)).Error);
+        Assert.Equal(MealPlanErrors.InvalidId, (await preview.Handle(
+            new PreviewShoppingListQuery(owner, Guid.Empty, FromDay: null, DayCount: null), CancellationToken.None)).Error);
+        Assert.Empty(writes.ReceivedCalls());
+        Assert.Empty(reader.ReceivedCalls());
+    }
+
     [Fact]
     public async Task StartFromCatalog_ReusesOnePersonalCopyAcrossAdoptionReschedulingAndFinish() {
         var owner = UserId.New();

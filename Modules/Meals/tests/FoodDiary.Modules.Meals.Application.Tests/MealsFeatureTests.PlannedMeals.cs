@@ -25,6 +25,20 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Meals.Application.Tests;
 
 public partial class MealsFeatureTests {
+    [Fact]
+    public async Task UpdatePlannedMeal_EmptyIdReturnsNotFoundWithoutLoadingAnAggregateAsync() {
+        var user = User.Create("diary@example.com", "hash");
+        IMealRepository repository = Substitute.For<IMealRepository>();
+        var handler = new UpdatePlannedMealCommandHandler(
+            CreateCurrentUserAccessService(user), repository, repository, Substitute.For<IMealNutritionService>());
+
+        Result<PlannedMealEntry> result = await handler.Handle(
+            new UpdatePlannedMealCommand(user.Id.Value, Guid.Empty, "revision", 1), CancellationToken.None);
+
+        Assert.Equal(MealErrors.NotFound(Guid.Empty), result.Error);
+        Assert.Empty(repository.ReceivedCalls());
+    }
+
     [Theory]
     [InlineData("Pacific/Kiritimati", 27, 26, 18, 0)]
     [InlineData("Asia/Kathmandu", 25, 25, 18, 0)]

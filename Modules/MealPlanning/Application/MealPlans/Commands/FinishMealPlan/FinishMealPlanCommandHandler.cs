@@ -1,5 +1,6 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
@@ -22,14 +23,14 @@ public sealed class FinishMealPlanCommandHandler(
         if (access.IsFailure) {
             return Result.Failure(access.Error);
         }
-        if (request.PlanId == Guid.Empty) {
-            return Result.Failure(MealPlanErrors.InvalidId);
+        Result<MealPlanId> planId = RequiredIdParser.ParseMealPlanId(request.PlanId);
+        if (planId.IsFailure) {
+            return RequiredIdParser.ToFailure(planId);
         }
         if (!MealPlanScheduleRevision.IsValid(request.ExpectedScheduleRevision)) {
             return Result.Failure(MealPlanErrors.InvalidScheduleRevision);
         }
-        var id = new MealPlanId(request.PlanId);
-        MealPlan? plan = await repository.GetPersonalAsync(id, access.Value, bySource: false, includeDays: false, cancellationToken);
+        MealPlan? plan = await repository.GetPersonalAsync(planId.Value, access.Value, bySource: false, includeDays: false, cancellationToken);
         if (plan is null) {
             return Result.Failure(MealPlanErrors.NotFound(request.PlanId));
         }
