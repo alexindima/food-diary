@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { randomUUID } from 'node:crypto';
@@ -186,15 +186,55 @@ test('an overlapping parser failure drains siblings before the writer rolls back
   } finally { db.close(); }
 });
 
+test('dirty snapshot hashing preserves raw bytes, ordinal path order and edits across reads', () => {
+  const root = mkdtempSync(join(tmpdir(), 'wiki-dirty-digests-'));
+  try {
+    const paths = ['a.cs', 'z.bin', 'ё.txt', 'Missing.cs', 'a.cs/was-file',
+      ...Array.from({ length: 12 }, (_, i) => 'probe-' + i)].sort();
+    const files = new Map(paths.filter(path => path !== 'Missing.cs' && !path.includes('/'))
+      .map(path => [path, Buffer.from(path)]));
+    files.set('a.cs', Buffer.alloc(2 * 1024 * 1024 + 17, 0xff));
+    files.set('z.bin', Buffer.alloc(0));
+    const time = new Date('2020-01-01T00:00:00Z');
+    const status = paths.map(path => ' M ' + path + '\0').join('');
+    let previous;
+    for (const byte of [255, 254]) {
+      // A changed byte near the end must survive the same-size, same-time edit.
+      files.get('a.cs')[2 * 1024 * 1024] = byte;
+      const expected = createHash('sha256').update('head').update(status);
+      for (const path of paths) {
+        const data = files.get(path);
+        if (data) {
+          writeFileSync(join(root, path), data);
+          utimesSync(join(root, path), time, time);
+        }
+        expected.update(path).update(data ? createHash('sha256').update(data).digest() : '<missing>');
+      }
+      const actual = inputs.changeSetFingerprint(root, 'head', status, paths);
+      assert.equal(actual, expected.digest('hex'));
+      assert.notEqual(actual, previous);
+      previous = actual;
+    }
+    assert.equal(inputs.changeSetFingerprint(root, 'head', '', []),
+      createHash('sha256').update('head').digest('hex'));
+    assert.throws(() => inputs.changeSetFingerprint(root, 'head', '', ['bad\0path']), { code: 'ERR_INVALID_ARG_VALUE' });
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('a rolled-back graph build may retry once only after the snapshot stabilizes', async () => {
   assert.equal(typeof inputs.buildStableSnapshot, 'function');
   const signal = new AbortController().signal;
   const conflict = Object.assign(new Error('concurrent source edit'), { code: 'WIKI_SNAPSHOT_CHANGED', fingerprint: 'B' });
   let calls = 0;
-  const run = () => inputs.buildStableSnapshot(async () => {
-    if (++calls === 1) throw conflict;
+  const settled = { fingerprint: 'B', head: 'new', changedPaths: ['Moved.cs'], untrackedPaths: ['Moved.cs'] };
+  const run = () => inputs.buildStableSnapshot(async snapshot => {
+    if (++calls === 1) {
+      assert.equal(snapshot, undefined);
+      throw conflict;
+    }
+    assert.equal(snapshot, settled);
     return { changeSetFingerprint: 'B' };
-  }, async () => ({ fingerprint: 'B' }), signal);
+  }, async () => settled, signal);
   assert.equal((await run()).changeSetFingerprint, 'B');
   assert.equal(calls, 2);
   for (const [error, after, expected] of [[conflict, 'B', 2], [conflict, 'C', 1],
@@ -434,11 +474,14 @@ test('the graph writer inventories new sources, documentation and projects again
       const paths = ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1', 'Moved/Новый файл.ps1', 'docs/new.md'];
       paths.push(...${JSON.stringify(Object.keys(operationalFiles))});
       const audit = process.argv[1] === 'audit';
+      const moving = process.argv[1] === 'moving';
+      let snapshots = 0;
       let changed = false;
       childProcess.execFileSync = (command, args) => {
         if (command === 'git' && args.includes('rev-parse')) return 'a'.repeat(40);
         if (command === 'git' && args.includes('status')) {
           if (!args.includes('--untracked-files=all')) throw new Error('Incomplete status inventory');
+          if (++snapshots === 4 && moving) paths.push('Late.ps1');
           return 'R  Tracked.ps1\\0Old.ps1\\0 D Deleted.ps1\\0' + (changed ? paths.map(p => '?? ' + p + '\\0').join('') : '');
         }
         if (command === 'git' && args.includes('ls-files')) {
@@ -452,12 +495,19 @@ test('the graph writer inventories new sources, documentation and projects again
       syncBuiltinESMExports();
       process.argv = [process.execPath, 'code-graph.mjs', audit ? 'ownership-audit' : 'build'];
       await import('./.llm-wiki/tools/code-graph.mjs');
+      if (!audit && snapshots !== 4) throw new Error('Expected initial, changed, settled and final Git snapshots');
     `;
     const run = action => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script, action],
       { cwd: root, timeout: 15000, encoding: 'utf8' }));
     const build = run('build');
     assert.deepEqual(run('audit'), build.ownership);
     assert.equal(build.verifiedDirtyFiles, 7);
+    // The settled state starts the retry. A second edit before its final
+    // status must roll back and surface the code understood by MCP.
+    const moving = spawnSync(process.execPath, ['--input-type=module', '-e', script, 'moving'],
+      { cwd: root, timeout: 15000, encoding: 'utf8' });
+    assert.equal(moving.status, 1);
+    assert.match(moving.stderr, /WIKI_SNAPSHOT_CHANGED:/);
     const db = new DatabaseSync(join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite'), { readOnly: true });
     try {
       const receipt = db.prepare("SELECT value FROM metadata WHERE key='published_graph_dependency_fingerprint'").get().value;

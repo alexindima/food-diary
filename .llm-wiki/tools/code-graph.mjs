@@ -1,5 +1,5 @@
 import { isUtf8 } from 'node:buffer';
-import { createHash, hash as digest, randomUUID } from 'node:crypto';
+import { hash as digest, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { expandSearchText, prefetchContextCatalog, readContextCatalog, refreshContextSearch, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { extractWithRoslyn, resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
-import { buildStableSnapshot, collectGraphInputs, csharpExtractionRequest, frontendResourceKind, inventoryThreads, joinGraphTasks, prefetchTrackedPaths, prepareGraphProjections } from './code-graph-inputs.mjs';
+import { buildStableSnapshot, changeSetFingerprint, collectGraphInputs, csharpExtractionRequest, frontendResourceKind, inventoryThreads, joinGraphTasks, prefetchTrackedPaths, prepareGraphProjections } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -228,16 +228,8 @@ async function changeSetSnapshot() {
   // Git identities are case-sensitive. UTF-16 ordinal ordering matches the MCP
   // snapshot without locale-sensitive or expanding Unicode case conversions.
   const orderedPaths = [...changedPaths].sort();
-  const hash = createHash('sha256');
-  hash.update(head, 'utf8');
-  hash.update(status, 'utf8');
-  for (const path of orderedPaths) {
-    hash.update(path, 'utf8');
-    const absolutePath = resolve(repositoryRoot, path);
-    if (existsSync(absolutePath)) hash.update(createHash('sha256').update(readFileSync(absolutePath)).digest());
-    else hash.update('<missing>', 'utf8');
-  }
-  return { head, fingerprint: hash.digest('hex'), changedPaths: orderedPaths, untrackedPaths };
+  const fingerprint = changeSetFingerprint(repositoryRoot, head, status, orderedPaths);
+  return { head, fingerprint, changedPaths: orderedPaths, untrackedPaths };
 }
 
 function gitPaths() {
@@ -1261,7 +1253,7 @@ function incrementalSourceWriter(database, { insertSymbol, insertToken, insertRe
   };
 }
 
-async function build(database, force = false, skipTypeScript = false, reuseCurrent = false) {
+async function build(database, force = false, skipTypeScript = false, reuseCurrent = false, settledSnapshot) {
   const started = performance.now();
   const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
   if (storedParserVersion !== parserVersion) force = true;
@@ -1285,7 +1277,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   const list = () => readGit(['-C', repositoryRoot, 'ls-files', '-z', '--cached']);
   const mayReuse = reuseCurrent && !force;
   const [startingChangeSet, speculative, prefetchedFiles] = await joinGraphTasks(
-    changeSetSnapshot,
+    () => settledSnapshot ?? changeSetSnapshot(),
     () => early ? prefetchTrackedPaths(repositoryRoot, list) : undefined,
     () => mayReuse ? undefined : previousFiles(database));
   recordGraphPhase('sourceSnapshot', started);
@@ -3697,9 +3689,12 @@ try {
       try {
         const completeBuild = async () => {
           const buildResult = await buildStableSnapshot(
-            () => build(database, options.force === 'true', options['skip-typescript'] === 'true',
-              options['reuse-current'] === 'true' && !opened.recoveredFromCorruption),
-            changeSetSnapshot, graphCancellation.signal);
+            settled => build(database, options.force === 'true', options['skip-typescript'] === 'true',
+              options['reuse-current'] === 'true' && !opened.recoveredFromCorruption, settled),
+            () => {
+              const started = performance.now();
+              return changeSetSnapshot().finally(() => recordGraphPhase('sourceSnapshot', started));
+            }, graphCancellation.signal);
           if (buildResult.reusedCurrent) return buildResult;
           const publishStarted = performance.now();
           writeFileSync(graphDependencyFingerprintPath(databasePath), `${buildResult.graphDependencyFingerprint}\n`, 'utf8');

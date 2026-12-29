@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile as readFileCallback, stat as statFile, statSync } from 'node:fs';
+import { readFile as readFileCallback, readFileSync, stat as statFile, statSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -75,6 +75,25 @@ export async function joinGraphTasks(...tasks) {
   return results.map(result => result.value);
 }
 
+// Hash raw bytes in MCP's ordinal order, even for same-size, same-time edits.
+// Avoid a second filesystem probe for every dirty path. Only a missing file
+// or ancestor gets the deletion marker; permission and I/O errors must fail.
+export function changeSetFingerprint(root, head, status, orderedPaths) {
+  const hash = createHash('sha256').update(head).update(status);
+  for (const path of orderedPaths) {
+    hash.update(path);
+    let bytes;
+    try { bytes = readFileSync(resolve(root, path)); }
+    catch (error) {
+      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+      hash.update('<missing>');
+      continue;
+    }
+    hash.update(createHash('sha256').update(bytes).digest());
+  }
+  return hash.digest('hex');
+}
+
 // Give external parsers time to start while Markdown is read. Catalogue
 // staging only writes its own tables. Source rows stay unchanged until every
 // task finishes, so Roslyn can still resolve names from the previous graph.
@@ -140,9 +159,12 @@ export async function buildStableSnapshot(build, snapshot, signal) {
   } catch (error) {
     if (error.code !== 'WIKI_SNAPSHOT_CHANGED' || error.rollbackError || !error.fingerprint) throw error;
     await delay(200, undefined, { signal });
-    if ((await snapshot()).fingerprint !== error.fingerprint) throw error;
+    // The stability probe already reads HEAD, status and every dirty file
+    // under the writer lock. It can start the new pass, but never finish it.
+    const settled = await snapshot();
+    if (settled.fingerprint !== error.fingerprint) throw error;
     signal.throwIfAborted();
-    return await build();
+    return await build(settled);
   }
 }
 
