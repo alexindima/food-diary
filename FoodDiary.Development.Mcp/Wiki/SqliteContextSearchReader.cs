@@ -1964,14 +1964,16 @@ public sealed class SqliteContextSearchReader {
             return [];
         }
         List<string> variants = [];
+        // @inflect takes the first variant. Prefer the longer plural suffix
+        // and keep the single-s alternative for identifier matching.
+        if (term.Length > 4 && new[] { "xes", "ches", "shes", "sses", "zes" }
+            .Any(suffix => term.EndsWith(suffix, StringComparison.Ordinal))) {
+            variants.Add(term[..^2]);
+        }
         if (term.Length > 4 && term.EndsWith("ies", StringComparison.Ordinal)) {
             variants.Add($"{term[..^3]}y");
         } else if (term.Length > 3 && term is [.., 's'] && !term.EndsWith("ss", StringComparison.Ordinal)) {
             variants.Add(term[..^1]);
-        }
-        if (term.Length > 4 && new[] { "xes", "ches", "shes", "sses", "zes" }
-            .Any(suffix => term.EndsWith(suffix, StringComparison.Ordinal))) {
-            variants.Add(term[..^2]);
         }
         if (term.Length > 5 && term.EndsWith("ing", StringComparison.Ordinal)) {
             string stem = term[..^3];

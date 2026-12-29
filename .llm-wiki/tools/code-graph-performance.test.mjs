@@ -309,10 +309,11 @@ test('compound read subjects require every qualifier and preserve lookup shape',
 
 test('English plural recall preserves previous alternatives and recognizes es plurals', () => {
   for (const [plural, singular] of [['indexes', 'index'], ['boxes', 'box'], ['classes', 'class'], ['watches', 'watch'], ['brushes', 'brush'], ['buzzes', 'buzz']]) {
-    assert.ok(englishMorphologicalVariants(plural).includes(singular));
+    assert.equal(englishMorphologicalVariants(plural)[0], singular);
     assert.ok(englishMorphologicalVariants(plural).includes(plural.slice(0, -1)));
   }
   assert.deepEqual(englishMorphologicalVariants('policies'), ['policy']);
+  assert.deepEqual(englishMorphologicalVariants('addresses'), ['address', 'addresse']);
   assert.deepEqual(englishMorphologicalVariants('users'), ['user']);
   assert.deepEqual(englishMorphologicalVariants('class'), []);
   assert.deepEqual(englishMorphologicalVariants('индексы'), []);

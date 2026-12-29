@@ -4,6 +4,17 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
     [Theory]
+    [InlineData("addresses", "address")]
+    [InlineData("скелетон дашборда", "skeleton")]
+    public async Task SearchAsync_IncludesConfiguredSearchTerm(string query, string expected) {
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, 10, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+
+        Assert.True(result.Ready);
+        Assert.Contains(expected, result.QueryTerms, StringComparer.Ordinal);
+    }
+
+    [Theory]
     [InlineData("", "")]
     [InlineData("HTTP запрос", "HTTP запрос")]
     [InlineData("обедЁж²М", "обедЁж²М обед Ёж² М")]

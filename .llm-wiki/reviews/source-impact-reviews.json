@@ -406,14 +406,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "43d76da76d07c2c70a6950be7148b943c212bcc134c14aba9a525edefb4b0c9c",
+          "sha256": "097524e1efc77cba50e7960caca57da0b276ddb614d2621562ba57c66e0701fa",
           "reviewReason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact."
         }
       ],
       "reason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact.",
       "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:16.0790923Z"
+      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
+      "reviewedAtUtc": "2026-12-29T15:25:55.3835669Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -468,7 +468,7 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a12dff7a7f199d994ff62605d6724961ef9d1aa3dee908bb5cbace84196db039",
+          "sha256": "0cd62298a0c0ae958e16fc8f4053b8640dd8053cf6ad64724487a183a9d41b14",
           "reviewReason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged."
         },
         {
@@ -494,8 +494,8 @@
       ],
       "reason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged.",
       "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:16.5381018Z"
+      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
+      "reviewedAtUtc": "2026-12-29T15:25:55.8505113Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1290,7 +1290,7 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "bb8f3d344ef63aa3b019c69109e9c47c22f3963405c1edabe7292fb581c9c9ec",
+          "sha256": "2dc4a2bfcf12a2fcc69b40cf1bef2955ceb25054b71607fdd7bab727bf358659",
           "reviewReason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact."
         },
         {
@@ -1346,8 +1346,8 @@
       ],
       "reason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact.",
       "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:17.9301761Z"
+      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
+      "reviewedAtUtc": "2026-12-29T15:25:56.3556010Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1787,7 +1787,7 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a12dff7a7f199d994ff62605d6724961ef9d1aa3dee908bb5cbace84196db039",
+          "sha256": "0cd62298a0c0ae958e16fc8f4053b8640dd8053cf6ad64724487a183a9d41b14",
           "reviewReason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged."
         },
         {
@@ -1803,8 +1803,8 @@
       ],
       "reason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged.",
       "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:19.3629203Z"
+      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
+      "reviewedAtUtc": "2026-12-29T15:25:56.8003256Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1813,7 +1813,7 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "51d0f57eab74fda4c8e31ce742c4607b233583b2da92e3035461c0b955a9b554",
+          "sha256": "dce6b87eabb5330902ef1625726483507c150f81eda54313a64c72773cde34b0",
           "reviewReason": "Reviewed the SQLite query boundary. The private planning database uses verified catalog and frontend projections only. Sensitive data and security evidence queries retain their existing readers and no request text is logged."
         },
         {
@@ -1834,8 +1834,8 @@
       ],
       "reason": "Reviewed the SQLite query boundary. The private planning database uses verified catalog and frontend projections only. Sensitive data and security evidence queries retain their existing readers and no request text is logged.",
       "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:19.9271168Z"
+      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
+      "reviewedAtUtc": "2026-12-29T15:25:57.2705964Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2281,7 +2281,7 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "bb8f3d344ef63aa3b019c69109e9c47c22f3963405c1edabe7292fb581c9c9ec",
+          "sha256": "2dc4a2bfcf12a2fcc69b40cf1bef2955ceb25054b71607fdd7bab727bf358659",
           "reviewReason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged."
         },
         {
@@ -2292,8 +2292,8 @@
       ],
       "reason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged.",
       "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:20.4474884Z"
+      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
+      "reviewedAtUtc": "2026-12-29T15:25:57.7278284Z"
     }
   ]
 }
