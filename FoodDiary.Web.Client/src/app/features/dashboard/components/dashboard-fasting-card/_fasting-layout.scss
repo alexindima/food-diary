@@ -1,2 +1,23 @@
-// The timer, plan, check-in and loading state share the same mobile slot.
+// The timer, plan, check-in and placeholder share one slot at each viewport size.
+$height: 19.25rem;
 $phone-height: 18.25rem;
+$scene-height: 11.875rem;
+$stacked-scene-height: 10.625rem;
+$phone-scene-height: 11rem;
+$phone-stacked-scene-height: 9.75rem;
+
+// Align the title with either the Plan button or the close icon.
+@mixin heading {
+    header,
+    h3 {
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    header {
+        min-block-size: var(--fd-size-control-toolbar);
+
+        @media (any-pointer: coarse) {
+            min-block-size: var(--fd-size-control-touch);
+        }
+    }
+}

@@ -43,9 +43,12 @@
     flex: 1;
 }
 
-:host([data-skeleton='tdee']) .metric,
-:host([data-skeleton='fasting']) .metric {
+:host([data-skeleton='tdee']) .metric {
     height: 19.75rem;
+}
+
+:host([data-skeleton='fasting']) .metric {
+    height: fasting.$height;
 }
 
 :host([data-skeleton='advice']) .metric {

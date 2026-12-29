@@ -5,7 +5,7 @@
     display: block;
     min-width: 0;
     overflow: clip;
-    overflow-clip-margin: var(--fd-space-day-summary-content-gap);
+    overflow-clip-margin: var(--fd-space-card-item-gap);
     container-type: inline-size;
 }
 
@@ -21,11 +21,10 @@
             'protein core fats'
             'carbs core fiber';
         align-items: center;
-        row-gap: var(--fd-space-day-summary-chart-row-gap);
+        @include stacked-chart.spacing;
         isolation: isolate;
         max-width: 750px;
         min-height: calc(var(--scale) + 56px);
-        padding-block: var(--fd-space-day-summary-chart-inset);
         margin-inline: auto;
         font-variant-numeric: tabular-nums;
         color: var(--ink);
@@ -51,7 +50,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: var(--fd-space-day-summary-tight-gap);
+        gap: var(--fd-space-card-tight-gap);
         width: calc(var(--scale) * 94 / 140);
         aspect-ratio: 1;
         border-radius: var(--fd-radius-pill);
@@ -60,7 +59,7 @@
         container-type: inline-size;
 
         &[aria-pressed='true'] {
-            box-shadow: 0 0 0 var(--fd-space-day-summary-inline-gap) var(--accent);
+            box-shadow: 0 0 0 var(--fd-space-card-inline-gap) var(--accent);
         }
 
         > span {
@@ -79,8 +78,9 @@
     &__balance {
         min-width: 48%;
         max-width: 84%;
-        margin-top: var(--fd-space-day-summary-inline-gap);
-        padding-top: var(--fd-space-day-summary-balance-inset);
+        margin-top: var(--fd-space-card-inline-gap);
+        --balance-offset: 4.3cqi;
+        padding-top: var(--balance-offset);
         border-top: var(--fd-border-width) solid var(--line);
         color: var(--ink);
         font-size: clamp(var(--fd-text-helper-size), 9.1cqi, var(--fd-text-card-title-size));
@@ -95,7 +95,7 @@
     }
 
     &__nutrient {
-        --corner: calc(var(--fd-radius-button) + var(--fd-space-day-summary-inline-gap));
+        --corner: calc(var(--fd-radius-button) + var(--fd-space-card-inline-gap));
         --hue: color-mix(in srgb, var(--tone) 63%, var(--ink));
         --secondary: color-mix(in srgb, var(--sub) 74%, var(--ink));
         position: relative;
@@ -103,10 +103,11 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: var(--fd-space-day-summary-content-gap);
+        gap: var(--fd-space-card-item-gap);
         min-width: 0;
         min-height: clamp(108px, 17.5cqi, 121px);
-        padding: var(--fd-space-day-summary-content-gap) var(--fd-space-day-summary-nutrient-inset);
+        --nutrient-edge: clamp(10px, 2cqi, 15px);
+        padding: var(--fd-space-card-item-gap) var(--nutrient-edge);
         border-radius: var(--corner);
         background: var(--paper);
 
@@ -125,7 +126,7 @@
             border: var(--fd-border-width-strong) solid var(--tone);
             background: linear-gradient(
                 var(--paper) var(--empty),
-                color-mix(in srgb, var(--tone) 11%, var(--paper)) calc(var(--empty) + var(--fd-space-day-summary-inline-gap)),
+                color-mix(in srgb, var(--tone) 11%, var(--paper)) calc(var(--empty) + var(--fd-space-card-inline-gap)),
                 color-mix(in srgb, var(--tone) 22%, var(--paper))
             );
             background-origin: border-box;
@@ -177,7 +178,7 @@
 
     &__nutrient-label {
         display: flex;
-        gap: var(--fd-space-day-summary-inline-gap);
+        gap: var(--fd-space-card-inline-gap);
         align-items: center;
         font-weight: var(--fd-font-weight-bold);
         font-size: clamp(var(--fd-text-body-micro-size), 2.18cqi, var(--fd-text-body-sm-size));
@@ -191,7 +192,7 @@
     &__nutrient-value {
         display: flex;
         align-items: baseline;
-        gap: var(--fd-space-day-summary-inline-gap);
+        gap: var(--fd-space-card-inline-gap);
         white-space: nowrap;
         font-size: var(--fd-text-body-micro-size);
         color: var(--secondary);
@@ -208,7 +209,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-day-summary-tight-gap);
+        gap: var(--fd-space-card-tight-gap);
         color: var(--secondary);
         font-size: var(--fd-text-helper-size);
         font-weight: var(--fd-font-weight-medium);
@@ -237,7 +238,7 @@
 
         &:focus-visible {
             outline: var(--fd-border-width-strong) solid var(--accent);
-            outline-offset: var(--fd-space-day-summary-inline-gap);
+            outline-offset: var(--fd-space-card-inline-gap);
         }
 
         @media (hover: hover) {
@@ -270,7 +271,7 @@
 
         &__nutrient {
             height: 100%;
-            padding-inline: var(--fd-space-day-summary-compact-inset);
+            padding-inline: var(--fd-space-card-section-gap);
             min-height: 0;
         }
 
@@ -287,7 +288,7 @@
                 align-self: stretch;
                 height: auto;
                 min-height: auto;
-                gap: var(--fd-space-day-summary-inline-gap);
+                gap: var(--fd-space-card-inline-gap);
             }
 
             &__nutrient-value,
@@ -300,12 +301,12 @@
 
     @container (width < 310px) {
         &__nutrient {
-            padding-inline: var(--fd-space-day-summary-content-gap);
+            padding-inline: var(--fd-space-card-item-gap);
         }
 
         &__nutrient-label {
             font-size: var(--fd-text-body-nano-size);
-            gap: var(--fd-space-day-summary-tight-gap);
+            gap: var(--fd-space-card-tight-gap);
         }
 
         &__figures {

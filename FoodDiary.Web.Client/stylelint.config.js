@@ -19,6 +19,12 @@ const restrictedValueRules = {
     [componentRawColorProperties]: rawColorValues,
 };
 
+// Components may use shared card spacing and a short list of geometry variables.
+// Keep these exact names scoped to the owner so other widgets cannot reuse them.
+const cardSpacing = (spacingVariables = [], checkInsets = false) => ({
+    'food-diary/design-token-values': [true, { spacingTokenPrefixes: ['--fd-space-card-'], spacingVariables, checkInsets }],
+});
+
 export default {
     extends: ['stylelint-config-standard-scss'],
     ignoreFiles: ['coverage/**', 'dist/**/*.css', 'dist-admin/**/*.css', 'dist-storybook/**/*.css'],
@@ -128,27 +134,29 @@ export default {
                 'src/app/components/shared/ai-input-bar/ai-input-bar.scss',
                 'src/app/components/shared/ai-input-bar/ai-input-action-bar.scss',
             ],
-            rules: {
-                'food-diary/design-token-values': [true, { spacingTokenPrefixes: ['--fd-space-meal-entry-', '--fd-space-card-'] }],
-            },
+            rules: cardSpacing(['--fd-space-dashboard-card-inset']),
         },
         {
             files: [
                 'src/app/components/shared/day-nutrition-summary/**/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/*.scss',
             ],
-            rules: {
-                'food-diary/design-token-values': [true, { spacingTokenPrefixes: ['--fd-space-day-summary-', '--fd-space-card-'] }],
-            },
+            rules: cardSpacing(),
+        },
+        {
+            files: ['src/app/components/shared/day-nutrition-summary/chart/*.scss'],
+            rules: cardSpacing(['--chart-rows', '--ring-clearance', '--lane-separation', '--balance-offset', '--nutrient-edge']),
         },
         {
             files: ['src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.scss'],
-            rules: {
-                'food-diary/design-token-values': [
-                    true,
-                    { spacingTokenPrefixes: ['--fd-space-dashboard-', '--fd-space-card-'], checkInsets: true },
-                ],
-            },
+            rules: cardSpacing(
+                ['--fd-space-dashboard-column-gap', '--fd-size-control-touch', '--illustration-width', '--copy-clearance'],
+                true,
+            ),
+        },
+        {
+            files: ['src/app/features/dashboard/components/dashboard-fasting-card/**/*.scss'],
+            rules: cardSpacing(['--track-separation', '--button-inset'], true),
         },
         {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],

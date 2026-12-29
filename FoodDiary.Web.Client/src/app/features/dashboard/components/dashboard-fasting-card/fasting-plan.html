@@ -1,5 +1,5 @@
-<header class="fd-card-action-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
-    <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+<header class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
+    <h3 class="fd-ui-card-title fd-row fd-align-center">
         <fd-ui-icon name="date_range" />
         {{ 'DASHBOARD.FASTING_CARD.PLAN_TITLE' | translate }}
     </h3>
@@ -16,7 +16,7 @@
 <p class="fd-ui-caption fd-ui-text-muted">{{ mode() | translate }} · {{ protocol() }}</p>
 <ol #list class="dashboard-fasting-card__days">
     @for (row of rows(); track $index) {
-        <li class="fd-row fd-align-center fd-gap-xs" [attr.aria-current]="row.current ? 'step' : null">
+        <li class="fd-row fd-align-center" [attr.aria-current]="row.current ? 'step' : null">
             <fd-ui-icon size="sm" [name]="row.icon" />
             <span>
                 @if (row.day) {

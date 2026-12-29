@@ -94,6 +94,19 @@ export class DashboardFastingCardComponent {
         };
     });
     private readonly cycleDays = computed(() => buildFastingCycle(this.session()));
+    protected readonly cycleProtocol = computed(() => {
+        const days = this.cycleDays();
+        if (days.length === 0) {
+            return null;
+        }
+        this.language();
+        const fast = days.filter(day => !day.eating).length;
+        const day = days.find(item => item.current)?.day;
+        return {
+            ratio: `${fast}:${days.length - fast}`,
+            label: this.translate.instant('DASHBOARD.FASTING_CARD.CYCLE_DAY', { day, total: days.length }),
+        };
+    });
     protected readonly protocol = computed(() => {
         this.language();
         const session = this.session();
@@ -104,14 +117,8 @@ export class DashboardFastingCardComponent {
         if (axis.intermittent && axis.durationHours < HOURS_PER_DAY && !axis.eating) {
             return `${axis.durationHours}:${HOURS_PER_DAY - axis.durationHours}`;
         }
-        const days = this.cycleDays();
-        if (days.length === 0) {
-            return this.hours(axis.durationHours);
-        }
-        const fast = days.filter(day => !day.eating).length;
-        const day = days.find(item => item.current)?.day;
-        const label = this.translate.instant('DASHBOARD.FASTING_CARD.CYCLE_DAY', { day, total: days.length });
-        return `${fast}:${days.length - fast} · ${label}`;
+        const cycle = this.cycleProtocol();
+        return cycle === null ? this.hours(axis.durationHours) : `${cycle.ratio} · ${cycle.label}`;
     });
     protected readonly phaseIcon = computed(() => (this.isPaused() ? 'schedule' : this.timeline().eating ? 'restaurant' : 'bedtime'));
     protected readonly phaseTitle = computed(() =>

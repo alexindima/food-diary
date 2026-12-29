@@ -1,4 +1,7 @@
 @use 'variables' as variables;
+@use './fasting-layout' as layout;
+
+@include layout.heading;
 
 :host {
     display: grid;
@@ -13,7 +16,7 @@ ol {
     margin: 0;
 }
 p {
-    padding-block: var(--fd-space-xxs) var(--fd-space-xs);
+    padding-block: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     border-bottom: var(--fd-border-muted);
 }
 ol {
@@ -25,8 +28,9 @@ ol {
 }
 li {
     flex: 1 0 auto;
-    min-height: 3.15rem;
-    padding-inline-end: var(--fd-space-xs);
+    min-height: var(--fd-size-control-lg);
+    gap: var(--fd-space-card-item-gap);
+    padding-inline-end: var(--fd-space-card-item-gap);
     color: var(--fd-color-text-muted);
     &:first-child {
         margin-block-start: auto;
@@ -45,8 +49,8 @@ li {
         display: grid;
         place-items: center;
         border-radius: 50%;
-        width: 2rem;
-        height: 2rem;
+        width: var(--fd-size-icon-xxl);
+        height: var(--fd-size-icon-xxl);
         flex: none;
         background: color-mix(in srgb, currentColor 9%, transparent);
     }
@@ -56,14 +60,14 @@ h3 fd-ui-icon {
 }
 .stamp {
     display: flex;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     margin-inline-start: auto;
     align-items: baseline;
     white-space: nowrap;
 }
 footer {
     border-top: var(--fd-border-muted);
-    padding-block-start: var(--fd-space-xs);
+    padding-block-start: var(--fd-space-card-item-gap);
 }
 @container (max-width: 480px) {
     .stamp {
@@ -72,7 +76,7 @@ footer {
         gap: 0;
     }
     li {
-        min-height: 3.5rem;
+        min-height: var(--fd-size-control-xl);
     }
 }
 
@@ -81,7 +85,7 @@ footer {
         padding-block: var(--fd-space-card-action-top) var(--fd-space-card-action-bottom);
     }
     p {
-        padding-block: 0 var(--fd-space-xxs);
+        padding-block: 0 var(--fd-space-card-inline-gap);
     }
     li {
         min-height: var(--fd-size-control-xl);

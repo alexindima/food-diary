@@ -20,14 +20,18 @@
     } @else {
         <div class="dashboard-fasting-card__scene">
             <fd-fasting-panorama [minuteOfDay]="minuteOfDay()" [eating]="phase.eating" />
-            <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
-                <h3
-                    class="fd-ui-card-title fd-row fd-align-center fd-gap-xs"
-                    [class.dashboard-fasting-card__cycle]="current?.planType === 'Cyclic'"
-                >
+            <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
+                <h3 class="fd-ui-card-title fd-row fd-align-center">
                     <fd-ui-icon [name]="phaseIcon()" />
                     {{ phaseTitle() | translate }}
-                    <span class="dashboard-fasting-card__protocol">{{ protocol() }}</span>
+                    <span class="dashboard-fasting-card__protocol">
+                        @if (cycleProtocol(); as cycle) {
+                            <span>{{ cycle.ratio }} ·&nbsp;</span>
+                            <span>{{ cycle.label }}</span>
+                        } @else {
+                            {{ protocol() }}
+                        }
+                    </span>
                 </h3>
                 <button #planButton type="button" class="dashboard-fasting-card__plan" [disabled]="!current" (click)="panel.set('plan')">
                     <fd-ui-icon name="date_range" size="sm" />
@@ -41,9 +45,7 @@
                 [attr.aria-label]="`${(timerLabel() | translate)} ${clock().main}${clock().seconds}. ${(toggleLabel() | translate)}`"
                 (click)="showElapsed.set(!showElapsed())"
             >
-                <span class="fd-row fd-align-center fd-gap-xs"
-                    >{{ timerLabel() | translate }} <fd-ui-icon name="swap_horiz" size="sm"
-                /></span>
+                <span class="fd-row fd-align-center">{{ timerLabel() | translate }} <fd-ui-icon name="swap_horiz" size="sm" /></span>
                 <strong class="dashboard-fasting-card__clock" role="timer" aria-live="off"
                     >{{ clock().main }}<small>{{ clock().seconds }}</small></strong
                 >
@@ -54,14 +56,14 @@
                     <fd-ui-icon name="chevron_right" size="sm" />
                 </button>
             } @else {
-                <div class="dashboard-fasting-card__mark fd-row fd-align-center fd-gap-xs">
+                <div class="dashboard-fasting-card__mark fd-row fd-align-center">
                     <fd-ui-icon size="sm" [name]="markIcon()" />
                     {{ showElapsed() ? `${('DASHBOARD.FASTING_CARD.START' | translate)} · ` : '' }}{{ mark() }}
                 </div>
             }
         </div>
         <div class="dashboard-fasting-card__lower">
-            <div class="dashboard-fasting-card__summary fd-row fd-align-baseline fd-gap-xs">
+            <div class="dashboard-fasting-card__summary fd-row fd-align-baseline">
                 @if (over() && !showElapsed()) {
                     <span>{{ 'DASHBOARD.FASTING_CARD.REACHED' | translate: { duration: info.total } }}</span>
                 } @else {

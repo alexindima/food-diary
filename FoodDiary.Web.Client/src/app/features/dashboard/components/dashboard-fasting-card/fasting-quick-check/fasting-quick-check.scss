@@ -1,4 +1,7 @@
 @use 'variables' as variables;
+@use '../fasting-layout' as layout;
+
+@include layout.heading;
 
 :host {
     display: block;
@@ -10,7 +13,7 @@
 .quick-check {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     height: 100%;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     color: var(--fd-color-text);
@@ -22,22 +25,22 @@ fd-ui-icon {
 
 .quick-check__scales {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     align-content: safe center;
     overflow-y: auto;
-    padding: var(--fd-space-xxs);
+    padding: var(--fd-space-card-inline-gap);
 }
 
 .quick-check__row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 1.65fr);
+    grid-template-columns: minmax(0, 1fr) minmax(calc(5 * var(--fd-size-control-md)), 1.65fr);
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-compact-gap);
 }
 
 .quick-check__label {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     font-size: var(--fd-text-body-sm-size);
 }
 
@@ -50,6 +53,14 @@ footer {
 
 .quick-check__error {
     color: var(--fd-color-danger);
+}
+
+footer {
+    gap: var(--fd-space-card-compact-gap);
+
+    fd-ui-button {
+        flex: none;
+    }
 }
 
 fd-ui-emoji-picker {
@@ -79,14 +90,14 @@ fd-ui-emoji-picker {
 @container (width < 380px) {
     .quick-check__row {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     .quick-check__label {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-compact-gap);
     }
 
     .quick-check__label span {
@@ -96,15 +107,15 @@ fd-ui-emoji-picker {
 
 @media #{variables.$media-phone} {
     .quick-check {
-        padding-block: var(--fd-space-card-action-top) calc(var(--fd-space-card-padding-y) - var(--check-in-inset));
-        gap: var(--fd-space-micro);
+        padding-block: var(--fd-space-card-action-top) var(--fd-space-card-action-sm-bottom);
+        gap: var(--fd-space-card-tight-gap);
     }
     .quick-check__scales {
         padding-block: 0;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     .quick-check__row {
-        row-gap: var(--fd-space-micro);
+        row-gap: var(--fd-space-card-tight-gap);
     }
     .quick-check__label {
         font-size: var(--fd-text-caption-size);

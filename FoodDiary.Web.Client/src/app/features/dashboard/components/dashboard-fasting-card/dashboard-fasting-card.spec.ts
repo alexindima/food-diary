@@ -164,6 +164,7 @@ describe('Dashboard fasting card timing and older cyclic plans', () => {
         expect(currentDay?.textContent.replaceAll(/\s+/gu, ' ')).toContain('FASTING.REDESIGN.EAT_DAY_SHORT · 8 FASTING.HOURS');
         expect(currentDay?.querySelector('.stamp')?.textContent).toContain('03:00');
     });
+
     it('caps the displayed progress and labels overtime after an extended fast reaches its target', () => {
         fixture.componentRef.setInput('session', { ...createSession(), startedAtUtc: utcInstant('2026-04-11T12:00:00Z') });
         fixture.detectChanges();
@@ -223,6 +224,38 @@ describe('Dashboard fasting card timing and older cyclic plans', () => {
         expect(requiredItem(days, 1).textContent).toContain('FASTING.REDESIGN.EAT_DAY_SHORT');
         expect(requiredItem(days, 1).hasAttribute('aria-current')).toBe(false);
     });
+});
+
+it('keeps the day independent of the optional ratio in the timer and shows both in the plan', async () => {
+    const fixture = createRenderedCard();
+    onTestFinished(() => {
+        fixture.destroy();
+        vi.useRealTimers();
+    });
+    const translations = TestBed.inject(TranslateService);
+    translations.setTranslation('en', { DASHBOARD: { FASTING_CARD: { CYCLE_DAY: 'Day {{day}}/{{total}}' } } });
+    translations.setTranslation('ru', { DASHBOARD: { FASTING_CARD: { CYCLE_DAY: 'День {{day}}/{{total}}' } } });
+    await firstValueFrom(translations.use('en'));
+    fixture.componentRef.setInput('session', {
+        ...createSession(),
+        planType: 'Cyclic',
+        occurrenceKind: 'EatDay',
+        plannedDurationHours: 8,
+        cyclicFastDays: 10,
+        cyclicEatDays: 10,
+        cyclicPhaseDayNumber: 9,
+    });
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const protocol = requiredItem(host.querySelectorAll('.dashboard-fasting-card__protocol'), 0);
+    expect(protocol.firstElementChild?.textContent.trim()).toBe('10:10 ·');
+    expect(protocol.lastElementChild?.textContent).toBe('Day 19/20');
+
+    await firstValueFrom(translations.use('ru'));
+    fixture.detectChanges();
+    expect(protocol.lastElementChild?.textContent).toBe('День 19/20');
+    openPlan(fixture);
+    expect(host.querySelector('fd-fasting-plan p')?.textContent).toContain('10:10 · День 19/20');
 });
 
 it('uses the profile zone for the clock, panorama and plan across a DST boundary', () => {

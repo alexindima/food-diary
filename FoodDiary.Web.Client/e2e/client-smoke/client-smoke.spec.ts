@@ -1909,6 +1909,8 @@ test.describe('deterministic authenticated feature fixtures', () => {
 const DASHBOARD_NARROW_WIDTH = 360;
 const DESKTOP_MEAL_SLOT_HEIGHT = 56;
 const DASHBOARD_MOBILE_WIDTH = 390;
+// At this width the Classic and Modern columns fall on opposite sides of the 480px container query.
+const DASHBOARD_FASTING_COLUMN_TRANSITION_WIDTH = 1120;
 const DASHBOARD_DESKTOP_WIDTH = 1440;
 const DASHBOARD_TEST_WIDTHS = [DASHBOARD_NARROW_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH] as const;
 const DASHBOARD_WATER_ACTIONS = 2;
@@ -2467,6 +2469,59 @@ test.describe('dashboard regression', () => {
                     await expectDashboardCycleDayAsync(card, 'Day 30');
                 }
                 await expectNoHorizontalOverflowAsync(page);
+            });
+        }
+    }
+});
+
+test.describe('dashboard fasting card spacing', () => {
+    test.use({ timezoneId: 'UTC' });
+    for (const uiStyle of ['modern', 'classic'] as const) {
+        for (const [percent, startedAtUtc] of [
+            ['0', '2026-04-19T12:00:00Z'],
+            // Go past the target so the Open button replaces the finish date.
+            ['100', '2026-04-18T19:00:00Z'],
+        ] as const) {
+            test(`${uiStyle} keeps the ${percent}% marker inside the time labels`, async ({ page }) => {
+                await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+                const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
+                session.authenticated = true;
+                const snapshot = createDashboardRegressionSnapshot();
+                snapshot['currentFastingSession'] = { ...createDashboardRegressionFast('Intermittent'), startedAtUtc };
+                await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
+                await page.goto('/dashboard');
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                const card = page.locator('.dashboard-fasting-card-shell');
+                const track = card.getByRole('progressbar');
+                const scene = card.locator('.dashboard-fasting-card__scene');
+                const caption = scene.locator(percent === '100' ? '.dashboard-fasting-card__open' : '.dashboard-fasting-card__mark');
+                await expect(track).toHaveAttribute('aria-valuenow', percent);
+                const { height: desktopHeight } = await dashboardBoundsAsync(card);
+                for (const width of [DASHBOARD_DESKTOP_WIDTH, DASHBOARD_FASTING_COLUMN_TRANSITION_WIDTH, DASHBOARD_MOBILE_WIDTH]) {
+                    await page.setViewportSize({ width, height: 900 });
+                    await card.scrollIntoViewIfNeeded();
+                    if (width !== DASHBOARD_MOBILE_WIDTH) {
+                        const frame = await dashboardBoundsAsync(card);
+                        expect(frame.height).toBe(desktopHeight);
+                    }
+                    const picture = await dashboardBoundsAsync(scene);
+                    const lastRow = await dashboardBoundsAsync(caption);
+                    const bottom = picture.y + picture.height - lastRow.y - lastRow.height;
+                    const touchButton = width === DASHBOARD_MOBILE_WIDTH && percent === '100';
+                    expect(bottom).toBeCloseTo(touchButton ? 0 : lastRow.x - picture.x, 0);
+                    const labels = await dashboardBoundsAsync(card.locator('.dashboard-fasting-card__labels'));
+                    const marker = await dashboardBoundsAsync(card.locator('.dashboard-fasting-card__marker'));
+                    const bar = await dashboardBoundsAsync(track);
+                    expect(marker.x).toBeGreaterThanOrEqual(labels.x);
+                    expect(marker.x + marker.width).toBeLessThanOrEqual(labels.x + labels.width);
+                    expect(bar.x - labels.x).toBeCloseTo(labels.x + labels.width - bar.x - bar.width, 0);
+                    const [gap, token] = await card.locator('h3').evaluate(title => {
+                        const style = getComputedStyle(title);
+                        return [style.columnGap, style.getPropertyValue('--fd-space-card-item-gap').trim()] as const;
+                    });
+                    expect(gap).toBe(token);
+                    expect(Number.parseFloat(gap)).toBeGreaterThan(0);
+                }
             });
         }
     }

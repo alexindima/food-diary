@@ -175,7 +175,7 @@ Below 768px, cards in the signed-in app inherit their inner spacing from the vie
 | Space                                        | Modern | Classic | Token                                 |
 | -------------------------------------------- | ------ | ------- | ------------------------------------- |
 | Authenticated page sides                     | 8px    | 8px     | `--fd-layout-page-horizontal-padding` |
-| Dashboard meal entry to visible button edges | 6px    | 8px     | `--fd-space-meal-entry-inset`         |
+| Dashboard meal entry to visible button edges | 6px    | 8px     | `--fd-space-card-inset-x`             |
 | Dashboard nutrient button sides              | 8px    | 8px     | `--fd-space-xs`                       |
 | Card sides                                   | 6px    | 8px     | `--fd-space-card-padding-x`           |
 | Card top and bottom                          | 6px    | 8px     | `--fd-space-card-padding-y`           |
@@ -186,7 +186,7 @@ Below 768px, cards in the signed-in app inherit their inner spacing from the vie
 
 Set the phone inset once per style with `--fd-space-phone-card-inset`. The card axes, nested nutrient panels and meal entry share it. Keep `--fd-space-phone-page-card-gap` independent so tighter content preserves the spacing between cards. Measure from the inside edge of the border to the visible control. If the bottom action has a transparent touch area, subtract its lower half from the inset and keep the full hit target.
 
-Below 768px the authenticated app viewport sets the shared page gutter for all pages, including those outside `fd-compact-cards`. Use it once in the page header and body. In stacked dashboard meal entry, `--fd-space-meal-entry-stacked-bottom` accounts for the space below the centered 28px surface inside the 40px target.
+Below 768px the authenticated app viewport sets the shared page gutter for all pages, including those outside `fd-compact-cards`. Use it once in the page header and body. In stacked dashboard meal entry, `--fd-space-card-action-xxs-bottom` accounts for the space below the centered 28px surface inside the 40px target.
 
 Let the card own its insets. For a heading with a full-height action use `--fd-card-padding-top: var(--fd-space-card-action-top)` on `fd-ui-card`. Center the title beside the action. Use a single gap at each divider. Avoid stacking wrapper padding, default paragraph margins and a row minimum height. Let short empty states fit their content, reserving a chart height only where a chart needs it. Use the same tokens for skeletons.
 
@@ -208,29 +208,36 @@ Use `--fd-space-dashboard-card-inset` as the source for the dashboard body, incl
 - Apply the inset once per edge. Keep the timeline's row allowance and the compensation for transparent touch targets. Scope those calculations to the same element as their input variables.
 - Check both themes across 767px and 768px. Override the dashboard inset temporarily in the browser to catch local padding overrides in cards, editors and skeletons.
 
+### Shared spacing inside cards
+
+Use the existing card tokens before defining a new role. Cards share the same spacing scale in both styles. Use the themed header and content gaps when a section should follow the density of its parent.
+
+- Choose `--fd-space-card-tight-gap`, `--fd-space-card-inline-gap`, `--fd-space-card-action-gap` and `--fd-space-card-item-gap` for small details, neighboring labels, related actions and the space between an icon and its title.
+- Use `--fd-space-card-section-gap` where a stable interval separates groups. Use `--fd-space-card-compact-gap` for intervals that shrink on phones. Compose two gaps with addition or subtraction when an adjacent control already contributes part of an inset.
+- Use the matching `--fd-space-card-action-*-bottom` for a centered surface inside a larger touch target. Keep calculations in `fd-card-action-insets` alongside the variables they depend on.
+- Keep geometry specific to an illustration, plot or timer with the component. Share the layout with its loading placeholder. Reserve global theme tokens for reusable roles.
+- Stylelint checks margins, padding, gaps and control overrides in the meal composer, setup, summary and fasting cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
+
 ### Meal entry spacing
 
-Use `--fd-space-meal-entry-*` for the composer and its projected actions. Use `--fd-space-card-*` for shared card layout. Define values for Modern and Classic in `fd-ui-style-spacing-token` and emit them in `design-tokens.scss`. Keep the spacing scale and arithmetic there. Avoid generic gap utilities such as `fd-gap-xs` in the templates.
+Use `--fd-space-card-inset-x` and `--fd-space-card-inset-y` on phones and `--fd-space-dashboard-card-inset` on desktop for the row edges and divider. Use the same action gap for the camera, microphone and their combined width.
 
-- Use `--fd-space-meal-entry-inset` on phones and `--fd-space-meal-entry-padding` on desktop for the row edges and both sides of a vertical divider. Use `content-gap` between groups, `action-gap` for the camera and microphone and their combined width, and `compact-gap` and `tight-inset` for smaller details.
-- Keep the stacked layout in one mixin. On phones the row gap separates the capture controls from the divider. The manual button's target provides the space below the divider. Apply extra padding there only from 768px up. Container width selects the layout independently of phone density.
-- Stylelint checks margins, padding, gaps and spacing overrides in `ai-input-bar.scss` and `ai-input-action-bar.scss` via `spacingTokenPrefixes`. Allow resets, automatic margins and the one-border overlap of the attached result panel. Add the same check when migrating another card.
-- Compare the dashboard at 555px and 556px in both styles. With 8px page gutters the container crosses 540px. The actions must stay on the second row at the same height until the layout changes at a container width of 620px.
+- Keep the stacked layout in one mixin. The row gap separates the capture controls from the divider. The manual button's target provides the space below the divider. Apply extra padding there only from 768px up.
+- Compare 555px and 556px in both styles. With 8px page gutters the container crosses 540px. The actions stay on the second row at the same height until the layout changes at a container width of 620px.
 
 ### Dashboard goal setup spacing
 
-Use the shared compact card padding and `--fd-space-card-compact-gap` above the desktop action. Use `--fd-space-dashboard-setup-*` for the hint, dismiss control, illustration clearance and gap between the button and progress label. Stylelint checks spacing and positioned insets. Keep primitive spacing utilities out of the template.
-
-Use the compact layout on phones and in desktop cards narrower than 540px. Crossing 540px inside a phone must keep the same illustration, text size and button density. Keep illustration sizes and matching text clearance together in `fd-dashboard-setup-spacing`. On phones align the bottom of the visible button with the side inset without shrinking its touch target. Check the first and resumed steps in both styles.
+Use compact card padding and the compact gap above the desktop action. Keep the illustration width and text clearance together in the component. Use the compact layout on phones and in desktop cards narrower than 540px. On phones align the visible button with the side inset while keeping its touch target. Check the first and resumed steps in both styles.
 
 ### Day summary and day pulse spacing
 
-Use `--fd-space-card-*` for shared card insets and headings, and `--fd-space-day-summary-*` for the chart, pulse, empty state and nutrient details. Keep the two UI styles in `fd-ui-style-spacing-token`. The summary and its loading skeleton share the `fd-day-summary-spacing` mixin from `design-tokens.scss`. It scopes layout formulas to the card. Keep tokens used by hints in the theme scope because the overlay renders outside the card.
+The chart and skeleton share `stacked-chart.spacing` and `stacked-chart.layout`. Resolve container units and percentages against the consuming grid. Keep the plot inset at half the slider thumb width. The summary owns the body height shared by data, details and placeholders. The pulse owns its trace height. Hints use shared spacing because the overlay renders outside the card.
 
-- Use the same chart inset and row gap in both layouts. The stacked chart and skeleton share `stacked-chart.layout`. Keep container units and percentage gaps in the tokens so they resolve against the consuming grid.
-- Keep the pulse track inset equal to half the slider thumb width. Changing the meal row padding must leave that alignment intact.
-- Stylelint checks the shared summary and dashboard skeleton styles. Use the themed spacing tokens directly, including in shorthand and button overrides. Template checks reject primitive spacing utilities.
-- Compare both styles on phones and desktop with zero, one and several meals. Include the nutrient details, the loading state and the transition at 768px.
+Compare both styles on phones and desktop with zero, one and several meals. Include the nutrient details, the loading state and the transition at 768px.
+
+### Dashboard fasting card spacing
+
+The timer, plan, check-in and placeholder use the shared heights in `_fasting-layout.scss`. Narrow columns may move the action below the progress bar without changing card height. Keep the time labels aligned with the content edges. Inset the progress bar on both sides so the marker stays inside at 0% and 100%. Check the icon gap, the cycle day on narrow phones and the 480px container boundary in both styles.
 
 ## Initial Page Loading
 

@@ -58,8 +58,6 @@
         --fd-space-card-padding-y: var(--fd-space-dashboard-card-inset);
 
         @media #{variables.$media-phone-up} {
-            --fd-space-meal-entry-padding: var(--fd-space-dashboard-card-inset);
-
             // A centered 32px marker already contributes 12px inside a 56px meal row.
             --fd-space-dashboard-meal-list-edge: max(
                 0px,
@@ -71,7 +69,6 @@
             --fd-space-dashboard-card-inset: var(--fd-space-phone-card-inset);
             --fd-space-card-inset-x: var(--fd-space-dashboard-card-inset);
             --fd-space-card-inset-y: var(--fd-space-dashboard-card-inset);
-            --fd-space-meal-entry-inset: var(--fd-space-dashboard-card-inset);
             --fd-space-dashboard-meal-list-edge: var(--fd-space-micro);
             @include design-tokens.fd-card-action-insets;
         }

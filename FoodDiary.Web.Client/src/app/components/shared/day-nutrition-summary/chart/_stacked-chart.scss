@@ -1,3 +1,10 @@
+// Both the chart and its skeleton reserve the same space around the ring.
+@mixin spacing {
+    --chart-rows: clamp(42px, 10cqi, 76px);
+    row-gap: var(--chart-rows);
+    padding-block: var(--fd-space-card-action-gap);
+}
+
 // Reserve the same rows while loading and allow long values to wrap once loaded.
 @mixin layout {
     --scale: clamp(182px, 60cqi, 226px);
@@ -8,15 +15,17 @@
         'protein fats'
         'core core'
         'carbs fiber';
-    gap: var(--fd-space-day-summary-stacked-row-gap) var(--fd-space-day-summary-stacked-column-gap);
+    --ring-clearance: 30px;
+    --lane-separation: 6%;
+    gap: var(--ring-clearance) var(--lane-separation);
     padding: 0;
 
     @container compact-day (width < 534px) {
         --nutrient-row: minmax(calc(70px + 2 * var(--fd-space-card-padding-y)), auto);
-        row-gap: var(--fd-space-day-summary-phone-row-gap);
+        --ring-clearance: calc(2 * var(--fd-space-card-section-gap));
     }
 
     @container (width < 310px) {
-        column-gap: var(--fd-space-day-summary-narrow-column-gap);
+        --lane-separation: 4%;
     }
 }

@@ -1,6 +1,6 @@
 <div class="quick-check">
-    <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
-        <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+    <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
+        <h3 class="fd-ui-card-title fd-row fd-align-center">
             <fd-ui-icon name="favorite_border" />
             {{ 'DASHBOARD.FASTING_CARD.CHECK_IN' | translate }}
         </h3>
@@ -36,7 +36,7 @@
         }
     </div>
 
-    <footer class="fd-row fd-align-center fd-justify-between fd-gap-sm">
+    <footer class="fd-row fd-align-center fd-justify-between">
         <span role="status" [class.quick-check__error]="failed()">
             @if (failed()) {
                 {{ 'DASHBOARD.FASTING_CARD.CHECK_IN_ERROR' | translate }}

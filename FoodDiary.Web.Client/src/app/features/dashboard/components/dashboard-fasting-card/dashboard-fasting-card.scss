@@ -1,6 +1,8 @@
 @use 'variables' as variables;
 @use './fasting-layout' as layout;
 
+@include layout.heading;
+
 :host {
     display: block;
     width: 100%;
@@ -8,12 +10,12 @@
 }
 .dashboard-fasting-card-shell {
     --phase-color: var(--fd-color-primary);
-    --scene-height: 11.875rem;
+    --scene-height: #{layout.$scene-height};
     display: grid;
     grid-template-rows: var(--scene-height) minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
-    block-size: 19.25rem;
+    block-size: layout.$height;
     border: var(--fd-border-strong);
     border-radius: var(--fd-radius-card);
     background: var(--fd-bg-card-surface);
@@ -33,11 +35,11 @@ button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--fd-space-xs);
-    min-height: 2.375rem;
+    gap: var(--fd-space-card-item-gap);
+    min-height: var(--fd-size-control-toolbar);
     border: none;
     border-radius: var(--fd-radius-button);
-    padding: 0 var(--fd-space-sm);
+    padding: 0 var(--fd-space-card-compact-gap);
     background: transparent;
     color: inherit;
     font-family: inherit;
@@ -45,8 +47,8 @@ button {
     font-weight: var(--fd-font-weight-medium);
     cursor: pointer;
     &:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 2px;
+        outline: var(--fd-border-width-strong) solid currentColor;
+        outline-offset: var(--fd-outline-offset);
     }
 }
 .dashboard-fasting-card {
@@ -57,7 +59,7 @@ button {
         flex-direction: column;
         align-items: flex-start;
         justify-content: space-between;
-        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x) var(--fd-space-lg);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         color: var(--fd-color-white);
         background: var(--fd-color-slate-900);
         text-shadow: 0 1px 5px color-mix(in srgb, var(--fd-color-slate-900) 32%, transparent);
@@ -67,19 +69,31 @@ button {
         h3 {
             color: inherit;
             margin: 0;
+            white-space: nowrap;
         }
         fd-fasting-panorama {
             z-index: -1;
         }
     }
     &__protocol {
-        border-left: 1px solid color-mix(in srgb, var(--fd-color-white) 35%, transparent);
-        padding-left: var(--fd-space-sm);
-        margin-left: var(--fd-space-xxs);
+        // Keep the last line (cycle day) when the optional ratio no longer fits beside it.
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-end;
+        row-gap: var(--fd-space-card-inline-gap);
+        max-block-size: 1lh;
+        overflow: clip;
+        border-left: var(--fd-border-width) solid color-mix(in srgb, var(--fd-color-white) 35%, transparent);
+        padding-left: var(--fd-space-card-compact-gap);
+        margin-left: var(--fd-space-card-inline-gap);
         font-size: var(--fd-text-body-sm-size);
         font-weight: var(--fd-font-weight-medium);
         line-height: 1.15;
-        white-space: nowrap;
+    }
+    &__timer > span,
+    &__mark,
+    &__summary {
+        gap: var(--fd-space-card-item-gap);
     }
     &__plan,
     &__open {
@@ -92,7 +106,7 @@ button {
     &__timer {
         flex-direction: column;
         align-items: flex-start;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         padding: 0;
         line-height: 1.2;
         text-shadow: inherit;
@@ -116,13 +130,14 @@ button {
     &__mark {
         font-size: var(--fd-text-body-sm-size);
         font-weight: var(--fd-font-weight-medium);
+        line-height: var(--fd-text-card-meta-line-height);
     }
     &__lower {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--fd-space-sm);
-        padding: var(--fd-space-sm) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        gap: var(--fd-space-card-compact-gap);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         font-size: var(--fd-text-body-sm-size);
         color: var(--fd-color-text-muted);
         b {
@@ -135,7 +150,7 @@ button {
         }
     }
     &__summary b + span {
-        margin-inline-start: var(--fd-space-xxs);
+        margin-inline-start: var(--fd-space-card-inline-gap);
     }
     &__check-in {
         background: color-mix(in srgb, var(--phase-color) 9%, transparent);
@@ -150,11 +165,16 @@ button {
     &__track {
         position: relative;
         display: flex;
-        gap: clamp(calc(var(--fd-space-xxs) / 2), 0.38cqi, var(--fd-space-xxs));
+        --track-separation: clamp(var(--fd-space-card-tight-gap), 0.38cqi, var(--fd-space-card-inline-gap));
+        gap: var(--track-separation);
+
+        // The marker is centered on either end at 0% and 100%. Keep the time labels aligned with the card.
+        margin-inline: var(--fd-space-card-item-gap);
         block-size: 0.9375rem;
         i {
             position: relative;
             flex-basis: 0;
+            overflow: hidden;
             border-radius: min(3px, var(--fd-radius-sm));
             background: color-mix(in srgb, var(--fd-color-text-muted) 14%, transparent);
             &::before {
@@ -163,7 +183,6 @@ button {
                 width: var(--fill);
                 content: '';
                 background: var(--phase-color);
-                border-radius: inherit;
             }
         }
     }
@@ -176,7 +195,7 @@ button {
     }
     &__labels {
         position: relative;
-        margin-top: var(--fd-space-xs);
+        margin-top: var(--fd-space-card-item-gap);
         font-size: var(--fd-text-caption-size);
         white-space: nowrap;
     }
@@ -201,23 +220,16 @@ button {
 }
 @container (max-width: 480px) {
     .dashboard-fasting-card-shell {
-        --scene-height: 13.375rem;
-        block-size: 23rem;
+        --scene-height: #{layout.$stacked-scene-height};
     }
     .dashboard-fasting-card {
-        &__scene {
-            padding-bottom: calc(var(--fd-space-lg) * 2.5);
-            h3 {
-                font-size: var(--fd-text-body-size);
-            }
-        }
         &__protocol {
             font-size: var(--fd-text-caption-size);
             margin: 0;
-            padding-left: var(--fd-space-xs);
+            padding-left: var(--fd-space-card-item-gap);
         }
         &__plan {
-            padding-inline: var(--fd-space-xs);
+            padding-inline: var(--fd-space-card-item-gap);
             fd-ui-icon {
                 display: none;
             }
@@ -225,6 +237,7 @@ button {
         &__lower {
             grid-template-columns: minmax(0, 1fr);
             grid-template-rows: minmax(0, 1fr) auto auto;
+            row-gap: var(--fd-space-card-inline-gap);
         }
         &__summary {
             justify-content: space-between;
@@ -232,21 +245,25 @@ button {
         &__check-in {
             grid-row: 3;
         }
+        &__scale {
+            padding-top: var(--fd-space-card-action-gap);
+        }
         &__track {
             block-size: 0.8125rem;
         }
         &__labels {
+            margin-top: var(--fd-space-card-inline-gap);
             font-size: var(--fd-text-body-xs-size);
         }
     }
 }
 @container (max-width: 350px) {
+    .dashboard-fasting-card__scene header,
     .dashboard-fasting-card__scene h3 {
-        gap: var(--fd-space-xxs);
-        font-size: var(--fd-text-body-sm-size);
+        gap: var(--fd-space-card-inline-gap);
     }
-    .dashboard-fasting-card__lower {
-        font-size: var(--fd-text-body-sm-size);
+    .dashboard-fasting-card__protocol {
+        padding-left: var(--fd-space-card-inline-gap);
     }
     .dashboard-fasting-card__scene h3 fd-ui-icon {
         display: none;
@@ -260,20 +277,11 @@ button {
     .dashboard-fasting-card__summary {
         font-size: var(--fd-text-caption-size);
     }
-    .dashboard-fasting-card__scene h3.dashboard-fasting-card__cycle {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .dashboard-fasting-card__cycle .dashboard-fasting-card__protocol {
-        padding-inline-start: 0;
-        border-left: none;
-    }
 }
 
 @media #{variables.$media-phone} {
     .dashboard-fasting-card-shell {
-        --scene-height: 9.75rem;
-        --check-in-inset: calc((var(--fd-size-control-touch) - var(--fd-size-control-sm)) / 2);
+        --scene-height: #{layout.$phone-scene-height};
         block-size: layout.$phone-height;
     }
 
@@ -285,14 +293,16 @@ button {
     }
 
     .dashboard-fasting-card__scene {
-        padding-block: var(--fd-space-card-action-top) var(--fd-space-card-padding-y);
-        h3 {
-            font-size: var(--fd-text-card-title-size);
+        padding-block-start: var(--fd-space-card-action-top);
+
+        // The centered button surface already leaves space below it inside the touch target.
+        &:has(> .dashboard-fasting-card__open) {
+            padding-block-end: 0;
         }
     }
 
     .dashboard-fasting-card__timer {
-        gap: var(--fd-space-micro);
+        gap: var(--fd-space-card-tight-gap);
         &:active fd-ui-icon {
             opacity: 1;
         }
@@ -336,13 +346,12 @@ button {
     }
 
     .dashboard-fasting-card__lower {
-        padding-block: var(--fd-space-card-padding-y);
-        row-gap: var(--fd-space-xxs);
+        row-gap: var(--fd-space-card-inline-gap);
         align-content: space-between;
     }
 
     .dashboard-fasting-card__check-in {
-        --button-inset: var(--check-in-inset);
+        --button-inset: calc((var(--fd-size-control-touch) - var(--fd-size-control-sm)) / 2);
         min-height: var(--fd-size-control-touch);
         &::before {
             background: color-mix(in srgb, var(--phase-color) 9%, transparent);
@@ -352,29 +361,22 @@ button {
         }
     }
 
-    .dashboard-fasting-card__track {
-        // Keep the marker inside the content edges even at 0% and 100%.
-        margin-inline: var(--fd-space-xs);
-        i {
-            overflow: hidden;
-            &::before {
-                border-radius: 0;
-            }
-        }
-    }
-
     .dashboard-fasting-card__labels {
-        margin-top: var(--fd-space-xxs);
+        margin-top: var(--fd-space-card-inline-gap);
     }
 
     @container (max-width: 480px) {
+        .dashboard-fasting-card-shell {
+            --scene-height: #{layout.$phone-stacked-scene-height};
+        }
+
         .dashboard-fasting-card__lower {
             grid-template-rows: auto auto auto;
-            padding-bottom: calc(var(--fd-space-card-padding-y) - var(--check-in-inset));
+            padding-bottom: var(--fd-space-card-action-sm-bottom);
         }
 
         .dashboard-fasting-card__scale {
-            padding-top: var(--fd-space-xs);
+            padding-top: var(--fd-space-card-item-gap);
         }
     }
 }

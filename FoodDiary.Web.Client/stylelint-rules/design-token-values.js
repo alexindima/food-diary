@@ -87,7 +87,7 @@ const report = ({ result, declaration, message }) => {
 const spacingOverride = /^--(?:fd-space-|(?:[\w-]+-)?(?:padding|margin|gap)(?:-|$))/;
 const spacingReset = /^(?:0(?:\.0+)?(?:px|r?em|%)?|auto|inherit|initial|unset|revert|revert-layer)$/;
 
-const checkThemedSpacing = (property, value, prefixes) => {
+const checkThemedSpacing = (property, value, prefixes, variables) => {
     // Adjacent panels share one border. Its offset tracks the stroke width, independent of spacing.
     if (property === 'margin-top' && /^calc\(0px\s+-\s+var\(--fd-border-width\)\)$/.test(value)) {
         return null;
@@ -96,16 +96,21 @@ const checkThemedSpacing = (property, value, prefixes) => {
     // Validate every shorthand item so a valid token or zero cannot mask a literal in another position.
     const items = value
         .trim()
-        .replaceAll(/var\(\s*(--[\w-]+)\s*\)/g, (match, token) => (prefixes.some(prefix => token.startsWith(prefix)) ? '0' : match));
+        .replaceAll(/var\(\s*(--[\w-]+)\s*\)/g, (match, token) =>
+            prefixes.some(prefix => token.startsWith(prefix)) || variables.includes(token) ? '\0' : match,
+        )
+        // Sums and differences of two approved gaps can express a compound inset.
+        .replaceAll(/calc\(\0\s+[+-]\s+\0\)/g, '\0')
+        .replaceAll('\0', '0');
     return items.split(/\s+/).every(item => spacingReset.test(item)) ? null : messages.themedSpacing(property, prefixes);
 };
 
 const isSpacingProperty = (property, checkInsets) =>
     spacingProperties.has(property) || spacingOverride.test(property) || (checkInsets && /^inset(?:-|$)/.test(property));
 
-const checkSpacing = (property, value, { spacingTokenPrefixes, checkInsets }) => {
+const checkSpacing = (property, value, { spacingTokenPrefixes, spacingVariables = [], checkInsets }) => {
     if (spacingTokenPrefixes && isSpacingProperty(property, checkInsets)) {
-        return checkThemedSpacing(property, value, spacingTokenPrefixes);
+        return checkThemedSpacing(property, value, spacingTokenPrefixes, spacingVariables);
     }
 
     if (!spacingProperties.has(property)) {

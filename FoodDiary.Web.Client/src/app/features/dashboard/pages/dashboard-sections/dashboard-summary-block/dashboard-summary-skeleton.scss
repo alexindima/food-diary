@@ -10,10 +10,9 @@
     grid-template-columns: 26% 1fr 26%;
     grid-template-rows: repeat(2, clamp(108px, 17.5cqi, 121px));
     grid-template-areas: 'protein core fats' 'carbs core fiber';
-    row-gap: var(--fd-space-day-summary-chart-row-gap);
+    @include stacked-chart.spacing;
     max-width: 750px;
     margin-inline: auto;
-    padding-block: var(--fd-space-day-summary-chart-inset);
 }
 
 .ring {
@@ -26,7 +25,7 @@
 
 .pulse,
 .pulse-copy {
-    gap: var(--fd-space-day-summary-section-gap);
+    gap: var(--fd-space-card-section-gap);
 }
 
 .pulse {

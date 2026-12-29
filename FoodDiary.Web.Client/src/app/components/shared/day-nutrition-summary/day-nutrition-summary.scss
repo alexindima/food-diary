@@ -1,9 +1,6 @@
-@use 'design-tokens';
 @use 'variables' as variables;
 
 :host {
-    @include design-tokens.fd-day-summary-sizes;
-    @include design-tokens.fd-day-summary-spacing;
     display: block;
     min-width: 0;
     container: day / inline-size;
@@ -37,15 +34,15 @@
 }
 
 .summary-help {
-    gap: var(--fd-space-day-summary-inline-gap);
+    gap: var(--fd-space-card-inline-gap);
 }
 
 .day-summary {
-    --heading-height: calc(var(--fd-size-control-compact) - var(--fd-space-day-summary-tight-gap));
+    --heading-height: calc(var(--fd-size-control-compact) - var(--fd-space-card-tight-gap));
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(219px, 26cqi, 253px);
     align-items: stretch;
-    gap: var(--fd-space-day-summary-column-gap);
+    gap: calc(var(--fd-space-card-section-gap) + var(--fd-space-card-item-gap));
     position: relative;
     isolation: isolate;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
@@ -62,26 +59,26 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-day-summary-section-gap);
+    gap: var(--fd-space-card-section-gap);
 }
 
 .day-summary__details {
     // A wrapped title takes space from the body, keeping the whole panel the same height.
-    --body-height: var(--fd-size-day-summary-body);
+    --body-height: 288px;
     --pulse-art-ratio: 210 / 126;
     --pulse-compact-art-width: min(31%, 112px);
     box-sizing: content-box;
-    min-block-size: calc(var(--heading-height) + var(--fd-space-day-summary-content-gap) + var(--body-height));
+    min-block-size: calc(var(--heading-height) + var(--fd-space-card-item-gap) + var(--body-height));
     container: side / inline-size;
-    padding-inline-start: var(--fd-space-day-summary-panel-inset);
+    padding-inline-start: calc(var(--fd-space-card-section-gap) + var(--fd-space-card-action-gap));
     border-inline-start: 1px solid var(--line);
-    gap: var(--fd-space-day-summary-content-gap);
+    gap: var(--fd-space-card-item-gap);
 }
 
 .heading {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-day-summary-heading-gap);
+    gap: var(--fd-space-card-action-gap);
     min-height: var(--heading-height);
     flex-shrink: 0;
     h2,
@@ -135,7 +132,7 @@
 .legend-keys {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-day-summary-heading-gap);
+    gap: var(--fd-space-card-action-gap);
     white-space: nowrap;
 }
 .goal-dash,
@@ -146,7 +143,7 @@
     border-block-start: var(--fd-border-width) dashed currentColor;
 }
 .hatch {
-    margin-inline-start: var(--fd-space-day-summary-content-gap);
+    margin-inline-start: var(--fd-space-card-item-gap);
     height: 9px;
     background: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 4px);
 }
@@ -230,49 +227,49 @@
 @container day (688px <= width < 775px) {
     .day-summary {
         grid-template-columns: minmax(0, 1fr) clamp(200px, 29cqi, 219px);
-        gap: var(--fd-space-day-summary-content-gap);
-        padding-inline: var(--fd-space-day-summary-compact-inset);
+        gap: var(--fd-space-card-item-gap);
+        padding-inline: var(--fd-space-card-section-gap);
     }
     .day-summary__details {
-        padding-inline-start: var(--fd-space-day-summary-content-gap);
+        padding-inline-start: var(--fd-space-card-item-gap);
     }
 }
 
 // Keep the bottom row of nutrients and the current meal on the same baseline.
 @container desktop-day (width >= 688px) {
     .day-summary__details {
-        --body-height: var(--fd-size-day-summary-body-desktop);
+        --body-height: 276px;
     }
 }
 
 @container day (width < 688px) {
     .day-summary {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-day-summary-stacked-gap);
+        gap: calc(var(--fd-space-card-section-gap) + var(--fd-space-card-tight-gap));
     }
     .day-summary__details {
-        --body-height: var(--fd-size-day-summary-body-stacked);
+        --body-height: 160px;
         border-inline-start: 0;
         padding-inline-start: 0;
-        padding-block-start: var(--fd-space-day-summary-stacked-gap);
+        padding-block-start: calc(var(--fd-space-card-section-gap) + var(--fd-space-card-tight-gap));
         border-block-start: 1px solid var(--line);
     }
 }
 
 @container day (width < 534px) {
     .day-summary {
-        padding: var(--fd-space-day-summary-compact-inset);
-        gap: var(--fd-space-day-summary-group-gap);
+        padding: var(--fd-space-card-section-gap);
+        gap: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));
     }
     .day-summary__details {
-        --body-height: var(--fd-size-day-summary-body-narrow);
-        padding-block-start: var(--fd-space-day-summary-content-gap);
+        --body-height: 230px;
+        padding-block-start: var(--fd-space-card-item-gap);
     }
     .overview {
-        gap: var(--fd-space-day-summary-content-gap);
+        gap: var(--fd-space-card-item-gap);
     }
     .heading {
-        gap: var(--fd-space-day-summary-inline-gap);
+        gap: var(--fd-space-card-inline-gap);
     }
     .heading h2,
     .heading h3 {
@@ -281,7 +278,7 @@
 }
 @container day (width < 360px) {
     .day-summary {
-        padding-inline: var(--fd-space-day-summary-content-gap);
+        padding-inline: var(--fd-space-card-item-gap);
     }
     .heading h2,
     .heading h3 {
@@ -329,7 +326,7 @@
     }
     .pulse-progress {
         align-items: center;
-        gap: var(--fd-space-day-summary-inline-gap);
+        gap: var(--fd-space-card-inline-gap);
         margin-inline-start: auto;
         color: var(--sub);
         font-size: var(--fd-text-body-micro-size);
@@ -354,13 +351,13 @@
     }
     .info {
         --fd-button-justify-content: flex-start;
-        margin-inline-start: var(--fd-space-day-summary-content-gap);
+        margin-inline-start: var(--fd-space-card-item-gap);
     }
     .overview {
         --heading-height: var(--fd-size-control-touch);
 
         // The raised row keeps its original slot. Reclaim 4px above the chart.
-        gap: var(--fd-space-day-summary-chart-heading-gap);
+        gap: calc(var(--fd-space-card-heading-gap) - var(--fd-space-card-inline-gap));
     }
 }
 
@@ -383,7 +380,7 @@
 
         .heading {
             min-height: 0;
-            padding-block-start: var(--fd-space-day-summary-inline-gap);
+            padding-block-start: var(--fd-space-card-inline-gap);
         }
 
         .body {
@@ -411,7 +408,7 @@
 @container compact-day (width < 534px) {
     // Reserve space for the empty metric breakdown.
     .day-summary__details--empty {
-        --body-height: var(--fd-size-day-summary-body-empty);
+        --body-height: 112px;
     }
 }
 
@@ -420,9 +417,9 @@
         --fd-button-text-padding-x: 0;
     }
     .legend-keys {
-        gap: var(--fd-space-day-summary-inline-gap);
+        gap: var(--fd-space-card-inline-gap);
     }
     .hatch {
-        margin-inline-start: var(--fd-space-day-summary-inline-gap);
+        margin-inline-start: var(--fd-space-card-inline-gap);
     }
 }

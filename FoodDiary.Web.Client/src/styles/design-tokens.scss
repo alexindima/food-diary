@@ -747,16 +747,6 @@ $fd-theme-design-tokens: (
             phone-card-heading-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             phone-card-action-top: fd-token(spacing, xxs),
             dashboard-card-inset: fd-token(spacing, sm),
-            meal-entry-padding: fd-token(spacing, sm),
-            meal-entry-content-gap: fd-token(spacing, xs),
-            meal-entry-action-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
-            meal-entry-compact-gap: fd-token(spacing, xxs),
-            meal-entry-tight-inset: fd-token(spacing, micro),
-            dashboard-setup-inset: fd-token(spacing, xxs),
-            dashboard-setup-action-gap: fd-token(spacing, xs),
-            day-summary-inline-gap: fd-token(spacing, xxs),
-            day-summary-content-gap: fd-token(spacing, xs),
-            day-summary-pulse-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             page-card-gap: clamp(16px, 3vw, 24px),
             actions-gap: fd-token(spacing, sm),
             page-section-gap: clamp(24px, 4vw, 40px),
@@ -914,16 +904,6 @@ $fd-theme-design-tokens: (
             phone-card-heading-gap: fd-token(spacing, xxs),
             phone-card-action-top: fd-token(spacing, micro),
             dashboard-card-inset: fd-token(spacing, sm),
-            meal-entry-padding: fd-token(spacing, sm),
-            meal-entry-content-gap: fd-token(spacing, xs),
-            meal-entry-action-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
-            meal-entry-compact-gap: fd-token(spacing, xxs),
-            meal-entry-tight-inset: fd-token(spacing, micro),
-            dashboard-setup-inset: fd-token(spacing, xxs),
-            dashboard-setup-action-gap: fd-token(spacing, xs),
-            day-summary-inline-gap: fd-token(spacing, xxs),
-            day-summary-content-gap: fd-token(spacing, xs),
-            day-summary-pulse-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             page-card-gap: clamp(12px, 1.8vw, 16px),
             actions-gap: fd-token(spacing, xs),
             page-section-gap: clamp(16px, 2.5vw, 24px),
@@ -2063,112 +2043,29 @@ $fd-theme-design-tokens: (
     }
 }
 
-@mixin fd-dashboard-setup-spacing {
-    --fd-size-dashboard-setup-target: 154px;
-    --fd-size-dashboard-setup-narrow-target: min(28cqi, 108px);
-    --fd-space-dashboard-setup-dismiss: var(--fd-size-control-touch);
-    --fd-space-dashboard-setup-copy-end: calc(var(--fd-size-dashboard-setup-target) + var(--fd-space-dashboard-setup-dismiss));
-    --fd-space-dashboard-setup-narrow-copy-end: var(--fd-size-dashboard-setup-narrow-target);
-
-    // Align the solid button surface with the side inset while preserving its full touch target.
-    --fd-space-dashboard-setup-action-bottom: calc(
-        var(--fd-space-card-padding-x) - (var(--fd-button-touch-min-size) - var(--fd-size-control-sm)) / 2
-    );
-}
-
-// Reserve space for the pulse or metric details independently of the plotted line.
-@mixin fd-day-summary-sizes {
-    --fd-size-day-summary-body: 288px;
-    --fd-size-day-summary-body-desktop: 276px;
-    --fd-size-day-summary-body-stacked: 160px;
-    --fd-size-day-summary-body-narrow: 230px;
-    --fd-size-day-summary-body-empty: 112px;
-    --fd-size-day-summary-pulse-trace: 119px;
-    --fd-size-day-summary-pulse-trace-stacked: 110px;
-    --fd-size-day-summary-pulse-trace-narrow: 91px;
-    --fd-size-day-summary-pulse-trace-phone: 73px;
-}
-
-// Shared by the loaded card and its skeleton. Keep container-relative values
-// unregistered so cqi and percentages resolve where each gap is consumed.
-@mixin fd-day-summary-spacing {
-    --fd-space-day-summary-column-gap: #{fd-token(spacing, sm) + fd-token(spacing, xs)};
-    --fd-space-day-summary-panel-inset: #{fd-token(spacing, sm) + fd-token(spacing, xxs) + fd-token(spacing, micro)};
-    --fd-space-day-summary-stacked-gap: #{fd-token(spacing, sm) + fd-token(spacing, micro)};
-    --fd-space-day-summary-section-gap: var(--fd-space-sm);
-    --fd-space-day-summary-group-gap: #{fd-token(spacing, xs) + fd-token(spacing, micro)};
-    --fd-space-day-summary-heading-gap: #{fd-token(spacing, xxs) + fd-token(spacing, micro)};
-    --fd-space-day-summary-tight-gap: var(--fd-space-micro);
-    --fd-space-day-summary-wide-gap: var(--fd-space-lg);
-    --fd-space-day-summary-compact-inset: var(--fd-space-sm);
-    --fd-space-day-summary-empty-gap: var(--fd-space-md);
-    --fd-space-day-summary-chart-heading-gap: calc(var(--fd-space-card-heading-gap) - var(--fd-space-day-summary-inline-gap));
-    --fd-space-day-summary-chart-row-gap: clamp(
-        #{fd-token(spacing, sm) * 3.5},
-        10cqi,
-        #{fd-token(spacing, sm) * 6 + fd-token(spacing, xxs)}
-    );
-    --fd-space-day-summary-chart-inset: #{fd-token(spacing, xxs) + fd-token(spacing, micro)};
-    --fd-space-day-summary-stacked-row-gap: #{fd-token(spacing, sm) * 2.5};
-    --fd-space-day-summary-stacked-column-gap: 6%;
-    --fd-space-day-summary-phone-row-gap: #{fd-token(spacing, sm) * 2};
-    --fd-space-day-summary-narrow-column-gap: 4%;
-    --fd-space-day-summary-balance-inset: 4.3cqi;
-    --fd-space-day-summary-nutrient-inset: clamp(10px, 2cqi, 15px);
-    --fd-space-day-summary-pulse-inset: var(--fd-space-sm);
-    --fd-space-day-summary-pulse-compact-inset: var(--fd-space-day-summary-group-gap);
-    --fd-space-day-summary-pulse-track-inset: var(--fd-space-sm);
-}
-
-// Emit equal dashboard values once in the shared scope. A theme-specific edit
-// automatically moves that property back into the individual style selectors.
-@mixin fd-emit-dashboard-spacing($style: null) {
-    $properties: (
-        --fd-space-dashboard-card-inset: dashboard-card-inset,
-        --fd-space-meal-entry-padding: meal-entry-padding,
-        --fd-space-meal-entry-content-gap: meal-entry-content-gap,
-        --fd-space-meal-entry-action-gap: meal-entry-action-gap,
-        --fd-space-meal-entry-compact-gap: meal-entry-compact-gap,
-        --fd-space-meal-entry-tight-inset: meal-entry-tight-inset,
-        --fd-space-dashboard-setup-inset: dashboard-setup-inset,
-        --fd-space-dashboard-setup-action-gap: dashboard-setup-action-gap,
-        --fd-space-day-summary-inline-gap: day-summary-inline-gap,
-        --fd-space-day-summary-content-gap: day-summary-content-gap,
-        --fd-space-day-summary-pulse-gap: day-summary-pulse-gap,
-    );
-
-    @each $property, $name in $properties {
-        $classic: fd-ui-style-spacing-token(classic, $name);
-        $modern: fd-ui-style-spacing-token(modern, $name);
-
-        @if not $style and $classic == $modern {
-            #{$property}: $classic;
-        } @else if $style and $classic != $modern {
-            #{$property}: fd-ui-style-spacing-token($style, $name);
-        }
-    }
-}
-
 // Resolve touch compensation where the card insets are set. Inherited custom
 // properties would otherwise keep the values computed on the theme root.
 @mixin fd-card-action-insets {
     // A compact outline action has a 36px surface centered in a 44px touch target.
     --fd-space-card-action-bottom: calc(var(--fd-space-card-inset-y) - (var(--fd-size-control-touch) - var(--fd-size-control-compact)) / 2);
+    --fd-space-card-action-sm-bottom: calc(var(--fd-space-card-inset-y) - (var(--fd-size-control-touch) - var(--fd-size-control-sm)) / 2);
 
-    // The centered manual surface already leaves half the target-height difference below it.
-    --fd-space-meal-entry-stacked-bottom: calc(
-        var(--fd-space-meal-entry-inset) - (var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2
-    );
+    // The 28px action surface is centered in a 40px target.
+    --fd-space-card-action-xxs-bottom: calc(var(--fd-space-card-inset-y) - (var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2);
 }
 
 @mixin fd-emit-shared-ui-variables($selector) {
     #{$selector} {
-        @include fd-emit-dashboard-spacing;
         --fd-space-card-inset-x: var(--fd-space-phone-card-inset);
         --fd-space-card-inset-y: var(--fd-space-phone-card-inset);
-        --fd-space-meal-entry-inset: var(--fd-space-phone-card-inset);
+        --fd-space-card-tight-gap: var(--fd-space-micro);
+        --fd-space-card-inline-gap: var(--fd-space-xxs);
+        --fd-space-card-action-gap: calc(var(--fd-space-card-inline-gap) + var(--fd-space-card-tight-gap));
+        --fd-space-card-item-gap: var(--fd-space-xs);
+        --fd-space-card-wide-gap: var(--fd-space-lg);
         --fd-space-card-relaxed-bottom: var(--fd-space-lg);
-        --fd-space-card-compact-gap: var(--fd-space-sm);
+        --fd-space-card-section-gap: var(--fd-space-sm);
+        --fd-space-card-compact-gap: var(--fd-space-card-section-gap);
         --fd-space-card-centered-header-margin: var(--fd-space-sm);
         --fd-space-dashboard-grid-gap: var(--fd-space-page-card-gap);
         --fd-space-dashboard-column-gap: var(--fd-space-page-card-gap);
@@ -2268,7 +2165,7 @@ $fd-theme-design-tokens: (
         --fd-space-phone-page-card-gap: #{fd-ui-style-spacing-token($style, phone-page-card-gap)};
         --fd-space-card-heading-gap: #{fd-ui-style-spacing-token($style, phone-card-heading-gap)};
         --fd-space-card-action-top: #{fd-ui-style-spacing-token($style, phone-card-action-top)};
-        @include fd-emit-dashboard-spacing($style);
+        --fd-space-dashboard-card-inset: #{fd-ui-style-spacing-token($style, dashboard-card-inset)};
 
         --fd-space-card-gap: #{fd-ui-style-spacing-token($style, card-gap)};
         --fd-space-card-padding-x: #{fd-ui-style-spacing-token($style, card-padding-x)};

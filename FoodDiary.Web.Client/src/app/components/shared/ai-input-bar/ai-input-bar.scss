@@ -11,19 +11,19 @@
 
 .ai-input-bar {
     --ai-input-transition: 180ms ease;
-    gap: var(--fd-space-meal-entry-content-gap);
+    gap: var(--fd-space-card-item-gap);
     min-width: 0;
 
     &__row {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        padding: var(--fd-space-meal-entry-padding);
-        gap: var(--fd-space-meal-entry-padding);
+        padding: var(--fd-space-dashboard-card-inset);
+        gap: var(--fd-space-dashboard-card-inset);
 
         @media #{variables.$media-phone} {
-            padding: var(--fd-space-meal-entry-inset);
-            gap: var(--fd-space-meal-entry-inset);
+            padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+            gap: var(--fd-space-card-inset-x);
         }
     }
 
@@ -53,7 +53,7 @@
             &:where(:not(.ai-input-bar__composer--inline)):has(:where(.ai-input-bar__input:focus-visible)) {
                 border-color: var(--ai-entry-ink);
                 outline: var(--fd-border-width) solid var(--ai-entry-ink);
-                box-shadow: 0 0 0 var(--fd-space-meal-entry-compact-gap) var(--fd-bg-ai-button-surface);
+                box-shadow: 0 0 0 var(--fd-space-card-inline-gap) var(--fd-bg-ai-button-surface);
             }
         }
 
@@ -65,12 +65,12 @@
 
     &__actions {
         align-items: center;
-        gap: var(--fd-space-meal-entry-content-gap);
-        padding-inline-start: var(--fd-space-meal-entry-padding);
+        gap: var(--fd-space-card-item-gap);
+        padding-inline-start: var(--fd-space-dashboard-card-inset);
         border-inline-start: var(--fd-border-default);
         --fd-button-height: var(--ai-input-control-size);
-        --fd-button-gap: var(--fd-space-meal-entry-action-gap);
-        --fd-button-text-padding-x: var(--fd-space-meal-entry-action-gap);
+        --fd-button-gap: var(--fd-space-card-action-gap);
+        --fd-button-text-padding-x: var(--fd-space-card-action-gap);
         --fd-button-font-size: var(--fd-text-caption-size);
         --fd-button-font-weight: var(--fd-font-weight-regular);
         --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
@@ -78,14 +78,14 @@
         --fd-button-text-active: var(--fd-color-text);
 
         @media #{variables.$media-phone} {
-            padding-inline-start: var(--fd-space-meal-entry-inset);
+            padding-inline-start: var(--fd-space-card-inset-x);
         }
     }
 
     &__manual-actions {
         flex-shrink: 0;
-        --fd-button-padding-x: var(--fd-space-meal-entry-padding);
-        --fd-button-compact-padding-x: var(--fd-space-meal-entry-content-gap);
+        --fd-button-padding-x: var(--fd-space-card-section-gap);
+        --fd-button-compact-padding-x: var(--fd-space-card-item-gap);
         --fd-button-font-weight: var(--fd-font-weight-semibold);
         --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-primary) 9%, var(--fd-bg-surface-raised));
         --fd-button-secondary-background-hover: color-mix(in srgb, var(--fd-color-primary) 15%, var(--fd-bg-surface-raised));
@@ -102,7 +102,7 @@
 
     &__badge {
         display: inline-block;
-        padding: var(--fd-space-meal-entry-tight-inset) var(--fd-space-meal-entry-action-gap);
+        padding: var(--fd-space-card-tight-gap) var(--fd-space-card-action-gap);
         border-radius: var(--fd-radius-sm);
         background: var(--fd-bg-ai-button-surface);
         font-size: var(--fd-text-helper-size);
@@ -180,7 +180,7 @@
     &__icon {
         color: var(--ai-entry-ink);
         flex-shrink: 0;
-        margin-inline-start: var(--fd-space-meal-entry-compact-gap);
+        margin-inline-start: var(--fd-space-card-inline-gap);
     }
 
     &__input {
@@ -220,7 +220,7 @@
     &__controls {
         position: relative;
         flex-shrink: 0;
-        width: calc(2 * var(--ai-input-control-size) + var(--fd-space-meal-entry-action-gap));
+        width: calc(2 * var(--ai-input-control-size) + var(--fd-space-card-action-gap));
         height: var(--ai-input-control-size);
         @media (prefers-reduced-motion: no-preference) {
             transition: width var(--ai-input-transition);
@@ -238,7 +238,7 @@
         inset-block: 0;
         inset-inline-end: 0;
         display: flex;
-        gap: var(--fd-space-meal-entry-action-gap);
+        gap: var(--fd-space-card-action-gap);
         @media (prefers-reduced-motion: no-preference) {
             transition:
                 opacity var(--ai-input-transition),
@@ -251,7 +251,7 @@
     &__controls--text &__capture {
         visibility: hidden;
         opacity: 0;
-        transform: translateX(var(--ai-control-shift, var(--fd-space-meal-entry-content-gap))) scale(0.9);
+        transform: translateX(var(--ai-control-shift, var(--fd-space-card-item-gap))) scale(0.9);
         pointer-events: none;
     }
 
@@ -328,13 +328,13 @@
 }
 
 :host .ai-input-bar__speech-error {
-    --fd-inline-alert-padding: var(--fd-space-meal-entry-content-gap) var(--fd-space-meal-entry-padding);
+    --fd-inline-alert-padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     --fd-inline-alert-icon-size: var(--fd-size-icon-md);
     --fd-inline-alert-icon-background: transparent;
     width: auto;
-    margin-block-start: var(--fd-space-meal-entry-compact-gap);
-    margin-inline: var(--fd-space-meal-entry-content-gap);
-    margin-block-end: var(--fd-space-meal-entry-content-gap);
+    margin-block-start: var(--fd-space-card-inline-gap);
+    margin-inline: var(--fd-space-card-item-gap);
+    margin-block-end: var(--fd-space-card-item-gap);
 }
 
 .ai-input-bar__result-panel {
@@ -353,10 +353,10 @@
 
     // On phones the centered action surface already provides space below the divider.
     @media #{variables.$media-phone-up} {
-        row-gap: var(--fd-space-meal-entry-content-gap);
+        row-gap: var(--fd-space-card-item-gap);
 
         .ai-input-bar__actions {
-            padding-block-start: var(--fd-space-meal-entry-content-gap);
+            padding-block-start: var(--fd-space-card-item-gap);
         }
     }
 }
@@ -391,9 +391,9 @@
 
 @container meal-entry (width < 370px) {
     .ai-input-bar__actions {
-        gap: var(--fd-space-meal-entry-compact-gap);
-        --fd-button-text-padding-x: var(--fd-space-meal-entry-compact-gap);
-        --fd-button-gap: var(--fd-space-meal-entry-compact-gap);
+        gap: var(--fd-space-card-inline-gap);
+        --fd-button-text-padding-x: var(--fd-space-card-inline-gap);
+        --fd-button-gap: var(--fd-space-card-inline-gap);
     }
 }
 
@@ -413,7 +413,7 @@
         padding-inline: 0;
 
         @media #{variables.$media-phone-up} {
-            padding-block: var(--fd-space-meal-entry-content-gap);
+            padding-block: var(--fd-space-card-item-gap);
         }
     }
 
@@ -423,7 +423,7 @@
 
     .ai-input-bar__input {
         border-radius: 0;
-        padding-inline: var(--fd-space-meal-entry-compact-gap);
+        padding-inline: var(--fd-space-card-inline-gap);
         background: linear-gradient(90deg, var(--fd-color-primary), var(--fd-color-ai)) left bottom / 100% var(--fd-border-width) no-repeat;
 
         &:focus {
@@ -480,8 +480,8 @@
     .ai-input-bar__composer {
         @container meal-entry (width < 620px) {
             .ai-input-bar__row {
-                column-gap: var(--fd-space-meal-entry-tight-inset);
-                padding-block-end: var(--fd-space-meal-entry-stacked-bottom);
+                column-gap: var(--fd-space-card-tight-gap);
+                padding-block-end: var(--fd-space-card-action-xxs-bottom);
 
                 .ai-input-bar__actions {
                     --fd-button-touch-min-size: var(--fd-size-control-md);
@@ -496,7 +496,7 @@
 
         @container meal-entry (width < 340px) {
             .ai-input-bar {
-                gap: var(--fd-space-meal-entry-compact-gap);
+                gap: var(--fd-space-card-inline-gap);
             }
 
             .ai-input-bar__icon {
@@ -504,7 +504,7 @@
             }
 
             .ai-input-bar__badge {
-                padding-inline: var(--fd-space-meal-entry-tight-inset);
+                padding-inline: var(--fd-space-card-tight-gap);
             }
         }
     }

@@ -3,7 +3,7 @@
     flex-direction: column;
     min-height: 0;
     height: 100%;
-    gap: var(--fd-space-day-summary-group-gap);
+    gap: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));
     font-size: var(--fd-text-helper-size);
     line-height: 1.3;
     color: var(--sub);
@@ -12,7 +12,7 @@
 .pages {
     display: flex;
     justify-content: space-between;
-    gap: var(--fd-space-day-summary-inline-gap);
+    gap: var(--fd-space-card-inline-gap);
     align-items: center;
     flex-wrap: wrap;
     &[hidden] {
@@ -24,18 +24,18 @@
 }
 .totals > span:first-child {
     display: inline-flex;
-    gap: var(--fd-space-day-summary-inline-gap);
+    gap: var(--fd-space-card-inline-gap);
     align-items: baseline;
 }
 .sources {
     display: grid;
     align-content: start;
-    gap: var(--fd-space-day-summary-content-gap);
+    gap: var(--fd-space-card-item-gap);
 }
 .source {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--fd-space-day-summary-heading-gap);
+    column-gap: var(--fd-space-card-action-gap);
 }
 .name,
 strong {
@@ -53,7 +53,7 @@ strong {
     text-align: end;
 }
 .bar {
-    margin-top: var(--fd-space-day-summary-inline-gap);
+    margin-top: var(--fd-space-card-inline-gap);
     grid-column: 1/-1;
     height: 4px;
     border-radius: var(--fd-radius-sm);
@@ -78,8 +78,8 @@ strong {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
         grid-template-rows: auto 1fr;
-        gap: var(--fd-space-day-summary-group-gap) var(--fd-space-day-summary-wide-gap);
-        padding-top: var(--fd-space-day-summary-heading-gap);
+        gap: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap)) var(--fd-space-card-wide-gap);
+        padding-top: var(--fd-space-card-action-gap);
         box-sizing: border-box;
     }
     .sources {
@@ -93,7 +93,7 @@ strong {
 @container day (width < 534px) {
     :host,
     .sources {
-        gap: var(--fd-space-day-summary-heading-gap);
+        gap: var(--fd-space-card-action-gap);
     }
 }
 @container side (width < 222px) {
@@ -110,7 +110,7 @@ strong {
         --fd-button-touch-min-size: var(--fd-size-control-touch);
     }
     .sources p {
-        margin-block: var(--fd-space-day-summary-inline-gap);
+        margin-block: var(--fd-space-card-inline-gap);
     }
 }
 
@@ -118,12 +118,12 @@ strong {
     // Fit three sources between the touch-sized toggle and pager.
     :host,
     .sources {
-        gap: var(--fd-space-day-summary-inline-gap);
+        gap: var(--fd-space-card-inline-gap);
     }
     :host {
         overflow-y: auto;
     }
     .bar {
-        margin-top: var(--fd-space-day-summary-tight-gap);
+        margin-top: var(--fd-space-card-tight-gap);
     }
 }
