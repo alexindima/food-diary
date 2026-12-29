@@ -1,0 +1,69 @@
+@let key = 'PUBLIC_RECIPES.CATALOG_UI.';
+@let data = results();
+@let selection = filters();
+<div class="catalog-content" [attr.aria-busy]="loading()">
+    @if (failed()) {
+        <div class="catalog-state" role="alert">
+            <h2>{{ 'PUBLIC_RECIPES.ERROR' | translate }}</h2>
+            <fd-ui-button variant="outline" (click)="retryRequested.emit()">{{ 'PUBLIC_RECIPES.RETRY' | translate }}</fd-ui-button>
+        </div>
+    } @else if (data) {
+        <div class="catalog-overlay" [hidden]="!loading()"><fd-ui-loader /></div>
+        <div class="catalog-results" [inert]="loading()" [class.refreshing]="loading()">
+            @for (section of sections(); track section.label) {
+                <section>
+                    <div class="catalog-summary">
+                        <h2>
+                            <fd-ui-icon name="auto_awesome" [hidden]="section.label !== 'PROTEIN'" />
+                            {{
+                                key + section.label | translate: { calories: (data.remaining?.calories | number: '1.0-0' : appLanguage()) }
+                            }}
+                        </h2>
+                        <span aria-live="polite">{{ section.countKey | translate: { count: section.count } }}</span>
+                    </div>
+                    <div class="catalog-grid">
+                        @for (recipe of section.recipes; track recipe.id) {
+                            <fd-public-recipe-card
+                                [recipe]="recipe"
+                                [priority]="$first"
+                                [saved]="favorites.savedIds().has(recipe.id)"
+                                [busy]="favorites.busyIds().has(recipe.id)"
+                                [remaining]="data.remaining"
+                                [portions]="data.portions"
+                                [allowAdd]="allowAdd()"
+                                (favoriteRequested)="favoriteRequested.emit(recipe)"
+                                (portionRequested)="portionRequested.emit({ recipe, portions: data.portions })"
+                            />
+                        }
+                    </div>
+                </section>
+            } @empty {
+                <div class="catalog-state">
+                    <h2>
+                        {{
+                            (data.remaining ? `${key}NO_MATCH` : selection.saved ? `${key}EMPTY_SAVED` : 'PUBLIC_RECIPES.EMPTY') | translate
+                        }}
+                    </h2>
+                    <p>{{ (data.remaining ? `${key}NO_MATCH_HINT` : 'PUBLIC_RECIPES.EMPTY_HINT') | translate }}</p>
+                    <fd-ui-button variant="outline" (click)="clearRequested.emit(!!data.remaining)">{{
+                        (data.remaining ? `${key}SHOW_ALL` : 'PUBLIC_RECIPES.RESET') | translate
+                    }}</fd-ui-button>
+                </div>
+            }
+            <fd-ui-pagination
+                [hidden]="data.page.totalPages <= 1"
+                [length]="data.page.totalItems"
+                [pageSize]="20"
+                [pageIndex]="data.page.page - 1"
+                (pageIndexChange)="pageChanged.emit($event)"
+            />
+        </div>
+    } @else {
+        <fd-page-skeleton
+            ><div class="catalog-grid">
+                @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                    <fd-public-recipe-card-skeleton [showFooter]="allowAdd() && selection.match" />
+                }</div
+        ></fd-page-skeleton>
+    }
+</div>

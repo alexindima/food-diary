@@ -38,6 +38,7 @@
         "name": "Recipes",
         "operations": {
             "GET /api/v{version}/recipes/public": "getRecipesPublic",
+            "POST /api/v{version}/recipes/public/search": "postRecipesPublicSearch",
             "GET /api/v{version}/recipes/public/categories": "getRecipesPublicCategories",
             "GET /api/v{version}/recipes/public/{id}": "getRecipesPublicById",
             "GET /api/v{version}/recipes/{recipeId}/comments": "getRecipesByRecipeIdComments",

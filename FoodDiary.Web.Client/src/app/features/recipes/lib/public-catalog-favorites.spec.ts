@@ -70,7 +70,7 @@ describe('PublicCatalogFavoritesFacade discovery recovery', () => {
         expect(favorites.savedIds().has('recipe')).toBe(true);
     });
 
-    it('reports failed discovery and retries it before deciding whether to add or remove', async () => {
+    it('preserves save intent while retrying failed discovery', async () => {
         api.getLookupPage.mockReturnValueOnce(throwError(() => new Error('offline')));
         authenticated.set(true);
         TestBed.tick();
@@ -81,8 +81,48 @@ describe('PublicCatalogFavoritesFacade discovery recovery', () => {
         await favorites.toggleAsync(publicRecipeFixture());
         expect(api.getLookupPage).toHaveBeenCalledTimes(2);
         expect(api.add).not.toHaveBeenCalled();
+        expect(api.remove).not.toHaveBeenCalled();
+        expect(favorites.savedIds().has('recipe')).toBe(true);
+        await favorites.toggleAsync(publicRecipeFixture());
         expect(api.remove).toHaveBeenCalledExactlyOnceWith('existing');
         expect(favorites.savedIds().size).toBe(0);
+    });
+});
+
+describe('PublicCatalogFavoritesFacade delayed Save intent', () => {
+    it('preserves the visible Save action when a delayed initial lookup finds an existing favorite', async () => {
+        const lookup = new Subject<FavoriteRecipe[]>();
+        const recipe = publicRecipeFixture();
+        api.getLookupPage.mockReturnValueOnce(lookup);
+        authenticated.set(true);
+        TestBed.tick();
+        expect(lookup.observed).toBe(true);
+        expect(favorites.savedIds().has(recipe.id)).toBe(false);
+
+        const save = favorites.toggleAsync(recipe);
+        expect(favorites.busyIds().has(recipe.id)).toBe(true);
+        lookup.next([
+            {
+                id: entityId<'favorite-recipe'>('saved'),
+                recipeId: recipe.id,
+                recipeName: recipe.name,
+                createdAtUtc: utcInstant('2026-11-30T07:00:00Z'),
+                servings: recipe.servings,
+                ingredientCount: 0,
+            },
+        ]);
+        lookup.complete();
+        await save;
+        expect(api.getLookupPage).toHaveBeenCalledOnce();
+        expect(api.add).not.toHaveBeenCalled();
+        expect(api.remove).not.toHaveBeenCalled();
+        expect(favorites.savedIds().has(recipe.id)).toBe(true);
+        expect(favorites.busyIds().has(recipe.id)).toBe(false);
+        expect(favorites.message()).toBe('PUBLIC_RECIPES.SAVED');
+
+        await favorites.toggleAsync(recipe);
+        expect(api.remove).toHaveBeenCalledExactlyOnceWith('saved');
+        expect(favorites.savedIds().has(recipe.id)).toBe(false);
     });
 });
 

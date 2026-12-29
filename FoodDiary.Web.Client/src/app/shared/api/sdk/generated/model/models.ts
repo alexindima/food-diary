@@ -181,6 +181,7 @@ export * from './public-product-http-response';
 export * from './public-recipe-http-response';
 export * from './public-recipe-http-response-paged-http-response';
 export * from './public-recipe-ingredient-http-response';
+export * from './public-recipe-search-http-request';
 export * from './public-recipe-step-http-response';
 export * from './recipe-comment-http-response';
 export * from './recipe-comment-http-response-paged-http-response';

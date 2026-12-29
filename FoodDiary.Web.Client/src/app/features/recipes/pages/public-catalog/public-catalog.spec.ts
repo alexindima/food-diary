@@ -11,6 +11,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import type { PageOf } from '../../../../shared/models/page-of.data';
+import { CatalogDiaryFacade } from '../../lib/catalog-diary.facade';
+import { CATALOG_SEARCH_LIMIT } from '../../lib/catalog-filters';
+import { CatalogGoalsFacade } from '../../lib/catalog-goals.facade';
 import { PublicCatalogFavoritesFacade } from '../../lib/public-catalog-favorites.facade';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
@@ -18,10 +21,14 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 import { PublicRecipeCatalogComponent } from './public-catalog';
 
 const facade = { query: vi.fn<PublicRecipesFacade['query']>(), getCategories: vi.fn().mockReturnValue(of([])) };
+const signedIn = signal(false);
+const daily = signal<{ calories: number; protein: number; fat: number; carbs: number } | null>(null);
 const CATALOG_PAGES = 3;
 const CATALOG_ITEMS = 41;
 const CATALOG_FILTER_WAIT_MS = 400;
 beforeEach(() => {
+    signedIn.set(false);
+    daily.set(null);
     facade.query
         .mockReset()
         .mockImplementation(filters => of({ data: [publicRecipeFixture()], page: filters.page, limit: 20, totalPages: 3, totalItems: 41 }));
@@ -29,13 +36,18 @@ beforeEach(() => {
         providers: [
             provideRouter([{ path: 'explore', component: PublicRecipeCatalogComponent }], withComponentInputBinding()),
             provideTranslateTesting(),
-            { provide: AuthService, useValue: { isAuthenticated: signal(false) } },
+            { provide: AuthService, useValue: { isAuthenticated: signedIn, getUserId: (): string => 'owner' } },
         ],
     });
     TestBed.overrideComponent(PublicRecipeCatalogComponent, {
         set: {
             providers: [
                 { provide: PublicRecipesFacade, useValue: facade },
+                {
+                    provide: CatalogGoalsFacade,
+                    useValue: { remaining: daily, loading: signal(false), failed: signal(false), refresh: vi.fn() },
+                },
+                { provide: CatalogDiaryFacade, useValue: { busy: signal(false), chooseAsync: vi.fn() } },
                 {
                     provide: PublicCatalogFavoritesFacade,
                     useValue: { savedIds: signal(new Set()), busyIds: signal(new Set()), message: signal(null), toggleAsync: vi.fn() },
@@ -45,33 +57,33 @@ beforeEach(() => {
     });
 });
 it('loads bookmarked filters and page without resetting to the first page', async () => {
-    const harness = await openCatalogAsync('/explore?page=2&search=Soup&category=Dinner&maxTotalTime=30');
+    const harness = await openCatalogAsync('/explore?page=2&search=Soup&category=soups&maxTotalTime=30');
     expect(facade.query).toHaveBeenLastCalledWith({
         page: 2,
         search: 'Soup',
-        category: 'Dinner',
+        category: 'soups',
         maxTotalTime: 30,
         sortBy: 'newest',
         language: 'en',
     });
     expect(harness.routeNativeElement?.querySelector('a[href^="/explore/recipe?"]')).toBeInstanceOf(HTMLAnchorElement);
-    await harness.navigateByUrl('/explore?page=3&search=Soup&category=Dinner&maxTotalTime=30');
+    await harness.navigateByUrl('/explore?page=3&search=Soup&category=soups&maxTotalTime=30');
     expect(facade.query).toHaveBeenLastCalledWith({
         page: 3,
         search: 'Soup',
-        category: 'Dinner',
+        category: 'soups',
         maxTotalTime: 30,
         sortBy: 'newest',
         language: 'en',
     });
 });
 it('uses the first repeated query value, skips unrelated changes, and resets removed filters', async () => {
-    const bookmark = '/explore?page=2&page=3&search=Soup&search=Salad&category=Dinner&maxTotalTime=30&sortBy=name&language=ru';
+    const bookmark = '/explore?page=2&page=3&search=Soup&search=Salad&category=soups&maxTotalTime=30&sortBy=name&language=ru';
     const harness = await openCatalogAsync(bookmark);
     expect(facade.query).toHaveBeenCalledExactlyOnceWith({
         page: 2,
         search: 'Soup',
-        category: 'Dinner',
+        category: 'soups',
         maxTotalTime: 30,
         sortBy: 'name',
         language: 'ru',
@@ -354,6 +366,71 @@ it('shows a retryable failure rather than an empty catalog', async () => {
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.textContent).toContain('Soup');
     expect(facade.query).toHaveBeenCalledTimes(2);
+});
+
+it('limits invalid catalog links before querying and replaces them with a valid URL', async () => {
+    const term = 'a'.repeat(CATALOG_SEARCH_LIMIT);
+    await openCatalogAsync(`/explore?category=unknown&search=${term}b`);
+    expect(facade.query.mock.calls.length).toBeGreaterThan(0);
+    for (const [query] of facade.query.mock.calls) {
+        expect(query).toEqual(expect.objectContaining({ search: term, category: '' }));
+    }
+    const router = TestBed.inject(Router);
+    const params = router.parseUrl(router.url).queryParamMap;
+    expect(params.has('category')).toBe(false);
+    expect(params.get('search')).toBe(term);
+});
+it('keeps a response received between typing and clearing a transient search draft', async () => {
+    const pending = new Subject<PageOf<PublicRecipe>>();
+    facade.query.mockReturnValueOnce(pending);
+    const harness = await RouterTestingHarness.create('/explore');
+    const field = harness.routeNativeElement?.querySelector<HTMLInputElement>('.catalog-filters input');
+    if (!(field instanceof HTMLInputElement)) {
+        throw new Error('Search field missing');
+    }
+    field.value = 'X';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    harness.detectChanges();
+    pending.next({ data: [publicRecipeFixture()], page: 1, limit: 20, totalPages: 1, totalItems: 1 });
+    pending.complete();
+    harness.detectChanges();
+    field.value = '';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(facade.query).toHaveBeenCalledOnce();
+    expect(harness.routeNativeElement?.querySelector('.catalog-grid')?.textContent).toContain('Soup');
+    expect(harness.routeNativeElement?.querySelector('.catalog-content')?.getAttribute('aria-busy')).toBe('false');
+});
+it('tries half servings with scaled targets only if full servings have no matches', async () => {
+    signedIn.set(true);
+    daily.set({ calories: 51, protein: 2, fat: 4, carbs: 10 });
+    facade.query.mockReturnValueOnce(of({ data: [], page: 1, limit: 20, totalPages: 0, totalItems: 0 }));
+    facade.query.mockReturnValueOnce(
+        of({ data: [{ ...publicRecipeFixture(), missingIngredientCount: 0 }], page: 1, limit: 20, totalPages: 1, totalItems: 1 }),
+    );
+    const harness = await openCatalogAsync('/explore?saved=1');
+    expect(facade.query).toHaveBeenCalledTimes(2);
+    expect(facade.query).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ remainingCalories: 51, remainingProtein: 2, favoritesOnly: true }),
+    );
+    expect(facade.query).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ remainingCalories: 102, remainingProtein: 4, remainingFat: 8, remainingCarbs: 20, favoritesOnly: true }),
+    );
+    expect(harness.routeNativeElement?.querySelector('.catalog-summary')?.textContent).toContain('PUBLIC_RECIPES.CATALOG_UI.HALF');
+    expect(harness.routeNativeElement?.querySelector('.catalog-calories')?.textContent).toContain('50');
+    await harness.navigateByUrl('/explore?match=0');
+    await harness.fixture.whenStable();
+    expect(facade.query).toHaveBeenLastCalledWith({
+        category: '',
+        language: 'en',
+        maxTotalTime: undefined,
+        page: 1,
+        search: '',
+        sortBy: 'newest',
+    });
 });
 
 async function openCatalogAsync(url: string): Promise<RouterTestingHarness> {

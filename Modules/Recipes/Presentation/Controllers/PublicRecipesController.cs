@@ -3,6 +3,7 @@ using FoodDiary.Modules.Recipes.Presentation.Mappings;
 using FoodDiary.Modules.Recipes.Presentation.Requests;
 using FoodDiary.Modules.Recipes.Presentation.Responses;
 using FoodDiary.Presentation.Api.Controllers;
+using FoodDiary.Presentation.Api.Extensions;
 using FoodDiary.Presentation.Api.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -20,6 +21,13 @@ public sealed class PublicRecipesController(ISender mediator) : BaseApiControlle
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> GetPage([FromQuery] PublicRecipesHttpQuery query) =>
         HandleOk(query.ToQuery(),
+            static page => page.ToHttpResponse());
+
+    [HttpPost("search")]
+    [ProducesResponseType<PagedHttpResponse<PublicRecipeHttpResponse>>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    public Task<IActionResult> Search([FromBody] PublicRecipeSearchHttpRequest request) =>
+        HandleOk(request.ToQuery(User.Identity?.IsAuthenticated == true ? User.GetUserGuid() : null),
             static page => page.ToHttpResponse());
 
     [HttpGet("categories")]

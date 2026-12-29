@@ -1,48 +1,140 @@
 @use 'variables' as variables;
-
-.catalog-filters {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-    align-items: center;
-    gap: var(--fd-space-md);
-}
 :host {
     --fd-page-header-height: auto;
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
 }
-.catalog-summary {
+.catalog {
+    min-width: 0;
+}
+.catalog-search,
+.catalog-quick {
+    display: flex;
     align-items: center;
+    gap: var(--fd-space-sm);
+}
+.catalog-search .catalog-filters {
+    min-width: 0;
+    flex: 1;
+}
+.catalog-search {
+    width: clamp(19rem, 36vw, 30rem);
+    max-width: 100%;
+}
+.saved-active {
+    --fd-button-secondary-outline-text-default: var(--fd-color-amber-600);
+}
+.catalog-panel {
+    padding: var(--fd-space-card-padding-x);
+    border: var(--fd-border-muted);
+    box-shadow: var(--fd-shadow-sm);
+    border-radius: var(--fd-radius-card);
+    background: var(--fd-bg-surface);
+    text-align: end;
+    .catalog-filters {
+        display: grid;
+        min-width: 0;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--fd-space-md);
+        text-align: start;
+        margin-bottom: var(--fd-space-sm);
+    }
+}
+.catalog-quick {
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.quick-categories {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--fd-space-md);
-    color: var(--fd-color-text-muted);
-
-    fd-ui-select {
-        min-width: 0;
-        max-width: 100%;
+    gap: var(--fd-space-xs);
+}
+.chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fd-space-xs);
+    padding: var(--fd-space-xs) var(--fd-space-md);
+    min-height: var(--fd-size-control-sm);
+    background: var(--fd-bg-surface);
+    border: var(--fd-border-muted);
+    border-radius: var(--fd-radius-pill);
+    color: var(--fd-color-text);
+    font-family: inherit;
+    font-size: var(--fd-text-body-sm-size);
+    font-weight: var(--fd-text-action-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover {
+        border-color: var(--fd-color-primary-700);
+        background: var(--fd-bg-brand-tint-medium);
+    }
+    &[aria-pressed='true'] {
+        background: var(--fd-color-primary-700);
+        color: var(--fd-color-white);
+        border-color: transparent;
     }
 }
-.catalog-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-    gap: var(--fd-space-page-card-gap);
+.category-compact,
+.catalog-panel[hidden] {
+    display: none;
 }
-.catalog-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--fd-space-md);
-    padding: var(--fd-space-xxl);
-    text-align: center;
+.catalog-status {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    margin: 0;
 }
-@media #{variables.$media-tablet} {
-    .catalog-filters {
+@media (max-width: 860px) {
+    .catalog-panel .catalog-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .catalog-search {
+        width: 100%;
+    }
+    .category-compact {
+        display: block;
+        flex: 1;
+        min-width: 0;
+    }
+    .catalog-quick {
+        align-items: center;
+    }
+    .quick-time {
+        min-height: var(--fd-size-control-md);
+    }
+    .quick-categories,
+    .category-extra {
+        display: none;
+    }
 }
-@media (max-width: 480px) {
-    .catalog-filters {
+@media #{variables.$media-compact} {
+    .catalog-panel .catalog-filters {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.chip[hidden] {
+    display: none;
+}
+
+@media #{variables.$media-compact} {
+    .catalog-quick {
+        margin-top: var(--fd-space-xs);
+    }
+    .catalog-panel {
+        padding: var(--fd-space-md);
+    }
+}
+@media (max-width: 365px) {
+    .quick-time {
+        padding-inline: var(--fd-space-sm);
+        gap: var(--fd-space-xxs);
+        font-size: var(--fd-text-helper-size);
+    }
+    .catalog-search,
+    .catalog-quick {
+        gap: var(--fd-space-xs);
     }
 }

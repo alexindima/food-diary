@@ -20,6 +20,8 @@ export function publicRecipeFromSdk(response: PublicRecipeHttpResponse): PublicR
             'totalAlcohol',
         ]),
         id: entityId<'recipe'>(value.id),
+        servingRevision: value.servingRevision ?? undefined,
+        unknownNutrients: value.unknownNutrients ?? undefined,
         language: value.language ?? undefined,
         category: sdkOptional(value.category, category => sdkEnum(category, RECIPE_CATEGORIES)),
         missingIngredientNames: value.missingIngredientNames ?? undefined,

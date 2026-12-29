@@ -1,67 +1,103 @@
 <article class="catalog-card">
-    <a class="catalog-card-link" queryParamsHandling="preserve" [routerLink]="['/explore', recipe().id]">
-        <div class="catalog-cover" [class.catalog-cover--loading]="recipe().imageUrl && imageState() === 'loading'">
-            @if (recipe().imageUrl && imageState() !== 'error') {
-                <img
-                    [attr.loading]="priority() ? 'eager' : 'lazy'"
-                    [src]="recipe().imageUrl"
-                    [alt]="recipe().name"
-                    [class.catalog-image--loaded]="imageState() === 'loaded'"
-                    (load)="imageState.set('loaded')"
-                    (error)="imageState.set('error')"
-                />
+    <div class="catalog-cover" [class.catalog-cover--loading]="loading()">
+        @if (hasImage()) {
+            <img
+                alt=""
+                [attr.loading]="priority() ? 'eager' : 'lazy'"
+                [src]="recipe().imageUrl"
+                [class.catalog-image--loaded]="imageState() === 'loaded'"
+                (load)="imageState.set('loaded')"
+                (error)="imageState.set('error')"
+            />
+        } @else {
+            <div class="catalog-placeholder" [style.background-image]="placeholder()"></div>
+        }
+        <span class="catalog-time" [hidden]="time() === null">
+            <fd-ui-icon name="schedule" size="sm" />{{ time() }} {{ 'PUBLIC_RECIPES.MIN' | translate }}
+        </span>
+    </div>
+    <div class="catalog-card-content">
+        <div class="catalog-details">
+            <span>{{ categoryKey() | translate }}</span>
+            <span [hidden]="time() === null">· {{ time() }} {{ 'PUBLIC_RECIPES.MIN' | translate }}</span>
+        </div>
+        <h2>
+            <a
+                class="catalog-card-link"
+                queryParamsHandling="preserve"
+                [routerLink]="['/explore', recipe().id]"
+                [attr.lang]="recipe().language"
+                [title]="recipe().name"
+                >{{ recipe().name }}</a
+            >
+        </h2>
+        <div class="catalog-card-meta">
+            @if (nutrition(); as facts) {
+                <span class="catalog-calories" [attr.title]="portionKey() | translate">
+                    {{ facts.calories | number: '1.0-0' : locale() }} {{ 'PUBLIC_RECIPES.KCAL' | translate }}
+                </span>
+                <span class="catalog-macros">
+                    <span class="protein" [attr.title]="'PUBLIC_RECIPES.PROTEINS' | translate"
+                        >{{ 'PUBLIC_RECIPES.CARD.PROTEIN' | translate }} {{ facts.protein | number: '1.0-1' : locale() }}</span
+                    >
+                    <span class="fat" [attr.title]="'PUBLIC_RECIPES.FATS' | translate"
+                        >{{ 'PUBLIC_RECIPES.CARD.FAT' | translate }} {{ facts.fat | number: '1.0-1' : locale() }}</span
+                    >
+                    <span class="carbs" [attr.title]="'PUBLIC_RECIPES.CARBS' | translate"
+                        >{{ 'PUBLIC_RECIPES.CARD.CARBS' | translate }} {{ facts.carbs | number: '1.0-1' : locale() }}</span
+                    >
+                </span>
             } @else {
-                <div class="catalog-placeholder"><fd-ui-icon name="restaurant" /></div>
+                <div class="catalog-calories incomplete">
+                    <span>{{ missingLabel() | translate }}</span>
+                    <fd-ui-button
+                        variant="secondary"
+                        fill="text"
+                        size="sm"
+                        icon="error_outline"
+                        [hidden]="recipe().missingIngredientCount < 1"
+                        [ariaLabel]="'PUBLIC_RECIPES.PARTIAL' | translate"
+                        [fdUiHint]="'PUBLIC_RECIPES.PARTIAL_HINT' | translate: { count: recipe().missingIngredientCount }"
+                        [fdUiHintToggleOnClick]="true"
+                    />
+                </div>
             }
         </div>
-        <div class="catalog-card-content">
-            <h2 [title]="recipe().name">{{ recipe().name }}</h2>
-            <p class="fd-ui-body-sm">
-                @if (recipe().category) {
-                    {{ categoryKey() | translate }} ·
-                }
-                {{ (recipe().language === 'ru' ? 'RECIPE_LANGUAGE.RU' : 'RECIPE_LANGUAGE.EN') | translate }}
-            </p>
+        <div class="catalog-result" [hidden]="!showFooter()">
+            @if (summary(); as note) {
+                <span [class.matched]="note.matched">
+                    <fd-ui-icon name="check_circle" size="sm" [hidden]="!note.matched" />
+                    {{ note.label | translate: { value: note.value | number: '1.0-1' : locale() } }}
+                </span>
+            } @else {
+                <span>{{ portionKey() | translate }}</span>
+            }
         </div>
-    </a>
+    </div>
     <fd-ui-button
         class="catalog-favorite"
         variant="secondary"
-        fill="solid"
+        fill="text"
         size="sm"
+        [class.saved]="saved()"
         [icon]="saved() ? 'star' : 'star_border'"
+        [ariaPressed]="saved()"
         [disabled]="busy()"
         [ariaBusy]="busy()"
-        [ariaLabel]="(saved() ? 'PUBLIC_RECIPES.UNSAVE' : 'PUBLIC_RECIPES.SAVE') | translate"
-        [fdUiHint]="(saved() ? 'PUBLIC_RECIPES.UNSAVE' : 'PUBLIC_RECIPES.SAVE') | translate"
+        [ariaLabel]="favoriteLabel() | translate"
+        [fdUiHint]="favoriteLabel() | translate"
         (click)="favoriteRequested.emit()"
     />
-    <div class="catalog-card-meta">
-        <div class="catalog-calories">
-            <span>
-                @if (calories() === null) {
-                    {{ 'PUBLIC_RECIPES.NO_NUTRITION' | translate }}
-                } @else {
-                    {{ calories() | number: '1.0-0' : locale() }} {{ 'PUBLIC_RECIPES.KCAL_SERVING' | translate }}
-                }
-            </span>
-            @if (recipe().missingIngredientCount > 0) {
-                <fd-ui-button
-                    variant="secondary"
-                    fill="text"
-                    size="sm"
-                    icon="error_outline"
-                    [ariaLabel]="'PUBLIC_RECIPES.PARTIAL' | translate"
-                    [fdUiHint]="'PUBLIC_RECIPES.PARTIAL_HINT' | translate: { count: recipe().missingIngredientCount }"
-                    [fdUiHintToggleOnClick]="true"
-                />
-            }
-        </div>
-        @if (recipe().prepTime !== null || recipe().cookTime !== null) {
-            <span class="catalog-time"
-                ><fd-ui-icon name="schedule" size="sm" />{{ (recipe().prepTime ?? 0) + (recipe().cookTime ?? 0) }}
-                {{ 'PUBLIC_RECIPES.MIN' | translate }}</span
-            >
-        }
-    </div>
+    <fd-ui-button
+        class="catalog-add"
+        variant="primary"
+        fill="text"
+        size="sm"
+        icon="add"
+        ariaHasPopup="dialog"
+        [hidden]="!canAdd()"
+        [ariaLabel]="'PUBLIC_RECIPES.CARD.ADD' | translate"
+        [fdUiHint]="'PUBLIC_RECIPES.CARD.ADD' | translate"
+        (click)="portionRequested.emit()"
+    />
 </article>

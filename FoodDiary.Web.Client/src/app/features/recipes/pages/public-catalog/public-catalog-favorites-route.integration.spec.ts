@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
@@ -12,6 +12,8 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { AuthService } from '../../../../services/auth.service';
 import type { FavoriteRecipeHttpResponse } from '../../../../shared/api/sdk/generated/model/favorite-recipe-http-response';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { CatalogDiaryFacade } from '../../lib/catalog-diary.facade';
+import { CatalogGoalsFacade } from '../../lib/catalog-goals.facade';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicRecipeCatalogComponent } from './public-catalog';
 
@@ -20,6 +22,29 @@ const lookupUrl = `${environment.apiUrls.favoriteRecipes}/page`;
 afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
 });
+
+function configureCatalog(owner: () => string): void {
+    TestBed.configureTestingModule({
+        providers: [
+            provideRouter([{ path: 'explore', component: PublicRecipeCatalogComponent }], withComponentInputBinding()),
+            provideHttpClient(),
+            provideHttpClientTesting(),
+            provideTranslateTesting(),
+            { provide: AuthService, useValue: { isAuthenticated: signal(true), getUserId: owner } },
+        ],
+    });
+    TestBed.overrideComponent(PublicRecipeCatalogComponent, {
+        add: {
+            providers: [
+                {
+                    provide: CatalogGoalsFacade,
+                    useValue: { remaining: signal(null), loading: signal(false), failed: signal(false), refresh: vi.fn() },
+                },
+                { provide: CatalogDiaryFacade, useValue: { busy: signal(false), chooseAsync: vi.fn() } },
+            ],
+        },
+    });
+}
 
 it('keeps current favorites usable after canceling the earlier account catalog lookup', async () => {
     const owner = signal(entityId<'user'>('00000000-0000-4000-8000-000000000510'));
@@ -33,15 +58,7 @@ it('keeps current favorites usable after canceling the earlier account catalog l
         servings: recipe.servings,
         ingredientCount: 0,
     };
-    TestBed.configureTestingModule({
-        providers: [
-            provideRouter([{ path: 'explore', component: PublicRecipeCatalogComponent }], withComponentInputBinding()),
-            provideHttpClient(),
-            provideHttpClientTesting(),
-            provideTranslateTesting(),
-            { provide: AuthService, useValue: { isAuthenticated: signal(true), getUserId: owner } },
-        ],
-    });
+    configureCatalog(owner);
     const http = TestBed.inject(HttpTestingController);
     const harness = await RouterTestingHarness.create('/explore?maxTotalTime=30');
     for (const bundle of http.match(request => request.method === 'GET' && request.url.startsWith('./assets/i18n/'))) {

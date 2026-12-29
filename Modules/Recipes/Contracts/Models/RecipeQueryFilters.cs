@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+
 namespace FoodDiary.Modules.Recipes.Contracts.Models;
 
 public sealed record RecipeQueryFilters(
@@ -7,4 +9,6 @@ public sealed record RecipeQueryFilters(
     double? CaloriesFrom = null,
     double? CaloriesTo = null,
     bool? HasImage = null,
-    string SortBy = "newest", string? Language = null);
+    string SortBy = "newest", string? Language = null,
+    RecipeServingFilters? Serving = null,
+    UserId? FavoriteOwnerId = null);

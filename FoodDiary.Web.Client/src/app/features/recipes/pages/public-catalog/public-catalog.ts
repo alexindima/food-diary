@@ -1,55 +1,61 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiInputComponent, FdUiLoaderComponent, FdUiPaginationComponent, FdUiSelectComponent } from 'fd-ui-kit';
-import { catchError, debounceTime, map, of, skip, throwError } from 'rxjs';
+import { FdUiButtonComponent, FdUiIconComponent, FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { debounceTime, map, type Observable, of, skip, switchMap } from 'rxjs';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import type { PageOf } from '../../../../shared/models/page-of.data';
+import { AuthService } from '../../../../services/auth.service';
 import { hasInvalidPaginationPage, readPaginationPage, resolvePaginationPage } from '../../../../shared/navigation/pagination-query.utils';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
-import { PublicRecipeCardComponent } from '../../components/public-card/public-card';
 import { PublicCategoryFilterComponent } from '../../components/public-category-filter/public-category-filter';
 import { PublicRecipeNavigationComponent } from '../../components/public-navigation/public-navigation';
+import { CatalogDiaryFacade } from '../../lib/catalog-diary.facade';
+import {
+    CALORIE_PRESETS,
+    CATALOG_SEARCH_LIMIT,
+    type CatalogFilters,
+    catalogParams,
+    filtersKey,
+    firstQueryValue,
+    normalizeFilters,
+    PROTEIN_PRESETS,
+    queryFilters,
+    TIME_PRESETS,
+} from '../../lib/catalog-filters';
+import { CatalogGoalsFacade } from '../../lib/catalog-goals.facade';
+import { type CatalogNutrition, catalogQuery, type CatalogResults } from '../../lib/catalog-nutrition';
 import { PublicCatalogFavoritesFacade } from '../../lib/public-catalog-favorites.facade';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
 import { normalizeRecipeLanguage } from '../../lib/recipe-language.utils';
 import type { PublicRecipe, PublicRecipeFilters } from '../../models/public-recipe.data';
-
-type CatalogFilters = {
-    search: string;
-    category: string;
-    maxTotalTime: string;
-    sortBy: string;
-    language: string;
-};
-
-type CatalogRequest = {
-    query: PublicRecipeFilters;
-    filters: CatalogFilters;
-    filterKey: string;
-    invalidPage: boolean;
-};
-
-function firstQueryValue(value: string | string[] | undefined): string | undefined {
-    return Array.isArray(value) ? value[0] : value;
-}
+import { CatalogBalanceComponent } from './catalog-balance';
+import { CatalogResultsComponent } from './catalog-results';
+const HALF_PORTION = 0.5;
+const SEARCH_DELAY_MS = 350;
+const FAST = '15';
 
 @Component({
     selector: 'fd-public-recipe-catalog',
     imports: [
+        CatalogBalanceComponent,
+        CatalogResultsComponent,
+
+        NgTemplateOutlet,
         PageBodyComponent,
-        PublicRecipeCardComponent,
+
         PublicCategoryFilterComponent,
         FormField,
         TranslatePipe,
+        FdUiIconComponent,
         FdUiButtonComponent,
         FdUiInputComponent,
-        FdUiLoaderComponent,
-        FdUiPaginationComponent,
         FdUiSelectComponent,
         PageHeaderComponent,
         FdPageContainerDirective,
@@ -57,161 +63,209 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     ],
     templateUrl: './public-catalog.html',
     styleUrl: './public-catalog.scss',
-    providers: [PublicRecipesFacade, PublicCatalogFavoritesFacade],
+    providers: [PublicRecipesFacade, PublicCatalogFavoritesFacade, CatalogGoalsFacade, CatalogDiaryFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicRecipeCatalogComponent {
+    protected readonly mobile = inject(ViewportService).isMobile;
     protected readonly favorites = inject(PublicCatalogFavoritesFacade);
+    protected readonly goals = inject(CatalogGoalsFacade);
+    protected readonly diary = inject(CatalogDiaryFacade);
+    private readonly auth = inject(AuthService);
+    private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     private readonly facade = inject(PublicRecipesFacade);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
-
+    protected readonly owner = computed(() => (this.auth.isAuthenticated() ? this.auth.getUserId() : null));
+    protected readonly expanded = signal(false);
+    protected readonly maxLength = CATALOG_SEARCH_LIMIT;
+    protected readonly quickCategories = ['', 'breakfast', 'salads', 'soups', 'main_courses', 'snacks'];
+    protected readonly fast = FAST;
     public readonly search = input(undefined, { transform: firstQueryValue });
     public readonly category = input(undefined, { transform: firstQueryValue });
     public readonly maxTotalTime = input(undefined, { transform: firstQueryValue });
     public readonly sortBy = input(undefined, { transform: firstQueryValue });
     public readonly language = input(undefined, { transform: firstQueryValue });
     public readonly page = input(undefined, { transform: firstQueryValue });
-    private readonly appLanguage = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
+    public readonly saved = input(undefined, { transform: firstQueryValue });
+    public readonly match = input(undefined, { transform: firstQueryValue });
+    public readonly maxCalories = input(undefined, { transform: firstQueryValue });
+    public readonly minProtein = input(undefined, { transform: firstQueryValue });
+    protected readonly appLanguage = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
         initialValue: this.translate.getCurrentLang() ?? 'en',
     });
-    protected readonly countKey = computed(
-        () => `PUBLIC_RECIPES.COUNT_${new Intl.PluralRules(this.appLanguage()).select(this.result()?.totalItems ?? 0).toUpperCase()}`,
+    private readonly routeFilters = computed(() =>
+        normalizeFilters(
+            {
+                search: this.search() ?? '',
+                category: this.category() ?? '',
+                maxTotalTime: this.maxTotalTime() ?? '',
+                maxCalories: this.maxCalories() ?? '',
+                minProtein: this.minProtein() ?? '',
+                sortBy: this.sortBy() ?? '',
+                language: this.language() ?? '',
+                saved: this.saved() === '1' && this.owner() !== null,
+                match: this.match() !== '0',
+            },
+            normalizeRecipeLanguage(this.appLanguage()),
+        ),
     );
-    private readonly catalogRequest = computed<CatalogRequest>(() => {
-        const page = this.page() ?? null;
-        const fallbackLanguage = normalizeRecipeLanguage(this.appLanguage());
-        const filters = {
-            search: this.search() ?? '',
-            category: this.category() ?? '',
-            maxTotalTime: this.positiveNumber(this.maxTotalTime() ?? null)?.toString() ?? '',
-            sortBy: this.normalizeSort(this.sortBy()),
-            language: this.catalogLanguage(this.language(), fallbackLanguage),
-        };
-        const queryFilters = this.resolveQueryFilters(filters);
-        return {
-            filters,
-            query: { ...queryFilters, page: readPaginationPage(page) },
-            filterKey: JSON.stringify(queryFilters),
-            invalidPage: hasInvalidPaginationPage(page),
-        };
-    });
-    protected readonly filters = linkedSignal(() => this.catalogRequest().filters);
+    protected readonly filters = linkedSignal(() => this.routeFilters());
     protected readonly filterForm = form(this.filters);
     protected readonly timeOptions = computed(() => {
-        this.appLanguage();
         const selected = this.filterForm.maxTotalTime().value();
-        const times = ['15', '30', '60'];
-        if (selected !== '' && !times.includes(selected)) {
-            times.push(selected);
-        }
-        return [
-            { value: '', label: this.translate.instant('PUBLIC_RECIPES.ANY_TIME') },
-            ...times.map(value => ({ value, label: this.translate.instant('PUBLIC_RECIPES.TIME_UP_TO', { minutes: Number(value) }) })),
-        ];
+        const times = selected.length > 0 && !TIME_PRESETS.includes(selected) ? [...TIME_PRESETS, selected] : TIME_PRESETS;
+        return this.options(times, 'PUBLIC_RECIPES.ANY_TIME', 'PUBLIC_RECIPES.TIME_UP_TO');
     });
-    private readonly searchDebounceMs = 350;
+    protected readonly calorieOptions = computed(() =>
+        this.options(CALORIE_PRESETS, 'PUBLIC_RECIPES.CATALOG_UI.ANY', 'PUBLIC_RECIPES.CATALOG_UI.UP_TO'),
+    );
+    protected readonly proteinOptions = computed(() =>
+        this.options(PROTEIN_PRESETS, 'PUBLIC_RECIPES.CATALOG_UI.ANY', 'PUBLIC_RECIPES.CATALOG_UI.AT_LEAST'),
+    );
+    protected readonly hasFilters = computed(() => {
+        const v = this.filters();
+        return (
+            v.maxCalories.length > 0 ||
+            v.minProtein.length > 0 ||
+            v.maxTotalTime.length > 0 ||
+            v.language !== normalizeRecipeLanguage(this.appLanguage()) ||
+            v.sortBy !== 'newest'
+        );
+    });
+    private readonly invalidUrlPage = computed(() => hasInvalidPaginationPage(this.page() ?? null));
+    private readonly pendingDraft = computed(() => filtersKey(this.filters()) !== filtersKey(this.routeFilters()));
+    // A draft can be cleared before its debounce expires. Only the committed URL cancels a request.
     private readonly catalog = rxResource({
-        params: this.catalogRequest,
-        stream: ({ params }) =>
-            this.facade.query(params.query).pipe(
-                map(result => this.resolveResult(params, result)),
-                catchError((error: unknown) => (this.isCurrentRequest(params) ? throwError(() => error) : of(null))),
-            ),
+        params: () => {
+            const filters = this.routeFilters();
+            if (filters.match && this.goals.loading()) {
+                return undefined;
+            }
+            return {
+                query: { ...queryFilters(filters), page: readPaginationPage(this.page() ?? null) },
+                remaining: filters.match ? this.goals.remaining() : null,
+                owner: filters.saved ? this.owner() : null,
+            };
+        },
+        stream: ({ params }) => this.lookup(params.query, params.remaining),
     });
-    protected readonly result = computed(() => (this.catalog.hasValue() ? this.catalog.value() : null));
-    protected readonly failed = computed(() => this.catalog.error() !== undefined);
-    // Keep the loader visible until the URL reflects the latest filters and a valid page.
-    protected readonly loading = computed(() => this.catalog.isLoading() || (!this.failed() && this.result() === null));
-    protected readonly showCount = computed(() => !this.loading() && !this.failed() && this.result() !== null);
-
+    private readonly current = computed(() => (this.catalog.hasValue() ? this.catalog.value() : null));
+    protected readonly failed = computed(() => !this.pendingDraft() && this.catalog.error() !== undefined);
+    protected readonly loading = computed(
+        () => this.pendingDraft() || this.catalog.isLoading() || (!this.failed() && this.current() === null),
+    );
+    private readonly retained = linkedSignal<string | null, CatalogResults | null>({
+        source: this.owner,
+        computation: (owner, previous) => this.current() ?? (previous?.source === owner && this.loading() ? previous.value : null),
+    });
+    protected readonly results = this.retained.asReadonly();
     public constructor() {
         toObservable(this.filters)
-            .pipe(skip(1), debounceTime(this.searchDebounceMs), takeUntilDestroyed())
-            .subscribe(filters => {
-                if (JSON.stringify(this.resolveQueryFilters(filters)) !== this.catalogRequest().filterKey) {
+            .pipe(skip(1), debounceTime(SEARCH_DELAY_MS), takeUntilDestroyed())
+            .subscribe(() => {
+                if (this.pendingDraft()) {
                     this.changePage(0);
                 }
             });
-    }
-
-    private resolveResult(request: CatalogRequest, result: PageOf<PublicRecipe>): PageOf<PublicRecipe> | null {
-        if (!this.isCurrentRequest(request)) {
-            return null;
-        }
-        const page = resolvePaginationPage(request.query.page, result.totalPages);
-        if (request.invalidPage || page !== request.query.page) {
-            void this.writePageAsync(page, true);
-            return null;
-        }
-        return result;
-    }
-
-    private isCurrentRequest(request: CatalogRequest): boolean {
-        return this.catalogRequest() === request && request.filterKey === JSON.stringify(this.resolveQueryFilters(this.filters()));
-    }
-
-    protected changePage(index: number): void {
-        void this.writePageAsync(index + 1);
-    }
-
-    private async writePageAsync(page: number, replaceUrl = false): Promise<boolean> {
-        const filters = this.resolveQueryFilters(this.filters());
-        return this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: {
-                search: filters.search.length > 0 ? filters.search : null,
-                category: filters.category.length > 0 ? filters.category : null,
-                maxTotalTime: filters.maxTotalTime ?? null,
-                sortBy: filters.sortBy === 'newest' ? null : filters.sortBy,
-                language: filters.language ?? 'all',
-                page: page > 1 ? page : null,
-            },
-            replaceUrl,
+        effect(() => {
+            const data = this.current();
+            if (data === null || this.pendingDraft()) {
+                return;
+            }
+            const currentPage = readPaginationPage(this.page() ?? null);
+            const valid = resolvePaginationPage(currentPage, data.page.totalPages);
+            const filters = this.routeFilters();
+            if (
+                valid !== currentPage ||
+                this.invalidUrlPage() ||
+                (this.category() ?? '') !== filters.category ||
+                (this.search() ?? '') !== filters.search
+            ) {
+                untracked(() => {
+                    this.writePage(valid, true);
+                });
+            }
+        });
+        effect(() => {
+            const message = this.favorites.message();
+            if (message !== null) {
+                untracked(() => {
+                    if (message === 'PUBLIC_RECIPES.ACTION_ERROR') {
+                        this.toast.error(this.translate.instant(message));
+                    } else {
+                        this.toast.success(this.translate.instant(message));
+                    }
+                });
+            }
         });
     }
 
-    protected setCategory(category: string): void {
-        this.filters.update(filters => ({ ...filters, category }));
+    private options(presets: string[], empty: string, key: string): Array<{ value: string; label: string }> {
+        this.appLanguage();
+        return [
+            { value: '', label: this.translate.instant(empty) },
+            ...presets.map(value => ({ value, label: this.translate.instant(key, { minutes: Number(value), value }) })),
+        ];
+    }
+
+    private lookup(query: PublicRecipeFilters, remaining: CatalogNutrition | null): Observable<CatalogResults> {
+        return this.facade.query(catalogQuery(query, remaining)).pipe(
+            switchMap(page => {
+                if (remaining !== null && page.totalItems === 0 && remaining.calories > 0) {
+                    return this.facade
+                        .query(catalogQuery(query, remaining, HALF_PORTION))
+                        .pipe(map(half => ({ page: half, portions: HALF_PORTION, remaining })));
+                }
+                return of({ page, portions: 1, remaining });
+            }),
+        );
+    }
+
+    protected async toggleFavoriteAsync(recipe: PublicRecipe): Promise<void> {
+        await this.favorites.toggleAsync(recipe);
+        if (this.routeFilters().saved && this.favorites.message() === 'PUBLIC_RECIPES.REMOVED') {
+            this.catalog.reload();
+        }
+    }
+
+    protected async addAsync(recipe: PublicRecipe, portions: number): Promise<void> {
+        if (await this.diary.chooseAsync(recipe, this.goals.remaining(), portions)) {
+            this.catalog.reload();
+        }
+    }
+
+    protected updateSearch(value: string | number | null): void {
+        this.filterForm.search().value.set(String(value ?? ''));
+    }
+
+    protected changePage(index: number): void {
+        this.writePage(index + 1);
+    }
+
+    private writePage(page: number, replaceUrl = false): void {
+        void this.router.navigate([], { relativeTo: this.route, queryParams: catalogParams(this.filters(), page), replaceUrl });
+    }
+
+    protected apply(patch: Partial<CatalogFilters>): void {
+        this.filters.update(filters => ({ ...filters, ...patch }));
+        this.changePage(0);
     }
 
     protected retry(): void {
-        this.filters.set(this.catalogRequest().filters);
         this.catalog.reload();
     }
 
     protected reset(): void {
-        this.filters.update(value => ({
+        this.apply({
             search: '',
             category: '',
             maxTotalTime: '',
-            sortBy: value.sortBy,
+            maxCalories: '',
+            minProtein: '',
             language: normalizeRecipeLanguage(this.appLanguage()),
-        }));
-        this.changePage(0);
-    }
-
-    private resolveQueryFilters(filters: CatalogFilters): Omit<PublicRecipeFilters, 'page'> {
-        return {
-            search: filters.search.trim(),
-            category: filters.category.trim(),
-            maxTotalTime: this.positiveNumber(filters.maxTotalTime) ?? undefined,
-            sortBy: filters.sortBy,
-            language: filters.language === '' ? undefined : filters.language,
-        };
-    }
-
-    private catalogLanguage(value: string | undefined, fallback: string): string {
-        return value === 'all' ? '' : value === 'en' || value === 'ru' ? value : fallback;
-    }
-
-    private normalizeSort(value: string | undefined): string {
-        return value !== undefined && ['newest', 'oldest', 'fastest', 'slowest', 'name', 'name_desc'].includes(value) ? value : 'newest';
-    }
-
-    private positiveNumber(value: string | null): number | null {
-        const number = Number(value);
-        return Number.isInteger(number) && number > 0 ? number : null;
+            saved: false,
+        });
     }
 }

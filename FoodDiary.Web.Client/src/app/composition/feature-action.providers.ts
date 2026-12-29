@@ -1,24 +1,18 @@
-import { inject, Injector, type Provider, type Type } from '@angular/core';
-import { map } from 'rxjs';
+import { inject, type InjectionToken, Injector, type Provider, type Type } from '@angular/core';
+import { map, type Observable } from 'rxjs';
 
 import { PREMIUM_TRIAL_ACTIONS, type PremiumTrialActions } from '../components/shared/premium-required-dialog/premium-trial-actions';
 import {
     DIETOLOGIST_RELATIONSHIP_ACTIONS,
     type DietologistRelationshipActions,
 } from '../features/dietologist/contracts/relationship-actions';
-import type { DietologistFacade } from '../features/dietologist/lib/dietologist.facade';
-import type { GoalsService } from '../features/goals/api/goals.service';
 import { CALORIE_GOAL_ACTIONS } from '../features/goals/contracts/calorie-goal-actions';
 import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../features/goals/contracts/profile-goal-actions';
-import type { HydrationService } from '../features/hydration/api/hydration.service';
 import { HYDRATION_ACTIONS, type HydrationActions } from '../features/hydration/contracts/hydration-actions';
-import type { FavoriteMealService } from '../features/meals/api/favorite-meal.service';
-import type { MealService } from '../features/meals/api/meal.service';
 import { FAVORITE_MEAL_ACTIONS, type FavoriteMealActions, MEAL_ACTIONS, type MealActions } from '../features/meals/contracts/meal-actions';
 import type { PremiumBillingService } from '../features/premium/api/premium-billing.service';
-import type { RecipeService } from '../features/recipes/api/recipe.service';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../features/recipes/contracts/recipe-lookup';
-import type { UsdaService } from '../features/usda/api/usda.service';
+import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/contracts/daily-nutrition';
 import { USDA_PRODUCT_LINK, type UsdaProductLink } from '../features/usda/contracts/usda-product-link';
 import { type PlanLookup, READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import { entityId } from '../shared/models/semantics/entity-id';
@@ -29,128 +23,115 @@ async function loadBillingAsync(): Promise<Type<PremiumBillingService>> {
     return PremiumBillingService;
 }
 
+type RunAction<T> = <R>(invoke: (service: T) => Observable<R>) => Observable<R>;
+function provideFeatureActions<T, A>(provide: InjectionToken<A>, load: () => Promise<Type<T>>, bind: (run: RunAction<T>) => A): Provider {
+    return {
+        provide,
+        useFactory: (): A => {
+            const injector = inject(Injector);
+            return bind(invoke => lazyFeatureAction(injector, load, invoke));
+        },
+    };
+}
 // Bind capabilities to their owning implementation only at the composition root.
 export const FEATURE_ACTION_PROVIDERS: Provider[] = [
-    {
-        provide: READ_SUBSCRIPTION_PLAN,
-        useFactory: (): PlanLookup => {
-            const injector = inject(Injector);
-            return () => lazyFeatureAction(injector, loadBillingAsync, service => service.getOverview());
+    provideFeatureActions(
+        READ_SUBSCRIPTION_PLAN,
+        loadBillingAsync,
+        (run): PlanLookup =>
+            () =>
+                run(service => service.getOverview()),
+    ),
+    provideFeatureActions(PREMIUM_TRIAL_ACTIONS, loadBillingAsync, (run): PremiumTrialActions => ({
+        canStart: () => run(service => service.getOverview().pipe(map(overview => overview.canStartPremiumTrial))),
+        start: () => run(service => service.startPremiumTrial()),
+    })),
+    provideFeatureActions(
+        RECIPE_LOOKUP,
+        async () => {
+            const { RecipeService } = await import('../features/recipes/api/recipe.service');
+            return RecipeService;
         },
-    },
-    {
-        provide: PREMIUM_TRIAL_ACTIONS,
-        useFactory: (): PremiumTrialActions => {
-            const injector = inject(Injector);
-            return {
-                canStart: () =>
-                    lazyFeatureAction(injector, loadBillingAsync, service =>
-                        service.getOverview().pipe(map(overview => overview.canStartPremiumTrial)),
-                    ),
-                start: () => lazyFeatureAction(injector, loadBillingAsync, service => service.startPremiumTrial()),
-            };
+        (run): RecipeLookup => ({ getById: id => run(service => service.getById(entityId<'recipe'>(id))) }),
+    ),
+    provideFeatureActions(
+        DAILY_NUTRITION,
+        async () => {
+            const { DailyNutritionService } = await import('../features/statistics/lib/daily-nutrition.service');
+            return DailyNutritionService;
         },
-    },
-    {
-        provide: RECIPE_LOOKUP,
-        useFactory: (): RecipeLookup => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<RecipeService>> => {
-                const { RecipeService } = await import('../features/recipes/api/recipe.service');
-                return RecipeService;
-            };
-            return { getById: id => lazyFeatureAction(injector, loadAsync, service => service.getById(entityId<'recipe'>(id))) };
+        (run): DailyNutrition =>
+            (day, zone) =>
+                run(service => service.remaining(day, zone)),
+    ),
+    provideFeatureActions(
+        MEAL_ACTIONS,
+        async () => {
+            const { MealService } = await import('../features/meals/api/meal.service');
+            return MealService;
         },
-    },
-    {
-        provide: MEAL_ACTIONS,
-        useFactory: (): MealActions => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<MealService>> => {
-                const { MealService } = await import('../features/meals/api/meal.service');
-                return MealService;
-            };
-            return {
-                repeat: (id, date, mealType) => lazyFeatureAction(injector, loadAsync, service => service.repeat(id, date, mealType)),
-                deleteById: id => lazyFeatureAction(injector, loadAsync, service => service.deleteById(id)),
-            };
+        (run): MealActions => ({
+            create: (data, key) => run(service => service.create(data, key)),
+            repeat: (id, date, mealType) => run(service => service.repeat(id, date, mealType)),
+            deleteById: id => run(service => service.deleteById(id)),
+        }),
+    ),
+    provideFeatureActions(
+        FAVORITE_MEAL_ACTIONS,
+        async () => {
+            const { FavoriteMealService } = await import('../features/meals/api/favorite-meal.service');
+            return FavoriteMealService;
         },
-    },
-    {
-        provide: FAVORITE_MEAL_ACTIONS,
-        useFactory: (): FavoriteMealActions => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<FavoriteMealService>> => {
-                const { FavoriteMealService } = await import('../features/meals/api/favorite-meal.service');
-                return FavoriteMealService;
-            };
-            return {
-                getLookupPage: () => lazyFeatureAction(injector, loadAsync, service => service.getLookupPage()),
-                add: mealId => lazyFeatureAction(injector, loadAsync, service => service.add(mealId)),
-                remove: id => lazyFeatureAction(injector, loadAsync, service => service.remove(id)),
-            };
+        (run): FavoriteMealActions => ({
+            getLookupPage: () => run(service => service.getLookupPage()),
+            add: mealId => run(service => service.add(mealId)),
+            remove: id => run(service => service.remove(id)),
+        }),
+    ),
+    provideFeatureActions(
+        HYDRATION_ACTIONS,
+        async () => {
+            const { HydrationService } = await import('../features/hydration/api/hydration.service');
+            return HydrationService;
         },
-    },
-    {
-        provide: HYDRATION_ACTIONS,
-        useFactory: (): HydrationActions => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<HydrationService>> => {
-                const { HydrationService } = await import('../features/hydration/api/hydration.service');
-                return HydrationService;
-            };
-            return {
-                getEntriesUtc: dateUtc => lazyFeatureAction(injector, loadAsync, service => service.getEntriesUtc(dateUtc)),
-                addEntry: (amountMl, timestampUtc) =>
-                    lazyFeatureAction(injector, loadAsync, service => service.addEntry(amountMl, timestampUtc)),
-                deleteEntry: id => lazyFeatureAction(injector, loadAsync, service => service.deleteEntry(id)),
-            };
+        (run): HydrationActions => ({
+            getEntriesUtc: dateUtc => run(service => service.getEntriesUtc(dateUtc)),
+            addEntry: (amountMl, timestampUtc) => run(service => service.addEntry(amountMl, timestampUtc)),
+            deleteEntry: id => run(service => service.deleteEntry(id)),
+        }),
+    ),
+    provideFeatureActions(
+        PROFILE_GOAL_ACTIONS,
+        async () => {
+            const { GoalsService } = await import('../features/goals/api/goals.service');
+            return GoalsService;
         },
-    },
-    {
-        provide: PROFILE_GOAL_ACTIONS,
-        useFactory: (): ProfileGoalActions => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<GoalsService>> => {
-                const { GoalsService } = await import('../features/goals/api/goals.service');
-                return GoalsService;
-            };
-            return { updateGoals: request => lazyFeatureAction(injector, loadAsync, service => service.updateGoals(request)) };
-        },
-    },
+        (run): ProfileGoalActions => ({ updateGoals: request => run(service => service.updateGoals(request)) }),
+    ),
     { provide: CALORIE_GOAL_ACTIONS, useExisting: PROFILE_GOAL_ACTIONS },
-    {
-        provide: USDA_PRODUCT_LINK,
-        useFactory: (): UsdaProductLink => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<UsdaService>> => {
-                const { UsdaService } = await import('../features/usda/api/usda.service');
-                return UsdaService;
-            };
-            return {
-                getFoodDetail: fdcId => lazyFeatureAction(injector, loadAsync, service => service.getFoodDetail(fdcId)),
-                linkProduct: (productId, fdcId, expectedRevision) =>
-                    lazyFeatureAction(injector, loadAsync, service => service.linkProduct(productId, fdcId, expectedRevision)),
-                unlinkProduct: (productId, expectedRevision) =>
-                    lazyFeatureAction(injector, loadAsync, service => service.unlinkProduct(productId, expectedRevision)),
-            };
+    provideFeatureActions(
+        USDA_PRODUCT_LINK,
+        async () => {
+            const { UsdaService } = await import('../features/usda/api/usda.service');
+            return UsdaService;
         },
-    },
-    {
-        provide: DIETOLOGIST_RELATIONSHIP_ACTIONS,
-        useFactory: (): DietologistRelationshipActions => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<DietologistFacade>> => {
-                const { DietologistFacade } = await import('../features/dietologist/lib/dietologist.facade');
-                return DietologistFacade;
-            };
-            return {
-                getRelationship: () => lazyFeatureAction(injector, loadAsync, service => service.getRelationship()),
-                invite: request => lazyFeatureAction(injector, loadAsync, service => service.invite(request)),
-                updatePermissions: (id, expected, permissions) =>
-                    lazyFeatureAction(injector, loadAsync, service => service.updatePermissions(id, expected, permissions)),
-                revokeRelationship: id => lazyFeatureAction(injector, loadAsync, service => service.revokeRelationship(id)),
-            };
+        (run): UsdaProductLink => ({
+            getFoodDetail: fdcId => run(service => service.getFoodDetail(fdcId)),
+            linkProduct: (productId, fdcId, expectedRevision) => run(service => service.linkProduct(productId, fdcId, expectedRevision)),
+            unlinkProduct: (productId, expectedRevision) => run(service => service.unlinkProduct(productId, expectedRevision)),
+        }),
+    ),
+    provideFeatureActions(
+        DIETOLOGIST_RELATIONSHIP_ACTIONS,
+        async () => {
+            const { DietologistFacade } = await import('../features/dietologist/lib/dietologist.facade');
+            return DietologistFacade;
         },
-    },
+        (run): DietologistRelationshipActions => ({
+            getRelationship: () => run(service => service.getRelationship()),
+            invite: request => run(service => service.invite(request)),
+            updatePermissions: (id, expected, permissions) => run(service => service.updatePermissions(id, expected, permissions)),
+            revokeRelationship: id => run(service => service.revokeRelationship(id)),
+        }),
+    ),
 ];

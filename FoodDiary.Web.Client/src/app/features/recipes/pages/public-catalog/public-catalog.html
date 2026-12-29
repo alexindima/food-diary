@@ -1,81 +1,158 @@
-<fd-public-recipe-navigation />
-<div fdPageContainer [fullHeight]="false">
-    <fd-page-header [title]="'PUBLIC_RECIPES.CATALOG' | translate" [subtitle]="'PUBLIC_RECIPES.SUBTITLE' | translate" />
-    <fd-page-body>
-        <section class="catalog-filters" [attr.aria-label]="'PUBLIC_RECIPES.FILTERS' | translate">
-            <fd-ui-input prefixIcon="search" [formField]="filterForm.search" [label]="'PUBLIC_RECIPES.SEARCH' | translate" />
-            <fd-public-category-filter [category]="filters().category" (categoryChange)="setCategory($event)" />
-            <fd-ui-select
-                [formField]="filterForm.maxTotalTime"
-                [label]="'PUBLIC_RECIPES.TIME' | translate"
-                [ariaLabel]="'PUBLIC_RECIPES.TIME' | translate"
-                [options]="timeOptions()"
-            />
-            <fd-ui-select
-                [formField]="filterForm.language"
-                [label]="'RECIPE_LANGUAGE.LABEL' | translate"
-                [ariaLabel]="'RECIPE_LANGUAGE.LABEL' | translate"
-                [options]="[
-                    { value: '', label: 'RECIPE_LANGUAGE.ALL' | translate },
-                    { value: 'ru', label: 'RECIPE_LANGUAGE.RU' | translate },
-                    { value: 'en', label: 'RECIPE_LANGUAGE.EN' | translate },
-                ]"
-            />
-        </section>
-        <div class="catalog-summary" aria-live="polite">
-            <span [style.visibility]="showCount() ? 'visible' : 'hidden'">{{
-                countKey() | translate: { count: result()?.totalItems }
-            }}</span>
-            <fd-ui-select
-                appearance="text"
-                [formField]="filterForm.sortBy"
-                [ariaLabel]="'PUBLIC_RECIPES.SORT' | translate"
-                [options]="[
-                    { value: 'newest', label: 'PUBLIC_RECIPES.NEWEST' | translate },
-                    { value: 'oldest', label: 'PUBLIC_RECIPES.OLDEST' | translate },
-                    { value: 'fastest', label: 'PUBLIC_RECIPES.FASTEST' | translate },
-                    { value: 'slowest', label: 'PUBLIC_RECIPES.SLOWEST' | translate },
-                    { value: 'name', label: 'PUBLIC_RECIPES.BY_NAME' | translate },
-                    { value: 'name_desc', label: 'PUBLIC_RECIPES.BY_NAME_DESC' | translate },
-                ]"
+@let key = 'PUBLIC_RECIPES.CATALOG_UI.';
+@let selection = filters();
+@let filterLabel = 'PUBLIC_RECIPES.CATALOG_UI.FILTERS' | translate;
+@let searchLabel = 'PUBLIC_RECIPES.SEARCH' | translate;
+<ng-template #searchControls>
+    <div class="catalog-search">
+        <div class="catalog-filters">
+            <fd-ui-input
+                inputMode="search"
+                floatLabel="always"
+                autocomplete="off"
+                prefixIcon="search"
+                [value]="selection.search"
+                [maxLength]="maxLength"
+                [placeholder]="searchLabel"
+                [ariaLabel]="searchLabel"
+                (valueChange)="updateSearch($event)"
             />
         </div>
-        <p role="status" [hidden]="!favorites.message()">{{ favorites.message() ?? '' | translate }}</p>
-        @if (loading()) {
-            <div class="catalog-state" aria-live="polite"><fd-ui-loader /></div>
-        } @else if (failed()) {
-            <div class="catalog-state" role="alert">
-                <h2>{{ 'PUBLIC_RECIPES.ERROR' | translate }}</h2>
-                <fd-ui-button variant="outline" (click)="retry()">{{ 'PUBLIC_RECIPES.RETRY' | translate }}</fd-ui-button>
-            </div>
-        } @else if (result(); as page) {
-            @if (page.data.length === 0) {
-                <div class="catalog-state">
-                    <h2>{{ 'PUBLIC_RECIPES.EMPTY' | translate }}</h2>
-                    <p>{{ 'PUBLIC_RECIPES.EMPTY_HINT' | translate }}</p>
-                    <fd-ui-button variant="outline" (click)="reset()">{{ 'PUBLIC_RECIPES.RESET' | translate }}</fd-ui-button>
-                </div>
-            } @else {
-                <div class="catalog-grid">
-                    @for (recipe of page.data; track recipe.id) {
-                        <fd-public-recipe-card
-                            [recipe]="recipe"
-                            [priority]="$first"
-                            [saved]="favorites.savedIds().has(recipe.id)"
-                            [busy]="favorites.busyIds().has(recipe.id)"
-                            (favoriteRequested)="favorites.toggleAsync(recipe)"
-                        />
-                    }
-                </div>
-                @if (page.totalPages > 1) {
-                    <fd-ui-pagination
-                        [length]="page.totalItems"
-                        [pageSize]="20"
-                        [pageIndex]="page.page - 1"
-                        (pageIndexChange)="changePage($event)"
-                    />
-                }
-            }
+        <fd-ui-button
+            icon="tune"
+            [variant]="expanded() || hasFilters() ? 'primary' : 'secondary'"
+            [fill]="expanded() || hasFilters() ? 'solid' : 'outline'"
+            [ariaExpanded]="expanded()"
+            (click)="expanded.set(!expanded())"
+            >{{ filterLabel }}</fd-ui-button
+        >
+    </div>
+</ng-template>
+<fd-public-recipe-navigation />
+<div class="catalog fd-compact-cards" fdPageContainer [fullHeight]="false">
+    <fd-page-header [title]="'PUBLIC_RECIPES.CATALOG' | translate">
+        @if (!mobile()) {
+            <ng-container fdPageHeaderPinned [ngTemplateOutlet]="searchControls" />
         }
-    </fd-page-body>
+        @if (owner()) {
+            <fd-ui-button
+                fdPageHeaderPinned
+                appearance="toolbar"
+                variant="secondary"
+                fill="outline"
+                [class.saved-active]="selection.saved"
+                [icon]="selection.saved ? 'star' : 'star_border'"
+                [ariaPressed]="selection.saved"
+                [ariaLabel]="`${key}FAVORITES` | translate"
+                (click)="apply({ saved: !selection.saved })"
+            />
+        }
+    </fd-page-header>
+    <fd-page-body>
+        @if (mobile()) {
+            <ng-container [ngTemplateOutlet]="searchControls" />
+        }
+        <section class="catalog-panel" [hidden]="!expanded()" [attr.aria-label]="filterLabel">
+            <div class="catalog-filters">
+                <fd-ui-select
+                    [formField]="filterForm.maxTotalTime"
+                    [label]="'PUBLIC_RECIPES.TIME' | translate"
+                    [ariaLabel]="'PUBLIC_RECIPES.TIME' | translate"
+                    [options]="timeOptions()"
+                />
+                <fd-ui-select
+                    [formField]="filterForm.language"
+                    [label]="'RECIPE_LANGUAGE.LABEL' | translate"
+                    [ariaLabel]="'RECIPE_LANGUAGE.LABEL' | translate"
+                    [options]="[
+                        { value: '', label: 'RECIPE_LANGUAGE.ALL' | translate },
+                        { value: 'ru', label: 'RECIPE_LANGUAGE.RU' | translate },
+                        { value: 'en', label: 'RECIPE_LANGUAGE.EN' | translate },
+                    ]"
+                />
+                <fd-ui-select
+                    [formField]="filterForm.sortBy"
+                    [label]="'PUBLIC_RECIPES.SORT' | translate"
+                    [ariaLabel]="'PUBLIC_RECIPES.SORT' | translate"
+                    [options]="[
+                        { value: 'newest', label: 'PUBLIC_RECIPES.NEWEST' | translate },
+                        { value: 'oldest', label: 'PUBLIC_RECIPES.OLDEST' | translate },
+                        { value: 'fastest', label: 'PUBLIC_RECIPES.FASTEST' | translate },
+                        { value: 'slowest', label: 'PUBLIC_RECIPES.SLOWEST' | translate },
+                        { value: 'name', label: 'PUBLIC_RECIPES.BY_NAME' | translate },
+                        { value: 'name_desc', label: 'PUBLIC_RECIPES.BY_NAME_DESC' | translate },
+                    ]"
+                />
+                <fd-ui-select
+                    [formField]="filterForm.maxCalories"
+                    [label]="`${key}KCAL_LIMIT` | translate"
+                    [ariaLabel]="`${key}KCAL_LIMIT` | translate"
+                    [options]="calorieOptions()"
+                />
+                <fd-ui-select
+                    [formField]="filterForm.minProtein"
+                    [label]="`${key}PROTEIN_MIN` | translate"
+                    [ariaLabel]="`${key}PROTEIN_MIN` | translate"
+                    [options]="proteinOptions()"
+                />
+                <fd-public-category-filter
+                    class="category-extra"
+                    [category]="selection.category"
+                    (categoryChange)="apply({ category: $event })"
+                />
+            </div>
+            <fd-ui-button variant="secondary" fill="text" (click)="reset()">{{ 'PUBLIC_RECIPES.RESET' | translate }}</fd-ui-button>
+        </section>
+        @if (owner()) {
+            <fd-catalog-balance [appLanguage]="appLanguage()" [match]="selection.match" (matchChange)="apply({ match: $event })" />
+        }
+        <nav class="catalog-quick" [attr.aria-label]="'PUBLIC_RECIPES.CATEGORY' | translate">
+            <div class="quick-categories">
+                @for (code of quickCategories; track code) {
+                    <button
+                        class="chip"
+                        type="button"
+                        [attr.aria-pressed]="selection.category === code"
+                        (click)="apply({ category: code })"
+                    >
+                        {{ (code ? `RECIPE_CATEGORIES.${code}` : `${key}ANY_CATEGORY`) | translate }}
+                    </button>
+                }
+                <button
+                    type="button"
+                    class="chip"
+                    aria-pressed="true"
+                    [hidden]="quickCategories.includes(selection.category)"
+                    (click)="apply({ category: '' })"
+                >
+                    {{ `RECIPE_CATEGORIES.${selection.category}` | translate }}<fd-ui-icon name="close" size="sm" />
+                </button>
+            </div>
+            <fd-public-category-filter
+                class="category-compact"
+                [category]="selection.category"
+                (categoryChange)="apply({ category: $event })"
+            />
+            <button
+                class="chip quick-time"
+                type="button"
+                [attr.aria-pressed]="selection.maxTotalTime === fast"
+                (click)="apply({ maxTotalTime: selection.maxTotalTime === fast ? '' : fast })"
+            >
+                <fd-ui-icon name="schedule" size="sm" />{{ 'PUBLIC_RECIPES.TIME_UP_TO' | translate: { minutes: fast } }}
+            </button>
+        </nav>
+        <p class="catalog-status" role="status" [hidden]="!favorites.message()">{{ favorites.message() ?? '' | translate }}</p>
+        <fd-catalog-results
+            [results]="results()"
+            [filters]="selection"
+            [appLanguage]="appLanguage()"
+            [loading]="loading()"
+            [failed]="failed()"
+            [allowAdd]="!!owner() && !diary.busy()"
+            (favoriteRequested)="toggleFavoriteAsync($event)"
+            (portionRequested)="addAsync($event.recipe, $event.portions)"
+            (clearRequested)="$event ? apply({ match: false }) : reset()"
+            (pageChanged)="changePage($event)"
+            (retryRequested)="retry()"
+    /></fd-page-body>
 </div>

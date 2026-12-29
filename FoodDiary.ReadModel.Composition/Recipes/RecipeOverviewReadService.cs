@@ -30,11 +30,29 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
 
         IQueryable<Recipe> query = ApplyFilters(CreateBaseQuery(userId, includePublic), filters);
 
-        int totalItems = await query.AsNoTracking().CountAsync(cancellationToken);
-        List<RecipeOverviewReadRow> rows = await ProjectRows(ApplyOrdering(query.AsNoTracking(), filters.SortBy).AsNoTracking()
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize), userId)
-            .ToListAsync(cancellationToken);
+        if (filters.FavoriteOwnerId is { } favoriteOwner) {
+            query = query.AsNoTracking().Where(recipe => context.FavoriteRecipes.AsNoTracking()
+                .Any(favorite => favorite.UserId == favoriteOwner && favorite.RecipeId == recipe.Id));
+        }
+
+        int totalItems;
+        List<RecipeOverviewReadRow> rows;
+        if (filters.Serving is { IsActive: true } serving) {
+            // Page IDs first so EF's split reads for ingredients and images never repeat the nutrition aggregation.
+            (RecipeId[] ids, totalItems) = await RecipeServingSearch.GetPageAsync(context, query, serving, filters.SortBy,
+                pageNumber, pageSize, cancellationToken);
+            if (ids.Length == 0) { return ([], totalItems); }
+            Dictionary<RecipeId, RecipeOverviewReadRow> selected = await ProjectRows(
+                    query.AsNoTracking().Where(recipe => Enumerable.Contains(ids, recipe.Id)), userId)
+                .ToDictionaryAsync(row => row.Id, cancellationToken);
+            rows = [.. ids.Select(id => selected[id])];
+        } else {
+            totalItems = await query.AsNoTracking().CountAsync(cancellationToken);
+            rows = await ProjectRows(ApplyOrdering(query.AsNoTracking(), filters.SortBy).AsNoTracking()
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize), userId)
+                .ToListAsync(cancellationToken);
+        }
 
         IReadOnlyDictionary<Guid, double?> masses = await ReadNestedMassesAsync(rows, userId, cancellationToken);
         return (rows.ConvertAll(row => ToReadItem(row, userId, masses)), totalItems);

@@ -5,30 +5,35 @@ import { describe, expect, it, vi } from 'vitest';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicRecipeCardComponent } from './public-card';
+import { PublicRecipeCardSkeletonComponent } from './public-card-skeleton';
 
-describe('PublicRecipeCardComponent', () => {
-    function createCard(): ReturnType<typeof TestBed.createComponent<PublicRecipeCardComponent>> {
-        TestBed.configureTestingModule({ providers: [provideRouter([]), provideTranslateTesting()] });
-        const fixture = TestBed.createComponent(PublicRecipeCardComponent);
-        fixture.componentRef.setInput('recipe', publicRecipeFixture());
-        fixture.detectChanges();
-        return fixture;
-    }
+function createCard(): ReturnType<typeof TestBed.createComponent<PublicRecipeCardComponent>> {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(PublicRecipeCardComponent);
+    fixture.componentRef.setInput('recipe', publicRecipeFixture());
+    fixture.detectChanges();
+    return fixture;
+}
 
+describe('PublicRecipeCardComponent actions and nutrition', () => {
     it('keeps the favorite button separate from the recipe link and disables duplicate clicks', () => {
         const fixture = createCard();
         const requested = vi.fn();
         fixture.componentInstance.favoriteRequested.subscribe(requested);
         const element = fixture.nativeElement as HTMLElement;
         const button = element.querySelector<HTMLButtonElement>('.catalog-favorite button');
-        expect(button?.closest('a')).toBeNull();
-        button?.click();
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected a favorite action');
+        }
+        expect(button.closest('a')).toBeNull();
+        button.click();
         expect(requested).toHaveBeenCalledTimes(1);
         fixture.componentRef.setInput('busy', true);
         fixture.componentRef.setInput('saved', true);
         fixture.detectChanges();
-        expect(button?.disabled).toBe(true);
-        expect(button?.getAttribute('aria-label')).toBe('PUBLIC_RECIPES.UNSAVE');
+        expect(button.disabled).toBe(true);
+        expect(button.getAttribute('aria-label')).toBe('PUBLIC_RECIPES.UNSAVE');
+        expect(button.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('shows unknown nutrition as missing data while preserving the partial-calculation explanation', () => {
@@ -37,7 +42,58 @@ describe('PublicRecipeCardComponent', () => {
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
         expect(element.querySelector('.catalog-calories')?.textContent).toContain('PUBLIC_RECIPES.NO_NUTRITION');
-        expect(element.querySelector('[aria-label="PUBLIC_RECIPES.PARTIAL"]')).not.toBeNull();
+        expect(element.querySelector('[aria-label="PUBLIC_RECIPES.PARTIAL"]')).toBeInstanceOf(HTMLButtonElement);
+    });
+
+    it('keeps the portion action separate from the link and updates the entire card for a half serving', () => {
+        const fixture = createCard();
+        const requested = vi.fn();
+        fixture.componentInstance.portionRequested.subscribe(requested);
+        fixture.componentRef.setInput('recipe', { ...publicRecipeFixture(), missingIngredientCount: 0 });
+        fixture.componentRef.setInput('remaining', { calories: 100, protein: 5, fat: 3, carbs: 10 });
+        fixture.componentRef.setInput('allowAdd', true);
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+        expect(element.querySelector('.catalog-card-link')?.getAttribute('href')).toBe('/explore/recipe');
+        expect(element.querySelector('.catalog-result .matched')?.textContent).toContain('PUBLIC_RECIPES.CARD.CALORIES_LEFT');
+        const action = element.querySelector('.catalog-add:not([hidden]) button');
+        if (!(action instanceof HTMLButtonElement)) {
+            throw new Error('Expected an add action');
+        }
+        expect(action.closest('a')).toBeNull();
+        action.click();
+        expect(requested).toHaveBeenCalledOnce();
+        const half = 0.5;
+        fixture.componentRef.setInput('portions', half);
+        fixture.detectChanges();
+        expect(element.querySelector('.catalog-calories')?.textContent).toContain('50');
+        expect(element.querySelector('.protein')?.textContent).toMatch(/2[.,]5/);
+        expect(element.querySelector('.catalog-result')?.textContent).toContain('PUBLIC_RECIPES.CARD.PROTEIN_LEFT');
+        expect(element.querySelector('.catalog-result .matched')).toBeNull();
+    });
+
+    it('keeps incomplete recipes available for reading without suggesting diary portions or a goal match', () => {
+        const fixture = createCard();
+        fixture.componentRef.setInput('remaining', { calories: 450, protein: 4, fat: 3, carbs: 20 });
+        fixture.componentRef.setInput('allowAdd', true);
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+        expect(element.querySelector('.catalog-card-link')).toBeInstanceOf(HTMLAnchorElement);
+        expect(element.querySelector('.catalog-result[hidden]')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('.catalog-add:not([hidden])')).toBeNull();
+        expect(element.querySelector('.catalog-macros')).toBeNull();
+    });
+});
+
+describe('PublicRecipeCardComponent loading and covers', () => {
+    it('keeps the loading card inert and reserves a footer for personalized results', () => {
+        const fixture = TestBed.createComponent(PublicRecipeCardSkeletonComponent);
+        fixture.componentRef.setInput('showFooter', true);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.catalog-card[aria-hidden="true"]')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('.catalog-result:not([hidden]) fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('a,button')).toBeNull();
     });
 
     it('loads only the prioritized cover eagerly', () => {

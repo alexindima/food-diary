@@ -75,6 +75,7 @@ public sealed class HttpWritePolicyTests {
         ["MealRecognitionsController"] = ["UndoRecognition"],
         ["MealPlansController"] = ["Finish", "Start"],
         ["NotificationsController"] = ["GetReadStatus", "ScheduleTestNotification"],
+        ["PublicRecipesController"] = ["Search"], // Read-only POST keeps daily nutrition targets out of URLs.
         ["RecipeLikesController"] = ["Toggle"],
         ["RecipeVideoImportController"] = ["ImportRecipeVideo"],
         ["TelegramOperationsController"] = ["Acquire", "Checkpoint", "Register", "Resume"],

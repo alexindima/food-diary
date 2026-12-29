@@ -6498,6 +6498,73 @@
                 },
                 "type": "object"
             },
+            "PublicRecipeSearchHttpRequest": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "favoritesOnly": {
+                        "type": "boolean"
+                    },
+                    "language": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "limit": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxCaloriesPerServing": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "maxTotalTime": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
+                    "minProteinPerServing": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "page": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "remainingCalories": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "remainingCarbs": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "remainingFat": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "remainingProtein": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "search": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "sortBy": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "PublicRecipeStepHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -43619,6 +43686,116 @@
                             }
                         },
                         "description": "Bad Request"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [],
+                "tags": ["Recipes"]
+            }
+        },
+        "/api/v{version}/recipes/public/search": {
+            "post": {
+                "operationId": "postRecipesPublicSearch",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/*+json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublicRecipeSearchHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublicRecipeSearchHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PublicRecipeSearchHttpRequest"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicRecipeHttpResponsePagedHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicRecipeHttpResponsePagedHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicRecipeHttpResponsePagedHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Payload Too Large"
                     },
                     "500": {
                         "content": {

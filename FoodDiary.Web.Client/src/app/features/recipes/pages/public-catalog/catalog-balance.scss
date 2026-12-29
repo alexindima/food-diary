@@ -1,0 +1,180 @@
+@use 'variables' as variables;
+:host {
+    display: block;
+}
+.balance-toggle,
+.balance-heading,
+.balance-message {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-sm);
+}
+.catalog-balance {
+    padding: var(--fd-space-card-padding-x);
+    border: var(--fd-border-muted);
+    box-shadow: var(--fd-shadow-sm);
+    border-radius: var(--fd-radius-card);
+    background-color: var(--fd-bg-surface-raised);
+    background-image:
+        url('/assets/images/recipe-target.svg'),
+        linear-gradient(
+            110deg,
+            var(--fd-bg-surface-raised) 25%,
+            color-mix(in srgb, var(--fd-color-primary-600) 9%, var(--fd-bg-surface-raised))
+        );
+    background-size:
+        auto 100%,
+        cover;
+    background-position: right bottom;
+    background-repeat: no-repeat;
+    padding-inline-end: clamp(calc(var(--fd-space-xl) * 6), 26%, calc(var(--fd-space-xl) * 10));
+}
+.balance-heading {
+    justify-content: space-between;
+}
+.balance-heading h2 {
+    font-size: var(--fd-text-section-title-size);
+    font-weight: var(--fd-text-section-title-weight);
+    color: var(--fd-color-text);
+    margin: 0;
+}
+.balance-toggle {
+    color: var(--fd-color-primary-700);
+    font-weight: var(--fd-text-action-weight);
+    font-size: var(--fd-text-body-sm-size);
+}
+.balance-values,
+.balance-placeholder,
+.balance-message {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--fd-space-md) clamp(var(--fd-space-md), 3vw, 3rem);
+    margin-top: var(--fd-space-md);
+    min-height: var(--fd-size-control-md);
+}
+.balance-placeholder {
+    background: var(--fd-bg-skeleton-shimmer);
+    border-radius: var(--fd-radius-md);
+}
+.balance-values {
+    font-variant-numeric: tabular-nums;
+    .energy {
+        border-inline-end: var(--fd-border-muted);
+        padding-inline-end: clamp(var(--fd-space-md), 3vw, 3rem);
+        color: var(--fd-color-text-muted);
+        white-space: nowrap;
+        strong {
+            font-size: var(--fd-text-metric-hero-size);
+            line-height: 1.2;
+            color: var(--fd-color-text);
+            letter-spacing: -0.035em;
+        }
+    }
+    .protein {
+        --dot: var(--fd-color-nutrition-plot-proteins);
+    }
+    .fat {
+        --dot: var(--fd-color-nutrition-plot-fats);
+    }
+    .carbs {
+        --dot: var(--fd-color-nutrition-plot-carbs);
+    }
+    span {
+        font-size: var(--fd-text-helper-size);
+        color: var(--fd-color-text-muted);
+        display: flex;
+        gap: var(--fd-space-xs);
+        align-items: center;
+        margin-bottom: var(--fd-space-xxs);
+        &::before {
+            content: '';
+            width: 0.55em;
+            height: 0.55em;
+            border-radius: 50%;
+            background: var(--dot);
+        }
+    }
+}
+.balance-message {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-sm-size);
+}
+@media (max-width: 1199px) {
+    .catalog-balance {
+        padding-inline-end: calc(var(--fd-space-xl) * 5);
+    }
+    .balance-values {
+        gap: var(--fd-space-md);
+    }
+    .balance-values .energy {
+        padding-inline-end: var(--fd-space-md);
+    }
+}
+@media (max-width: 860px) {
+    .catalog-balance {
+        padding-inline-end: var(--fd-space-card-padding-x);
+        background-image: linear-gradient(
+            110deg,
+            var(--fd-bg-surface-raised) 25%,
+            color-mix(in srgb, var(--fd-color-primary-600) 9%, var(--fd-bg-surface-raised))
+        );
+    }
+    .balance-values {
+        justify-content: space-between;
+    }
+}
+@media #{variables.$media-compact} {
+    .catalog-balance {
+        padding: var(--fd-space-md);
+    }
+    .balance-heading h2,
+    .balance-toggle,
+    .balance-values {
+        font-size: var(--fd-text-body-sm-size);
+    }
+    .balance-values {
+        gap: var(--fd-space-xs);
+    }
+    .balance-values span {
+        font-size: var(--fd-text-caption-size);
+    }
+    .balance-values .energy {
+        padding-inline-end: var(--fd-space-sm);
+        font-size: var(--fd-text-caption-size);
+    }
+    .balance-values .energy strong {
+        font-size: var(--fd-text-title-md-size);
+    }
+}
+
+@media (max-width: 365px) {
+    .balance-heading h2,
+    .balance-toggle {
+        font-size: var(--fd-text-helper-size);
+    }
+    .balance-toggle,
+    .balance-heading {
+        gap: var(--fd-space-xs);
+    }
+    .balance-values {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) max-content;
+        font-size: var(--fd-text-helper-size);
+    }
+    .balance-values .energy {
+        padding-inline-end: var(--fd-space-xs);
+        text-align: center;
+        strong {
+            display: block;
+            font-size: var(--fd-text-title-sm-size);
+        }
+    }
+    .balance-values span {
+        font-size: var(--fd-text-caption-size);
+        gap: var(--fd-space-xxs);
+    }
+    .balance-values span::before {
+        flex-shrink: 0;
+    }
+}

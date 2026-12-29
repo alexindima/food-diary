@@ -36,12 +36,21 @@ export type PublicRecipe = {
     totalCarbs: number | null;
     totalFiber: number | null;
     totalAlcohol: number | null;
+    unknownNutrients?: readonly string[];
+    servingRevision?: string;
     missingIngredientCount: number;
     missingIngredientNames?: string[];
     steps: PublicRecipeStep[];
 };
 
 export type PublicRecipeFilters = {
+    maxCaloriesPerServing?: number;
+    minProteinPerServing?: number;
+    favoritesOnly?: boolean;
+    remainingCalories?: number;
+    remainingProtein?: number;
+    remainingFat?: number;
+    remainingCarbs?: number;
     page: number;
     search: string;
     category: string;

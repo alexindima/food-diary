@@ -99,6 +99,8 @@ export class PublicCatalogFavoritesFacade {
         if (this.busyIds().has(recipe.id)) {
             return;
         }
+        // Preserve the action shown on the star, even if a lookup finishes during sign-in.
+        const removeId = this.ids.get(recipe.id);
         this.busyIds.update(ids => new Set([...ids, recipe.id]));
         this.message.set(null);
         let session = this.session;
@@ -118,7 +120,11 @@ export class PublicCatalogFavoritesFacade {
             if (!this.isCurrent(session)) {
                 return;
             }
-            await this.changeAsync(recipe, session);
+            if (removeId === this.ids.get(recipe.id)) {
+                await this.changeAsync(recipe, session);
+            } else if (removeId === undefined) {
+                this.message.set('PUBLIC_RECIPES.SAVED');
+            }
         } catch {
             this.showToggleError(session, ready);
         } finally {

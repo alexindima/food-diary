@@ -1,0 +1,76 @@
+import { NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
+import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
+import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
+import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
+import { type CatalogNutrition, servingNutrition } from '../../lib/catalog-nutrition';
+import { recipeImages } from '../../lib/public-recipe.utils';
+import type { PublicRecipe } from '../../models/public-recipe.data';
+
+export type CatalogPortionData = { recipe: PublicRecipe; remaining: CatalogNutrition | null; portions: number };
+
+const MAX_SERVINGS = 100;
+const PORTION_STEP = 0.5;
+const INGREDIENT_LIMIT = 4;
+const MACROS = [
+    { key: 'protein', label: 'GENERAL.NUTRIENTS.PROTEIN' },
+    { key: 'fat', label: 'GENERAL.NUTRIENTS.FAT' },
+    { key: 'carbs', label: 'GENERAL.NUTRIENTS.CARB' },
+] as const;
+
+@Component({
+    selector: 'fd-catalog-portion',
+    imports: [TranslatePipe, LocalizedNumberPipe, NgOptimizedImage, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
+    templateUrl: './catalog-portion.html',
+    styleUrl: './catalog-portion.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CatalogPortionComponent {
+    protected readonly data = inject<CatalogPortionData>(FD_UI_DIALOG_DATA);
+    protected readonly ref = inject<FdUiDialogRef<CatalogPortionComponent, number>>(FdUiDialogRef);
+    protected readonly language = injectCurrentLanguage();
+    private readonly recipe = this.data.recipe;
+    protected readonly image = signal(recipeImages(this.recipe)[0] ?? null);
+    protected readonly minutes = (this.recipe.prepTime ?? 0) + (this.recipe.cookTime ?? 0);
+    protected readonly ingredients = [
+        ...new Set(
+            this.recipe.steps
+                .flatMap(step => step.ingredients.filter(item => item.isAvailable).map(item => item.name?.trim()))
+                .filter(Boolean),
+        ),
+    ]
+        .slice(0, INGREDIENT_LIMIT)
+        .join(', ');
+    protected readonly step = PORTION_STEP;
+    protected readonly max = MAX_SERVINGS;
+    protected readonly portions = signal(this.data.portions);
+    protected readonly macros = MACROS;
+    protected readonly nutrition = computed(() => servingNutrition(this.recipe, this.portions()));
+    protected readonly after = computed(() => {
+        const serving = this.nutrition();
+        const remaining = this.data.remaining;
+        if (serving === null || remaining === null) {
+            return null;
+        }
+        return {
+            calories: balance(remaining.calories, serving.calories),
+            macros: MACROS.map(({ label, key }) => ({ label, ...balance(remaining[key], serving[key]) })),
+        };
+    });
+
+    protected adjust(delta: number): void {
+        this.portions.update(value => Math.max(PORTION_STEP, Math.min(value + delta, MAX_SERVINGS)));
+    }
+}
+
+function balance(remaining: number, serving: number): { value: number; over: boolean } {
+    // Compare at the precision shown in the dialog so rounding cannot report an excess of zero.
+    const difference = Number((remaining - serving).toFixed(1));
+    return { value: Math.abs(difference), over: difference < 0 };
+}

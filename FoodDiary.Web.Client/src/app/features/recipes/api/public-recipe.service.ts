@@ -17,6 +17,23 @@ export class PublicRecipeService {
     private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, inject(HttpClient));
 
     public query(filters: PublicRecipeFilters): Observable<PageOf<PublicRecipe>> {
+        if (
+            filters.remainingCalories !== undefined ||
+            filters.maxCaloriesPerServing !== undefined ||
+            filters.minProteinPerServing !== undefined ||
+            filters.favoritesOnly === true
+        ) {
+            return this.sdk.client
+                .postRecipesPublicSearch({
+                    version: this.sdk.version,
+                    publicRecipeSearchHttpRequest: {
+                        ...filters,
+                        category: filters.category.length > 0 ? filters.category : undefined,
+                        limit: 20,
+                    },
+                })
+                .pipe(map(value => sdkPage(value, publicRecipeFromSdk)));
+        }
         return this.sdk.client
             .getRecipesPublic({ version: this.sdk.version, ...filters, limit: 20 })
             .pipe(map(value => sdkPage(value, publicRecipeFromSdk)));

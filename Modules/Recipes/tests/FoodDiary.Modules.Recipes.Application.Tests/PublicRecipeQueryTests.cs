@@ -16,6 +16,46 @@ namespace FoodDiary.Modules.Recipes.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class PublicRecipeQueryTests {
+    [Fact]
+    public async Task Catalog_AnonymousFavoritesCannotFallBackToAllRecipes() {
+        IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
+        var query = new GetPublicRecipesQuery(1, 20, Search: null, Category: null, MaxTotalTime: null, FavoritesOnly: true);
+        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, new TestReadSnapshot()).Handle(query, CancellationToken.None);
+        Assert.Empty(ResultAssert.Success(result).Data);
+        Assert.Empty(read.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Catalog_FavoritesUseViewerForTheJoinOnlyAndForwardServingBounds() {
+        var viewer = UserId.New();
+        IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
+        var criteria = new RecipeServingFilters(300, 15, 250, 20, 10, 25);
+        var query = new GetPublicRecipesQuery(1, 20, Search: null, Category: null, MaxTotalTime: null, Serving: criteria, FavoritesOnly: true, ViewerId: viewer.Value);
+        read.GetPagedAsync(UserId.Empty, includePublic: true, 1, 20, Arg.Any<RecipeQueryFilters>(), Arg.Any<CancellationToken>())
+            .Returns((Array.Empty<RecipeOverviewReadItem>(), 0));
+        Result<PagedResponse<PublicRecipeModel>> result = await new GetPublicRecipesQueryHandler(read, new TestReadSnapshot()).Handle(query, CancellationToken.None);
+        Assert.Empty(ResultAssert.Success(result).Data);
+        await read.Received(1).GetPagedAsync(UserId.Empty, includePublic: true, 1, 20,
+            Arg.Is<RecipeQueryFilters>(filters => filters.Serving == criteria && filters.FavoriteOwnerId == viewer), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(0d, 0d, 0d, 0d, true)]
+    [InlineData(450d, 30d, 18d, 42d, true)]
+    [InlineData(null, 30d, null, null, false)]
+    [InlineData(-1d, 0d, 0d, 0d, false)]
+    [InlineData(400d, double.NaN, 0d, 0d, false)]
+    [InlineData(400d, 10d, -2d, 0d, false)]
+    [InlineData(400d, 10d, 10d, double.PositiveInfinity, false)]
+    public void Catalog_ValidatesServingCriteria(double? energy, double? protein, double? fat, double? carbs, bool valid) {
+        var criteria = new RecipeServingFilters(500, 20, energy, protein, fat, carbs);
+        var query = new GetPublicRecipesQuery(1, 20, Search: null, Category: null, MaxTotalTime: null, Serving: criteria);
+        var validator = new GetPublicRecipesQueryValidator();
+        Assert.Equal(valid, validator.Validate(query).IsValid);
+        Assert.False(validator.Validate(query with { Serving = new RecipeServingFilters(MinProteinPerServing: -1) }).IsValid);
+        Assert.False(validator.Validate(query with { Serving = new RecipeServingFilters(MaxCaloriesPerServing: double.NaN) }).IsValid);
+    }
+
     [Theory]
     [InlineData("newest", true)]
     [InlineData("oldest", true)]

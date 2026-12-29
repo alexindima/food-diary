@@ -1,11 +1,12 @@
 import { InjectionToken } from '@angular/core';
 import type { Observable } from 'rxjs';
 
-import type { FavoriteMeal, Meal } from '../../../shared/models/meal.data';
+import type { FavoriteMeal, Meal, MealManageDto } from '../../../shared/models/meal.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../shared/models/semantics/entity-id';
 
 export type MealActions = {
+    create: (data: MealManageDto, key: string) => Observable<Meal>;
     repeat: (id: MealId, date: UtcInstant, mealType: string) => Observable<Meal>;
     deleteById: (id: MealId) => Observable<void>;
 };

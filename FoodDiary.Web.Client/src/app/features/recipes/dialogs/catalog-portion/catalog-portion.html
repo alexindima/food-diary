@@ -1,0 +1,90 @@
+<fd-ui-dialog [title]="data.recipe.name">
+    <div class="fd-stack fd-gap-md">
+        @if (image(); as cover) {
+            <div class="cover">
+                <img alt="" fill [ngSrc]="cover" (error)="image.set(null)" />
+            </div>
+        }
+        <div class="details fd-ui-body-sm" [hidden]="!ingredients && minutes <= 0">
+            {{ ingredients }}
+            <span [hidden]="minutes <= 0"
+                >{{ ingredients ? '·' : '' }} {{ minutes }} {{ 'PUBLIC_RECIPES.PORTION.MINUTES' | translate }}</span
+            >
+        </div>
+        <div class="count">
+            <strong>{{ 'PUBLIC_RECIPES.PORTION.COUNT' | translate }}</strong>
+            <div class="step">
+                <fd-ui-button
+                    size="sm"
+                    variant="secondary"
+                    fill="outline"
+                    icon="remove"
+                    [ariaLabel]="'PUBLIC_RECIPES.PORTION.LESS' | translate"
+                    [disabled]="portions() <= step"
+                    [disabledReason]="'PUBLIC_RECIPES.PORTION.MIN' | translate"
+                    (click)="adjust(-step)"
+                />
+                <strong>{{ portions() | localizedNumber: language() : 0 : 1 }}</strong>
+                <fd-ui-button
+                    size="sm"
+                    variant="secondary"
+                    fill="outline"
+                    icon="add"
+                    [ariaLabel]="'PUBLIC_RECIPES.PORTION.MORE' | translate"
+                    [disabled]="portions() >= max"
+                    [disabledReason]="'PUBLIC_RECIPES.PORTION.MAX' | translate"
+                    (click)="adjust(step)"
+                />
+            </div>
+        </div>
+        <div class="fd-stack fd-gap-md fd-ui-body-sm" aria-live="polite" aria-atomic="true">
+            @if (nutrition(); as serving) {
+                <div class="nutrition">
+                    <strong>{{ serving.calories | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+                    @for (macro of macros; track macro.key) {
+                        <span>
+                            {{ macro.label | translate }}
+                            <strong
+                                >{{ serving[macro.key] | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</strong
+                            >
+                        </span>
+                    }
+                </div>
+            } @else {
+                <span>{{ 'PUBLIC_RECIPES.PORTION.UNAVAILABLE' | translate }}</span>
+            }
+            @if (after(); as balance) {
+                <div class="balance">
+                    <div class="energy" [class.over]="balance.calories.over">
+                        {{ (balance.calories.over ? 'PUBLIC_RECIPES.PORTION.OVER' : 'PUBLIC_RECIPES.PORTION.REMAINING') | translate }}
+                        <strong
+                            >{{ balance.calories.value | localizedNumber: language() : 0 : 1 }}
+                            {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
+                        >
+                    </div>
+                    <div class="macros">
+                        @for (item of balance.macros; track item.label) {
+                            <div [class.over]="item.over">
+                                {{ item.label | translate }}
+                                <strong>{{ item.value | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</strong>
+                                <span class="fd-ui-caption" [hidden]="!item.over">{{ 'PUBLIC_RECIPES.PORTION.OVER' | translate }}</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button variant="secondary" fill="outline" (click)="ref.close()">{{
+            'PUBLIC_RECIPES.PORTION.CANCEL' | translate
+        }}</fd-ui-button>
+        <fd-ui-button
+            icon="add"
+            [disabled]="nutrition() === null"
+            [disabledReason]="'PUBLIC_RECIPES.PORTION.UNAVAILABLE' | translate"
+            (click)="ref.close(portions())"
+            >{{ 'PUBLIC_RECIPES.PORTION.ADD' | translate }}</fd-ui-button
+        >
+    </div>
+</fd-ui-dialog>

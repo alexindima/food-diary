@@ -22,6 +22,8 @@ import { PublicRecipeHttpResponse } from '../model/public-recipe-http-response';
 
 import { PublicRecipeHttpResponsePagedHttpResponse } from '../model/public-recipe-http-response-paged-http-response';
 
+import { PublicRecipeSearchHttpRequest } from '../model/public-recipe-search-http-request';
+
 import { RecipeCommentHttpResponse } from '../model/recipe-comment-http-response';
 
 import { RecipeCommentHttpResponsePagedHttpResponse } from '../model/recipe-comment-http-response-paged-http-response';
@@ -181,6 +183,11 @@ export interface PostRecipesByRecipeIdLikesToggleRequestParams {
     /** Deduplicates retries of this POST request for 24 hours. */
     idempotencyKey: string;
     setRecipeLikeStateHttpRequest?: SetRecipeLikeStateHttpRequest;
+}
+
+export interface PostRecipesPublicSearchRequestParams {
+    version: string;
+    publicRecipeSearchHttpRequest?: PublicRecipeSearchHttpRequest;
 }
 
 @Injectable()
@@ -1902,6 +1909,87 @@ export class RecipesSdk extends BaseService {
         return this.httpClient.request<RecipeLikeStatusHttpResponse>('post', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: setRecipeLikeStateHttpRequest,
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint post /api/v{version}/recipes/public/search
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public postRecipesPublicSearch(
+        requestParameters: PostRecipesPublicSearchRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<PublicRecipeHttpResponsePagedHttpResponse>;
+    public postRecipesPublicSearch(
+        requestParameters: PostRecipesPublicSearchRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<PublicRecipeHttpResponsePagedHttpResponse>>;
+    public postRecipesPublicSearch(
+        requestParameters: PostRecipesPublicSearchRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<PublicRecipeHttpResponsePagedHttpResponse>>;
+    public postRecipesPublicSearch(
+        requestParameters: PostRecipesPublicSearchRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling postRecipesPublicSearch.');
+        }
+        const publicRecipeSearchHttpRequest = requestParameters?.publicRecipeSearchHttpRequest;
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = ['application/*+json', 'application/json', 'text/json'];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/recipes/public/search`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<PublicRecipeHttpResponsePagedHttpResponse>('post', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            body: publicRecipeSearchHttpRequest,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

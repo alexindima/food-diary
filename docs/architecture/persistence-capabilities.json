@@ -1768,6 +1768,7 @@
     "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
+        "entity:FavoriteRecipe",
         "entity:MealItem",
         "entity:MealPlan",
         "entity:MealPlanDay",
@@ -1777,7 +1778,15 @@
         "entity:RecipeStep",
         "entity:User"
       ],
-      "reason": "ADR 0038: host-composed no-tracking SQL projection. Recipes overview projects diary, nested recipe and all meal-plan usage counters; author first name from Users; a single batch reads immediate nested serving masses from ordered steps and accessible product units. No foreign writes."
+      "reason": "ADR 0038 covers no-tracking SQL reads of recipe usage counts, author first names and nested serving masses. Filtering public recipes by favorites checks membership for the current viewer without expanding recipe visibility."
+    },
+    "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:Product",
+        "entity:Recipe"
+      ],
+      "reason": "ADR 0038 covers no-tracking reads of ingredient nutrition and recipe yields. The catalog filters and ranks eligible servings in SQL before paging and returns only recipe IDs and a count."
     },
     "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayReadService.cs": {
       "module": "ReadModelComposition",
