@@ -1,8 +1,14 @@
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { PublicRecipe, PublicRecipeFilters } from '../models/public-recipe.data';
 
-export type CatalogNutrition = { calories: number; protein: number; fat: number; carbs: number };
-export type CatalogResults = { limitedByGoals?: boolean; page: PageOf<PublicRecipe>; portions: number; remaining: CatalogNutrition | null };
+export type CatalogNutrition = { calories: number; protein: number; fat: number; carbs: number; calorieGoal?: number };
+export type CatalogResults = { limitedByGoals?: boolean; page: PageOf<PublicRecipe>; remaining: CatalogNutrition | null };
+
+const SNACK_SHARE = 0.1;
+
+export function snackLimit(balance: CatalogNutrition): number {
+    return Math.max(0, (balance.calorieGoal ?? balance.calories) * SNACK_SHARE);
+}
 
 function usableServing(recipe: PublicRecipe, portions: number): boolean {
     return (
@@ -22,9 +28,6 @@ export function searchBudget(balance: CatalogNutrition): CatalogNutrition {
     };
 }
 
-function matches(n: CatalogNutrition, remaining: CatalogNutrition): boolean {
-    return n.protein >= remaining.protein && n.fat <= remaining.fat && n.carbs <= remaining.carbs && n.calories <= remaining.calories;
-}
 export function servingNutrition(recipe: PublicRecipe, portions = 1): CatalogNutrition | null {
     const { servings, totalCalories, totalProteins, totalFats, totalCarbs } = recipe;
     if (
@@ -41,52 +44,40 @@ export function servingNutrition(recipe: PublicRecipe, portions = 1): CatalogNut
     return { calories: serving(totalCalories), protein: serving(totalProteins), fat: serving(totalFats), carbs: serving(totalCarbs) };
 }
 
-export function catalogQuery(filters: PublicRecipeFilters, goal: CatalogNutrition | null, portions = 1): PublicRecipeFilters {
+export function catalogQuery(filters: PublicRecipeFilters, goal: CatalogNutrition | null, snack = false): PublicRecipeFilters {
     if (goal === null) {
         return filters;
     }
     const budget = searchBudget(goal);
     return {
         ...filters,
-        maxCaloriesPerServing: filters.maxCaloriesPerServing === undefined ? undefined : filters.maxCaloriesPerServing / portions,
-        minProteinPerServing: filters.minProteinPerServing === undefined ? undefined : filters.minProteinPerServing / portions,
-        remainingCalories: budget.calories / portions,
-        // Half portions form one group and follow the requested order across the whole page.
-        ...(portions === 1 ? { remainingProtein: budget.protein, remainingFat: budget.fat, remainingCarbs: budget.carbs } : {}),
+        smartPortions: true,
+        snack,
+        snackCalories: snackLimit(goal),
+        remainingCalories: budget.calories,
+        remainingProtein: budget.protein,
+        remainingFat: budget.fat,
+        remainingCarbs: budget.carbs,
     };
 }
 
 export function catalogSections(result: CatalogResults): Array<{ label: string; recipes: PublicRecipe[] }> {
-    const { remaining, page, portions } = result;
+    const { remaining, page } = result;
     const rows = page.data;
     if (rows.length === 0) {
         return [];
     }
-    if (portions < 1) {
-        return [{ label: 'HALF', recipes: rows }];
-    }
     if (remaining === null) {
         return [{ label: 'ALL', recipes: rows }];
     }
-    if (remaining.protein <= 0) {
-        return [{ label: 'ENERGY', recipes: rows }];
-    }
-    const budget = searchBudget(remaining);
-    const primary: PublicRecipe[] = [],
-        alternatives: PublicRecipe[] = [];
+    // The server picks and orders one portion per recipe before paging.
+    // Keep those groups intact, including a section that spans two pages.
+    const groups = new Map<string, PublicRecipe[]>();
     for (const recipe of rows) {
-        const n = servingNutrition(recipe);
-        if (n === null) {
-            continue;
-        }
-        if (matches(n, budget)) {
-            primary.push(recipe);
-        } else {
-            alternatives.push(recipe);
-        }
+        const label = recipe.portionGroup === 'protein' ? 'PROTEIN' : recipe.portionGroup === 'balanced' ? 'BALANCED' : 'ENERGY';
+        const group = groups.get(label) ?? [];
+        group.push(recipe);
+        groups.set(label, group);
     }
-    return [
-        { label: 'PROTEIN', recipes: primary },
-        { label: primary.length > 0 ? 'OTHER' : 'ENERGY', recipes: alternatives },
-    ].filter(section => section.recipes.length > 0);
+    return Array.from(groups, ([label, recipes]) => ({ label, recipes }));
 }

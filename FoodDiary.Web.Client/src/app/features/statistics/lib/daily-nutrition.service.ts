@@ -29,6 +29,7 @@ export class DailyNutritionService {
                     return null;
                 }
                 return {
+                    calorieGoal,
                     // Keep the signed difference for the after-meal preview, including any previous excess.
                     calories: calorieGoal - actual.totalCalories,
                     protein: proteinGoal - actual.totalProteins,

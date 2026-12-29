@@ -39784,6 +39784,19 @@
       "Name": "PublicRecipeHttpResponse",
       "Properties": [
         {
+          "Name": "alternatePortions",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "alternateReason",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "authorName",
           "Required": false,
           "Type": "string",
@@ -39855,10 +39868,29 @@
           "Nullable": true
         },
         {
+          "Name": "portionGroup",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "portionReason",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "prepTime",
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "recommendedPortions",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {
@@ -40110,6 +40142,25 @@
           "Name": "search",
           "Required": false,
           "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "smartPortions",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "snack",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "snackCalories",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {

@@ -92,7 +92,13 @@
             <fd-ui-button variant="secondary" fill="text" (click)="reset()">{{ 'PUBLIC_RECIPES.RESET' | translate }}</fd-ui-button>
         </section>
         @if (owner()) {
-            <fd-catalog-balance [appLanguage]="appLanguage()" [match]="selection.match" (matchChange)="apply({ match: $event })" />
+            <fd-catalog-balance
+                [appLanguage]="appLanguage()"
+                [match]="selection.match"
+                [mealType]="mealType()"
+                (mealTypeChange)="changeMeal($event)"
+                (matchChange)="apply({ match: $event })"
+            />
         }
         <nav class="catalog-quick" [attr.aria-label]="'PUBLIC_RECIPES.CATEGORY' | translate">
             <div class="quick-categories">

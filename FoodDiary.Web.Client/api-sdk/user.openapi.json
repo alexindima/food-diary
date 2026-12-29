@@ -6328,6 +6328,15 @@
             "PublicRecipeHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "alternatePortions": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "alternateReason": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "authorName": {
                         "nullable": true,
                         "type": "string"
@@ -6375,10 +6384,23 @@
                     "name": {
                         "type": "string"
                     },
+                    "portionGroup": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "portionReason": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "prepTime": {
                         "format": "int32",
                         "nullable": true,
                         "type": "integer"
+                    },
+                    "recommendedPortions": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "servingRevision": {
                         "nullable": true,
@@ -6558,6 +6580,17 @@
                     "search": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "smartPortions": {
+                        "type": "boolean"
+                    },
+                    "snack": {
+                        "type": "boolean"
+                    },
+                    "snackCalories": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "sortBy": {
                         "type": "string"

@@ -14,7 +14,8 @@ public static class PublicRecipeHttpQueryMappings {
         new(request.Page, request.Limit, request.Search, string.IsNullOrWhiteSpace(request.Category) ? null : request.Category,
             request.MaxTotalTime, request.SortBy, request.Language,
             new RecipeServingFilters(request.MaxCaloriesPerServing, request.MinProteinPerServing, request.RemainingCalories,
-                request.RemainingProtein, request.RemainingFat, request.RemainingCarbs), request.FavoritesOnly, viewerId);
+                request.RemainingProtein, request.RemainingFat, request.RemainingCarbs,
+                SmartPortions: request.SmartPortions, Snack: request.Snack, SnackCalories: request.SnackCalories), request.FavoritesOnly, viewerId);
 
     public static GetPublicRecipeCategoriesQuery ToPublicCategoriesQuery(this string? search, string? language) =>
         new(search, language);

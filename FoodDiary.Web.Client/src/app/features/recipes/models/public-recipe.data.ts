@@ -30,6 +30,11 @@ export type PublicRecipe = {
     prepTime: number | null;
     cookTime: number | null;
     servings: number;
+    recommendedPortions?: number | null;
+    alternatePortions?: number | null;
+    portionGroup?: string | null;
+    portionReason?: string | null;
+    alternateReason?: string | null;
     totalCalories: number | null;
     totalProteins: number | null;
     totalFats: number | null;
@@ -44,6 +49,9 @@ export type PublicRecipe = {
 };
 
 export type PublicRecipeFilters = {
+    smartPortions?: boolean;
+    snack?: boolean;
+    snackCalories?: number;
     maxCaloriesPerServing?: number;
     minProteinPerServing?: number;
     favoritesOnly?: boolean;

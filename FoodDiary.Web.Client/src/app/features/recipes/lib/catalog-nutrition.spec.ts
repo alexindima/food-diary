@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { PublicRecipe, PublicRecipeFilters } from '../models/public-recipe.data';
-import { catalogQuery, catalogSections, servingNutrition } from './catalog-nutrition';
+import { catalogQuery, catalogSections, servingNutrition, snackLimit } from './catalog-nutrition';
+import { portionLabel } from './catalog-portion-label';
 import { publicRecipeFixture } from './public-recipe.test-helper';
 
 const recipe: PublicRecipe = { ...publicRecipeFixture(), missingIngredientCount: 0 };
@@ -47,17 +48,34 @@ describe('Catalog portion nutrition', () => {
         expect(catalogQuery(filters, null)).toStrictEqual(filters);
     });
 
-    it('translates half-serving targets and manual bounds to whole-serving API filters without changing the original request', () => {
-        const expected = { ...filters, remainingCalories: 200, remainingProtein: 5, remainingFat: 3, remainingCarbs: 10 };
-        expect(catalogQuery(filters, remaining)).toStrictEqual(expected);
-        expect(catalogQuery(filters, remaining, half)).toStrictEqual({
+    it('sends the actual manual bounds for each amount and bases the snack cap on the dated goal', () => {
+        const goal = { ...remaining, calorieGoal: 1800 };
+        const expected = {
             ...filters,
-            remainingCalories: 400,
-            maxCaloriesPerServing: 500,
-            minProteinPerServing: 30,
-        });
-        expect(catalogQuery(filters, remaining)).toStrictEqual(expected);
+            remainingCalories: 200,
+            remainingProtein: 5,
+            remainingFat: 3,
+            remainingCarbs: 10,
+            smartPortions: true,
+            snackCalories: 180,
+        };
+        expect(catalogQuery(filters, goal)).toStrictEqual({ ...expected, snack: false });
+        expect(catalogQuery(filters, goal, true)).toStrictEqual({ ...expected, snack: true });
+        expect(snackLimit({ ...goal, calorieGoal: 0 })).toBe(0);
         expect(filters).not.toHaveProperty('remainingCalories');
+    });
+
+    it.each([
+        { amount: 0.25, label: '¼', calories: 25 },
+        { amount: 0.5, label: '½', calories: 50 },
+        { amount: 0.75, label: '¾', calories: 75 },
+        { amount: 1, label: '1', calories: 100 },
+        { amount: 1.25, label: '1¼', calories: 125 },
+        { amount: 1.5, label: '1½', calories: 150 },
+        { amount: 99.75, label: '99¾', calories: 9975 },
+    ])('shows the precise amount for $amount portions', ({ amount, label, calories }) => {
+        expect(portionLabel(amount)).toBe(label);
+        expect(servingNutrition(recipe, amount)?.calories).toBe(calories);
     });
 
     it('clamps the search budget without destroying the signed values needed for the preview', () => {
@@ -71,18 +89,18 @@ describe('Catalog portion nutrition', () => {
         expect(balance).toEqual({ calories: -100, protein: -2, fat: -10, carbs: 12 });
     });
 
-    it('distinguishes complete protein matches from recipes exceeding the remaining fat or carbs and recipes below the protein target', () => {
-        const fat = { ...recipe, id: entityId<'recipe'>('fat'), totalFats: 8 };
-        const carbs = { ...recipe, id: entityId<'recipe'>('carbs'), totalCarbs: 22 };
-        const lowProtein = { ...recipe, id: entityId<'recipe'>('low-protein'), totalProteins: 8 };
-        const page = { data: [recipe, fat, carbs, lowProtein], page: 1, limit: 20, totalPages: 1, totalItems: 4 };
-        expect(catalogSections({ page, portions: 1, remaining })).toEqual([
-            { label: 'PROTEIN', recipes: [recipe] },
-            { label: 'OTHER', recipes: [fat, carbs, lowProtein] },
+    it('preserves server groups, serving-specific order and page boundaries', () => {
+        const larger = { ...recipe, recommendedPortions: 1.25, portionGroup: 'protein' };
+        const smaller = { ...recipe, id: entityId<'recipe'>('small'), recommendedPortions: 0.75, portionGroup: 'protein' };
+        const standard = { ...recipe, id: entityId<'recipe'>('standard'), recommendedPortions: 1, portionGroup: 'balanced' };
+        const extra = { ...recipe, id: entityId<'recipe'>('extra'), recommendedPortions: half, portionGroup: 'energy' };
+        const page = { data: [larger, smaller, standard, extra], page: 1, limit: 4, totalPages: 2, totalItems: 5 };
+        expect(catalogSections({ page, remaining })).toEqual([
+            { label: 'PROTEIN', recipes: [larger, smaller] },
+            { label: 'BALANCED', recipes: [standard] },
+            { label: 'ENERGY', recipes: [extra] },
         ]);
-        expect(catalogSections({ page, portions: half, remaining })).toEqual([{ label: 'HALF', recipes: page.data }]);
-        expect(catalogSections({ page, portions: 1, remaining: { ...remaining, protein: 0 } })).toEqual([
-            { label: 'ENERGY', recipes: page.data },
-        ]);
+        expect(catalogSections({ page: { ...page, data: [extra], page: 2 }, remaining })).toEqual([{ label: 'ENERGY', recipes: [extra] }]);
+        expect(catalogSections({ page, remaining: null })).toEqual([{ label: 'ALL', recipes: page.data }]);
     });
 });

@@ -12,6 +12,7 @@ import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-la
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { MEAL_TYPE_OPTIONS, type MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import { type CatalogNutrition, servingNutrition } from '../../lib/catalog-nutrition';
+import { portionLabel } from '../../lib/catalog-portion-label';
 import { recipeImages } from '../../lib/public-recipe.utils';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 
@@ -19,8 +20,17 @@ export type CatalogPortionSelection = { portions: number; mealType: MealTypeOpti
 export type CatalogPortionData = CatalogPortionSelection & { recipe: PublicRecipe; remaining: CatalogNutrition | null };
 
 const MAX_SERVINGS = 100;
-const PORTION_STEP = 0.5;
+const PORTION_STEP = 0.25;
 const INGREDIENT_LIMIT = 4;
+const REASONS = new Map([
+    ['protein', 'PUBLIC_RECIPES.PORTION.REASON.PROTEIN'],
+    ['minimum', 'PUBLIC_RECIPES.PORTION.REASON.MINIMUM'],
+    ['snack', 'PUBLIC_RECIPES.PORTION.REASON.SNACK'],
+    ['calories', 'PUBLIC_RECIPES.PORTION.REASON.CALORIES'],
+    ['macros', 'PUBLIC_RECIPES.PORTION.REASON.MACROS'],
+    ['standard', 'PUBLIC_RECIPES.PORTION.REASON.STANDARD'],
+    ['energy', 'PUBLIC_RECIPES.PORTION.REASON.ENERGY'],
+]);
 const MACROS = [
     { key: 'protein', label: 'GENERAL.NUTRIENTS.PROTEIN' },
     { key: 'fat', label: 'GENERAL.NUTRIENTS.FAT' },
@@ -66,7 +76,26 @@ export class CatalogPortionComponent {
         .join(', ');
     protected readonly step = PORTION_STEP;
     protected readonly max = MAX_SERVINGS;
-    protected readonly portions = signal(this.data.portions);
+    private readonly recommendation = computed(() => {
+        if (this.recipe.recommendedPortions === null || this.recipe.recommendedPortions === undefined) {
+            return null;
+        }
+        const alternate = (this.mealType() === 'SNACK') !== (this.data.mealType === 'SNACK');
+        const portions = alternate ? this.recipe.alternatePortions : this.recipe.recommendedPortions;
+        if (portions === null || portions === undefined || !Number.isFinite(portions) || portions < PORTION_STEP) {
+            return { portions: null, reason: 'PUBLIC_RECIPES.PORTION.NO_MATCH' };
+        }
+        const reason = alternate ? this.recipe.alternateReason : this.recipe.portionReason;
+        return { portions, reason: REASONS.get(reason ?? '') };
+    });
+    protected readonly manualPortions = signal<number | null>(null);
+    protected readonly portions = computed(() => this.manualPortions() ?? this.recommendation()?.portions ?? this.data.portions);
+    protected readonly countLabel = computed(() => portionLabel(this.portions()));
+    protected readonly resetLabel = computed(() => {
+        const suggested = this.recommendation()?.portions;
+        return suggested !== null && suggested !== undefined && this.manualPortions() !== null ? portionLabel(suggested) : null;
+    });
+    protected readonly reason = computed(() => (this.resetLabel() === null ? (this.recommendation()?.reason ?? '') : ''));
     protected readonly macros = MACROS;
     protected readonly nutrition = computed(() => servingNutrition(this.recipe, this.portions()));
     protected readonly after = computed(() => {
@@ -82,7 +111,7 @@ export class CatalogPortionComponent {
     });
 
     protected adjust(delta: number): void {
-        this.portions.update(value => Math.max(PORTION_STEP, Math.min(value + delta, MAX_SERVINGS)));
+        this.manualPortions.set(Math.max(PORTION_STEP, Math.min(this.portions() + delta, MAX_SERVINGS)));
     }
 }
 

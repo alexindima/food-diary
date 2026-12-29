@@ -21,6 +21,9 @@ public sealed class GetPublicRecipesQueryValidator : AbstractValidator<GetPublic
         serving is null || (IsValidNumber(serving.MaxCaloriesPerServing) && IsValidNumber(serving.MinProteinPerServing)
             && IsValidNumber(serving.RemainingCalories) && IsValidNumber(serving.RemainingProtein)
             && IsValidNumber(serving.RemainingFat) && IsValidNumber(serving.RemainingCarbs)
+            && (serving.SmartPortions
+                ? serving.RemainingCalories.HasValue && serving.SnackCalories.HasValue && IsValidNumber(serving.SnackCalories)
+                : !serving.Snack && !serving.SnackCalories.HasValue)
             && (serving.RemainingCalories is not null ||
                 serving is { RemainingProtein: null, RemainingFat: null, RemainingCarbs: null }));
 

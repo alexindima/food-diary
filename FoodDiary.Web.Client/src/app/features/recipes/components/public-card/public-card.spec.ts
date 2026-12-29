@@ -58,7 +58,7 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         const element = fixture.nativeElement as HTMLElement;
         expect(element.querySelector('.catalog-card-link')?.getAttribute('href')).toBe('/explore/recipe');
         expect(element.querySelector('.catalog-result .matched')?.textContent).toContain('PUBLIC_RECIPES.CARD.PROTEIN_MET');
-        expect(element.querySelector('.catalog-half')).toBeNull();
+        expect(element.querySelector('.catalog-portion')).toBeNull();
         const action = element.querySelector('.catalog-add:not([hidden]) button');
         if (!(action instanceof HTMLButtonElement)) {
             throw new Error('Expected an add action');
@@ -69,7 +69,7 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         const half = 0.5;
         fixture.componentRef.setInput('portions', half);
         fixture.detectChanges();
-        expect(element.querySelector('.catalog-half')?.textContent).toContain('PUBLIC_RECIPES.CARD.HALF_BADGE');
+        expect(element.querySelector('.catalog-portion')?.textContent).toContain('PUBLIC_RECIPES.CARD.PORTION');
         expect(element.querySelector('.catalog-calories')?.textContent).toContain('50');
         expect(element.querySelector('.protein')?.textContent).toMatch(/2[.,]5/);
         expect(element.querySelector('.catalog-result')?.textContent).toContain('PUBLIC_RECIPES.CARD.PROTEIN_COVERAGE');

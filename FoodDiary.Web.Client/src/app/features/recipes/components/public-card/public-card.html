@@ -12,8 +12,8 @@
         } @else {
             <div class="catalog-placeholder" [style.background-image]="placeholder()"></div>
         }
-        @if (halfServing()) {
-            <span class="catalog-half">{{ 'PUBLIC_RECIPES.CARD.HALF_BADGE' | translate }}</span>
+        @if (showPortion()) {
+            <span class="catalog-portion">{{ portionKey() | translate: { count: portionText() } }}</span>
         }
         <span class="catalog-time" [hidden]="time() === null">
             <fd-ui-icon name="schedule" size="sm" />{{ time() }} {{ 'PUBLIC_RECIPES.MIN' | translate }}
@@ -36,7 +36,7 @@
         </h2>
         <div class="catalog-card-meta">
             @if (nutrition(); as facts) {
-                <span class="catalog-calories" [attr.title]="portionKey() | translate">
+                <span class="catalog-calories" [attr.title]="portionKey() | translate: { count: portionText() }">
                     {{ facts.calories | number: '1.0-0' : locale() }} {{ 'PUBLIC_RECIPES.KCAL' | translate }}
                 </span>
                 <span class="catalog-macros">
@@ -73,7 +73,7 @@
                     {{ note.label | translate: { value: note.value | number: '1.0-1' : locale() } }}
                 </span>
             } @else {
-                <span>{{ portionKey() | translate }}</span>
+                <span>{{ 'PUBLIC_RECIPES.PER_SERVING' | translate }}</span>
             }
         </div>
     </div>

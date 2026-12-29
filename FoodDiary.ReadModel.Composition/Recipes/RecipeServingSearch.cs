@@ -11,37 +11,73 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.ReadModel.Composition.Recipes;
 
 internal static class RecipeServingSearch {
-    internal static async Task<(RecipeId[] Ids, int Total)> GetPageAsync(ICompositionReadContext context,
+    internal sealed record Hit(RecipeId Id, RecipePortionSuggestion? Suggestion);
+
+    internal static async Task<(Hit[] Hits, int Total)> GetPageAsync(ICompositionReadContext context,
         IQueryable<Recipe> candidates, RecipeServingFilters filters, string sortBy, int page, int limit,
         UserId viewer, RecipeId[]? recentIds, CancellationToken token) {
         IQueryable<ServingRow> rows = Servings(context, candidates, viewer);
-        if (filters.MinCaloriesPerServing is { } lower) { rows = rows.Where(x => x.Calories >= lower); }
-        if (filters.MaxCaloriesPerServing is { } maximum) { rows = rows.Where(x => x.Calories <= maximum); }
-        if (filters.MinProteinPerServing is { } minimum) { rows = rows.Where(x => x.Protein >= minimum); }
-        if (filters.RemainingCalories is { } energy) { rows = rows.Where(x => x.Calories <= energy); }
-
-        int total = await rows.CountAsync(token);
-        if ((page - 1) * limit >= total) { return ([], total); }
         double protein = filters.RemainingProtein ?? 0;
         double fat = filters.RemainingFat ?? double.MaxValue;
         double carbs = filters.RemainingCarbs ?? double.MaxValue;
-        // Keep the protein section first across pages. Within each visible section the selected sort wins.
-        IOrderedQueryable<ServingRow> ranked = rows
-            .OrderByDescending(x => protein > 0 && x.Protein >= protein && x.Fat <= fat && x.Carbs <= carbs);
-        IOrderedQueryable<ServingRow> ordered = sortBy switch {
-            "newest" when recentIds is not null => ranked.ThenBy(x => Array.IndexOf(recentIds, x.Id)),
-            "oldest" => ranked.ThenBy(x => x.Created),
-            "fastest" => ranked.ThenBy(x => x.Minutes == null).ThenBy(x => x.Minutes),
-            "slowest" => ranked.ThenBy(x => x.Minutes == null).ThenByDescending(x => x.Minutes),
+        RecipePortionPolicy? policy = null;
+        IQueryable<Match> matches;
+        if (filters.SmartPortions) {
+            double calories = Math.Min(filters.RemainingCalories ?? 0, filters.MaxCaloriesPerServing ?? double.MaxValue);
+            if (calories <= 0) { return ([], 0); }
+            policy = new RecipePortionPolicy(calories, filters.MinProteinPerServing ?? 0, protein, fat, carbs, filters.SnackCalories ?? 0);
+            // A correlated LIMIT 1 produces at most one result per recipe before counting or paging.
+            matches = rows.SelectMany(policy.Select<ServingRow>(filters.Snack), (row, portion) => new Match {
+                Row = row,
+                Portion = portion,
+            });
+        } else {
+            if (filters.MinCaloriesPerServing is { } lower) { rows = rows.Where(x => x.Calories >= lower); }
+            if (filters.MaxCaloriesPerServing is { } maximum) { rows = rows.Where(x => x.Calories <= maximum); }
+            if (filters.MinProteinPerServing is { } minimum) { rows = rows.Where(x => x.Protein >= minimum); }
+            if (filters.RemainingCalories is { } energy) { rows = rows.Where(x => x.Calories <= energy); }
+            matches = rows.Select(x => new Match {
+                Row = x,
+                Portion = new RecipePortion {
+                    Amount = 1,
+                    ExceedsMacros = false,
+                    MeetsProtein = protein > 0 && x.Protein >= protein && x.Fat <= fat && x.Carbs <= carbs,
+                },
+            });
+        }
+
+        int total = await matches.CountAsync(token);
+        if ((page - 1) * limit >= total) { return ([], total); }
+        IOrderedQueryable<Match> ranked = matches.OrderBy(x => x.Portion.ExceedsMacros)
+            .ThenByDescending(x => !x.Portion.ExceedsMacros && x.Portion.MeetsProtein);
+        IOrderedQueryable<Match> ordered = sortBy switch {
+            "newest" when recentIds is not null => ranked.ThenBy(x => Array.IndexOf(recentIds, x.Row.Id)),
+            "oldest" => ranked.ThenBy(x => x.Row.Created),
+            "fastest" => ranked.ThenBy(x => x.Row.Minutes == null).ThenBy(x => x.Row.Minutes),
+            "slowest" => ranked.ThenBy(x => x.Row.Minutes == null).ThenByDescending(x => x.Row.Minutes),
 #pragma warning disable MA0011 // PostgreSQL lower() matches the existing public listing.
-            "name" => ranked.ThenBy(x => x.Name.ToLower()),
-            "name_desc" => ranked.ThenByDescending(x => x.Name.ToLower()),
+            "name" => ranked.ThenBy(x => x.Row.Name.ToLower()),
+            "name_desc" => ranked.ThenByDescending(x => x.Row.Name.ToLower()),
 #pragma warning restore MA0011
-            _ => ranked.ThenByDescending(x => x.Created),
+            _ => ranked.ThenByDescending(x => x.Row.Created),
         };
-        RecipeId[] ids = await ordered.ThenBy(x => x.Id).Skip((page - 1) * limit).Take(limit)
-            .Select(x => x.Id).ToArrayAsync(token);
-        return (ids, total);
+        IQueryable<Match> selected = ordered.ThenBy(x => x.Row.Id).Skip((page - 1) * limit).Take(limit);
+        if (policy is null) {
+            return (await selected.Select(x => new Hit(x.Row.Id, Suggestion: null)).ToArrayAsync(token), total);
+        }
+        Match[] found = await selected.ToArrayAsync(token);
+        Func<ServingRow, IEnumerable<RecipePortion>> alternate = policy.Select<ServingRow>(!filters.Snack).Compile(preferInterpretation: true);
+        return (Array.ConvertAll(found, match => {
+            RecipePortion? other = alternate(match.Row).SingleOrDefault();
+            string group = match.Portion switch {
+                { ExceedsMacros: true } => "energy",
+                { MeetsProtein: true } => "protein",
+                _ => "balanced",
+            };
+            return new Hit(match.Row.Id, new RecipePortionSuggestion(match.Portion.Amount, group,
+                policy.Reason(match.Row, match.Portion, filters.Snack), other?.Amount,
+                other is null ? null : policy.Reason(match.Row, other, !filters.Snack)));
+        }), total);
     }
 
     private static IQueryable<ServingRow> Servings(ICompositionReadContext context, IQueryable<Recipe> candidates, UserId viewer) {
@@ -116,14 +152,15 @@ internal static class RecipeServingSearch {
             Carbs = source != null ? source.CarbsPerBase : item.NestedRecipe!.TotalCarbs ?? 0,
         };
 
-    private sealed class ServingRow {
+    private sealed class Match {
+        public required ServingRow Row { get; init; }
+        public required RecipePortion Portion { get; init; }
+    }
+
+    private sealed class ServingRow : RecipeServingBasis {
         public required RecipeId Id { get; init; }
         public required string Name { get; init; }
         public long? Minutes { get; init; }
         public DateTime Created { get; init; }
-        public double Calories { get; init; }
-        public double Protein { get; init; }
-        public double Fat { get; init; }
-        public double Carbs { get; init; }
     }
 }

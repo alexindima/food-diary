@@ -38,7 +38,14 @@ function configureCatalog(owner: () => string): void {
             providers: [
                 {
                     provide: CatalogGoalsFacade,
-                    useValue: { remaining: signal(null), loading: signal(false), failed: signal(false), refresh: vi.fn() },
+                    useValue: {
+                        remaining: signal(null),
+                        loading: signal(false),
+                        failed: signal(false),
+                        refresh: vi.fn(),
+                        day: signal(new Date()),
+                        zone: signal(null),
+                    },
                 },
                 { provide: CatalogDiaryFacade, useValue: { busy: signal(false), chooseAsync: vi.fn() } },
             ],

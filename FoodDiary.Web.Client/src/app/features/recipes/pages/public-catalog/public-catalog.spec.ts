@@ -6,11 +6,14 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent } from 'fd-ui-kit';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
+import { MS_PER_HOUR, MS_PER_SECOND } from '../../../../shared/lib/time.constants';
 import type { PageOf } from '../../../../shared/models/page-of.data';
+import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { CatalogDiaryFacade } from '../../lib/catalog-diary.facade';
 import { CATALOG_SEARCH_LIMIT } from '../../lib/catalog-filters';
 import { CatalogGoalsFacade } from '../../lib/catalog-goals.facade';
@@ -22,13 +25,19 @@ import { PublicRecipeCatalogComponent } from './public-catalog';
 
 const facade = { query: vi.fn<PublicRecipesFacade['query']>(), getCategories: vi.fn().mockReturnValue(of([])) };
 const signedIn = signal(false);
-const daily = signal<{ calories: number; protein: number; fat: number; carbs: number } | null>(null);
+const profileZone = signal<string | null>(null);
+const loadingGoals = signal(false);
+const daily = signal<{ calories: number; protein: number; fat: number; carbs: number; calorieGoal?: number } | null>(null);
+const chooseAsync = vi.fn<CatalogDiaryFacade['chooseAsync']>();
 const CATALOG_PAGES = 3;
 const CATALOG_ITEMS = 41;
 const CATALOG_FILTER_WAIT_MS = 400;
 beforeEach(() => {
     signedIn.set(false);
+    profileZone.set(null);
+    loadingGoals.set(false);
     daily.set(null);
+    chooseAsync.mockReset().mockResolvedValue(false);
     facade.query
         .mockReset()
         .mockImplementation(filters => of({ data: [publicRecipeFixture()], page: filters.page, limit: 20, totalPages: 3, totalItems: 41 }));
@@ -45,9 +54,16 @@ beforeEach(() => {
                 { provide: PublicRecipesFacade, useValue: facade },
                 {
                     provide: CatalogGoalsFacade,
-                    useValue: { remaining: daily, loading: signal(false), failed: signal(false), refresh: vi.fn() },
+                    useValue: {
+                        remaining: daily,
+                        loading: loadingGoals,
+                        failed: signal(false),
+                        refresh: vi.fn(),
+                        day: signal(new Date()),
+                        zone: profileZone,
+                    },
                 },
-                { provide: CatalogDiaryFacade, useValue: { busy: signal(false), chooseAsync: vi.fn() } },
+                { provide: CatalogDiaryFacade, useValue: { busy: signal(false), chooseAsync } },
                 {
                     provide: PublicCatalogFavoritesFacade,
                     useValue: { savedIds: signal(new Set()), busyIds: signal(new Set()), message: signal(null), toggleAsync: vi.fn() },
@@ -402,22 +418,67 @@ it('keeps a response received between typing and clearing a transient search dra
     expect(harness.routeNativeElement?.querySelector('.catalog-grid')?.textContent).toContain('Soup');
     expect(harness.routeNativeElement?.querySelector('.catalog-content')?.getAttribute('aria-busy')).toBe('false');
 });
-it('tries half servings with scaled targets only if full servings have no matches', async () => {
+it('waits for the budget and refreshes stale portions without retrying the diary write', async () => {
     signedIn.set(true);
-    daily.set({ calories: 51, protein: 2, fat: 4, carbs: 10 });
-    facade.query.mockReturnValueOnce(of({ data: [], page: 1, limit: 20, totalPages: 0, totalItems: 0 }));
-    facade.query.mockReturnValueOnce(
-        of({ data: [{ ...publicRecipeFixture(), missingIngredientCount: 0 }], page: 1, limit: 20, totalPages: 1, totalItems: 1 }),
-    );
-    const harness = await openCatalogAsync('/explore?saved=1');
+    loadingGoals.set(true);
+    const harness = await openCatalogAsync('/explore?meal=DINNER');
+    expect(facade.query).not.toHaveBeenCalled();
+    const base = { ...publicRecipeFixture(), missingIngredientCount: 0, servings: 1, totalCalories: 400, portionGroup: 'balanced' };
+    const first = { ...base, recommendedPortions: 0.75, servingRevision: 'original' };
+    const updated = { ...base, recommendedPortions: 0.5, totalCalories: 600, servingRevision: 'changed' };
+    const page = { page: 1, limit: 20, totalItems: 1, totalPages: 1 };
+    facade.query.mockReturnValueOnce(of({ ...page, data: [first] })).mockReturnValueOnce(of({ ...page, data: [updated] }));
+    daily.set({ calorieGoal: 2000, calories: 300, protein: 30, fat: 15, carbs: 56 });
+    loadingGoals.set(false);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    chooseAsync.mockResolvedValueOnce(true);
+    catalogButton(harness, '.catalog-add button').click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(chooseAsync).toHaveBeenCalledExactlyOnceWith(first, daily(), first.recommendedPortions, 'DINNER');
     expect(facade.query).toHaveBeenCalledTimes(2);
-    expect(facade.query).toHaveBeenNthCalledWith(
-        1,
-        expect.objectContaining({ remainingCalories: 51, remainingProtein: 2, favoritesOnly: true }),
+    expect(facade.query).toHaveBeenLastCalledWith(expect.objectContaining({ remainingCalories: 300, smartPortions: true }));
+    expect(harness.routeNativeElement?.querySelector('.catalog-portion')?.textContent).toContain('PUBLIC_RECIPES.CARD.PORTION');
+    catalogButton(harness, '.catalog-add button').click();
+    await harness.fixture.whenStable();
+    expect(chooseAsync).toHaveBeenLastCalledWith(updated, daily(), updated.recommendedPortions, 'DINNER');
+});
+
+it('displays mixed serving sizes in a single request and sends the chosen row to the diary', async () => {
+    signedIn.set(true);
+    daily.set({ calorieGoal: 2000, calories: 480, protein: 30, fat: 15, carbs: 56 });
+    const base = { ...publicRecipeFixture(), missingIngredientCount: 0, servings: 1, portionGroup: 'protein' };
+    const chicken = { ...base, totalCalories: 560, totalProteins: 40, totalFats: 16, totalCarbs: 64, recommendedPortions: 0.75 };
+    const soup = {
+        ...base,
+        id: entityId<'recipe'>('soup'),
+        totalCalories: 320,
+        totalProteins: 24,
+        totalFats: 8,
+        totalCarbs: 38,
+        recommendedPortions: 1.25,
+    };
+    facade.query.mockReturnValueOnce(of({ data: [chicken, soup], page: 1, limit: 20, totalPages: 1, totalItems: 2 }));
+    const harness = await openCatalogAsync('/explore?saved=1&meal=DINNER');
+    expect(facade.query).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+            remainingCalories: 480,
+            remainingProtein: 30,
+            favoritesOnly: true,
+            smartPortions: true,
+            snack: false,
+            snackCalories: 200,
+        }),
     );
-    expect(facade.query).toHaveBeenNthCalledWith(2, expect.objectContaining({ remainingCalories: 102, favoritesOnly: true }));
-    expect(harness.routeNativeElement?.querySelector('.catalog-summary')?.textContent).toContain('PUBLIC_RECIPES.CATALOG_UI.HALF');
-    expect(harness.routeNativeElement?.querySelector('.catalog-calories')?.textContent).toContain('50');
+    const cards = harness.routeNativeElement?.querySelectorAll('fd-public-recipe-card');
+    expect(cards).toHaveLength(2);
+    expect(cards?.[0]?.querySelector('.catalog-calories')?.textContent).toContain('420');
+    expect(cards?.[1]?.querySelector('.catalog-calories')?.textContent).toContain('400');
+    catalogButton(harness, 'fd-public-recipe-card:last-child .catalog-add button').click();
+    await harness.fixture.whenStable();
+    expect(chooseAsync).toHaveBeenCalledExactlyOnceWith(soup, daily(), soup.recommendedPortions, 'DINNER');
     await harness.navigateByUrl('/explore?match=0');
     await harness.fixture.whenStable();
     expect(facade.query).toHaveBeenLastCalledWith({
@@ -427,6 +488,110 @@ it('tries half servings with scaled targets only if full servings have no matche
         page: 1,
         search: '',
         sortBy: 'newest',
+    });
+});
+
+it('changes the meal before paging, restores it from the URL and never puts nutrition targets in the URL', async () => {
+    signedIn.set(true);
+    daily.set({ calorieGoal: 1800, calories: 90, protein: 10, fat: 2, carbs: 15 });
+    const harness = await openCatalogAsync('/explore?meal=LUNCH&saved=1&page=2&sortBy=name');
+    expect(facade.query).toHaveBeenCalledWith(expect.objectContaining({ page: 2, snack: false }));
+    selectCatalogOption(harness, '.meal-picker button', 'PUBLIC_RECIPES.CATALOG_UI.SNACK_LIMIT');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(facade.query).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, snack: true, snackCalories: 180, remainingCalories: 90, favoritesOnly: true, sortBy: 'name' }),
+    );
+    const router = TestBed.inject(Router);
+    const params = router.parseUrl(router.url).queryParams;
+    expect(params).toMatchObject({ meal: 'SNACK', saved: '1', sortBy: 'name' });
+    expect(params).not.toHaveProperty('page');
+    expect(router.url).not.toMatch(/remaining|snackCalories|calorieGoal/iu);
+    await harness.navigateByUrl('/explore?meal=DINNER');
+    await harness.fixture.whenStable();
+    expect(facade.query).toHaveBeenLastCalledWith(expect.objectContaining({ snack: false }));
+});
+
+describe('Automatic catalog meal time', () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        signedIn.set(true);
+        profileZone.set('Asia/Kathmandu');
+        daily.set({ calorieGoal: 1800, calories: 500, protein: 30, fat: 20, carbs: 45 });
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    it.each([
+        ['2026-12-28T23:14:59Z', 'MEAL_TYPES.BREAKFAST', true, false],
+        ['2026-12-29T05:14:59Z', 'MEAL_TYPES.LUNCH', false, false],
+        ['2026-12-29T11:14:59Z', 'MEAL_TYPES.DINNER', false, false],
+        ['2026-12-29T16:14:59Z', 'PUBLIC_RECIPES.CATALOG_UI.SNACK_LIMIT', false, true],
+    ] as const)(
+        'updates from %s to %s on the profile hour and only refetches across the snack boundary',
+        async (start, label, from, to) => {
+            vi.setSystemTime(new Date(start));
+            vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+            const schedule = vi.spyOn(TestBed.inject(BrowserWindowService), 'setTimeout').mockReturnValue(null);
+            const harness = await openCatalogAsync('/explore');
+            expect(facade.query).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ snack: from }));
+            const boundary = schedule.mock.calls.find(([, delay]) => delay === MS_PER_SECOND);
+            if (boundary === undefined) {
+                throw new Error('Missing timer for the next profile hour');
+            }
+            vi.setSystemTime(new Date(Date.parse(start) + MS_PER_SECOND));
+            boundary[0]();
+            await harness.fixture.whenStable();
+            harness.detectChanges();
+            expect(catalogButton(harness, '.meal-picker button').textContent).toContain(label);
+            expect(facade.query).toHaveBeenCalledTimes(from === to ? 1 : 2);
+            expect(facade.query).toHaveBeenLastCalledWith(expect.objectContaining({ snack: to }));
+            expect(schedule).toHaveBeenCalledWith(expect.any(Function), MS_PER_HOUR);
+        },
+    );
+
+    it('catches up once on resume and passes the new meal to the diary', async () => {
+        vi.setSystemTime(new Date('2026-12-29T14:00:00Z'));
+        const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+        const recipe = { ...publicRecipeFixture(), missingIngredientCount: 0, recommendedPortions: 0.5 };
+        facade.query.mockReturnValue(of({ data: [recipe], page: 1, limit: 20, totalPages: 1, totalItems: 1 }));
+        const harness = await openCatalogAsync('/explore');
+        vi.setSystemTime(new Date('2026-12-29T17:00:00Z'));
+        document.dispatchEvent(new Event('visibilitychange'));
+        await harness.fixture.whenStable();
+        expect(facade.query).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ snack: false }));
+        visibility.mockReturnValue('visible');
+        document.dispatchEvent(new Event('visibilitychange'));
+        await harness.fixture.whenStable();
+        expect(facade.query).toHaveBeenLastCalledWith(expect.objectContaining({ snack: true }));
+        window.dispatchEvent(new Event('focus'));
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(facade.query).toHaveBeenCalledTimes(2);
+        catalogButton(harness, '.catalog-add button').click();
+        await harness.fixture.whenStable();
+        expect(chooseAsync).toHaveBeenCalledExactlyOnceWith(recipe, daily(), recipe.recommendedPortions, 'SNACK');
+    });
+
+    it('honours the bookmarked meal until it is removed and then resumes at the current time', async () => {
+        vi.setSystemTime(new Date('2026-12-29T03:00:00Z'));
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+        const harness = await openCatalogAsync('/explore');
+        await harness.navigateByUrl('/explore?meal=LUNCH');
+        await harness.fixture.whenStable();
+        facade.query.mockClear();
+        vi.setSystemTime(new Date('2026-12-29T17:00:00Z'));
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new Event('focus'));
+        await harness.fixture.whenStable();
+        expect(catalogButton(harness, '.meal-picker button').textContent).toContain('MEAL_TYPES.LUNCH');
+        expect(facade.query).not.toHaveBeenCalled();
+        await harness.navigateByUrl('/explore');
+        await harness.fixture.whenStable();
+        expect(facade.query).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ snack: true }));
     });
 });
 

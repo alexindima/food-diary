@@ -15,24 +15,23 @@
                     <div class="catalog-summary">
                         <h2>
                             <fd-ui-icon name="auto_awesome" [hidden]="section.label !== 'PROTEIN'" />
-                            {{
-                                key + section.label | translate: { calories: (data.remaining?.calories | number: '1.0-0' : appLanguage()) }
-                            }}
+                            {{ key + section.label | translate }}
                         </h2>
                         <span aria-live="polite">{{ section.countKey | translate: { count: section.count } }}</span>
                     </div>
                     <div class="catalog-grid">
                         @for (recipe of section.recipes; track recipe.id) {
+                            @let portions = recipe.recommendedPortions ?? 1;
                             <fd-public-recipe-card
                                 [recipe]="recipe"
                                 [priority]="$first"
                                 [saved]="favorites.savedIds().has(recipe.id)"
                                 [busy]="favorites.busyIds().has(recipe.id)"
                                 [remaining]="data.remaining"
-                                [portions]="data.portions"
+                                [portions]="portions"
                                 [allowAdd]="allowAdd()"
                                 (favoriteRequested)="favoriteRequested.emit(recipe)"
-                                (portionRequested)="portionRequested.emit({ recipe, portions: data.portions })"
+                                (portionRequested)="portionRequested.emit({ recipe, portions })"
                             />
                         }
                     </div>

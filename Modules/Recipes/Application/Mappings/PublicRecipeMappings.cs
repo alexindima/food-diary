@@ -14,6 +14,7 @@ public static class PublicRecipeMappings {
             GetStepImages(step),
             step.Ingredients.Select(ToPublicIngredient).ToArray())).ToArray()) {
         ServingRevision = recipe.ServingRevision,
+        Suggestion = recipe.Suggestion,
         AuthorName = recipe.AuthorName,
         UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),
         Language = recipe.Language,

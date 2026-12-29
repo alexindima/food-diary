@@ -11,6 +11,7 @@ import type { Recipe } from '../app/shared/models/recipe.data';
 })
 export class RecipeEditorStubComponent {
     public readonly recipe = input<Recipe | null>(null);
+    public readonly draft = input<Recipe | null>(null);
 
     protected readonly canLeaveAsync = vi.fn<RecipeManageComponent['canLeaveAsync']>().mockResolvedValue(false);
 }

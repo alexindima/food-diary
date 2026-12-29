@@ -83,20 +83,15 @@
           "reviewReason": "The client guide now links to the initial loading standard. The wrapper lives in app components/shared and the widget placeholders stay in their features, preserving the documented UI ownership and import boundaries."
         },
         {
-          "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "9f7c804df85e49f2ae15519aa88bea52f24fa236f025544738a31ff4635ce0fb",
-          "reviewReason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow."
-        },
-        {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "e03c9e165a8cc381be88c8bfd649c995fd929615e73a917dc3511ac9f0ebd89a",
-          "reviewReason": "Reviewed the user OpenAPI weekly summary and analysis history with their regenerated Angular models. The weekly feature uses the existing API client and UI kit. The client build, API usage guard and focused tests passed. SDK generation and frontend boundaries remain unchanged."
+          "sha256": "8db2ac045027e155836bb31311adaf67c8b14ba6fc7151486515acdb7ef9f143",
+          "reviewReason": "Reviewed the public recipe search export, generated request and response models and PublicRecipeService. The existing POST carries three optional portion controls and the response adds five optional nullable recommendation fields. The client still uses the same SDK, session and meal creation pipeline. The API SDK guidance and feature boundaries remain current."
         }
       ],
-      "reason": "Reviewed the user OpenAPI weekly summary and analysis history with their regenerated Angular models. The weekly feature uses the existing API client and UI kit. The client build, API usage guard and focused tests passed. SDK generation and frontend boundaries remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "63169c1f23b9db21d4143da6ace74845e9e263e9",
-      "reviewedAtUtc": "2026-12-28T13:34:12.4968732Z"
+      "reason": "Reviewed the public recipe search export, generated request and response models and PublicRecipeService. The existing POST carries three optional portion controls and the response adds five optional nullable recommendation fields. The client still uses the same SDK, session and meal creation pipeline. The API SDK guidance and feature boundaries remain current.",
+      "baseRef": "114e8805022bb5ad5afd6b18085cc7bace2d414d",
+      "gitHead": "114e8805022bb5ad5afd6b18085cc7bace2d414d",
+      "reviewedAtUtc": "2026-12-29T10:14:00.5227560Z"
     },
     {
       "pageId": "module.mail-services",
@@ -587,14 +582,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "436586f51d2961564c9311df60a250906d62d8ead219ce96131a3013c120ee50",
-          "reviewReason": "Compared the full snapshot and the weekly response models against HEAD. The original summary and history constructors remain supported. The compatibility guard classified logged averages, daily detail and analysis availability as 18 additive changes with no structural breaks or new restrictions. The snapshot and comparison workflow is unchanged."
+          "sha256": "d4b13b19d827864fef3c7fb40c21be21a22d144ca05fea0e914ecee922e67606",
+          "reviewReason": "Compared the full recipe contract with its previous schema and SDK export. The search gains optional smartPortions, snack and snackCalories. The public recipe gains five optional nullable fields. Routes, status codes, headers and required properties are unchanged. Existing callers retain ordinary search when the flags are omitted. The additive contract review workflow remains current."
         }
       ],
-      "reason": "Compared the full snapshot and the weekly response models against HEAD. The original summary and history constructors remain supported. The compatibility guard classified logged averages, daily detail and analysis availability as 18 additive changes with no structural breaks or new restrictions. The snapshot and comparison workflow is unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "63169c1f23b9db21d4143da6ace74845e9e263e9",
-      "reviewedAtUtc": "2026-12-28T13:34:13.7650996Z"
+      "reason": "Compared the full recipe contract with its previous schema and SDK export. The search gains optional smartPortions, snack and snackCalories. The public recipe gains five optional nullable fields. Routes, status codes, headers and required properties are unchanged. Existing callers retain ordinary search when the flags are omitted. The additive contract review workflow remains current.",
+      "baseRef": "114e8805022bb5ad5afd6b18085cc7bace2d414d",
+      "gitHead": "114e8805022bb5ad5afd6b18085cc7bace2d414d",
+      "reviewedAtUtc": "2026-12-29T10:14:01.3769572Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

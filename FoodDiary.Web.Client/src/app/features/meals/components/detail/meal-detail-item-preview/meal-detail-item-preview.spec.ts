@@ -7,8 +7,18 @@ import type { MealDetailItemPreview } from '../meal-detail-lib/meal-detail.types
 import { MealDetailItemPreviewComponent } from './meal-detail-item-preview';
 
 const PREVIEW_LIMIT = MEAL_DETAIL_ITEM_PREVIEW_MAX_ITEMS;
+const THREE_QUARTERS = 0.75;
 
 describe('MealDetailItemPreviewComponent', () => {
+    it('keeps the saved quarter-serving precision when reopening a recipe meal', async () => {
+        const { fixture } = await setupComponentAsync({
+            items: [{ name: 'Soup', amount: THREE_QUARTERS, unitKey: 'MEAL_DETAIL.SERVINGS_OTHER', unitText: null }],
+        });
+        fixture.detectChanges();
+
+        expect(getFixtureText(fixture)).toContain('0.75');
+    });
+
     it('should show only preview limit while collapsed', async () => {
         const { component, fixture } = await setupComponentAsync({ items: createItems(PREVIEW_LIMIT + 1) });
 

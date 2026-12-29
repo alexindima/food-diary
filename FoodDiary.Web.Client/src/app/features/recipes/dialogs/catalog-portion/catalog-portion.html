@@ -17,31 +17,37 @@
             [value]="mealType()"
             (optionSelected)="mealType.set($event.value)"
         />
-        <div class="count">
-            <strong>{{ 'PUBLIC_RECIPES.PORTION.COUNT' | translate }}</strong>
-            <div class="step">
-                <fd-ui-button
-                    size="sm"
-                    variant="secondary"
-                    fill="outline"
-                    icon="remove"
-                    [ariaLabel]="'PUBLIC_RECIPES.PORTION.LESS' | translate"
-                    [disabled]="portions() <= step"
-                    [disabledReason]="'PUBLIC_RECIPES.PORTION.MIN' | translate"
-                    (click)="adjust(-step)"
-                />
-                <strong>{{ portions() | localizedNumber: language() : 0 : 1 }}</strong>
-                <fd-ui-button
-                    size="sm"
-                    variant="secondary"
-                    fill="outline"
-                    icon="add"
-                    [ariaLabel]="'PUBLIC_RECIPES.PORTION.MORE' | translate"
-                    [disabled]="portions() >= max"
-                    [disabledReason]="'PUBLIC_RECIPES.PORTION.MAX' | translate"
-                    (click)="adjust(step)"
-                />
+        <div class="fd-stack fd-gap-xs">
+            <div class="count">
+                <strong>{{ 'PUBLIC_RECIPES.PORTION.COUNT' | translate }}</strong>
+                <div class="step">
+                    <fd-ui-button
+                        size="sm"
+                        variant="secondary"
+                        fill="outline"
+                        icon="remove"
+                        [ariaLabel]="'PUBLIC_RECIPES.PORTION.LESS' | translate"
+                        [disabled]="portions() <= step"
+                        [disabledReason]="'PUBLIC_RECIPES.PORTION.MIN' | translate"
+                        (click)="adjust(-step)"
+                    />
+                    <strong aria-live="polite">{{ countLabel() }}</strong>
+                    <fd-ui-button
+                        size="sm"
+                        variant="secondary"
+                        fill="outline"
+                        icon="add"
+                        [ariaLabel]="'PUBLIC_RECIPES.PORTION.MORE' | translate"
+                        [disabled]="portions() >= max"
+                        [disabledReason]="'PUBLIC_RECIPES.PORTION.MAX' | translate"
+                        (click)="adjust(step)"
+                    />
+                </div>
             </div>
+            <span class="details fd-ui-body-sm" aria-live="polite" [hidden]="!reason()">{{ reason() | translate }}</span>
+            <fd-ui-button class="reset" size="sm" fill="text" [hidden]="!resetLabel()" (click)="manualPortions.set(null)">{{
+                'PUBLIC_RECIPES.PORTION.RESET' | translate: { count: resetLabel() }
+            }}</fd-ui-button>
         </div>
         <div class="fd-stack fd-gap-md fd-ui-body-sm" aria-live="polite" aria-atomic="true">
             @if (nutrition(); as serving) {

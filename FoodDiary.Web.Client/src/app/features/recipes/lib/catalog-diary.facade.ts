@@ -32,7 +32,7 @@ type PendingEntry = {
     key: string;
 };
 
-function mealTypeAt(instant: Date, calendar: Intl.DateTimeFormat | null): MealTypeOption {
+export function mealTypeAt(instant: Date, calendar: Intl.DateTimeFormat | null): MealTypeOption {
     if (calendar === null) {
         return resolveMealTypeByTime(instant);
     }
@@ -105,7 +105,12 @@ export class CatalogDiaryFacade {
         return false;
     }
 
-    public async chooseAsync(recipe: PublicRecipe, remaining: CatalogNutrition | null, portions: number): Promise<boolean> {
+    public async chooseAsync(
+        recipe: PublicRecipe,
+        remaining: CatalogNutrition | null,
+        portions: number,
+        mealType?: MealTypeOption,
+    ): Promise<boolean> {
         const owner = this.owner();
         if (owner === null || owner === '' || this.busy()) {
             return false;
@@ -115,8 +120,8 @@ export class CatalogDiaryFacade {
         const active = (): boolean => !this.destroyRef.destroyed && this.activeOwner === owner && this.owner() === owner;
         try {
             const day = this.day();
-            const mealType = mealTypeAt(new Date(), this.calendar());
-            const selection = await this.chooseAmountAsync({ recipe, remaining, portions, mealType }, day, active);
+            const initialType = mealType ?? mealTypeAt(new Date(), this.calendar());
+            const selection = await this.chooseAmountAsync({ recipe, remaining, portions, mealType: initialType }, day, active);
             if (selection === undefined || !active()) {
                 return false;
             }
@@ -129,14 +134,18 @@ export class CatalogDiaryFacade {
             if (!active()) {
                 return false;
             }
-            const conflict = nutritionConflictKey(getStringProperty(getRecordProperty(error, 'error'), 'error'));
-            this.toast.error(this.translate.instant(conflict ?? 'QUICK_MEAL.SAVE_ERROR'));
-            return conflict !== undefined;
+            return this.reportFailure(error);
         } finally {
             this.dialog = undefined;
             this.activeOwner = null;
             this.busy.set(false);
         }
+    }
+
+    private reportFailure(error: unknown): boolean {
+        const conflict = nutritionConflictKey(getStringProperty(getRecordProperty(error, 'error'), 'error'));
+        this.toast.error(this.translate.instant(conflict ?? 'QUICK_MEAL.SAVE_ERROR'));
+        return conflict !== undefined;
     }
 
     private async chooseAmountAsync(
