@@ -25,7 +25,7 @@
                 }
             </div>
             <div class="fd-stack fd-gap-xs">
-                <h3 class="insight__lead">{{ 'WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate }}</h3>
+                <h3>{{ 'WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate }}</h3>
                 <p class="insight__summary">
                     {{ preview() || ('WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT' | translate) }}
                 </p>
@@ -35,14 +35,17 @@
                     <strong class="fd-row fd-align-center fd-gap-xs"
                         ><fd-ui-icon name="lightbulb_outline" />{{ 'WEEKLY_CHECK_IN.ANALYSIS.IDEA' | translate }}</strong
                     >
-                    <p class="fd-ui-body-sm">{{ focus.title }}</p>
+                    <div class="fd-stack fd-gap-xxs fd-ui-body-sm">
+                        <p>{{ focus.title }}</p>
+                        <p [hidden]="!additions()">
+                            <strong>{{ 'WEEKLY_CHECK_IN.ANALYSIS.ADDITIONS' | translate }}</strong> · {{ additions() }}
+                        </p>
+                    </div>
                 </div>
             }
-            <fd-ui-button class="insight__read" ariaHasPopup="dialog" (click)="openReader(result.period)">
-                <span class="fd-row fd-align-center fd-gap-xs"
-                    >{{ 'WEEKLY_CHECK_IN.ANALYSIS.READ' | translate }}<fd-ui-icon name="chevron_right" size="sm"
-                /></span>
-            </fd-ui-button>
+            <fd-ui-button class="insight__read" ariaHasPopup="dialog" (click)="openReader(result.period)">{{
+                'WEEKLY_CHECK_IN.ANALYSIS.READ' | translate
+            }}</fd-ui-button>
         } @else if (!trialInProgress()) {
             <fd-analysis-status (chooseWeek)="chooseWeek.emit($event)" />
         }

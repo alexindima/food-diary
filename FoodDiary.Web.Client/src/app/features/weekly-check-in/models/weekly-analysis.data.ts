@@ -24,6 +24,8 @@ export type AnalysisPeriod = {
     endUtc: UtcInstant;
     timeZoneId: string;
     viewed: boolean;
+    loggedDays?: number | null;
+    comparableDays?: number | null;
 };
 export type AnalysisHistory = {
     availability: (typeof ANALYSIS_AVAILABILITY)[number];

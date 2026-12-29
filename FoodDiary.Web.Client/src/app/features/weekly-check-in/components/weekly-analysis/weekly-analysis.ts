@@ -15,6 +15,7 @@ import { FdUiButtonComponent, FdUiCardComponent, type FdUiDialogRef, FdUiDialogS
 
 import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
 import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
 import type { AnalysisPeriod, WeeklyAnalysisId } from '../../models/weekly-analysis.data';
@@ -43,6 +44,7 @@ export class WeeklyAnalysisComponent {
     private readonly dialogs = inject(FdUiDialogService);
     private readonly container = inject(ViewContainerRef);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly language = injectCurrentLanguage();
     public readonly chooseWeek = output<CalendarDate>();
     private opened?: FdUiDialogRef<AnalysisDialogComponent, CalendarDate>;
     private openedLink: WeeklyAnalysisId | undefined;
@@ -76,9 +78,16 @@ export class WeeklyAnalysisComponent {
     });
     protected readonly preview = computed(() => {
         const report = this.vm.report();
-        const first = report?.strengths[0] ?? report?.observations[0];
-        return report?.summary ?? first?.description ?? first?.title;
+        if (report === null) {
+            return undefined;
+        }
+        const first = report.strengths[0] ?? report.observations[0];
+        const text = (report.summary ?? first?.description ?? first?.title ?? '').trim();
+        const sentences = new Intl.Segmenter(this.language(), { granularity: 'sentence' });
+        return sentences.segment(text).containing(0)?.segment.trim();
     });
+    // Foods in legacy focus items describe the original meal, not suggested additions.
+    protected readonly additions = computed(() => this.vm.report()?.quality?.ideas[0]?.suggestedFoods?.join(', '));
     protected readonly titleKey = computed(() =>
         this.vm.active()?.trial === true && !this.trialInProgress()
             ? 'WEEKLY_CHECK_IN.ANALYSIS.TRIAL_REPORT'

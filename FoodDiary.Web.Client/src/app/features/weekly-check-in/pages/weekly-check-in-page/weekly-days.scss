@@ -6,6 +6,26 @@
 .heading fd-ui-icon {
     color: var(--fd-color-primary-500);
 }
+.empty {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+    padding-block-start: var(--fd-space-md);
+    p {
+        color: var(--fd-color-text-muted);
+        margin: 0;
+        max-width: 36ch;
+    }
+    a {
+        min-height: var(--fd-size-control-touch);
+        font-weight: var(--fd-font-weight-semibold);
+        color: var(--fd-color-primary-700);
+        text-decoration: none;
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
 fd-ui-trend-chart {
     --fd-trend-chart-height: 11rem;
     display: block;

@@ -53,10 +53,11 @@ export class AnalysisStatusComponent {
         }
         return this.fallback();
     });
-    private readonly empty = computed(() => {
-        const status = this.status();
-        return (status === 'missing' || status === 'insufficient') && this.vm.active()?.trial !== true && this.vm.daysLogged() === 0;
+    private readonly logged = computed(() => {
+        const period = this.vm.active();
+        return period?.loggedDays ?? (period?.trial === true ? undefined : this.vm.daysLogged());
     });
+    private readonly empty = computed(() => (this.status() === 'missing' || this.status() === 'insufficient') && this.logged() === 0);
     protected readonly title = computed(() => `${KEY}STATUS.${this.empty() ? 'empty' : this.status()}`);
     protected readonly body = computed(() => `${KEY}HELP.${this.empty() ? 'empty' : this.status()}`);
     protected readonly action = computed(() => {
@@ -66,15 +67,23 @@ export class AnalysisStatusComponent {
         }
         return ACTION[status];
     });
+    protected readonly daySteps = Array.from({ length: MINIMUM_DAYS }, (_, index) => index);
     protected readonly progress = computed(() => {
-        const count = this.vm.daysLogged();
-        return count !== undefined &&
-            count > 0 &&
-            count < MINIMUM_DAYS &&
-            this.status() === 'insufficient' &&
-            this.vm.active()?.trial !== true
-            ? { count }
-            : null;
+        const status = this.status();
+        const current = status === 'current' && this.vm.data()?.availability === 'available';
+        const count = this.logged();
+        if (count === undefined || (!current && status !== 'insufficient' && status !== 'missing')) {
+            return null;
+        }
+        return count < MINIMUM_DAYS ? { count, total: MINIMUM_DAYS } : null;
+    });
+    protected readonly comparison = computed(() => {
+        const count = this.logged();
+        const compared = this.vm.active()?.comparableDays;
+        if (count === undefined || compared === undefined || compared === null) {
+            return null;
+        }
+        return count >= MINIMUM_DAYS && this.status() === 'insufficient' ? { count, compared } : null;
     });
 
     protected continueReview(): void {

@@ -87,7 +87,7 @@
                     </fd-ui-card>
                 </fd-page-skeleton>
             } @else if (vm.thisWeek(); as week) {
-                <fd-weekly-days [days]="week.days ?? []" [today]="vm.today()" />
+                <fd-weekly-days [week]="week" [weekStart]="vm.selectedWeek()" [today]="vm.today()" />
             }
         </div>
         @if (!vm.isGoalPeriodClosed()) {

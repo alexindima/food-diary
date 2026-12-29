@@ -2,7 +2,13 @@
     <div class="goal fd-row fd-align-center fd-gap-sm">
         <span class="flag"><fd-ui-icon name="flag" /></span>
         <div class="copy fd-stack fd-gap-xxs">
-            <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.PAGE.DATED_GOAL' | translate: { period: period() } }}</h2>
+            <h2
+                class="fd-ui-card-title"
+                [attr.title]="period().description"
+                [attr.aria-label]="'WEEKLY_CHECK_IN.PAGE.DATED_GOAL' | translate: { period: period().description }"
+            >
+                {{ 'WEEKLY_CHECK_IN.PAGE.DATED_GOAL' | translate: { period: period().label } }}
+            </h2>
             @if (vm.hasGoalError()) {
                 <span class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.GOAL_ERROR' | translate }}</span>
             } @else if (vm.weeklyGoal(); as goal) {

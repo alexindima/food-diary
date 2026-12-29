@@ -166,6 +166,37 @@ function renderedElement(parent: ParentNode, selector: string): HTMLElement {
     return element;
 }
 
+describe('Weekly report preview', () => {
+    it('shows one complete sentence, keeping decimal values intact and the full summary in the reader', async () => {
+        const { api, fixture, host } = setup();
+        const first = 'Your average was 12.5 g per meal.';
+        const summary = `${first} Lunch contributed the most.`;
+        api.report.mockReturnValue(of({ ...report, summary }));
+        await fixture.whenStable();
+        expect(renderedElement(host, '.insight__summary').textContent.trim()).toBe(first);
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        expect(renderedElement(document, 'fd-analysis-report .summary').textContent).toContain(summary);
+    });
+
+    it('uses a complete observation when no summary exists and keeps logged foods out of suggested additions', async () => {
+        const { api, fixture, host } = setup();
+        const first = 'В дневнике есть записи за шесть дней.';
+        api.report.mockReturnValue(
+            of({
+                ...report,
+                summary: null,
+                observations: [{ title: 'Дневник', description: `${first} На прошлой неделе было четыре дня с записями.` }],
+                focus: { title: 'Повторите завтрак вторника', suggestedFoods: ['Яблоко'] },
+            }),
+        );
+        await fixture.whenStable();
+        expect(renderedElement(host, '.insight__summary').textContent.trim()).toBe(first);
+        expect(renderedElement(host, '.insight__idea').textContent).toContain('Повторите завтрак вторника');
+        expect(host.textContent).not.toContain('Яблоко');
+    });
+});
+
 describe('Weekly diet quality', () => {
     it('leads with meal ideas, distinguishes new ingredients and shows coverage and units for each nutrient', async () => {
         const { api, host, fixture } = setup();
@@ -194,6 +225,7 @@ describe('Weekly diet quality', () => {
         );
         await fixture.whenStable();
         expect(renderedElement(host, '.insight__idea').textContent).toContain('Add vegetables to noodles');
+        expect(renderedElement(host, '.insight__idea').textContent).toContain('Peppers, Broccoli');
         clickButton(host, '.insight__read button');
         await fixture.whenStable();
         const reader = renderedElement(document, 'fd-analysis-report');
@@ -301,6 +333,27 @@ it('shows the diary meal first and compares local measurements in profile units'
     TestBed.inject(WeeklyAnalysisFacade).details.reload();
     await fixture.whenStable();
     expect(reader.querySelector('fd-analysis-body-trend')).toBeNull();
+});
+
+describe('Weekly analysis data requirements', () => {
+    const oneDayShort = 3;
+    it.each([0, 1, oneDayShort])('shows %i logged days from the report snapshot towards the minimum', async loggedDays => {
+        const selected = { ...period, status: 'insufficient', loggedDays };
+        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        await fixture.whenStable();
+        const progress = host.querySelector('fd-analysis-status [role="progressbar"]');
+        expect(progress?.getAttribute('aria-valuenow')).toBe(String(loggedDays));
+        expect(progress?.getAttribute('aria-valuemax')).toBe('4');
+        expect(progress?.querySelectorAll('.logged')).toHaveLength(loggedDays);
+    });
+
+    it('explains the eligible sample from the snapshot even after the diary changes', async () => {
+        const selected = { ...period, status: 'insufficient', loggedDays: 6, comparableDays: 2 };
+        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('MISSING_COMPARISONS');
+        expect(host.textContent).not.toContain('MISSING_DAYS');
+    });
 });
 
 describe('Weekly analysis', () => {

@@ -32,5 +32,11 @@
     }
     .copy h2 {
         font-size: var(--fd-text-body-sm-size);
+        text-wrap: balance;
+    }
+}
+@container (max-width: 430px) {
+    .copy {
+        flex-basis: 100%;
     }
 }

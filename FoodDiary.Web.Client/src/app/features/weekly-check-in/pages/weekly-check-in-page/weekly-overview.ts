@@ -1,4 +1,4 @@
-import { NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiCardComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
@@ -39,6 +39,7 @@ function comparisonKey(current: boolean, last: number | undefined, delta: number
         FdUiCardComponent,
         FdUiHintDirective,
         NgOptimizedImage,
+        NgTemplateOutlet,
         LocalizedNumberPipe,
     ],
     templateUrl: './weekly-overview.html',
@@ -70,26 +71,28 @@ export class WeeklyOverviewComponent {
     });
     protected readonly metrics = computed(() => {
         const w = this.week();
-        const food = w.daysLogged > 0;
-        const ml = w.avgDailyHydrationMl;
+        const water = {
+            key: 'WATER',
+            value: w.totalHydrationMl > 0 ? w.avgDailyHydrationMl / MILLILITRES_PER_LITRE : null,
+            icon: 'water_drop',
+            unit: `${PREFIX}LITRES`,
+            digits: 2,
+        };
+        if (w.daysLogged === 0) {
+            return water.value === null ? [] : [water];
+        }
         return [
             {
                 key: 'CALORIES',
-                value: food ? w.avgDailyCalories : null,
+                value: w.avgDailyCalories,
                 icon: 'local_fire_department',
                 unit: 'GENERAL.UNITS.KCAL',
                 digits: 0,
             },
-            { key: 'PROTEIN', value: food ? w.avgProteins : null, icon: 'fitness_center', unit: 'GENERAL.UNITS.G', digits: 1 },
-            { key: 'FAT', value: food ? w.avgFats : null, icon: 'water_drop', unit: 'GENERAL.UNITS.G', digits: 1 },
-            { key: 'CARBS', value: food ? w.avgCarbs : null, icon: 'grass', unit: 'GENERAL.UNITS.G', digits: 1 },
-            {
-                key: 'WATER',
-                value: w.totalHydrationMl > 0 ? ml / MILLILITRES_PER_LITRE : null,
-                icon: 'water_drop',
-                unit: `${PREFIX}LITRES`,
-                digits: 2,
-            },
+            { key: 'PROTEIN', value: w.avgProteins, icon: 'fitness_center', unit: 'GENERAL.UNITS.G', digits: 1 },
+            { key: 'FAT', value: w.avgFats, icon: 'water_drop', unit: 'GENERAL.UNITS.G', digits: 1 },
+            { key: 'CARBS', value: w.avgCarbs, icon: 'grass', unit: 'GENERAL.UNITS.G', digits: 1 },
+            water,
         ];
     });
 }

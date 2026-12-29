@@ -1,9 +1,23 @@
+<ng-template #reportButton>
+    <fd-ui-button
+        appearance="plain-icon"
+        size="sm"
+        icon="info_outline"
+        variant="secondary"
+        fill="ghost"
+        [ariaLabel]="'WEEKLY_CHECK_IN.PAGE.DETAILS' | translate"
+        [fdUiHint]="'WEEKLY_CHECK_IN.PAGE.DETAILS' | translate"
+        [attr.data-tour-id]="metrics().length === 0 ? 'weekly-check-in-stats' : null"
+        (click)="details.emit()"
+    />
+</ng-template>
 <fd-ui-card class="overview">
     <div class="overview__inside">
         <div class="panorama" [class.past]="vm.isSelectedWeekPast()">
             <img class="landscape" ngSrc="assets/images/weekly-overview.svg" alt="" fill priority sizes="(max-width: 768px) 58vw, 40vw" />
             <div class="eyebrow fd-row fd-align-center fd-gap-xxs">
                 <fd-ui-icon name="calendar_today" />{{ summary().period | translate: { period: range() } }}
+                <ng-container [ngTemplateOutlet]="metrics().length === 0 ? reportButton : null" />
             </div>
             <div class="headline fd-row fd-align-center fd-gap-sm">
                 <h2 [attr.data-days-logged]="week().daysLogged">{{ summary().heading | translate: { count: week().daysLogged } }}</h2>
@@ -14,9 +28,11 @@
                         }}</fd-ui-button>
                     } @else {
                         @if (goal(); as current) {
-                            <span class="goal" [class.complete]="current.progressDays >= current.targetDays">
-                                <fd-ui-icon size="sm" [name]="current.progressDays >= current.targetDays ? 'check_circle' : 'flag'" />
-                                {{ 'WEEKLY_CHECK_IN.PAGE.GOAL' | translate }} {{ current.progressDays }} / {{ current.targetDays }}
+                            @let complete = current.progressDays >= current.targetDays;
+                            <span class="goal" [class.complete]="complete">
+                                <fd-ui-icon size="sm" [name]="complete ? 'check_circle' : 'flag'" />
+                                {{ (complete ? 'WEEKLY_CHECK_IN.PAGE.GOAL_COMPLETE' : 'WEEKLY_CHECK_IN.PAGE.GOAL') | translate }}
+                                {{ complete ? '' : `${current.progressDays} / ${current.targetDays}` }}
                             </span>
                         }
                         @if (!vm.isSelectedWeekPast()) {
@@ -34,29 +50,22 @@
             </div>
             <p class="fd-ui-body-sm">{{ summary().comparison | translate: { count: summary().amount } }}</p>
         </div>
-        <div class="metrics" data-tour-id="weekly-check-in-stats">
-            <div class="average fd-row fd-align-center">
-                {{ 'WEEKLY_CHECK_IN.PAGE.AVERAGE' | translate }}
-                <fd-ui-button
-                    appearance="plain-icon"
-                    size="sm"
-                    icon="info_outline"
-                    variant="secondary"
-                    fill="ghost"
-                    [ariaLabel]="'WEEKLY_CHECK_IN.PAGE.DETAILS' | translate"
-                    [fdUiHint]="'WEEKLY_CHECK_IN.PAGE.DETAILS' | translate"
-                    (click)="details.emit()"
-                />
-            </div>
-            @for (metric of metrics(); track metric.key) {
-                <div class="metric" [attr.data-kind]="metric.key">
-                    <span><fd-ui-icon [name]="metric.icon" />{{ `STATISTICS.TREND.METRIC.${metric.key}` | translate }}</span>
-                    <strong
-                        >{{ metric.value === null ? '—' : (metric.value | localizedNumber: language() : 0 : metric.digits) }}
-                        <small [hidden]="metric.value === null">{{ metric.unit | translate }}</small></strong
-                    >
+        @if (metrics().length > 0) {
+            <div class="metrics" data-tour-id="weekly-check-in-stats" [class.water-only]="week().daysLogged === 0">
+                <div class="average fd-row fd-align-center">
+                    {{ 'WEEKLY_CHECK_IN.PAGE.AVERAGE' | translate }}
+                    <ng-container [ngTemplateOutlet]="reportButton" />
                 </div>
-            }
-        </div>
+                @for (metric of metrics(); track metric.key) {
+                    <div class="metric" [attr.data-kind]="metric.key">
+                        <span><fd-ui-icon [name]="metric.icon" />{{ `STATISTICS.TREND.METRIC.${metric.key}` | translate }}</span>
+                        <strong
+                            >{{ metric.value === null ? '—' : (metric.value | localizedNumber: language() : 0 : metric.digits) }}
+                            <small [hidden]="metric.value === null">{{ metric.unit | translate }}</small></strong
+                        >
+                    </div>
+                }
+            </div>
+        }
     </div>
 </fd-ui-card>

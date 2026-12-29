@@ -28,6 +28,18 @@ const PREVIOUS_WEEK_OFFSET = -7;
 const NEXT_WEEK_OFFSET = 7;
 let nextId = 0;
 
+export function fdUiWeekRange(start: Date, locale: string, mode: 'compact' | 'full'): { label: string; description: string } {
+    const end = fdUiAddLocalDays(start, WEEK_LAST_DAY_OFFSET);
+    const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: mode === 'compact' ? 'short' : 'long' });
+    // Intl.formatRange adds both years at New Year even when the requested fields omit the year.
+    const label =
+        mode === 'compact' && start.getFullYear() !== end.getFullYear()
+            ? `${format.format(start)} – ${format.format(end)}`
+            : format.formatRange(start, end);
+    const description = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(start, end);
+    return { label, description };
+}
+
 @Component({
     selector: 'fd-ui-week-picker',
     imports: [CdkOverlayOrigin, CdkConnectedOverlay, CdkTrapFocus, FdUiButtonComponent, FdUiCalendarComponent, FdUiIconComponent],
@@ -59,13 +71,16 @@ export class FdUiWeekPickerComponent {
 
     protected readonly isOpen = signal(false);
     protected readonly panelId = `fd-ui-week-picker-${nextId++}`;
+    protected readonly rangeId = `${this.panelId}-range`;
     protected readonly displayMonth = signal<Date>(this.value());
     protected readonly effectiveMax = computed(() => {
         const max = this.max();
         return max === undefined ? this.currentWeek() : max;
     });
     protected readonly normalizedValue = computed(() => fdUiStartOfLocalWeek(this.value()));
-    protected readonly rangeLabel = computed(() => this.formatRange(this.normalizedValue()));
+    protected readonly range = computed(() =>
+        fdUiWeekRange(this.normalizedValue(), this.effectiveLocale(), this.compact() ? 'compact' : 'full'),
+    );
     protected readonly isCurrentWeek = computed(() => this.isSameDay(this.normalizedValue(), this.currentWeek()));
     protected readonly previousDisabled = computed(() =>
         this.isBeforeMinimum(fdUiAddLocalDays(this.normalizedValue(), PREVIOUS_WEEK_OFFSET)),
@@ -153,14 +168,6 @@ export class FdUiWeekPickerComponent {
     private isAfterMaximum(date: Date): boolean {
         const maximum = this.effectiveMax();
         return maximum !== null && date > fdUiStartOfLocalWeek(maximum);
-    }
-
-    private formatRange(weekStart: Date): string {
-        const weekEnd = fdUiAddLocalDays(weekStart, WEEK_LAST_DAY_OFFSET);
-        return new Intl.DateTimeFormat(this.effectiveLocale(), { day: 'numeric', month: this.compact() ? 'short' : 'long' }).formatRange(
-            weekStart,
-            weekEnd,
-        );
     }
 
     private isSameDay(left: Date, right: Date): boolean {

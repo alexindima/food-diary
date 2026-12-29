@@ -80,6 +80,16 @@ img.landscape {
     align-items: center;
     padding: var(--fd-space-md) var(--fd-space-lg);
 }
+.metrics.water-only {
+    display: flex;
+    flex-wrap: wrap;
+    padding-block: var(--fd-space-sm);
+    .metric {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-xs);
+    }
+}
 .average {
     font-weight: var(--fd-font-weight-semibold);
     font-size: var(--fd-text-body-sm-size);
@@ -198,6 +208,12 @@ img.landscape {
     }
 }
 @container (max-width:350px) {
+    .panorama.past .eyebrow {
+        font-size: var(--fd-text-helper-size);
+    }
+    .goal {
+        padding-inline: var(--fd-space-xxs);
+    }
     .metrics {
         grid-template-columns: repeat(6, minmax(0, 1fr));
         row-gap: var(--fd-space-xs);
@@ -216,9 +232,5 @@ img.landscape {
     .metric:last-child {
         grid-column: span 3;
         grid-row: 2;
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: var(--fd-space-xxs);
     }
 }

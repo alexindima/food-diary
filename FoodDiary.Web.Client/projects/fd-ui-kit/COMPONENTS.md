@@ -533,6 +533,7 @@ Opening the calendar moves focus to the active week. Escape or selection closes 
 **Inputs / model**
 
 - `value: Date` (model; normalized to the configured Monday-start week)
+- `compact?: boolean` uses short months and keeps the year in the accessible description. Use `fdUiWeekRange(monday, locale, 'compact')` to match the displayed label and full date description in related content.
 - `min?: Date | null` (earliest selectable week)
 - `max?: Date | null` (latest selectable week; defaults to the current week)
 - `locale?: string | null` (runtime locale for the range and calendar; falls back to `LOCALE_ID`)

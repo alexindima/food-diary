@@ -7,7 +7,7 @@
             <dl class="fd-stack">
                 @for (item of nutrients; track item.metric) {
                     @let unit = key + item.unit | translate;
-                    <div class="metric fd-row fd-justify-between fd-wrap fd-gap-xs" [attr.data-nutrient]="item.metric">
+                    <div class="metric fd-grid fd-gap-xs" [attr.data-nutrient]="item.metric">
                         <dt class="fd-stack fd-gap-xxs">
                             <strong>{{ key + item.metric | translate }}</strong>
                             <span class="fd-ui-caption">{{

@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent, fdUiWeekRange } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { WeeklyCheckInFacade } from '../../lib/weekly-check-in.facade';
-import { formatWeekRange } from '../../lib/weekly-dates';
 
 @Component({
     selector: 'fd-weekly-goal-content',
@@ -16,6 +15,6 @@ import { formatWeekRange } from '../../lib/weekly-dates';
 export class WeeklyGoalContentComponent {
     protected readonly vm = inject(WeeklyCheckInFacade);
     private readonly language = injectCurrentLanguage();
-    protected readonly period = computed(() => formatWeekRange(this.vm.goalWeekStart(), this.language()));
+    protected readonly period = computed(() => fdUiWeekRange(this.vm.goalWeekStart(), this.language(), 'compact'));
     public readonly editGoal = output();
 }

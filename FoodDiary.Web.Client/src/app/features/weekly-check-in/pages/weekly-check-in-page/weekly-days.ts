@@ -1,11 +1,14 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent, FdUiIconComponent, FdUiTrendChartComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
-import type { WeeklyFoodDay } from '../../models/weekly-check-in.data';
+import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
+import { addLocalDays, DAYS_PER_WEEK } from '../../lib/weekly-dates';
+import type { WeeklyFoodDay, WeekSummary } from '../../models/weekly-check-in.data';
 
 const MEALS = [
     ['breakfastCalories', 'BREAKFAST', 'var(--fd-color-nutrition-plot-carbs)'],
@@ -17,14 +20,29 @@ const MEALS = [
 
 @Component({
     selector: 'fd-weekly-days',
-    imports: [FdUiCardComponent, FdUiTrendChartComponent, FdUiIconComponent, TranslatePipe, LocalizedNumberPipe],
+    imports: [
+        FdUiCardComponent,
+        FdUiTrendChartComponent,
+        FdUiIconComponent,
+        NgOptimizedImage,
+        RouterLink,
+        TranslatePipe,
+        LocalizedNumberPipe,
+    ],
     templateUrl: './weekly-days.html',
     styleUrl: './weekly-days.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeeklyDaysComponent {
-    public readonly days = input.required<readonly WeeklyFoodDay[]>();
+    public readonly week = input.required<WeekSummary>();
+    public readonly weekStart = input.required<Date>();
     public readonly today = input.required<Date>();
+    private readonly days = computed(() => this.week().days ?? []);
+    protected readonly diaryRange = computed(() => {
+        const start = this.weekStart();
+        const end = addLocalDays(start, DAYS_PER_WEEK - 1);
+        return { dateFrom: formatDateInputValue(start), dateTo: formatDateInputValue(end > this.today() ? this.today() : end) };
+    });
     protected readonly language = injectCurrentLanguage();
     protected readonly selected = linkedSignal<readonly WeeklyFoodDay[], number>({
         source: this.days,

@@ -1,9 +1,27 @@
 <div class="fd-stack fd-gap-sm" role="status">
     <h3>{{ title() | translate }}</h3>
-    @if (progress(); as days) {
-        <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.MISSING_DAYS' | translate: days }}</p>
-    } @else {
+    @if (comparison(); as sample) {
+        <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.MISSING_COMPARISONS' | translate: sample }}</p>
+    } @else if (status() !== 'insufficient' || !progress()?.count) {
         <p>{{ body() | translate }}</p>
+    }
+    @if (progress(); as days) {
+        @let label = 'WEEKLY_CHECK_IN.ANALYSIS.MISSING_DAYS' | translate: days;
+        <div
+            class="coverage fd-stack fd-gap-xs"
+            role="progressbar"
+            aria-valuemin="0"
+            [attr.aria-label]="label"
+            [attr.aria-valuenow]="days.count"
+            [attr.aria-valuemax]="days.total"
+        >
+            <span class="fd-ui-body-sm">{{ label }}</span>
+            <div class="fd-row fd-gap-xxs" aria-hidden="true">
+                @for (step of daySteps; track step) {
+                    <span class="step" [class.logged]="step < days.count"></span>
+                }
+            </div>
+        </div>
     }
 </div>
 <fd-ui-button variant="secondary" [loading]="vm.history.isLoading()" (click)="continueReview()">

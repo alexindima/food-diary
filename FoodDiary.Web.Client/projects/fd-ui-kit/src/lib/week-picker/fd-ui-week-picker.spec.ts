@@ -168,6 +168,23 @@ describe('FdUiWeekPickerComponent overlay month and current week', () => {
         fixture = await setupPastWeekAsync();
     });
 
+    it.each([
+        ['ru-RU', '28 дек. – 3 янв.'],
+        ['en-US', 'Dec 28 – Jan 3'],
+    ])('keeps a compact New Year range and describes both years in %s', (locale, label) => {
+        fixture.componentRef.setInput('value', new Date('2026-12-28T00:00:00'));
+        fixture.componentRef.setInput('max', null);
+        fixture.componentRef.setInput('locale', locale);
+        fixture.componentRef.setInput('compact', true);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const trigger = requiredItem(host.querySelectorAll('.fd-ui-week-picker__trigger button'), 0);
+        expect(trigger.querySelector('strong')?.textContent.trim()).toBe(label);
+        const description = requiredItem(host.querySelectorAll('span[hidden][id]'), 0);
+        expect(trigger.getAttribute('aria-describedby')).toBe(description.id);
+        expect(description.textContent).toMatch(/2026.*2027/);
+    });
+
     it('moves across months without selecting a week and closes with Escape after an unrelated key', () => {
         const panel = openCalendar(fixture);
         panel.querySelector<HTMLButtonElement>('button[aria-label="CALENDAR.NEXT_MONTH"]')?.click();

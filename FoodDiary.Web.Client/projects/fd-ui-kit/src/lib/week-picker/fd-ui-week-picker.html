@@ -24,13 +24,14 @@
         [fullWidth]="true"
         [stretchContent]="true"
         [ariaLabel]="openCalendarAriaLabel()"
+        [ariaDescribedBy]="rangeId"
         [ariaExpanded]="isOpen()"
         [ariaControls]="isOpen() ? panelId : null"
         (click)="open()"
     >
         <span class="fd-ui-week-picker__trigger-content">
             <span class="fd-ui-week-picker__trigger-copy">
-                <strong>{{ rangeLabel() }}</strong>
+                <strong [attr.title]="range().description">{{ range().label }}</strong>
                 @if (isCurrentWeek() && !compact()) {
                     <small>{{ currentWeekLabel() }}</small>
                 }
@@ -50,6 +51,7 @@
         (click)="selectNextWeek()"
     />
 </div>
+<span hidden [id]="rangeId">{{ range().description }}</span>
 
 <ng-template
     cdkConnectedOverlay

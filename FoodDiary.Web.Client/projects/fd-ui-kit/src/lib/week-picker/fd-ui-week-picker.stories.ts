@@ -33,3 +33,11 @@ export const HistoricalWeek: Story = {
         returnToCurrentWeekLabel: 'Return to current week',
     },
 };
+
+export const CompactNewYear: Story = {
+    args: {
+        compact: true,
+        value: new Date('2026-12-28T00:00:00'),
+        today: new Date('2027-01-01T00:00:00'),
+    },
+};

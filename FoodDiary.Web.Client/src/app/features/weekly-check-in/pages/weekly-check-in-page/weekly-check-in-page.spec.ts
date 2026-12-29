@@ -113,19 +113,30 @@ describe('WeeklyCheckInPageComponent review', () => {
         expect(element.querySelector(NEXT_GOAL)?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.PROMPT');
         expect(element.querySelector(NEXT_GOAL)?.textContent).not.toContain('5 / 7');
     });
+});
+
+describe('Weekly nutrition details', () => {
     it('keeps empty metrics distinct from recorded zeros', () => {
         context.facade.thisWeek.set({ ...WEEK, daysLogged: 0, totalHydrationMl: 0 });
         const fixture = renderWeeklyPage();
         const element = getElement(fixture);
         expect(element.querySelector('h2[data-days-logged]')?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.EMPTY');
-        const metrics = element.querySelectorAll('.metric strong');
-        expect(metrics).toHaveLength(METRIC_COUNT);
-        for (const metric of metrics) {
-            expect(metric.textContent).toContain('—');
-        }
+        expect(element.querySelector('.metrics')).toBeNull();
+        expect(element.querySelector('.eyebrow button')).not.toBeNull();
+        expect(element.querySelector('fd-ui-trend-chart')).toBeNull();
+        const link = element.querySelector<HTMLAnchorElement>('fd-weekly-days a');
+        expect(link?.getAttribute('href')).toBe('/meals?dateFrom=2026-03-16&dateTo=2026-03-16');
+        context.facade.today.set(new Date('2026-03-28T00:00:00'));
+        context.facade.thisWeek.set({ ...WEEK, daysLogged: 0 });
+        fixture.detectChanges();
+        expect(element.querySelectorAll('.metric')).toHaveLength(1);
+        expect(element.querySelector('.metric[data-kind="WATER"] strong')?.textContent).toContain('2');
+        expect(link?.getAttribute('href')).toBe('/meals?dateFrom=2026-03-16&dateTo=2026-03-22');
         context.facade.thisWeek.set({ ...WEEK, avgDailyCalories: 0 });
         fixture.detectChanges();
         expect(element.querySelector('.metric strong')?.textContent).toContain('0');
+        expect(element.querySelector('fd-weekly-days a')).toBeNull();
+        expect(element.querySelector('fd-weekly-days')?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.NO_CHART');
     });
     it('selects the newest logged day, distinguishes missing meals and preserves a day selection on refresh', () => {
         const empty = {
@@ -348,18 +359,29 @@ describe('WeeklyCheckInPageComponent independent goal errors', () => {
 });
 
 describe('WeeklyCheckInPageComponent closed goal periods', () => {
-    it('offers only the following open goal, keeping completed progress uncapped', () => {
+    it('keeps the counts until the goal is reached and then shows the completion badge', () => {
+        context.facade.selectedWeekGoal.set(GOAL);
+        const fixture = renderWeeklyPage();
+        const element = getElement(fixture);
+        expect(element.querySelector('.status .goal')?.textContent).toContain('2 / 5');
+        context.facade.selectedWeekGoal.set({ ...GOAL, progressDays: 5, isCompleted: true });
+        fixture.detectChanges();
+        expect(element.querySelector('.status .goal.complete')?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.GOAL_COMPLETE');
+    });
+
+    it('offers only the following open goal and keeps the completion badge for an exceeded target', () => {
         context.facade.isSelectedWeekPast.set(true);
         context.facade.selectedWeekGoal.set({ ...GOAL, targetDays: 3, progressDays: 5, isCompleted: true });
         const fixture = renderWeeklyPage();
         const element = getElement(fixture);
-        expect(element.querySelector(CURRENT_GOAL)?.textContent).toContain('5 / 3');
+        expect(element.querySelector(CURRENT_GOAL)?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.GOAL_COMPLETE');
+        expect(element.querySelector(CURRENT_GOAL)?.textContent).not.toContain('5 / 3');
         expect(element.querySelector(`${CURRENT_GOAL} button`)).toBeNull();
         expect(element.querySelector(`${NEXT_GOAL} button`)).not.toBeNull();
         context.facade.isGoalPeriodClosed.set(true);
         fixture.detectChanges();
         expect(element.querySelector(NEXT_GOAL)).toBeNull();
-        expect(element.querySelector(CURRENT_GOAL)?.textContent).toContain('5 / 3');
+        expect(element.querySelector(CURRENT_GOAL)?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.GOAL_COMPLETE');
     });
 });
 
