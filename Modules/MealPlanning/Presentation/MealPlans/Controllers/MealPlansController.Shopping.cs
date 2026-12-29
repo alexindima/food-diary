@@ -1,6 +1,8 @@
+using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Mappings;
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
 using FoodDiary.Presentation.Api.Controllers;
+using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Presentation.Api.Responses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +15,7 @@ public sealed partial class MealPlansController {
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> PreviewShoppingList([FromCurrentUser] Guid userId, Guid id,
-        [FromQuery] int? fromDay = null, [FromQuery] int? dayCount = null) =>
+        [FromQuery, OpenApiNumericRange(1, PlanDurationDays.MaximumDays)] int? fromDay = null,
+        [FromQuery, OpenApiNumericRange(1, PlanDurationDays.MaximumDays)] int? dayCount = null) =>
         HandleOk(userId.ToPreviewShoppingListQuery(id, fromDay, dayCount), static items => items.ToHttpResponse());
 }

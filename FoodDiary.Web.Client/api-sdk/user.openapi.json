@@ -38244,6 +38244,8 @@
                         "name": "fromDay",
                         "schema": {
                             "format": "int32",
+                            "maximum": 31,
+                            "minimum": 1,
                             "type": "integer"
                         }
                     },
@@ -38252,6 +38254,8 @@
                         "name": "dayCount",
                         "schema": {
                             "format": "int32",
+                            "maximum": 31,
+                            "minimum": 1,
                             "type": "integer"
                         }
                     },
@@ -38382,6 +38386,8 @@
                         "name": "fromDay",
                         "schema": {
                             "format": "int32",
+                            "maximum": 31,
+                            "minimum": 1,
                             "type": "integer"
                         }
                     },
@@ -38390,6 +38396,8 @@
                         "name": "dayCount",
                         "schema": {
                             "format": "int32",
+                            "maximum": 31,
+                            "minimum": 1,
                             "type": "integer"
                         }
                     },

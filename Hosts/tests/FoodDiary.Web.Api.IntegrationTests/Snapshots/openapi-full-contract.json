@@ -17265,14 +17265,18 @@
               "Location": "query",
               "Required": false,
               "Type": "integer",
-              "Format": "int32"
+              "Format": "int32",
+              "Minimum": 1,
+              "Maximum": 31
             },
             {
               "Name": "fromDay",
               "Location": "query",
               "Required": false,
               "Type": "integer",
-              "Format": "int32"
+              "Format": "int32",
+              "Minimum": 1,
+              "Maximum": 31
             }
           ],
           "PathParameters": [
@@ -17329,14 +17333,18 @@
               "Location": "query",
               "Required": false,
               "Type": "integer",
-              "Format": "int32"
+              "Format": "int32",
+              "Minimum": 1,
+              "Maximum": 31
             },
             {
               "Name": "fromDay",
               "Location": "query",
               "Required": false,
               "Type": "integer",
-              "Format": "int32"
+              "Format": "int32",
+              "Minimum": 1,
+              "Maximum": 31
             }
           ],
           "PathParameters": [

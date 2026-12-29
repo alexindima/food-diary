@@ -73,7 +73,8 @@ public sealed class HttpWritePolicyTests {
         ["ImagesController"] = ["Confirm", "GetUploadUrl"],
         ["LessonsController"] = ["MarkRead"],
         ["MealRecognitionsController"] = ["UndoRecognition"],
-        ["MealPlansController"] = ["Finish", "Preview", "Start"],
+        ["MealPlanScheduleController"] = ["Finish", "Start"],
+        ["MealPlansController"] = ["Preview"],
         ["NotificationsController"] = ["GetReadStatus", "ScheduleTestNotification"],
         ["PublicRecipesController"] = ["Search"], // Read-only POST keeps daily nutrition targets out of URLs.
         // Settings and management require the original conversation revision. Messages reserve an owner-scoped operation.
