@@ -41,17 +41,12 @@ public sealed class AdoptMealPlanCommandHandler(
         }
 
         MealPlanId planId = planIdResult.Value;
-        MealPlan? sourcePlan = await mealPlanRepository.GetCuratedForAdoptionAsync(
-            planId,
-            userIdResult.Value,
-            cancellationToken);
-        if (sourcePlan is null) {
+        MealPlan? personal = await PersonalMealPlans.GetOrAdoptAsync(
+            mealPlanRepository, planId, userIdResult.Value, cancellationToken);
+        if (personal is null) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.NotFound(command.PlanId));
         }
 
-        MealPlan adoptedPlan = sourcePlan.Adopt(userIdResult.Value);
-        await mealPlanRepository.AddAsync(adoptedPlan, cancellationToken);
-
-        return Result.Success(adoptedPlan.ToModel());
+        return Result.Success(personal.ToModel());
     }
 }

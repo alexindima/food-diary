@@ -22,12 +22,15 @@ export class MealPlanListFacade {
     private readonly lastLoadedPage = signal<{ dietType: DietType | null; source: MealPlanSource; page: PageOf<MealPlanSummary> } | null>(
         null,
     );
+    private readonly refresh = signal(0);
     private readonly plansResource = rxResource({
-        params: () => this.queryState.current(),
-        stream: ({ params }) => this.loadListPage(params),
+        params: () => ({ query: this.queryState.current(), refresh: this.refresh() }),
+        stream: ({ params }) => this.loadListPage(params.query),
     });
 
-    public readonly plans = computed(() => this.currentLoadedPage()?.data ?? []);
+    public readonly plans = computed(
+        () => this.currentLoadedPage()?.data ?? (this.isLoading() ? this.lastLoadedPage()?.page.data : null) ?? [],
+    );
     public readonly totalItems = computed(() => this.currentLoadedPage()?.totalItems ?? this.cachedListPage()?.totalItems ?? 0);
     public readonly isLoading = this.plansResource.isLoading;
     public readonly hasLoadError = computed(() => this.plansResource.error() !== undefined);
@@ -45,7 +48,6 @@ export class MealPlanListFacade {
     public loadPlans(filter: DietType | null): void {
         if (filter !== this.dietTypeFilter()) {
             this.pageIndex.set(0);
-            this.lastLoadedPage.set(null);
         }
         this.dietTypeFilter.set(filter);
     }
@@ -58,13 +60,12 @@ export class MealPlanListFacade {
     public filterBySource(source: MealPlanSource): void {
         if (source !== this.sourceFilter()) {
             this.pageIndex.set(0);
-            this.lastLoadedPage.set(null);
             this.sourceFilter.set(source);
         }
     }
 
     public retryPlans(): void {
-        this.plansResource.reload();
+        this.refresh.update(version => version + 1);
     }
 
     private connectListRoute(): void {
@@ -92,7 +93,8 @@ export class MealPlanListFacade {
     }
 
     private loadListPage(query: MealPlanListQuery): Observable<PageOf<MealPlanSummary> | null> {
-        const isCurated = query.source === 'all' ? undefined : query.source === 'curated';
+        // Old unfiltered and source=all URLs now show the catalogue without personal copies.
+        const isCurated = query.source !== 'saved';
         return this.service.getPage(query.dietType ?? undefined, query.page, this.pageSize, isCurated).pipe(
             map(page => {
                 if (this.destroyRef.destroyed || !this.queryState.isCurrent(query)) {

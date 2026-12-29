@@ -6,6 +6,9 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 public interface IMealPlanReadRepository {
+    Task<MealPlan?> GetShoppingDaysAsync(
+        MealPlanId id, UserId userId, int firstDay, int lastDay, CancellationToken cancellationToken);
+
     Task<MealPlan?> GetByIdAsync(
         MealPlanId id,
         bool includeDays = false,

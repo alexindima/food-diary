@@ -1,0 +1,102 @@
+:host {
+    display: grid;
+    gap: var(--fd-space-sm);
+    container-type: inline-size;
+    min-width: 0;
+}
+.toolbar,
+.pager {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-xs);
+}
+.toolbar {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--fd-space-md);
+}
+.dates {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--fd-space-xs);
+    flex: 1 1 24rem;
+}
+button {
+    border: 0;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+}
+.date {
+    display: grid;
+    place-items: center;
+    position: relative;
+    gap: var(--fd-space-xxs);
+    padding: var(--fd-space-xs) 0;
+    border: var(--fd-border-default);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-surface-raised);
+    span {
+        font-size: var(--fd-text-helper-size);
+        color: var(--fd-color-text-muted);
+    }
+    &[aria-current]::after {
+        content: '';
+        position: absolute;
+        top: var(--fd-space-xs);
+        right: var(--fd-space-xs);
+        width: 0.3rem;
+        height: 0.3rem;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    &[aria-pressed='true'] {
+        background: linear-gradient(135deg, var(--fd-color-primary-600), var(--fd-color-primary-800));
+        color: var(--fd-color-white);
+        border-color: transparent;
+        span {
+            color: inherit;
+        }
+    }
+}
+button:hover {
+    background-color: var(--fd-bg-brand-tint);
+}
+.pager,
+.count {
+    justify-content: center;
+    color: var(--fd-color-text-muted);
+}
+@container (min-width:52rem) {
+    .toolbar:not(.week) .shopping {
+        display: none;
+    }
+}
+@container (max-width:51.99rem) {
+    .dates {
+        flex-basis: 100%;
+    }
+    .toolbar {
+        gap: var(--fd-space-xs);
+    }
+    .count {
+        display: none;
+    }
+}
+@container (max-width:42rem) {
+    .dates {
+        gap: var(--fd-space-xxs);
+    }
+    .date[aria-current]::after {
+        right: 0.15rem;
+        top: 0.15rem;
+    }
+}
+@container (max-width:20rem) {
+    .shopping-label {
+        display: none;
+    }
+}

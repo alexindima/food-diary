@@ -14,6 +14,7 @@ using FoodDiary.Modules.Meals.Service.Contracts.Models;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 
@@ -25,7 +26,8 @@ public sealed class CorrectMealCommandHandler(
     ICurrentUserAccessService access,
     IMealNutritionService nutrition,
     IMealAchievementEvaluationRequest achievementEvaluationOutbox,
-    ISender sender) : ICommandHandler<CorrectMealCommand, Result<MealModel>> {
+    ISender sender,
+    IUserLocalDayReader? calendar = null) : ICommandHandler<CorrectMealCommand, Result<MealModel>> {
     public async Task<Result<MealModel>> Handle(CorrectMealCommand command, CancellationToken cancellationToken) {
         if (command.ExpectedDate.Kind != DateTimeKind.Utc ||
             command.Date is { Kind: not DateTimeKind.Utc } ||
@@ -59,16 +61,14 @@ public sealed class CorrectMealCommandHandler(
             }
 
             if (meal.IsNutritionAutoCalculated) {
-                Result totals = await MealNutritionApplier.ApplyAsync(meal, owner.Value, nutrition,
-                    new MealNutritionInput(IsNutritionAutoCalculated: true, ManualCalories: null, ManualProteins: null,
-                        ManualFats: null, ManualCarbs: null, ManualFiber: null, ManualAlcohol: null), cancellationToken);
+                Result totals = await MealNutritionApplier.ApplyAsync(meal, owner.Value, nutrition, MealNutritionInput.Automatic, cancellationToken);
                 if (totals.IsFailure) {
                     return Result.Failure<MealModel>(totals.Error);
                 }
             }
         }
         if (command.Date is { } date) {
-            await MealDateChange.ApplyAsync(meal, date, achievementEvaluationOutbox, cancellationToken);
+            await MealDateChange.ApplyAsync(meal, date, achievementEvaluationOutbox, calendar, cancellationToken);
         }
         if (command.MealType is { } type) {
             meal.UpdateMealType(type);

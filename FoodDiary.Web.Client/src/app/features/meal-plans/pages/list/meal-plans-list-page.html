@@ -1,5 +1,17 @@
-<div class="meal-plans-list" fdPageContainer>
-    <fd-page-header [title]="'MEAL_PLANS.TITLE' | translate" [subtitle]="'MEAL_PLANS.SUBTITLE' | translate">
+<div class="meal-plans-list fd-compact-cards" fdPageContainer>
+    <fd-page-header [title]="'MEAL_PLANS.TITLE' | translate">
+        @if (activeId(); as id) {
+            <fd-ui-button
+                fdPageHeaderPinned
+                variant="primary"
+                fill="text"
+                icon="calendar_month"
+                [ariaLabel]="'MEAL_PLANS.CATALOG_UI.ACTIVE' | translate"
+                (click)="openPlan(id)"
+            >
+                <span class="meal-plans-list__active-label">{{ 'MEAL_PLANS.CATALOG_UI.ACTIVE' | translate }}</span>
+            </fd-ui-button>
+        }
         <fd-ui-button
             data-tour-id="meal-plans-tour-help"
             appearance="toolbar"
@@ -13,14 +25,21 @@
     </fd-page-header>
 
     <fd-page-body>
+        @if (showWelcome()) {
+            <section class="meal-plans-list__welcome fd-stack fd-gap-xxs">
+                <h2 class="fd-ui-title-md">{{ 'MEAL_PLANS.CATALOG_UI.WELCOME' | translate }}</h2>
+                <p class="fd-ui-body-sm">{{ 'MEAL_PLANS.CATALOG_UI.INTRO' | translate }}</p>
+            </section>
+        }
         <fd-meal-plan-list-filters
             data-tour-id="meal-plans-filters"
             [selectedType]="facade.dietTypeFilter()"
             [selectedSource]="facade.sourceFilter()"
+            [savedCount]="bookmarks.savedCount()"
             (sourceChange)="facade.filterBySource($event)"
             (filterChange)="filterByDiet($event)"
         />
-        @if (facade.hasLoadError() && !facade.isLoading()) {
+        @if (facade.hasLoadError()) {
             <div class="fd-stack fd-align-center fd-gap-sm">
                 <p role="alert">{{ 'MEAL_PLANS.ERROR_LOAD' | translate }}</p>
                 <fd-ui-button variant="secondary" fill="outline" (click)="facade.retryPlans()">
@@ -34,8 +53,10 @@
                 [plans]="planCards()"
                 [filtered]="facade.dietTypeFilter() !== null"
                 [source]="facade.sourceFilter()"
+                [pendingId]="bookmarks.pendingId()"
+                [activeId]="activeId()"
                 (filterReset)="filterByDiet(null)"
-                (planOpen)="openPlan($event)"
+                (bookmarkToggle)="toggleBookmark($event)"
             />
         }
         <fd-ui-pagination

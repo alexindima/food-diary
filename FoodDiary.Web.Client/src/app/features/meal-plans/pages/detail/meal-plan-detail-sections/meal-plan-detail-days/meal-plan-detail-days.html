@@ -1,32 +1,77 @@
-<div class="meal-plan-detail__days fd-stack fd-gap-lg">
-    @for (day of days(); track day.id) {
-        <div class="meal-plan-day">
-            <h3 class="meal-plan-day__title fd-ui-section-title">{{ 'MEAL_PLANS.DAY' | translate: { number: day.dayNumber } }}</h3>
-            <div class="meal-plan-day__meals fd-stack fd-gap-xs">
-                @for (meal of day.meals; track meal.id) {
-                    <div class="meal-plan-meal fd-row fd-gap-md">
-                        <div class="meal-plan-meal__type fd-ui-overline">{{ meal.mealTypeKey | translate }}</div>
-                        <div class="meal-plan-meal__recipe fd-ui-helper-strong">{{ meal.recipeName ?? meal.recipeId }}</div>
-                        <div class="meal-plan-meal__nutrition fd-row fd-gap-xs fd-ui-caption-strong">
-                            @for (item of meal.nutritionItems; track item.prefix) {
-                                <span>
-                                    {{ item.prefix | translate }} {{ item.value | localizedNumber: language() }}
-                                    {{ item.unitKey | translate }}
-                                </span>
-                            }
-                        </div>
-                        <fd-ui-button
-                            variant="secondary"
-                            fill="outline"
-                            [loading]="addingMealId() === meal.id"
-                            [disabled]="addingMealId() !== null || hasMealDraft()"
-                            [disabledReason]="(hasMealDraft() ? 'MEAL_PLANS.FINISH_DRAFT' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
-                            (click)="addMeal.emit(meal)"
-                            >{{ 'MEAL_PLANS.ADD_TO_DIARY' | translate }}</fd-ui-button
-                        >
-                    </div>
+@for (day of displayed(); track day.number) {
+    <fd-ui-card>
+        <div class="head">
+            <h3 class="fd-ui-section-title">
+                {{
+                    day.today
+                        ? `${('MEAL_PLANS.UI.TODAY' | translate)}, ${day.dateLabel}`
+                        : day.caption || ('MEAL_PLANS.DAY' | translate: { number: day.number })
+                }}
+            </h3>
+            @if (error()) {
+                <fd-ui-button size="sm" icon="refresh" variant="secondary" fill="text" (click)="retry.emit()">{{
+                    'MEAL_PLANS.RETRY' | translate
+                }}</fd-ui-button>
+            } @else {
+                <span class="progress fd-ui-caption" [hidden]="!day.date || blocked()"
+                    ><fd-ui-icon name="done_all" size="sm" />{{
+                        'MEAL_PLANS.UI.LOGGED' | translate: { count: day.count, total: day.meals.length }
+                    }}</span
+                >
+            }
+        </div>
+        <p role="status" class="fd-ui-caption" [hidden]="!error()">{{ 'MEAL_PLANS.UI.DIARY_ERROR' | translate }}</p>
+        @for (meal of day.meals; track meal.id) {
+            <div class="meal-plan-meal">
+                <button class="recipe" type="button" [disabled]="blocked()" (click)="openMeal.emit(meal)">
+                    <img width="60" height="60" alt="" [ngSrc]="meal.image" />
+                    <span class="info"
+                        ><span class="fd-ui-caption"
+                            >{{ meal.mealTypeKey | translate }} · {{ meal.servings | localizedNumber: language() : 0 : 2 }}
+                            {{ meal.servingLabel | translate }}</span
+                        ><strong>{{ meal.recipeName || ('MEAL_PLANS.UI.UNAVAILABLE' | translate) }}</strong>
+                        <span class="fd-ui-caption" [hidden]="!meal.entry || meal.entry.servings === meal.servings">{{
+                            'MEAL_PLANS.UI.ACTUAL' | translate: { number: meal.entry?.servings | localizedNumber: language() : 0 : 2 }
+                        }}</span>
+                    </span>
+                    <span class="energy fd-ui-caption-strong">
+                        {{ (meal.calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}
+                    </span>
+                    <span class="assist">
+                        @for (item of meal.nutritionItems; track item.prefix) {
+                            {{ item.prefix ? (item.prefix | translate) : '' }} {{ item.value | localizedNumber: language() }}
+                            {{ item.unitKey | translate }}
+                        }
+                    </span>
+                </button>
+                @if (day.date) {
+                    <fd-ui-button
+                        appearance="card-action"
+                        variant="secondary"
+                        size="sm"
+                        [class.done]="!!meal.entry"
+                        [icon]="meal.entry ? 'check' : 'add'"
+                        [ariaLabel]="`${((meal.entry ? 'MEAL_PLANS.UI.EDIT_ENTRY' : 'MEAL_PLANS.ADD_TO_DIARY') | translate)} ${meal.recipeName || ''}`"
+                        [disabled]="blocked() || error()"
+                        [disabledReason]="(error() ? 'MEAL_PLANS.UI.DIARY_ERROR' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
+                        (click)="openMeal.emit(meal)"
+                    />
+                } @else {
+                    <fd-ui-button
+                        appearance="card-action"
+                        variant="secondary"
+                        size="sm"
+                        icon="add"
+                        [loading]="addingMealId() === meal.id"
+                        [disabled]="addingMealId() !== null || hasMealDraft()"
+                        [disabledReason]="(hasMealDraft() ? 'MEAL_PLANS.FINISH_DRAFT' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
+                        (click)="addMeal.emit(meal)"
+                        ><span class="assist">{{ 'MEAL_PLANS.ADD_TO_DIARY' | translate }}</span></fd-ui-button
+                    >
                 }
             </div>
-        </div>
-    }
-</div>
+        } @empty {
+            <p class="fd-ui-caption">{{ 'MEAL_PLANS.UI.EMPTY' | translate }}</p>
+        }
+    </fd-ui-card>
+}

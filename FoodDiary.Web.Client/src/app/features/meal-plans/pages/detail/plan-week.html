@@ -1,0 +1,45 @@
+<fd-ui-card class="week-card">
+    <div class="summary">
+        <h3 class="fd-ui-section-title">{{ 'MEAL_PLANS.UI.MENU' | translate }}</h3>
+        <span
+            class="fd-ui-caption"
+            [hidden]="menu.plan()?.averageCaloriesPerDay === null || menu.plan()?.averageCaloriesPerDay === undefined"
+            >{{ 'MEAL_PLANS.UI.AVERAGE' | translate: { kcal: menu.plan()?.averageCaloriesPerDay | localizedNumber: language() } }}</span
+        >
+    </div>
+    <div class="table" [style.--columns]="columns().length || 1">
+        <div class="heading row fd-ui-caption">
+            <span>{{ 'MEAL_PLANS.UI.DAY' | translate }}</span>
+            @for (column of columns(); track column) {
+                <span>{{ column | translate }}</span>
+            }
+            <span class="energy">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+        </div>
+        @for (day of rows(); track day.number) {
+            <button class="row" type="button" [class.current]="day.today" (click)="menu.pick(day.number)">
+                <strong class="name"
+                    >{{ day.date ? `${day.weekday}, ${day.dayOfMonth}` : ('MEAL_PLANS.DAY' | translate: { number: day.number }) }}
+                    @if (day.count) {
+                        <fd-ui-icon name="done_all" size="sm" />
+                    }
+                </strong>
+                @for (cell of day.cells; track $index) {
+                    <span class="cell" [class.empty]="!cell.length">
+                        @for (meal of cell; track meal.id) {
+                            <span
+                                ><span class="type">{{ meal.mealTypeKey | translate }} · </span
+                                >{{ meal.recipeName || ('MEAL_PLANS.UI.UNAVAILABLE' | translate) }}</span
+                            >
+                        } @empty {
+                            —
+                        }
+                    </span>
+                }
+                <strong class="energy"
+                    >{{ day.calories === null ? '—' : (day.calories | localizedNumber: language())
+                    }}<fd-ui-icon name="chevron_right" size="sm"
+                /></strong>
+            </button>
+        }
+    </div>
+</fd-ui-card>

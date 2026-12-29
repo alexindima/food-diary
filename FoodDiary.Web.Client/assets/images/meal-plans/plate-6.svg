@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -62 124 124" >
+<defs>
+      <linearGradient id="mpl-rim" x1="0" x2=".6" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce7f1"/></linearGradient>
+      <linearGradient id="mpl-leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74d956"/><stop offset="1" stop-color="#099362"/></linearGradient>
+      <g id="mpl-le"><path d="M0 0Q-30 -16 -8 -35Q-2 -38 4 -48Q23 -18 0 0" fill="url(#mpl-leaf)"/><path d="M0 0Q-5 -15 2 -37M-2 -11L-10 -23M-1 -17L7 -26" stroke="#bcf49e" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+      <g id="mpl-berry"><circle r="6.6" fill="#3546a0"/><circle cx="-1" cy="-1.7" r="5" fill="#526ab7"/><path d="M-3 -3l2 1 2 -2 0 3 2 1 -3 1 -2 2v-3Z" fill="#202e75"/></g>
+      <g id="mpl-nut"><path d="M-8 2Q-4 -8 8 -2Q4 8 -8 2" fill="#be7340"/><path d="M-5 1L5 -2" stroke="#f2ae63" stroke-width="1.5"/></g>
+</defs>
+<circle r="59" fill="url(#mpl-rim)"/><circle r="55" fill="#fff"/><circle r="49" fill="#fff8ef"/><circle cx="9" cy="-30" r="11" fill="#f5cc74" stroke="#e9b24b"/><circle cx="10" cy="-31" r="8" fill="#ffedbd"/><circle cx="15" cy="-21" r="11" fill="#f5cc74" stroke="#e9b24b"/><circle cx="16" cy="-22" r="8" fill="#ffedbd"/><circle cx="21" cy="-12" r="11" fill="#f5cc74" stroke="#e9b24b"/><circle cx="22" cy="-13" r="8" fill="#ffedbd"/><circle cx="27" cy="-3" r="11" fill="#f5cc74" stroke="#e9b24b"/><circle cx="28" cy="-4" r="8" fill="#ffedbd"/><circle cx="33" cy="6" r="11" fill="#f5cc74" stroke="#e9b24b"/><circle cx="34" cy="5" r="8" fill="#ffedbd"/>
+<use href="#mpl-berry" transform="translate(-18 -13) rotate(0) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-13.52 -16.99) rotate(23) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-26.43 -13.95) rotate(46) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-11.98 -4.52) rotate(69) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-15.32 -24.69) rotate(92) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-29.74 -6.51) rotate(115) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-4.13 -8.13) rotate(138) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-24.06 -27.67) rotate(161) scale(1.1)"/>
+<use href="#mpl-berry" transform="translate(-25.37 2.28) rotate(184) scale(1.1)"/>
+<use href="#mpl-nut" transform="translate(-27 25) rotate(0) scale(1.1)"/>
+<use href="#mpl-nut" transform="translate(-19 32.45) rotate(45) scale(1.1)"/>
+<use href="#mpl-nut" transform="translate(-11 30.40) rotate(90) scale(1.1)"/>
+<use href="#mpl-nut" transform="translate(-3 21.45) rotate(135) scale(1.1)"/>
+<use href="#mpl-nut" transform="translate(5 17.03) rotate(180) scale(1.1)"/>
+<use href="#mpl-nut" transform="translate(13 22.76) rotate(225) scale(1.1)"/>
+<use href="#mpl-nut" transform="translate(21 31.34) rotate(270) scale(1.1)"/>
+<use href="#mpl-le" transform="translate(4 10) rotate(-140) scale(0.43)"/></svg>

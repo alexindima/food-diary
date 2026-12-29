@@ -1,0 +1,88 @@
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Mappings;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetActiveMealPlan;
+using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.MealPlanning.Domain.Enums;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
+using FoodDiary.Results;
+
+namespace FoodDiary.Modules.MealPlanning.Application.Tests.MealPlans;
+
+public partial class MealPlansFeatureTests {
+    [Fact]
+    public async Task StartFromCatalog_ReusesOnePersonalCopyAcrossAdoptionReschedulingAndFinish() {
+        var owner = UserId.New();
+        var source = MealPlan.CreateCurated("Menu", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Breakfast", 3, [], TotalCalories: 750);
+        source.AddDay(1).AddMeal(MealType.Breakfast, recipe.Id, 2).SetRecipeSnapshot(recipe);
+        var repository = new StubMealPlanRepository(source);
+        ICurrentUserAccessService access = CreateCurrentUserAccessService();
+        var transaction = new InlineCatalogTransaction();
+        var start = new StartMealPlanCommandHandler(repository, access, transaction);
+        var adopt = new AdoptMealPlanCommandHandler(repository, access, transaction);
+        var active = new GetActiveMealPlanQueryHandler(repository, access, new TestReadSnapshot());
+        var finish = new FinishMealPlanCommandHandler(repository, access, transaction);
+        var date = new DateOnly(2028, 2, 29);
+        var query = new GetActiveMealPlanQuery(owner.Value);
+        Assert.Null((await active.Handle(query, CancellationToken.None)).Value);
+        Result<MealPlanModel> first = await start.Handle(
+            new StartMealPlanCommand(owner.Value, source.Id.Value, date), CancellationToken.None);
+        ResultAssert.Success(first);
+        Guid personalId = first.Value.Id;
+        Assert.Multiple(
+            () => Assert.NotEqual(source.Id.Value, personalId),
+            () => Assert.Equal(source.Id.Value, first.Value.SourcePlanId),
+            () => Assert.Equal(personalId, first.Value.SavedPlanId),
+            () => Assert.Equal(date, first.Value.StartDate),
+            () => Assert.Equal(500, first.Value.AverageCaloriesPerDay),
+            () => Assert.Null(source.StartDate));
+        Result<MealPlanModel> saved = await adopt.Handle(
+            new AdoptMealPlanCommand(owner.Value, source.Id.Value), CancellationToken.None);
+        ResultAssert.Success(saved);
+        Assert.Equal(personalId, saved.Value.Id);
+        Assert.Equal(date, saved.Value.StartDate);
+        Result<MealPlanModel> moved = await start.Handle(
+            new StartMealPlanCommand(owner.Value, personalId, date.AddDays(1)), CancellationToken.None);
+        ResultAssert.Success(moved);
+        Assert.Equal(date.AddDays(1), moved.Value.StartDate);
+        Assert.Equal(personalId, (await active.Handle(query, CancellationToken.None)).Value?.Id);
+        Assert.Null((await active.Handle(new GetActiveMealPlanQuery(Guid.NewGuid()), CancellationToken.None)).Value);
+        ResultAssert.Failure(await finish.Handle(new FinishMealPlanCommand(Guid.NewGuid(), personalId), CancellationToken.None));
+        ResultAssert.Success(await finish.Handle(new FinishMealPlanCommand(owner.Value, personalId), CancellationToken.None));
+        ResultAssert.Success(await finish.Handle(new FinishMealPlanCommand(owner.Value, personalId), CancellationToken.None));
+        Assert.Null((await active.Handle(query, CancellationToken.None)).Value);
+        Assert.Equal(personalId, repository.AddedPlan?.Id.Value);
+    }
+
+    [Fact]
+    public void ReadPlan_SortsMealsChronologicallyAndPreservesMissingNutrientsAndRealZeroes() {
+        static MealPlanMealReadModel Meal(string type, double? calories) =>
+            new(Guid.NewGuid(), type, Guid.NewGuid(), type, 3, 2, calories, 0, 10, RecipeTotalCarbs: null);
+        MealPlanMealReadModel dinner = Meal("Dinner", 200) with { RecipeImageUrl = "dish.jpg", RecipeServingRevision = "v1" };
+        var day = new MealPlanDayReadModel(Guid.NewGuid(), 1, [
+            dinner, Meal("Other", 0), Meal("Breakfast", 0), Meal("Snack", 10), Meal("Lunch", calories: null),
+        ]);
+        var source = new MealPlanReadModel(Guid.NewGuid(), UserId: null, "Menu", Description: null, "Balanced",
+            1, 2100, IsCurated: true, [day]);
+        MealPlanModel model = source.ToModel();
+        IReadOnlyList<MealPlanMealModel> meals = Assert.Single(model.Days).Meals;
+        Assert.Multiple(
+            () => Assert.Equal(["Breakfast", "Lunch", "Snack", "Dinner", "Other"], meals.Select(meal => meal.MealType), StringComparer.Ordinal),
+            () => Assert.Null(model.AverageCaloriesPerDay),
+            () => Assert.Equal("dish.jpg", model.CoverImageUrl),
+            () => Assert.Null(meals[1].Calories),
+            () => Assert.Equal(0, meals[0].Calories),
+            () => Assert.Equal(300, meals[3].Calories),
+            () => Assert.Equal(0, meals[3].Proteins),
+            () => Assert.Equal(15, meals[3].Fats),
+            () => Assert.Null(meals[3].Carbs),
+            () => Assert.Equal("v1", meals[3].RecipeServingRevision));
+    }
+}

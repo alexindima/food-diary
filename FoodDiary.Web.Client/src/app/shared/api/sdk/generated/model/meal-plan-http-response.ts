@@ -10,13 +10,19 @@
 import { MealPlanDayHttpResponse } from './meal-plan-day-http-response';
 
 export interface MealPlanHttpResponse {
+    averageCaloriesPerDay?: number | null;
+    coverImageUrl?: string | null;
     days?: Array<MealPlanDayHttpResponse>;
     description?: string | null;
     dietType?: string;
     durationDays?: number;
     id?: string;
+    readonly isActive?: boolean;
     isCurated?: boolean;
     name?: string;
     revision?: string | null;
+    savedPlanId?: string | null;
+    sourcePlanId?: string | null;
+    startDate?: string | null;
     targetCaloriesPerDay?: number | null;
 }

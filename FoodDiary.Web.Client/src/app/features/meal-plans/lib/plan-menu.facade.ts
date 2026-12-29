@@ -1,0 +1,82 @@
+import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { of } from 'rxjs';
+
+import { UserService } from '../../../shared/api/user.service';
+import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
+import { injectProfileCalendarDay } from '../../../shared/platform/profile-calendar-day';
+import { MealPlanFacade } from './meal-plan.facade';
+import { MealPlanDiaryFacade } from './meal-plan-diary.facade';
+import { currentNumber, dateSpan, DAYS_IN_WEEK, menuDays, type PlanView, shiftDay, todayKey } from './plan-calendar';
+
+@Injectable()
+export class PlanMenuFacade {
+    private readonly plans = inject(MealPlanFacade);
+    private readonly diary = inject(MealPlanDiaryFacade);
+    private readonly users = inject(UserService);
+    private readonly localDay = injectProfileCalendarDay(computed(() => this.users.user()?.timeZoneId));
+    private readonly language = injectCurrentLanguage();
+    public readonly today = computed(() => todayKey(this.localDay()));
+    public readonly plan = this.plans.selectedPlan;
+    public readonly active = computed(() => this.plan()?.isActive === true && Boolean(this.plan()?.startDate));
+    public readonly view = linkedSignal<PlanView>(() => {
+        const plan = this.plan();
+        return plan?.isActive === true || plan?.durationDays === 1 || plan?.days.length === 1 ? 'day' : 'week';
+    });
+    public readonly selected = linkedSignal(() => {
+        const plan = this.plan();
+        return plan !== null ? currentNumber(plan, this.today()) : 1;
+    });
+    public readonly range = computed(() => {
+        const plan = this.plan();
+        return plan?.isActive === true && typeof plan.startDate === 'string'
+            ? dateSpan(plan.startDate, plan.durationDays, this.language(), true)
+            : '';
+    });
+    private readonly diaryResource = rxResource({
+        params: () => this.plan(),
+        stream: ({ params }) =>
+            params?.isActive === true && typeof params.startDate === 'string'
+                ? this.diary.list(params.startDate, shiftDay(params.startDate, params.durationDays - 1))
+                : of([]),
+    });
+    public readonly diaryError = computed(() => this.diaryResource.error() !== undefined);
+    public readonly busy = this.diaryResource.isLoading;
+    public readonly days = computed(() => {
+        const plan = this.plan();
+        return plan !== null
+            ? menuDays(plan, this.today(), this.language(), this.diaryResource.hasValue() ? this.diaryResource.value() : [])
+            : [];
+    });
+    public readonly day = computed(() => this.days().find(d => d.number === this.selected()) ?? null);
+    public readonly visibleDay = computed(() => (this.view() === 'day' ? this.day() : null));
+    public readonly current = computed(() => this.days().find(d => d.today)?.number ?? null);
+    public readonly first = computed(() => Math.floor((this.selected() - 1) / DAYS_IN_WEEK) * DAYS_IN_WEEK);
+    public readonly visible = computed(() => this.days().slice(this.first(), this.first() + DAYS_IN_WEEK));
+    public readonly last = computed(() => this.first() + this.visible().length);
+    public readonly count = computed(() => this.days().reduce((n, d) => n + d.count, 0));
+    public readonly total = computed(() => this.days().reduce((n, d) => n + d.meals.length, 0));
+    public readonly status = computed(() => {
+        const plan = this.plan();
+        if (!this.active() || typeof plan?.startDate !== 'string') {
+            return 'PREVIEW';
+        }
+        if (this.today() < plan.startDate) {
+            return 'UPCOMING';
+        }
+        return this.today() > shiftDay(plan.startDate, plan.durationDays - 1) ? 'ENDED' : 'ACTIVE';
+    });
+    public pick(number: number): void {
+        if (number < 1 || number > this.days().length) {
+            return;
+        }
+        this.selected.set(number);
+        this.view.set('day');
+    }
+    public flip(direction: number): void {
+        this.selected.set(Math.min(this.days().length, Math.max(1, this.first() + 1 + direction * DAYS_IN_WEEK)));
+    }
+    public reloadDiary(): void {
+        this.diaryResource.reload();
+    }
+}

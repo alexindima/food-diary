@@ -9,6 +9,8 @@ using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Recipes.Contracts.Models;
+using FoodDiary.ReadModel.Composition.Recipes;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.ReadModel.Composition.MealPlanning;
@@ -18,47 +20,82 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
     private const int MaximumRecipes = 4_096;
     private const int MaximumIngredientRows = 32_768;
 
-    public async Task<MealPlanReadModel?> GetReadModelByIdAsync(
+    public Task<MealPlanReadModel?> GetReadModelByIdAsync(
         MealPlanId id,
         UserId? viewerId,
-        CancellationToken cancellationToken = default) {
-        MealPlanReadModel? plan = await context.MealPlans
-            .AsNoTracking()
-            .Where(p => p.Id == id)
-            .Select(p => new MealPlanReadModel(
-                p.Id.Value,
-                p.UserId == null ? null : p.UserId.Value.Value,
-                p.Name,
-                p.Description,
-                p.DietType.ToString(),
-                p.DurationDays,
-                p.TargetCaloriesPerDay,
-                p.IsCurated,
-                p.Days
-                    .OrderBy(d => d.DayNumber)
-                    .Select(d => new MealPlanDayReadModel(
-                        d.Id.Value,
-                        d.DayNumber,
-                        d.Meals
-                            .OrderBy(m => m.MealType)
-                            .LeftJoin(context.Recipes.AsNoTracking().Where(recipe => recipe.Visibility == Visibility.Public || recipe.UserId == viewerId),
-                                m => m.RecipeId, recipe => recipe.Id, (m, recipe) => new MealPlanMealReadModel(
-                                m.Id.Value,
-                                m.MealType.ToString(),
-                                m.RecipeId.Value,
-                                recipe == null ? null : recipe.Name,
-                                m.Servings,
-                                recipe != null && recipe.Servings > 0 ? recipe.Servings : 1,
-                                recipe == null ? null : recipe.TotalCalories,
-                                recipe == null ? null : recipe.TotalProteins,
-                                recipe == null ? null : recipe.TotalFats,
-                                recipe == null ? null : recipe.TotalCarbs) { RecipeAccessible = recipe != null })
-                            .ToList()))
-                    .ToList()))
+        CancellationToken cancellationToken = default) =>
+        ReadAsync(context.MealPlans.AsNoTracking().Where(plan => plan.Id == id &&
+            (viewerId == null || plan.IsCurated || plan.UserId == viewerId)), viewerId, cancellationToken);
+
+    public Task<MealPlanReadModel?> GetActiveReadModelAsync(UserId userId, CancellationToken cancellationToken) =>
+        ReadAsync(context.MealPlans.AsNoTracking().Where(plan =>
+            plan.UserId == userId && plan.StartDate != null && !plan.IsCurated), userId, cancellationToken);
+
+    private async Task<MealPlanReadModel?> ReadAsync(
+        IQueryable<MealPlan> plans, UserId? viewerId, CancellationToken cancellationToken) {
+        var row = await plans.AsNoTracking()
+            .LeftJoin(context.MealPlans.AsNoTracking().Where(copy => copy.UserId == viewerId && copy.SourcePlanId != null),
+                plan => (MealPlanId?)plan.Id, copy => copy.SourcePlanId, (p, copy) => new {
+                    p.SourcePlanId,
+                    SavedPlanId = copy == null ? (MealPlanId?)null : copy.Id,
+                    StartDate = p.UserId != null || copy == null ? p.StartDate : copy.StartDate,
+                    Plan = new MealPlanReadModel(
+                        p.Id.Value,
+                        p.UserId == null ? null : p.UserId.Value.Value,
+                        p.Name,
+                        p.Description,
+                        p.DietType.ToString(),
+                        p.DurationDays,
+                        p.TargetCaloriesPerDay,
+                        p.IsCurated,
+                        p.Days
+                            .OrderBy(d => d.DayNumber)
+                            .Select(d => new MealPlanDayReadModel(
+                                d.Id.Value,
+                                d.DayNumber,
+                                d.Meals
+                                    .OrderBy(m => m.MealType)
+                                    .LeftJoin(context.Recipes.AsNoTracking().Where(recipe => recipe.Visibility == Visibility.Public || recipe.UserId == viewerId),
+                                        m => m.RecipeId, recipe => recipe.Id, (m, recipe) => new MealPlanMealReadModel(
+                                        m.Id.Value,
+                                        m.MealType.ToString(),
+                                        m.RecipeId.Value,
+                                        recipe == null ? null : recipe.Name,
+                                        m.Servings,
+                                        recipe != null && recipe.Servings > 0 ? recipe.Servings : 1,
+                                        recipe == null ? null : recipe.TotalCalories,
+                                        recipe == null ? null : recipe.TotalProteins,
+                                        recipe == null ? null : recipe.TotalFats,
+                                        recipe == null ? null : recipe.TotalCarbs) {
+                                            RecipeAccessible = recipe != null,
+                                            RecipeImageUrl = recipe == null ? null : recipe.ImageUrl,
+                                        })
+                                    .ToList()))
+                            .ToList()),
+                })
             // A single bounded days -> meals chain keeps the catalog revision and its content together.
             .AsSingleQuery()
             .FirstOrDefaultAsync(cancellationToken);
-        if (plan is null) { return null; }
+        if (row is null) { return null; }
+        MealPlanReadModel plan = row.Plan with {
+            SourcePlanId = row.SourcePlanId?.Value,
+            SavedPlanId = row.Plan.UserId is null ? row.SavedPlanId?.Value : row.Plan.Id,
+            StartDate = row.StartDate,
+        };
+
+        if (viewerId is { } owner) {
+            RecipeId[] ids = [.. plan.Days.SelectMany(day => day.Meals).Where(meal => meal.RecipeAccessible)
+                .Select(meal => new RecipeId(meal.RecipeId)).Distinct()];
+            IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> recipes =
+                await GetVisibleRecipeSummariesAsync(ids, owner, cancellationToken);
+            return plan with {
+                Days = [.. plan.Days.Select(day => day with {
+                    HasUnavailableMeals = day.Meals.Any(meal => !recipes.ContainsKey(new RecipeId(meal.RecipeId))),
+                    Meals = [.. day.Meals.Where(meal => recipes.ContainsKey(new RecipeId(meal.RecipeId)))
+                        .Select(meal => WithNutrition(meal, recipes[new RecipeId(meal.RecipeId)]))],
+                })],
+            };
+        }
 
         // The left join includes the saved meal but no recipe data for an inaccessible
         // reference. Only the opaque revision may depend on those meals outside this reader.
@@ -66,6 +103,59 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             CatalogRevision = viewerId is null && plan.UserId is null ? CatalogMealPlanRevision.Compute(plan) : null,
             Days = [.. plan.Days.Select(day => day with { Meals = [.. day.Meals.Where(meal => meal.RecipeAccessible)] })],
         };
+    }
+
+    private static MealPlanMealReadModel WithNutrition(MealPlanMealReadModel meal, MealPlanRecipeSnapshot recipe) =>
+        meal with {
+            RecipeName = recipe.Name,
+            RecipeImageUrl = recipe.ImageUrl,
+            RecipeServingRevision = recipe.ServingRevision,
+            RecipeServings = recipe.Servings,
+            RecipeTotalCalories = recipe.TotalCalories,
+            RecipeTotalProteins = recipe.TotalProteins,
+            RecipeTotalFats = recipe.TotalFats,
+            RecipeTotalCarbs = recipe.TotalCarbs,
+        };
+
+    public async Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetVisibleRecipeSummariesAsync(
+        IReadOnlyCollection<RecipeId> ids, UserId userId, CancellationToken cancellationToken) {
+        IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> recipes = await new RecipeNutritionReadService(context)
+            .GetAccessibleByIdsAsync(ids, userId, cancellationToken);
+        return recipes.Values.ToDictionary(recipe => recipe.Id, recipe => new MealPlanRecipeSnapshot(
+            recipe.Id, recipe.Name, recipe.Servings, [],
+            recipe.UnknownNutrients.HasFlag(ProductNutrient.Calories) ? null : recipe.TotalCalories,
+            recipe.UnknownNutrients.HasFlag(ProductNutrient.Proteins) ? null : recipe.TotalProteins,
+            recipe.UnknownNutrients.HasFlag(ProductNutrient.Fats) ? null : recipe.TotalFats,
+            recipe.UnknownNutrients.HasFlag(ProductNutrient.Carbs) ? null : recipe.TotalCarbs) {
+            ImageUrl = recipe.ImageUrl,
+            ServingRevision = recipe.ServingRevision,
+            IngredientStatus = RecipeIngredientStatus.SummaryOnly,
+        });
+    }
+
+    // A page can reference many plans. Only fetch the stored calorie basis and visible cover,
+    // without walking any recipe's ingredients or treating unknown calories as zero.
+    public async Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetCardRecipesAsync(
+        IReadOnlyCollection<RecipeId> ids, UserId userId, CancellationToken cancellationToken) {
+        if (ids.Count == 0) { return new Dictionary<RecipeId, MealPlanRecipeSnapshot>(); }
+        RecipeId[] requested = [.. ids];
+        return await context.Recipes.AsNoTracking()
+            .Where(recipe => Enumerable.Contains(requested, recipe.Id)
+                && (recipe.Visibility == Visibility.Public || recipe.UserId == userId))
+            .Select(recipe => new {
+                recipe.Id,
+                recipe.Name,
+                recipe.Servings,
+                recipe.ImageUrl,
+                Calories = recipe.IsNutritionAutoCalculated ? recipe.TotalCalories : recipe.ManualCalories ?? recipe.TotalCalories,
+                Incomplete = recipe.IsNutritionAutoCalculated &&
+                    ((recipe.UnknownNutrients & ProductNutrient.Calories) != ProductNutrient.None || recipe.MissingIngredientCount > 0),
+            })
+            .ToDictionaryAsync(recipe => recipe.Id, recipe => new MealPlanRecipeSnapshot(
+                recipe.Id, recipe.Name, recipe.Servings, [], recipe.Incomplete ? null : recipe.Calories) {
+                ImageUrl = recipe.ImageUrl,
+                IngredientStatus = RecipeIngredientStatus.SummaryOnly,
+            }, cancellationToken);
     }
 
     public async Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetPublicRecipeSummariesAsync(

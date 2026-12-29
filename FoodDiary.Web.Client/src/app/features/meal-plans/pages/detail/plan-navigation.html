@@ -1,0 +1,72 @@
+<div class="toolbar" [class.week]="menu.view() === 'week'">
+    <fd-ui-segmented-toggle
+        appearance="soft"
+        size="sm"
+        [shrinkItems]="true"
+        [options]="options"
+        [selectedValue]="menu.view()"
+        [ariaLabel]="'MEAL_PLANS.UI.VIEW' | translate"
+        [fitContent]="true"
+        [stackOnNarrow]="false"
+        (selectedValueChange)="menu.view.set($event)"
+    />
+    @if (menu.active()) {
+        <fd-ui-button
+            class="shopping"
+            size="sm"
+            variant="secondary"
+            icon="shopping_basket"
+            [ariaLabel]="'MEAL_PLANS.UI.SHOPPING' | translate"
+            (click)="shopping.emit()"
+            ><span class="shopping-label">{{ 'MEAL_PLANS.UI.SHOPPING' | translate }}</span></fd-ui-button
+        >
+    }
+    @if (menu.view() === 'day') {
+        <div class="dates">
+            @for (day of menu.visible(); track day.number) {
+                <button
+                    type="button"
+                    class="date"
+                    [attr.aria-current]="day.today ? 'date' : null"
+                    [attr.aria-pressed]="day.number === menu.selected()"
+                    [attr.aria-label]="day.caption || ('MEAL_PLANS.DAY' | translate: { number: day.number })"
+                    (click)="menu.pick(day.number)"
+                >
+                    <span>{{ day.weekday || ('MEAL_PLANS.UI.DAY' | translate) }}</span><strong>{{ day.dayOfMonth }}</strong>
+                </button>
+            }
+        </div>
+    } @else {
+        <span class="count fd-ui-caption" [hidden]="!menu.active() || menu.busy() || menu.diaryError()">{{
+            'MEAL_PLANS.UI.LOGGED' | translate: { count: menu.count(), total: menu.total() }
+        }}</span>
+    }
+</div>
+@if (more()) {
+    <div class="pager">
+        <fd-ui-button
+            icon="chevron_left"
+            size="sm"
+            variant="secondary"
+            fill="text"
+            [ariaLabel]="'MEAL_PLANS.UI.PREV' | translate"
+            [disabled]="menu.first() === 0"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="menu.flip(-1)"
+        />
+        {{ 'MEAL_PLANS.UI.PAGES' | translate: { first: menu.first() + 1, last: menu.last(), total: menu.days().length } }}
+        <fd-ui-button
+            icon="chevron_right"
+            size="sm"
+            variant="secondary"
+            fill="text"
+            [ariaLabel]="'MEAL_PLANS.UI.NEXT' | translate"
+            [disabled]="menu.last() === menu.days().length"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="menu.flip(1)"
+        />
+    </div>
+}
+@if (menu.view() === 'week') {
+    <fd-plan-week />
+}

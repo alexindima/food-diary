@@ -1152,6 +1152,14 @@
       ],
       "reason": "Meals owns the unchanged no-tracking nutrition bucket aggregation formerly in Dashboard; only scalar meal nutrition fields are projected."
     },
+    "Modules/Meals/Infrastructure/Persistence/MealsDbContext.cs": {
+      "module": "Meals",
+      "capabilities": [
+        "context:SaveChangesAsync"
+      ],
+      "reason": "The owner context delegates the unit of work save to EF and maps only the unique plan entry constraint to a concurrency conflict. The existing atomic command owns the transaction.",
+      "technicalSourceSha256": "0bf5b458741f28642e9b6fec90b517a4183edc8be706d6f4b24bcef6d4df96cf"
+    },
     "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs": {
       "module": "Meals",
       "capabilities": [
@@ -1941,6 +1949,14 @@
       ],
       "reason": "Creates the owner runtime context and supplies only Dietologist sets to repositories.",
       "technicalSourceSha256": "e3af3179a3e0d91520a5cd35bda54e304afef7966ce670d7759daaa489b33802"
+    },
+    "FoodDiary.ReadModel.Composition/Meals/PlannedMealReader.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:Meal",
+        "entity:MealPlan"
+      ],
+      "reason": "Resolve one scheduled recipe for the current user and read bounded diary entries with their original editor revisions."
     },
     "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs": {
       "module": "ReadModelComposition",

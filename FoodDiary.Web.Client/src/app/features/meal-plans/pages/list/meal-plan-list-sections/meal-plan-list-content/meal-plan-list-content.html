@@ -1,7 +1,21 @@
-@if (isLoading()) {
-    <div class="meal-plans-list__loading">
-        <fd-ui-loader />
-    </div>
+@if (initialLoading()) {
+    <fd-page-skeleton class="meal-plans-list__loading">
+        <div class="meal-plans-list__grid fd-grid fd-gap-page-card">
+            @for (placeholder of placeholders; track placeholder) {
+                <div class="meal-plan-card" data-skeleton="meal-plan-card">
+                    <div class="meal-plan-card__body">
+                        <fd-skeleton variant="rect" height="100%" borderRadius="0" />
+                        <div class="meal-plan-card__info fd-stack fd-gap-xs">
+                            <fd-skeleton width="55%" height="var(--fd-text-caption-size)" />
+                            <fd-skeleton width="90%" />
+                            <fd-skeleton width="68%" height="var(--fd-text-caption-size)" />
+                            <fd-skeleton width="46%" />
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </fd-page-skeleton>
 } @else if (plans().length === 0) {
     <div class="meal-plans-list__empty fd-stack fd-align-center fd-gap-sm">
         <fd-ui-icon name="restaurant_menu" size="xl" />
@@ -13,28 +27,79 @@
         }
     </div>
 } @else {
-    <div class="meal-plans-list__grid fd-grid fd-gap-page-card">
+    <div class="meal-plans-list__grid fd-grid fd-gap-page-card" [attr.aria-busy]="isLoading()">
         @for (plan of planCards(); track plan.id) {
-            <div class="meal-plan-card fd-stack fd-gap-xs" fdCardHover fdUiActivate (fdUiActivated)="planOpen.emit(plan.id)">
-                <div class="meal-plan-card__badge fd-ui-pill fd-ui-pill--compact fd-ui-overline">{{ plan.dietTypeKey | translate }}</div>
-                <h2 class="meal-plan-card__name fd-ui-title-sm">{{ plan.name }}</h2>
-                <p class="meal-plan-card__desc fd-ui-body" [hidden]="!plan.description">{{ plan.description }}</p>
-                <div class="meal-plan-card__meta fd-row fd-wrap fd-gap-sm fd-ui-caption-strong">
-                    <span>{{ plan.daysLabelKey | translate: { count: plan.durationDays } }}</span>
-                    <span>{{ plan.recipesLabelKey | translate: { count: plan.totalRecipes } }}</span>
-                    <span [hidden]="!plan.targetCaloriesPerDay"
-                        >~{{ plan.targetCaloriesPerDay | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span
-                    >
-                </div>
-                @if (plan.isCurated) {
-                    <div class="meal-plan-card__curated fd-ui-pill fd-ui-pill--compact fd-ui-action-text">
-                        <fd-ui-icon name="verified" size="sm" />
-                        {{ 'MEAL_PLANS.CURATED' | translate }}
+            <article class="meal-plan-card">
+                <a
+                    class="meal-plan-card__body"
+                    queryParamsHandling="merge"
+                    [routerLink]="['/meal-plans', plan.destination]"
+                    [queryParams]="{ catalog: '1' }"
+                >
+                    <div class="meal-plan-card__cover" [attr.data-plate]="plan.plate">
+                        <img
+                            alt=""
+                            loading="lazy"
+                            class="meal-plan-card__image"
+                            [class.meal-plan-card__image--photo]="plan.hasPhoto"
+                            [src]="plan.cover"
+                            (error)="imageFailed(plan.cover, plan.hasPhoto)"
+                        />
                     </div>
-                } @else {
-                    <div class="fd-ui-pill fd-ui-pill--compact fd-ui-action-text">{{ 'MEAL_PLANS.MY_PLAN' | translate }}</div>
-                }
-            </div>
+                    <div class="meal-plan-card__info fd-stack fd-gap-xxs">
+                        <span
+                            class="meal-plan-card__category fd-row fd-gap-xxs fd-ui-caption"
+                            [class.meal-plan-card__category--active]="plan.active"
+                        >
+                            <fd-ui-icon name="check_circle" size="sm" [hidden]="!plan.active" />
+                            {{ (plan.active ? 'MEAL_PLANS.CATALOG_UI.ACTIVE' : plan.dietTypeKey) | translate }}
+                        </span>
+                        <h2 class="meal-plan-card__name fd-ui-title-sm">{{ plan.name }}</h2>
+                        <div class="meal-plan-card__meta fd-ui-caption fd-ui-text-muted">
+                            {{ plan.daysLabelKey | translate: { count: plan.durationDays } }} ·
+                            {{ plan.countLabelKey | translate: { count: plan.count } }}
+                        </div>
+                        <div class="meal-plan-card__footer fd-row fd-gap-xxs fd-ui-caption">
+                            <span [hidden]="!plan.hasAverage">
+                                <strong class="fd-ui-body-sm">{{ plan.averageCaloriesPerDay | localizedNumber: language() }}</strong>
+                                {{ 'MEAL_PLANS.CATALOG_UI.KCAL_DAY' | translate }}
+                            </span>
+                            <span class="meal-plan-card__link fd-row fd-gap-xxs fd-ui-caption-strong">
+                                {{ (plan.active ? 'MEAL_PLANS.CATALOG_UI.OPEN_ACTIVE' : 'MEAL_PLANS.CATALOG_UI.MENU') | translate }}
+                                <fd-ui-icon name="chevron_right" size="sm" />
+                            </span>
+                        </div>
+                    </div>
+                </a>
+                @let bookmarkLabel = plan.bookmarkKey | translate: { name: plan.name };
+                <fd-ui-button
+                    class="meal-plan-card__bookmark"
+                    appearance="toolbar"
+                    fill="outline"
+                    [class.meal-plan-card__bookmark--saved]="plan.saved"
+                    [variant]="plan.saved ? 'primary' : 'secondary'"
+                    [disabled]="busy()"
+                    [loading]="pendingId() === plan.id"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    [ariaLabel]="bookmarkLabel"
+                    [ariaPressed]="plan.saved"
+                    [fdUiHint]="bookmarkLabel"
+                    (click)="bookmarkToggle.emit(plan)"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4z" />
+                        <path d="m9 10 2 2 4-4" [attr.visibility]="plan.saved ? 'visible' : 'hidden'" />
+                    </svg>
+                </fd-ui-button>
+            </article>
         }
     </div>
 }

@@ -1,0 +1,84 @@
+<fd-ui-dialog [title]="`${(meal.mealTypeKey | translate)} · ${data.caption}`" [dismissible]="!action.busy()">
+    <div class="fd-stack fd-gap-md">
+        <div class="dish">
+            <img width="80" height="80" alt="" [ngSrc]="meal.image" />
+            <div>
+                <h3 class="fd-ui-section-title">{{ meal.recipeName || ('MEAL_PLANS.UI.UNAVAILABLE' | translate) }}</h3>
+                <p class="fd-ui-caption">{{ ingredients() }}</p>
+            </div>
+        </div>
+        <div class="nutrition fd-ui-body-sm">
+            @for (item of nutrition(); track item.prefix) {
+                <span>
+                    {{ item.prefix ? (item.prefix | translate) : '' }}
+                    <strong>{{ item.value | localizedNumber: language() : 0 : 1 }} {{ item.unitKey | translate }}</strong></span
+                >
+            }
+        </div>
+        @if (!data.readonly) {
+            @if (confirming()) {
+                <p>{{ 'MEAL_PLANS.UI.CONFIRM' | translate }}</p>
+            } @else {
+                <div class="summary">
+                    <strong>{{ 'MEAL_PLANS.UI.PORTIONS' | translate }}</strong>
+                    <div class="step">
+                        <fd-ui-button
+                            size="sm"
+                            variant="secondary"
+                            fill="outline"
+                            icon="remove"
+                            [ariaLabel]="'MEAL_PLANS.UI.LESS' | translate"
+                            [disabled]="servings() <= step || action.busy()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="adjust(-step)"
+                        />
+                        <strong>{{ servings() | localizedNumber: language() : 0 : 2 }}</strong>
+                        <fd-ui-button
+                            size="sm"
+                            variant="secondary"
+                            fill="outline"
+                            icon="add"
+                            [ariaLabel]="'MEAL_PLANS.UI.MORE' | translate"
+                            [disabled]="servings() >= max || action.busy()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="adjust(step)"
+                        />
+                    </div>
+                </div>
+                @if (meal.entry) {
+                    <div>
+                        <fd-ui-button
+                            variant="danger"
+                            size="sm"
+                            fill="text"
+                            [disabled]="action.busy()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="confirming.set(true)"
+                            >{{ 'MEAL_PLANS.UI.REMOVE' | translate }}</fd-ui-button
+                        >
+                    </div>
+                }
+            }
+        }
+    </div>
+    @if (!data.readonly) {
+        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+            <fd-ui-button
+                variant="secondary"
+                fill="outline"
+                [disabled]="action.busy()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="ref.close()"
+                >{{ 'MEAL_PLANS.UI.CANCEL' | translate }}</fd-ui-button><fd-ui-button
+                [variant]="confirming() ? 'danger' : 'primary'"
+                [loading]="action.busy()"
+                [disabled]="action.busy()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="save()"
+                >{{
+                    (confirming() ? 'MEAL_PLANS.UI.REMOVE' : meal.entry ? 'MEAL_PLANS.UI.SAVE' : 'MEAL_PLANS.UI.ADD') | translate
+                }}</fd-ui-button
+            >
+        </div>
+    }
+</fd-ui-dialog>

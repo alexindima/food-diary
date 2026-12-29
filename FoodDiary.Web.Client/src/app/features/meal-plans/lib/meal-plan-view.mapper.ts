@@ -85,7 +85,7 @@ export function buildMealPlanDetailView(plan: MealPlan | null): MealPlanDetailVi
             ...day,
             meals: day.meals.map(meal => ({
                 ...meal,
-                mealTypeKey: `MEAL_PLANS.MEAL_TYPE.${meal.mealType.toUpperCase()}`,
+                mealTypeKey: `MEAL_PLANS.MEAL_TYPE.${['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER'].includes(meal.mealType.toUpperCase()) ? meal.mealType.toUpperCase() : 'OTHER'}`,
                 nutritionItems: buildMealNutritionItems(meal),
             })),
         })),
@@ -102,5 +102,5 @@ function buildMealNutritionItems(meal: MealPlanMeal): MealPlanNutritionItem[] {
         { unitKey: 'GENERAL.UNITS.G', value: meal.proteins, prefix: 'GENERAL.NUTRIENTS.PROTEIN' },
         { unitKey: 'GENERAL.UNITS.G', value: meal.fats, prefix: 'GENERAL.NUTRIENTS.FAT' },
         { unitKey: 'GENERAL.UNITS.G', value: meal.carbs, prefix: 'GENERAL.NUTRIENTS.CARB' },
-    ].filter((item): item is MealPlanNutritionItem => item.value !== null && item.value !== undefined && item.value > 0);
+    ].filter((item): item is MealPlanNutritionItem => item.value !== null && item.value !== undefined && item.value >= 0);
 }

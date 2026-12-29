@@ -63,6 +63,7 @@ async function renderShoppingAsync(
     overview: ShoppingListOverview | Observable<ShoppingListOverview> = firstOverview(),
     mobile = false,
     resolveHome?: ResolveFn<boolean>,
+    url = SHOPPING_URL,
 ): Promise<ShoppingFixture> {
     vi.stubGlobal(
         'matchMedia',
@@ -94,9 +95,41 @@ async function renderShoppingAsync(
     const translate = TestBed.inject(TranslateService);
     translate.setFallbackLang('en');
     translate.use('en');
-    const harness = await RouterTestingHarness.create(SHOPPING_URL);
+    const harness = await RouterTestingHarness.create(url);
     return { harness, api, toastError };
 }
+
+describe('Shopping list links from meal plans', () => {
+    it('opens a linked list outside the overview page and follows a new list ID on the same route', async () => {
+        const { harness, api } = await renderShoppingAsync(pagedOverview(), false, undefined, `${SHOPPING_URL}?listId=${TRAVEL.id}`);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(page(harness).textContent).toContain('Trail mix');
+            expect(page(harness).textContent).not.toContain('Red apples');
+        });
+        expect(api.getById).toHaveBeenCalledExactlyOnceWith(TRAVEL.id);
+        await harness.navigateByUrl(`${SHOPPING_URL}?listId=${GROCERIES.id}`);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(page(harness).textContent).toContain('Red apples');
+        });
+        expect(api.getOverview).toHaveBeenCalledOnce();
+    });
+
+    it('uses the overview without requesting the linked list twice when it is already selected', async () => {
+        const { harness, api } = await renderShoppingAsync(firstOverview(), false, undefined, `${SHOPPING_URL}?listId=${GROCERIES.id}`);
+        await harness.fixture.whenStable();
+        expect(page(harness).textContent).toContain('Red apples');
+        expect(api.getById).not.toHaveBeenCalled();
+    });
+
+    it('reports a missing linked list and leaves the default selection usable', async () => {
+        const { harness, toastError } = await renderShoppingAsync(firstOverview(), false, undefined, `${SHOPPING_URL}?listId=missing`);
+        await harness.fixture.whenStable();
+        expect(toastError).toHaveBeenCalledWith('SHOPPING_LIST.LOAD_ERROR');
+        expect(page(harness).textContent).toContain('Red apples');
+    });
+});
 
 function makeList(key: string, name: string, itemNames: string[] = []): ShoppingList {
     const id = entityId<'shopping-list'>(key);

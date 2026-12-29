@@ -1,5 +1,7 @@
 using System.Globalization;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Common;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
@@ -8,9 +10,24 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
 
 internal sealed class ShoppingListIngredientAggregation {
+    internal const int MaximumGraphQueries = 2 * MealPlanIngredientGraph.MaximumLevels;
+
     private readonly MealPlanIngredientBudget _budget = new();
     private readonly Dictionary<ShoppingListIngredientKey, Item> _measured = [];
     private readonly List<Item> _items = [];
+
+    public Error? AddPreview(IReadOnlyList<MealPlanMealReadModel> meals,
+        IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> recipes, CancellationToken cancellationToken) {
+        foreach (MealPlanMealReadModel meal in meals) {
+            if (!meal.RecipeAccessible || !recipes.TryGetValue(new RecipeId(meal.RecipeId), out MealPlanRecipeSnapshot? recipe)) {
+                return MealPlanErrors.RecipeUnavailable;
+            }
+            if (Add(recipe, meal.Servings, cancellationToken) is { } error) {
+                return error;
+            }
+        }
+        return null;
+    }
 
     // Publication uses the same quantities and limits, without allocating a source for every serving.
     public Error? Add(MealPlanRecipeSnapshot recipe, int servings, CancellationToken cancellationToken,

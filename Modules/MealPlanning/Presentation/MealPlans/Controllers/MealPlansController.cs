@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using FoodDiary.Presentation.Api.Controllers;
 
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
+using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Requests;
 using FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Responses;
 using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Presentation.Api.Requests;
@@ -16,8 +17,29 @@ namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Controllers;
 
 [ApiController]
 [Route("api/v{version:apiVersion}/meal-plans")]
-public sealed class MealPlansController(ISender mediator) : AuthorizedController(mediator) {
+public sealed partial class MealPlansController(ISender mediator) : AuthorizedController(mediator) {
     private const int MaximumDietTypeLength = 32;
+
+    [HttpGet("active")]
+    [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public Task<IActionResult> GetActive([FromCurrentUser] Guid userId) =>
+        HandleOptional(userId.ToActiveMealPlanQuery(), static value => value?.ToHttpResponse());
+
+    [HttpPost("{id:guid}/start")]
+    [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> Start(
+        [FromCurrentUser] Guid userId, Guid id, [FromBody] StartMealPlanHttpRequest request) =>
+        HandleOk(request.ToStartMealPlanCommand(userId, id), static value => value.ToHttpResponse());
+
+    [HttpPost("{id:guid}/finish")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> Finish([FromCurrentUser] Guid userId, Guid id) =>
+        HandleNoContent(userId.ToFinishMealPlanCommand(id));
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -59,8 +81,10 @@ public sealed class MealPlansController(ISender mediator) : AuthorizedController
     [EnableIdempotency(ReplayCommitted = true)]
     public Task<IActionResult> GenerateShoppingList(
         [FromCurrentUser] Guid userId,
-        Guid id) =>
+        Guid id,
+        [FromQuery] int? fromDay = null,
+        [FromQuery] int? dayCount = null) =>
         HandleCreated(
-            userId.ToGenerateShoppingListCommand(id) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            userId.ToGenerateShoppingListCommand(id, fromDay, dayCount) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             static value => ShoppingListResponseMappings.ToHttpResponse(value));
 }

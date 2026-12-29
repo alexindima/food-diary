@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261227170441_AddWeeklyAnalysisPushPreference";
+        public override string LastMigrationId => "20261229013812_SchedulePersonalMealPlans";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -3400,6 +3400,12 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<Guid?>("SourcePlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date");
+
                     b.Property<double?>("TargetCaloriesPerDay")
                         .HasColumnType("double precision");
 
@@ -3419,6 +3425,14 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("IsCurated");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "SourcePlanId")
+                        .IsUnique()
+                        .HasFilter("\"SourcePlanId\" IS NOT NULL");
+
+                    b.HasIndex(new[] { "UserId" }, "IX_MealPlans_ActiveOwner")
+                        .IsUnique()
+                        .HasFilter("\"StartDate\" IS NOT NULL");
 
                     b.ToTable("MealPlans");
                 });
@@ -3687,6 +3701,12 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<int>("PreMealSatietyLevel")
                         .HasColumnType("integer");
 
+                    b.Property<DateOnly?>("SourcePlanDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("SourcePlanMealId")
+                        .HasColumnType("uuid");
+
                     b.Property<double>("TotalAlcohol")
                         .HasColumnType("double precision");
 
@@ -3719,6 +3739,10 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ImageAssetId");
 
                     b.HasIndex("UserId", "Date", "CreatedOnUtc");
+
+                    b.HasIndex("UserId", "SourcePlanDate", "SourcePlanMealId")
+                        .IsUnique()
+                        .HasFilter("\"SourcePlanMealId\" IS NOT NULL");
 
                     b.ToTable("Meals");
                 });

@@ -5,7 +5,7 @@ import { HTTP_STATUS } from 'fd-api/http-status';
 import { finalize, type Observable, of, Subject, takeUntil } from 'rxjs';
 
 import { normalizeMealType } from '../../../shared/lib/meal-type.util';
-import type { MealPlanId, MealPlanMealId } from '../../../shared/models/semantics/entity-id';
+import type { MealPlanId, MealPlanMealId, ShoppingListId } from '../../../shared/models/semantics/entity-id';
 import { QuickMealService } from '../../meals/contracts/quick-meal';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanService } from '../api/meal-plan.service';
@@ -111,7 +111,7 @@ export class MealPlanFacade {
             });
     }
 
-    public generateShoppingList(id: MealPlanId, onSuccess: () => void): void {
+    public generateShoppingList(id: MealPlanId, onSuccess: (id: ShoppingListId) => void): void {
         if (this.pendingAction() !== null) {
             return;
         }
@@ -127,8 +127,8 @@ export class MealPlanFacade {
                 }),
             )
             .subscribe({
-                next: () => {
-                    onSuccess();
+                next: list => {
+                    onSuccess(list.id);
                 },
                 error: () => {
                     this.actionErrorKey.set('MEAL_PLANS.ERROR_SHOPPING_LIST');

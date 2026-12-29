@@ -20,6 +20,9 @@ public sealed class Meal : AggregateRoot<MealId> {
 
     public UserId UserId { get; private set; }
     public DateTime Date { get; private set; }
+    // Historical attribution only. Removing or rescheduling a plan must never remove a diary entry.
+    public Guid? SourcePlanMealId { get; private set; }
+    public DateOnly? SourcePlanDate { get; private set; }
     public MealType? MealType { get; private set; }
     public string? Comment { get; private set; }
     public string? ImageUrl { get; private set; }
@@ -79,6 +82,21 @@ public sealed class Meal : AggregateRoot<MealId> {
         return meal;
     }
 
+    public void AttributeToPlan(Guid planMealId, DateOnly day) {
+        if (planMealId == Guid.Empty || day == default || SourcePlanMealId.HasValue ||
+            _items.Count != 1 || !_items[0].RecipeId.HasValue || _aiSessions.Count != 0) {
+            throw new InvalidOperationException("A plan entry requires one recipe and a specific plan day.");
+        }
+
+        SourcePlanMealId = planMealId;
+        SourcePlanDate = day;
+    }
+
+    private void DetachPlan() {
+        SourcePlanMealId = null;
+        SourcePlanDate = null;
+    }
+
     public void UpdateComment(string? comment) {
         string? normalizedComment = NormalizeOptionalText(comment, CommentMaxLength, nameof(comment));
         MealDetailsState state = GetDetailsState();
@@ -126,13 +144,16 @@ public sealed class Meal : AggregateRoot<MealId> {
         SetModified();
     }
 
-    public void UpdateDate(DateTime date) {
+    public void UpdateDate(DateTime date, DateOnly? localDate = null) {
         DateTime normalizedDate = NormalizeDate(date);
         MealDetailsState state = GetDetailsState();
         if (state.Date == normalizedDate) {
             return;
         }
 
+        if (SourcePlanDate != localDate) {
+            DetachPlan();
+        }
         ApplyDetailsState(state with { Date = normalizedDate });
         SetModified();
     }
@@ -147,12 +168,14 @@ public sealed class Meal : AggregateRoot<MealId> {
             return;
         }
 
+        DetachPlan();
         ApplyDetailsState(state with { MealType = mealType });
         SetModified();
     }
 
     public MealItem AddProduct(ProductId productId, ProductUnitQuantity amount) {
         var item = MealItem.CreateWithProduct(Id, productId, amount);
+        DetachPlan();
         _items.Add(item);
         SetModified();
         return item;
@@ -160,6 +183,7 @@ public sealed class Meal : AggregateRoot<MealId> {
 
     public MealItem AddRecipe(RecipeId recipeId, RecipeServingQuantity servings) {
         var item = MealItem.CreateWithRecipe(Id, recipeId, servings);
+        DetachPlan();
         _items.Add(item);
         SetModified();
         return item;
@@ -169,6 +193,7 @@ public sealed class Meal : AggregateRoot<MealId> {
         ArgumentNullException.ThrowIfNull(item);
 
         if (_items.Remove(item)) {
+            DetachPlan();
             SetModified();
         }
     }
@@ -178,6 +203,7 @@ public sealed class Meal : AggregateRoot<MealId> {
             return;
         }
 
+        DetachPlan();
         _items.Clear();
         SetModified();
     }
@@ -203,6 +229,7 @@ public sealed class Meal : AggregateRoot<MealId> {
             session.AddItems(createdItems);
         }
 
+        DetachPlan();
         _aiSessions.Add(session);
         SetModified();
         return session;

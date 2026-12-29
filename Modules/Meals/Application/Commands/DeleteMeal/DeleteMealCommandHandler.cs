@@ -38,12 +38,22 @@ public sealed class DeleteMealCommandHandler(
         Meal? meal = await mealReadRepository.GetByIdAsync(
             mealId,
             userId,
-            includeItems: false,
+            includeItems: command.ExpectedPlanEntryRevision is not null,
             asTracking: true,
             cancellationToken: cancellationToken);
 
         if (meal is null) {
             return Result.Failure(MealErrors.NotFound(command.MealId));
+        }
+
+        // Only an untouched single-recipe entry can be removed from the plan shortcut.
+        // Deleting anything the plan editor cannot display must go through the diary.
+        if (command.ExpectedPlanEntryRevision is { } expected &&
+            (meal.SourcePlanMealId is null || meal.Items.Count != 1 || meal.AiSessions.Count != 0 ||
+             !meal.IsNutritionAutoCalculated || meal.Comment is not null || meal.ImageUrl is not null ||
+             meal.ImageAssetId.HasValue || meal.PreMealSatietyLevel != 0 || meal.PostMealSatietyLevel != 0 ||
+             !string.Equals(expected, meal.GetEditRevision(), StringComparison.Ordinal))) {
+            return Result.Failure(MealErrors.Changed());
         }
 
         await mealWriteRepository.DeleteAsync(meal, cancellationToken);

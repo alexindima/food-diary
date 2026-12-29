@@ -1,0 +1,57 @@
+h3,
+p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+p,
+.fd-ui-caption {
+    color: var(--fd-color-text-muted);
+}
+.dish,
+.summary,
+.ingredient,
+.step,
+.nutrition {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-sm);
+}
+.dish img {
+    object-fit: cover;
+    border-radius: 50%;
+    width: 4.5rem;
+    height: 4.5rem;
+}
+.summary,
+.ingredient,
+.nutrition {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.step strong {
+    min-width: 2rem;
+    text-align: center;
+}
+.nutrition {
+    padding: var(--fd-space-sm);
+    background: var(--fd-bg-brand-tint);
+    border-radius: var(--fd-radius-md);
+}
+.ingredient {
+    padding-block: var(--fd-space-sm);
+    border-top: var(--fd-border-default);
+    overflow-wrap: anywhere;
+    span {
+        flex: 1;
+    }
+    small {
+        display: block;
+        color: var(--fd-color-text-muted);
+    }
+}
+[fdUiDialogFooter] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--fd-space-sm);
+}

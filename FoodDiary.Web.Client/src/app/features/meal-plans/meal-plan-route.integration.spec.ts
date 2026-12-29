@@ -18,6 +18,7 @@ import type { ShoppingList } from '../../shared/models/shopping-list.data';
 import { QuickMealService } from '../meals/contracts/quick-meal';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../recipes/contracts/recipe-lookup';
 import { MealPlanService } from './api/meal-plan.service';
+import { MealPlanDiaryFacade } from './lib/meal-plan-diary.facade';
 import mealPlanRoutes from './meal-plan.routes';
 import type { MealPlan, MealPlanSummary } from './models/meal-plan.data';
 import {
@@ -73,7 +74,7 @@ const GENERATED_LIST: ShoppingList = {
 class MealPlanShoppingDestinationComponent {}
 
 type MealPlansApi = {
-    [Method in 'getPage' | 'getById' | 'adopt' | 'deletePlan' | 'generateShoppingList']: Mock<MealPlanService[Method]>;
+    [Method in 'getActive' | 'getPage' | 'getById' | 'adopt' | 'deletePlan' | 'generateShoppingList']: Mock<MealPlanService[Method]>;
 };
 
 afterEach(() => {
@@ -88,6 +89,7 @@ function setupMealPlans(getRecipe = vi.fn<RecipeLookup['getById']>()): MealPlans
         vi.fn(() => ({ matches: false })),
     );
     const api: MealPlansApi = {
+        getActive: vi.fn<MealPlanService['getActive']>().mockReturnValue(of(null)),
         getPage: vi
             .fn<MealPlanService['getPage']>()
             .mockImplementation((_diet, page = 1, _limit, curated) =>
@@ -110,7 +112,15 @@ function setupMealPlans(getRecipe = vi.fn<RecipeLookup['getById']>()): MealPlans
             provideTranslateTesting(),
             provideHttpClient(),
             provideHttpClientTesting(),
-            { provide: MealPlanService, useValue: api },
+            { provide: MealPlanDiaryFacade, useValue: {} },
+            {
+                provide: MealPlanService,
+                useValue: {
+                    ...api,
+                    getPage: (...args: Parameters<MealPlanService['getPage']>): ReturnType<MealPlanService['getPage']> =>
+                        args[2] === 1 ? of(cataloguePage(PERSONAL_PLAN, 1)) : api.getPage(...args),
+                },
+            },
             { provide: RECIPE_LOOKUP, useValue: { getById: getRecipe } },
         ],
     });
@@ -223,7 +233,7 @@ describe('Meal plan route ownership', () => {
         expect(api.deletePlan).not.toHaveBeenCalled();
     });
 
-    it('opens plan detail from the keyboard and preserves the selected catalogue query when going back', async () => {
+    it('opens plan detail from a native link and preserves the selected catalogue query when going back', async () => {
         const api = setupMealPlans();
         const query = 'source=curated&dietType=Mediterranean&page=2&from=plan-review';
         const listUrl = `${CATALOGUE_URL}?${query}`;
@@ -233,22 +243,23 @@ describe('Meal plan route ownership', () => {
             harness.detectChanges();
             expect(pageHost(harness).querySelector(CARD)?.textContent).toContain(CURATED_PLAN.name);
         });
-        const card = pageHost(harness).querySelector<HTMLElement>(CARD);
+        const card = pageHost(harness).querySelector<HTMLAnchorElement>(`${CARD} a`);
         if (card === null) {
             throw new Error('Expected a meal plan card in the filtered catalogue');
         }
-        card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        expect(card.getAttribute('href')).toBe(`${CURATED_PLAN_URL}?${query}&catalog=1`);
+        card.click();
         const detail = await waitForPlanAsync(harness, CURATED_PLAN);
-        expect(router.url).toBe(`${CURATED_PLAN_URL}?${query}`);
+        expect(router.url).toBe(`${CURATED_PLAN_URL}?${query}&catalog=1`);
         expect(api.getPage).toHaveBeenCalledWith('Mediterranean', SECOND_PAGE, PAGE_SIZE, true);
 
         renderedAction(detail, BACK).click();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(router.url).toBe(listUrl);
+            expect(router.url).toBe(`${listUrl}&catalog=1`);
             expect(pageHost(harness).querySelector(CARD)?.textContent).toContain(CURATED_PLAN.name);
         });
-        expect(renderedAction(pageHost(harness), 'MEAL_PLANS.DIET_TYPE.MEDITERRANEAN').getAttribute('aria-pressed')).toBe('true');
+        expect(renderedAction(pageHost(harness), 'MEAL_PLANS.DIET_FILTER').textContent).toContain('MEAL_PLANS.DIET_TYPE.MEDITERRANEAN');
         expect(api.getPage).toHaveBeenLastCalledWith('Mediterranean', SECOND_PAGE, PAGE_SIZE, true);
     });
 });
@@ -328,7 +339,7 @@ describe('Meal plan shopping generation', () => {
         secondWrite.complete();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(router.url).toBe(SHOPPING_URL);
+            expect(router.url).toBe(`${SHOPPING_URL}?listId=${GENERATED_LIST.id}`);
             expect(pageHost(harness).querySelector('h1')?.textContent).toBe('Shopping lists opened');
         });
     });
@@ -355,6 +366,79 @@ describe('Meal plan shopping generation', () => {
         expect(renderedAction(current, SHOPPING_ACTION).disabled).toBe(false);
         expect(current.querySelector('[role="alert"]')).toBeNull();
         expect(api.generateShoppingList).toHaveBeenCalledExactlyOnceWith(CURATED_PLAN.id);
+    });
+});
+
+describe('Meal plan catalogue entry', () => {
+    it('opens only the active personal plan on an unfiltered entry', async () => {
+        const api = setupMealPlans();
+        api.getActive.mockReturnValue(of(PERSONAL_PLAN));
+        const harness = await RouterTestingHarness.create(CATALOGUE_URL);
+        await waitForPlanAsync(harness, PERSONAL_PLAN);
+
+        const router = TestBed.inject(Router);
+        expect(router.url).toBe(PERSONAL_PLAN_URL);
+        expect(router.lastSuccessfulNavigation()?.extras.replaceUrl).toBe(true);
+        expect(api.getPage).not.toHaveBeenCalled();
+        expect(api.getById).toHaveBeenCalledExactlyOnceWith(PERSONAL_PLAN.id);
+    });
+
+    it.each(['catalog=1', 'source=curated', 'dietType=Mediterranean'])('keeps an explicit catalogue visit with %s', async query => {
+        const api = setupMealPlans();
+        api.getActive.mockReturnValue(of(PERSONAL_PLAN));
+        api.getPage.mockReturnValue(of(cataloguePage({ ...CURATED_PLAN, isActive: true, savedPlanId: PERSONAL_PLAN.id }, 1)));
+        const harness = await RouterTestingHarness.create(`${CATALOGUE_URL}?${query}`);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            const host = pageHost(harness);
+            expect(host.querySelector('.meal-plans-list__welcome')).toBeNull();
+            expect(host.querySelector(`${CARD} a`)?.getAttribute('href')).toContain(`${PERSONAL_PLAN_URL}?`);
+            expect(host.querySelector(`${CARD} button`)?.getAttribute('aria-pressed')).toBe('true');
+        });
+        renderedAction(pageHost(harness), 'MEAL_PLANS.CATALOG_UI.ACTIVE').click();
+        await waitForPlanAsync(harness, PERSONAL_PLAN);
+        expect(api.getById).toHaveBeenCalledExactlyOnceWith(PERSONAL_PLAN.id);
+    });
+});
+
+describe('Meal plan catalogue bookmarks', () => {
+    it('saves once and removes only the personal copy after confirmation', async () => {
+        const api = setupMealPlans();
+        const saving = new Subject<MealPlan>();
+        api.adopt.mockReturnValueOnce(saving);
+        api.deletePlan.mockReturnValue(of(undefined));
+        api.getPage
+            .mockReturnValueOnce(of(cataloguePage(CURATED_PLAN, 1)))
+            .mockReturnValueOnce(of(cataloguePage({ ...CURATED_PLAN, savedPlanId: PERSONAL_PLAN.id }, 1)));
+        const harness = await RouterTestingHarness.create(CATALOGUE_URL);
+        const host = pageHost(harness);
+        const save = await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(host.querySelector('.meal-plans-list__welcome')).toBeInstanceOf(HTMLElement);
+            return renderedAction(host, 'MEAL_PLANS.CATALOG_UI.SAVE');
+        });
+        save.click();
+        save.click();
+        harness.detectChanges();
+        expect(save.disabled).toBe(true);
+        expect(api.adopt).toHaveBeenCalledExactlyOnceWith(CURATED_PLAN.id);
+        saving.next(PERSONAL_PLAN);
+        saving.complete();
+        const remove = await vi.waitFor(() => {
+            harness.detectChanges();
+            return renderedAction(host, 'MEAL_PLANS.CATALOG_UI.REMOVE');
+        });
+        remove.click();
+        await clickDeleteConfirmationAsync('CONFIRM_DELETE.CANCEL');
+        expect(api.deletePlan).not.toHaveBeenCalled();
+        remove.click();
+        await clickDeleteConfirmationAsync(DELETE_ACTION);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(renderedAction(host, 'MEAL_PLANS.CATALOG_UI.SAVE').disabled).toBe(false);
+        });
+        expect(api.deletePlan).toHaveBeenCalledExactlyOnceWith(PERSONAL_PLAN.id);
+        expect(api.getById).not.toHaveBeenCalled();
     });
 });
 
@@ -388,7 +472,12 @@ describe('Meal plan catalogue recovery', () => {
                 ['Mediterranean', SECOND_PAGE, PAGE_SIZE, false],
                 ['Mediterranean', 1, PAGE_SIZE, false],
             ]);
-            expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'saved', dietType: 'Mediterranean', from: 'dashboard' });
+            expect(router.parseUrl(router.url).queryParams).toEqual({
+                source: 'saved',
+                dietType: 'Mediterranean',
+                from: 'dashboard',
+                catalog: '1',
+            });
             expect(host.querySelector('[role="alert"]')).toBeNull();
             expect(host.querySelector('.meal-plans-list__empty')?.textContent).toContain('MEAL_PLANS.EMPTY_FILTERED');
         });
@@ -397,11 +486,11 @@ describe('Meal plan catalogue recovery', () => {
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(api.getPage).toHaveBeenLastCalledWith(undefined, 1, PAGE_SIZE, false);
-            expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'saved', from: 'dashboard' });
-            expect(host.querySelector('.meal-plans-list__empty')?.textContent).toContain('MEAL_PLANS.EMPTY_SAVED');
+            expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'saved', from: 'dashboard', catalog: '1' });
+            expect(host.querySelector('.meal-plans-list__empty')?.textContent).toContain('MEAL_PLANS.CATALOG_UI.EMPTY_MINE');
         });
         const curated = Array.from(host.querySelectorAll<HTMLButtonElement>('button[role="radio"]')).find(
-            radio => radio.textContent.trim() === 'MEAL_PLANS.SOURCE.CURATED',
+            radio => radio.textContent.trim() === 'MEAL_PLANS.CATALOG_UI.CATALOG',
         );
         if (curated === undefined) {
             throw new Error('Expected the curated meal plan source radio');
@@ -411,7 +500,7 @@ describe('Meal plan catalogue recovery', () => {
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(api.getPage).toHaveBeenLastCalledWith(undefined, 1, PAGE_SIZE, true);
-            expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'curated', from: 'dashboard' });
+            expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'curated', from: 'dashboard', catalog: '1' });
             expect(curated.getAttribute('aria-checked')).toBe('true');
             expect(host.querySelector(CARD)?.textContent).toContain(CURATED_PLAN.name);
         });
@@ -454,8 +543,8 @@ describe('Meal plan removal and recovery', () => {
 
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(router.url).toBe(SAVED_PLANS_URL);
-            expect(pageHost(harness).querySelector('.meal-plans-list__empty')?.textContent).toContain('MEAL_PLANS.EMPTY_SAVED');
+            expect(router.url).toBe(`${SAVED_PLANS_URL}&catalog=1`);
+            expect(pageHost(harness).querySelector('.meal-plans-list__empty')?.textContent).toContain('MEAL_PLANS.CATALOG_UI.EMPTY_MINE');
         });
         expect(api.deletePlan.mock.calls).toEqual([[PERSONAL_PLAN.id], [PERSONAL_PLAN.id]]);
     });

@@ -6,6 +6,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 public interface IMealPlanReadModelRepository {
+    Task<MealPlanReadModel?> GetActiveReadModelAsync(UserId userId, CancellationToken cancellationToken = default);
+
     async Task<(IReadOnlyList<MealPlanSummaryReadModel> Items, int Total)> GetPageSummaryReadModelsAsync(
         UserId userId, DietType? dietType, int page, int limit, bool? isCurated = null, CancellationToken cancellationToken = default) {
         IReadOnlyList<MealPlanSummaryReadModel> curated = isCurated is false ? [] : await GetCuratedSummaryReadModelsAsync(dietType, cancellationToken);

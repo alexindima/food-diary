@@ -10,6 +10,23 @@ namespace FoodDiary.Modules.MealPlanning.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class MealPlanHttpMappingsTests {
+    [Fact]
+    public void ShoppingPreviewAndCreation_BindTheSameOneBasedRange() {
+        var user = Guid.NewGuid();
+        var id = Guid.NewGuid();
+        var preview = user.ToPreviewShoppingListQuery(id, 2, 4);
+        var create = user.ToGenerateShoppingListCommand(id, 2, 4);
+        Assert.Multiple(
+            () => Assert.Equal(id, preview.PlanId),
+            () => Assert.Equal(user, preview.UserId),
+            () => Assert.Equal(preview.PlanId, create.PlanId),
+            () => Assert.Equal(preview.UserId, create.UserId),
+            () => Assert.Equal(2, preview.FromDay),
+            () => Assert.Equal(4, preview.DayCount),
+            () => Assert.Equal(preview.FromDay, create.FromDay),
+            () => Assert.Equal(preview.DayCount, create.DayCount));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData(true)]

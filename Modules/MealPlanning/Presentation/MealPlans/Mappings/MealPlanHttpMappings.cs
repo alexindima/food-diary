@@ -1,4 +1,8 @@
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetActiveMealPlan;
+using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Requests;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.DeleteMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.GenerateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
@@ -9,7 +13,12 @@ using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
 namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Mappings;
 
 public static class MealPlanHttpMappings {
+    public static StartMealPlanCommand ToStartMealPlanCommand(this StartMealPlanHttpRequest request, Guid userId, Guid planId) =>
+        new(userId, planId, request.StartDate);
+
     extension(Guid userId) {
+        public GetActiveMealPlanQuery ToActiveMealPlanQuery() => new(userId);
+        public FinishMealPlanCommand ToFinishMealPlanCommand(Guid planId) => new(userId, planId);
         public DeleteMealPlanCommand ToDeleteMealPlanCommand(Guid planId) => new(userId, planId);
         public GetMealPlansQuery ToQuery(string? dietType, int page, int limit, bool? isCurated = null) =>
             new(userId, dietType, page, limit, isCurated);
@@ -17,8 +26,8 @@ public static class MealPlanHttpMappings {
             new(userId, planId);
         public AdoptMealPlanCommand ToAdoptCommand(Guid planId) =>
             new(userId, planId);
-        public GenerateShoppingListCommand ToGenerateShoppingListCommand(Guid planId) =>
-            new(userId, planId);
+        public GenerateShoppingListCommand ToGenerateShoppingListCommand(Guid planId, int? fromDay = null, int? dayCount = null) =>
+            new(userId, planId, fromDay, dayCount);
     }
 
     extension(IReadOnlyList<MealPlanSummaryModel> models) {
@@ -30,14 +39,28 @@ public static class MealPlanHttpMappings {
     extension(MealPlanSummaryModel model) {
         private MealPlanSummaryHttpResponse ToHttpResponse() =>
                 new(model.Id, model.Name, model.Description, model.DietType,
-                    model.DurationDays, model.TargetCaloriesPerDay, model.IsCurated, model.TotalRecipes);
+                    model.DurationDays, model.TargetCaloriesPerDay, model.IsCurated, model.TotalRecipes) {
+                    SourcePlanId = model.SourcePlanId,
+                    SavedPlanId = model.SavedPlanId,
+                    StartDate = model.StartDate,
+                    AverageCaloriesPerDay = model.AverageCaloriesPerDay,
+                    CoverImageUrl = model.CoverImageUrl,
+                    MealsPerDay = model.MealsPerDay,
+                };
     }
 
     extension(MealPlanModel model) {
         public MealPlanHttpResponse ToHttpResponse() =>
                 new(model.Id, model.Name, model.Description, model.DietType,
                     model.DurationDays, model.TargetCaloriesPerDay, model.IsCurated,
-                    model.Days.Select(d => d.ToHttpResponse()).ToList()) { Revision = model.Revision };
+                    model.Days.Select(d => d.ToHttpResponse()).ToList()) {
+                    Revision = model.Revision,
+                    SourcePlanId = model.SourcePlanId,
+                    SavedPlanId = model.SavedPlanId,
+                    StartDate = model.StartDate,
+                    AverageCaloriesPerDay = model.AverageCaloriesPerDay,
+                    CoverImageUrl = model.CoverImageUrl,
+                };
     }
 
     extension(MealPlanDayModel day) {
@@ -49,6 +72,9 @@ public static class MealPlanHttpMappings {
     extension(MealPlanMealModel meal) {
         private MealPlanMealHttpResponse ToHttpResponse() =>
                 new(meal.Id, meal.MealType, meal.RecipeId, meal.RecipeName,
-                    meal.Servings, meal.Calories, meal.Proteins, meal.Fats, meal.Carbs);
+                    meal.Servings, meal.Calories, meal.Proteins, meal.Fats, meal.Carbs) {
+                    RecipeImageUrl = meal.RecipeImageUrl,
+                    RecipeServingRevision = meal.RecipeServingRevision,
+                };
     }
 }

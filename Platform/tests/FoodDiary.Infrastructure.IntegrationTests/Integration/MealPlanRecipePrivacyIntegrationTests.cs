@@ -10,6 +10,7 @@ using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.ReadModel.Composition.MealPlanning;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Audit.Infrastructure;
 using FoodDiary.Email.Infrastructure;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
@@ -113,7 +114,8 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         IMealPlanCompositionReader reader = provider.GetRequiredService<IMealPlanCompositionReader>();
         IMealPlanReadModelRepository reads = provider.GetRequiredService<IMealPlanReadModelRepository>();
         var access = new OwnedUserAccess(viewer.Id);
-        var detail = new GetMealPlanByIdQueryHandler(reads, access);
+        var detail = new GetMealPlanByIdQueryHandler(reads, access,
+            provider.GetRequiredService<IReadSnapshotExecutor>());
 
         MealPlanReadModel anonymous = (await reader.GetReadModelByIdAsync(catalog.Id, viewerId: null))!;
         Assert.Equal(published.Id.Value, Assert.Single(Assert.Single(anonymous.Days).Meals).RecipeId);

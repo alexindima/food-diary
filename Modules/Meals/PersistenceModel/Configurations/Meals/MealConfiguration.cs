@@ -28,6 +28,9 @@ internal sealed class MealConfiguration : IEntityTypeConfiguration<Meal> {
         builder.Property(e => e.IsNutritionAutoCalculated).HasDefaultValue(value: true);
 
         builder.HasIndex(e => new { e.UserId, e.Date, e.CreatedOnUtc });
+        builder.HasIndex(e => new { e.UserId, e.SourcePlanDate, e.SourcePlanMealId })
+            .IsUnique()
+            .HasFilter("\"SourcePlanMealId\" IS NOT NULL");
 
         builder.HasMany(e => e.AiSessions)
             .WithOne(s => s.Meal)

@@ -67,6 +67,7 @@ describe('Meal Plan direct detail requests', () => {
             throw new Error('Expected the rendered Meal Plan Back action');
         }
         back.click();
+        await flushScheduleAsync(http);
         const catalogue = await vi.waitFor(() => http.expectOne(isCatalogueRequest));
         expect(catalogue.request.params.get('dietType')).toBe(DIET_TYPE);
         expect(catalogue.request.params.get('page')).toBe(String(CATALOGUE_PAGE));
@@ -81,7 +82,7 @@ describe('Meal Plan direct detail requests', () => {
         });
         const router = TestBed.inject(Router);
         expect(router.url.split('?')[0]).toBe('/meal-plans');
-        expect(router.parseUrl(router.url).queryParams).toEqual(QUERY);
+        expect(router.parseUrl(router.url).queryParams).toEqual({ ...QUERY, catalog: '1' });
         expect(earlyCatalogue.map(request => request.request.urlWithParams)).toEqual([]);
     });
 });
@@ -144,7 +145,9 @@ describe('Meal Plan catalogue route', () => {
     it('renders the filtered catalogue with its own providers', async () => {
         const http = configureMealPlanRoute([]);
         const queryString = new URLSearchParams(QUERY).toString();
-        const harness = await RouterTestingHarness.create(`/meal-plans?${queryString}`);
+        const opening = RouterTestingHarness.create(`/meal-plans?${queryString}`);
+        await flushScheduleAsync(http);
+        const harness = await opening;
         harness.detectChanges();
 
         const catalogue = http.expectOne(isCatalogueRequest);
@@ -195,6 +198,15 @@ function configureMealPlanRoute(actionProviders: typeof FEATURE_ACTION_PROVIDERS
 
 function isCatalogueRequest(request: HttpRequest<unknown>): boolean {
     return request.method === 'GET' && request.url === API_PATH;
+}
+
+async function flushScheduleAsync(http: HttpTestingController): Promise<void> {
+    const active = await vi.waitFor(() => http.expectOne({ method: 'GET', url: `${API_PATH}/active` }));
+    active.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
+    const count = await vi.waitFor(() => http.expectOne(request => isCatalogueRequest(request) && request.params.get('limit') === '1'));
+    expect(count.request.params.get('isCurated')).toBe('false');
+    expect(count.request.params.get('dietType')).toBeNull();
+    flushCatalogue(count, 1);
 }
 
 function flushCatalogue(request: TestRequest, page: number): void {

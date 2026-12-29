@@ -12,4 +12,6 @@ public sealed record MealPlanMealReadModel(
     double? RecipeTotalFats,
     double? RecipeTotalCarbs) {
     public bool RecipeAccessible { get; init; } = true;
+    public string? RecipeImageUrl { get; init; }
+    public string? RecipeServingRevision { get; init; }
 }

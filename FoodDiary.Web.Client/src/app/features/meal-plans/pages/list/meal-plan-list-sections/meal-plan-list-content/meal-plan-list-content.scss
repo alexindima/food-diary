@@ -1,0 +1,211 @@
+@use 'variables' as variables;
+
+.meal-plans-list {
+    &__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        @media #{variables.$media-desktop-sm} {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media #{variables.$media-phone} {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__empty {
+        padding: var(--fd-space-xxl) 0;
+        color: var(--fd-color-text-muted);
+        text-align: center;
+    }
+}
+
+.meal-plan-card {
+    position: relative;
+    border-radius: var(--fd-radius-panel);
+    border: var(--fd-border-muted);
+    background: var(--fd-bg-surface-raised);
+    box-shadow: var(--fd-shadow-sm);
+
+    &:has(a:hover) {
+        box-shadow: var(--fd-shadow-md);
+    }
+
+    &__body {
+        display: grid;
+        grid-template-rows: 126px 1fr;
+        min-width: 0;
+        height: 100%;
+        border-radius: inherit;
+        overflow: hidden;
+        text-decoration: none;
+        color: var(--fd-color-text);
+
+        &:focus-visible {
+            outline: var(--fd-outline-focus);
+            outline-offset: var(--fd-outline-offset);
+        }
+    }
+
+    &__cover {
+        --tone: var(--fd-color-blue-500);
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--tone) 12%, var(--fd-bg-surface-raised)),
+            color-mix(in srgb, var(--tone) 35%, var(--fd-bg-surface-raised))
+        );
+
+        &[data-plate='1'] {
+            --tone: var(--fd-color-orange-500);
+        }
+
+        &[data-plate='2'] {
+            --tone: var(--fd-color-red-600);
+        }
+
+        &[data-plate='3'] {
+            --tone: var(--fd-color-emerald-500);
+        }
+
+        &[data-plate='4'] {
+            --tone: var(--fd-color-yellow-300);
+        }
+
+        &[data-plate='5'] {
+            --tone: var(--fd-color-purple-500);
+        }
+
+        &::before {
+            --thread: color-mix(in srgb, var(--fd-color-white) 32%, transparent);
+            content: '';
+            position: absolute;
+            inset: -30% 70% -20% -15%;
+            transform: rotate(29deg);
+            background:
+                repeating-linear-gradient(90deg, transparent 0 11px, var(--thread) 11px 14px),
+                repeating-linear-gradient(0deg, transparent 0 11px, var(--thread) 11px 14px);
+        }
+    }
+
+    &__image {
+        position: absolute;
+        height: 102%;
+        width: 100%;
+        object-fit: contain;
+        transform: rotate(-9deg);
+        filter: drop-shadow(0 6px 5px color-mix(in srgb, var(--fd-color-shadow) 15%, transparent));
+
+        &--photo {
+            height: 100%;
+            object-fit: cover;
+            transform: none;
+            filter: none;
+        }
+    }
+
+    &__info {
+        min-width: 0;
+        padding: var(--fd-space-sm) var(--fd-space-md);
+        overflow-wrap: anywhere;
+    }
+
+    &__category,
+    &__link {
+        align-items: center;
+        color: var(--fd-color-primary-800);
+    }
+
+    &__category {
+        &--active {
+            color: var(--fd-color-teal-700);
+        }
+
+        [hidden] {
+            display: none;
+        }
+    }
+
+    &__name {
+        margin: 0;
+    }
+
+    &__footer {
+        align-items: center;
+        margin-top: auto;
+        padding-top: var(--fd-space-xs);
+
+        strong {
+            font-weight: var(--fd-font-weight-bold);
+        }
+    }
+
+    &__link {
+        margin-inline-start: auto;
+        white-space: nowrap;
+    }
+
+    &__bookmark {
+        position: absolute;
+        inset-inline-end: var(--fd-space-xs);
+        top: var(--fd-space-xs);
+        border-radius: var(--fd-radius-button);
+        background: var(--fd-bg-surface-raised);
+
+        &--saved {
+            --fd-button-outline-background-default: var(--fd-bg-brand-tint);
+        }
+
+        svg {
+            display: block;
+            width: var(--fd-size-icon-md);
+            height: var(--fd-size-icon-md);
+        }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .meal-plan-card {
+        &__body {
+            grid-template-rows: auto;
+            grid-template-columns: min(29%, 120px) minmax(0, 1fr);
+            min-height: 108px;
+        }
+
+        &__cover::before {
+            display: none;
+        }
+
+        &__image:not(.meal-plan-card__image--photo) {
+            width: 90%;
+        }
+
+        &__info {
+            justify-content: center;
+            padding: var(--fd-space-xs) var(--fd-space-sm);
+        }
+
+        &__category,
+        &__name {
+            padding-inline-end: var(--fd-size-control-compact);
+        }
+
+        &__name {
+            font-size: var(--fd-text-body-sm-size);
+        }
+
+        &__footer {
+            padding-top: var(--fd-space-xxs);
+        }
+
+        &__bookmark {
+            --fd-button-secondary-border-default: transparent;
+            --fd-button-outline-border-default: transparent;
+            top: var(--fd-space-micro);
+            inset-inline-end: var(--fd-space-micro);
+        }
+    }
+}

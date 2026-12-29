@@ -1,0 +1,119 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+.head,
+.progress,
+.meal-plan-meal,
+.recipe {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-sm);
+}
+.head {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-bottom: var(--fd-space-xs);
+    h3 {
+        margin: 0;
+    }
+}
+.progress {
+    gap: var(--fd-space-xxs);
+    color: var(--fd-color-text-muted);
+}
+.progress fd-ui-icon {
+    color: var(--fd-color-nutrition-plot-proteins);
+}
+.meal-plan-meal {
+    border-top: var(--fd-border-default);
+    padding-block: var(--fd-space-sm);
+    &:last-child {
+        padding-bottom: 0;
+    }
+}
+.recipe {
+    gap: var(--fd-space-md);
+    text-align: left;
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    &:hover strong {
+        color: var(--fd-color-primary-700);
+    }
+}
+img {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.info {
+    display: grid;
+    gap: var(--fd-space-xxs);
+    flex: 1;
+    overflow-wrap: anywhere;
+    span {
+        color: var(--fd-color-primary-700);
+    }
+}
+.energy {
+    white-space: nowrap;
+}
+.assist {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+.done {
+    --fd-color-primary-500: var(--fd-color-nutrition-plot-proteins);
+    --fd-color-primary-600: var(--fd-color-nutrition-plot-proteins);
+    --fd-color-primary-700: var(--fd-color-nutrition-plot-proteins);
+}
+@container (max-width:30rem) {
+    .recipe,
+    .meal-plan-meal {
+        gap: var(--fd-space-xs);
+    }
+    img {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+    .info {
+        font-size: var(--fd-text-body-sm-size);
+    }
+    .energy {
+        white-space: normal;
+        max-width: 4.8rem;
+    }
+    .meal-plan-meal {
+        padding-top: var(--fd-space-sm);
+    }
+}
+.progress[hidden] {
+    display: none;
+}
+@container (max-width:21rem) {
+    .recipe {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--fd-space-xxs) var(--fd-space-xs);
+    }
+    .recipe img {
+        grid-row: span 2;
+    }
+    .energy {
+        grid-column: 2;
+        max-width: none;
+        color: var(--fd-color-text-muted);
+    }
+}

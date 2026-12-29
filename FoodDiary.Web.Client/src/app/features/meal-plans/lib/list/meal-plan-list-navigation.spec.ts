@@ -88,7 +88,7 @@ describe('MealPlanListFacade route list state', () => {
     it('restores URL diet/page and does not reset on initial load', async () => {
         const f = TestBed.inject(MealPlanListFacade);
         await settleAsync();
-        expect(getPage).toHaveBeenLastCalledWith('Balanced', 2, PAGE_SIZE, undefined);
+        expect(getPage).toHaveBeenLastCalledWith('Balanced', 2, PAGE_SIZE, true);
         expect(f.pageIndex()).toBe(1);
     });
     it('resets a new diet to page one and preserves a valid empty result without looping', async () => {
@@ -108,7 +108,7 @@ describe('MealPlanListFacade route list state', () => {
         await settleAsync();
         await settleAsync();
         expect(writeAsync).toHaveBeenCalledWith({ page: 1, dietType: 'Balanced', source: 'all' }, { replaceUrl: true });
-        expect(getPage).toHaveBeenLastCalledWith('Balanced', 1, PAGE_SIZE, undefined);
+        expect(getPage).toHaveBeenLastCalledWith('Balanced', 1, PAGE_SIZE, true);
     });
     it('never lets an older response overwrite a newer browser diet', async () => {
         const old = new Subject<PageOf<MealPlanSummary>>();

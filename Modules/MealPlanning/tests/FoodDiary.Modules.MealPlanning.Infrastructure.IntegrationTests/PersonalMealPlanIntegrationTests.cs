@@ -1,0 +1,144 @@
+using System.Data;
+using FoodDiary.Domain.Primitives;
+using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
+using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.MealPlanning.Domain.Enums;
+using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
+using FoodDiary.Modules.MealPlanning.Infrastructure.Persistence.MealPlans;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Recipes.Domain.Entities;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.ReadModel.Composition.MealPlanning;
+using FoodDiary.Results;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+
+namespace FoodDiary.Modules.MealPlanning.Infrastructure.IntegrationTests;
+
+[Collection(PostgresDatabaseCollection.Name)]
+[ExcludeFromCodeCoverage]
+public sealed class PersonalMealPlanIntegrationTests(PostgresDatabaseFixture fixture) {
+    [RequiresDockerFact]
+    public async Task PersonalSchedule_UpdatesBothViewsAndReplacesOnlyTheOwnersActiveCopy() {
+        await using FoodDiaryDbContext db = await fixture.CreateDbContextAsync();
+        var owner = User.Create("schedule@example.test", "hash");
+        var other = User.Create("separate@example.test", "hash");
+        var recipe = Recipe.Create(other.Id, "Rice bowl", 2, visibility: Visibility.Public);
+        recipe.SetManualNutrition(480, 12, 6, 28, 2, 0);
+        var source = MealPlan.CreateCurated("Plan", description: null, DietType.Balanced, 2, 2000);
+        source.AddDay(1).AddMeal(MealType.Lunch, recipe.Id, 1);
+        source.AddDay(2).AddMeal(MealType.Dinner, recipe.Id, 3);
+        var next = MealPlan.CreateForUser(owner.Id, "Replacement", description: null, DietType.Keto, 1, targetCaloriesPerDay: null);
+        var separate = MealPlan.CreateForUser(other.Id, "Separate", description: null, DietType.Keto, 1, targetCaloriesPerDay: null);
+        var date = new DateOnly(2028, 2, 29);
+        separate.Start(date);
+        db.AddRange(owner, other, recipe, source, next, separate);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var repository = new MealPlanRepository(db.MealPlans, new MealPlanCompositionReader(db));
+        var access = new Access();
+        var transaction = new SerializableRunner(db);
+        var start = new StartMealPlanCommandHandler(repository, access, transaction);
+        var finish = new FinishMealPlanCommandHandler(repository, access, transaction);
+        var adopt = new AdoptMealPlanCommandHandler(repository, access, transaction);
+        MealPlanModel first = (await start.Handle(new StartMealPlanCommand(owner.Id.Value, source.Id.Value, date), CancellationToken.None)).Value;
+        MealPlanModel again = (await adopt.Handle(new AdoptMealPlanCommand(owner.Id.Value, source.Id.Value), CancellationToken.None)).Value;
+        MealPlanReadModel? active = await repository.GetActiveReadModelAsync(owner.Id);
+        MealPlanReadModel? catalog = await repository.GetReadModelByIdAsync(source.Id, owner.Id);
+        Assert.NotNull(active);
+        Assert.NotNull(catalog);
+        (IReadOnlyList<MealPlanSummaryReadModel> items, int total) =
+            await repository.GetPageSummaryReadModelsAsync(owner.Id, dietType: null, 1, 10);
+        MealPlanSummaryReadModel summary = Assert.Single(items, plan => plan.IsCurated);
+        MealPlanSummaryReadModel copy = Assert.Single(items, plan => plan.Id == first.Id);
+        Assert.Multiple(
+            () => Assert.Equal(first.Id, again.Id),
+            () => Assert.Equal(first.Id, active.Id),
+            () => Assert.Equal(source.Id.Value, active.SourcePlanId),
+            () => Assert.Equal(date, active.StartDate),
+            () => Assert.Equal(first.Id, catalog.SavedPlanId),
+            () => Assert.Equal(first.Id, summary.SavedPlanId),
+            () => Assert.Equal(source.Id.Value, copy.SourcePlanId),
+            () => Assert.Equal(date, summary.StartDate),
+            () => Assert.Equal(date, copy.StartDate),
+            () => Assert.Equal(480, summary.AverageCaloriesPerDay),
+            () => Assert.Equal(480, first.AverageCaloriesPerDay),
+            () => Assert.Equal(1, summary.MealsPerDay),
+            () => Assert.NotNull(active.Days[0].Meals[0].RecipeServingRevision),
+            () => Assert.Equal(3, total));
+        Assert.Null((await repository.GetReadModelByIdAsync(source.Id, other.Id))?.SavedPlanId);
+        Assert.Null(await repository.GetReadModelByIdAsync(new MealPlanId(first.Id), other.Id));
+        MealPlan? selected = await repository.GetShoppingDaysAsync(
+            new MealPlanId(first.Id), owner.Id, 2, 2, CancellationToken.None);
+        Assert.NotNull(selected);
+        MealPlanDay selectedDay = Assert.Single(selected.Days);
+        Assert.Equal(2, selectedDay.DayNumber);
+        Assert.Equal(3, Assert.Single(selectedDay.Meals).Servings);
+        Assert.Null(await repository.GetShoppingDaysAsync(
+            new MealPlanId(first.Id), other.Id, 2, 2, CancellationToken.None));
+        var move = new StartMealPlanCommand(owner.Id.Value, first.Id, date.AddDays(3));
+        Assert.Equal(move.StartDate, (await start.Handle(move, CancellationToken.None)).Value.StartDate);
+        await start.Handle(new StartMealPlanCommand(owner.Id.Value, next.Id.Value, date), CancellationToken.None);
+        Assert.Equal(next.Id.Value, (await repository.GetActiveReadModelAsync(owner.Id))?.Id);
+        Assert.Null((await repository.GetReadModelByIdAsync(source.Id, owner.Id))?.StartDate);
+        await finish.Handle(new FinishMealPlanCommand(owner.Id.Value, next.Id.Value), CancellationToken.None);
+        Assert.Null(await repository.GetActiveReadModelAsync(owner.Id));
+        Assert.Equal(separate.Id.Value, (await repository.GetActiveReadModelAsync(other.Id))?.Id);
+    }
+
+    [RequiresDockerFact]
+    public async Task ParallelAdoptions_RereadTheSameWinningPersonalCopy() {
+        await using FoodDiaryDbContext seed = await fixture.CreateDbContextAsync();
+        var owner = User.Create("parallel-save@example.test", "hash");
+        var source = MealPlan.CreateCurated("Plan", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        seed.AddRange(owner, source);
+        await seed.SaveChangesAsync();
+        var bothReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int waiting = 0;
+        async Task WaitForOtherAsync(CancellationToken cancellationToken) {
+            if (Interlocked.Increment(ref waiting) == 2) { bothReady.TrySetResult(); }
+            await bothReady.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+        }
+        async Task<Guid> SaveAsync(CancellationToken cancellationToken) {
+            await using FoodDiaryDbContext db = fixture.CreateDbContext(seed.Database.GetConnectionString()!, enableRetries: true);
+            var repository = new MealPlanRepository(db.MealPlans, new MealPlanCompositionReader(db));
+            var handler = new AdoptMealPlanCommandHandler(repository, new Access(), new SerializableRunner(db, WaitForOtherAsync));
+            return (await handler.Handle(new AdoptMealPlanCommand(owner.Id.Value, source.Id.Value), cancellationToken)).Value.Id;
+        }
+        Guid[] ids = await Task.WhenAll(SaveAsync(CancellationToken.None), SaveAsync(CancellationToken.None));
+        MealPlan copy = await seed.MealPlans.AsNoTracking().SingleAsync(plan => plan.UserId == owner.Id);
+        Assert.Equal(source.Id, copy.SourcePlanId);
+        Assert.All(ids, id => Assert.Equal(copy.Id.Value, id));
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class Access : ICurrentUserAccessService {
+        public Task<Error?> EnsureCanAccessAsync(UserId userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<Error?>(null);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class SerializableRunner(FoodDiaryDbContext context, Func<CancellationToken, Task>? beforeSave = null)
+        : IMealPlanCatalogTransactionRunner {
+        public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken = default) =>
+            context.Database.CreateExecutionStrategy().ExecuteAsync(async () => {
+                context.ChangeTracker.Clear();
+                await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+                T result = await operation(cancellationToken);
+                if (result is not Result { IsFailure: true }) {
+                    if (beforeSave is not null) { await beforeSave(cancellationToken); }
+                    await context.SaveChangesAsync(cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                }
+                return result;
+            });
+    }
+}

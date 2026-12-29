@@ -75,6 +75,10 @@
             "POST /api/v{version}/meals/recognitions/{recognitionId}": "postMealsRecognitionsByRecognitionId",
             "GET /api/v{version}/meals/overview": "getMealsOverview",
             "GET /api/v{version}/meals": "getMeals",
+            "GET /api/v{version}/meals/planned": "getMealsPlanned",
+            "POST /api/v{version}/meals/planned": "postMealsPlanned",
+            "PATCH /api/v{version}/meals/planned/{id}": "patchMealsPlannedById",
+            "DELETE /api/v{version}/meals/planned/{id}": "deleteMealsPlannedById",
             "POST /api/v{version}/meals": "postMeals",
             "GET /api/v{version}/meals/{id}": "getMealsById",
             "PATCH /api/v{version}/meals/{id}": "patchMealsById",
@@ -212,6 +216,10 @@
             "DELETE /api/v{version}/meal-plans/{id}": "deleteMealPlansById",
             "GET /api/v{version}/meal-plans/{id}": "getMealPlansById",
             "GET /api/v{version}/meal-plans": "getMealPlans",
+            "GET /api/v{version}/meal-plans/active": "getMealPlansActive",
+            "POST /api/v{version}/meal-plans/{id}/start": "postMealPlansByIdStart",
+            "POST /api/v{version}/meal-plans/{id}/finish": "postMealPlansByIdFinish",
+            "GET /api/v{version}/meal-plans/{id}/shopping-list": "getMealPlansByIdShoppingList",
             "POST /api/v{version}/meal-plans/{id}/adopt": "postMealPlansByIdAdopt",
             "POST /api/v{version}/meal-plans/{id}/shopping-list": "postMealPlansByIdShoppingList"
         }

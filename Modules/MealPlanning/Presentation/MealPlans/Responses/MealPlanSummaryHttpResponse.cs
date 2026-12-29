@@ -8,4 +8,12 @@ public sealed record MealPlanSummaryHttpResponse(
     int DurationDays,
     double? TargetCaloriesPerDay,
     bool IsCurated,
-    int TotalRecipes);
+    int TotalRecipes) {
+    public Guid? SourcePlanId { get; init; }
+    public Guid? SavedPlanId { get; init; }
+    public DateOnly? StartDate { get; init; }
+    public string? CoverImageUrl { get; init; }
+    public double? AverageCaloriesPerDay { get; init; }
+    public bool IsActive => StartDate.HasValue;
+    public int? MealsPerDay { get; init; }
+}

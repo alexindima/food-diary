@@ -1,0 +1,90 @@
+.summary,
+.energy,
+.name {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-xs);
+}
+button {
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    border: 0;
+    cursor: pointer;
+    background: transparent;
+}
+button:hover {
+    background: var(--fd-bg-brand-tint);
+}
+.week-card {
+    --fd-space-card-padding-x: 0;
+    --fd-space-card-padding-y: 0;
+    --fd-card-density-default-padding-bottom: 0;
+}
+.summary,
+.row {
+    padding: var(--fd-space-md);
+}
+h3 {
+    margin: 0;
+}
+.row {
+    width: 100%;
+    display: grid;
+    align-items: center;
+    gap: var(--fd-space-xs);
+    grid-template-columns: minmax(4.5rem, 0.6fr) repeat(var(--columns), minmax(0, 1fr)) 4.5rem;
+    text-align: left;
+    border-top: var(--fd-border-default);
+    font-size: var(--fd-text-body-sm-size);
+    overflow-wrap: anywhere;
+}
+.heading {
+    padding-block: var(--fd-space-sm);
+    background: var(--fd-bg-brand-tint);
+    color: var(--fd-color-text-muted);
+}
+.current {
+    background: var(--fd-bg-brand-tint);
+    border-inline-start: var(--fd-space-xxs) solid var(--fd-color-primary-600);
+}
+.name fd-ui-icon {
+    color: var(--fd-color-nutrition-plot-proteins);
+}
+.cell {
+    display: grid;
+    gap: var(--fd-space-xs);
+}
+.type {
+    display: none;
+}
+.energy {
+    justify-content: flex-end;
+    grid-column: -2;
+}
+@container (max-width:42rem) {
+    .row {
+        grid-template-columns: 1fr auto;
+        gap: var(--fd-space-xxs);
+    }
+    .heading,
+    .empty {
+        display: none;
+    }
+    .cell {
+        grid-column: 1/-1;
+    }
+    .energy,
+    .name {
+        grid-row: 1;
+    }
+    .type {
+        display: inline;
+        color: var(--fd-color-text-muted);
+    }
+}
+.summary {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-block: var(--fd-space-xs);
+}

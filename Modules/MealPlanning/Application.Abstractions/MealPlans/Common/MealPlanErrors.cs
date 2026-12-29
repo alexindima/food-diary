@@ -4,6 +4,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 public static class MealPlanErrors {
+    public static Error InvalidStartDate => new(
+        "MealPlan.InvalidStartDate",
+        "Select a start date that allows the entire plan to fit in the calendar.",
+        Kind: ErrorKind.Validation);
+
     public static Error RecipeUnavailable => new(
         "MealPlan.RecipeUnavailable",
         "Select existing public recipes. Private or missing recipes cannot be used in catalog plans.",

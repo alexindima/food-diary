@@ -47,6 +47,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     },
     { path: '/favorite-recipes/page', createResponse: createEmptyProductsPage },
     { path: '/meal-plans', createResponse: createEmptyProductsPage },
+    { path: '/meal-plans/active', createResponse: () => null },
     { path: '/shopping-lists/overview', createResponse: createShoppingListsOverview },
     {
         path: '/lessons',

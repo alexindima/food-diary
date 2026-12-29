@@ -1,70 +1,38 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
 }
-
-.meal-plan-detail {
-    &__header {
-        margin: var(--fd-space-lg) 0;
-    }
-
-    &__badge {
-        width: fit-content;
-        --fd-pill-bg: var(--fd-bg-category-orange);
-        --fd-pill-border: transparent;
-        --fd-pill-color: var(--fd-color-orange-700);
-    }
-
-    &__title {
-        margin: 0;
-    }
-
-    &__desc {
-        margin: 0;
-        color: var(--fd-color-text-muted);
+.content {
+    container-type: inline-size;
+}
+.body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.94fr) minmax(17rem, 1fr);
+    gap: var(--fd-space-md);
+    align-items: start;
+}
+.loading-header {
+    min-height: 6.5rem;
+    justify-content: center;
+}
+.assist {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+@container (max-width:51.99rem) {
+    .body {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
-
-.meal-plan-day {
-    &__title {
-        margin: 0 0 var(--fd-space-sm);
+@media (max-width: 52rem) {
+    .body {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
-
-.meal-plan-meal {
-    flex-wrap: wrap;
-    padding: var(--fd-space-surface-emphasis-padding);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface-brand);
-    box-shadow: var(--fd-shadow-sm);
-
-    &__type {
-        min-width: 80px;
-        color: var(--fd-color-sky-600);
-    }
-
-    &__recipe {
-        flex: 1;
-        min-width: min(100%, 16rem);
-        overflow-wrap: anywhere;
-        color: var(--fd-color-text);
-    }
-
-    &__nutrition {
-        flex-wrap: wrap;
-        color: var(--fd-color-text-muted);
-
-        > span {
-            white-space: nowrap;
-        }
-    }
-}
-
-@media #{variables.$media-mobile} {
-    .meal-plan-meal {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--fd-space-xxs);
+@media (max-width: 23rem) {
+    .catalog-label {
+        display: none;
     }
 }

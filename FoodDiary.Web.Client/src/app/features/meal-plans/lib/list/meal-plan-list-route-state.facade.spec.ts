@@ -43,7 +43,7 @@ describe('Meal plan list route query ownership', () => {
         expect(page.state.initial).toEqual({ page: 2, dietType: 'Balanced', source: 'saved' });
         await page.state.writeAsync({ page: 1, dietType: 'Keto', source: 'saved' });
         const router = TestBed.inject(Router);
-        expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'saved', dietType: 'Keto', campaign: 'qa' });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ source: 'saved', dietType: 'Keto', campaign: 'qa', catalog: '1' });
     });
     it('writes the diet filter and page while preserving unrelated query keys', async () => {
         setupRoute();
@@ -53,7 +53,7 @@ describe('Meal plan list route query ownership', () => {
         expect(page.state.initial).toEqual({ page: 2, dietType: 'Balanced', source: 'all' });
         await page.state.writeAsync({ page: 1, dietType: 'Keto', source: 'all' });
         const router = TestBed.inject(Router);
-        expect(router.parseUrl(router.url).queryParams).toEqual({ dietType: 'Keto', campaign: 'qa' });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ dietType: 'Keto', campaign: 'qa', catalog: '1' });
         await harness.navigateByUrl('/meal-plans?page=2&dietType=Balanced&campaign=qa', ListRoute);
         await harness.fixture.whenStable();
         expect(page.state.current()).toEqual(page.state.initial);
@@ -73,7 +73,7 @@ describe('Meal plan list route query ownership', () => {
         await expect(current).resolves.toBe(true);
         expect(page.state.current()).toEqual(savedKeto);
         const router = TestBed.inject(Router);
-        expect(router.parseUrl(router.url).queryParams).toEqual({ dietType: 'Keto', source: 'saved', campaign: 'qa' });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ dietType: 'Keto', source: 'saved', campaign: 'qa', catalog: '1' });
     });
 
     it('normalizes invalid API pages and clears only its own keys when reset', async () => {
@@ -83,9 +83,9 @@ describe('Meal plan list route query ownership', () => {
         const subscription = page.state.changes.subscribe();
         expect(await page.state.normalizePageAsync()).toBe(true);
         const router = TestBed.inject(Router);
-        expect(router.parseUrl(router.url).queryParams).toEqual({ dietType: 'Balanced', campaign: 'qa' });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ dietType: 'Balanced', campaign: 'qa', catalog: '1' });
         await page.state.writeAsync({ page: 1, dietType: null, source: 'all' });
-        expect(router.parseUrl(router.url).queryParams).toEqual({ campaign: 'qa' });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ campaign: 'qa', catalog: '1' });
         expect(await page.state.writeAsync(page.state.current())).toBe(false);
         subscription.unsubscribe();
     });

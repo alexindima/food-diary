@@ -16,6 +16,16 @@ internal sealed class MealPlanConfiguration : IEntityTypeConfiguration<MealPlan>
             id => id!.Value.Value,
             value => new UserId(value));
 
+        builder.Property(e => e.SourcePlanId).HasConversion(
+            id => id!.Value.Value,
+            value => new MealPlanId(value));
+
+        builder.HasIndex(e => e.UserId);
+        builder.HasIndex(e => new { e.UserId, e.SourcePlanId }).IsUnique()
+            .HasFilter("\"SourcePlanId\" IS NOT NULL");
+        builder.HasIndex(e => e.UserId, "IX_MealPlans_ActiveOwner").IsUnique()
+            .HasFilter("\"StartDate\" IS NOT NULL");
+
         builder.Property(e => e.DietType)
             .HasConversion<string>();
 

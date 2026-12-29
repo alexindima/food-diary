@@ -1,0 +1,63 @@
+<fd-ui-dialog [title]="'MEAL_PLANS.UI.SHOPPING' | translate" [dismissible]="!action.busy()">
+    <div class="fd-stack fd-gap-md">
+        <strong>{{ data.plan.name }}</strong>
+        @if (options.length > 1) {
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                size="sm"
+                [shrinkItems]="true"
+                [attr.inert]="action.busy() ? '' : null"
+                [options]="options"
+                [fullWidth]="true"
+                [stackOnNarrow]="false"
+                [ariaLabel]="'MEAL_PLANS.UI.RANGE' | translate"
+                [(selectedValue)]="scope"
+            />
+        }
+        <div class="summary fd-ui-caption">
+            {{ caption() }}
+            <strong [hidden]="!items().length">{{ 'MEAL_PLANS.UI.COUNT' | translate: { count: items().length } }}</strong>
+        </div>
+        @if (preview.isLoading()) {
+            @for (row of [1, 2, 3]; track row) {
+                <fd-skeleton width="100%" />
+            }
+        } @else if (preview.error()) {
+            <div role="alert">{{ 'MEAL_PLANS.ERROR_SHOPPING_LIST' | translate }}</div>
+            <fd-ui-button variant="secondary" (click)="preview.reload()">{{ 'MEAL_PLANS.RETRY' | translate }}</fd-ui-button>
+        } @else {
+            <div>
+                @for (item of items(); track $index) {
+                    <div class="ingredient">
+                        <span
+                            >{{ item.name }}
+                            <small>{{ item.note }}</small>
+                        </span>
+                        <strong>
+                            {{ item.amount | localizedNumber: language() : 0 : 2 }}
+                            {{ item.unit ? (`GENERAL.UNITS.${item.unit}` | translate) : '' }}
+                        </strong>
+                    </div>
+                } @empty {
+                    <p>{{ 'MEAL_PLANS.UI.NO_PRODUCTS' | translate }}</p>
+                }
+            </div>
+        }
+    </div>
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button
+            variant="secondary"
+            fill="outline"
+            [disabled]="action.busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="ref.close()"
+            >{{ 'MEAL_PLANS.UI.CANCEL' | translate }}</fd-ui-button><fd-ui-button
+            icon="playlist_add"
+            [disabled]="action.busy() || !items().length || preview.isLoading()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            [loading]="action.busy()"
+            (click)="create()"
+            >{{ 'MEAL_PLANS.UI.CREATE' | translate }}</fd-ui-button
+        >
+    </div>
+</fd-ui-dialog>

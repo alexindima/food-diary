@@ -5,6 +5,7 @@ using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
@@ -13,7 +14,8 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPl
 
 public sealed class GetMealPlanByIdQueryHandler(
     IMealPlanReadModelRepository mealPlanRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetMealPlanByIdQuery, Result<MealPlanModel>> {
     public async Task<Result<MealPlanModel>> Handle(
         GetMealPlanByIdQuery query,
@@ -36,7 +38,9 @@ public sealed class GetMealPlanByIdQueryHandler(
         }
 
         MealPlanId planId = planIdResult.Value;
-        MealPlanModel? plan = await GetAccessibleByIdAsync(planId, userIdResult.Value, cancellationToken);
+        MealPlanModel? plan = await snapshots.ExecuteAsync(
+            new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 2),
+            token => GetAccessibleByIdAsync(planId, userIdResult.Value, token), cancellationToken);
         if (plan is null) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.NotFound(query.PlanId));
         }

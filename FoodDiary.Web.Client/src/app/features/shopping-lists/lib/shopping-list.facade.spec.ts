@@ -198,7 +198,50 @@ describe('ShoppingListFacade loading and selection', () => {
         expect(facade.list()?.id).toBe('list-1');
         expect(facade.selectedListId()).toBe('list-1');
     });
+});
 
+describe('ShoppingListFacade linked lists', () => {
+    it('keeps the editor empty until the requested list arrives and drops an obsolete link', () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        const first = new Subject<ShoppingList>();
+        const second = new Subject<ShoppingList>();
+        const staleId = entityId<'shopping-list'>('older-plan');
+        const currentId = entityId<'shopping-list'>('current-plan');
+        shoppingListService.getById.mockReturnValueOnce(first).mockReturnValueOnce(second);
+
+        facade.initialize(staleId);
+        TestBed.tick();
+        expect(facade.isLoading()).toBe(true);
+        expect(facade.list()).toBeNull();
+        facade.initialize(currentId);
+        TestBed.tick();
+        expect(first.observed).toBe(false);
+        expect(second.observed).toBe(true);
+        second.next({ ...list, id: currentId });
+        second.complete();
+        TestBed.tick();
+        expect(facade.isLoading()).toBe(false);
+        expect(facade.selectedListId()).toBe(currentId);
+        expect(facade.lists().map(summary => summary.id)).toEqual([currentId, list.id]);
+    });
+
+    it('retries a linked overview with the original list ID', () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        const id = entityId<'shopping-list'>('from-plan');
+        shoppingListService.getOverview.mockReturnValueOnce(throwError(() => new Error('offline')));
+        shoppingListService.getById.mockReturnValueOnce(of({ ...list, id }));
+
+        facade.initialize(id);
+        TestBed.tick();
+        expect(facade.overviewLoadError()).toBe(true);
+        facade.initialize();
+        TestBed.tick();
+        expect(shoppingListService.getById).toHaveBeenCalledExactlyOnceWith(id);
+        expect(facade.selectedListId()).toBe(id);
+    });
+});
+
+describe('ShoppingListFacade empty selections', () => {
     it('should expose empty state when no lists exist', () => {
         const { facade, shoppingListService } = setupShoppingListFacade();
         shoppingListService.getOverview.mockReturnValueOnce(of(makeOverview([])));

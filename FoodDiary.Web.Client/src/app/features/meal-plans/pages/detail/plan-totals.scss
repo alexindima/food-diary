@@ -1,0 +1,67 @@
+:host {
+    display: grid;
+    gap: var(--fd-space-md);
+    align-content: start;
+    min-width: 0;
+}
+h3,
+.pair,
+.pair span,
+.bar {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-xs);
+    margin: 0;
+}
+.bar {
+    height: 0.5rem;
+    border-radius: var(--fd-radius-md);
+    gap: var(--fd-space-xxs);
+    overflow: hidden;
+    span {
+        height: 100%;
+    }
+}
+.macros {
+    display: grid;
+    gap: var(--fd-space-sm);
+}
+.pair {
+    justify-content: space-between;
+    color: var(--fd-color-text-muted);
+    strong {
+        color: var(--fd-color-text-strong);
+    }
+}
+.pair i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: var(--fd-radius-xs);
+}
+.proteins {
+    background: var(--fd-color-nutrition-plot-proteins);
+}
+.fats {
+    background: var(--fd-color-nutrition-plot-fats);
+}
+.carbs {
+    background: var(--fd-color-nutrition-plot-carbs);
+}
+.target {
+    padding-top: var(--fd-space-sm);
+    border-top: var(--fd-border-default);
+}
+@container (max-width:51.99rem) {
+    .shopping:not(.single-day) {
+        display: none;
+    }
+    .macros {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--fd-space-xxs);
+    }
+    .macros .pair {
+        flex-direction: column;
+        align-items: flex-start;
+        font-size: var(--fd-text-helper-size);
+    }
+}

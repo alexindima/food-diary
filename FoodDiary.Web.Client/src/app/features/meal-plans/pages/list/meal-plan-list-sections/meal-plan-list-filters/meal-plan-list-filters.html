@@ -1,25 +1,47 @@
-<div class="fd-stack fd-gap-md">
+<div class="meal-plans-list__filters fd-row fd-gap-xs fd-wrap">
     <fd-ui-segmented-toggle
         appearance="soft"
-        [options]="sourceOptions"
-        [selectedValue]="selectedSource()"
+        size="sm"
+        [options]="sourceOptions()"
+        [selectedValue]="source()"
         [ariaLabel]="'MEAL_PLANS.SOURCE.LABEL' | translate"
         [fitContent]="true"
         [shrinkItems]="true"
         [stackOnNarrow]="false"
         (selectedValueChange)="sourceChange.emit($event)"
     />
-    <div class="meal-plans-list__filters fd-row fd-wrap fd-gap-xs" role="group" [attr.aria-label]="'MEAL_PLANS.DIET_FILTER' | translate">
+    <fd-ui-button
+        variant="secondary"
+        fill="outline"
+        icon="tune"
+        fdUiMenuAlign="end"
+        [fdUiMenuTrigger]="dietMenu"
+        [ariaLabel]="'MEAL_PLANS.DIET_FILTER' | translate"
+    >
+        <span class="filter-label fd-row fd-gap-xxs">
+            <span class="filter-label__full">{{ selectedLabelKey() ?? 'MEAL_PLANS.DIET_FILTER' | translate }}</span>
+            <span class="filter-label__short">{{ 'MEAL_PLANS.CATALOG_UI.FILTER' | translate }}</span>
+            <fd-ui-icon name="expand_more" size="sm" />
+        </span>
+    </fd-ui-button>
+    <fd-ui-menu #dietMenu="fdUiMenu">
         @for (option of options(); track option.value) {
-            <fd-ui-button
-                size="sm"
-                [variant]="selectedType() === option.value ? 'primary' : 'secondary'"
-                [fill]="option.fill"
-                [ariaPressed]="selectedType() === option.value"
-                (click)="filterChange.emit(option.value)"
-            >
-                {{ option.labelKey | translate }}
-            </fd-ui-button>
+            <fd-ui-menu-item (itemClick)="filterChange.emit(option.value)">
+                <fd-ui-icon name="check" size="sm" [style.visibility]="option.fill === 'solid' ? 'visible' : 'hidden'" />
+                <span>{{ option.labelKey | translate }}</span>
+            </fd-ui-menu-item>
         }
-    </div>
+    </fd-ui-menu>
 </div>
+@if (selectedLabelKey(); as labelKey) {
+    <fd-ui-button
+        class="diet-reset"
+        appearance="filter-chip"
+        size="xs"
+        icon="close"
+        [ariaLabel]="`${('MEAL_PLANS.RESET_FILTER' | translate)} · ${(labelKey | translate)}`"
+        (click)="filterChange.emit(null)"
+    >
+        {{ labelKey | translate }}
+    </fd-ui-button>
+}

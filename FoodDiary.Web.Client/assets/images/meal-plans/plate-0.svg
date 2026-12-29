@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -62 124 124" >
+<defs>
+      <linearGradient id="mpl-rim" x1="0" x2=".6" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce7f1"/></linearGradient>
+      <linearGradient id="mpl-leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74d956"/><stop offset="1" stop-color="#099362"/></linearGradient>
+      <g id="mpl-tom"><circle r="12" fill="#ed4945"/><circle r="10" fill="#ff7256"/><path d="M-7 -3 Q-6 -8 0 -8L-1 -2Z M3 -7Q9 -4 8 1L3 0Z M-7 1L-2 3L-3 7Q-6 6 -7 1M2 3L8 4Q5 9 1 8" fill="#e13033"/><path d="M-5 -4l1 1M5 -3l1 1M4 5v1" stroke="#ffdaa6" stroke-width="1.7" stroke-linecap="round"/></g>
+      <g id="mpl-le"><path d="M0 0Q-30 -16 -8 -35Q-2 -38 4 -48Q23 -18 0 0" fill="url(#mpl-leaf)"/><path d="M0 0Q-5 -15 2 -37M-2 -11L-10 -23M-1 -17L7 -26" stroke="#bcf49e" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+      <g id="mpl-cuc">
+<ellipse rx="14" ry="13" fill="#0c9268"/>
+<ellipse rx="12" ry="11" fill="#a8db70"/>
+<ellipse rx="10" ry="9" fill="#d9f0ac"/><path d="M0 -2L-2 -7L2 -7ZM-3 1L-5 5L-7 2ZM2 2L7 2L5 5Z" fill="#8dbc63"/></g>
+      <g id="mpl-fish"><path d="M-38 -2L-23 -23L31 -17L36 8L23 19L-33 17Z" fill="#cc5542"/><path d="M-38 -6Q-36 -25 -23 -26L29 -22Q36 -20 36 4L25 12L-33 10Z" fill="#ff8967"/><path d="M-26 -23Q-22 -12 -31 7M-12 -23Q-5 -12 -16 9M3 -23Q12 -10 0 9M17 -20Q26 -7 16 11M28 -17Q35 -8 28 8" stroke="#ffd3aa" fill="none" stroke-width="4"/><path d="M-19 -17l10 6 M-5 -17l10 6 M8 -17l11 6" stroke="#c65330" stroke-width="2.5" stroke-linecap="round"/></g>
+      <g id="mpl-lemon"><path d="M-23 0H23A23 23 0 0 1 -23 0" fill="#ffb423"/><path d="M-20 0H20A20 20 0 0 1 -20 0" fill="#fff8d2"/><path d="M-17 2H-3L-13 11ZM-11 13L-1 3V17ZM1 17V3L11 13ZM13 11L3 2H17Z" fill="#ffda45"/></g>
+</defs>
+<circle r="59" fill="url(#mpl-rim)"/><circle r="55" fill="#fff"/><circle r="49" fill="#fdedc7"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(0) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(32) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(64) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(96) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(128) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(160) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(192) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(224) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(256) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(288) scale(1.03)"/>
+<use href="#mpl-le" transform="translate(0 0) rotate(320) scale(1.03)"/>
+<use href="#mpl-cuc" transform="translate(36 0) rotate(0) scale(0.9)"/>
+<use href="#mpl-cuc" transform="translate(6.11 35.47) rotate(31) scale(0.9)"/>
+<use href="#mpl-cuc" transform="translate(-33.92 12.05) rotate(62) scale(0.9)"/>
+<use href="#mpl-cuc" transform="translate(-17.64 -31.37) rotate(93) scale(0.9)"/>
+<use href="#mpl-cuc" transform="translate(27.92 -22.72) rotate(124) scale(0.9)"/>
+<use href="#mpl-cuc" transform="translate(27.14 23.65) rotate(155) scale(0.9)"/>
+<use href="#mpl-cuc" transform="translate(-18.69 30.76) rotate(186) scale(0.9)"/>
+<use href="#mpl-tom" transform="translate(-32 6) rotate(0) scale(1)"/>
+<use href="#mpl-tom" transform="translate(23 23) rotate(0) scale(1)"/>
+<use href="#mpl-tom" transform="translate(19 -36) rotate(0) scale(1)"/>
+<use href="#mpl-fish" transform="translate(0 -4) rotate(-29) scale(1.08)"/>
+<use href="#mpl-lemon" transform="translate(10 20) rotate(-25) scale(1)"/></svg>

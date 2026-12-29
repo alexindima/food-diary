@@ -10,5 +10,8 @@ public sealed record MealPlanReadModel(
     double? TargetCaloriesPerDay,
     bool IsCurated,
     IReadOnlyList<MealPlanDayReadModel> Days) {
+    public Guid? SourcePlanId { get; init; }
+    public Guid? SavedPlanId { get; init; }
+    public DateOnly? StartDate { get; init; }
     public string? CatalogRevision { get; init; }
 }

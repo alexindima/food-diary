@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, type Type, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
@@ -10,7 +10,7 @@ import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiInlineAlertComponent } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
-import { distinctUntilChanged, EMPTY, filter, finalize, merge, type Observable, pairwise } from 'rxjs';
+import { distinctUntilChanged, EMPTY, filter, finalize, map, merge, type Observable, pairwise } from 'rxjs';
 
 import {
     ConfirmDeleteDialogComponent,
@@ -65,6 +65,7 @@ export class ShoppingListPageComponent {
     private readonly dialogService = inject(FdUiDialogService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
     private readonly viewportService = inject(ViewportService);
     protected readonly facade = inject(ShoppingListFacade);
     private readonly tourService = inject(FdTourService);
@@ -148,7 +149,20 @@ export class ShoppingListPageComponent {
     }
 
     public constructor() {
-        this.facade.initialize();
+        this.route.queryParamMap
+            .pipe(
+                map(params => params.get('listId')?.trim() ?? ''),
+                distinctUntilChanged(),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe(value => {
+                const id = value.length > 0 ? entityId<'shopping-list'>(value) : null;
+                if (this.initialPage() === null) {
+                    this.facade.initialize(id);
+                } else if (id !== null) {
+                    this.selectList(id);
+                }
+            });
         // Switch drafts only when a different list has actually finished loading.
         const drafts = new Map<ShoppingListId, ShoppingListItemFormModel>();
         this.listIdChanges

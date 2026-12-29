@@ -1,10 +1,16 @@
-<div class="meal-plan-detail" fdPageContainer>
-    <fd-page-header
-        [title]="'MEAL_PLANS.TITLE' | translate"
-        [backVisible]="true"
-        [backAriaLabel]="'MEAL_PLANS.BACK' | translate"
-        (back)="goBack()"
-    >
+<div class="meal-plan-detail fd-compact-cards" fdPageContainer>
+    <fd-page-header [title]="'MEAL_PLANS.TITLE' | translate">
+        <fd-ui-button
+            fdPageHeaderPinned
+            size="sm"
+            variant="secondary"
+            fill="outline"
+            icon="grid_view"
+            data-tour-id="meal-plan-detail-catalog"
+            [ariaLabel]="'MEAL_PLANS.BACK' | translate"
+            (click)="goBack()"
+            ><span class="catalog-label">{{ 'MEAL_PLANS.UI.CATALOG' | translate }}</span></fd-ui-button
+        >
         <fd-ui-button
             data-tour-id="meal-plan-detail-tour-help"
             appearance="toolbar"
@@ -18,8 +24,25 @@
     </fd-page-header>
 
     <fd-page-body>
-        @if (facade.isDetailLoading()) {
-            <fd-ui-loader />
+        @if (facade.isDetailLoading() && !facade.selectedPlan()) {
+            <fd-page-skeleton>
+                <div class="fd-stack fd-gap-page-card">
+                    <fd-ui-card data-skeleton="meal-plan-header"
+                        ><div class="loading-header fd-stack fd-gap-sm">
+                            <fd-skeleton width="28%" /><fd-skeleton width="54%" height="var(--fd-size-control-sm)" /><fd-skeleton
+                                width="34%"
+                            /></div
+                    ></fd-ui-card>
+                    <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
+                    <div class="body">
+                        <fd-ui-card
+                            ><div class="fd-stack fd-gap-md">
+                                @for (i of [1, 2, 3, 4]; track i) {
+                                    <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
+                                }</div></fd-ui-card
+                        ><fd-ui-card><fd-skeleton height="10rem" variant="rect" /></fd-ui-card>
+                    </div></div
+            ></fd-page-skeleton>
         } @else if (facade.hasDetailLoadError()) {
             <div class="fd-stack fd-align-center fd-gap-sm">
                 <p role="alert">{{ 'ERRORS.LOAD_FAILED_MESSAGE' | translate }}</p>
@@ -28,27 +51,51 @@
                 </fd-ui-button>
             </div>
         } @else if (selectedPlanView(); as plan) {
-            <fd-meal-plan-detail-header
-                data-tour-id="meal-plan-detail-header"
-                [plan]="plan.header"
-                [pendingAction]="facade.pendingAction()"
-                (adoptPlan)="adopt()"
-                (generateShoppingList)="generateShoppingList()"
-                (deletePlan)="confirmDeletePlan()"
-            />
+            <div class="content fd-stack fd-gap-page-card">
+                <fd-meal-plan-detail-header
+                    data-tour-id="meal-plan-detail-header"
+                    [range]="menu.range()"
+                    [status]="menu.status()"
+                    [saved]="!!menu.plan()?.savedPlanId"
+                    [current]="menu.current()"
+                    [total]="menu.days().length"
+                    [plan]="plan.header"
+                    [pendingAction]="facade.pendingAction()"
+                    (editDates)="schedule()"
+                    (adoptPlan)="adopt()"
+                    (generateShoppingList)="generateShoppingList()"
+                    (deletePlan)="confirmDeletePlan()"
+                />
 
-            @if (facade.actionErrorKey(); as errorKey) {
-                <p role="alert">{{ errorKey | translate }}</p>
-            }
+                @if (facade.actionErrorKey(); as errorKey) {
+                    <p class="assist" role="alert">{{ errorKey | translate }}</p>
+                }
 
-            <p class="fd-ui-caption">{{ 'MEAL_PLANS.DIARY_HINT' | translate }}</p>
-            <fd-meal-plan-detail-days
-                data-tour-id="meal-plan-detail-days"
-                [days]="plan.days"
-                [addingMealId]="facade.addingMealId()"
-                [hasMealDraft]="facade.hasMealDraft()"
-                (addMeal)="addMealToDiary($event)"
-            />
+                @if (menu.days().length > 1) {
+                    <fd-plan-navigation data-tour-id="meal-plan-detail-days" (shopping)="shopping()" />
+                }
+                @if (menu.visibleDay(); as day) {
+                    <div class="body">
+                        <fd-meal-plan-detail-days
+                            [attr.data-tour-id]="menu.days().length === 1 ? 'meal-plan-detail-days' : null"
+                            [selected]="day"
+                            [blocked]="menu.busy()"
+                            [error]="menu.diaryError()"
+                            [addingMealId]="facade.addingMealId()"
+                            [hasMealDraft]="facade.hasMealDraft()"
+                            (retry)="menu.reloadDiary()"
+                            (addMeal)="addMealToDiary($event)"
+                            (openMeal)="entry($event)"
+                        />
+                        <fd-plan-totals
+                            [day]="day"
+                            [singleDay]="menu.days().length === 1"
+                            [target]="menu.plan()?.targetCaloriesPerDay"
+                            (shopping)="shopping()"
+                        />
+                    </div>
+                }
+            </div>
         } @else {
             <div class="fd-stack fd-align-center fd-gap-sm">
                 <p role="status">{{ 'MEAL_PLANS.DETAIL_UNAVAILABLE' | translate }}</p>

@@ -1,5 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,14 +12,14 @@ import type { MealPlanCardViewModel } from '../../../../lib/meal-plan-view.mappe
 import { planDurationDaysFromStored } from '../../../../models/meal-plan-values';
 import { MealPlanListContentComponent } from './meal-plan-list-content';
 
-describe('MealPlanListContentComponent', () => {
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [MealPlanListContentComponent],
-            providers: [provideTranslateTesting()],
-        });
+beforeEach(() => {
+    TestBed.configureTestingModule({
+        imports: [MealPlanListContentComponent],
+        providers: [provideTranslateTesting(), provideRouter([])],
     });
+});
 
+describe('MealPlanListContentComponent', () => {
     it('renders empty state when there are no plans', () => {
         const fixture = createComponent({ plans: [] });
         const element = getElement(fixture);
@@ -27,29 +28,57 @@ describe('MealPlanListContentComponent', () => {
         expect(element.querySelector('.meal-plan-card')).toBeNull();
     });
 
-    it.each([true, false])('distinguishes a card with isCurated=%s and emits its opened plan id', isCurated => {
+    it.each([true, false])('links the plan and handles bookmarks separately with isCurated=%s', isCurated => {
         const fixture = createComponent({ plans: [{ ...createPlanCard(), isCurated }] });
         const element = getElement(fixture);
-        const planOpen = vi.fn();
-        fixture.componentInstance['planOpen'].subscribe(planOpen);
-
-        element.querySelector<HTMLElement>('.meal-plan-card')?.click();
-
+        const toggle = vi.fn();
+        fixture.componentInstance.bookmarkToggle.subscribe(toggle);
+        const button = element.querySelector('.meal-plan-card__bookmark button');
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Missing bookmark');
+        }
+        expect(button.getAttribute('aria-pressed')).toBe(String(!isCurated));
+        expect(button.closest('a')).toBeNull();
+        button.click();
+        expect(toggle).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'plan-1' }));
         expect(element.querySelector('.meal-plan-card__name')?.textContent).toContain('Keto plan');
-        expect(element.textContent).toContain(isCurated ? 'MEAL_PLANS.CURATED' : 'MEAL_PLANS.MY_PLAN');
-        expect(element.textContent).not.toContain(isCurated ? 'MEAL_PLANS.MY_PLAN' : 'MEAL_PLANS.CURATED');
-        expect(planOpen).toHaveBeenCalledWith('plan-1');
+        expect(element.querySelector('a')?.getAttribute('href')).toBe('/meal-plans/plan-1?catalog=1');
     });
 
-    it('renders loader while loading', () => {
-        const fixture = createComponent({ isLoading: true, plans: [createPlanCard()] });
+    it('renders a non-interactive skeleton during the initial request', () => {
+        const fixture = createComponent({ isLoading: true, plans: [] });
         const element = getElement(fixture);
 
         expect(element.querySelector('.meal-plans-list__loading')).not.toBeNull();
-        expect(element.querySelector('fd-ui-loader')).not.toBeNull();
-        expect(element.querySelector('.meal-plan-card')).toBeNull();
+        expect(element.querySelector('fd-page-skeleton [inert] fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('button,a')).toBeNull();
     });
 
+    it('keeps the cards visible and blocks changes during refresh', () => {
+        const fixture = createComponent({ isLoading: true });
+        const element = getElement(fixture);
+        expect(element.querySelector('[aria-busy="true"] a')).toBeInstanceOf(HTMLAnchorElement);
+        expect(element.querySelector('button:disabled')).toBeInstanceOf(HTMLButtonElement);
+        expect(element.querySelector('fd-page-skeleton')).toBeNull();
+    });
+
+    it('shows meals per day and falls back to an illustrated plate if the photo fails', () => {
+        const fixture = createComponent({ plans: [{ ...createPlanCard(), coverImageUrl: '/missing.jpg', mealsPerDay: 1 }] });
+        const host = getElement(fixture);
+        const photo = host.querySelector('img');
+        if (!(photo instanceof HTMLImageElement)) {
+            throw new Error('Missing meal plan cover');
+        }
+        expect(photo.getAttribute('src')).toBe('/missing.jpg');
+        photo.dispatchEvent(new Event('error'));
+        fixture.detectChanges();
+        expect(photo.getAttribute('src')).toBe('/assets/images/meal-plans/plate-1.svg');
+        expect(host.textContent).toContain('MEAL_PLANS.CATALOG_UI.MEALS_ONE');
+        expect(host.textContent).not.toContain('MEAL_PLANS.RECIPES');
+    });
+});
+
+describe('Localized meal plan summaries', () => {
     it('updates calorie grouping when the interface language changes', () => {
         const fixture = createComponent();
         const element = getElement(fixture);
@@ -57,11 +86,12 @@ describe('MealPlanListContentComponent', () => {
 
         translateService.use('ru');
         fixture.detectChanges();
-        expect(element.textContent).toContain('~1\u00A0800');
+        expect(element.textContent).toContain('1\u00A0800');
         expect(element.textContent).not.toContain('1,800');
         translateService.use('en');
         fixture.detectChanges();
-        expect(element.textContent).toContain('~1,800');
+        expect(element.textContent).toContain('1,800');
+        expect(element.textContent).not.toContain('2,000');
     });
 
     /* eslint-disable @typescript-eslint/no-magic-numbers -- Counts cover English and Russian plural boundaries. */
@@ -108,7 +138,8 @@ function createPlanCard(): MealPlanCardViewModel {
         description: null,
         dietType: 'Keto',
         durationDays: planDurationDaysFromStored(TEST_PLAN_DURATION_DAYS),
-        targetCaloriesPerDay: 1800,
+        targetCaloriesPerDay: 2000,
+        averageCaloriesPerDay: 1800,
         isCurated: true,
         totalRecipes: 21,
         dietTypeKey: 'MEAL_PLANS.DIET_TYPE.KETO',

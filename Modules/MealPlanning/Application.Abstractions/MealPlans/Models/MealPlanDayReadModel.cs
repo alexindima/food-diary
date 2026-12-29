@@ -3,4 +3,6 @@ namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Mode
 public sealed record MealPlanDayReadModel(
     Guid Id,
     int DayNumber,
-    IReadOnlyList<MealPlanMealReadModel> Meals);
+    IReadOnlyList<MealPlanMealReadModel> Meals) {
+    public bool HasUnavailableMeals { get; init; }
+}

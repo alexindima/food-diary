@@ -1,6 +1,16 @@
 import type { MealPlanDayId, MealPlanId, MealPlanMealId, RecipeId } from '../../../shared/models/semantics/entity-id';
 import type { PlanDayNumber, PlanDurationDays, PlannedMealType, PlannedServings } from './meal-plan-values';
-export type MealPlanSummary = {
+type PlanSchedule = {
+    sourcePlanId?: MealPlanId | null;
+    savedPlanId?: MealPlanId | null;
+    isActive?: boolean;
+    startDate?: string | null;
+    averageCaloriesPerDay?: number | null;
+    coverImageUrl?: string | null;
+};
+
+export type MealPlanSummary = PlanSchedule & {
+    mealsPerDay?: number | null;
     id: MealPlanId;
     name: string;
     description?: string | null;
@@ -11,7 +21,7 @@ export type MealPlanSummary = {
     totalRecipes: number;
 };
 
-export type MealPlan = {
+export type MealPlan = PlanSchedule & {
     id: MealPlanId;
     name: string;
     description?: string | null;
@@ -33,6 +43,8 @@ export type MealPlanMeal = {
     mealType: PlannedMealType;
     recipeId: RecipeId;
     recipeName?: string | null;
+    recipeImageUrl?: string | null;
+    recipeServingRevision?: string | null;
     servings: PlannedServings;
     calories?: number | null;
     proteins?: number | null;

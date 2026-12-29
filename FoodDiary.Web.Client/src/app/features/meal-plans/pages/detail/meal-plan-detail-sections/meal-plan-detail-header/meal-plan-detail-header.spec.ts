@@ -19,8 +19,10 @@ describe('MealPlanDetailHeaderComponent', () => {
         const curatedFixture = createComponent({ isCurated: true });
         const customFixture = createComponent({ isCurated: false });
 
-        expect(getElement(curatedFixture).querySelectorAll('fd-ui-button')).toHaveLength(2);
-        expect(getElement(customFixture).querySelectorAll('fd-ui-button')).toHaveLength(2);
+        expect(getElement(curatedFixture).textContent).toContain('MEAL_PLANS.ADOPT');
+        expect(getElement(customFixture).textContent).not.toContain('MEAL_PLANS.ADOPT');
+        expect(getElement(curatedFixture).textContent).toContain('MEAL_PLANS.UI.START');
+        expect(getElement(customFixture).textContent).toContain('MEAL_PLANS.UI.START');
         expect(getElement(curatedFixture).textContent).not.toContain('MEAL_PLANS.DELETE_PLAN');
         expect(getElement(customFixture).textContent).toContain('MEAL_PLANS.DELETE_PLAN');
     });
@@ -28,6 +30,8 @@ describe('MealPlanDetailHeaderComponent', () => {
     it('emits header actions', () => {
         const fixture = createComponent({ isCurated: true });
         const adoptPlan = vi.fn();
+        const schedule = vi.fn();
+        fixture.componentInstance['editDates'].subscribe(schedule);
         const generateShoppingList = vi.fn();
         fixture.componentInstance['adoptPlan'].subscribe(adoptPlan);
         fixture.componentInstance['generateShoppingList'].subscribe(generateShoppingList);
@@ -35,7 +39,9 @@ describe('MealPlanDetailHeaderComponent', () => {
 
         requiredItem(buttons, 0).click();
         requiredItem(buttons, 1).click();
+        requiredItem(buttons, 2).click();
 
+        expect(schedule).toHaveBeenCalledOnce();
         expect(adoptPlan).toHaveBeenCalled();
         expect(generateShoppingList).toHaveBeenCalled();
     });

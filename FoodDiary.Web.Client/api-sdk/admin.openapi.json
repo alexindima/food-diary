@@ -4412,6 +4412,15 @@
             "MealPlanHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "averageCaloriesPerDay": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "coverImageUrl": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "days": {
                         "items": {
                             "$ref": "#/components/schemas/MealPlanDayHttpResponse"
@@ -4433,6 +4442,10 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "isActive": {
+                        "readOnly": true,
+                        "type": "boolean"
+                    },
                     "isCurated": {
                         "type": "boolean"
                     },
@@ -4440,6 +4453,21 @@
                         "type": "string"
                     },
                     "revision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "savedPlanId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "sourcePlanId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "startDate": {
+                        "format": "date",
                         "nullable": true,
                         "type": "string"
                     },
@@ -4485,7 +4513,15 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "recipeImageUrl": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "recipeName": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "recipeServingRevision": {
                         "nullable": true,
                         "type": "string"
                     },
@@ -4499,6 +4535,15 @@
             "MealPlanSummaryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "averageCaloriesPerDay": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "coverImageUrl": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "description": {
                         "nullable": true,
                         "type": "string"
@@ -4514,10 +4559,34 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "isActive": {
+                        "readOnly": true,
+                        "type": "boolean"
+                    },
                     "isCurated": {
                         "type": "boolean"
                     },
+                    "mealsPerDay": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "name": {
+                        "type": "string"
+                    },
+                    "savedPlanId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "sourcePlanId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "startDate": {
+                        "format": "date",
+                        "nullable": true,
                         "type": "string"
                     },
                     "targetCaloriesPerDay": {

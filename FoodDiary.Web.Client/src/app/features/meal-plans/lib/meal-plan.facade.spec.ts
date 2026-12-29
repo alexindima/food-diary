@@ -273,7 +273,7 @@ describe('MealPlanFacade', () => {
 
         await waitForAsync(() => listFacade.plans().length > 0);
 
-        expect(mealPlanService.getPage).toHaveBeenLastCalledWith('Keto', 1, PAGE_SIZE, undefined);
+        expect(mealPlanService.getPage).toHaveBeenLastCalledWith('Keto', 1, PAGE_SIZE, true);
         expect(listFacade.plans()).toEqual([createSummary()]);
     });
 
@@ -311,7 +311,7 @@ describe('MealPlanFacade', () => {
         listFacade.retryPlans();
         await waitForAsync(() => listFacade.plans().length > 0);
         expect(listFacade.hasLoadError()).toBe(false);
-        expect(mealPlanService.getPage).toHaveBeenLastCalledWith('Keto', 1, PAGE_SIZE, undefined);
+        expect(mealPlanService.getPage).toHaveBeenLastCalledWith('Keto', 1, PAGE_SIZE, true);
         expect(listFacade.plans()).toEqual([createSummary()]);
     });
 
@@ -360,7 +360,7 @@ describe('MealPlanListFacade pagination', () => {
         listFacade.changePage(1);
         await waitForAsync(() => listFacade.isLoading());
         expect(listFacade.totalItems()).toBe(MULTI_PAGE_TOTAL);
-        expect(mealPlanService.getPage).toHaveBeenLastCalledWith(undefined, 2, PAGE_SIZE, undefined);
+        expect(mealPlanService.getPage).toHaveBeenLastCalledWith(undefined, 2, PAGE_SIZE, true);
         pending.error(new Error('Unavailable'));
         await waitForAsync(() => listFacade.hasLoadError());
         expect(listFacade.pageIndex()).toBe(1);
@@ -368,7 +368,7 @@ describe('MealPlanListFacade pagination', () => {
         mealPlanService.getPage.mockReturnValueOnce(of(createPage(2, MULTI_PAGE_TOTAL)));
         listFacade.retryPlans();
         await waitForAsync(() => listFacade.plans()[0]?.id === 'page-2');
-        expect(mealPlanService.getPage).toHaveBeenLastCalledWith(undefined, 2, PAGE_SIZE, undefined);
+        expect(mealPlanService.getPage).toHaveBeenLastCalledWith(undefined, 2, PAGE_SIZE, true);
         expect(listFacade.hasLoadError()).toBe(false);
     });
 
@@ -388,7 +388,7 @@ describe('MealPlanListFacade pagination', () => {
         expect(listFacade.pageIndex()).toBe(0);
         expect(listFacade.totalItems()).toBe(1);
         expect(listFacade.plans()[0]?.id).toBe('page-1');
-        expect(mealPlanService.getPage).toHaveBeenLastCalledWith('Keto', 1, PAGE_SIZE, undefined);
+        expect(mealPlanService.getPage).toHaveBeenLastCalledWith('Keto', 1, PAGE_SIZE, true);
     });
 
     it('bounds page requests and avoids reloading the current page', async () => {
@@ -401,7 +401,7 @@ describe('MealPlanListFacade pagination', () => {
         listFacade.changePage(OUT_OF_RANGE_PAGE);
         await waitForAsync(() => listFacade.plans()[0]?.id === 'page-2');
         expect(listFacade.pageIndex()).toBe(1);
-        expect(mealPlanService.getPage).toHaveBeenLastCalledWith(undefined, 2, PAGE_SIZE, undefined);
+        expect(mealPlanService.getPage).toHaveBeenLastCalledWith(undefined, 2, PAGE_SIZE, true);
     });
 
     it('keeps the current page when either active filter is selected again', async () => {

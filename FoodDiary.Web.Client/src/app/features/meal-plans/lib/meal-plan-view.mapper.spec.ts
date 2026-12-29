@@ -35,7 +35,7 @@ describe('meal plan view mapper', () => {
         });
     });
 
-    it('builds detail view and filters empty nutrition values', () => {
+    it('builds detail view and preserves measured zeros while omitting missing nutrients', () => {
         const view = buildMealPlanDetailView(createMealPlan());
 
         expect(view?.header).toEqual({
@@ -48,7 +48,7 @@ describe('meal plan view mapper', () => {
             mealTypeKey: 'MEAL_PLANS.MEAL_TYPE.BREAKFAST',
             nutritionItems: [
                 { unitKey: 'GENERAL.UNITS.KCAL', value: 450, prefix: '' },
-                { unitKey: 'GENERAL.UNITS.G', value: 30, prefix: 'GENERAL.NUTRIENTS.PROTEIN' },
+                { unitKey: 'GENERAL.UNITS.G', value: 30, prefix: 'GENERAL.NUTRIENTS.PROTEIN' },{ unitKey:'GENERAL.UNITS.G',value:0,prefix:'GENERAL.NUTRIENTS.FAT' },
             ],
         });
     });

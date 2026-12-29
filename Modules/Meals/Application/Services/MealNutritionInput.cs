@@ -7,4 +7,8 @@ internal readonly record struct MealNutritionInput(
     double? ManualFats,
     double? ManualCarbs,
     double? ManualFiber,
-    double? ManualAlcohol);
+    double? ManualAlcohol) {
+    public static MealNutritionInput Automatic => new(
+        IsNutritionAutoCalculated: true, ManualCalories: null, ManualProteins: null,
+        ManualFats: null, ManualCarbs: null, ManualFiber: null, ManualAlcohol: null);
+}

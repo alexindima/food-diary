@@ -9,4 +9,7 @@ public sealed record MealPlanMealModel(
     double? Calories,
     double? Proteins,
     double? Fats,
-    double? Carbs);
+    double? Carbs) {
+    public string? RecipeImageUrl { get; init; }
+    public string? RecipeServingRevision { get; init; }
+}

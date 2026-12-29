@@ -1,31 +1,53 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiActivateDirective } from 'fd-ui-kit';
+import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 import { map } from 'rxjs';
 
+import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
+import { SkeletonComponent } from '../../../../../../components/shared/skeleton/skeleton';
 import { LocalizedNumberPipe } from '../../../../../../shared/i18n/localized-number.pipe';
 import type { MealPlanId } from '../../../../../../shared/models/semantics/entity-id';
-import { FdCardHoverDirective } from '../../../../../../shared/ui/card-hover.directive';
+import { savedPlanId } from '../../../../lib/list/meal-plan-bookmarks.facade';
 import type { MealPlanSource } from '../../../../lib/list/meal-plan-list-query';
 import type { MealPlanCardViewModel } from '../../../../lib/meal-plan-view.mapper';
+import type { DietType } from '../../../../models/meal-plan.data';
+
+const LOADING_CARD_COUNT = 6;
+const PLATES: Record<DietType, string> = {
+    Mediterranean: '0',
+    Balanced: '4',
+    HighProtein: '2',
+    Vegetarian: '3',
+    LowCarb: '3',
+    Keto: '4',
+    Vegan: '5',
+};
+
+function cardCover(plan: MealPlanCardViewModel, failed: ReadonlySet<string>): { plate: string; cover: string; hasPhoto: boolean } {
+    const plate = plan.mealsPerDay === 1 ? '1' : PLATES[plan.dietType];
+    const photo = plan.coverImageUrl?.trim() ?? '';
+    const hasPhoto = photo.length > 0 && !failed.has(photo);
+    return { plate, hasPhoto, cover: hasPhoto ? photo : `/assets/images/meal-plans/plate-${plate}.svg` };
+}
 
 @Component({
     selector: 'fd-meal-plan-list-content',
     imports: [
-        FdUiActivateDirective,
+        RouterLink,
+        FdUiHintDirective,
         FdUiButtonComponent,
         LocalizedNumberPipe,
         TranslatePipe,
         FdUiIconComponent,
-        FdUiLoaderComponent,
-        FdCardHoverDirective,
+        PageSkeletonComponent,
+        SkeletonComponent,
     ],
     templateUrl: './meal-plan-list-content.html',
-    styleUrl: '../../meal-plans-list-page.scss',
+    styleUrl: './meal-plan-list-content.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealPlanListContentComponent {
@@ -35,24 +57,52 @@ export class MealPlanListContentComponent {
     });
     public readonly isLoading = input.required<boolean>();
     public readonly plans = input.required<MealPlanCardViewModel[]>();
+    public readonly pendingId = input<MealPlanId | null>(null);
+    public readonly activeId = input<MealPlanId | null>(null);
     public readonly filtered = input(false);
     public readonly source = input<MealPlanSource>('all');
+    public readonly filterReset = output();
+    public readonly bookmarkToggle = output<MealPlanCardViewModel>();
+    private readonly failedPhotos = linkedSignal({
+        source: this.plans,
+        computation: () => new Set<string>(),
+    });
+    protected readonly initialLoading = computed(() => this.isLoading() && this.plans().length === 0);
+    protected readonly placeholders = Array.from({ length: LOADING_CARD_COUNT }, (_, index) => index);
+    protected readonly busy = computed(() => this.pendingId() !== null || this.isLoading());
     protected readonly emptyLabelKey = computed(() => {
         if (this.filtered()) {
             return 'MEAL_PLANS.EMPTY_FILTERED';
         }
-        return this.source() === 'saved' ? 'MEAL_PLANS.EMPTY_SAVED' : 'MEAL_PLANS.EMPTY';
+        return this.source() === 'saved' ? 'MEAL_PLANS.CATALOG_UI.EMPTY_MINE' : 'MEAL_PLANS.EMPTY';
     });
-    public readonly filterReset = output();
-    public readonly planOpen = output<MealPlanId>();
-
-    private readonly pluralRules = computed(() => new Intl.PluralRules(this.language()));
     protected readonly planCards = computed(() => {
-        const rules = this.pluralRules();
-        return this.plans().map(plan => ({
-            ...plan,
-            daysLabelKey: `MEAL_PLANS.DAYS_${rules.select(plan.durationDays).toUpperCase()}`,
-            recipesLabelKey: `MEAL_PLANS.RECIPES_${rules.select(plan.totalRecipes).toUpperCase()}`,
-        }));
+        const rules = new Intl.PluralRules(this.language());
+        const activeId = this.activeId();
+        const failed = this.failedPhotos();
+        return this.plans().map(plan => {
+            const savedId = savedPlanId(plan);
+            const active = plan.isActive === true || (savedId !== null && savedId === activeId);
+            const count = plan.mealsPerDay ?? plan.totalRecipes;
+            const label = typeof plan.mealsPerDay === 'number' ? 'MEAL_PLANS.CATALOG_UI.MEALS' : 'MEAL_PLANS.RECIPES';
+            return {
+                ...plan,
+                ...cardCover(plan, failed),
+                active,
+                saved: savedId !== null,
+                hasAverage: Number.isFinite(plan.averageCaloriesPerDay),
+                destination: active ? (savedId ?? plan.id) : plan.id,
+                bookmarkKey: savedId === null ? 'MEAL_PLANS.CATALOG_UI.SAVE' : 'MEAL_PLANS.CATALOG_UI.REMOVE',
+                daysLabelKey: `MEAL_PLANS.DAYS_${rules.select(plan.durationDays).toUpperCase()}`,
+                count,
+                countLabelKey: `${label}_${rules.select(count).toUpperCase()}`,
+            };
+        });
     });
+
+    protected imageFailed(url: string, hasPhoto: boolean): void {
+        if (hasPhoto) {
+            this.failedPhotos.update(failed => new Set(failed).add(url));
+        }
+    }
 }

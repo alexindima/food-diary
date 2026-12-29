@@ -1,0 +1,39 @@
+@use 'variables' as variables;
+
+.meal-plans-list__filters {
+    justify-content: space-between;
+    align-items: center;
+
+    fd-ui-segmented-toggle {
+        --fd-segmented-toggle-active-background: var(--fd-bg-surface-raised);
+        --fd-segmented-toggle-active-shadow: var(--fd-shadow-sm);
+    }
+}
+
+.filter-label {
+    align-items: center;
+
+    &__short {
+        display: none;
+    }
+
+    @media #{variables.$media-phone} {
+        &__full {
+            display: none;
+        }
+
+        &__short {
+            display: inline;
+        }
+    }
+
+    @media #{variables.$media-xs} {
+        &__short {
+            display: none;
+        }
+    }
+}
+
+.diet-reset {
+    margin-top: var(--fd-space-xs);
+}

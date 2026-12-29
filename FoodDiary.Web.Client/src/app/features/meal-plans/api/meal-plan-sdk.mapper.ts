@@ -1,7 +1,7 @@
 import type { MealPlanHttpResponse } from '../../../shared/api/sdk/generated/model/meal-plan-http-response';
 import type { MealPlanSummaryHttpResponse } from '../../../shared/api/sdk/generated/model/meal-plan-summary-http-response';
 import { requireSdkFields, sdkEnum } from '../../../shared/api/sdk/sdk-response';
-import { entityId } from '../../../shared/models/semantics/entity-id';
+import { entityId, optionalEntityId } from '../../../shared/models/semantics/entity-id';
 import { DIET_TYPES, type MealPlan, type MealPlanSummary } from '../models/meal-plan.data';
 import {
     planDayNumberFromStored,
@@ -10,10 +10,21 @@ import {
     plannedServingsFromStored,
 } from '../models/meal-plan-values';
 
+function scheduleIds(value: MealPlanSummaryHttpResponse | MealPlanHttpResponse): {
+    savedPlanId: MealPlan['savedPlanId'];
+    sourcePlanId: MealPlan['sourcePlanId'];
+} {
+    return {
+        savedPlanId: optionalEntityId<'meal-plan'>(value.savedPlanId),
+        sourcePlanId: optionalEntityId<'meal-plan'>(value.sourcePlanId),
+    };
+}
+
 export function mealPlanSummaryFromSdk(response: MealPlanSummaryHttpResponse): MealPlanSummary {
     const value = requireSdkFields(response, ['id', 'name', 'dietType', 'durationDays', 'isCurated', 'totalRecipes']);
     return {
         ...value,
+        ...scheduleIds(value),
         id: entityId<'meal-plan'>(value.id),
         durationDays: planDurationDaysFromStored(value.durationDays),
         dietType: sdkEnum(
@@ -27,6 +38,7 @@ export function mealPlanFromSdk(response: MealPlanHttpResponse): MealPlan {
     const value = requireSdkFields(response, ['id', 'name', 'dietType', 'durationDays', 'isCurated', 'days']);
     return {
         ...value,
+        ...scheduleIds(value),
         id: entityId<'meal-plan'>(value.id),
         durationDays: planDurationDaysFromStored(value.durationDays),
         dietType: sdkEnum(

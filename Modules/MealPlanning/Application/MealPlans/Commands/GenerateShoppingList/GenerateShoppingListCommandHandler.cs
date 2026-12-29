@@ -1,10 +1,12 @@
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
+using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -41,19 +43,29 @@ public sealed class GenerateShoppingListCommandHandler(
         }
 
         MealPlanId planId = planIdResult.Value;
-        MealPlan? plan = await mealPlanRepository.GetAccessibleByIdAsync(
-            planId,
-            userIdResult.Value,
-            includeDays: true,
-            cancellationToken);
+        if (!ShoppingPlanRange.TryCreate(command.FromDay, command.DayCount, PlanDurationDays.MaximumDays, out ShoppingPlanRange requested)) {
+            return Result.Failure<ShoppingListModel>(ShoppingPlanRange.InvalidRange);
+        }
+        MealPlan? plan = command.FromDay.HasValue
+            ? await mealPlanRepository.GetShoppingDaysAsync(
+                planId, userIdResult.Value, requested.Start, requested.End, cancellationToken)
+            : await mealPlanRepository.GetAccessibleByIdAsync(
+                planId, userIdResult.Value, includeDays: true, cancellationToken);
         if (plan is null) {
             return Result.Failure<ShoppingListModel>(MealPlanErrors.NotFound(command.PlanId));
         }
 
+        if (!ShoppingPlanRange.TryCreate(command.FromDay, command.DayCount, plan.DurationDays, out ShoppingPlanRange range)) {
+            return Result.Failure<ShoppingListModel>(ShoppingPlanRange.InvalidRange);
+        }
+
         var ingredients = new ShoppingListIngredientAggregation();
-        foreach (MealPlanDay day in plan.Days.OrderBy(day => day.DayNumber)) {
-            foreach (MealPlanMeal meal in day.Meals) {
+        foreach (MealPlanDay day in plan.Days.Where(day => range.Contains(day.DayNumber)).OrderBy(day => day.DayNumber)) {
+            foreach (MealPlanMeal meal in day.Meals.OrderBy(meal => meal.Id.Value)) {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (meal.RecipeSnapshot is null && command.FromDay.HasValue) {
+                    return Result.Failure<ShoppingListModel>(MealPlanErrors.RecipeUnavailable);
+                }
                 if (meal.RecipeSnapshot is { } recipe &&
                     ingredients.Add(recipe, meal.Servings, cancellationToken, (day, meal)) is { } error) {
                     return Result.Failure<ShoppingListModel>(error);
@@ -61,8 +73,13 @@ public sealed class GenerateShoppingListCommandHandler(
             }
         }
 
+        IReadOnlyList<ShoppingListCreationItem> items = ingredients.ToItems();
+        if (command.FromDay.HasValue && items.Count == 0) {
+            return Result.Failure<ShoppingListModel>(ShoppingPlanRange.Empty);
+        }
+
         return await shoppingListCreationService.CreateAsync(
-            new ShoppingListCreationRequest(userIdResult.Value, plan.Name, ingredients.ToItems()),
+            new ShoppingListCreationRequest(userIdResult.Value, plan.Name, items),
             cancellationToken);
     }
 }

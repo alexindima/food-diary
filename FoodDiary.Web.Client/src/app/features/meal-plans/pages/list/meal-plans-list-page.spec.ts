@@ -9,6 +9,7 @@ import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { MealPlanBookmarksFacade } from '../../lib/list/meal-plan-bookmarks.facade';
 import { MealPlanListFacade } from '../../lib/list/meal-plan-list.facade';
 import type { MealPlanListQuery } from '../../lib/list/meal-plan-list-query';
 import { MealPlanListRouteStateFacade } from '../../lib/list/meal-plan-list-route-state.facade';
@@ -23,6 +24,7 @@ describe('MealPlansListPageComponent', () => {
         TestBed.overrideComponent(MealPlansListPageComponent, {
             set: {
                 providers: [
+                    { provide: MealPlanBookmarksFacade, useValue: {} },
                     { provide: MealPlanListFacade, useValue: createFacadeStub() },
                     { provide: MealPlanListRouteStateFacade, useValue: { bind } },
                 ],
@@ -61,7 +63,10 @@ describe('MealPlansListPageComponent', () => {
 
         component['openPlan'](entityId<'meal-plan'>('plan-1'));
 
-        expect(router.navigate).toHaveBeenCalledWith(['/meal-plans', 'plan-1'], { queryParamsHandling: 'preserve' });
+        expect(router.navigate).toHaveBeenCalledWith(['/meal-plans', 'plan-1'], {
+            queryParams: { catalog: '1' },
+            queryParamsHandling: 'merge',
+        });
     });
 });
 
@@ -75,6 +80,8 @@ type FacadeStub = {
 function createComponent(facade: FacadeStub, router = createRouterStub()): MealPlansListPageComponent {
     TestBed.configureTestingModule({
         providers: [
+            provideTranslateTesting(),
+            { provide: MealPlanBookmarksFacade, useValue: {} },
             { provide: MealPlanListFacade, useValue: facade },
             { provide: MealPlanListRouteStateFacade, useValue: { bind: vi.fn() } },
             { provide: Router, useValue: router },

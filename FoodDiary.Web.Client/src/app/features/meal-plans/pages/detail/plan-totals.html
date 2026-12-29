@@ -1,0 +1,44 @@
+<fd-ui-card>
+    <div class="fd-stack fd-gap-sm">
+        <h3 class="fd-ui-section-title">{{ 'MEAL_PLANS.UI.TOTALS' | translate }}</h3>
+        <div>
+            <strong class="fd-ui-display-sm">{{ day().calories === null ? '—' : (day().calories | localizedNumber: language()) }}</strong>
+            {{ 'GENERAL.UNITS.KCAL' | translate }}
+        </div>
+        @if (complete()) {
+            <div class="bar" aria-hidden="true">
+                @for (macro of macros(); track macro.key) {
+                    <span [class]="macro.key" [style.flex-grow]="(macro.value ?? 0) * macro.factor"></span>
+                }
+            </div>
+        }
+        <div class="macros">
+            @for (macro of macros(); track macro.key) {
+                <div class="pair fd-ui-body-sm">
+                    <span><i [class]="macro.key"></i>{{ macro.label | translate }}</span
+                    ><strong
+                        >{{ macro.value === null ? '—' : (macro.value | localizedNumber: language() : 0 : 1) }}
+                        {{ 'GENERAL.UNITS.G' | translate }}</strong
+                    >
+                </div>
+            }
+        </div>
+        @if (target() !== null && target() !== undefined) {
+            <div class="pair target fd-ui-caption">
+                {{ 'MEAL_PLANS.UI.TARGET' | translate }}
+                <strong>{{ target() | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+            </div>
+        }
+    </div>
+</fd-ui-card>
+@if (day().date) {
+    <fd-ui-card class="shopping" [class.single-day]="singleDay()"
+        ><div class="fd-stack fd-gap-sm">
+            <h3 class="fd-ui-section-title"><fd-ui-icon name="shopping_basket" /> {{ 'MEAL_PLANS.UI.SHOPPING' | translate }}</h3>
+            <span class="fd-ui-caption" [hidden]="singleDay()">{{ 'MEAL_PLANS.UI.PRODUCTS' | translate }}</span>
+            <fd-ui-button variant="secondary" icon="checklist" [fullWidth]="true" (click)="shopping.emit()">{{
+                'MEAL_PLANS.UI.LIST' | translate
+            }}</fd-ui-button>
+        </div></fd-ui-card
+    >
+}

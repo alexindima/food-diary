@@ -9,12 +9,19 @@
  */
 
 export interface MealPlanSummaryHttpResponse {
+    averageCaloriesPerDay?: number | null;
+    coverImageUrl?: string | null;
     description?: string | null;
     dietType?: string;
     durationDays?: number;
     id?: string;
+    readonly isActive?: boolean;
     isCurated?: boolean;
+    mealsPerDay?: number | null;
     name?: string;
+    savedPlanId?: string | null;
+    sourcePlanId?: string | null;
+    startDate?: string | null;
     targetCaloriesPerDay?: number | null;
     totalRecipes?: number;
 }

@@ -1,0 +1,74 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+.overview {
+    --fd-space-card-padding-y: 0;
+    --fd-space-card-padding-x: 0;
+    --fd-card-density-default-padding-bottom: 0;
+}
+.panorama {
+    border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: var(--fd-space-xs);
+    padding: var(--fd-space-md) var(--fd-space-lg);
+    background: linear-gradient(105deg, var(--fd-bg-surface-raised) 31%, var(--fd-bg-brand-tint));
+    overflow-wrap: anywhere;
+    h2,
+    p {
+        margin: 0;
+        max-width: 70%;
+    }
+    p {
+        color: var(--fd-color-text-muted);
+    }
+}
+.status {
+    align-items: center;
+    color: var(--fd-color-primary-700);
+    span {
+        color: var(--fd-color-text-strong);
+    }
+}
+img.landscape {
+    position: absolute;
+    z-index: -1;
+    object-fit: contain;
+    object-position: right bottom;
+    max-width: 46%;
+    margin-left: auto;
+}
+@container (max-width:36rem) {
+    .panorama {
+        padding: var(--fd-space-md);
+        h2 {
+            font-size: var(--fd-text-section-title-size);
+            max-width: 70%;
+        }
+        p {
+            max-width: none;
+        }
+    }
+    img.landscape {
+        max-height: 5rem;
+        margin-top: auto;
+    }
+    .panorama:has(p) img.landscape {
+        opacity: 0.24;
+    }
+}
+@container (max-width:21rem) {
+    .panorama h2 {
+        max-width: 100%;
+    }
+    img.landscape {
+        max-height: 3.4rem;
+        max-width: 33%;
+    }
+    .panorama {
+        padding: var(--fd-space-sm);
+    }
+}

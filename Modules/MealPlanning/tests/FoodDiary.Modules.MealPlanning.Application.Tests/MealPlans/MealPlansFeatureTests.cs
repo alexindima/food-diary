@@ -467,6 +467,16 @@ public partial class MealPlansFeatureTests {
         public DietType? LastDietTypeFilter { get; private set; }
         public MealPlan? AddedPlan { get; private set; }
 
+        public Task<MealPlanReadModel?> GetActiveReadModelAsync(UserId id, CancellationToken cancellationToken = default) =>
+            Task.FromResult(AddedPlan is { StartDate: not null } active && active.UserId == id ? ToReadModel(active) : null);
+
+        public Task<MealPlan?> GetPersonalAsync(
+            MealPlanId id, UserId owner, bool bySource, bool includeDays, CancellationToken cancellationToken) =>
+            Task.FromResult(AddedPlan?.UserId == owner && (bySource ? AddedPlan.SourcePlanId : AddedPlan.Id) == id ? AddedPlan : null);
+
+        public Task FinishOtherAsync(UserId owner, MealPlanId selected, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
         public Task<bool> DeletePersonalAsync(MealPlanId id, UserId userId, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
@@ -486,6 +496,10 @@ public partial class MealPlansFeatureTests {
             MealPlan? found = FindById(id);
             return Task.FromResult(found is not null && (found.IsCurated || found.UserId == userId) ? found : null);
         }
+
+        public Task<MealPlan?> GetShoppingDaysAsync(
+            MealPlanId id, UserId userId, int firstDay, int lastDay, CancellationToken cancellationToken) =>
+            GetAccessibleByIdAsync(id, userId, includeDays: true, cancellationToken);
 
         private MealPlan? FindById(MealPlanId id) {
             if (AddedPlan?.Id == id) {
@@ -636,7 +650,7 @@ public partial class MealPlansFeatureTests {
 
     private static GetMealPlanByIdQueryHandler CreateMealPlanByIdHandler(
         IMealPlanReadModelRepository mealPlanRepository) =>
-        new(CreateMealPlanReadService(mealPlanRepository), CreateCurrentUserAccessService());
+        new(CreateMealPlanReadService(mealPlanRepository), CreateCurrentUserAccessService(), new TestReadSnapshot());
 
     private static GetMealPlansQueryHandler CreateMealPlansHandler(
         IMealPlanReadModelRepository mealPlanRepository) =>

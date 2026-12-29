@@ -7,6 +7,14 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 
 public interface IMealPlanCompositionReader {
+    Task<MealPlanReadModel?> GetActiveReadModelAsync(UserId userId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetCardRecipesAsync(
+        IReadOnlyCollection<RecipeId> ids, UserId userId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetVisibleRecipeSummariesAsync(
+        IReadOnlyCollection<RecipeId> ids, UserId userId, CancellationToken cancellationToken);
+
     Task<MealPlanReadModel?> GetReadModelByIdAsync(MealPlanId id, UserId? viewerId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetPublicRecipeSummariesAsync(

@@ -11,6 +11,7 @@ const horizontalTolerance = 20;
 const mobileViewport = { width: 390, height: 844 };
 const viewports = [{ width: 1440, height: 950 }, mobileViewport];
 const lessonId = fixtureUuid('skeleton-lesson');
+const planId = '6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3';
 
 type Section = { selector: string; placeholderSelector?: string; tolerance: number; variableHeight?: boolean; desktopOnly?: boolean };
 type Scenario = { path: string; apiPath?: string; response?: object; sections: Section[] };
@@ -18,6 +19,39 @@ type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
 const scenarios: Scenario[] = [
+    {
+        path: '/meal-plans',
+        response: {
+            page: 1,
+            limit: 50,
+            totalItems: 1,
+            totalPages: 1,
+            data: [
+                {
+                    id: planId,
+                    name: 'Balanced week',
+                    dietType: 'Balanced',
+                    isCurated: true,
+                    durationDays: 7,
+                    totalRecipes: 7,
+                    averageCaloriesPerDay: 420,
+                    mealsPerDay: 1,
+                },
+            ],
+        },
+        sections: [{ selector: 'article.meal-plan-card', placeholderSelector: '[data-skeleton="meal-plan-card"]', tolerance: 20 }],
+    },
+    {
+        path: `/meal-plans/${planId}`,
+        sections: [
+            {
+                selector: '[data-tour-id="meal-plan-detail-header"]',
+                placeholderSelector: '[data-skeleton="meal-plan-header"]',
+                tolerance: 48,
+                variableHeight: true,
+            },
+        ],
+    },
     {
         path: '/weekly-check-in',
         sections: [
@@ -312,10 +346,48 @@ async function checkMealDraftAsync(body: Locator, initial: Bounds): Promise<void
     }
 }
 
+async function prepareSessionAsync(page: Page, path: string, uiStyle: string | null): Promise<void> {
+    const session = await installClientAuthApiAsync(page);
+    session.authenticated = true;
+    if (uiStyle !== null) {
+        session.user.uiStyle = uiStyle;
+        session.user.dashboardLayout = { setupHintDismissed: true };
+    }
+    if (path === '/cycle-tracking') {
+        await page.route('**/api/v1/cycles/current/nutrition-summary?*', async route => route.fulfill({ status: 204 }));
+    }
+    if (path === '/meal-plans') {
+        session.user.language = uiStyle === 'classic' ? 'ru' : 'en';
+        for (const resource of ['active', planId]) {
+            const endpoint = `/api/v1/meal-plans/${resource}`;
+            await page.route(`**${endpoint}`, async route => {
+                await route.fulfill(createClientApiResponse(contract, 'GET', endpoint));
+            });
+        }
+    }
+}
+
+async function checkCatalogAsync(page: Page, body: Locator, viewport: typeof mobileViewport, uiStyle: string | null): Promise<void> {
+    if (viewport.width === mobileViewport.width) {
+        await page.setViewportSize({ width: 320, height: viewport.height });
+        await checkWidthAsync(page);
+    }
+    const title = uiStyle === 'classic' ? 'Что будем готовить?' : 'What shall we cook?';
+    await expect(body.getByRole('heading', { name: title })).toBeVisible();
+    const link = body.locator('article.meal-plan-card a');
+    await expect
+        .poll(async () => link.locator('img').evaluate(image => (image instanceof HTMLImageElement ? image.naturalWidth : 0)))
+        .toBeGreaterThan(0);
+    await link.press('Enter');
+    await expect(page).toHaveURL(`/meal-plans/${planId}?catalog=1`);
+    await page.goBack();
+    await expect(link).toBeVisible();
+}
+
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
 const layouts = scenarios.flatMap(scenario => {
-    const styles = scenario.path === '/dashboard' ? ['modern', 'classic'] : [null];
+    const styles = scenario.path === '/dashboard' || scenario.path.startsWith('/meal-plans') ? ['modern', 'classic'] : [null];
     return styles.map(uiStyle => ({ scenario, uiStyle }));
 });
 
@@ -324,15 +396,7 @@ for (const { scenario, uiStyle } of layouts) {
         const suffix = uiStyle === null ? '' : ` (${uiStyle})`;
         test(`loading layout matches ${scenario.path} at ${viewport.width}px${suffix}`, async ({ page }) => {
             await page.setViewportSize(viewport);
-            const session = await installClientAuthApiAsync(page);
-            session.authenticated = true;
-            if (uiStyle !== null) {
-                session.user.uiStyle = uiStyle;
-                session.user.dashboardLayout = { setupHintDismissed: true };
-            }
-            if (scenario.path === '/cycle-tracking') {
-                await page.route('**/api/v1/cycles/current/nutrition-summary?*', async route => route.fulfill({ status: 204 }));
-            }
+            await prepareSessionAsync(page, scenario.path, uiStyle);
             let release!: () => void;
             const pending = new Promise<void>(resolve => {
                 release = resolve;
@@ -392,6 +456,9 @@ for (const { scenario, uiStyle } of layouts) {
             }
             for (const { section, placeholder } of before) {
                 await checkSectionAsync(body, section, placeholder);
+            }
+            if (scenario.path === '/meal-plans') {
+                await checkCatalogAsync(page, body, viewport, uiStyle);
             }
         });
     }

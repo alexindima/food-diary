@@ -7,7 +7,7 @@ import { environment } from '../../../../environments/environment';
 import { MealPlansSdk } from '../../../shared/api/sdk/generated/api/meal-plans.service';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import { sdkQueryString } from '../../../shared/api/sdk/sdk-query';
-import { sdkPage } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkPage } from '../../../shared/api/sdk/sdk-response';
 import { shoppingListFromSdk } from '../../../shared/api/sdk/shopping-sdk.mapper';
 import { rethrowApiError } from '../../../shared/lib/api-error.utils';
 import type { PageOf } from '../../../shared/models/page-of.data';
@@ -15,6 +15,9 @@ import type { MealPlanId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingList } from '../../../shared/models/shopping-list.data';
 import type { MealPlan, MealPlanSummary } from '../models/meal-plan.data';
 import { mealPlanFromSdk, mealPlanSummaryFromSdk } from './meal-plan-sdk.mapper';
+
+export type MealPlanRange = { fromDay: number; dayCount: number };
+export type PlannedIngredient = { name: string; amount?: number | null; unit?: string | null; note?: string | null };
 
 const DEFAULT_PAGE_SIZE = 50;
 
@@ -54,9 +57,31 @@ export class MealPlanService {
             .pipe(catchError((error: unknown) => rethrowApiError('Delete meal plan error', error)));
     }
 
-    public generateShoppingList(id: MealPlanId): Observable<ShoppingList> {
+    public getActive(): Observable<MealPlan | null> {
+        return this.sdk.client
+            .getMealPlansActive({ version: this.sdk.version }, 'response')
+            .pipe(map(response => (response.body === null ? null : mealPlanFromSdk(response.body))));
+    }
+
+    public start(id: MealPlanId, startDate: string): Observable<MealPlan> {
+        return this.sdk.client
+            .postMealPlansByIdStart({ version: this.sdk.version, id, startMealPlanHttpRequest: { startDate } })
+            .pipe(map(mealPlanFromSdk));
+    }
+
+    public finish(id: MealPlanId): Observable<void> {
+        return this.sdk.client.postMealPlansByIdFinish({ version: this.sdk.version, id });
+    }
+
+    public previewShoppingList(id: MealPlanId, range: MealPlanRange): Observable<PlannedIngredient[]> {
+        return this.sdk.client
+            .getMealPlansByIdShoppingList({ version: this.sdk.version, id, ...range })
+            .pipe(map(items => items.map(item => requireSdkFields(item, ['name']))));
+    }
+
+    public generateShoppingList(id: MealPlanId, range?: MealPlanRange): Observable<ShoppingList> {
         return replayableCreate(idempotencyKey =>
-            this.sdk.client.postMealPlansByIdShoppingList({ version: this.sdk.version, id, idempotencyKey }),
+            this.sdk.client.postMealPlansByIdShoppingList({ version: this.sdk.version, id, idempotencyKey, ...range }),
         ).pipe(
             map(shoppingListFromSdk),
             catchError((error: unknown) => rethrowApiError('Generate shopping list error', error)),

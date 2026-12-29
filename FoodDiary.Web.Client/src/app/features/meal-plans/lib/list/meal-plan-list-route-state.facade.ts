@@ -53,7 +53,7 @@ export class MealPlanListRouteStateFacade implements MealPlanListQueryState {
         try {
             const navigated = await this.router.navigate([], {
                 relativeTo: this.route,
-                queryParams: writeMealPlanListQuery(query),
+                queryParams: { ...writeMealPlanListQuery(query), catalog: '1' },
                 queryParamsHandling: 'merge',
                 replaceUrl: options?.replaceUrl ?? false,
             });

@@ -6,6 +6,10 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { UserService } from '../../../../shared/api/user.service';
+import { MealPlanDiaryFacade } from '../../lib/meal-plan-diary.facade';
+import { PlanMenuFacade } from '../../lib/plan-menu.facade';
+
 const TEST_PLAN_DURATION_DAYS = 7;
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
@@ -44,7 +48,14 @@ describe('MealPlanDetailPageComponent route reuse', () => {
             ],
         });
         TestBed.overrideComponent(MealPlanDetailPageComponent, {
-            set: { providers: [{ provide: MealPlanFacade, useValue: facade }] },
+            set: {
+                providers: [
+                    PlanMenuFacade,
+                    { provide: UserService, useValue: { user: signal(null) } },
+                    { provide: MealPlanDiaryFacade, useValue: {} },
+                    { provide: MealPlanFacade, useValue: facade },
+                ],
+            },
         });
         const harness = await RouterTestingHarness.create();
         const first = await harness.navigateByUrl('/meal-plans/plan-1', MealPlanDetailPageComponent);
@@ -115,7 +126,7 @@ describe('MealPlanDetailPageComponent', () => {
         const router = createRouterStub();
         const component = createComponent(createFacadeStub(createMealPlan()), 'plan-1', router);
         component['goBack']();
-        expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParamsHandling: 'preserve' });
+        expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
     });
 
     it('generates shopping list and navigates to shopping lists through facade callback', () => {
@@ -161,7 +172,14 @@ function createComponent(
         ],
     });
     TestBed.overrideComponent(MealPlanDetailPageComponent, {
-        set: { providers: [{ provide: MealPlanFacade, useValue: facade }] },
+        set: {
+            providers: [
+                PlanMenuFacade,
+                { provide: UserService, useValue: { user: signal(null) } },
+                { provide: MealPlanDiaryFacade, useValue: {} },
+                { provide: MealPlanFacade, useValue: facade },
+            ],
+        },
     });
     const fixture = TestBed.createComponent(MealPlanDetailPageComponent);
     fixture.componentRef.setInput('id', routeId ?? undefined);
@@ -219,7 +237,7 @@ describe('Meal plan deletion confirmation', () => {
         expect(facade.deletePlan).toHaveBeenCalledWith('plan-1', expect.any(Function));
         expect(router.navigate).not.toHaveBeenCalled();
         requiredItem(facade.deletePlan.mock.calls, 0)[1]();
-        expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParamsHandling: 'preserve' });
+        expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
         facade.selectedPlan.set(createMealPlan());
         facade.deletePlan.mockClear();
         component['confirmDeletePlan']();

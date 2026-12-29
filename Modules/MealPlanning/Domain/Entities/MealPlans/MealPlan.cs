@@ -19,6 +19,9 @@ public sealed class MealPlan : AggregateRoot<MealPlanId> {
     public double? TargetCaloriesPerDay { get; private set; }
     public bool IsCurated { get; private set; }
     public UserIdType? UserId { get; private set; }
+    // Historical provenance. A saved copy remains usable after its catalog entry is retired.
+    public MealPlanId? SourcePlanId { get; private set; }
+    public DateOnly? StartDate { get; private set; }
 
     private readonly List<MealPlanDay> _days = [];
     public IReadOnlyCollection<MealPlanDay> Days => _days.AsReadOnly();
@@ -99,6 +102,26 @@ public sealed class MealPlan : AggregateRoot<MealPlanId> {
 
     public MealPlanDay AddDay(int dayNumber) => AddDay(dayNumber, markModified: true);
 
+    public bool CanStartOn(DateOnly date) =>
+        UserId is not null && date > DateOnly.MinValue && date.DayNumber <= DateOnly.MaxValue.DayNumber - DurationDays + 1;
+
+    public void Start(DateOnly date) {
+        if (!CanStartOn(date)) {
+            throw new ArgumentOutOfRangeException(nameof(date), "A personal plan must fit in the calendar.");
+        }
+        if (StartDate != date) {
+            StartDate = date;
+            SetModified();
+        }
+    }
+
+    public void Finish() {
+        if (StartDate.HasValue) {
+            StartDate = null;
+            SetModified();
+        }
+    }
+
     // Catalog templates retain null ownership when hidden. Adopted plans always have an owner.
     public void UpdateCatalogDetails(string name, string? description, DietType dietType,
         int durationDays, double? targetCaloriesPerDay, bool isPublished) {
@@ -148,6 +171,7 @@ public sealed class MealPlan : AggregateRoot<MealPlanId> {
 
         var adopted = new MealPlan {
             Id = MealPlanId.New(),
+            SourcePlanId = Id,
             Name = Name,
             Description = Description,
             DietType = DietType,

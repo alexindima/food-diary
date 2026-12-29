@@ -51,15 +51,16 @@ export class ShoppingListFacade {
     private readonly translateService = inject(TranslateService);
     private readonly toastService = inject(FdUiToastService);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly requestedOverview = signal<number | undefined>(undefined);
+    private readonly requestedOverview = signal<{ id: ShoppingListId | null } | undefined>(undefined);
     private readonly overviewResource = rxResource({
         params: this.requestedOverview,
         stream: ({ params, abortSignal }) =>
             this.shoppingListService.getOverview().pipe(
+                switchMap(overview => this.selectOverviewList(overview, params.id)),
                 catchError(() => of(null)),
                 map(
                     acceptCurrentResourceResult({ params, abortSignal }, this.requestedOverview, overview => {
-                        this.acceptOverview(overview);
+                        this.acceptOverview(overview, params.id);
                     }),
                 ),
             ),
@@ -238,20 +239,34 @@ export class ShoppingListFacade {
         });
     }
 
-    public initialize(): void {
-        if (this.isLoading()) {
+    public initialize(id: ShoppingListId | null = this.overviewLoadError() ? (this.requestedOverview()?.id ?? null) : null): void {
+        if (this.isLoading() && (this.initialPage() !== null || this.requestedOverview()?.id === id)) {
             return;
         }
         this.overviewLoadError.set(false);
         this.isLoading.set(true);
         this.overviewResource.set(undefined);
-        this.requestedOverview.update(version => (version ?? 0) + 1);
+        this.requestedOverview.set({ id });
     }
 
-    private acceptOverview(overview: ShoppingListOverview | null): void {
+    private selectOverviewList(overview: ShoppingListOverview, id: ShoppingListId | null): Observable<ShoppingListOverview> {
+        if (id === null || id === overview.selectedList?.id) {
+            return of(overview);
+        }
+        // Keep the default list out of the editor while the linked list is being fetched.
+        return this.shoppingListService.getById(id).pipe(
+            map(list => (list?.id === id ? { ...overview, selectedList: list } : overview)),
+            catchError(() => of(overview)),
+        );
+    }
+
+    private acceptOverview(overview: ShoppingListOverview | null, requestedId: ShoppingListId | null): void {
         if (overview === null) {
             this.overviewLoadError.set(true);
         } else {
+            if (requestedId !== null && overview.selectedList?.id !== requestedId) {
+                this.toastService.error(this.translateService.instant('SHOPPING_LIST.LOAD_ERROR'));
+            }
             this.initialPage.set(overview.lists);
             this.replaceDirectorySummaries(overview.lists.items);
             if (overview.selectedList !== null) {

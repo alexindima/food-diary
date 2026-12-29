@@ -16,6 +16,8 @@ export interface MealPlanMealHttpResponse {
     mealType?: string;
     proteins?: number | null;
     recipeId?: string;
+    recipeImageUrl?: string | null;
     recipeName?: string | null;
+    recipeServingRevision?: string | null;
     servings?: number;
 }

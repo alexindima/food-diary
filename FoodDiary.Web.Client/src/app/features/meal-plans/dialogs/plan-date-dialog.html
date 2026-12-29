@@ -1,0 +1,50 @@
+<fd-ui-dialog [title]="(data.plan.isActive ? 'MEAL_PLANS.UI.EDIT' : 'MEAL_PLANS.UI.WHEN') | translate" [dismissible]="!action.busy()">
+    <div class="fd-stack fd-gap-md">
+        <h3 class="fd-ui-section-title">{{ data.plan.name }}</h3>
+        <fd-ui-segmented-toggle
+            appearance="soft"
+            size="sm"
+            [shrinkItems]="true"
+            [options]="options"
+            [fullWidth]="true"
+            [stackOnNarrow]="false"
+            [ariaLabel]="'MEAL_PLANS.UI.DATE' | translate"
+            [(selectedValue)]="choice"
+        />
+        @if (choice() === 'custom') {
+            <fd-ui-date-input [label]="'MEAL_PLANS.UI.DATE' | translate" [(value)]="custom" />
+        }
+        <strong>{{ range() }}</strong>
+        <p class="fd-ui-body-sm">{{ (data.plan.isActive ? 'MEAL_PLANS.UI.KEEP' : 'MEAL_PLANS.UI.REPLACE') | translate }}</p>
+        @if (data.plan.isActive) {
+            <div>
+                <fd-ui-button
+                    variant="danger"
+                    size="sm"
+                    fill="text"
+                    [disabled]="action.busy()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="finish()"
+                    >{{ 'MEAL_PLANS.UI.FINISH' | translate }}</fd-ui-button
+                >
+            </div>
+        }
+    </div>
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button
+            variant="secondary"
+            fill="outline"
+            [disabled]="action.busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="ref.close()"
+            >{{ 'MEAL_PLANS.UI.CANCEL' | translate }}</fd-ui-button
+        >
+        <fd-ui-button
+            [loading]="action.busy()"
+            [disabled]="!range() || action.busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="save()"
+            >{{ (data.plan.isActive ? 'MEAL_PLANS.UI.SAVE' : 'MEAL_PLANS.UI.START') | translate }}</fd-ui-button
+        >
+    </div></fd-ui-dialog
+>
