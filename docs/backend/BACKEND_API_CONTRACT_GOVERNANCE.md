@@ -227,6 +227,7 @@ Three routes need additional checks when a response is replayed.
 | POST | `/api/v1/meal-plans/{id:guid}/adopt` | optional | receipt |
 | POST | `/api/v1/meal-plans/{id:guid}/shopping-list` | optional | receipt |
 | POST | `/api/v1/meal-plans` | optional | receipt |
+| POST | `/api/v1/meals/planned` | optional | cache |
 | POST | `/api/v1/meals/{id:guid}/repeat` | optional | receipt |
 | POST | `/api/v1/meals` | optional | receipt |
 | POST | `/api/v1/notifications/test/schedule` | optional | cache |

@@ -17892,7 +17892,8 @@
             "404",
             "409",
             "413",
-            "500"
+            "500",
+            "503"
           ],
           "SuccessResponses": [
             {
@@ -17920,6 +17921,17 @@
               "Location": "path",
               "Required": true,
               "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
             }
           ]
         }
@@ -20532,7 +20544,8 @@
               "Name": "Scope",
               "Location": "query",
               "Required": false,
-              "Type": "string"
+              "Type": "string",
+              "MaxLength": 64
             },
             {
               "Name": "Search",
@@ -20546,7 +20559,8 @@
               "Location": "query",
               "Required": false,
               "Type": "string",
-              "Default": "\u0022newest\u0022"
+              "Default": "\u0022newest\u0022",
+              "MaxLength": 32
             }
           ],
           "PathParameters": [

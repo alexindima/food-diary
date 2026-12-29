@@ -39390,6 +39390,17 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "description": "Deduplicates retries of this POST request for 24 hours.",
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "maxLength": 128,
+                            "minLength": 1,
+                            "pattern": "^[A-Za-z0-9._:-]+$",
+                            "type": "string"
+                        }
                     }
                 ],
                 "requestBody": {
@@ -39543,6 +39554,16 @@
                             }
                         },
                         "description": "Internal Server Error"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Service Unavailable"
                     }
                 },
                 "security": [
@@ -44958,6 +44979,7 @@
                         "in": "query",
                         "name": "Scope",
                         "schema": {
+                            "maxLength": 64,
                             "type": "string"
                         }
                     },
@@ -44966,6 +44988,7 @@
                         "name": "SortBy",
                         "schema": {
                             "default": "newest",
+                            "maxLength": 32,
                             "type": "string"
                         }
                     },

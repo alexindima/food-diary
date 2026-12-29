@@ -3,6 +3,7 @@ using FoodDiary.Modules.Meals.Presentation.Mappings;
 using FoodDiary.Modules.Meals.Presentation.Requests;
 using FoodDiary.Modules.Meals.Presentation.Responses;
 using FoodDiary.Presentation.Api.Controllers;
+using FoodDiary.Presentation.Api.Filters;
 using FoodDiary.Presentation.Api.Responses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +21,7 @@ public sealed class PlannedMealsController(ISender mediator) : AuthorizedControl
         HandleOk(query.ToQuery(userId), static entries => entries.Select(entry => entry.ToHttpResponse()).ToList());
 
     [HttpPost]
+    [EnableIdempotency]
     [ProducesResponseType<PlannedMealHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]

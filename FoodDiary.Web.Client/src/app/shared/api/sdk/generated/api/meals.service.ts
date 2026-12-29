@@ -127,6 +127,8 @@ export interface PostMealsByIdRepeatRequestParams {
 
 export interface PostMealsPlannedRequestParams {
     version: string;
+    /** Deduplicates retries of this POST request for 24 hours. */
+    idempotencyKey?: string;
     createPlannedMealHttpRequest?: CreatePlannedMealHttpRequest;
 }
 
@@ -1204,9 +1206,13 @@ export class MealsSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling postMealsPlanned.');
         }
+        const idempotencyKey = requestParameters?.idempotencyKey;
         const createPlannedMealHttpRequest = requestParameters?.createPlannedMealHttpRequest;
 
         let localVarHeaders = this.defaultHeaders;
+        if (idempotencyKey !== undefined && idempotencyKey !== null) {
+            localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
+        }
 
         // authentication (Bearer) required
         localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
