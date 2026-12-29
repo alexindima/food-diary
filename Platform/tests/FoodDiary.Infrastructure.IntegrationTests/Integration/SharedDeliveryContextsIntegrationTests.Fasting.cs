@@ -15,21 +15,30 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 public sealed partial class SharedDeliveryContextsIntegrationTests {
     [RequiresDockerTheory]
-    [InlineData(19, false, false, 1)]
-    [InlineData(19, true, false, 0)]
-    [InlineData(19, true, true, 1)]
-    [InlineData(26, false, false, 0)]
-    [InlineData(43, false, false, 0)]
-    public async Task QueuedEatingWindow_RechecksOccurrenceBeforeEachDeliveryAsync(
-        int elapsedHours, bool stop, bool retryAfterFailure, int expectedDeliveries) {
+    [InlineData(NotificationTypes.EatingWindowStarted, 19, false, false, 0)]
+    [InlineData(NotificationTypes.EatingWindowStarted, 26, false, false, 0)]
+    [InlineData(NotificationTypes.FastingWindowStarted, 26, false, false, 0)]
+    [InlineData(NotificationTypes.FastingCompleted, 19, false, false, 1)]
+    [InlineData(NotificationTypes.FastingCompleted, 19, true, false, 0)]
+    [InlineData(NotificationTypes.FastingCompleted, 19, true, true, 1)]
+    [InlineData(NotificationTypes.FastingCompleted, 26, false, false, 1)]
+    [InlineData(NotificationTypes.FastingCompleted, 43, false, false, 0)]
+    public async Task QueuedFastingPush_RechecksOccurrenceBeforeEachDeliveryAsync(
+        string type, int elapsedHours, bool stop, bool retryAfterFailure, int expectedAttempts) {
         await using FoodDiaryDbContext owner = await databaseFixture.CreateDbContextAsync();
         var user = User.Create("intermittent-push@example.com", "hash");
         DateTime start = DateTime.UtcNow.AddHours(-elapsedHours);
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, start);
         var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, start, 1, 16);
-        var notification = Notification.Create(user.Id, NotificationTypes.EatingWindowStarted,
-            NotificationPayloads.FastingPhase("Intermittent", "FastingWindow"), $"eating-window-started:{occurrence.Id.Value}:1");
-        var message = NotificationWebPushOutboxMessage.Create(notification.Id, start.AddHours(16));
+        (string referenceId, int dueHour) = type switch {
+            NotificationTypes.EatingWindowStarted => ($"eating-window-started:{occurrence.Id.Value}:1", 16),
+            NotificationTypes.FastingWindowStarted => ($"fasting-window-started:{occurrence.Id.Value}:2", 24),
+            NotificationTypes.FastingCompleted => ($"fasting-completed:{occurrence.Id.Value}", 16),
+            _ => throw new ArgumentOutOfRangeException(nameof(type)),
+        };
+        var notification = Notification.Create(user.Id, type,
+            NotificationPayloads.FastingPhase("Intermittent", "FastingWindow"), referenceId);
+        var message = NotificationWebPushOutboxMessage.Create(notification.Id, start.AddHours(dueHour));
         owner.AddRange(user, plan, occurrence, notification, message,
             WebPushSubscription.Create(user.Id, "https://example.invalid/device", PushTestKeys.PublicKey, PushTestKeys.Auth));
         await owner.SaveChangesAsync();
@@ -69,8 +78,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         Assert.Multiple(
             () => Assert.NotNull(completed.ProcessedOnUtc),
             () => Assert.Null(completed.DeadLetteredOnUtc),
-            () => Assert.Equal(expectedDeliveries, attempts),
-            () => Assert.Equal(expectedDeliveries != 0, completed.LastAttemptOnUtc.HasValue));
+            () => Assert.Equal(expectedAttempts, attempts),
+            () => Assert.Equal(expectedAttempts != 0, completed.LastAttemptOnUtc.HasValue));
         Assert.True(await owner.Notifications.AsNoTracking().AnyAsync(item => item.Id == notification.Id));
     }
 }
