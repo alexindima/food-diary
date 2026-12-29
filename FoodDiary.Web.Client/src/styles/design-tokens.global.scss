@@ -17,12 +17,12 @@
 @include design-tokens.fd-emit-ui-style-variables(
     classic,
     ':root, html[data-ui-style="classic"], .fd-root--public-site',
-    $include-shared-spacing: false
+    $include-shared-ui: false
 );
-@include design-tokens.fd-emit-ui-style-variables(modern, 'html[data-ui-style="modern"]', $include-shared-spacing: false);
+@include design-tokens.fd-emit-ui-style-variables(modern, 'html[data-ui-style="modern"]', $include-shared-ui: false);
 
-// Resolve spacing aliases on each style scope while emitting their formulas only once.
-@include design-tokens.fd-emit-shared-ui-spacing(
+// Resolve UI aliases on each style scope while emitting their formulas only once.
+@include design-tokens.fd-emit-shared-ui-variables(
     ':root, html[data-ui-style="classic"], .fd-root--public-site, html[data-ui-style="modern"]'
 );
 

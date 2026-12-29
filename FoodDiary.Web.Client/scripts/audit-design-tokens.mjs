@@ -1,6 +1,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { inlineTokenDeclarations } from './inline-token-declarations.mjs';
+
 const workspaceRoot = process.cwd();
 const tokenFile = path.join(workspaceRoot, 'src', 'styles', 'design-tokens.scss');
 const scanRoots = ['src', 'projects'].map(root => path.join(workspaceRoot, root));
@@ -24,6 +26,9 @@ for (const root of scanRoots) {
             allDeclarations.add(token);
         }
         for (const token of collectMatches(source, /\[style\.(--fd-[a-z0-9-]+)\]/gi)) {
+            allDeclarations.add(token);
+        }
+        for (const token of inlineTokenDeclarations(file, source)) {
             allDeclarations.add(token);
         }
         for (const token of collectMatches(source, usagePattern)) {

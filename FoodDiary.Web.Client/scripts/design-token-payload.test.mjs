@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import { parse } from 'postcss-scss';
 import * as sass from 'sass';
 
+import { inlineTokenDeclarations } from './inline-token-declarations.mjs';
+
 const frontend = fileURLToPath(new URL('../', import.meta.url));
 const entry = readFileSync(path.join(frontend, 'src/styles/design-tokens.global.scss'), 'utf8');
 const compile = source =>
@@ -22,15 +24,32 @@ const legacyThemes = `
 @include design-tokens.fd-emit-css-variables(leaf, 'html[data-theme="leaf"]');
 @include design-tokens.fd-emit-css-variables(dark, 'html[data-theme="dark"]');
 `;
-const repeatedSpacing = entry
-    .replace(/@include design-tokens\.fd-emit-shared-ui-spacing\([^;]*\);/u, '')
-    .replaceAll(/,\s*\$include-shared-spacing: false/gu, '');
-const legacyEntry = repeatedSpacing.replace(
+const repeatedUi = entry
+    .replace(/@include design-tokens\.fd-emit-shared-ui-variables\([^;]*\);/u, '')
+    .replaceAll(/,\s*\$include-shared-ui: false/gu, '');
+const legacyEntry = repeatedUi.replace(
     /(?:\/\/[^\n]*\n|\s|@include design-tokens\.fd-emit-(?:shared-css-variables|css-variables)\([\s\S]*?\);)+(?=@include design-tokens\.fd-emit-ui-style-variables)/u,
     '\n' + legacyThemes + '\n',
 );
 const optimized = compile(entry);
 const legacy = compile(legacyEntry);
+
+test('the recipe favourite accent is present in the global CSS', () => {
+    assert.match(optimized, /--fd-color-amber-600:\s*#[0-9a-f]{6}/iu);
+});
+
+test('the token audit recognises runtime style assignments without accepting reads, removals or tests', () => {
+    const source = `
+        host.style.setProperty('--fd-hint-arrow-offset', offset);
+        host.style.getPropertyValue('--fd-read');
+        host.style.setProperty('--fd-cleared', '');
+        host.style.setProperty('--fd-unset', null);
+        registry.setProperty('--fd-other', value);
+        // host.style.setProperty('--fd-comment', value);
+    `;
+    assert.deepEqual([...inlineTokenDeclarations('hint.ts', source)], ['--fd-hint-arrow-offset']);
+    assert.deepEqual([...inlineTokenDeclarations('hint.spec.ts', source)], []);
+});
 
 function declarationsByScope(css) {
     const scopes = new Map();
@@ -57,8 +76,10 @@ test('grouped theme tokens keep every declaration on every original selector and
     assert.deepEqual(declarationsByScope(optimized), declarationsByScope(legacy));
 });
 
-test('grouped spacing aliases reduce CSS compared with emitting them separately for both UI styles', () => {
-    assert.ok(Buffer.byteLength(optimized) < Buffer.byteLength(compile(repeatedSpacing)));
+test('grouped UI aliases reduce CSS compared with emitting them separately for both UI styles', () => {
+    assert.ok(Buffer.byteLength(optimized) < Buffer.byteLength(compile(repeatedUi)));
+    assert.equal(optimized.match(/--fd-button-transition:/gu)?.length, 1);
+    assert.equal(optimized.match(/--fd-layout-page-section-spacing:\s*var\(--fd-space-page-card-gap\)/gu)?.length, 1);
 });
 
 test('shared theme tokens reduce the global stylesheet payload', () => {
