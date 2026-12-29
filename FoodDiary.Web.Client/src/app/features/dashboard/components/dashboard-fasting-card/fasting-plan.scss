@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     height: 100%;
@@ -71,5 +73,20 @@ footer {
     }
     li {
         min-height: 3.5rem;
+    }
+}
+
+@media #{variables.$media-phone} {
+    :host {
+        padding-block: var(--fd-space-card-action-top) var(--fd-space-card-action-bottom);
+    }
+    p {
+        padding-block: 0 var(--fd-space-xxs);
+    }
+    li {
+        min-height: var(--fd-size-control-xl);
+    }
+    footer {
+        padding-block-start: 0;
     }
 }

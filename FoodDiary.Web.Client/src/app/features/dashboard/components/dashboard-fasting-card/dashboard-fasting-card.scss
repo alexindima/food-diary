@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use './fasting-layout' as layout;
 
 :host {
     display: block;
@@ -193,8 +194,10 @@ button {
     .dashboard-fasting-card__timer fd-ui-icon {
         transition: transform 0.2s ease;
     }
-    .dashboard-fasting-card__timer:hover fd-ui-icon {
-        transform: rotate(180deg);
+    @media (hover: hover) and (pointer: fine) {
+        .dashboard-fasting-card__timer:hover fd-ui-icon {
+            transform: rotate(180deg);
+        }
     }
 }
 @container (max-width: 480px) {
@@ -275,14 +278,94 @@ button {
 @media #{variables.$media-phone} {
     .dashboard-fasting-card-shell {
         --panel-padding: var(--fd-space-card-padding-x);
+        --scene-height: 9.75rem;
+        block-size: layout.$phone-height;
+    }
+
+    button {
+        -webkit-tap-highlight-color: transparent;
+        &:focus-visible {
+            outline-offset: calc(-1 * var(--fd-outline-offset));
+        }
     }
 
     .dashboard-fasting-card__scene {
-        padding-block-start: calc(var(--fd-space-sm) / 2);
+        --button-inset: calc((var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2);
+        padding-block: calc(var(--fd-space-card-padding-y) - var(--button-inset)) var(--fd-space-card-padding-y);
     }
 
-    .dashboard-fasting-card__lower,
-    fd-fasting-plan {
-        padding-block-end: var(--fd-space-card-padding-y);
+    .dashboard-fasting-card__timer {
+        gap: var(--fd-space-micro);
+        &:active fd-ui-icon {
+            opacity: 1;
+        }
+    }
+
+    .dashboard-fasting-card__plan,
+    .dashboard-fasting-card__open,
+    .dashboard-fasting-card__check-in {
+        position: relative;
+        isolation: isolate;
+        min-height: var(--fd-size-control-md);
+        font-size: var(--fd-text-body-xs-size);
+        &,
+        &:hover {
+            background: transparent;
+        }
+        &::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset: var(--button-inset) 0;
+            border-radius: inherit;
+            background: color-mix(in srgb, var(--fd-color-slate-900) 34%, transparent);
+        }
+        &:active::before {
+            background: color-mix(in srgb, var(--fd-color-slate-900) 60%, transparent);
+        }
+    }
+
+    .dashboard-fasting-card__lower {
+        padding-block: var(--fd-space-card-padding-y);
+        row-gap: var(--fd-space-xxs);
+        align-content: space-between;
+    }
+
+    .dashboard-fasting-card__check-in {
+        --button-inset: calc((var(--fd-size-control-touch) - var(--fd-size-control-compact)) / 2);
+        min-height: var(--fd-size-control-touch);
+        font-size: var(--fd-text-body-sm-size);
+        &::before {
+            background: color-mix(in srgb, var(--phase-color) 9%, transparent);
+        }
+        &:active::before {
+            background: color-mix(in srgb, var(--phase-color) 15%, transparent);
+        }
+    }
+
+    .dashboard-fasting-card__track {
+        // Keep the marker inside the content edges even at 0% and 100%.
+        margin-inline: var(--fd-space-xs);
+        i {
+            overflow: hidden;
+            &::before {
+                border-radius: 0;
+            }
+        }
+    }
+
+    .dashboard-fasting-card__labels {
+        margin-top: var(--fd-space-xxs);
+    }
+
+    @container (max-width: 480px) {
+        .dashboard-fasting-card__lower {
+            grid-template-rows: auto auto auto;
+            padding-bottom: var(--fd-space-card-action-bottom);
+        }
+
+        .dashboard-fasting-card__scale {
+            padding-top: var(--fd-space-xs);
+        }
     }
 }

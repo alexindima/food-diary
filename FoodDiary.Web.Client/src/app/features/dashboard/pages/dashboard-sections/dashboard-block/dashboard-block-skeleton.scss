@@ -1,6 +1,7 @@
 @use 'variables' as variables;
 @use './skeleton-panel' as skeleton;
 @use '../../../components/hydration-card/hydration-layout' as hydration;
+@use '../../../components/dashboard-fasting-card/fasting-layout' as fasting;
 @use '../../../components/weight-trend-card/measurement-layout' as measurement;
 
 :host {
@@ -67,6 +68,10 @@
 @media #{variables.$media-phone} {
     .metric {
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    }
+
+    :host([data-skeleton='fasting']) .metric {
+        height: fasting.$phone-height;
     }
 
     .water,

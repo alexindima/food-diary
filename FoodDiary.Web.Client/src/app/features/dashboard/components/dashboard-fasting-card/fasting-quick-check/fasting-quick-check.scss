@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container-type: inline-size;
@@ -93,5 +95,26 @@ fd-ui-emoji-picker {
 
     .quick-check__label span {
         text-align: end;
+    }
+}
+
+@media #{variables.$media-phone} {
+    .quick-check {
+        padding: var(--fd-space-card-action-top) var(--panel-padding) var(--fd-space-card-action-bottom);
+        gap: var(--fd-space-micro);
+    }
+    .quick-check__scales {
+        padding-block: 0;
+        gap: var(--fd-space-xxs);
+    }
+    .quick-check__row {
+        row-gap: var(--fd-space-micro);
+    }
+    .quick-check__label {
+        font-size: var(--fd-text-caption-size);
+        line-height: var(--fd-text-caption-line-height);
+    }
+    fd-ui-emoji-picker {
+        --fd-size-control-lg: var(--fd-size-control-md);
     }
 }
