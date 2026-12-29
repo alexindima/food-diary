@@ -16,23 +16,7 @@
 }
 
 .water {
-    display: grid;
-    grid-template-rows: var(--fd-size-control-sm) minmax(0, 1fr) auto;
-    gap: var(--fd-space-sm);
-    height: 17.125rem;
-}
-
-.volume {
-    padding-inline-end: var(--fd-space-md);
-
-    > fd-skeleton {
-        height: 100%;
-    }
-}
-
-.portions {
-    --portion-height: var(--fd-size-control-touch);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @include hydration.placeholder;
 }
 
 .metric {
@@ -55,19 +39,6 @@
     height: 14rem;
 }
 
-@media #{variables.$media-phone-up} and (any-pointer: coarse) {
-    .water {
-        box-sizing: content-box;
-        height: calc(6 * var(--fd-size-control-touch));
-    }
-}
-
-@container (width < 300px) {
-    .volume {
-        padding-inline-end: 0;
-    }
-}
-
 @media #{variables.$media-phone} {
     :host([data-skeleton='fasting']) .metric {
         height: fasting.$phone-height;
@@ -77,22 +48,11 @@
         height: tdee.$phone-height;
     }
 
-    .water,
     :host([data-skeleton='weight']) .metric,
     :host([data-skeleton='waist']) .metric {
         box-sizing: content-box;
         padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-action-bottom);
         gap: var(--fd-space-card-content-gap);
         height: measurement.$first-entry-height;
-    }
-
-    .water {
-        height: hydration.$panel-height;
-    }
-
-    .portions {
-        --portion-height: #{hydration.$action-height};
-        gap: var(--fd-space-card-content-gap);
-        padding-block: calc((var(--fd-size-control-touch) - var(--portion-height)) / 2);
     }
 }

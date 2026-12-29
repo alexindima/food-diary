@@ -72,6 +72,7 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
 for (const { directory, recursive } of [
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
+    { directory: 'features/dashboard/components/hydration-card', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-summary-block', recursive: false },
 ]) {
     const root = join(app, directory);
@@ -145,9 +146,24 @@ test('only the owning card can use chart and progress geometry for spacing', asy
     await checkSpacingCases(pulse, [], [plot, track]);
 });
 
+test('the water portion editor can balance its focus underline without deriving preset gaps from the border', async () => {
+    const water = join(app, 'features/dashboard/components/hydration-card');
+    const underline = ['padding: 0 0 var(--fd-border-width-emphasis);', 'padding-block-end: var(--fd-border-width-strong);'];
+    await checkSpacingCases(
+        join(water, 'hydration-portion/hydration-portion.scss'),
+        [...underline, 'gap: var(--fd-space-card-action-gap);'],
+        [
+            '--portion-gap: calc(var(--fd-space-card-inline-gap) + var(--fd-border-width));',
+            'gap: var(--portion-gap);',
+            '--fd-button-gap: var(--fd-space-xxs);',
+        ],
+    );
+    await checkSpacingCases(join(water, 'hydration-card.scss'), ['padding: inherit;'], underline);
+});
+
 test('card spacing is defined once without widget-specific theme aliases', async () => {
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
-    assert.doesNotMatch(tokens, /(?:--fd-(?:space|size)-)?(?:meal-entry|day-summary|dashboard-setup|dashboard-fasting)-[\w-]+:/);
+    assert.doesNotMatch(tokens, /(?:--fd-(?:space|size)-)?(?:meal-entry|day-summary|dashboard-setup|dashboard-fasting|hydration)-[\w-]+:/);
 });
 
 test('unrelated components retain the standard spacing rule', async () => {

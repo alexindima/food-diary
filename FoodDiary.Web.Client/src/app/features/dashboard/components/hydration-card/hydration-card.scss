@@ -2,8 +2,7 @@
 @use 'hydration-layout' as layout;
 
 .hydration-card {
-    --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-lg) + var(--fd-space-xs));
-    --hydration-vessel-height: calc(var(--fd-size-control-xl) * 2 + var(--fd-space-lg));
+    @include layout.surface;
     --hydration-ink: color-mix(in srgb, var(--fd-color-primary-700) 86%, var(--fd-color-text));
     --hydration-wash: color-mix(in srgb, var(--fd-color-primary) 8%, var(--fd-color-surface));
     --hydration-tint: color-mix(in srgb, var(--fd-color-primary) 14%, var(--fd-color-surface));
@@ -13,7 +12,6 @@
     overflow: hidden;
     border: var(--fd-border-strong);
     border-radius: var(--fd-radius-card);
-    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     background: var(--fd-bg-card-surface);
     color: var(--fd-color-text);
     box-shadow: var(--fd-shadow-lg);
@@ -39,30 +37,18 @@
         overflow-y: auto;
     }
 
-    @media (any-pointer: coarse) {
-        // Leave room for three touch rows, the header, total and pagination.
-        fd-dashboard-widget-frame {
-            display: grid;
-            align-content: center;
-            min-block-size: calc(6 * var(--fd-size-control-touch));
-        }
-    }
-
     &__history {
-        --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-height: var(--fd-size-control-chip);
+        --fd-button-padding-x: var(--fd-space-card-item-gap);
+        --fd-button-text-padding-x: var(--fd-space-card-inline-gap);
         --fd-button-font-size: var(--fd-text-caption-size);
-        --fd-button-gap: var(--fd-space-xxs);
+        --fd-button-gap: var(--fd-space-card-inline-gap);
         --fd-button-font-weight: var(--fd-font-weight-medium);
         --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
-        margin-block: calc(-1 * var(--fd-space-xxs));
     }
 
     &__overview {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) var(--hydration-vessel-width);
-        align-items: center;
-        gap: var(--fd-space-sm);
-        padding-inline-end: var(--fd-space-xs);
+        @include layout.overview;
     }
 
     &__vessel-wrap {
@@ -100,10 +86,10 @@
         inset-inline-end: 0;
         min-width: 100%;
         width: max-content;
-        top: var(--fd-space-lg);
+        top: var(--fd-space-card-relaxed-gap);
         border: var(--fd-border-width) solid var(--fd-color-border-strong);
         border-radius: var(--fd-radius-sm);
-        padding: var(--fd-space-xxs);
+        padding: var(--fd-space-card-inline-gap);
         background: var(--fd-bg-surface-raised);
         box-shadow: var(--fd-shadow-sm);
         color: var(--hydration-ink);
@@ -117,7 +103,7 @@
 
         &--low {
             top: auto;
-            bottom: var(--fd-space-xs);
+            bottom: var(--fd-space-card-item-gap);
         }
     }
 
@@ -204,12 +190,33 @@
         min-width: 0;
     }
 
+    &__metrics,
+    &__value {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
     &__value {
         line-height: 1;
     }
 
-    &__value--without-goal {
-        margin-block: var(--fd-space-sm);
+    &__metrics--without-goal {
+        align-self: stretch;
+        justify-content: space-between;
+        padding-block: var(--fd-space-card-item-gap);
+    }
+
+    &__set-goal {
+        --fd-button-shadow-default: var(--fd-shadow-none);
+        align-self: flex-start;
+        max-width: 100%;
+
+        @container (width < 290px) {
+            --fd-button-font-size: var(--fd-text-caption-size);
+        }
+    }
+
+    &__goal-label {
+        gap: var(--fd-space-card-inline-gap);
     }
 
     &__total {
@@ -230,8 +237,8 @@
     &__remaining {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
-        margin-top: var(--fd-space-sm);
+        gap: var(--fd-space-card-inline-gap);
+        margin-top: var(--fd-space-card-section-gap);
         font-weight: var(--fd-font-weight-medium);
         &--preview {
             color: var(--hydration-ink);
@@ -243,6 +250,8 @@
     }
 
     &--goal-reached &__remaining {
+        // Allow the localized confirmation and its checkmark to fit on two lines.
+        margin-top: var(--fd-space-card-tight-gap);
         color: color-mix(in srgb, var(--fd-color-success) 52%, var(--fd-color-text));
     }
 
@@ -285,35 +294,43 @@
         }
     }
 
-    @container (width < 280px) {
-        &__overview {
-            --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-sm));
-            --hydration-vessel-height: calc(var(--fd-size-control-xl) * 2);
-            padding-block: var(--fd-space-xs);
-        }
-    }
-
     @media #{variables.$media-phone} {
-        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) layout.$bottom-inset;
-
         fd-dashboard-widget-frame {
+            // The transparent parts of the buttons already separate the rows.
+            --fd-space-card-heading-gap: 0;
             display: grid;
             align-content: center;
             min-block-size: layout.$panel-height;
         }
 
-        &__overview {
-            --hydration-vessel-height: 108px;
-            --hydration-vessel-width: calc(var(--hydration-vessel-height) * 5 / 8);
-            padding-block: 0;
+        &__metrics {
+            align-self: stretch;
+            gap: var(--fd-space-card-tight-gap);
+            justify-content: space-evenly;
+
+            &--without-goal {
+                padding-block: 0;
+                justify-content: space-between;
+            }
         }
 
-        &__history {
-            margin-block: 0;
+        &__total:not(&__total--long) {
+            font-size: min(13cqi, calc(var(--fd-text-metric-hero-size) + var(--fd-space-card-action-gap)));
+        }
+
+        &__set-goal {
+            --fd-button-font-size: var(--fd-text-body-xs-size);
         }
 
         &__remaining {
-            margin-top: var(--fd-space-xs);
+            margin-top: var(--fd-space-card-tight-gap);
+        }
+
+        @container (width < 310px) {
+            &--goal-reached &__remaining {
+                font-size: var(--fd-text-body-xs-size);
+                line-height: var(--fd-text-body-xs-line-height);
+            }
         }
     }
 

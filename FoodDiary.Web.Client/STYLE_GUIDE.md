@@ -216,7 +216,7 @@ Use the existing card tokens before defining a new role. Cards share the same sp
 - Use `--fd-space-card-section-gap` where a stable interval separates groups. Use `--fd-space-card-compact-gap` for intervals that shrink on phones. Compose two gaps with addition or subtraction when an adjacent control already contributes part of an inset.
 - Use the matching `--fd-space-card-action-*-bottom` for a centered surface inside a larger touch target. Keep calculations in `fd-card-action-insets` alongside the variables they depend on.
 - Keep geometry specific to an illustration, plot or timer with the component. Share the layout with its loading placeholder. Reserve global theme tokens for reusable roles.
-- Stylelint checks margins, padding, gaps and control overrides in the meal composer, setup, summary and fasting cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
+- Stylelint checks margins, padding, gaps and control overrides in the meal composer, setup, summary, fasting and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
 
 ### Meal entry spacing
 
@@ -238,6 +238,12 @@ Compare both styles on phones and desktop with zero, one and several meals. Incl
 ### Dashboard fasting card spacing
 
 The timer, plan, check-in and placeholder use the shared heights in `_fasting-layout.scss`. Narrow columns may move the action below the progress bar without changing card height. Keep the time labels aligned with the content edges. Inset the progress bar on both sides so the marker stays inside at 0% and 100%. Check the icon gap, the cycle day on narrow phones and the 480px container boundary in both styles.
+
+### Dashboard hydration card spacing
+
+Keep the overview, custom portion and history panels at the same height. Align their headings and put pagination in the history header. On phones, keep 44 px touch targets around the 32 px action buttons. Use card spacing tokens between portion presets. Only the portion input needs border widths for padding, to compensate for the thicker underline on focus.
+
+Share the glass layout with the loading placeholder through `_hydration-layout.scss`. Without a goal, keep the total and empty glass visible, offer goal setup and omit the progress indicator.
 
 ## Initial Page Loading
 

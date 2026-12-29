@@ -7,8 +7,8 @@
     "outputs": 788,
     "apiCalls": 379,
     "templatesWithTranslations": 507,
-    "translationKeys": 2870,
-    "consumerEdges": 1925,
+    "translationKeys": 2868,
+    "consumerEdges": 1924,
     "consumedComponents": 480,
     "unconsumedComponents": 206
   },
@@ -31397,8 +31397,6 @@
         "DISABLED_HINTS.OPERATION_BUSY",
         "GENERAL.UNITS.ML",
         "HYDRATION_CARD.GOAL_ACTION",
-        "HYDRATION_CARD.GOAL_BODY",
-        "HYDRATION_CARD.GOAL_TITLE",
         "HYDRATION_CARD.HISTORY",
         "HYDRATION_CARD.OF_GOAL",
         "HYDRATION_CARD.OPEN_DETAILS",
@@ -43228,12 +43226,14 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
+        "fullWidth",
         "icon",
         "iconSize",
         "size",
@@ -51814,7 +51814,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "name",
         "size"
@@ -60820,23 +60820,6 @@
         "titleKey"
       ],
       "outputsHandled": []
-    },
-    {
-      "component": "NoticeBannerComponent",
-      "selector": "fd-notice-banner",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/notice-banner/notice-banner.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "actionLabel",
-        "message",
-        "title",
-        "type"
-      ],
-      "outputsHandled": [
-        "action"
-      ]
     },
     {
       "component": "NoticeBannerComponent",

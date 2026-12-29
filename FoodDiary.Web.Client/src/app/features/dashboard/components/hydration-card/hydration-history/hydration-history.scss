@@ -3,18 +3,20 @@
 
 :host {
     --history-target: var(--fd-size-control-compact);
-    --history-action-inset: calc(var(--fd-space-xxs) + var(--fd-space-micro) / 2);
+    --history-action-inset: var(--fd-space-card-action-gap);
     --fd-button-height: var(--fd-size-control-chip);
     --fd-button-min-width: var(--fd-size-control-chip);
-    --fd-button-text-padding-x: var(--fd-space-xxs);
+    --fd-button-text-padding-x: var(--fd-space-card-inline-gap);
     display: grid;
-    align-content: space-between;
-    gap: var(--fd-space-xxs);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    row-gap: var(--fd-space-card-inline-gap);
     font-variant-numeric: tabular-nums;
 }
 
 h3 {
     flex: 1;
+    container-type: inline-size;
     margin: 0;
     font-size: var(--fd-text-body-size);
     line-height: var(--fd-line-height-base);
@@ -22,11 +24,17 @@ h3 {
 }
 
 .hydration-history {
+    &__header,
+    &__pager {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
     &__compact {
         display: none;
     }
 
-    @container (width < 284px) {
+    // Size the title against the room left by the controls and localized page count.
+    @container (width < 8.25rem) {
         &__title {
             display: none;
         }
@@ -49,6 +57,8 @@ h3 {
     }
 
     &__entries {
+        display: grid;
+        grid-template-rows: repeat(3, 1fr);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -58,6 +68,7 @@ h3 {
 
     &__entry {
         box-sizing: content-box;
+        gap: var(--fd-space-card-section-gap);
         min-block-size: var(--history-target);
         border-top: var(--fd-border-subtle);
     }
@@ -81,14 +92,15 @@ h3 {
         color: var(--fd-color-text-muted);
     }
 
-    &__pager--hidden {
-        visibility: hidden;
+    &__pager {
+        white-space: nowrap;
     }
 
-    &__pager &__hint {
+    &__pager--hidden {
         display: none;
     }
 
+    &__pager-nav,
     &__nav {
         --fd-button-secondary-text-background-default: var(--fd-bg-page);
         --fd-button-secondary-text-background-disabled: var(--fd-bg-page);
@@ -130,7 +142,7 @@ h3 {
             --fd-button-secondary-text-text-hover: var(--hydration-ink);
             --fd-button-secondary-text-background-hover: transparent;
             --fd-button-secondary-text-background-active: transparent;
-            --fd-button-text-padding-x: calc(var(--history-action-inset) + var(--fd-space-xxs) + var(--fd-space-micro));
+            --fd-button-text-padding-x: var(--fd-space-card-section-gap);
             --fd-button-white-space: nowrap;
         }
     }
@@ -139,7 +151,42 @@ h3 {
 @media (any-pointer: coarse) {
     :host {
         --history-target: var(--fd-size-control-touch);
-        --history-action-inset: var(--fd-space-xs);
+        --history-action-inset: var(--fd-space-card-item-gap);
+    }
+}
+
+@container (width < 310px) {
+    .hydration-history {
+        &__header,
+        &__pager {
+            gap: var(--fd-space-card-tight-gap);
+        }
+
+        &__pager span {
+            font-size: var(--fd-text-helper-size);
+        }
+    }
+}
+
+@container (width < 285px) {
+    .hydration-history {
+        &__header,
+        &__pager {
+            gap: 0;
+        }
+
+        &__header h3 {
+            font-size: var(--fd-text-helper-size);
+        }
+    }
+}
+
+@media #{variables.$media-phone-up} and (any-pointer: coarse) {
+    @container (width < 310px) {
+        .hydration-history__header {
+            --fd-button-touch-min-size: var(--fd-size-control-md);
+            --fd-button-height: var(--fd-size-control-touch);
+        }
     }
 }
 
@@ -149,54 +196,21 @@ h3 {
         --fd-button-touch-min-size: var(--history-target);
         --fd-button-height: var(--history-target);
         --fd-button-min-width: var(--history-target);
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        grid-template-rows: auto auto 1fr auto;
         row-gap: 0;
-        align-items: center;
     }
 
     .hydration-history {
-        &__header {
-            display: contents;
-        }
-
         &__header h3 {
-            grid-area: 1 / 1;
+            translate: 0 calc(-1 * var(--fd-space-card-inline-gap));
             font-size: var(--fd-text-body-xs-size);
             line-height: var(--fd-text-body-xs-line-height);
         }
 
         &__total {
-            grid-area: 2 / 1;
+            padding-block-end: var(--fd-space-card-inline-gap);
             font-size: var(--fd-text-body-micro-size);
             line-height: var(--fd-text-caption-line-height);
             color: var(--fd-color-text-muted);
-        }
-
-        &__goal {
-            grid-area: 1 / 2 / 3;
-        }
-
-        &__header &__nav {
-            grid-area: 1 / 3 / 3;
-        }
-
-        &__entries,
-        &__pager {
-            grid-column: 1 / -1;
-        }
-
-        // Show the recent-entry limit below the page number on narrow screens.
-        &__total &__hint {
-            display: none;
-        }
-
-        &__pager {
-            text-align: center;
-        }
-
-        &__pager &__hint:where(:not([hidden])) {
-            display: block;
         }
     }
 }

@@ -1,11 +1,34 @@
 @let busyHint = 'DISABLED_HINTS.OPERATION_BUSY' | translate;
 @let pageLabel = 'HYDRATION_CARD.HISTORY_PAGE' | translate: { page: page(), pages: pages() };
 @let recent = history()?.hasMore ? ('HYDRATION_CARD.HISTORY_RECENT' | translate: { count: recentCount() }) : '';
-<div class="hydration-history__header fd-row fd-align-center fd-gap-xxs">
+<div class="hydration-history__header fd-row fd-align-center">
     <h3>
         <span class="hydration-history__title">{{ title() | translate }}</span>
         <span class="hydration-history__compact">{{ 'HYDRATION_CARD.HISTORY' | translate }}</span>
     </h3>
+    <div class="hydration-history__pager fd-row fd-align-center" [class.hydration-history__pager--hidden]="pages() === 1">
+        <fd-ui-button
+            class="hydration-history__pager-nav"
+            variant="secondary"
+            fill="text"
+            icon="chevron_left"
+            [ariaLabel]="'HYDRATION_CARD.HISTORY_EARLIER' | translate"
+            [disabled]="page() === 1"
+            [disabledReason]="pageLabel"
+            (click)="changePage(1)"
+        />
+        <span class="fd-ui-caption" aria-live="polite">{{ pageLabel }}</span>
+        <fd-ui-button
+            class="hydration-history__pager-nav"
+            variant="secondary"
+            fill="text"
+            icon="chevron_right"
+            [ariaLabel]="'HYDRATION_CARD.HISTORY_LATER' | translate"
+            [disabled]="page() === pages()"
+            [disabledReason]="pageLabel"
+            (click)="changePage(-1)"
+        />
+    </div>
     <fd-ui-button
         class="hydration-history__goal"
         fill="text"
@@ -42,7 +65,7 @@
         @let time = row.timestampUtc | userDateTime: 'HH:mm' : language();
         @let amount = row.amountMl | localizedNumber: language();
         <li
-            class="hydration-history__entry fd-row fd-align-center fd-justify-between fd-gap-sm"
+            class="hydration-history__entry fd-row fd-align-center fd-justify-between"
             [class.hydration-history__entry--removed]="row.removed"
         >
             <time [attr.datetime]="row.timestampUtc">{{ time }}</time>
@@ -71,29 +94,3 @@
         <li class="hydration-history__empty">{{ 'HYDRATION_CARD.HISTORY_EMPTY' | translate }}</li>
     }
 </ol>
-<div class="hydration-history__pager fd-row fd-align-center fd-justify-between" [class.hydration-history__pager--hidden]="pages() === 1">
-    <fd-ui-button
-        class="hydration-history__nav"
-        variant="secondary"
-        fill="text"
-        icon="chevron_left"
-        [ariaLabel]="'HYDRATION_CARD.HISTORY_EARLIER' | translate"
-        [disabled]="page() === 1"
-        [disabledReason]="pageLabel"
-        (click)="changePage(1)"
-    />
-    <span class="fd-ui-caption" aria-live="polite">
-        {{ pageLabel }}
-        <span class="hydration-history__hint" [hidden]="!recent">{{ recent }}</span>
-    </span>
-    <fd-ui-button
-        class="hydration-history__nav"
-        variant="secondary"
-        fill="text"
-        icon="chevron_right"
-        [ariaLabel]="'HYDRATION_CARD.HISTORY_LATER' | translate"
-        [disabled]="page() === pages()"
-        [disabledReason]="pageLabel"
-        (click)="changePage(-1)"
-    />
-</div>

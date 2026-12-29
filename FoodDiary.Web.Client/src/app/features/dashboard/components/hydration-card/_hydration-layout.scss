@@ -1,5 +1,89 @@
-// The header, three bordered history rows and pager must fit the same space as the glass.
+@use 'variables' as variables;
+
+// The three views and the loading placeholder share the same control and glass slots.
 $history-target: var(--fd-size-control-md);
-$action-height: var(--fd-size-control-compact);
-$panel-height: calc(5 * #{$history-target} + 3 * var(--fd-border-width) + var(--fd-space-card-heading-gap));
-$bottom-inset: var(--fd-space-card-action-bottom);
+$action-height: var(--fd-size-control-sm);
+$phone-glass-height: 94px;
+$phone-overview-height: calc($phone-glass-height + var(--fd-space-card-action-gap));
+$panel-height: calc(2 * var(--fd-size-control-touch) + $phone-overview-height);
+
+@mixin surface {
+    --hydration-vessel-width: 76px;
+    --hydration-vessel-height: 120px;
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+
+    @media #{variables.$media-phone} {
+        --hydration-vessel-height: #{$phone-glass-height};
+        --hydration-vessel-width: calc(var(--hydration-vessel-height) * 5 / 8);
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-action-sm-bottom);
+    }
+}
+
+@mixin overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--hydration-vessel-width);
+    align-items: center;
+    gap: var(--fd-space-card-section-gap);
+    padding-inline-end: var(--fd-space-card-item-gap);
+
+    @media #{variables.$media-phone} {
+        min-block-size: $phone-overview-height;
+    }
+}
+
+@mixin actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fd-space-card-section-gap);
+    margin-top: var(--fd-space-card-item-gap);
+
+    @media #{variables.$media-phone} {
+        gap: var(--fd-space-card-content-gap);
+        margin-top: 0;
+    }
+}
+
+@mixin placeholder {
+    @include surface;
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: var(--fd-size-control-chip) auto auto;
+    align-content: center;
+
+    .volume {
+        @include overview;
+        margin-block-start: var(--fd-space-card-content-gap);
+
+        > div {
+            gap: var(--fd-space-card-section-gap);
+        }
+
+        > fd-skeleton {
+            height: var(--hydration-vessel-height);
+        }
+    }
+
+    .portions {
+        @include actions;
+        --portion-height: var(--fd-size-control-touch);
+        min-block-size: var(--fd-size-control-touch);
+        align-items: center;
+    }
+
+    @media #{variables.$media-phone}, (any-pointer: coarse) {
+        grid-template-rows: var(--fd-size-control-touch) auto auto;
+    }
+
+    @media #{variables.$media-phone} {
+        box-sizing: content-box;
+        min-block-size: $panel-height;
+
+        .volume {
+            margin-block-start: 0;
+        }
+
+        .portions {
+            --portion-height: #{$action-height};
+        }
+    }
+}

@@ -225,7 +225,10 @@ describe('HydrationCardComponent amount and progress', () => {
         component.goalAction.subscribe(action);
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('[role="progressbar"]')).toBeNull();
-        host.querySelector<HTMLButtonElement>('fd-notice-banner button')?.click();
+        expect(host.querySelector('.hydration-card__vessel')).not.toBeNull();
+        expect(host.querySelector('.hydration-card__water')).toBeNull();
+        expect(host.querySelector('.hydration-card__total')?.textContent.replaceAll(/\D/gu, '')).toBe(String(TOTAL_ML));
+        getButton(host, '.hydration-card__set-goal').click();
         expect(action).toHaveBeenCalledOnce();
     });
 

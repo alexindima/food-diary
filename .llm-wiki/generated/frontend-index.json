@@ -5131,7 +5131,7 @@
       "role": "Component",
       "selector": "fd-hydration-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.ts",
-      "line": 68
+      "line": 66
     },
     {
       "name": "HydrationHistoryComponent",
@@ -10411,8 +10411,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5638,
-      "russianProperties": 5638,
+      "englishProperties": 5636,
+      "russianProperties": 5636,
       "countsMatch": true
     },
     {

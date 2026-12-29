@@ -6,24 +6,24 @@
 }
 
 .hydration-portion {
-    --portion-gap: calc(var(--fd-space-xxs) + var(--fd-border-width));
     --fd-button-letter-spacing: normal;
     --fd-button-font-weight: var(--fd-font-weight-semibold);
     --fd-button-secondary-border-default: transparent;
     display: grid;
     min-block-size: 100%;
     align-content: space-between;
-    gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    gap: var(--fd-space-card-action-gap);
 
     @media #{variables.$media-phone} {
-        gap: var(--fd-space-card-heading-gap);
+        gap: var(--fd-space-card-tight-gap);
+    }
+
+    &__header {
+        gap: var(--fd-space-card-item-gap);
     }
 
     &__title {
-        margin: 0;
-        font-size: var(--fd-text-body-size);
-        font-weight: var(--fd-font-weight-semibold);
-        line-height: var(--fd-line-height-base);
+        color: var(--fd-color-text);
     }
 
     &__close {
@@ -34,7 +34,7 @@
     }
 
     &__amount {
-        gap: var(--portion-gap);
+        gap: var(--fd-space-card-action-gap);
         color: var(--fd-color-text-muted);
         font-size: var(--fd-text-title-xs-size);
         font-weight: var(--fd-font-weight-regular);
@@ -76,11 +76,11 @@
     &__presets {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--portion-gap);
+        gap: var(--fd-space-card-action-gap);
     }
 
     &__preset {
-        --fd-button-padding-x: var(--fd-space-xxs);
+        --fd-button-padding-x: var(--fd-space-card-inline-gap);
         --fd-button-height: var(--fd-size-control-compact);
         --fd-button-font-size: var(--fd-text-body-xs-size);
         --fd-button-secondary-text-default: var(--hydration-ink);
@@ -96,14 +96,14 @@
 
     &__save {
         --fd-button-height: var(--fd-size-control-md-plus);
-        --fd-button-gap: var(--portion-gap);
+        --fd-button-gap: var(--fd-space-card-action-gap);
         --fd-button-font-size: var(--fd-text-body-sm-size);
     }
 
     @media #{variables.$media-phone} {
         &__close {
             --fd-button-width: var(--fd-size-control-touch);
-            --fd-button-height: calc(var(--fd-size-control-sm) - var(--fd-space-micro));
+            --fd-button-height: calc(var(--fd-size-control-sm) - var(--fd-space-card-tight-gap));
         }
 
         &__amount input {
@@ -112,10 +112,11 @@
         }
 
         &:has(fd-ui-form-error) {
-            gap: var(--fd-space-micro);
+            gap: 0;
 
             input {
-                font-size: calc(2 * var(--fd-text-body-xs-size));
+                font-size: calc(2 * var(--fd-text-caption-size));
+                line-height: 1.1;
             }
         }
 
@@ -125,6 +126,7 @@
 
         &__save {
             --fd-button-height: #{layout.$action-height};
+            --fd-button-font-size: var(--fd-text-body-xs-size);
         }
     }
 }

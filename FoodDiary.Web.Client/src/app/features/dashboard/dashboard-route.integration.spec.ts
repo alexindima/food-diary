@@ -1790,9 +1790,11 @@ describe('Dashboard controls with partial data', () => {
         expect(readAccount).not.toHaveBeenCalled();
         expect(hydration.querySelector('[role="progressbar"]')).toBeNull();
         expect(hydration.querySelector('.hydration-card__total')?.textContent.trim()).toBe('0');
-        expect(hydration.textContent).toContain('HYDRATION_CARD.GOAL_TITLE');
+        expect(hydration.querySelector('.hydration-card__vessel')).not.toBeNull();
 
-        button(hydration, 'HYDRATION_CARD.GOAL_ACTION').click();
+        const setup = element(harness, `${HYDRATION_TILE} .hydration-card__set-goal button`);
+        expect(setup.textContent).toContain('HYDRATION_CARD.GOAL_ACTION');
+        setup.click();
         await harness.fixture.whenStable();
         expect(router.url).toBe('/goals');
     });

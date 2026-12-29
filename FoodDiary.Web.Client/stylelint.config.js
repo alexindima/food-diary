@@ -139,9 +139,15 @@ export default {
         {
             files: [
                 'src/app/components/shared/day-nutrition-summary/**/*.scss',
+                'src/app/features/dashboard/components/hydration-card/**/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/*.scss',
             ],
             rules: cardSpacing(),
+        },
+        {
+            // The portion input swaps its underline thickness and bottom padding on focus.
+            files: ['src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.scss'],
+            rules: cardSpacing(['--fd-border-width-emphasis', '--fd-border-width-strong']),
         },
         {
             files: ['src/app/components/shared/day-nutrition-summary/chart/*.scss'],

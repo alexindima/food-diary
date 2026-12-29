@@ -7,27 +7,23 @@
 
 .hydration-card {
     &__quick-add {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-sm);
-        margin-top: var(--fd-space-md);
+        @include layout.actions;
+    }
 
-        @media #{variables.$media-phone} {
-            gap: var(--fd-space-card-content-gap);
-            margin-top: var(--fd-space-card-heading-gap);
-        }
+    &__custom-label {
+        gap: var(--fd-space-card-inline-gap);
     }
 
     &__quick-action {
-        --fd-button-padding-x: var(--fd-space-xs);
-        --fd-button-gap: var(--fd-space-xxs);
+        --fd-button-padding-x: var(--fd-space-card-item-gap);
+        --fd-button-gap: var(--fd-space-card-inline-gap);
         --fd-button-min-width: 0;
         --fd-button-height: var(--fd-size-control-touch);
         min-width: 0;
 
         @media #{variables.$media-phone} {
             --fd-button-height: #{layout.$action-height};
-            --fd-button-font-size: var(--fd-text-body-sm-size);
+            --fd-button-font-size: var(--fd-text-body-xs-size);
         }
     }
 
@@ -38,13 +34,13 @@
     }
 
     &__selected-day-hint {
-        margin: var(--fd-space-sm) 0 0;
+        margin: var(--fd-space-card-section-gap) 0 0;
     }
 
     @container (width < 290px) {
         &__quick-action {
             --fd-button-font-size: var(--fd-text-caption-size);
-            --fd-button-padding-x: var(--fd-space-xxs);
+            --fd-button-padding-x: var(--fd-space-card-inline-gap);
         }
     }
 
@@ -57,6 +53,6 @@
 
 @keyframes hydration-confirmed {
     50% {
-        transform: translateY(calc(var(--fd-space-micro) * -1));
+        transform: translateY(calc(var(--fd-space-card-tight-gap) * -1));
     }
 }

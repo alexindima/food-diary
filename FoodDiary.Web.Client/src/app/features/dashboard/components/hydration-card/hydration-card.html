@@ -43,7 +43,6 @@
             contentFeedback
             icon="history"
             iconSize="sm"
-            size="sm"
             variant="secondary"
             fill="text"
             [disabled]="isLoading()"
@@ -52,17 +51,15 @@
         >
             {{ 'HYDRATION_CARD.HISTORY' | translate }}
         </fd-ui-button>
-        @if (goalProgress) {
-            <div class="hydration-card__overview">
-                <div class="hydration-card__metrics fd-stack fd-gap-xxs">
-                    <div class="hydration-card__value fd-row fd-align-baseline fd-gap-xxs">
-                        <span
-                            class="hydration-card__total fd-ui-metric-hero fd-min-w-0"
-                            [class.hydration-card__total--long]="longTotal()"
-                            >{{ total() | localizedNumber: language() }}</span
-                        >
-                        <span class="hydration-card__unit fd-ui-metric-unit">{{ 'GENERAL.UNITS.ML' | translate }}</span>
-                    </div>
+        <div class="hydration-card__overview">
+            <div class="hydration-card__metrics fd-stack" [class.hydration-card__metrics--without-goal]="!goalProgress">
+                <div class="hydration-card__value fd-row fd-align-baseline">
+                    <span class="hydration-card__total fd-ui-metric-hero fd-min-w-0" [class.hydration-card__total--long]="longTotal()">{{
+                        total() | localizedNumber: language()
+                    }}</span>
+                    <span class="hydration-card__unit fd-ui-metric-unit">{{ 'GENERAL.UNITS.ML' | translate }}</span>
+                </div>
+                @if (goalProgress) {
                     <div class="hydration-card__goal fd-ui-caption">
                         {{ 'HYDRATION_CARD.OF_GOAL' | translate: { goal: (goalProgress.goal | localizedNumber: language()) } }}
                     </div>
@@ -77,17 +74,33 @@
                             goalProgress.statusKey | translate: { value: (goalProgress.statusValue | localizedNumber: language()) }
                         }}</span>
                     </div>
-                </div>
-                <div class="hydration-card__vessel-wrap">
-                    <div
-                        class="hydration-card__vessel"
-                        role="progressbar"
-                        [attr.aria-label]="'HYDRATION_CARD.PROGRESS_LABEL' | translate"
-                        [attr.aria-valuemin]="0"
-                        [attr.aria-valuemax]="goalProgress.goal"
-                        [attr.aria-valuenow]="goalProgress.value"
+                } @else {
+                    <fd-ui-button
+                        class="hydration-card__set-goal"
+                        size="sm"
+                        fill="outline"
+                        appearance="compact-action"
+                        [fullWidth]="true"
+                        (click)="goalAction.emit()"
                     >
-                        <div class="hydration-card__vessel-inner">
+                        <span class="hydration-card__goal-label fd-row fd-align-center">
+                            {{ 'HYDRATION_CARD.GOAL_ACTION' | translate }}
+                            <fd-ui-icon name="chevron_right" size="sm" />
+                        </span>
+                    </fd-ui-button>
+                }
+            </div>
+            <div class="hydration-card__vessel-wrap">
+                <div class="hydration-card__vessel">
+                    @if (goalProgress) {
+                        <div
+                            class="hydration-card__vessel-inner"
+                            role="progressbar"
+                            [attr.aria-label]="'HYDRATION_CARD.PROGRESS_LABEL' | translate"
+                            [attr.aria-valuemin]="0"
+                            [attr.aria-valuemax]="goalProgress.goal"
+                            [attr.aria-valuenow]="goalProgress.value"
+                        >
                             <div
                                 class="hydration-card__future"
                                 [class.hydration-card__future--visible]="goalProgress.preview"
@@ -106,41 +119,29 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <fd-ui-button
-                        #glassButton
-                        class="hydration-card__details"
-                        variant="secondary"
-                        fill="text"
-                        [ariaLabel]="'HYDRATION_CARD.OPEN_DETAILS' | translate"
-                        [disabled]="isLoading()"
-                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                        (click)="openPanel('history', true)"
-                    />
-                    @if (saved) {
-                        <span
-                            class="hydration-card__added-volume fd-ui-body-sm"
-                            aria-hidden="true"
-                            [class.hydration-card__added-volume--low]="goalProgress.labelBelowSurface"
-                        >
-                            +{{ saved.amount | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
-                        </span>
                     }
                 </div>
+                <fd-ui-button
+                    #glassButton
+                    class="hydration-card__details"
+                    variant="secondary"
+                    fill="text"
+                    [ariaLabel]="'HYDRATION_CARD.OPEN_DETAILS' | translate"
+                    [disabled]="isLoading()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="openPanel('history', true)"
+                />
+                @if (saved) {
+                    <span
+                        class="hydration-card__added-volume fd-ui-body-sm"
+                        aria-hidden="true"
+                        [class.hydration-card__added-volume--low]="goalProgress?.labelBelowSurface"
+                    >
+                        +{{ saved.amount | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
+                    </span>
+                }
             </div>
-        } @else {
-            <div class="hydration-card__value hydration-card__value--without-goal fd-row fd-align-baseline fd-gap-xxs">
-                <span class="hydration-card__total fd-ui-metric-hero fd-min-w-0">{{ total() | localizedNumber: language() }}</span>
-                <span class="hydration-card__unit fd-ui-metric-unit">{{ 'GENERAL.UNITS.ML' | translate }}</span>
-            </div>
-            <fd-notice-banner
-                type="info"
-                [title]="'HYDRATION_CARD.GOAL_TITLE' | translate"
-                [message]="'HYDRATION_CARD.GOAL_BODY' | translate"
-                [actionLabel]="'HYDRATION_CARD.GOAL_ACTION' | translate"
-                (action)="goalAction.emit()"
-            />
-        }
+        </div>
         <fd-hydration-card-actions
             [canAdd]="canAdd()"
             [isLoading]="isLoading()"

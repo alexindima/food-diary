@@ -19,7 +19,6 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { timer } from 'rxjs';
 
 import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
-import { NoticeBannerComponent } from '../../../../components/shared/notice-banner/notice-banner';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
@@ -57,7 +56,6 @@ type PendingPortion = {
         HydrationHistoryComponent,
         HydrationPortionComponent,
         TranslatePipe,
-        NoticeBannerComponent,
         DashboardWidgetFrameComponent,
     ],
     templateUrl: './hydration-card.html',

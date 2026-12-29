@@ -1915,7 +1915,7 @@ const DASHBOARD_DESKTOP_WIDTH = 1440;
 const DASHBOARD_TEST_WIDTHS = [DASHBOARD_NARROW_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH] as const;
 const DASHBOARD_WATER_ACTIONS = 2;
 const DASHBOARD_WATER_PRESETS = 4;
-const DASHBOARD_PHONE_GLASS_HEIGHT = 108;
+const DASHBOARD_PHONE_GLASS_HEIGHT = 94;
 const DASHBOARD_DESKTOP_START = 768;
 const DASHBOARD_WEEK_DAYS = 7;
 const DASHBOARD_SHORT_TREND_DAYS = 3;
@@ -1954,13 +1954,23 @@ async function expectPhoneActionHeadingsAsync(page: Page, inset: number): Promis
         const card = page.locator(selector);
         const control = card.locator(action);
         await expect(control).toHaveCSS('height', '44px');
-        const frame = await dashboardBoundsAsync(card);
-        const heading = await dashboardBoundsAsync(card.locator(title));
-        const target = await dashboardBoundsAsync(control);
-        expect(heading.y - frame.y, selector).toBeGreaterThanOrEqual(0);
-        expect(heading.y - frame.y, selector).toBeLessThanOrEqual(inset + DASHBOARD_HEADING_SLACK);
-        expect(target.y, action).toBeGreaterThanOrEqual(frame.y);
-        expect(target.y + target.height, action).toBeLessThanOrEqual(frame.y + frame.height);
+        // Read all three boxes in the same frame while other dashboard cards finish loading.
+        const offsets = await card.evaluate(
+            (element, selectors) => {
+                const frame = element.getBoundingClientRect();
+                const heading = element.querySelector(selectors.title)?.getBoundingClientRect();
+                const target = element.querySelector(selectors.action)?.getBoundingClientRect();
+                if (heading === undefined || target === undefined || heading.height === 0 || target.height === 0) {
+                    throw new Error('Expected a visible dashboard heading and action');
+                }
+                return { title: heading.top - frame.top, top: target.top - frame.top, bottom: frame.bottom - target.bottom };
+            },
+            { title, action },
+        );
+        expect(offsets.title, selector).toBeGreaterThanOrEqual(0);
+        expect(offsets.title, selector).toBeLessThanOrEqual(inset + DASHBOARD_HEADING_SLACK);
+        expect(offsets.top, action).toBeGreaterThanOrEqual(0);
+        expect(offsets.bottom, action).toBeGreaterThanOrEqual(0);
     }
 }
 
@@ -3140,13 +3150,61 @@ async function expectStableEmptyDayAsync(chart: Locator, day: Locator, original:
     expect(Math.abs(original.height - empty.height)).toBeLessThanOrEqual(2);
 }
 
-async function expectCompactWaterButtonsAsync(buttons: Locator, count: number, surfaceHeight: string): Promise<void> {
+async function expectCompactWaterButtonsAsync(buttons: Locator, count: number): Promise<void> {
     await expect(buttons).toHaveCount(count);
     for (const button of await buttons.all()) {
         await expect(button).toHaveCSS('height', `${MOBILE_ACTION_SIZE}px`);
-        await expect(button.locator('.fd-ui-button__content')).toHaveCSS('height', surfaceHeight);
+        await expect(button.locator('.fd-ui-button__content')).toHaveCSS('height', '32px');
     }
 }
+
+test.describe('water goal navigation', () => {
+    test.use({ timezoneId: 'UTC' });
+    for (const [width, goalMl] of [
+        [MINIMUM_MOBILE_WIDTH, null],
+        [DASHBOARD_DESKTOP_WIDTH, 0],
+    ] as const) {
+        test(`water without a goal keeps the glass, history controls and goal link at ${width}px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+            await authenticateUserAsync(page);
+            await mockAuthenticatedClientApiAsync(page);
+            const entries = ['12', '11', '10', '09'].map(hour =>
+                hydrationEntryFixture({ id: fixtureUuid(`water-${hour}`), timestampUtc: `2026-04-19T${hour}:00:00Z` }),
+            );
+            const snapshot = {
+                ...createDashboardRegressionSnapshot(),
+                hydration: { dateUtc: MEASUREMENT_DATE, goalMl, totalMl: 1000 },
+                hydrationHistory: { entries, hasMore: false },
+            };
+            await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
+            await page.goto('/dashboard');
+            const card = page.locator('.hydration-card');
+            await expect(card.locator('.hydration-card__vessel')).toBeVisible();
+            await card.getByRole('button', { name: 'History', exact: true }).click();
+            const header = card.locator('.hydration-history__header');
+            await expect(header.getByRole('button', { name: 'Set water goal' })).toBeVisible();
+            await header.locator('.hydration-history__pager').getByRole('button', { name: 'Earlier entries' }).click();
+            await expect(card.locator('.hydration-history__entry')).toHaveCount(1);
+            await header.getByRole('button', { name: 'Back to water card' }).click();
+            await card.locator('.hydration-card__set-goal').getByRole('button', { name: 'Set water goal' }).click();
+            await expect(page).toHaveURL(/\/goals$/u);
+        });
+    }
+});
+
+test.describe('desktop water card spacing', () => {
+    test.use({ viewport: { width: DASHBOARD_DESKTOP_WIDTH, height: 900 } });
+    for (const uiStyle of ['modern', 'classic'] as const) {
+        test(`keeps the ${uiStyle} water heading aligned across panels`, async ({ page }) => {
+            const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
+            session.authenticated = true;
+            await page.goto('/dashboard');
+            await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+            await expectStableHydrationPanelsAsync(page);
+        });
+    }
+});
 
 async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
     const card = page.locator('fd-hydration-card .hydration-card');
@@ -3155,11 +3213,13 @@ async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
     await page.evaluate(async () => {
         await document.fonts.ready;
     });
-    const { height } = await dashboardBoundsAsync(card);
+    const { height, y } = await dashboardBoundsAsync(card);
+    const title = await dashboardBoundsAsync(card.locator('.dashboard-widget-header__title'));
+    const titleCenter = title.y + title.height / 2 - y;
     const compact = (page.viewportSize()?.width ?? DASHBOARD_DESKTOP_WIDTH) < DASHBOARD_DESKTOP_START;
     if (compact) {
         await expect(card.locator('.hydration-card__vessel-wrap')).toHaveCSS('height', `${DASHBOARD_PHONE_GLASS_HEIGHT}px`);
-        await expectCompactWaterButtonsAsync(card.locator('.hydration-card__quick-action button'), DASHBOARD_WATER_ACTIONS, '36px');
+        await expectCompactWaterButtonsAsync(card.locator('.hydration-card__quick-action button'), DASHBOARD_WATER_ACTIONS);
     }
     for (const name of ['Custom', 'History']) {
         const open = card.getByRole('button', { name, exact: true });
@@ -3167,12 +3227,15 @@ async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
         await expect(back).toBeVisible();
         const opened = await dashboardBoundsAsync(card);
         expect(opened.height, `Water card height in ${name}`).toBeCloseTo(height, 0);
+        const panel = card.locator('fd-hydration-portion, fd-hydration-history');
+        const heading = await dashboardBoundsAsync(panel.locator('h3'));
+        const panelCenter = heading.y + heading.height / 2 - opened.y;
+        expect(Math.abs(panelCenter - titleCenter), `Water heading shift in ${name}`).toBeLessThanOrEqual(2);
         if (compact) {
-            const panel = card.locator('fd-hydration-portion, fd-hydration-history');
             expect(await panel.evaluate(el => el.scrollHeight - el.clientHeight), `Internal scroll in ${name}`).toBeLessThanOrEqual(1);
             if (name === 'Custom') {
-                await expectCompactWaterButtonsAsync(panel.locator('.hydration-portion__preset button'), DASHBOARD_WATER_PRESETS, '32px');
-                await expectCompactWaterButtonsAsync(panel.locator('.hydration-portion__save button'), 1, '36px');
+                await expectCompactWaterButtonsAsync(panel.locator('.hydration-portion__preset button'), DASHBOARD_WATER_PRESETS);
+                await expectCompactWaterButtonsAsync(panel.locator('.hydration-portion__save button'), 1);
             }
         }
         await back.click();

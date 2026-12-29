@@ -8,10 +8,10 @@
     .dashboard-widget-frame {
         gap: var(--fd-space-card-heading-gap);
     }
+}
 
-    .dashboard-widget-frame__header {
-        align-items: center;
-    }
+.dashboard-widget-frame__header {
+    gap: var(--fd-space-card-section-gap);
 }
 
 .dashboard-widget-frame__header > fd-dashboard-widget-header {

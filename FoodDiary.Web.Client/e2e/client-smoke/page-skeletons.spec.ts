@@ -13,7 +13,14 @@ const viewports = [{ width: 1440, height: 950 }, mobileViewport];
 const lessonId = fixtureUuid('skeleton-lesson');
 const planId = '6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3';
 
-type Section = { selector: string; placeholderSelector?: string; tolerance: number; variableHeight?: boolean; desktopOnly?: boolean };
+type Section = {
+    selector: string;
+    placeholderSelector?: string;
+    tolerance: number;
+    heightTolerance?: number;
+    variableHeight?: boolean;
+    desktopOnly?: boolean;
+};
 type Scenario = { path: string; apiPath?: string; response?: object; sections: Section[] };
 type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
@@ -111,7 +118,12 @@ const scenarios: Scenario[] = [
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
             { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 12 },
             { selector: 'fd-dashboard-meals-block', placeholderSelector: '[data-skeleton="meals"]', tolerance: 24 },
-            { selector: 'fd-dashboard-hydration-block', placeholderSelector: '[data-skeleton="hydration"]', tolerance: 48 },
+            {
+                selector: 'fd-dashboard-hydration-block',
+                placeholderSelector: '[data-skeleton="hydration"]',
+                tolerance: 48,
+                heightTolerance: 2,
+            },
         ],
     },
     {
@@ -311,7 +323,8 @@ async function checkSectionAsync(body: Locator, section: Section, placeholder: B
         if (axis === 'height' && section.variableHeight === true) {
             continue;
         }
-        const tolerance = axis === 'width' || axis === 'x' ? horizontalTolerance : section.tolerance;
+        const verticalTolerance = axis === 'height' ? (section.heightTolerance ?? section.tolerance) : section.tolerance;
+        const tolerance = axis === 'width' || axis === 'x' ? horizontalTolerance : verticalTolerance;
         expect(Math.abs(box[axis] - placeholder[axis]), `${section.selector} ${axis}`).toBeLessThanOrEqual(tolerance);
     }
 }

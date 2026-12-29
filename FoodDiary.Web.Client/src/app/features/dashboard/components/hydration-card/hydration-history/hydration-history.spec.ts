@@ -84,8 +84,12 @@ describe('HydrationHistoryComponent selected day', () => {
         await fixture.whenStable();
         expect(host.ownerDocument.activeElement).toBe(button('nav'));
         expect(host.querySelector('h3')?.textContent).toContain('HYDRATION_CARD.HISTORY_TODAY');
+        const headerButtons = host.querySelectorAll<HTMLButtonElement>('.hydration-history__header button');
+        expect(Array.from(headerButtons)).toEqual([button('pager'), button('pager', 1), button('goal'), button('nav')]);
         expect(host.querySelector('.hydration-history__total')?.textContent).toContain('1,250');
-        expect(host.textContent).toContain('HYDRATION_CARD.HISTORY_RECENT');
+        expect(host.querySelector('.hydration-history__total .hydration-history__hint')?.textContent).toContain(
+            'HYDRATION_CARD.HISTORY_RECENT',
+        );
         expect(host.querySelectorAll('time')).toHaveLength(PAGE_SIZE);
         const timestamp = requiredItem(host.querySelectorAll('time'), 0);
         const local = new Date(TIMESTAMP);
