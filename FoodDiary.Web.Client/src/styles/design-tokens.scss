@@ -2055,6 +2055,19 @@ $fd-theme-design-tokens: (
     }
 }
 
+// Reserve space for the pulse or metric details independently of the plotted line.
+@mixin fd-day-summary-sizes {
+    --fd-size-day-summary-body: 288px;
+    --fd-size-day-summary-body-desktop: 276px;
+    --fd-size-day-summary-body-stacked: 160px;
+    --fd-size-day-summary-body-narrow: 230px;
+    --fd-size-day-summary-body-empty: 112px;
+    --fd-size-day-summary-pulse-trace: 119px;
+    --fd-size-day-summary-pulse-trace-stacked: 110px;
+    --fd-size-day-summary-pulse-trace-narrow: 91px;
+    --fd-size-day-summary-pulse-trace-phone: 73px;
+}
+
 // Shared by the loaded card and its skeleton. Keep container-relative values
 // unregistered so cqi and percentages resolve where each gap is consumed.
 @mixin fd-day-summary-spacing {

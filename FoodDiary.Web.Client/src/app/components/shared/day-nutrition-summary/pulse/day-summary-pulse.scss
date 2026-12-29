@@ -51,7 +51,7 @@ strong {
 
 .trace {
     position: relative;
-    height: 119px;
+    height: var(--fd-size-day-summary-pulse-trace);
     margin-top: var(--fd-space-day-summary-inline-gap);
 }
 
@@ -239,6 +239,12 @@ input {
     }
 }
 
+@container desktop-day (width >= 688px) {
+    .meal {
+        margin-bottom: 0;
+    }
+}
+
 @container side (width < 224px) {
     .meal {
         padding: var(--fd-space-day-summary-pulse-compact-inset);
@@ -257,7 +263,7 @@ input {
     }
 
     .trace {
-        height: 110px;
+        height: var(--fd-size-day-summary-pulse-trace-stacked);
     }
 
     .meal {
@@ -272,7 +278,7 @@ input {
     }
 
     .trace {
-        height: 91px;
+        height: var(--fd-size-day-summary-pulse-trace-narrow);
     }
 
     .meal {
@@ -343,7 +349,7 @@ input {
     }
 
     .trace {
-        height: 73px;
+        height: var(--fd-size-day-summary-pulse-trace-phone);
         margin-block: 0 var(--fd-space-day-summary-pulse-gap);
     }
 
@@ -448,7 +454,7 @@ input {
 
 @container compact-day (width >= 688px) {
     .trace {
-        height: 119px;
+        height: var(--fd-size-day-summary-pulse-trace);
     }
 
     .meal:not(.solo) {

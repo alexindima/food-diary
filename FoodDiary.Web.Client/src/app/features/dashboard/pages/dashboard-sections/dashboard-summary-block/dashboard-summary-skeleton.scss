@@ -37,6 +37,16 @@
     height: calc(var(--body-height) / 2);
 }
 
+@container desktop-day (width >= 688px) {
+    .chart {
+        margin-block-end: 0;
+    }
+
+    .nutrients {
+        padding-block-end: 0;
+    }
+}
+
 @container compact-day (width < 688px) {
     .pulse {
         height: auto;

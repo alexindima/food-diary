@@ -323,3 +323,23 @@
         }
     }
 }
+
+@container desktop-day (width >= 688px) {
+    :host {
+        margin-block-start: auto;
+    }
+
+    .day-summary__layout {
+        padding-block-end: 0;
+    }
+
+    .day-summary__nutrient--protein,
+    .day-summary__nutrient--fats {
+        align-self: start;
+    }
+
+    .day-summary__nutrient--carbs,
+    .day-summary__nutrient--fiber {
+        align-self: end;
+    }
+}

@@ -2,6 +2,7 @@
 @use 'variables' as variables;
 
 :host {
+    @include design-tokens.fd-day-summary-sizes;
     @include design-tokens.fd-day-summary-spacing;
     display: block;
     min-width: 0;
@@ -21,6 +22,12 @@
 @media #{variables.$media-phone} {
     :host-context(.compact-day-summary) {
         container-name: day compact-day;
+    }
+}
+
+@media #{variables.$media-phone-up} {
+    :host-context(.compact-day-summary) {
+        container-name: day desktop-day;
     }
 }
 
@@ -60,7 +67,7 @@
 
 .day-summary__details {
     // A wrapped title takes space from the body, keeping the whole panel the same height.
-    --body-height: 288px;
+    --body-height: var(--fd-size-day-summary-body);
     --pulse-art-ratio: 210 / 126;
     --pulse-compact-art-width: min(31%, 112px);
     box-sizing: content-box;
@@ -231,13 +238,24 @@
     }
 }
 
+// Keep the bottom row of nutrients and the current meal on the same baseline.
+@container desktop-day (width >= 688px) {
+    .day-summary {
+        padding-inline: var(--fd-space-card-padding-y);
+    }
+
+    .day-summary__details {
+        --body-height: var(--fd-size-day-summary-body-desktop);
+    }
+}
+
 @container day (width < 688px) {
     .day-summary {
         grid-template-columns: minmax(0, 1fr);
         gap: var(--fd-space-day-summary-stacked-gap);
     }
     .day-summary__details {
-        --body-height: 160px;
+        --body-height: var(--fd-size-day-summary-body-stacked);
         border-inline-start: 0;
         padding-inline-start: 0;
         padding-block-start: var(--fd-space-day-summary-stacked-gap);
@@ -251,7 +269,7 @@
         gap: var(--fd-space-day-summary-group-gap);
     }
     .day-summary__details {
-        --body-height: 230px;
+        --body-height: var(--fd-size-day-summary-body-narrow);
         padding-block-start: var(--fd-space-day-summary-content-gap);
     }
     .overview {
@@ -391,7 +409,7 @@
 @container compact-day (width < 534px) {
     // Reserve space for the empty metric breakdown.
     .day-summary__details--empty {
-        --body-height: 112px;
+        --body-height: var(--fd-size-day-summary-body-empty);
     }
 }
 

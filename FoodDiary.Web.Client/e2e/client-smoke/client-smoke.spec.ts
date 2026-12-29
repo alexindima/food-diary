@@ -2887,6 +2887,47 @@ for (const scenario of [
     });
 }
 
+test.describe('desktop day summary spacing', () => {
+    test.use({ timezoneId: 'UTC', viewport: { width: DASHBOARD_DESKTOP_WIDTH, height: 1000 } });
+
+    for (const uiStyle of ['modern', 'classic'] as const) {
+        test(`aligns the ${uiStyle} nutrient cards with the day pulse`, async ({ page }) => {
+            await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+            const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
+            session.authenticated = true;
+            await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(createMealTimelineSnapshot())));
+            await page.goto('/dashboard');
+            await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+            const card = page.locator('fd-day-nutrition-summary .day-summary');
+            const meal = card.locator('fd-day-summary-pulse .meal');
+            await expect(meal).toBeVisible();
+            await page.evaluate(async () => {
+                await document.fonts.ready;
+            });
+
+            await expectDesktopDaySummaryInsetsAsync(card, meal);
+            await page.setViewportSize({ width: 1920, height: 1000 });
+            await expectDesktopDaySummaryInsetsAsync(card, meal);
+            const { height } = await dashboardBoundsAsync(card);
+            await card.locator('.day-summary__nutrient--carbs').click();
+            await expect(card.locator('fd-day-summary-details')).toBeVisible();
+            const details = await dashboardBoundsAsync(card);
+            expect(details.height).toBeCloseTo(height, 0);
+        });
+    }
+});
+
+async function expectDesktopDaySummaryInsetsAsync(card: Locator, meal: Locator): Promise<void> {
+    const frame = await dashboardBoundsAsync(card);
+    const carbs = await dashboardBoundsAsync(card.locator('.day-summary__nutrient--carbs'));
+    const fiber = await dashboardBoundsAsync(card.locator('.day-summary__nutrient--fiber'));
+    const entry = await dashboardBoundsAsync(meal);
+    const bottom = carbs.y + carbs.height;
+    expect(frame.y + frame.height - bottom).toBeCloseTo(carbs.x - frame.x, 0);
+    expect(fiber.y + fiber.height).toBeCloseTo(bottom, 0);
+    expect(entry.y + entry.height).toBeCloseTo(bottom, 0);
+}
+
 test.describe('dashboard regression interactions', () => {
     test.use({ timezoneId: 'UTC' });
     test.beforeEach(async ({ page }) => {
