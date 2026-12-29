@@ -374,7 +374,7 @@ function flushCatalog(request: TestRequest, recipes: readonly RecipeHttpResponse
 }
 
 function recipeCardAdd(host: HTMLElement, name: string): HTMLButtonElement {
-    const recipe = Array.from(host.querySelectorAll<HTMLElement>('fd-recipe-card')).find(
+    const recipe = Array.from(host.querySelectorAll<HTMLElement>('fd-recipe-library-card')).find(
         card => card.querySelector(`button[aria-label="${name}"]`) !== null,
     );
     return button(requiredElement(recipe ?? null, `catalog card for ${name}`), 'RECIPE_CARD.ADD_TO_MEAL');
