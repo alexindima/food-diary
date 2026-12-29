@@ -361,25 +361,8 @@ export class FastingPageComponent {
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                const currentSession = this.currentSession();
-                if (
-                    result === 'confirm' &&
-                    currentSession?.id === session.id &&
-                    currentSession.endedAtUtc === null &&
-                    !this.isSessionMutationPending()
-                ) {
-                    if (advance === null) {
-                        this.facade.endFasting(session);
-                    } else if (
-                        currentSession.durationRevision === session.durationRevision &&
-                        currentSession.plannedDurationHours === session.plannedDurationHours
-                    ) {
-                        if (advance.samePhase) {
-                            this.facade.postponeCyclicDay();
-                        } else {
-                            this.facade.skipCyclicDay();
-                        }
-                    }
+                if (result === 'confirm') {
+                    this.applyConfirmedSessionAction(session, advance);
                 }
             });
         this.closeDialogOnDestroy(dialog);
@@ -863,6 +846,25 @@ export class FastingPageComponent {
                 value.startsWith('FASTING.') ? this.translateService.instant(value) : value,
             ]),
         );
+    }
+
+    private applyConfirmedSessionAction(session: FastingSession, advance: ReturnType<typeof cycleAdvance>): void {
+        const current = this.currentSession();
+        if (current?.id !== session.id || current.endedAtUtc !== null || this.isSessionMutationPending()) {
+            return;
+        }
+        if (advance === null) {
+            this.facade.endFasting(session);
+            return;
+        }
+        if (current.durationRevision !== session.durationRevision || current.plannedDurationHours !== session.plannedDurationHours) {
+            return;
+        }
+        if (advance.samePhase) {
+            this.facade.postponeCyclicDay();
+        } else {
+            this.facade.skipCyclicDay();
+        }
     }
 
     private getEndConfirmDialogData(session: FastingSession): FastingEndConfirmDialogData {

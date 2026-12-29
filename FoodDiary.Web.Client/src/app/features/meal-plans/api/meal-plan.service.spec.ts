@@ -36,7 +36,7 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('MealPlanService', () => {
+describe('MealPlanService revision handling', () => {
     it('preserves the schedule revision from the read and sends it for both date edits and ending the plan', async () => {
         const expectedScheduleRevision = 'a'.repeat(REVISION_LENGTH);
         const active = { ...createMealPlan(), id: PLAN_ID, isCurated: false, isActive: true, scheduleRevision: expectedScheduleRevision };
@@ -73,7 +73,9 @@ describe('MealPlanService', () => {
         confirm.flush(plan);
         await expect(saving).resolves.toEqual(plan);
     });
+});
 
+describe('MealPlanService', () => {
     it.each([undefined, true, false])('loads meal plans with diet and optional source %s', async isCurated => {
         const page = { data: [createSummary()], page: 1, limit: 50, totalPages: 1, totalItems: 1 };
 
