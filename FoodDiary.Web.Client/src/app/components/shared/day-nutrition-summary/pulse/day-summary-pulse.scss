@@ -5,7 +5,7 @@
     min-height: 0;
     grid-template-rows: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-day-summary-section-gap);
     color: var(--sub);
     font-size: var(--fd-text-helper-size);
     font-variant-numeric: tabular-nums;
@@ -29,7 +29,7 @@ strong {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-day-summary-inline-gap);
 }
 
 .graph {
@@ -41,7 +41,7 @@ strong {
     display: inline-block;
     width: var(--fd-size-icon-xs);
     vertical-align: middle;
-    margin-right: var(--fd-space-xxs);
+    margin-right: var(--fd-space-day-summary-inline-gap);
     border-top: var(--fd-border-width) dashed currentColor;
 }
 
@@ -52,7 +52,7 @@ strong {
 .trace {
     position: relative;
     height: 119px;
-    margin-top: var(--fd-space-xxs);
+    margin-top: var(--fd-space-day-summary-inline-gap);
 }
 
 .axis {
@@ -75,9 +75,9 @@ strong {
 // Each end of the path is inset by half the native range thumb width.
 .plot {
     position: absolute;
-    left: var(--fd-space-sm);
+    left: var(--fd-space-day-summary-pulse-track-inset);
     height: 100%;
-    width: calc(100% - 2 * var(--fd-space-sm));
+    width: calc(100% - 2 * var(--fd-space-day-summary-pulse-track-inset));
 
     &,
     svg {
@@ -148,12 +148,12 @@ input {
 
     &::-webkit-slider-thumb {
         appearance: none;
-        width: calc(2 * var(--fd-space-sm));
+        width: calc(2 * var(--fd-space-day-summary-pulse-track-inset));
         height: 100%;
     }
 
     &::-moz-range-thumb {
-        width: calc(2 * var(--fd-space-sm));
+        width: calc(2 * var(--fd-space-day-summary-pulse-track-inset));
         height: 100%;
         border: none;
     }
@@ -161,14 +161,14 @@ input {
 
 .trace:has(input:focus-visible) {
     outline: var(--fd-border-width-strong) solid var(--accent);
-    outline-offset: var(--fd-space-micro);
+    outline-offset: var(--fd-space-day-summary-tight-gap);
     border-radius: var(--fd-radius-sm);
 }
 
 .meal {
     min-width: 0;
-    padding: var(--fd-space-sm);
-    margin-bottom: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    padding: var(--fd-space-day-summary-pulse-inset);
+    margin-bottom: var(--fd-space-day-summary-pulse-gap);
     background-color: color-mix(in srgb, var(--accent) 5%, var(--paper));
     border: var(--fd-border-width) solid color-mix(in srgb, var(--accent) 15%, var(--paper));
     border-radius: var(--fd-radius-lg);
@@ -176,7 +176,7 @@ input {
 
 .meal-heading {
     justify-content: start;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-day-summary-content-gap);
 
     fd-ui-icon {
         color: var(--accent);
@@ -201,7 +201,7 @@ input {
 
 .dish,
 .amount {
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-day-summary-content-gap);
 }
 
 .amount {
@@ -219,8 +219,8 @@ input {
 
 .pager,
 .solo .amount {
-    margin-top: var(--fd-space-sm);
-    padding-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-day-summary-section-gap);
+    padding-top: var(--fd-space-day-summary-content-gap);
     border-top: var(--fd-border-width) solid color-mix(in srgb, var(--accent) 13%, var(--paper));
 }
 
@@ -241,7 +241,7 @@ input {
 
 @container side (width < 224px) {
     .meal {
-        padding: calc(var(--fd-space-xs) + var(--fd-space-micro));
+        padding: var(--fd-space-day-summary-pulse-compact-inset);
     }
 
     .amount strong {
@@ -253,7 +253,7 @@ input {
     :host {
         grid-template-columns: minmax(0, 1fr) minmax(210px, 0.96fr);
         grid-template-rows: 1fr;
-        gap: var(--fd-space-lg);
+        gap: var(--fd-space-day-summary-wide-gap);
     }
 
     .trace {
@@ -262,13 +262,13 @@ input {
 
     .meal {
         margin-bottom: 0;
-        padding-inline: calc(var(--fd-space-sm) + var(--fd-space-micro));
+        padding-inline: var(--fd-space-day-summary-stacked-gap);
     }
 }
 
 @container day (width < 534px) {
     :host {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-day-summary-inline-gap);
     }
 
     .trace {
@@ -279,21 +279,21 @@ input {
         display: grid;
         align-items: center;
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: var(--fd-space-xxs);
-        padding: var(--fd-space-xs) var(--fd-space-sm);
+        gap: var(--fd-space-day-summary-inline-gap);
+        padding: var(--fd-space-day-summary-content-gap) var(--fd-space-day-summary-pulse-inset);
         margin-bottom: 0;
     }
 
     .meal-heading {
         min-width: 0;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-day-summary-inline-gap);
 
         strong {
             font-size: var(--fd-text-body-micro-size);
         }
 
         time {
-            margin-left: var(--fd-space-micro);
+            margin-left: var(--fd-space-day-summary-tight-gap);
         }
     }
 
@@ -326,14 +326,13 @@ input {
 
     .pager {
         grid-column: 1 / -1;
-        padding-top: var(--fd-space-micro);
+        padding-top: var(--fd-space-day-summary-tight-gap);
     }
 }
 
 @container compact-day (width > 0) {
     :host {
         display: block;
-        --pulse-gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
     }
 
     // The compact heading already shows progress. One meal needs only its row.
@@ -345,24 +344,24 @@ input {
 
     .trace {
         height: 73px;
-        margin-block: 0 var(--pulse-gap);
+        margin-block: 0 var(--fd-space-day-summary-pulse-gap);
     }
 
     .meal {
         display: grid;
         align-items: center;
         margin: 0;
-        padding: var(--fd-space-micro) var(--fd-space-xxs);
+        padding: var(--fd-space-day-summary-tight-gap) var(--fd-space-day-summary-inline-gap);
         grid-template:
             'prev name amount next' auto
             'prev name count next' auto / auto minmax(0, 1fr) auto auto;
-        gap: var(--fd-space-micro) var(--pulse-gap);
+        gap: var(--fd-space-day-summary-tight-gap) var(--fd-space-day-summary-pulse-gap);
     }
 
     .meal-heading {
         grid-area: name;
         min-width: 0;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-day-summary-inline-gap);
     }
 
     .meal:where(:not(.solo)) .meal-heading {
@@ -397,8 +396,8 @@ input {
         grid-template:
             'name amount' auto
             'dish amount' auto / minmax(0, 1fr) auto;
-        gap: var(--fd-space-xxs);
-        padding: var(--fd-space-xs) calc(var(--fd-space-xs) + var(--fd-space-micro));
+        gap: var(--fd-space-day-summary-inline-gap);
+        padding: var(--fd-space-day-summary-content-gap) var(--fd-space-day-summary-pulse-compact-inset);
     }
 
     .dish {
@@ -453,7 +452,7 @@ input {
     }
 
     .meal:not(.solo) {
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-day-summary-content-gap);
         grid-template:
             'prev name next' auto
             'prev amount next' auto
@@ -488,6 +487,6 @@ input {
 @keyframes reveal-meal {
     from {
         opacity: 0.35;
-        transform: translateY(var(--fd-space-micro));
+        transform: translateY(var(--fd-space-day-summary-tight-gap));
     }
 }

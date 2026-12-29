@@ -8,15 +8,15 @@
         'protein fats'
         'core core'
         'carbs fiber';
-    gap: calc(var(--fd-space-sm) * 2.5) 6%;
+    gap: var(--fd-space-day-summary-stacked-row-gap) var(--fd-space-day-summary-stacked-column-gap);
     padding: 0;
 
     @container compact-day (width < 534px) {
         --nutrient-row: minmax(calc(70px + 2 * var(--fd-space-card-padding-y)), auto);
-        row-gap: calc(2 * var(--fd-space-sm));
+        row-gap: var(--fd-space-day-summary-phone-row-gap);
     }
 
     @container (width < 310px) {
-        column-gap: 4%;
+        column-gap: var(--fd-space-day-summary-narrow-column-gap);
     }
 }

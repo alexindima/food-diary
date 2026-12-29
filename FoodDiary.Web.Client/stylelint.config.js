@@ -133,6 +133,15 @@ export default {
             },
         },
         {
+            files: [
+                'src/app/components/shared/day-nutrition-summary/**/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/*.scss',
+            ],
+            rules: {
+                'food-diary/design-token-values': [true, { spacingTokenPrefixes: ['--fd-space-day-summary-', '--fd-space-card-'] }],
+            },
+        },
+        {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],
             rules: {
                 'declaration-property-value-disallowed-list': {

@@ -10,10 +10,10 @@
     grid-template-columns: 26% 1fr 26%;
     grid-template-rows: repeat(2, clamp(108px, 17.5cqi, 121px));
     grid-template-areas: 'protein core fats' 'carbs core fiber';
-    row-gap: clamp(calc(var(--fd-space-sm) * 3.5), 10cqi, calc(var(--fd-space-sm) * 6 + var(--fd-space-xxs)));
+    row-gap: var(--fd-space-day-summary-chart-row-gap);
     max-width: 750px;
     margin-inline: auto;
-    padding-block: calc(var(--fd-space-sm) / 2);
+    padding-block: var(--fd-space-day-summary-chart-inset);
 }
 
 .ring {
@@ -22,6 +22,11 @@
     width: min(92%, clamp(182px, 39cqi, 280px));
     aspect-ratio: 1;
     mask: radial-gradient(closest-side, transparent 64%, currentColor 65% 95%, transparent 96%);
+}
+
+.pulse,
+.pulse-copy {
+    gap: var(--fd-space-day-summary-section-gap);
 }
 
 .pulse {

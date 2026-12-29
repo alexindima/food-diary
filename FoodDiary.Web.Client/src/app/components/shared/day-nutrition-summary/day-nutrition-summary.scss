@@ -1,6 +1,8 @@
+@use 'design-tokens';
 @use 'variables' as variables;
 
 :host {
+    @include design-tokens.fd-day-summary-spacing;
     display: block;
     min-width: 0;
     container: day / inline-size;
@@ -27,12 +29,16 @@
     display: none;
 }
 
+.summary-help {
+    gap: var(--fd-space-day-summary-inline-gap);
+}
+
 .day-summary {
-    --heading-height: calc(var(--fd-size-control-compact) - var(--fd-space-micro));
+    --heading-height: calc(var(--fd-size-control-compact) - var(--fd-space-day-summary-tight-gap));
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(219px, 26cqi, 253px);
     align-items: stretch;
-    gap: calc(var(--fd-space-sm) + var(--fd-space-xs));
+    gap: var(--fd-space-day-summary-column-gap);
     position: relative;
     isolation: isolate;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
@@ -49,7 +55,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-day-summary-section-gap);
 }
 
 .day-summary__details {
@@ -58,17 +64,17 @@
     --pulse-art-ratio: 210 / 126;
     --pulse-compact-art-width: min(31%, 112px);
     box-sizing: content-box;
-    min-block-size: calc(var(--heading-height) + var(--fd-space-xs) + var(--body-height));
+    min-block-size: calc(var(--heading-height) + var(--fd-space-day-summary-content-gap) + var(--body-height));
     container: side / inline-size;
-    padding-inline-start: calc(var(--fd-space-sm) + var(--fd-space-xxs) + var(--fd-space-micro));
+    padding-inline-start: var(--fd-space-day-summary-panel-inset);
     border-inline-start: 1px solid var(--line);
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-day-summary-content-gap);
 }
 
 .heading {
     display: flex;
     align-items: center;
-    gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    gap: var(--fd-space-day-summary-heading-gap);
     min-height: var(--heading-height);
     flex-shrink: 0;
     h2,
@@ -122,7 +128,7 @@
 .legend-keys {
     display: flex;
     align-items: center;
-    gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    gap: var(--fd-space-day-summary-heading-gap);
     white-space: nowrap;
 }
 .goal-dash,
@@ -133,7 +139,7 @@
     border-block-start: var(--fd-border-width) dashed currentColor;
 }
 .hatch {
-    margin-inline-start: var(--fd-space-xs);
+    margin-inline-start: var(--fd-space-day-summary-content-gap);
     height: 9px;
     background: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 4px);
 }
@@ -217,42 +223,42 @@
 @container day (688px <= width < 775px) {
     .day-summary {
         grid-template-columns: minmax(0, 1fr) clamp(200px, 29cqi, 219px);
-        gap: var(--fd-space-xs);
-        padding-inline: var(--fd-space-sm);
+        gap: var(--fd-space-day-summary-content-gap);
+        padding-inline: var(--fd-space-day-summary-compact-inset);
     }
     .day-summary__details {
-        padding-inline-start: var(--fd-space-xs);
+        padding-inline-start: var(--fd-space-day-summary-content-gap);
     }
 }
 
 @container day (width < 688px) {
     .day-summary {
         grid-template-columns: minmax(0, 1fr);
-        gap: calc(var(--fd-space-sm) + var(--fd-space-micro));
+        gap: var(--fd-space-day-summary-stacked-gap);
     }
     .day-summary__details {
         --body-height: 160px;
         border-inline-start: 0;
         padding-inline-start: 0;
-        padding-block-start: calc(var(--fd-space-sm) + var(--fd-space-micro));
+        padding-block-start: var(--fd-space-day-summary-stacked-gap);
         border-block-start: 1px solid var(--line);
     }
 }
 
 @container day (width < 534px) {
     .day-summary {
-        padding: var(--fd-space-sm);
-        gap: calc(var(--fd-space-xs) + var(--fd-space-micro));
+        padding: var(--fd-space-day-summary-compact-inset);
+        gap: var(--fd-space-day-summary-group-gap);
     }
     .day-summary__details {
         --body-height: 230px;
-        padding-block-start: var(--fd-space-xs);
+        padding-block-start: var(--fd-space-day-summary-content-gap);
     }
     .overview {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-day-summary-content-gap);
     }
     .heading {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-day-summary-inline-gap);
     }
     .heading h2,
     .heading h3 {
@@ -261,7 +267,7 @@
 }
 @container day (width < 360px) {
     .day-summary {
-        padding-inline: var(--fd-space-xs);
+        padding-inline: var(--fd-space-day-summary-content-gap);
     }
     .heading h2,
     .heading h3 {
@@ -303,7 +309,7 @@
     }
     .pulse-progress {
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-day-summary-inline-gap);
         margin-inline-start: auto;
         color: var(--sub);
         font-size: var(--fd-text-body-micro-size);
@@ -328,13 +334,13 @@
     }
     .info {
         --fd-button-justify-content: flex-start;
-        margin-inline-start: var(--fd-space-xs);
+        margin-inline-start: var(--fd-space-day-summary-content-gap);
     }
     .overview {
         --heading-height: var(--fd-size-control-touch);
 
         // The raised row keeps its original slot. Reclaim 4px above the chart.
-        gap: calc(var(--fd-space-card-heading-gap) - var(--fd-space-xxs));
+        gap: var(--fd-space-day-summary-chart-heading-gap);
     }
 }
 
@@ -357,7 +363,7 @@
 
         .heading {
             min-height: 0;
-            padding-block-start: var(--fd-space-xxs);
+            padding-block-start: var(--fd-space-day-summary-inline-gap);
         }
 
         .body {
@@ -394,9 +400,9 @@
         --fd-button-text-padding-x: 0;
     }
     .legend-keys {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-day-summary-inline-gap);
     }
     .hatch {
-        margin-inline-start: var(--fd-space-xxs);
+        margin-inline-start: var(--fd-space-day-summary-inline-gap);
     }
 }

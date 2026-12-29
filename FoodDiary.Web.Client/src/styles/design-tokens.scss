@@ -750,6 +750,9 @@ $fd-theme-design-tokens: (
             meal-entry-action-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             meal-entry-compact-gap: fd-token(spacing, xxs),
             meal-entry-tight-inset: fd-token(spacing, micro),
+            day-summary-inline-gap: fd-token(spacing, xxs),
+            day-summary-content-gap: fd-token(spacing, xs),
+            day-summary-pulse-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             page-card-gap: clamp(16px, 3vw, 24px),
             actions-gap: fd-token(spacing, sm),
             page-section-gap: clamp(24px, 4vw, 40px),
@@ -911,6 +914,9 @@ $fd-theme-design-tokens: (
             meal-entry-action-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             meal-entry-compact-gap: fd-token(spacing, xxs),
             meal-entry-tight-inset: fd-token(spacing, micro),
+            day-summary-inline-gap: fd-token(spacing, xxs),
+            day-summary-content-gap: fd-token(spacing, xs),
+            day-summary-pulse-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             page-card-gap: clamp(12px, 1.8vw, 16px),
             actions-gap: fd-token(spacing, xs),
             page-section-gap: clamp(16px, 2.5vw, 24px),
@@ -2049,6 +2055,37 @@ $fd-theme-design-tokens: (
     }
 }
 
+// Shared by the loaded card and its skeleton. Keep container-relative values
+// unregistered so cqi and percentages resolve where each gap is consumed.
+@mixin fd-day-summary-spacing {
+    --fd-space-day-summary-column-gap: #{fd-token(spacing, sm) + fd-token(spacing, xs)};
+    --fd-space-day-summary-panel-inset: #{fd-token(spacing, sm) + fd-token(spacing, xxs) + fd-token(spacing, micro)};
+    --fd-space-day-summary-stacked-gap: #{fd-token(spacing, sm) + fd-token(spacing, micro)};
+    --fd-space-day-summary-section-gap: var(--fd-space-sm);
+    --fd-space-day-summary-group-gap: #{fd-token(spacing, xs) + fd-token(spacing, micro)};
+    --fd-space-day-summary-heading-gap: #{fd-token(spacing, xxs) + fd-token(spacing, micro)};
+    --fd-space-day-summary-tight-gap: var(--fd-space-micro);
+    --fd-space-day-summary-wide-gap: var(--fd-space-lg);
+    --fd-space-day-summary-compact-inset: var(--fd-space-sm);
+    --fd-space-day-summary-empty-gap: var(--fd-space-md);
+    --fd-space-day-summary-chart-heading-gap: calc(var(--fd-space-card-heading-gap) - var(--fd-space-day-summary-inline-gap));
+    --fd-space-day-summary-chart-row-gap: clamp(
+        #{fd-token(spacing, sm) * 3.5},
+        10cqi,
+        #{fd-token(spacing, sm) * 6 + fd-token(spacing, xxs)}
+    );
+    --fd-space-day-summary-chart-inset: #{fd-token(spacing, xxs) + fd-token(spacing, micro)};
+    --fd-space-day-summary-stacked-row-gap: #{fd-token(spacing, sm) * 2.5};
+    --fd-space-day-summary-stacked-column-gap: 6%;
+    --fd-space-day-summary-phone-row-gap: #{fd-token(spacing, sm) * 2};
+    --fd-space-day-summary-narrow-column-gap: 4%;
+    --fd-space-day-summary-balance-inset: 4.3cqi;
+    --fd-space-day-summary-nutrient-inset: clamp(10px, 2cqi, 15px);
+    --fd-space-day-summary-pulse-inset: var(--fd-space-sm);
+    --fd-space-day-summary-pulse-compact-inset: var(--fd-space-day-summary-group-gap);
+    --fd-space-day-summary-pulse-track-inset: var(--fd-space-sm);
+}
+
 @mixin fd-emit-shared-ui-spacing($selector) {
     #{$selector} {
         --fd-space-card-inset-x: var(--fd-space-phone-card-inset);
@@ -2124,6 +2161,9 @@ $fd-theme-design-tokens: (
         --fd-space-meal-entry-action-gap: #{fd-ui-style-spacing-token($style, meal-entry-action-gap)};
         --fd-space-meal-entry-compact-gap: #{fd-ui-style-spacing-token($style, meal-entry-compact-gap)};
         --fd-space-meal-entry-tight-inset: #{fd-ui-style-spacing-token($style, meal-entry-tight-inset)};
+        --fd-space-day-summary-inline-gap: #{fd-ui-style-spacing-token($style, day-summary-inline-gap)};
+        --fd-space-day-summary-content-gap: #{fd-ui-style-spacing-token($style, day-summary-content-gap)};
+        --fd-space-day-summary-pulse-gap: #{fd-ui-style-spacing-token($style, day-summary-pulse-gap)};
 
         --fd-space-card-gap: #{fd-ui-style-spacing-token($style, card-gap)};
         --fd-space-card-padding-x: #{fd-ui-style-spacing-token($style, card-padding-x)};

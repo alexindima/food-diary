@@ -3,7 +3,7 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-day-summary-empty-gap);
     min-height: 0;
     height: 100%;
     text-align: center;
@@ -65,7 +65,7 @@ svg {
     p {
         font-size: var(--fd-text-body-micro-size);
         line-height: 1.46;
-        margin: var(--fd-space-xs) auto 0;
+        margin: var(--fd-space-day-summary-content-gap) auto 0;
         color: var(--sub);
         max-width: 224px;
     }
@@ -74,7 +74,7 @@ svg {
 @container day (534px <= width < 688px) {
     :host {
         flex-direction: row;
-        gap: var(--fd-space-lg);
+        gap: var(--fd-space-day-summary-wide-gap);
         text-align: start;
     }
     .welcome-art {
@@ -88,7 +88,7 @@ svg {
 
 @container day (width < 534px) {
     :host {
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-day-summary-section-gap);
     }
     .welcome-art {
         width: 196px;
@@ -111,7 +111,7 @@ svg {
     }
     .copy p {
         max-width: 282px;
-        margin-block-start: var(--fd-space-xxs);
+        margin-block-start: var(--fd-space-day-summary-inline-gap);
     }
 }
 

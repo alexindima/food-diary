@@ -209,6 +209,15 @@ Use `--fd-space-meal-entry-*` for the composer and its projected actions. Use `-
 - Stylelint checks margins, padding, gaps and spacing overrides in `ai-input-bar.scss` and `ai-input-action-bar.scss` via `spacingTokenPrefixes`. Allow resets, automatic margins and the one-border overlap of the attached result panel. Add the same check when migrating another card.
 - Compare the dashboard at 555px and 556px in both styles. With 8px page gutters the container crosses 540px. The actions must stay on the second row at the same height until the layout changes at a container width of 620px.
 
+### Day summary and day pulse spacing
+
+Use `--fd-space-card-*` for shared card insets and headings, and `--fd-space-day-summary-*` for the chart, pulse, empty state and nutrient details. Keep the two UI styles in `fd-ui-style-spacing-token`. The summary and its loading skeleton share the `fd-day-summary-spacing` mixin from `design-tokens.scss`. It scopes layout formulas to the card. Keep tokens used by hints in the theme scope because the overlay renders outside the card.
+
+- Use the same chart inset and row gap in both layouts. The stacked chart and skeleton share `stacked-chart.layout`. Keep container units and percentage gaps in the tokens so they resolve against the consuming grid.
+- Keep the pulse track inset equal to half the slider thumb width. Changing the meal row padding must leave that alignment intact.
+- Stylelint checks the shared summary and dashboard skeleton styles. Use the themed spacing tokens directly, including in shorthand and button overrides. Template checks reject primitive spacing utilities.
+- Compare both styles on phones and desktop with zero, one and several meals. Include the nutrient details, the loading state and the transition at 768px.
+
 ## Initial Page Loading
 
 Apply this pattern when adding or redesigning a data-driven SPA page.
