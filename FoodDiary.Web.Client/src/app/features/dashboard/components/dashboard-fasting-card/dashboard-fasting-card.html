@@ -20,7 +20,7 @@
     } @else {
         <div class="dashboard-fasting-card__scene">
             <fd-fasting-panorama [minuteOfDay]="minuteOfDay()" [eating]="phase.eating" />
-            <header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+            <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
                 <h3
                     class="fd-ui-card-title fd-row fd-align-center fd-gap-xs"
                     [class.dashboard-fasting-card__cycle]="current?.planType === 'Cyclic'"

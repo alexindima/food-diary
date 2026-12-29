@@ -76,7 +76,7 @@ body.fd-scroll-lock {
 
     // Move a 44px row only as far as the 2px Modern inset allows.
     // Shift the visible content the remaining 4px inside the touch target.
-    .fd-compact-cards .fd-card-action-heading:has(:where(fd-ui-button, a, fd-skeleton):not([hidden])) {
+    .fd-compact-cards .fd-card-action-heading:has(:where(fd-ui-button, a, fd-skeleton):not([hidden]), > :where(button):not([hidden])) {
         margin-block: calc(-1 * var(--fd-space-micro)) var(--fd-space-micro);
         --title-shift: calc(-1 * var(--fd-space-xxs));
     }

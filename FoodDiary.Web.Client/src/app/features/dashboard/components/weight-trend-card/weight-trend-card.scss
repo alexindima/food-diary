@@ -165,9 +165,16 @@
 
 @media #{variables.$media-phone} {
     .weight-trend-card {
-        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        padding: 0 var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+
+        // Keep the raised close button inside the editor's scrollable area.
+        fd-measurement-panel {
+            padding-block-start: var(--fd-space-card-action-top);
+        }
 
         &__overview {
+            margin-block-start: var(--fd-space-card-action-top);
+
             // The editor needs a header, stepper, Save, caption and two lines of feedback.
             min-block-size: calc(3 * var(--fd-size-control-touch) + 3.5rem + 4 * var(--fd-space-card-heading-gap));
         }

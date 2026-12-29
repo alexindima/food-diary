@@ -100,7 +100,7 @@ fd-ui-emoji-picker {
 
 @media #{variables.$media-phone} {
     .quick-check {
-        padding: var(--fd-space-card-action-top) var(--panel-padding) var(--fd-space-card-action-bottom);
+        padding: var(--fd-space-card-action-top) var(--panel-padding) calc(var(--fd-space-card-padding-y) - var(--check-in-inset));
         gap: var(--fd-space-micro);
     }
     .quick-check__scales {
