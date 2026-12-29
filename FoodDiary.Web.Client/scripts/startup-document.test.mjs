@@ -125,7 +125,8 @@ test('serves Food Diary Local install metadata only in the live phone preview', 
     const { build, serve } = workspace.projects['food-diary-web-client'].architect;
     const server = serve.configurations.local;
     assert.equal(server.buildTarget, 'food-diary-web-client:build:local');
-    assert.equal(server.host, 'localhost');
+    assert.deepEqual(server.allowedHosts, ['localhost', '127.0.0.1'], 'Local SSR must accept both desktop hostnames.');
+    assert.equal(server.host, '127.0.0.1');
     assert.equal(serve.options.port, 4200);
     assert.equal(server.hmr, true);
     assert.equal(server.liveReload, true);

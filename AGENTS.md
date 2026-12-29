@@ -116,9 +116,9 @@ report that distinction and use the documented Wiki CLI fallback while fixing
 the connection. Do not infer a server failure from non-use or a missing catalog.
 
 - In this repository, requests such as "перейди к локальной разработке", "запусти локально", or "открой локальное приложение" mean preparing and running the complete local application.
-- Build the frontend with `npm run build` in `FoodDiary.Web.Client`, then run its development server with `npm start`.
-- Run the backend with `dotnet run --project FoodDiary.Web.Api`.
-- Verify that the frontend is available at `http://localhost:4200` and that it can communicate with the backend before reporting readiness.
+- For normal local development, follow `.agents/skills/fooddiary-local-runtime/SKILL.md`. Build with `npm run build` in `FoodDiary.Web.Client` and use `npm run start:local` to serve both the desktop and the paired Food Diary Local PWA. The launcher reuses the ready local API on 5300 or starts it. Keep a single Angular server on port 4200 with live updates.
+- For "без телефона" use `npm run start:desktop`. Keep isolated QA tasks and explicit frontend-only `npm start` independent of the public tunnel.
+- Verify desktop-to-API connectivity at `http://localhost:4200` and report phone readiness separately. A Cloudflare outage should leave desktop development running. Preserve unrelated checkouts and their listeners.
 - Local sign-in credentials are stored outside the repository in `%USERPROFILE%\.codex\secrets\food-diary.local.md`. Read that file only when authentication is required; never print, log, copy, or commit its contents.
 
 ### Wiki feedback in every Codex session

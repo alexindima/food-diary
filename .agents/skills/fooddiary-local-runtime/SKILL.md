@@ -31,8 +31,10 @@ For "без телефона" use `npm --prefix FoodDiary.Web.Client run start:d
 With an existing session this disconnects only the phone. Desktop and phone
 use the same relative API paths and receive live updates from the same build.
 Use the desktop URL printed by the launcher and verify a real app API request.
-If another checkout occupies 4200, preserve it. When IPv6 localhost is occupied
-and IPv4 is free, pass `-- --ipv4` to explicitly bind to http://127.0.0.1:4200.
+Angular listens on 127.0.0.1 and accepts both localhost and 127.0.0.1.
+Readiness checks and the phone preview use the IPv4 address. If another checkout
+occupies [::1]:4200 and IPv4 is free, preserve it and pass `-- --ipv4` to use
+http://127.0.0.1:4200 for the desktop URL and the initial port check.
 Keep the port fixed and never route a different checkout through the tunnel.
 
 The named Cloudflare tunnel `fooddiary-local` must be free. This mode uses its own

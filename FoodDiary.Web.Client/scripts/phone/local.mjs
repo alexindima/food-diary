@@ -3,14 +3,13 @@ export function desktopUrl(ipv4 = false) {
 }
 
 export function angularArgs(frontend) {
-    const { hostname, port } = new URL(frontend);
+    const { port } = new URL(frontend);
     return [
         // Repeated Angular rebuilds can exhaust Node's default 4 GiB heap.
         '--max-old-space-size=12288',
         'node_modules/@angular/cli/bin/ng.js',
         'serve',
         '--configuration=local',
-        '--host=' + hostname,
         '--port=' + port,
     ];
 }

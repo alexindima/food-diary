@@ -15,6 +15,8 @@ const client = resolve(import.meta.dirname, '../..');
 const directory = join(homedir(), '.cloudflared', 'fooddiary-phone');
 const api = 'http://127.0.0.1:5300';
 const frontend = desktopUrl(process.argv.includes('--ipv4'));
+// Keep probes and the phone on the Angular listener even if localhost resolves to another checkout on ::1.
+const angularOrigin = desktopUrl(true);
 const runtime = createHash('sha256').update(client).digest('hex');
 const children = new Set();
 const localPage = 'http://' + localHost;
@@ -153,7 +155,7 @@ async function startFrontend() {
     if (await ready(frontend, () => true)) throw new Error(frontend + ' is occupied. Leave the other checkout running separately.');
     start(process.execPath, angularArgs(frontend), session.recoverFrontend);
     await waitFor(
-        frontend + '/assets/manifest.webmanifest',
+        angularOrigin + '/assets/manifest.webmanifest',
         async response => response.ok && (await response.json()).name === 'Food Diary',
     );
     console.log('Desktop ready at ' + frontend);
@@ -191,7 +193,7 @@ async function run() {
     }
     if (stopAll || stopPhoneOnly) return;
     mkdirSync(directory, { recursive: true, mode: 0o700 });
-    const preview = createPreview({ directory, frontend, api, onControl });
+    const preview = createPreview({ directory, frontend: angularOrigin, api, onControl });
     gateway = preview.gateway;
     await once(preview.pairing.listen(4217, '127.0.0.1'), 'listening');
     report(desktopOnly ? 'Starting desktop only.' : 'Starting desktop and phone at ' + origin);

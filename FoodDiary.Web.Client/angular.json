@@ -234,7 +234,8 @@
                         },
                         "local": {
                             "buildTarget": "food-diary-web-client:build:local",
-                            "host": "localhost",
+                            "host": "127.0.0.1",
+                            "allowedHosts": ["localhost", "127.0.0.1"],
                             "proxyConfig": "scripts/phone/proxy.json",
                             "hmr": true,
                             "liveReload": true

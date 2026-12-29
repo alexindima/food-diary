@@ -104,6 +104,7 @@ test('a failed Angular restart cannot expose another checkout through the phone 
 test('both loopback addresses use the fixed desktop port', () => {
     assert.equal(desktopUrl(), desktop);
     assert.equal(desktopUrl(true), 'http://127.0.0.1:4200');
+    assert.deepEqual(angularArgs(desktopUrl()), angularArgs(desktopUrl(true)), 'Both desktop URLs must use the same Angular listener.');
 });
 
 test('Node receives the larger heap limit before the Angular entry point', () => {
@@ -112,5 +113,5 @@ test('Node receives the larger heap limit before the Angular entry point', () =>
     assert.ok(entry > 0);
     const heap = execFileSync(process.execPath, [...args.slice(0, entry), '-p', "require('node:v8').getHeapStatistics().heap_size_limit"]);
     assert.ok(Number(heap) >= 12 * 1024 ** 3);
-    assert.deepEqual(args.slice(entry + 1), ['serve', '--configuration=local', '--host=127.0.0.1', '--port=4200']);
+    assert.deepEqual(args.slice(entry + 1), ['serve', '--configuration=local', '--port=4200']);
 });
