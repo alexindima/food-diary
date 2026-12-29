@@ -67,6 +67,8 @@ describe('Day summary', () => {
         expect(mode()).toBe('REPLAY');
         expect(get('.meal-heading').textContent).toContain('Meal 3');
         expect(get('.day-summary__calorie-value').textContent.replaceAll(/\D/g, '')).toBe('1001');
+        expect(get('.pulse-progress strong').textContent).toBe('111%');
+        expect(get('.pulse-progress').classList.contains('excess')).toBe(true);
         expect(get('.legend').hidden).toBe(false);
         expect(get('.legend-keys').textContent).toMatch(/DASHBOARD\.DAY_SUMMARY\.GOAL\s*DASHBOARD\.DAY_SUMMARY\.OVER/u);
         expect(get('.day-summary__nutrient-value strong').textContent).toContain('100');
@@ -74,6 +76,8 @@ describe('Day summary', () => {
 
     it('explains the chart beside its trigger without scrolling or replacing the daily pulse', () => {
         const { fixture, get, click, mode } = render({ ...DAY, dailyGoal: 0 });
+        expect(get('.pulse-progress strong').textContent.replaceAll(/\D/g, '')).toBe('1001');
+        expect(get('.pulse-progress').classList.contains('excess')).toBe(false);
         const side = get('.day-summary__details');
         const pulse = get('fd-day-summary-pulse');
         const scroll = vi.fn();
@@ -109,7 +113,9 @@ describe('Day summary', () => {
         expect(document.querySelector('[role="tooltip"]')).toBeNull();
         expect(mode()).toBe('REPLAY');
     });
+});
 
+describe('Day summary without playback', () => {
     it('keeps an empty day distinct from one zero-calorie meal, without a replay or extra action', () => {
         const data = { ...DAY, dailyConsumed: 0, meals: [], nutrientBars: null };
         const { fixture, get, host, click } = render(data);
@@ -128,6 +134,10 @@ describe('Day summary', () => {
         expect(host.querySelector('fd-day-summary-empty')).toBeNull();
         expect(get('.meal-heading').textContent).toContain('Meal 0');
         expect(get('.control').hidden).toBe(true);
+        click('.info button');
+        const singleHint = requiredItem(document.querySelectorAll<HTMLElement>('[role="tooltip"]'), 0);
+        expect(singleHint.textContent).not.toContain('DASHBOARD.DAY_SUMMARY.PULSE_HELP');
+        click('.info button');
     });
 
     it('keeps layout editing passive even when another widget seeks a meal', () => {
@@ -157,6 +167,7 @@ describe('Day playback', () => {
         fixture.detectChanges();
         expect(mode()).toBe('PLAY');
         expect(get('.day-summary__calorie-value').textContent).toContain('100');
+        expect(get('.pulse-progress strong').textContent).toBe('11%');
         click('.control button');
         vi.advanceTimersByTime(MID_TRANSITION_MS);
         fixture.detectChanges();

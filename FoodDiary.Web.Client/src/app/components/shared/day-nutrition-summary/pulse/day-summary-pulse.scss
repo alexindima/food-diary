@@ -331,8 +331,146 @@ input {
 }
 
 @container compact-day (width > 0) {
+    :host {
+        display: block;
+        --pulse-gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    }
+
+    // The compact heading already shows progress. One meal needs only its row.
+    .caption,
+    .trace.solo,
+    .amount span {
+        display: none;
+    }
+
+    .trace {
+        height: 73px;
+        margin-block: 0 var(--pulse-gap);
+    }
+
+    .meal {
+        display: grid;
+        align-items: center;
+        margin: 0;
+        padding: var(--fd-space-micro) var(--fd-space-xxs);
+        grid-template:
+            'prev name amount next' auto
+            'prev name count next' auto / auto minmax(0, 1fr) auto auto;
+        gap: var(--fd-space-micro) var(--pulse-gap);
+    }
+
+    .meal-heading {
+        grid-area: name;
+        min-width: 0;
+        gap: var(--fd-space-xxs);
+    }
+
+    .meal:where(:not(.solo)) .meal-heading {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0;
+
+        time {
+            grid-column: 2;
+            margin: 0;
+        }
+    }
+
+    .amount,
+    .solo .amount {
+        grid-area: amount;
+        justify-self: end;
+        padding: 0;
+        margin: 0;
+        border: 0;
+
+        strong {
+            font-size: var(--fd-text-body-sm-size);
+        }
+    }
+
+    .meal:not(.solo) .amount {
+        align-self: end;
+    }
+
+    .meal.solo {
+        grid-template:
+            'name amount' auto
+            'dish amount' auto / minmax(0, 1fr) auto;
+        gap: var(--fd-space-xxs);
+        padding: var(--fd-space-xs) calc(var(--fd-space-xs) + var(--fd-space-micro));
+    }
+
+    .dish {
+        grid-area: dish;
+        margin: 0;
+    }
+
     .pager {
+        display: contents;
+        --fd-button-width: var(--fd-size-control-touch);
+        --fd-button-min-width: var(--fd-size-control-touch);
+        --fd-button-height-explicit: var(--fd-size-control-touch);
         --fd-button-touch-min-size: var(--fd-size-control-touch);
+        --fd-button-outline-text-default: var(--accent);
+        --fd-button-outline-background-default: transparent;
+        --fd-button-outline-background-hover: transparent;
+        --fd-button-outline-background-active: transparent;
+        --fd-button-border-width: 0;
+
+        fd-ui-button:first-child {
+            grid-area: prev;
+        }
+
+        fd-ui-button:last-child {
+            grid-area: next;
+        }
+
+        span {
+            grid-area: count;
+            place-self: start end;
+        }
+    }
+}
+
+@container compact-day (width < 360px) or (width >= 688px) {
+    .meal:where(:not(.solo)) .meal-heading {
+        grid-template-columns: minmax(0, 1fr);
+
+        fd-ui-icon {
+            display: none;
+        }
+
+        time {
+            grid-column: 1;
+        }
+    }
+}
+
+@container compact-day (width >= 688px) {
+    .trace {
+        height: 119px;
+    }
+
+    .meal:not(.solo) {
+        padding-block: var(--fd-space-xs);
+        grid-template:
+            'prev name next' auto
+            'prev amount next' auto
+            'prev count next' auto / auto minmax(0, 1fr) auto;
+        text-align: center;
+    }
+
+    .meal.solo {
+        grid-template:
+            'name' auto
+            'dish' auto
+            'amount' auto / minmax(0, 1fr);
+    }
+
+    .amount,
+    .pager span {
+        justify-self: center;
     }
 }
 

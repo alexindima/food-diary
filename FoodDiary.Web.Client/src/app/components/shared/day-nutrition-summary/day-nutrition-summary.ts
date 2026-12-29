@@ -19,6 +19,7 @@ import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui
 
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
 import { DaySummaryChartComponent } from './chart/day-summary-chart';
+import { calculateDaySummaryPercent } from './day-nutrition-summary.utils';
 import type { DayNutritionSummaryData } from './day-summary.types';
 import { DaySummaryPlayback } from './day-summary-playback';
 import { DaySummaryDetailsComponent, type SummaryMetric } from './details/day-summary-details';
@@ -73,6 +74,18 @@ export class DayNutritionSummaryComponent {
     private observer?: IntersectionObserver;
 
     protected readonly playback = new DaySummaryPlayback(this.data);
+    protected readonly pulseProgress = computed(() => {
+        const { dailyGoal } = this.data();
+        const { calories } = this.playback.frame().values;
+        return dailyGoal > 0
+            ? {
+                  value: calculateDaySummaryPercent(calories, dailyGoal),
+                  symbol: '%',
+                  unit: 'DASHBOARD.DAY_SUMMARY.PULSE_OF_GOAL',
+                  excess: calories > dailyGoal,
+              }
+            : { value: calories, symbol: '', unit: 'MEAL_RING.UNIT', excess: false };
+    });
     protected readonly panel = signal<SummaryMetric['key'] | null>(null);
     protected readonly language = computed(() => this.translate.currentLang() ?? 'en');
     protected readonly time = computed(() => this.data().meals[this.playback.index()]?.time);

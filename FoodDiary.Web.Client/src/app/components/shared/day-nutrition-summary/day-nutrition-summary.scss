@@ -22,7 +22,8 @@
     }
 }
 
-[hidden] {
+[hidden],
+.pulse-progress {
     display: none;
 }
 
@@ -280,6 +281,48 @@
     .control {
         --fd-button-min-width: var(--fd-size-control-touch);
     }
+    .day-summary__details:has(fd-day-summary-pulse) {
+        gap: 0;
+
+        .heading {
+            flex-wrap: wrap;
+        }
+
+        .pulse-progress {
+            display: flex;
+        }
+
+        .control {
+            margin-inline-start: 0;
+        }
+
+        .body {
+            display: block;
+            flex: none;
+        }
+    }
+    .pulse-progress {
+        align-items: center;
+        gap: var(--fd-space-xxs);
+        margin-inline-start: auto;
+        color: var(--sub);
+        font-size: var(--fd-text-body-micro-size);
+        white-space: nowrap;
+
+        strong {
+            color: var(--ink);
+        }
+
+        &.excess strong {
+            color: var(--extra);
+        }
+
+        &.with-line::before {
+            content: '';
+            width: var(--fd-size-icon-xs);
+            border-block-start: var(--fd-border-width) dashed currentColor;
+        }
+    }
     .overview .heading {
         gap: 0;
     }
@@ -301,6 +344,11 @@
         gap: var(--fd-space-card-heading-gap);
     }
 
+    .day-summary__details:has(fd-day-summary-pulse) {
+        min-block-size: auto;
+        padding-block-start: 0;
+    }
+
     // The placeholder follows the empty pulse. Metric details still need room for their controls.
     .day-summary__details:has(fd-day-summary-empty),
     .day-summary__details--placeholder {
@@ -315,6 +363,21 @@
         .body {
             display: block;
             flex: none;
+        }
+    }
+}
+
+// In landscape the pulse sits beside the ring in a narrow column.
+@container compact-day (width >= 688px) {
+    .day-summary__details:has(fd-day-summary-pulse) {
+        .pulse-progress {
+            order: 1;
+            flex-basis: 100%;
+            justify-content: flex-end;
+        }
+
+        .control {
+            margin-inline-start: auto;
         }
     }
 }

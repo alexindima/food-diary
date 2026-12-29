@@ -25,7 +25,7 @@
             <ng-template #summaryHelp>
                 <span class="fd-stack fd-gap-xxs">
                     <span>{{ 'DASHBOARD.DAY_SUMMARY.RING_HELP' | translate }}</span>
-                    @if (data().meals.length) {
+                    @if (data().meals.length > 1) {
                         <span>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_HELP' | translate }}</span>
                     }
                 </span>
@@ -75,6 +75,15 @@
             <span class="current" [hidden]="!metric()"
                 >· {{ metric()?.value | localizedNumber: language() : 0 : 1 }} {{ metric()?.unit }}</span
             >
+            @let progress = pulseProgress();
+            <span
+                class="pulse-progress"
+                [class.excess]="progress.excess"
+                [class.with-line]="data().dailyGoal > 0 && data().meals.length > 1"
+            >
+                <strong>{{ progress.value | localizedNumber: language() }}{{ progress.symbol }}</strong>
+                {{ progress.unit | translate }}
+            </span>
             <fd-ui-button
                 #sideButton
                 class="control"
