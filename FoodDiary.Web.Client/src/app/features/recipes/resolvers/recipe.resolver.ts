@@ -1,34 +1,66 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import type { ResolveFn } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { NavigationStart, type RedirectCommand, type ResolveFn, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { catchError, filter, map, of, takeUntil } from 'rxjs';
 
 import type { Recipe } from '../../../shared/models/recipe.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RecipeService } from '../api/recipe.service';
+import { privateRecipeDraft } from '../lib/recipe-copy-draft';
 import { RecipeNavigationService } from '../lib/recipe-navigation.service';
 
-export const recipeResolver: ResolveFn<Recipe | null> = route => {
+export const recipeResolver: ResolveFn<Recipe> = route => {
     const recipeService = inject(RecipeService);
-    const navigationService = inject(RecipeNavigationService);
+    const navigation = inject(RecipeNavigationService);
+    const router = inject(Router);
+    const toast = inject(FdUiToastService);
+    const translate = inject(TranslateService);
 
-    const recipeId = route.paramMap.get('id');
-    if (recipeId === null || recipeId.trim().length === 0) {
-        void navigationService.navigateToRecipeListAsync();
-        return of(null);
+    const fail = (key = 'RECIPE_DETAIL.EDIT_UNAVAILABLE'): RedirectCommand => {
+        toast.error(translate.instant(key));
+        return navigation.rejectEditor(route.queryParams);
+    };
+    const offerCopy = (recipe: Recipe): RedirectCommand => {
+        if (privateRecipeDraft(recipe) === null) {
+            return fail('RECIPE_DETAIL.EDIT_IN_USE');
+        }
+        const redirect = navigation.rejectEditor(route.queryParams);
+        const listUrl = router.serializeUrl(redirect.redirectTo);
+        const leaveList = router.events.pipe(filter(event => event instanceof NavigationStart && event.url !== listUrl));
+        toast
+            .info(translate.instant('RECIPE_DETAIL.EDIT_IN_USE'), {
+                key: `recipe-in-use-${recipe.id}`,
+                action: translate.instant('RECIPE_DETAIL.COPY_ACTION'),
+            })
+            .onAction()
+            .pipe(takeUntil(leaveList))
+            .subscribe(() => {
+                if (router.url === listUrl) {
+                    void navigation.navigateToRecipeCopyAsync(recipe.id);
+                }
+            });
+        return redirect;
+    };
+    const recipeId = route.paramMap.get('id')?.trim();
+    if (recipeId === undefined || recipeId.length === 0) {
+        return fail();
     }
 
-    return recipeService.getById(entityId<'recipe'>(recipeId), false).pipe(
+    return recipeService.getForEdit(entityId<'recipe'>(recipeId)).pipe(
         map(recipe => {
-            if (recipe === null || !recipe.isOwnedByCurrentUser || recipe.usageCount > 0) {
-                void navigationService.navigateToRecipeListAsync();
-                return null;
+            if (recipe?.isOwnedByCurrentUser !== true) {
+                return fail();
             }
-
-            return recipe;
+            return recipe.usageCount === 0 ? recipe : offerCopy(recipe);
         }),
-        catchError(() => {
-            void navigationService.navigateToRecipeListAsync();
-            return of(null);
+        catchError((error: unknown) => {
+            const unavailable =
+                error instanceof HttpErrorResponse &&
+                [HTTP_STATUS.NotFound, HTTP_STATUS.Forbidden, HTTP_STATUS.BadRequest].includes(error.status);
+            return of(unavailable ? fail() : fail('RECIPE_DETAIL.EDIT_LOAD_ERROR'));
         }),
     );
 };

@@ -182,6 +182,13 @@ describe('RecipeService reads', () => {
         req.flush('Not Found', { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
         await expect(pending).resolves.toBeNull();
     });
+
+    it.each([HttpStatusCode.NotFound, HttpStatusCode.ServiceUnavailable])('preserves the failed editor read status %s', async status => {
+        const pending = firstValueFrom(service.getForEdit(MOCK_RECIPE.id));
+        const request = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/${MOCK_RECIPE.id}?includePublic=false` });
+        request.flush('Read failed', { status, statusText: 'Read failed' });
+        await expect(pending).rejects.toMatchObject({ status });
+    });
 });
 
 it('loads a private cooked recipe with ordered galleries and distinct ingredient quantities', async () => {

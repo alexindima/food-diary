@@ -1099,6 +1099,7 @@
         "ADDED_TO_SHOPPING_LIST": "Added to {{name}}",
         "SHOPPING_LIST_ERROR": "Could not add the ingredients to the shopping list. Please try again.",
         "COOK_MODE": {
+            "STEP_DONE": "Step completed",
             "EMPTY": "No cooking steps yet.",
             "PROGRESS": "Step {{current}} of {{total}}",
             "READY": "Ready to serve",
@@ -1109,6 +1110,14 @@
             "ADD_TO_MEAL": "Add to meal"
         },
         "ACTIONS": "Recipe actions",
+        "COPY_ACTION": "Make a copy",
+        "EDIT_IN_USE": "Recipe in use. Edit a copy instead.",
+        "EDIT_UNAVAILABLE": "This recipe was deleted or is no longer available for editing.",
+        "EDIT_LOAD_ERROR": "Could not load this recipe for editing. Please try again.",
+        "VERSION_CHANGED": "This recipe has changed. Reopen it to see the latest version.",
+        "ADD_MISSING": "Top up",
+        "SHOPPING_INCREASE": "Some ingredients were already added to “{{name}}”. You can add just the missing quantities.",
+        "SHOPPING_DECREASE": "More was added to “{{name}}” than you need now. Quantities in the list were left unchanged.",
         "CREATE_FROM": "Use as template",
         "MEAL_SHORT": "Add to meal",
         "PER_SERVING": "kcal / serving",

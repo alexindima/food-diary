@@ -49,6 +49,7 @@ let favoriteRecipeService: {
     remove: ReturnType<typeof vi.fn>;
 };
 let navigationService: {
+    refreshRequested: Subject<void>;
     navigateToRecipeAddAsync: ReturnType<typeof vi.fn>;
     navigateToRecipeCopyAsync: ReturnType<typeof vi.fn>;
     navigateToRecipeEditAsync: ReturnType<typeof vi.fn>;
@@ -93,6 +94,7 @@ beforeEach(() => {
     };
 
     navigationService = {
+        refreshRequested: new Subject<void>(),
         navigateToRecipeAddAsync: vi.fn().mockResolvedValue(true),
         navigateToRecipeCopyAsync: vi.fn().mockResolvedValue(true),
         navigateToRecipeEditAsync: vi.fn().mockResolvedValue(true),
@@ -750,6 +752,19 @@ describe('RecipeListFacade route failures', () => {
         expect(writeAsync).toHaveBeenCalledExactlyOnceWith({ ...current(), page: 1 }, { replaceUrl: true });
         expect(routedFacade.recipeData.isLoading()).toBe(false);
         expect(routedFacade.errorKey()).toBe(outcome === 'rejected' ? 'ERRORS.LOAD_FAILED_TITLE' : null);
+    });
+
+    it('refreshes the current selection when a stale edit is refused without leaving the list', () => {
+        const { routedFacade, current, writeAsync } = createRoutedList();
+        const request = vi.spyOn(routedFacade, 'requestView').mockImplementation(() => undefined);
+        navigationService.refreshRequested.next();
+        expect(request).toHaveBeenCalledExactlyOnceWith({
+            page: current().page,
+            limit: routedFacade.pageSize,
+            filters: expect.objectContaining({ search: current().search }) as unknown,
+            scope: current().scope,
+        });
+        expect(writeAsync).not.toHaveBeenCalled();
     });
 
     it('ignores failure of an older navigation after a new search is requested', async () => {

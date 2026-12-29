@@ -51,10 +51,17 @@ export class RecipeService {
     }
 
     public getById(id: RecipeId, includePublic = true): Observable<Recipe | null> {
-        return this.sdk.client.getRecipesById({ version: this.sdk.version, id, includePublic }).pipe(
-            map(value => sdkOptional(value, recipeFromSdk)),
-            catchError((error: unknown) => fallbackApiError('Get recipe error', error, null)),
-        );
+        return this.fetchRecipe(id, includePublic).pipe(catchError((error: unknown) => fallbackApiError('Get recipe error', error, null)));
+    }
+
+    public getForEdit(id: RecipeId): Observable<Recipe | null> {
+        return this.fetchRecipe(id, false);
+    }
+
+    private fetchRecipe(id: RecipeId, includePublic: boolean): Observable<Recipe | null> {
+        return this.sdk.client
+            .getRecipesById({ version: this.sdk.version, id, includePublic })
+            .pipe(map(value => sdkOptional(value, recipeFromSdk)));
     }
 
     public getRecent(limit?: number, includePublic = true): Observable<Recipe[]> {

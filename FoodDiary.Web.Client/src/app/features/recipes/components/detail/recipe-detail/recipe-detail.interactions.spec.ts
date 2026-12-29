@@ -85,7 +85,7 @@ async function renderDetailsAsync(data: Recipe): Promise<{
                     useValue: {
                         addAllAsync: addAll,
                         setScope: vi.fn(),
-                        isAdded: (): boolean => false,
+                        addedAmount: (): undefined => undefined,
                         target: signal(null),
                         busy: signal(false),
                         message: signal(null),
@@ -121,7 +121,14 @@ it('allows a used recipe to pass its localized nested servings to the shopping l
     expect(host.textContent).not.toContain('RECIPE_DETAIL.EDIT_BUTTON');
     expect(host.textContent).not.toContain('RECIPE_DETAIL.DELETE_BUTTON');
     button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
-    expect(addAll).toHaveBeenCalledExactlyOnceWith([{ index: 0, item: { name: 'Cooked rice', note: '2 portions', isChecked: false } }]);
+    expect(addAll).toHaveBeenCalledExactlyOnceWith([
+        {
+            index: 0,
+            requiredAmount: SERVINGS,
+            portionNote: expect.any(Function) as unknown,
+            item: { name: 'Cooked rice', note: '2 portions', isChecked: false },
+        },
+    ]);
     expect(close).not.toHaveBeenCalled();
 
     button(host, 'COMMON.CLOSE').click();
@@ -174,7 +181,12 @@ it('localizes the summary quantity of a nested recipe and keeps the authored amo
     expect(amounts()).toEqual(['0,5 порции', authoredAmount]);
     button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
     expect(addAll).toHaveBeenCalledExactlyOnceWith([
-        { index: 0, item: { name: 'Cooked rice', note: '0.5 порции', isChecked: false } },
+        {
+            index: 0,
+            requiredAmount: halfServing,
+            portionNote: expect.any(Function) as unknown,
+            item: { name: 'Cooked rice', note: '0.5 порции', isChecked: false },
+        },
         { index: 1, item: { name: 'Salt', note: authoredAmount, isChecked: false } },
     ]);
     http.verify();
@@ -213,14 +225,13 @@ it('favorites a public recipe once before repaint and cancels the obsolete statu
     http.verify();
 });
 
-it('retries a failed publication refresh and shows the current owner photo after publication is withdrawn', async () => {
+it('retries a publication refresh without replacing the open recipe snapshot after a concurrent edit', async () => {
     const oldAsset = entityId<'image-asset'>('bdcd39fc-f901-4b09-864f-3f70e581ace9');
     const newAsset = entityId<'image-asset'>('22404104-99f8-4ca4-8da6-674c00ea4053');
     const oldPreview = 'data:image/webp;base64,UklGRg==';
-    const newPreview = 'data:image/png;base64,iVBORw0KGgo=';
     const note = 'Please use a photo of the finished dish.';
     const submitted = recipe({ imageAssetId: oldAsset, publicationStatus: 'ChangesRequested', publicationReason: note });
-    const { fixture, host, http } = await renderDetailsAsync(submitted);
+    const { fixture, host, http, addAll, close } = await renderDetailsAsync(submitted);
     const status = (): string | undefined => host.querySelector('fd-recipe-publication-notice [role="status"]')?.textContent;
     const cover = (): string | null | undefined => host.querySelector('fd-public-recipe-gallery .gallery-cover img')?.getAttribute('src');
     const recipeUrl = `${environment.apiUrls.recipes}/${RECIPE_ID}?includePublic=false`;
@@ -259,9 +270,9 @@ it('retries a failed publication refresh and shows the current owner photo after
     expect(status()).not.toContain(failedMessage);
     retry.flush({
         id: submitted.id,
-        name: submitted.name,
+        name: 'New recipe title',
         createdAt: submitted.createdAt,
-        servings: submitted.servings,
+        servings: submitted.servings + 1,
         usageCount: submitted.usageCount,
         isOwnedByCurrentUser: true,
         isNutritionAutoCalculated: true,
@@ -273,13 +284,16 @@ it('retries a failed publication refresh and shows the current owner photo after
     fixture.detectChanges();
     expect(status()).toBeUndefined();
     expect(refresh.isConnected).toBe(false);
-    expect(cover()).toBeUndefined();
-
-    http.expectOne({ method: 'GET', url: `${environment.apiUrls.images}/${newAsset}/content` }).flush({
-        dataUrl: newPreview,
-    } satisfies OwnedImageContentHttpResponse);
-    await waitForAsyncTasksAsync();
-    fixture.detectChanges();
-    expect(cover()).toBe(newPreview);
+    expect(host.querySelector('.recipe-detail > [aria-live="polite"]:not([hidden])')?.textContent).toContain(
+        'RECIPE_DETAIL.VERSION_CHANGED',
+    );
+    expect(cover()).toBe(oldPreview);
+    expect(host.querySelector('h2')?.textContent).toContain(submitted.name);
+    expect(host.querySelector('fd-recipe-cooking-checklist')?.textContent).toContain('Serve the stew with cooked rice.');
+    expect(host.querySelector('fd-recipe-detail-ingredient-preview')?.textContent).toContain('Cooked rice');
+    button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
+    expect(addAll.mock.calls[0]?.[0][0]?.item.note).toBe('2 portions');
+    button(host, 'RECIPE_DETAIL.MEAL_SHORT').click();
+    expect(close).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: submitted.id, action: 'AddToMeal' }));
     http.verify();
 });

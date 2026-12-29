@@ -20531,7 +20531,7 @@
               "Location": "query",
               "Required": false,
               "Type": "string",
-              "MaxLength": 128
+              "MaxLength": 256
             },
             {
               "Name": "SortBy",

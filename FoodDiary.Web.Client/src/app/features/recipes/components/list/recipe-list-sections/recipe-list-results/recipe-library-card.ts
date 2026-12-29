@@ -46,7 +46,7 @@ export class RecipeLibraryCardComponent {
     protected readonly locale = injectCurrentLanguage();
     protected readonly gallery = injectRecipeGallery(this.recipe);
     protected readonly failed = linkedSignal({ source: this.gallery.displayImage, computation: () => false });
-    protected readonly placeholder = computed(() => recipeIllustration(this.recipe().category));
+    protected readonly placeholder = computed(() => recipeIllustration(this.recipe().category, this.recipe().id));
     protected readonly savedLabel = computed(() =>
         this.recipe().isFavorite === true ? 'RECIPE_DETAIL.REMOVE_FAVORITE' : 'RECIPE_DETAIL.ADD_FAVORITE',
     );

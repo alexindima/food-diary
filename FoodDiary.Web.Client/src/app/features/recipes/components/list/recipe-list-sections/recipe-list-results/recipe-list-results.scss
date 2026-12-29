@@ -9,6 +9,7 @@
 .recent-recipes__item {
     display: flex;
     align-items: center;
+    gap: var(--fd-space-xs);
     flex: 1 1 0;
     min-width: 0;
     padding: var(--fd-space-sm);
@@ -69,27 +70,30 @@
     background: var(--fd-bg-brand-tint-medium);
 }
 @media #{variables.$media-compact} {
+    .recent-recipes {
+        display: flex;
+        gap: var(--fd-space-sm);
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: var(--fd-space-xxs);
+        overscroll-behavior-inline: contain;
+        scrollbar-width: none;
+    }
     .recent-recipes__item {
-        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+        flex: 1 0 min(86%, 21rem);
+        scroll-snap-align: start;
     }
-    .recent-recipes__image {
-        display: none;
+    .recent-recipes__open {
+        gap: var(--fd-space-xs);
     }
-    .recent-recipes__copy {
-        font-size: var(--fd-text-helper-size);
-        strong {
-            white-space: normal;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-        }
+    .recent-recipes__copy strong {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
     .fd-ui-meta-text {
         font-size: var(--fd-text-helper-size);
-    }
-}
-@media (max-width: 355px) {
-    .recent-recipes {
-        grid-template-columns: minmax(0, 1fr);
     }
 }

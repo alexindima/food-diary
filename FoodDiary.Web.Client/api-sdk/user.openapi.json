@@ -44738,7 +44738,7 @@
                         "in": "query",
                         "name": "Search",
                         "schema": {
-                            "maxLength": 128,
+                            "maxLength": 256,
                             "type": "string"
                         }
                     },

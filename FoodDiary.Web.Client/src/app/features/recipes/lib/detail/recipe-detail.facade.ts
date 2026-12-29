@@ -26,15 +26,16 @@ export class RecipeDetailFacade {
     private readonly translateService = inject(TranslateService);
     private readonly toast = inject(FdUiToastService);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly requestedPublication = signal<{ id: Recipe['id'] } | undefined>(undefined);
+    private readonly requestedPublication = signal<{ recipe: Recipe } | undefined>(undefined);
     private readonly publication = rxResource({
         params: this.requestedPublication,
         stream: ({ params, abortSignal }) =>
-            this.recipeService.getById(params.id, false).pipe(
+            this.recipeService.getById(params.recipe.id, false).pipe(
                 take(1),
                 map(latest => {
                     if (latest !== null && !abortSignal.aborted && this.requestedPublication() === params) {
-                        this.refreshedRecipe.set(latest);
+                        // The open dialog keeps one recipe snapshot for cooking, shopping and the meal draft.
+                        this.versionChanged.set(recipeContent(params.recipe) !== recipeContent(latest));
                         this.publicationStatus.set(
                             latest.publicationStatus ?? (latest.visibility === RecipeVisibility.Public ? 'Published' : null),
                         );
@@ -47,7 +48,7 @@ export class RecipeDetailFacade {
 
     public readonly isFavorite = signal(false);
     public readonly isFavoriteLoading = signal(false);
-    public readonly refreshedRecipe = signal<Recipe | null>(null);
+    public readonly versionChanged = signal(false);
     public readonly publicationStatus = signal<RecipePublicationStatus | 'Published' | null>(null);
     public readonly publicationReason = signal<string | null>(null);
     public readonly publicationLoading = this.publication.isLoading;
@@ -78,7 +79,7 @@ export class RecipeDetailFacade {
         this.notifyFavoriteChange = onFavoriteChange;
         this.requestedPublication.set(undefined);
         this.publication.set(undefined);
-        this.refreshedRecipe.set(null);
+        this.versionChanged.set(false);
         this.publicationStatus.set(recipe.publicationStatus ?? null);
         this.publicationReason.set(recipe.publicationReason ?? null);
         this.stopFavoriteCheck();
@@ -99,7 +100,7 @@ export class RecipeDetailFacade {
         if (this.publicationLoading()) {
             return;
         }
-        this.requestedPublication.set({ id: recipe.id });
+        this.requestedPublication.set({ recipe });
     }
 
     public close(recipe: Recipe): void {
@@ -212,4 +213,36 @@ export class RecipeDetailFacade {
             cancelLabel: this.translateService.instant('CONFIRM_DELETE.CANCEL'),
         };
     }
+}
+
+// The editor revision includes publication status. Compare the actual displayed content instead.
+function recipeContent(recipe: Recipe): string {
+    return JSON.stringify([
+        recipe.name,
+        recipe.description,
+        recipe.comment,
+        recipe.category,
+        recipe.prepTime,
+        recipe.cookTime,
+        recipe.servings,
+        recipe.servingRevision,
+        recipe.totalCalories,
+        recipe.totalProteins,
+        recipe.totalFats,
+        recipe.totalCarbs,
+        recipe.totalFiber,
+        recipe.totalAlcohol,
+        recipe.isNutritionAutoCalculated,
+        recipe.manualCalories,
+        recipe.manualProteins,
+        recipe.manualFats,
+        recipe.manualCarbs,
+        recipe.manualFiber,
+        recipe.manualAlcohol,
+        recipe.missingIngredientCount,
+        recipe.imageAssetId,
+        recipe.imageUrl,
+        recipe.images ?? [],
+        recipe.steps,
+    ]);
 }

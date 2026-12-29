@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCheckboxComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiImagePreviewDialogComponent } from 'fd-ui-kit/image-preview-dialog/fd-ui-image-preview-dialog';
@@ -12,8 +13,6 @@ import { capitalizeFirstLetter } from '../../../../../shared/lib/text-display.ut
 import type { Recipe, RecipeIngredient, RecipeStep } from '../../../../../shared/models/recipe.data';
 import { cookingMeasurement } from '../../../lib/detail/recipe-cooking-amounts';
 
-const PERCENT_SCALE = 100;
-
 type CookModeIngredientView = {
     name: string;
     amount: number | string;
@@ -22,7 +21,7 @@ type CookModeIngredientView = {
 
 @Component({
     selector: 'fd-recipe-cook-mode',
-    imports: [TranslatePipe, FdUiButtonComponent, LocalizedNumberPipe],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiCheckboxComponent, LocalizedNumberPipe],
     templateUrl: './recipe-cook-mode.html',
     styleUrl: './recipe-cook-mode.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,9 +30,11 @@ export class RecipeCookModeComponent {
     private readonly dialogService = inject(FdUiDialogService);
     public readonly recipe = input.required<Recipe>();
     public readonly servings = input<number>();
+    public readonly currentStepIndex = model(0);
+    public readonly checked = input<ReadonlySet<string>>(new Set());
+    public readonly stepChanged = output<{ id: string; done: boolean }>();
 
     protected readonly language = injectCurrentLanguage();
-    protected readonly currentStepIndex = signal(0);
     protected readonly steps = computed(() => [...this.recipe().steps].sort((a, b) => a.stepNumber - b.stepNumber));
     protected readonly stepCount = computed(() => this.steps().length);
     protected readonly currentStep = computed<RecipeStep | null>(() => this.steps().at(this.currentStepIndex()) ?? null);
@@ -50,16 +51,15 @@ export class RecipeCookModeComponent {
         }),
     );
     protected readonly stepPhotos = computed(() => this.stepPreviews.urls().filter((url): url is string => url !== null));
-    protected readonly progressPercent = computed(() => {
-        const count = this.stepCount();
-        return count > 0 ? ((this.currentStepIndex() + 1) / count) * PERCENT_SCALE : 0;
+    protected readonly stepDone = computed(() => {
+        const step = this.currentStep();
+        return step !== null && this.checked().has(step.id);
     });
     protected readonly ingredients = computed<CookModeIngredientView[]>(() =>
         this.buildIngredientViews(this.currentStep()?.ingredients ?? []),
     );
     protected readonly canGoBack = computed(() => this.currentStepIndex() > 0);
     protected readonly canGoNext = computed(() => this.currentStepIndex() < this.stepCount() - 1);
-    protected readonly isDone = computed(() => this.stepCount() > 0 && !this.canGoNext());
 
     protected previewPhoto(index: number, photos: readonly string[]): void {
         this.dialogService.open(FdUiImagePreviewDialogComponent, {

@@ -180,10 +180,14 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             query = query.AsNoTracking().Where(r => (r.ManualCalories ?? r.TotalCalories ?? 0) <= filters.CaloriesTo.Value);
         }
 
-        if (filters.HasImage.HasValue) {
-            query = filters.HasImage.Value
-                ? query.AsNoTracking().Where(r => r.ImageUrl != null || r.ImageAssetId != null)
-                : query.AsNoTracking().Where(r => r.ImageUrl == null && r.ImageAssetId == null);
+        if (filters.HasImage is { } hasImage) {
+            // The card falls back to gallery and step photos. Only the owner can preview
+            // a managed asset that has no URL. Apply the same predicate before paging.
+            query = query.AsNoTracking().Where(r => (
+                !string.IsNullOrWhiteSpace(r.ImageUrl) || (r.UserId == viewer && r.ImageAssetId != null) ||
+                r.Images.Any() || r.Steps.Any(step =>
+                    !string.IsNullOrWhiteSpace(step.ImageUrl) || (r.UserId == viewer && step.ImageAssetId != null) ||
+                    step.Images.Any())) == hasImage);
         }
 
         return query;

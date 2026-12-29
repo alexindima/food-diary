@@ -5,24 +5,32 @@ import { cookingAmount } from './recipe-cooking-amounts';
 
 const MAX_SHOPPING_AMOUNT = 1_000_000;
 
+type RecipeShoppingItem = {
+    index: number;
+    item: ShoppingListItemDto;
+    requiredAmount?: number;
+    portionNote?: (amount: number) => string;
+};
+
 export function buildRecipeShoppingItems(
     recipe: Recipe,
     translate: (key: string) => string,
     servings = recipe.servings,
-): Array<{ index: number; item: ShoppingListItemDto }> {
+): RecipeShoppingItem[] {
     return recipe.steps
         .flatMap(step => step.ingredients)
-        .flatMap((ingredient, index) => {
-            const item = toShoppingItem(ingredient, translate, cookingAmount(ingredient, servings, recipe.servings));
-            return item === null ? [] : [{ index, item }];
+        .flatMap((ingredient, index): RecipeShoppingItem[] => {
+            const entry = toShoppingItem(index, ingredient, translate, cookingAmount(ingredient, servings, recipe.servings));
+            return entry === null ? [] : [entry];
         });
 }
 
 function toShoppingItem(
+    index: number,
     ingredient: RecipeIngredient,
     translate: (key: string) => string,
     scaledAmount: number,
-): ShoppingListItemDto | null {
+): RecipeShoppingItem | null {
     const name = ingredientName(ingredient);
     if (name.length === 0) {
         return null;
@@ -30,18 +38,24 @@ function toShoppingItem(
 
     const item = { name, isChecked: false };
     if (typeof ingredient.textName === 'string') {
-        return { ...item, note: ingredient.amountText?.trim() ?? null };
+        return { index, item: { ...item, note: ingredient.amountText?.trim() ?? null } };
     }
 
     const amount = shoppingAmount(scaledAmount);
-    const productId = ingredient.productId ?? null;
-    if (productId !== null) {
-        return { ...item, productId, amount, unit: ingredient.productBaseUnit ?? null };
+    const productId = ingredient.productId;
+    if (typeof productId === 'string') {
+        return {
+            index,
+            requiredAmount: amount ?? undefined,
+            item: { ...item, productId, amount, unit: ingredient.productBaseUnit ?? null },
+        };
     }
 
-    const note =
-        amount === null || typeof ingredient.nestedRecipeId !== 'string' ? null : `${amount} ${translate(resolveServingsUnitKey(amount))}`;
-    return { ...item, note };
+    if (amount === null || typeof ingredient.nestedRecipeId !== 'string') {
+        return { index, item: { ...item, note: null } };
+    }
+    const portionNote = (quantity: number): string => `${quantity} ${translate(resolveServingsUnitKey(quantity))}`;
+    return { index, requiredAmount: amount, portionNote, item: { ...item, note: portionNote(amount) } };
 }
 
 function ingredientName(ingredient: RecipeIngredient): string {

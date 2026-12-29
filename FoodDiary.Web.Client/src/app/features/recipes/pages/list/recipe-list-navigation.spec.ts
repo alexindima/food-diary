@@ -37,7 +37,7 @@ beforeEach(() => {
             { provide: RecipeService, useValue: { queryOverview } },
             { provide: FavoriteRecipeService, useValue: {} },
             { provide: QuickMealService, useValue: {} },
-            { provide: RecipeNavigationService, useValue: {} },
+            { provide: RecipeNavigationService, useValue: { refreshRequested: new Subject<void>() } },
             { provide: FdUiDialogService, useValue: {} },
             { provide: ViewportService, useValue: { isMobile: signal(false) } },
         ],

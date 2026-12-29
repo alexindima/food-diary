@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.Enums;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 using FluentValidation;
 using FoodDiary.Application.Contracts.Common.Validation;
 
@@ -6,6 +7,7 @@ namespace FoodDiary.Modules.Recipes.Application.Queries.GetRecipesOverview;
 
 public sealed class GetRecipesOverviewQueryValidator : AbstractValidator<GetRecipesOverviewQuery> {
     public GetRecipesOverviewQueryValidator() {
+        RuleFor(x => x.Search).MaximumLength(Recipe.NameMaxLength).WithErrorCode("Validation.Invalid");
         RuleFor(x => x.Scope).Must(scope => scope is null or "mine" or "favorites" or "recent").WithErrorCode("Validation.Invalid");
         RuleFor(x => x.SortBy).Must(sort => sort is "newest" or "fastest" or "name").WithErrorCode("Validation.Invalid");
         RuleFor(x => x.CaloriesFrom).Must(IsValidEnergy).WithErrorCode("Validation.Invalid");

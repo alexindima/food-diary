@@ -159,6 +159,11 @@
     background: var(--fd-bg-surface);
     box-shadow: var(--fd-shadow-sm);
 }
+.published {
+    padding: var(--fd-space-xs);
+    border-radius: var(--fd-radius-pill);
+    color: var(--fd-color-text-muted);
+}
 .review {
     color: var(--fd-color-notice-warning-action);
 }
@@ -213,6 +218,9 @@
         box-shadow: none;
         max-width: none;
     }
+    .published {
+        padding: 0;
+    }
     .star {
         top: 0;
         right: 0;
@@ -231,6 +239,13 @@
         --photo: clamp(4.5rem, 24vw, 7rem);
         --inset: var(--fd-space-card-padding-x);
         gap: var(--fd-space-xs);
+    }
+    .cookbook-card:not(.compact) .published {
+        position: absolute;
+        top: calc(var(--inset) + var(--fd-space-xxs));
+        left: calc(var(--inset) + var(--fd-space-xxs));
+        padding: var(--fd-space-xxs);
+        box-shadow: var(--fd-shadow-sm);
     }
     .cookbook-card.compact {
         --photo: clamp(3rem, 15vw, 4rem);
@@ -325,7 +340,8 @@
             display: inline;
         }
         .status {
-            display: inline;
+            display: inline-flex;
+            vertical-align: middle;
             margin-inline-start: var(--fd-space-xs);
         }
         h2 {

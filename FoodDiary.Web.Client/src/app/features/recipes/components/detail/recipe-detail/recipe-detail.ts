@@ -55,7 +55,7 @@ export class RecipeDetailComponent {
     private readonly translate = inject(TranslateService);
     private readonly recipeDetailFacade = inject(RecipeDetailFacade);
     protected readonly shopping = inject(ShoppingListAddFacade);
-    protected readonly illustration = recipeIllustration(this.recipe.category);
+    protected readonly illustration = recipeIllustration(this.recipe.category, this.recipe.id);
     protected readonly servings = signal(Math.max(1, this.recipe.servings));
     protected readonly atHome = signal<ReadonlySet<number>>(new Set());
     protected readonly shoppingItems = computed(() => {
@@ -63,9 +63,30 @@ export class RecipeDetailComponent {
         return buildRecipeShoppingItems(this.recipe, key => this.translate.instant(key), this.servings());
     });
     protected readonly needed = computed(() => this.shoppingItems().filter(({ index }) => !this.atHome().has(index)));
-    protected readonly shoppingItemsAdded = computed(
-        () => this.needed().length > 0 && this.needed().every(({ index }) => this.shopping.isAdded(index)),
+    private readonly shoppingAmounts = computed(() =>
+        this.needed().map(({ index, requiredAmount }) => ({
+            requested: requiredAmount ?? 0,
+            added: this.shopping.addedAmount(index),
+        })),
     );
+    protected readonly shoppingItemsAdded = computed(
+        () => this.needed().length > 0 && this.shoppingAmounts().every(({ requested, added }) => added !== undefined && added >= requested),
+    );
+    private readonly canTopUp = computed(() =>
+        this.shoppingAmounts().some(({ requested, added }) => added !== undefined && requested > added),
+    );
+    protected readonly shoppingLabel = computed(() =>
+        this.canTopUp() ? 'RECIPE_DETAIL.ADD_MISSING' : 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST',
+    );
+    protected readonly shoppingNotice = computed(() => {
+        if (this.canTopUp()) {
+            return 'RECIPE_DETAIL.SHOPPING_INCREASE';
+        }
+        if (this.shoppingAmounts().some(({ requested, added }) => added !== undefined && requested < added)) {
+            return 'RECIPE_DETAIL.SHOPPING_DECREASE';
+        }
+        return this.shoppingItemsAdded() ? 'RECIPE_DETAIL.ADDED_TO_SHOPPING_LIST' : '';
+    });
     protected readonly shoppingDisabledReason = computed(() =>
         this.needed().length === 0 ? 'RECIPE_DETAIL.ALL_AT_HOME' : 'PUBLIC_RECIPES.SHOPPING_ALL_ADDED',
     );
@@ -77,14 +98,14 @@ export class RecipeDetailComponent {
     protected readonly publicationReason = this.recipeDetailFacade.publicationReason;
     protected readonly publicationLoading = this.recipeDetailFacade.publicationLoading;
     protected readonly publicationRefreshFailed = this.recipeDetailFacade.publicationRefreshFailed;
+    protected readonly versionChanged = this.recipeDetailFacade.versionChanged;
     protected readonly favoriteIcon = computed(() => (this.isFavorite() ? 'star' : 'star_border'));
     protected readonly favoriteAriaLabelKey = computed(() =>
         this.isFavorite() ? 'RECIPE_DETAIL.REMOVE_FAVORITE' : 'RECIPE_DETAIL.ADD_FAVORITE',
     );
 
-    protected readonly mediaRecipe = computed(() => this.recipeDetailFacade.refreshedRecipe() ?? this.recipe);
     private readonly coverPreviews = injectImagePreviews(
-        computed(() => recipePhotoSources(this.mediaRecipe(), recipeUsesOwnerImagePreviews(this.mediaRecipe()))),
+        computed(() => recipePhotoSources(this.recipe, recipeUsesOwnerImagePreviews(this.recipe))),
     );
     protected readonly coverImages = computed(() => this.coverPreviews.urls().filter((url): url is string => url !== null));
     protected readonly viewModel = computed(() => {

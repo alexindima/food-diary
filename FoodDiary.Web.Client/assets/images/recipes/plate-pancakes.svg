@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -62 124 124">
+<circle cx="1" cy="3" r="56" fill="#d8e5f1"/><circle cx="0" cy="0" r="56" fill="#fff"/><circle cx="0" cy="0" r="49" fill="#fff3de"/>
+<circle cx="-6" cy="5" r="37" fill="#bc682a"/><circle cx="-6" cy="1" r="37" fill="#ffba5c"/><circle cx="5" cy="1" r="37" fill="#d67e2c"/><circle cx="5" cy="-3" r="37" fill="#ffd17b"/><circle cx="5" cy="-4" r="32" fill="#ffb445"/><path d="M-18-24Q-14-28-9-25T12-27Q31-26 21-15T22 0Q36 16 17 16T11 30Q10 38 1 30T-11 18Q-32 12-19-1T-18-24" fill="#de781b"/><g transform="translate(-2 1) rotate(-55) scale(1.14)"><g transform="translate(-11 3) rotate(0) scale(1)"><circle cx="0" cy="0" r="7.5" fill="#373f9a"/><circle cx="-1" cy="-1" r="6.4" fill="#465ac4"/><path d="M-3-4L0-2L3-4L2 0L4 2H0L-2 4L-3 1L-5-1L-2-2" fill="#263985"/><circle cx="-3" cy="-4" r="1" fill="#afc5f4"/></g>
+<g transform="translate(-2 -9) rotate(0) scale(1)"><circle cx="0" cy="0" r="7.5" fill="#373f9a"/><circle cx="-1" cy="-1" r="6.4" fill="#465ac4"/><path d="M-3-4L0-2L3-4L2 0L4 2H0L-2 4L-3 1L-5-1L-2-2" fill="#263985"/><circle cx="-3" cy="-4" r="1" fill="#afc5f4"/></g>
+<g transform="translate(2 4) rotate(0) scale(1)"><circle cx="0" cy="0" r="7.5" fill="#373f9a"/><circle cx="-1" cy="-1" r="6.4" fill="#465ac4"/><path d="M-3-4L0-2L3-4L2 0L4 2H0L-2 4L-3 1L-5-1L-2-2" fill="#263985"/><circle cx="-3" cy="-4" r="1" fill="#afc5f4"/></g>
+<g transform="translate(13 -5) rotate(0) scale(0.8)"><circle cx="0" cy="0" r="7.5" fill="#373f9a"/><circle cx="-1" cy="-1" r="6.4" fill="#465ac4"/><path d="M-3-4L0-2L3-4L2 0L4 2H0L-2 4L-3 1L-5-1L-2-2" fill="#263985"/><circle cx="-3" cy="-4" r="1" fill="#afc5f4"/></g>
+<g transform="translate(7 10) rotate(104) scale(0.8)"><g transform="translate(0 0) rotate(-44) scale(1)"><path d="M0 0Q-14-13 3-24Q15-7 0 0" fill="#12ae72"/><path d="M0 0L3-18M1-8L-3-12" fill="none" stroke="#a4ef6c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(0 0) rotate(44) scale(0.8)"><path d="M0 0Q-14-13 3-24Q15-7 0 0" fill="#12ae72"/><path d="M0 0L3-18M1-8L-3-12" fill="none" stroke="#a4ef6c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</g>
+<g transform="translate(-30 24) rotate(0) scale(0.9)"><circle cx="0" cy="0" r="7.5" fill="#373f9a"/><circle cx="-1" cy="-1" r="6.4" fill="#465ac4"/><path d="M-3-4L0-2L3-4L2 0L4 2H0L-2 4L-3 1L-5-1L-2-2" fill="#263985"/><circle cx="-3" cy="-4" r="1" fill="#afc5f4"/></g>
+
+</svg>

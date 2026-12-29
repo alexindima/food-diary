@@ -12,6 +12,7 @@ import { environment } from '../environments/environment';
 import { requiredItem } from '../testing/required-item';
 import { provideTranslateTesting } from '../testing/translate-testing.module';
 import { routes } from './app.routes';
+import { FEATURE_ACTION_PROVIDERS } from './composition/feature-action.providers';
 import type { PublicSiteLocale } from './config/public-site-paths';
 import { PublicAuthDialogService } from './features/public/lib/public-auth-dialog.service';
 import { AuthService } from './services/auth.service';
@@ -397,6 +398,7 @@ function setupRouting(deferBlockBehavior = DeferBlockBehavior.Manual): RoutingFi
             provideTranslateTesting(),
             provideHttpClient(),
             provideHttpClientTesting(),
+            ...FEATURE_ACTION_PROVIDERS,
             { provide: AuthService, useValue: auth },
             { provide: PublicAuthDialogService, useValue: authDialog },
             { provide: NavigationService, useValue: navigation },

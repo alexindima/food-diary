@@ -128,7 +128,7 @@ const shoppingTarget = signal<{ name: string } | null>(null);
 const mockShopping = {
     setScope: vi.fn(),
     addAllAsync: vi.fn().mockResolvedValue(undefined),
-    isAdded: vi.fn(() => shoppingTarget() !== null),
+    addedAmount: vi.fn((index: number) => (shoppingTarget() === null ? undefined : [BASE_AMOUNT, SUGAR_AMOUNT, 0].at(index))),
     target: shoppingTarget,
     busy: signal(false),
     message: signal<string | null>(null),
@@ -230,9 +230,63 @@ describe('RecipeDetailComponent summary state', () => {
         expect(mockRecipe.servings).toBe(SERVINGS_COUNT);
         shopping.click();
         expect(mockShopping.addAllAsync).toHaveBeenCalledExactlyOnceWith([
-            { index: 1, item: { name: 'Sugar', productId: 'p2', amount: scaled, unit: 'G', isChecked: false } },
+            { index: 1, requiredAmount: scaled, item: { name: 'Sugar', productId: 'p2', amount: scaled, unit: 'G', isChecked: false } },
             { index: 2, item: { name: 'Salt', note: 'to taste', isChecked: false } },
         ]);
+    });
+});
+
+describe('RecipeDetailComponent cooking and shopping progress', () => {
+    it('shares explicit progress between checklist and guided mode and remembers the current step', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const click = (selector: string): void => {
+            const control = host.querySelector<HTMLElement>(`fd-recipe-cooking-checklist ${selector}`);
+            if (control === null) {
+                throw new Error(`Missing cooking control ${selector}`);
+            }
+            control.click();
+            fixture.detectChanges();
+        };
+        const mode = '> fd-ui-button button';
+        const progress = (): string | undefined => host.querySelector<HTMLElement>('.fd-ui-progress-fill')?.style.width;
+        const ready = (): boolean => host.querySelector('.ready:not([hidden])') !== null;
+        component['activeTab'].set('cook');
+        fixture.detectChanges();
+        click(mode);
+        click('.recipe-cook-mode__actions fd-ui-button:last-child button');
+        expect(progress()).toBe('0%');
+        expect(ready()).toBe(false);
+        click('fd-recipe-cook-mode input');
+        expect(progress()).toBe('50%');
+        click(mode);
+        expect(host.querySelector<HTMLInputElement>('li:last-child input')?.checked).toBe(true);
+        click('li:first-child input');
+        expect(progress()).toBe('100%');
+        expect(ready()).toBe(true);
+        click(mode);
+        expect(host.querySelector('.recipe-cook-mode__instruction')?.textContent).toContain('Season');
+        expect(host.querySelector<HTMLInputElement>('fd-recipe-cook-mode input')?.checked).toBe(true);
+        click('fd-recipe-cook-mode input');
+        expect(progress()).toBe('50%');
+        expect(ready()).toBe(false);
+    });
+
+    it('offers an explicit shopping top-up after increasing servings and keeps previous quantities when reducing', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const action = host.querySelector<HTMLButtonElement>('button[aria-label="RECIPE_DETAIL.ADD_TO_SHOPPING_LIST"]');
+        shoppingTarget.set({ name: 'Groceries' });
+        component['servings'].set(SERVINGS_COUNT - 1);
+        fixture.detectChanges();
+        expect(action?.disabled).toBe(true);
+        expect(host.textContent).toContain('RECIPE_DETAIL.SHOPPING_DECREASE');
+        component['servings'].set(SERVINGS_COUNT + 1);
+        fixture.detectChanges();
+        expect(action?.disabled).toBe(false);
+        expect(action?.getAttribute('aria-label')).toBe('RECIPE_DETAIL.ADD_MISSING');
+        expect(host.textContent).toContain('RECIPE_DETAIL.SHOPPING_INCREASE');
+        expect(mockShopping.addAllAsync).not.toHaveBeenCalled();
+        action?.click();
+        expect(mockShopping.addAllAsync).toHaveBeenCalledOnce();
     });
 });
 
@@ -245,8 +299,16 @@ describe('RecipeDetailComponent actions', () => {
 
         expect(mockShopping.setScope).toHaveBeenCalledWith(mockRecipe.id, mockRecipe.name);
         expect(mockShopping.addAllAsync).toHaveBeenCalledExactlyOnceWith([
-            { index: 0, item: { name: 'Flour', productId: 'p1', amount: BASE_AMOUNT, unit: 'G', isChecked: false } },
-            { index: 1, item: { name: 'Sugar', productId: 'p2', amount: SUGAR_AMOUNT, unit: 'G', isChecked: false } },
+            {
+                index: 0,
+                requiredAmount: BASE_AMOUNT,
+                item: { name: 'Flour', productId: 'p1', amount: BASE_AMOUNT, unit: 'G', isChecked: false },
+            },
+            {
+                index: 1,
+                requiredAmount: SUGAR_AMOUNT,
+                item: { name: 'Sugar', productId: 'p2', amount: SUGAR_AMOUNT, unit: 'G', isChecked: false },
+            },
             { index: 2, item: { name: 'Salt', note: 'to taste', isChecked: false } },
         ]);
         expect(mockDialogRef.close).not.toHaveBeenCalled();

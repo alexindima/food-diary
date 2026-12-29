@@ -24,7 +24,11 @@ describe('Recipe shopping-list ingredient projection', () => {
         const rows = buildRecipeShoppingItems(withSteps([beans, unavailable], [oldDressing]), translate);
 
         expect(rows).toEqual([
-            { index: 0, item: { name: 'Dried beans', isChecked: false, productId: 'product-beans', amount: 2, unit: null } },
+            {
+                index: 0,
+                requiredAmount: 2,
+                item: { name: 'Dried beans', isChecked: false, productId: 'product-beans', amount: 2, unit: null },
+            },
             { index: 2, item: { name: 'Herb dressing', isChecked: false, note: null } },
         ]);
         expect(translate).not.toHaveBeenCalled();
@@ -46,7 +50,12 @@ describe('Recipe shopping-list ingredient projection', () => {
         expect(rows).toEqual([
             { index: 0, item: { name: 'Parsley', isChecked: false, note: null } },
             { index: 1, item: { name: 'Black pepper', isChecked: false, note: 'to taste' } },
-            { index: 2, item: { name: 'Sourdough starter', isChecked: false, note: '1.5 servings' } },
+            {
+                index: 2,
+                requiredAmount: FRACTIONAL_SERVINGS,
+                portionNote: expect.any(Function) as unknown,
+                item: { name: 'Sourdough starter', isChecked: false, note: '1.5 servings' },
+            },
         ]);
         expect(translate).toHaveBeenCalledExactlyOnceWith('RECIPE_DETAIL.SUMMARY.SERVINGS_FEW');
     });
@@ -71,7 +80,11 @@ describe('Recipe shopping-list ingredient projection', () => {
         const rows = buildRecipeShoppingItems(withSteps([accepted, unmeasured, excessive]), translate);
 
         expect(rows).toEqual([
-            { index: 0, item: { name: 'Oats', isChecked: false, productId: 'product-oats', amount: MAXIMUM_LIST_AMOUNT, unit: 'g' } },
+            {
+                index: 0,
+                requiredAmount: MAXIMUM_LIST_AMOUNT,
+                item: { name: 'Oats', isChecked: false, productId: 'product-oats', amount: MAXIMUM_LIST_AMOUNT, unit: 'g' },
+            },
             { index: 1, item: { name: 'Salt', isChecked: false, productId: 'product-salt', amount: null, unit: null } },
             { index: 2, item: { name: 'Vegetable stock', isChecked: false, note: null } },
         ]);
@@ -95,9 +108,15 @@ it('recalculates nested serving plurals and item quantities from the original yi
     expect(rows).toEqual([
         {
             index: 0,
+            requiredAmount: originalAmount / recipe.servings,
             item: { name: 'Milk', productId: 'milk-product', amount: originalAmount / recipe.servings, unit: 'Ml', isChecked: false },
         },
-        { index: 1, item: { name: 'Starter', note: '1 serving', isChecked: false } },
+        {
+            index: 1,
+            requiredAmount: 1,
+            portionNote: expect.any(Function) as unknown,
+            item: { name: 'Starter', note: '1 serving', isChecked: false },
+        },
     ]);
     expect(translate).toHaveBeenCalledExactlyOnceWith('RECIPE_DETAIL.SUMMARY.SERVINGS_ONE');
     expect(milk.amount).toBe(originalAmount);

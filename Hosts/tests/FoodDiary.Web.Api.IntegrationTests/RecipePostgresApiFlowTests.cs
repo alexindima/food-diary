@@ -92,6 +92,20 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
         }
     }
 
+    [RequiresDockerFact]
+    public async Task RecipesOverview_AcceptsTheFullRecipeNameAndRejectsLongerSearchesAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        Guid ingredientId = (await CreateIngredientProductAsync(client)).Id;
+        string name = new('я', Recipe.NameMaxLength);
+        Guid recipeId = await CreateRecipeAsync(client, ingredientId, name);
+        string url = "/api/v1/recipes/overview?scope=mine&search=" + Uri.EscapeDataString(name);
+        JsonElement page = await client.GetFromJsonAsync<JsonElement>(url);
+        Assert.Equal(recipeId, Assert.Single(page["allRecipes"]["data"].EnumerateArray()).GetProperty("id").GetGuid());
+        using HttpResponseMessage response = await client.GetAsync(url + "a");
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     private static async Task<Guid> CreateRecipeAsync(HttpClient client, Guid ingredientId, string name) {
         HttpResponseMessage response = await client.PostAsJsonAsync(
             "/api/v1/recipes",

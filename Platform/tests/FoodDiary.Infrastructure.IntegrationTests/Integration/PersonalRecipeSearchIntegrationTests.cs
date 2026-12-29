@@ -1,6 +1,7 @@
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteRecipes;
+using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Entities;
@@ -15,6 +16,49 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class PersonalRecipeSearchIntegrationTests(PostgresDatabaseFixture fixture) {
+    [RequiresDockerFact]
+    public async Task Photos_IncludeCoverStepAndGalleryFallbacksAndPartitionTheListBeforePagingAsync() {
+        await using FoodDiaryDbContext context = await fixture.CreateDbContextAsync();
+        var owner = User.Create("gallery-owner@example.test", "hash");
+        var author = User.Create("gallery-author@example.test", "hash");
+        var asset = ImageAsset.Create(owner.Id, "gallery/photo.webp", "https://cdn.example.test/photo.webp");
+        var otherAsset = ImageAsset.Create(author.Id, "gallery/other.webp", "https://cdn.example.test/other.webp");
+        var blank = Recipe.Create(owner.Id, "A", 1, visibility: Visibility.Private);
+        blank.AddStep(1, "Mix");
+        var cover = Recipe.Create(owner.Id, "B", 1, imageUrl: asset.Url, visibility: Visibility.Private);
+        var withStep = Recipe.Create(owner.Id, "C", 1, visibility: Visibility.Private);
+        withStep.AddStep(1, "Mix");
+        withStep.AddStep(2, "Cook", imageUrl: asset.Url);
+        var gallery = Recipe.Create(owner.Id, "D", 1, visibility: Visibility.Private);
+        gallery.ReplaceImages([new RecipeImage(asset.Id, asset.Url, 0)]);
+        gallery.UpdateMedia(clearImageUrl: true, clearImageAssetId: true);
+        var withStepGallery = Recipe.Create(owner.Id, "E", 1, visibility: Visibility.Private);
+        RecipeStep step = withStepGallery.AddStep(1, "Cook");
+        step.ReplaceImages([new RecipeImage(asset.Id, asset.Url, 0)]);
+        step.Update("Mix");
+        var managed = Recipe.Create(owner.Id, "F", 1, visibility: Visibility.Private);
+        managed.AddStep(1, "Cook", imageAssetId: asset.Id);
+        var foreign = Recipe.Create(author.Id, "G", 1, visibility: Visibility.Public);
+        foreign.AddStep(1, "Cook", imageAssetId: otherAsset.Id);
+        context.AddRange(owner, author, asset, otherAsset, blank, cover, withStep, gallery, withStepGallery, managed, foreign);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var reader = new RecipeOverviewReadService(context);
+        var filters = new RecipeQueryFilters(Search: null, HasImage: true, SortBy: "name");
+        (IReadOnlyList<RecipeOverviewReadItem> photos, int total) = await reader.GetPagedAsync(owner.Id, includePublic: true, 1, 10, filters);
+        Assert.Equal(5, total);
+        Assert.Equal([cover.Id, withStep.Id, gallery.Id, withStepGallery.Id, managed.Id], photos.Select(row => row.Id));
+        (IReadOnlyList<RecipeOverviewReadItem> withoutPhotos, int emptyCount) = await reader.GetPagedAsync(
+            owner.Id, includePublic: true, 1, 10, filters with { HasImage = false });
+        Assert.Equal(2, emptyCount);
+        Assert.Equal([blank.Id, foreign.Id], withoutPhotos.Select(row => row.Id));
+        (IReadOnlyList<RecipeOverviewReadItem> page, int filtered) = await reader.GetPagedAsync(
+            owner.Id, includePublic: false, 2, 1, filters with { RecentIds = [blank.Id, withStepGallery.Id, managed.Id] });
+        Assert.Equal(2, filtered);
+        Assert.Equal(managed.Id, Assert.Single(page).Id);
+    }
+
     [RequiresDockerFact]
     public async Task Recent_VisibilityAndServingFiltersPrecedeLastUsedOrderAndPagingAsync() {
         await using FoodDiaryDbContext context = await fixture.CreateDbContextAsync();

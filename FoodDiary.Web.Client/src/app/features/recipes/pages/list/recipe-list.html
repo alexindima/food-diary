@@ -9,6 +9,7 @@
             inputMode="search"
             autocomplete="off"
             floatLabel="always"
+            [maximumLength]="searchLimit"
             [suffixButtonIcon]="model.search ? 'close' : undefined"
             [formField]="searchForm.search"
             [ariaLabel]="searchLabel"

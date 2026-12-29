@@ -33,6 +33,7 @@
             [refreshFailed]="publicationRefreshFailed()"
             (refreshRequested)="refreshPublication()"
         />
+        <span class="fd-ui-caption" aria-live="polite" [hidden]="!versionChanged()">{{ 'RECIPE_DETAIL.VERSION_CHANGED' | translate }}</span>
         <fd-recipe-detail-summary [recipe]="recipe" [detail]="viewModel()">
             @if (coverImages().length > 0) {
                 <fd-public-recipe-gallery [images]="coverImages()" [name]="recipe.name" />
@@ -58,10 +59,10 @@
             />
         </section>
         <section [hidden]="activeTab() !== 'cook'" [attr.aria-label]="'RECIPE_DETAIL.TABS.COOK' | translate">
-            <fd-recipe-cooking-checklist [recipe]="mediaRecipe()" [servings]="servings()" />
+            <fd-recipe-cooking-checklist [recipe]="recipe" [servings]="servings()" />
         </section>
-        <span role="status" class="fd-ui-caption" [hidden]="!shoppingItemsAdded()">{{
-            'RECIPE_DETAIL.ADDED_TO_SHOPPING_LIST' | translate: { name: shopping.target()?.name }
+        <span role="status" class="fd-ui-caption" [hidden]="!shoppingNotice()">{{
+            shoppingNotice() | translate: { name: shopping.target()?.name }
         }}</span>
         @if (!canModify) {
             <span class="fd-ui-caption">{{ warningMessage | translate }}</span>
@@ -74,12 +75,12 @@
                 variant="secondary"
                 icon="add_shopping_cart"
                 [loading]="shopping.busy()"
-                [ariaLabel]="'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST' | translate"
+                [ariaLabel]="shoppingLabel() | translate"
                 [disabled]="needed().length === 0 || shoppingItemsAdded()"
                 [disabledReason]="shoppingDisabledReason() | translate"
                 (click)="shopping.addAllAsync(needed())"
             >
-                <span class="recipe-detail__shop-label">{{ 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST' | translate }}</span>
+                <span class="recipe-detail__shop-label">{{ shoppingLabel() | translate }}</span>
             </fd-ui-button>
         }
         <fd-ui-button

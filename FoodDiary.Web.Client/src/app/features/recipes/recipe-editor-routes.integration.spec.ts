@@ -1,4 +1,4 @@
-import { Location, PlatformLocation } from '@angular/common';
+import { BrowserPlatformLocation, Location, PlatformLocation } from '@angular/common';
 import {
     type HttpInterceptorFn,
     type HttpRequest,
@@ -34,6 +34,7 @@ import type { RecipeHttpResponse } from '../../shared/api/sdk/generated/model/re
 import { recipeFromSdk } from '../../shared/api/sdk/recipe-sdk.mapper';
 import { DEVELOPMENT_SCREENS } from '../../shared/development/development-tools';
 import { LocalizationService } from '../../shared/i18n/localization.service';
+import { isRecord } from '../../shared/lib/unknown-value.utils';
 import { UserFacade } from '../../shared/lib/user.facade';
 import { type Recipe, type RecipeOverview, RecipeVisibility } from '../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../shared/models/recipe-ingredient';
@@ -129,6 +130,7 @@ beforeEach(() => {
                 provide: RecipeService,
                 useValue: {
                     getById: readRecipe,
+                    getForEdit: (id: Recipe['id']): ReturnType<RecipeService['getForEdit']> => readRecipe(id, false),
                     queryOverview: loadRecipes,
                     create: createRecipe,
                     deleteById: deleteRecipe,
@@ -2693,29 +2695,59 @@ function recipeName(harness: RouterTestingHarness): HTMLInputElement {
     return name;
 }
 
+async function openScrolledListAsync(recipeScroll: number): Promise<{
+    harness: RouterTestingHarness;
+    navigation: RecipeNavigationService;
+    router: Router;
+    location: Location;
+    listUrl: string;
+}> {
+    // The dialog strategy and router must consume the same history and popstate events.
+    const initialUrl = window.location.href;
+    const initialState: unknown = window.history.state;
+    onTestFinished(() => {
+        window.history.replaceState(initialState, '', initialUrl);
+    });
+    TestBed.overrideProvider(PlatformLocation, { useFactory: (): PlatformLocation => new BrowserPlatformLocation() });
+    const listUrl = '/recipes?search=Tomato&sortBy=name';
+    const harness = await RouterTestingHarness.create();
+    const navigation = TestBed.inject(RecipeNavigationService);
+    const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl(listUrl, { replaceUrl: true });
+    harness.detectChanges();
+    const location = TestBed.inject(Location);
+    const state = location.getState();
+    location.replaceState(router.url, '', { ...(isRecord(state) ? state : {}), recipeScroll });
+    return { harness, navigation, router, location, listUrl };
+}
+
 it('copies an in-use publication as a private draft and returns to the list without creating anything on cancel', async () => {
     const source: Recipe = { ...confirmedRecipe(), usageCount: 2, publicationStatus: 'Pending', publicationRevisionId: 'pending' };
     readRecipe.mockReturnValueOnce(of(source));
-    const listUrl = '/recipes?search=Tomato&sortBy=name';
-    const harness = await RouterTestingHarness.create(listUrl);
-    const navigation = TestBed.inject(RecipeNavigationService);
-    const router = TestBed.inject(Router);
-    const location = TestBed.inject(Location);
-    location.replaceState(router.url, '', { recipeScroll: 280 });
+    const scrollTop = 280;
+    const { harness, navigation, router, location, listUrl } = await openScrolledListAsync(scrollTop);
 
     await navigation.navigateToRecipeCopyAsync(source.id);
     harness.detectChanges();
     expect(router.url).toBe(`/recipes/${source.id}/copy?search=Tomato&sortBy=name`);
-    expect(location.getState()).toMatchObject({ recipeScroll: 280 });
+    expect(location.getState()).toMatchObject({ recipeScroll: scrollTop });
     expect(readRecipe).toHaveBeenCalledWith(source.id, true);
     expect(recipeName(harness).value).toBe(source.name);
     expect(recipeTextButton(harness.routeNativeElement, 'RECIPE_MANAGE.ADD_BUTTON')).toBeInstanceOf(HTMLButtonElement);
     expect(source.publicationStatus).toBe('Pending');
-    getButton(harness.routeNativeElement, '.recipe-manage__cancel-button button').click();
-    await vi.waitFor(() => {
-        expect(router.url).toBe(listUrl);
+    const returned = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+    let restored: unknown;
+    const off = TestBed.inject(PlatformLocation).onPopState(event => {
+        restored = event.state;
     });
-    expect(location.getState()).toMatchObject({ recipeScroll: 280 });
+    onTestFinished(off);
+    getButton(harness.routeNativeElement, '.recipe-manage__cancel-button button').click();
+    await returned;
+    expect(router.url).toBe(listUrl);
+    expect(router.lastSuccessfulNavigation()?.trigger).toBe('popstate');
+    expect(restored).toMatchObject({ recipeScroll: scrollTop });
+    expect(location.getState()).toMatchObject({ recipeScroll: scrollTop });
     expect(createRecipe).not.toHaveBeenCalled();
     expect(updateRecipe).not.toHaveBeenCalled();
 });
@@ -2788,19 +2820,17 @@ it('preserves the recipe query and scroll position after a normal edit', async (
     const source = confirmedRecipe();
     readRecipe.mockReturnValueOnce(of(source));
     updateRecipe.mockReturnValueOnce(of(source));
-    const listUrl = '/recipes?search=Tomato&sortBy=name';
-    const harness = await RouterTestingHarness.create(listUrl);
-    const router = TestBed.inject(Router);
-    const location = TestBed.inject(Location);
-    location.replaceState(router.url, '', { recipeScroll: 435 });
-    await TestBed.inject(RecipeNavigationService).navigateToRecipeEditAsync(source.id);
+    const scrollTop = 435;
+    const { harness, navigation, router, location, listUrl } = await openScrolledListAsync(scrollTop);
+    await navigation.navigateToRecipeEditAsync(source.id);
     harness.detectChanges();
     expect(router.url).toBe(`${EDIT_RECIPE}?search=Tomato&sortBy=name`);
+    const returned = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
     getButton(harness.routeNativeElement, 'button[type="submit"]').click();
-    await vi.waitFor(() => {
-        expect(router.url).toBe(listUrl);
-    });
-    expect(location.getState()).toMatchObject({ recipeScroll: 435 });
+    await returned;
+    expect(router.url).toBe(listUrl);
+    expect(router.lastSuccessfulNavigation()?.trigger).toBe('popstate');
+    expect(location.getState()).toMatchObject({ recipeScroll: scrollTop });
     expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(source.id, expect.objectContaining({ name: source.name }), source.revision);
     expect(createRecipe).not.toHaveBeenCalled();
 });

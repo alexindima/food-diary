@@ -1,17 +1,31 @@
 import type { RecipeCategory } from '../../../shared/models/recipe-category';
-const illustrations: Partial<Record<RecipeCategory, string>> = {
-    breakfast: '1',
-    soups: '6',
-    salads: '3',
-    main_courses: '2',
-    side_dishes: '5',
-    pasta: '0',
-    snacks: '1',
-    sandwiches: '2',
-    appetizers: '3',
+
+const HASH_FACTOR = 31;
+const illustrations: Record<RecipeCategory, readonly [string, ...string[]]> = {
+    other: ['4', '0', '1', '3', 'soup', 'pasta', 'waffle', 'toast'],
+    breakfast: ['1', '4', '6', 'waffle', 'toast'],
+    soups: ['soup', 'tomato'],
+    salads: ['3', 'avocado'],
+    main_courses: ['2', '0', 'pasta'],
+    side_dishes: ['5', 'avocado', 'pasta'],
+    appetizers: ['3', 'toast', 'avocado'],
+    sandwiches: ['4', 'toast'],
+    pasta: ['pasta', 'ravioli'],
+    baking: ['waffle', 'pancakes'],
+    desserts: ['pancakes', 'waffle', '6'],
+    drinks: ['lemonade', 'smoothie'],
+    sauces: ['tomato', 'soup'],
+    snacks: ['1', '6', 'toast', '4'],
+    preserves: ['apricot', 'berry'],
 };
 
-export function recipeIllustration(category: RecipeCategory | null | undefined): string {
-    const plate = illustrations[category ?? 'other'] ?? '4';
-    return `url('/assets/images/meal-plans/plate-${plate}.svg')`;
+export function recipeIllustration(category: RecipeCategory | null | undefined, id = ''): string {
+    const choices = illustrations[category ?? 'other'];
+    let index = 0;
+    for (const character of id) {
+        index = (Math.imul(index, HASH_FACTOR) + (character.codePointAt(0) ?? 0)) >>> 0;
+    }
+    const plate = choices[index % choices.length] ?? choices[0];
+    const folder = plate.length === 1 ? 'meal-plans' : 'recipes';
+    return `url('/assets/images/${folder}/plate-${plate}.svg')`;
 }

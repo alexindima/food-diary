@@ -34,7 +34,7 @@ export class RecipeListRecentComponent {
     protected readonly recentCards = computed(() =>
         this.recentRecipeItems().map(({ recipe }) => ({
             recipe,
-            placeholder: recipeIllustration(recipe.category),
+            placeholder: recipeIllustration(recipe.category, recipe.id),
             calories:
                 (recipe.missingIngredientCount ?? 0) > 0
                     ? null

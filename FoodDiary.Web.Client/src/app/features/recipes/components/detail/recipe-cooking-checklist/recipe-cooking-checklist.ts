@@ -20,11 +20,13 @@ export class RecipeCookingChecklistComponent {
     public readonly servings = input.required<number>();
     protected readonly servingKey = computed(() => resolveServingsUnitKey(this.servings()));
     protected readonly guided = signal(false);
-    private readonly checked = signal<ReadonlySet<string>>(new Set());
+    protected readonly position = signal(0);
+    protected readonly checked = signal<ReadonlySet<string>>(new Set());
     protected readonly steps = computed(() =>
         [...this.recipe().steps].sort((a, b) => a.stepNumber - b.stepNumber).map(step => ({ ...step, done: this.checked().has(step.id) })),
     );
     protected readonly done = computed(() => this.steps().filter(step => step.done).length);
+    protected readonly ready = computed(() => this.done() > 0 && this.done() === this.steps().length);
     protected readonly progress = computed(() => (this.done() * PERCENT) / Math.max(1, this.steps().length));
 
     protected mark(id: string, done: boolean): void {

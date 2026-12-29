@@ -64,7 +64,7 @@ describe('RecipeCookModeComponent', () => {
         expect(component['currentStep']()?.instruction).toBe('Bake');
         expect(component['canGoBack']()).toBe(true);
         expect(component['canGoNext']()).toBe(false);
-        expect(component['isDone']()).toBe(true);
+        expect(component['stepDone']()).toBe(false);
     });
 
     it('removes the ingredient section for a step without ingredients', () => {
@@ -244,8 +244,7 @@ describe('RecipeCookModeComponent boundaries', () => {
         component['nextStep']();
         expect(component['currentStep']()).toBeNull();
         expect(component['ingredients']()).toEqual([]);
-        expect(component['progressPercent']()).toBe(0);
-        expect(component['isDone']()).toBe(false);
+        expect(component['stepDone']()).toBe(false);
     });
 
     it('sorts steps without mutating the recipe and does not move beyond boundaries', () => {

@@ -110,6 +110,37 @@ describe('RecipeListComponent detail actions', () => {
         expect(facade.handleDetailActionAsync).not.toHaveBeenCalled();
     });
 
+    it.each(['scope', 'page', 'search', 'history', 'destroy'])('ignores a pending recipe after a change to %s', async change => {
+        const { fixture, component } = setupComponent();
+        fixture.detectChanges();
+        const recipe = createRecipe();
+        const pending = new Subject<Recipe>();
+        facade.getRecipeDetailAsync.mockReturnValueOnce(firstValueFrom(pending));
+        const opening = component['openRecipeAsync'](recipe);
+        const request = facade.getRecipeDetailAsync.mock.calls[0]?.[1] as AbortSignal;
+        if (change === 'scope') {
+            component['setScope']('favorites');
+        }
+        if (change === 'page') {
+            component['requestPage'](2);
+        }
+        if (change === 'history') {
+            component['searchModel'].update(query => ({ ...query, category: 'soups' }));
+        }
+        if (change === 'search') {
+            component['searchForm'].search().value.set('rice');
+        }
+        if (change === 'destroy') {
+            fixture.destroy();
+        } else {
+            fixture.detectChanges();
+        }
+        expect(request.aborted).toBe(true);
+        pending.next(recipe);
+        await opening;
+        expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
     it('opens current usage state instead of a stale list snapshot', async () => {
         const { component } = setupComponent();
         const recipe = createRecipe();

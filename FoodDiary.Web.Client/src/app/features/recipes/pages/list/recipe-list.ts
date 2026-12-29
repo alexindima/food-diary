@@ -5,6 +5,7 @@ import {
     Component,
     computed,
     DestroyRef,
+    effect,
     type ElementRef,
     inject,
     input,
@@ -49,7 +50,9 @@ import { RecipeFavoritesPickerComponent } from '../../dialogs/recipe-favorites-p
 import { recipeFilterChips } from '../../lib/list/recipe-list-filter-chips';
 import {
     readRecipeListQuery,
+    RECIPE_SEARCH_MAX_LENGTH,
     type RecipeListFilters,
+    recipeListQueryKey,
     type RecipeScope,
     recipeSort,
     recipeSortOptions,
@@ -125,7 +128,8 @@ export class RecipeListComponent {
     private readonly currentLanguage = injectCurrentLanguage();
 
     private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
-    private detailRequest: AbortController | undefined;
+    private detailRequest?: { controller: AbortController; key: string };
+    protected readonly searchLimit = RECIPE_SEARCH_MAX_LENGTH;
 
     protected readonly pageSize = this.recipeListFacade.pageSize;
     protected recipeData = this.recipeListFacade.recipeData;
@@ -184,6 +188,15 @@ export class RecipeListComponent {
     protected readonly favoriteLoadingIds = this.recipeListFacade.favoriteLoadingIds;
 
     public constructor() {
+        this.destroyRef.onDestroy(() => {
+            this.cancelDetailRequest();
+        });
+        effect(() => {
+            const key = recipeListQueryKey(this.searchModel());
+            if (this.detailRequest?.key !== key) {
+                this.cancelDetailRequest();
+            }
+        });
         this.routeState.bind(
             computed(() =>
                 readRecipeListQuery(
@@ -301,18 +314,25 @@ export class RecipeListComponent {
         await this.recipeListFacade.navigateToAddRecipeAsync();
     }
 
+    private cancelDetailRequest(): void {
+        this.detailRequest?.controller.abort();
+        this.detailRequest = undefined;
+    }
+
     protected async openRecipeAsync(recipe: Recipe, openCooking = false): Promise<void> {
-        this.detailRequest?.abort();
+        this.cancelDetailRequest();
         const request = new AbortController();
-        this.detailRequest = request;
+        const query = this.searchModel();
+        this.detailRequest = { controller: request, key: recipeListQueryKey(query) };
         const currentRecipe = await this.recipeListFacade.getRecipeDetailAsync(recipe.id, request.signal);
         if (currentRecipe === null) {
             return;
         }
         const { RecipeDetailComponent } = await import('../../components/detail/recipe-detail/recipe-detail');
-        if (this.destroyRef.destroyed || request.signal.aborted) {
+        if (request.signal.aborted || !this.routeState.isCurrent(query)) {
             return;
         }
+        this.detailRequest = undefined;
         let favoriteChanged = false;
         this.fdDialogService
             .open(RecipeDetailComponent, {
@@ -438,6 +458,7 @@ export class RecipeListComponent {
     }
 
     private requestPage(page: number): void {
+        this.cancelDetailRequest();
         this.recipeListFacade.requestView({
             page,
             limit: this.pageSize,

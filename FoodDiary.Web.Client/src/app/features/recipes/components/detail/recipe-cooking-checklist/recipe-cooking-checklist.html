@@ -1,16 +1,23 @@
 @if (steps().length > 0) {
     <div class="fd-row fd-gap-sm fd-wrap heading">
         <strong>{{ 'RECIPE_DETAIL.COOKING_FOR' | translate: { count: servings() } }} {{ servingKey() | translate }}</strong>
-        <span class="fd-ui-caption" aria-live="polite">{{
-            'RECIPE_DETAIL.STEPS_COMPLETED' | translate: { done: done(), total: steps().length }
-        }}</span>
+        <span class="fd-ui-caption fd-row fd-wrap fd-gap-xs" aria-live="polite">
+            <strong class="ready" [hidden]="!ready()">{{ 'RECIPE_DETAIL.COOK_MODE.READY' | translate }}</strong>
+            {{ 'RECIPE_DETAIL.STEPS_COMPLETED' | translate: { done: done(), total: steps().length } }}
+        </span>
     </div>
     <div class="fd-ui-progress-track" aria-hidden="true"><span class="fd-ui-progress-fill" [style.width.%]="progress()"></span></div>
     <fd-ui-button variant="secondary" fill="text" size="sm" [icon]="guided() ? 'list' : 'restaurant'" (click)="guided.set(!guided())">
         {{ (guided() ? 'RECIPE_DETAIL.CHECKLIST' : 'RECIPE_DETAIL.GUIDED') | translate }}
     </fd-ui-button>
     @if (guided()) {
-        <fd-recipe-cook-mode [recipe]="recipe()" [servings]="servings()" />
+        <fd-recipe-cook-mode
+            [recipe]="recipe()"
+            [servings]="servings()"
+            [checked]="checked()"
+            [(currentStepIndex)]="position"
+            (stepChanged)="mark($event.id, $event.done)"
+        />
     } @else {
         <ol>
             @for (step of steps(); track step.id) {

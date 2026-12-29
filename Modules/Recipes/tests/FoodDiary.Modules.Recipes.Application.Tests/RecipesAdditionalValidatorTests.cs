@@ -4,6 +4,7 @@ using FoodDiary.Modules.Recipes.Application.Queries.GetRecipeById;
 using FoodDiary.Modules.Recipes.Application.Queries.GetRecipes;
 using FoodDiary.Modules.Recipes.Application.Queries.GetRecentRecipes;
 using FoodDiary.Modules.Recipes.Application.Queries.GetRecipesOverview;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 
 namespace FoodDiary.Modules.Recipes.Application.Tests;
 
@@ -84,6 +85,14 @@ public class RecipesAdditionalValidatorTests {
     }
 
     // â”€â”€ GetRecipesWithRecent â”€â”€
+
+    [Fact]
+    public async Task GetRecipesOverview_AllowsACompleteRecipeNameOnlyUpToTheDomainLimitAsync() {
+        var validator = new GetRecipesOverviewQueryValidator();
+        var query = new GetRecipesOverviewQuery(Guid.NewGuid(), 1, 10, new string('a', Recipe.NameMaxLength), IncludePublic: false);
+        (await validator.TestValidateAsync(query)).ShouldNotHaveValidationErrorFor(q => q.Search);
+        (await validator.TestValidateAsync(query with { Search = query.Search + "b" })).ShouldHaveValidationErrorFor(q => q.Search);
+    }
 
     [Fact]
     public async Task GetRecipesOverview_RejectsUnknownScopeSortAndInvertedServingRange() {

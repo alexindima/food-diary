@@ -12,25 +12,6 @@
         gap: var(--fd-space-md);
     }
 
-    &__track {
-        height: var(--fd-size-progress-height-md);
-        overflow: hidden;
-        border-radius: var(--fd-radius-pill);
-        background: var(--fd-bg-muted-tint-strong);
-    }
-
-    &__fill {
-        display: block;
-        height: 100%;
-        min-width: var(--fd-size-progress-height-md);
-        border-radius: inherit;
-        background: var(--fd-color-primary-400);
-    }
-
-    &__done {
-        color: var(--fd-color-text);
-    }
-
     &__image {
         width: 100%;
         max-height: 280px;

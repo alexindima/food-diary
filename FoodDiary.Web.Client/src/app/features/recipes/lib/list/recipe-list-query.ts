@@ -4,6 +4,7 @@ import type { RecipeFilters } from '../../../../shared/models/recipe.data';
 import { isRecipeCategory } from '../../../../shared/models/recipe-category';
 import { readPaginationPage } from '../../../../shared/navigation/pagination-query.utils';
 
+export const RECIPE_SEARCH_MAX_LENGTH = 256;
 export const RECIPE_FILTER_MAX_TOTAL_TIME = 2_147_483_647;
 
 export type RecipeScope = 'mine' | 'favorites' | 'recent';
@@ -97,7 +98,12 @@ export function createRecipeListQuery(page: number, filters: RecipeListFilters, 
 }
 
 function normalizeRecipeSearch(value: string | null): string | null {
-    const normalized = value?.trim() ?? '';
+    // An overlong bookmark can split a surrogate pair at the API boundary.
+    const normalized = (value ?? '')
+        .trim()
+        .slice(0, RECIPE_SEARCH_MAX_LENGTH)
+        .replace(/[\uD800-\uDBFF]$/u, '')
+        .trimEnd();
     return normalized.length > 0 ? normalized : null;
 }
 

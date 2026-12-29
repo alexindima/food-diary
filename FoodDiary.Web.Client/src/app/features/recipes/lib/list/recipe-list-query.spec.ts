@@ -1,11 +1,17 @@
 import { convertToParamMap } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
-import { readRecipeListQuery, recipeQueryFilters, writeRecipeListQuery } from './recipe-list-query';
+import { readRecipeListQuery, RECIPE_SEARCH_MAX_LENGTH, recipeQueryFilters, writeRecipeListQuery } from './recipe-list-query';
 
 const MAX_RECIPE_TIME = 2_147_483_647;
 
 describe('Recipe list bookmarks', () => {
+    it('keeps long recipe names and caps bookmarked searches at a safe UTF-16 boundary', () => {
+        const name = 'я'.repeat(RECIPE_SEARCH_MAX_LENGTH - 1);
+        expect(readRecipeListQuery(convertToParamMap({ search: `${name}аX` })).search).toBe(`${name}а`);
+        expect(readRecipeListQuery(convertToParamMap({ search: `${name}🍕` })).search).toBe(name);
+    });
+
     it.each(['0', '1.5', String(MAX_RECIPE_TIME + 1), 'Infinity'])('normalizes unsupported cooking time %s', maxTotalTime => {
         expect(readRecipeListQuery(convertToParamMap({ maxTotalTime })).maxTotalTime).toBeNull();
     });

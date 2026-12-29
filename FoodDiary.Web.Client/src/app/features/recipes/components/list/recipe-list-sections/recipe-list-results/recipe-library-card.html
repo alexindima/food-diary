@@ -36,9 +36,19 @@
                 <span class="inline-time" [hidden]="!info.minutes">{{ info.minutes }} {{ 'PUBLIC_RECIPES.MIN' | translate }}</span>
                 <span class="category">{{ info.category | translate }}</span>
                 @if (status(); as label) {
-                    <span class="status" [class.review]="r.publicationStatus" [attr.title]="r.publicationReason || (label | translate)">{{
-                        label | translate
-                    }}</span>
+                    <span
+                        class="status"
+                        role="img"
+                        [class.review]="r.publicationStatus"
+                        [fdUiHint]="r.publicationReason || (label | translate)"
+                        [attr.aria-label]="label | translate"
+                    >
+                        @if (r.publicationStatus) {
+                            {{ label | translate }}
+                        } @else {
+                            <fd-ui-icon name="language" size="sm" />
+                        }
+                    </span>
                 }
             </div>
         </div>

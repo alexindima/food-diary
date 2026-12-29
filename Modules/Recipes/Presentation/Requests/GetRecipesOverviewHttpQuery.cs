@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Presentation.Api.Policies;
 
 namespace FoodDiary.Modules.Recipes.Presentation.Requests;
@@ -8,7 +9,7 @@ public sealed record GetRecipesOverviewHttpQuery(
     [OpenApiNumericRange(PresentationQueryLimits.MinimumPageSize, PresentationQueryLimits.MaximumPageSize)] int Limit = 10,
     [OpenApiNumericRange(PresentationQueryLimits.MinimumPageSize, PresentationQueryLimits.MaximumRecentItems)] int RecentLimit = 10,
     [OpenApiNumericRange(0, PresentationQueryLimits.MaximumRecentItems)] int FavoriteLimit = 10,
-    [MaxLength(PresentationQueryLimits.MaximumSearchLength)] string? Search = null,
+    [MaxLength(Recipe.NameMaxLength)] string? Search = null,
     bool IncludePublic = true,
     [MaxLength(PresentationQueryLimits.MaximumCategoryLength)] string? Category = null,
     [OpenApiNumericRange(1)] int? MaxTotalTime = null,

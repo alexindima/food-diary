@@ -13,6 +13,7 @@ import {
     firstValueFrom,
     fromEvent,
     map,
+    merge,
     type Observable,
     of,
     Subject,
@@ -129,12 +130,13 @@ export class RecipeListFacade {
 
     public constructor() {
         if (this.queryState !== null) {
-            this.applyRouteQuery(this.queryState.initial);
-            this.queryState.changes
-                .pipe(
-                    filter(query => !this.matchesActiveRouteQuery(query)),
-                    takeUntilDestroyed(this.destroyRef),
-                )
+            const state = this.queryState;
+            this.applyRouteQuery(state.initial);
+            merge(
+                state.changes.pipe(filter(query => !this.matchesActiveRouteQuery(query))),
+                this.navigationService.refreshRequested.pipe(map(() => state.current())),
+            )
+                .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe(query => {
                     this.applyRouteQuery(query);
                     this.requestView({
@@ -199,9 +201,9 @@ export class RecipeListFacade {
         const requestId = this.recipeData.begin();
         this.cancelLoad.next();
         this.currentPageIndexState.set(query.page - 1);
-        this.searchValue.set(filters.search ?? null);
+        this.searchValue.set(query.search);
 
-        return { query, limit, filters: { ...filters }, initial: includeInitialSections, requestId };
+        return { query, limit, filters: { ...filters, search: query.search }, initial: includeInitialSections, requestId };
     }
 
     private readOverview({ query, limit, filters, initial, requestId }: RecipeOverviewRequest): Observable<void> {

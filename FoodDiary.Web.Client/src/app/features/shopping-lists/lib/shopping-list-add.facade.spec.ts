@@ -198,6 +198,68 @@ describe('recipe shopping bulk destination', () => {
     });
 });
 
+describe('measured shopping additions', () => {
+    const riceAmount = 150;
+    const portions = 2;
+    const items = (count: number): Parameters<ShoppingListAddFacade['addAllAsync']>[0] => [
+        { index: 0, requiredAmount: riceAmount * count, item: { name: 'Rice', amount: riceAmount * count, unit: 'G', productId: 'rice' } },
+        {
+            index: 1,
+            requiredAmount: count,
+            portionNote: amount => `${amount} servings`,
+            item: { name: 'Sauce', note: `${count} servings` },
+        },
+        { index: 2, item: { name: 'Salt', note: 'to taste' } },
+    ];
+
+    it('records only successful additions and never subtracts a previous amount or repeats a text item', async () => {
+        await facade.addAllAsync(items(portions));
+        dialogs.open.mockReturnValue({ afterClosed: () => of(list) });
+        await facade.addAllAsync(items(1));
+        expect(api.update).not.toHaveBeenCalled();
+        const more = portions + 1;
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(undefined) });
+        await facade.addAllAsync(items(more));
+        expect(api.update).not.toHaveBeenCalled();
+        api.update.mockReturnValueOnce(throwError(() => new Error('Failed update')));
+        await facade.addAllAsync(items(more));
+        expect(facade.addedAmount(0)).toBe(riceAmount * portions);
+        await facade.addAllAsync(items(more));
+        expect(api.update).toHaveBeenLastCalledWith(list.id, {
+            expectedRevision: list.revision,
+            items: [
+                expect.objectContaining({ name: 'Rice', amount: riceAmount }),
+                expect.objectContaining({ name: 'Sauce', note: '1 servings' }),
+            ],
+        });
+        expect(facade.addedAmount(0)).toBe(riceAmount * more);
+        await facade.addAllAsync(items(portions));
+        await facade.addAllAsync(items(more));
+        expect(api.update).toHaveBeenCalledTimes(2);
+    });
+
+    it('sends full amounts to a new destination and restores the old amounts on returning to the original list', async () => {
+        await facade.addAllAsync(items(1));
+        const weekend = { ...list, id: entityId<'shopping-list'>('weekend'), name: 'Weekend' };
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(weekend) });
+        api.getById.mockReturnValueOnce(of(weekend));
+        api.update.mockReturnValueOnce(of(weekend));
+        await facade.addAllAsync(items(portions));
+        expect(api.update).toHaveBeenLastCalledWith(weekend.id, {
+            expectedRevision: weekend.revision,
+            items: items(portions).map(({ item }, index) => ({ ...item, sortOrder: index + 1 })),
+        });
+        const picker = requiredItem(dialogs.open.mock.calls, 1)[1] as { data: ShoppingListPickerData };
+        expect(picker.data.countForList?.(list.id)).toBe(2);
+        expect(picker.data.countForList?.(weekend.id)).toBe(items(portions).length);
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(list) });
+        await facade.chooseAsync();
+        expect(facade.addedAmount(0)).toBe(riceAmount);
+        facade.setScope('recipe-2', 'Rice');
+        expect(facade.addedAmount(0)).toBeUndefined();
+    });
+});
+
 describe('recipe shopping conditional append', () => {
     it.each([HttpStatusCode.Conflict, HttpStatusCode.TooManyRequests])(
         'does not mark a failed append (%s) as added and rebuilds the merge from a fresh detail on explicit retry',
