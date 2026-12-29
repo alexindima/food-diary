@@ -2,12 +2,33 @@ using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.MealPlanning.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public class MealPlanInvariantTests {
+    [Fact]
+    public void AssignRecipe_FillsDay31OnlyOnPersonalCopyAndRejectsBlindReplacement() {
+        var source = MealPlan.CreateCurated("Monthly", description: null, DietType.Balanced, 31, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Soup", 1, []);
+        var day = PlanDayNumber.FromIndex(31);
+        var count = PlannedServings.FromCount(100);
+        Assert.Throws<InvalidOperationException>(() => source.AssignRecipe(day, MealType.Lunch, recipe, count, replace: false));
+        MealPlan copy = source.Adopt(UserId.New());
+        Assert.Throws<InvalidOperationException>(() => copy.AssignRecipe(day, MealType.Lunch, recipe, count, replace: true));
+        Assert.Empty(copy.Days);
+        copy.AssignRecipe(day, MealType.Lunch, recipe, count, replace: false);
+        Assert.Throws<InvalidOperationException>(() => copy.AssignRecipe(day, MealType.Lunch, recipe, count, replace: false));
+        MealPlanDay last = Assert.Single(copy.Days);
+        Assert.Equal(31, last.DayNumber);
+        Assert.Equal(100, Assert.Single(last.Meals).Servings);
+        Assert.NotNull(copy.ModifiedOnUtc);
+        Assert.Null(copy.StartDate);
+        Assert.Empty(source.Days);
+    }
+
     [Fact]
     public void CreateCurated_WithBlankName_Throws() {
         Assert.Throws<ArgumentException>(() =>

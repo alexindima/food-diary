@@ -236,6 +236,7 @@
             "POST /api/v{version}/meal-plans": "postMealPlans",
             "POST /api/v{version}/meal-plans/preview": "postMealPlansPreview",
             "POST /api/v{version}/meal-plans/{id}/adopt": "postMealPlansByIdAdopt",
+            "POST /api/v{version}/meal-plans/{id}/meals": "postMealPlansByIdMeals",
             "POST /api/v{version}/meal-plans/{id}/shopping-list": "postMealPlansByIdShoppingList"
         }
     },

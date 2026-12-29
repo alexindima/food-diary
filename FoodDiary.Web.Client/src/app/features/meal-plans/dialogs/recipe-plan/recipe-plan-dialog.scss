@@ -1,0 +1,114 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+.loading {
+    min-height: var(--fd-size-section-state-min-height);
+}
+
+.editor {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.dish {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    img,
+    .illustration {
+        flex: none;
+        width: clamp(var(--fd-size-control-xxl), 14cqi, 5.25rem);
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: center / contain no-repeat;
+        border-radius: var(--fd-radius-lg);
+    }
+}
+
+.macro {
+    white-space: nowrap;
+
+    &::before {
+        content: '';
+        width: var(--fd-size-progress-height-md);
+        height: var(--fd-size-progress-height-md);
+        border-radius: var(--fd-radius-xs);
+    }
+
+    &.proteins::before {
+        background: var(--fd-color-nutrition-plot-proteins);
+    }
+    &.fats::before {
+        background: var(--fd-color-nutrition-plot-fats);
+    }
+    &.carbs::before {
+        background: var(--fd-color-nutrition-plot-carbs);
+    }
+}
+
+.counter {
+    grid-area: 1 / 2;
+    justify-items: center;
+
+    &[hidden] {
+        display: none;
+    }
+
+    output {
+        min-width: var(--fd-size-control-compact);
+        text-align: center;
+        font-weight: var(--fd-text-section-title-weight);
+        font-size: var(--fd-text-body-size);
+    }
+}
+
+fd-recipe-plan-picker,
+fd-recipe-plan-energy {
+    grid-column: 1 / -1;
+}
+
+.actions {
+    width: 100%;
+    --fd-button-white-space: normal;
+}
+
+.summary {
+    margin-inline-end: auto;
+}
+
+@container (max-width: 32rem) {
+    .editor {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .counter {
+        grid-area: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        span {
+            color: var(--fd-color-text);
+            font-size: var(--fd-text-body-sm-size);
+            font-weight: var(--fd-text-action-weight);
+        }
+    }
+
+    .actions {
+        --fd-actions-gap: var(--fd-space-xs);
+        --fd-button-padding-x: var(--fd-space-sm);
+    }
+
+    .summary {
+        display: none;
+    }
+
+    .save {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}

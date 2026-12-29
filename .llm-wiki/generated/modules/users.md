@@ -63,7 +63,7 @@ sources:
 | Lessons | `Users.Domain.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:9` |
 | Marketing | `Users.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommandHandler.cs:9` |
 | Marketing | `Users.Domain.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommand.cs:1` |
-| MealPlanning | `Users.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:10` |
+| MealPlanning | `Users.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AddMealPlanRecipe/AddMealPlanRecipeCommandHandler.cs:13` |
 | Meals | `Users.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
 | Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:18` |
 | Notifications | `Users.Contracts` | `Modules/Notifications/Application/Commands/ScheduleAdminTestNotification/ScheduleAdminTestNotificationCommandHandler.cs:6` |

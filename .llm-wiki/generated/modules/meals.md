@@ -44,7 +44,7 @@ sources:
 | Export | `Meals.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:2` |
 | Favorites | `Meals.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:2` |
 | Gamification | `Meals.Contracts` | `Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs:4` |
-| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:13` |
+| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AddMealPlanRecipe/AddMealPlanRecipeCommandHandler.cs:10` |
 | Statistics | `Meals.Contracts` | `Modules/Statistics/Application/Mappings/StatisticsMappings.cs:1` |
 | Tdee | `Meals.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:15` |
 | WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommandHandler.cs:4` |

@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, Injector, input, untracked } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    inject,
+    Injector,
+    input,
+    linkedSignal,
+    untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -18,16 +29,19 @@ import { PageBodyComponent } from '../../../../components/shared/page-body/page-
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
-import { entityId, type MealPlanId, type ShoppingListId } from '../../../../shared/models/semantics/entity-id';
+import { entityId, type MealPlanId, type RecipeId, type ShoppingListId } from '../../../../shared/models/semantics/entity-id';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { PlanDateDialogComponent, type PlanDateDialogData } from '../../dialogs/plan-date-dialog';
 import { PlanEntryDialogComponent, type PlanEntryDialogData, type PlanEntryDialogResult } from '../../dialogs/plan-entry-dialog';
+import type { PlanRecipePickerComponent } from '../../dialogs/plan-recipe-picker';
 import { PlanShoppingDialogComponent, type PlanShoppingDialogData } from '../../dialogs/plan-shopping-dialog';
+import type { RecipePlanDialogComponent } from '../../dialogs/recipe-plan/recipe-plan-dialog';
 import { MealPlanFacade } from '../../lib/meal-plan.facade';
 import { buildMealPlanDetailView } from '../../lib/meal-plan-view.mapper';
 import type { MenuMeal } from '../../lib/plan-calendar';
 import { PlanMenuFacade } from '../../lib/plan-menu.facade';
+import type { RecipePlanData, RecipePlanResult } from '../../lib/recipe-plan.facade';
 import type { MealPlanMeal } from '../../models/meal-plan.data';
 import { MealPlanDetailDaysComponent } from './meal-plan-detail-sections/meal-plan-detail-days/meal-plan-detail-days';
 import { MealPlanDetailHeaderComponent } from './meal-plan-detail-sections/meal-plan-detail-header/meal-plan-detail-header';
@@ -70,12 +84,31 @@ export class MealPlanDetailPageComponent {
     private readonly toast = inject(FdUiToastService);
 
     public readonly id = input<string>();
+    public readonly day = input<string>();
     private deleteDialog: FdUiDialogRef<ConfirmDeleteDialogComponent, boolean> | null = null;
     protected readonly selectedPlanView = computed(() => buildMealPlanDetailView(this.facade.selectedPlan()));
 
+    // A deep link or a saved edit picks a day once, after the matching menu has loaded.
+    private readonly requestedDay = linkedSignal<{ id: string | undefined; day: number } | null>(() => ({
+        id: this.id(),
+        day: Number(this.day()),
+    }));
     private dismiss: (() => void) | null = null;
     public constructor() {
         this.destroyRef.onDestroy(() => this.dismiss?.());
+        effect(() => {
+            const target = this.requestedDay();
+            const plan = this.menu.plan();
+            if (target === null || plan === null || target.id !== plan.id || this.facade.isDetailLoading()) {
+                return;
+            }
+            this.requestedDay.set(null);
+            if (Number.isInteger(target.day)) {
+                untracked(() => {
+                    this.menu.pick(target.day);
+                });
+            }
+        });
         effect(() => {
             const personalId = this.facade.personalDestination();
             if (personalId !== null) {
@@ -151,6 +184,47 @@ export class MealPlanDetailPageComponent {
 
     protected goBack(): void {
         void this.router.navigate(['/meal-plans'], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
+    }
+
+    private isDialogOpen(): boolean {
+        return this.dismiss !== null;
+    }
+    protected async chooseRecipeAsync(): Promise<void> {
+        const plan = this.menu.plan();
+        const day = this.menu.selected();
+        if (plan === null || typeof plan.revision !== 'string' || plan.isCurated || this.isDialogOpen() || this.menu.busy()) {
+            return;
+        }
+        try {
+            const { PlanRecipePickerComponent: picker } = await import('../../dialogs/plan-recipe-picker');
+            if (this.destroyRef.destroyed || this.menu.plan() !== plan || this.dismiss !== null) {
+                return;
+            }
+            const ref = this.dialogs.open<PlanRecipePickerComponent, unknown, RecipeId>(picker, { size: 'md' });
+            this.watch(ref, plan.id, recipeId => {
+                void this.planRecipeAsync({ recipeId, planId: plan.id, day });
+            });
+        } catch {
+            this.toast.error(this.translate.instant('MEAL_PLANS.RECIPE_STATUS.LOAD_FAILED'));
+        }
+    }
+
+    private async planRecipeAsync(data: RecipePlanData & { planId: MealPlanId }): Promise<void> {
+        try {
+            const { RecipePlanDialogComponent: dialog } = await import('../../dialogs/recipe-plan/recipe-plan-dialog');
+            if (this.destroyRef.destroyed || this.menu.plan()?.id !== data.planId || this.dismiss !== null) {
+                return;
+            }
+            const ref = this.dialogs.open<RecipePlanDialogComponent, RecipePlanData, RecipePlanResult>(dialog, { size: 'md', data });
+            this.watch(ref, data.planId, result => {
+                if (result.id === data.planId) {
+                    this.facade.retryPlan();
+                    this.requestedDay.set(result);
+                }
+            });
+        } catch {
+            this.toast.error(this.translate.instant('MEAL_PLANS.RECIPE_STATUS.LOAD_FAILED'));
+        }
     }
 
     protected schedule(finish = false): void {

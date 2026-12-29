@@ -58,6 +58,6 @@ public sealed class GetMealPlanByIdQueryHandler(
             return null;
         }
 
-        return plan.ToModel();
+        return plan.ToModel().WithPersonalRevision(userId.Value);
     }
 }

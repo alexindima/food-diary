@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5776,
-    "symbols": 5764,
+    "sourceFiles": 5782,
+    "symbols": 5770,
     "interfaceImplementationLinks": 268,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2918,
+      "class": 2920,
       "enum": 90,
       "interface": 531,
-      "record": 2052,
+      "record": 2056,
       "record class": 5,
       "record struct": 158,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 298,
-      "CommandHandler": 288,
+      "Command": 299,
+      "CommandHandler": 289,
       "Configuration": 120,
       "Controller": 131,
       "Entity": 130,
@@ -35,16 +35,16 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2595,
+      "Other": 2596,
       "Query": 362,
       "QueryHandler": 270,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 222,
+      "Request": 224,
       "Response": 333,
       "Service": 204,
-      "Validator": 247,
+      "Validator": 248,
       "ValueObject": 186,
       "WriteRepository": 47
     }
@@ -23613,6 +23613,34 @@
       "line": 9
     },
     {
+      "name": "AddMealPlanRecipeCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/AddMealPlanRecipe/AddMealPlanRecipeCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "AddMealPlanRecipeCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/AddMealPlanRecipe/AddMealPlanRecipeCommandHandler.cs",
+      "line": 18
+    },
+    {
+      "name": "AddMealPlanRecipeCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/AddMealPlanRecipe/AddMealPlanRecipeCommandValidator.cs",
+      "line": 7
+    },
+    {
+      "name": "MealPlanRecipeDayInput",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/AddMealPlanRecipe/MealPlanRecipeDayInput.cs",
+      "line": 3
+    },
+    {
       "name": "AdoptMealPlanCommand",
       "kind": "record",
       "role": "Command",
@@ -23778,7 +23806,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/MealPlans/Mappings/MealPlanMappings.cs",
-      "line": 10
+      "line": 12
     },
     {
       "name": "MealPlanDayModel",
@@ -24324,7 +24352,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 10
+      "line": 12
     },
     {
       "name": "MealPlanDay",
@@ -24352,7 +24380,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanMeal.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "MealPlanRecipeIngredientSnapshot",
@@ -24660,7 +24688,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Mappings/MealPlanHttpMappings.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "PlannedIngredientHttpMappings",
@@ -24668,6 +24696,13 @@
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Mappings/PlannedIngredientHttpMappings.cs",
       "line": 7
+    },
+    {
+      "name": "AddMealPlanRecipeHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/AddMealPlanRecipeHttpRequest.cs",
+      "line": 6
     },
     {
       "name": "CatalogDayHttpRequest",
@@ -24696,6 +24731,13 @@
       "role": "Request",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/FinishMealPlanHttpRequest.cs",
       "line": 5
+    },
+    {
+      "name": "MealPlanRecipeDayHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/MealPlanRecipeDayHttpRequest.cs",
+      "line": 7
     },
     {
       "name": "PersonalPlanMealHttpRequest",

@@ -23,6 +23,7 @@ export type MealPlanSummary = PlanSchedule & {
 };
 
 export type MealPlan = PlanSchedule & {
+    revision?: string | null;
     id: MealPlanId;
     name: string;
     description?: string | null;

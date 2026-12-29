@@ -5748,7 +5748,7 @@
       "name": "TargetCaloriesPerDay",
       "type": "double?",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 19
+      "line": 21
     },
     {
       "category": "health",

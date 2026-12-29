@@ -195,6 +195,34 @@ describe('Meal plan diary access', () => {
     });
 });
 
+describe('Opening an edited meal plan', () => {
+    it('waits for the refreshed plan before selecting the saved day and consumes the request once', () => {
+        const sample = createMealPlan();
+        const first = requiredItem(sample.days, 0);
+        const plan = {
+            ...sample,
+            isCurated: false,
+            revision: 'original',
+            days: [first, { ...first, id: entityId<'meal-plan-day'>('day-2'), dayNumber: planDayNumberFromStored(2), meals: [] }],
+        };
+        const facade = createFacadeStub(plan);
+        const component = createComponent(facade, plan.id);
+        const menu = component['menu'];
+        facade.isDetailLoading.set(true);
+        component['requestedDay'].set({ id: plan.id, day: 2 });
+        TestBed.tick();
+        expect(menu.visibleDay()).toBeNull();
+        facade.selectedPlan.set({ ...plan, revision: 'updated' });
+        facade.isDetailLoading.set(false);
+        TestBed.tick();
+        expect(menu.visibleDay()?.number).toBe(2);
+        menu.pick(1);
+        facade.selectedPlan.set({ ...plan, revision: 'updated' });
+        TestBed.tick();
+        expect(menu.selected()).toBe(1);
+    });
+});
+
 describe('MealPlanDetailPageComponent', () => {
     it('loads plan from route param and maps detail view', () => {
         const facade = createFacadeStub(createMealPlan());

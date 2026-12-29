@@ -40,6 +40,18 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
             request.ToCreateCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             static plan => plan.ToHttpResponse());
 
+    [HttpPost("{id:guid}/meals")]
+    [EnableIdempotency(ReplayCommitted = true)]
+    [ProducesResponseType<MealPlanHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> AddRecipe(
+        [FromCurrentUser] Guid userId, Guid id, [FromBody] AddMealPlanRecipeHttpRequest request) =>
+        HandleOk(
+            request.ToAddRecipeCommand(userId, id) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static plan => plan.ToHttpResponse());
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]

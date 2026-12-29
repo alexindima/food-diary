@@ -94,6 +94,7 @@
             [fdUiMenuTrigger]="actions"
         />
         <fd-ui-menu #actions>
+            <fd-ui-menu-item (itemClick)="openPlan(recipe.id)">{{ 'MEAL_PLANS.RECIPE.ADD' | translate }}</fd-ui-menu-item>
             <fd-ui-menu-item (itemClick)="onDuplicate()">{{ 'RECIPE_DETAIL.CREATE_FROM' | translate }}</fd-ui-menu-item>
             @if (canModify) {
                 <fd-ui-menu-item (itemClick)="onEdit()">{{ 'RECIPE_DETAIL.EDIT_BUTTON' | translate }}</fd-ui-menu-item>

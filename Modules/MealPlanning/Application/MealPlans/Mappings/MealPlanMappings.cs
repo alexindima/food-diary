@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.Json;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
@@ -8,6 +10,20 @@ using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Mappings;
 
 public static class MealPlanMappings {
+    // Both aggregate and read projections are ordered by day, meal type and identity in ToModel.
+    // Never issue an edit revision for a plan whose hidden slots could appear empty in the editor.
+    internal static MealPlanModel WithPersonalRevision(this MealPlanModel plan, Guid owner) {
+        if (plan.IsCurated || plan.Days.Any(day => day.HasUnavailableMeals ||
+            day.Meals.Any(meal => meal.RecipeServingRevision is null))) {
+            return plan;
+        }
+        byte[] state = JsonSerializer.SerializeToUtf8Bytes(new {
+            version = 1, owner, plan.Id, plan.SourcePlanId, plan.Name, plan.Description, plan.DietType, plan.DurationDays,
+            plan.TargetCaloriesPerDay, plan.StartDate, plan.ScheduleRevision, plan.Days,
+        });
+        return plan with { Revision = Convert.ToHexStringLower(SHA256.HashData(state)) };
+    }
+
     extension(MealPlan plan) {
         public MealPlanModel ToModel(IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>? recipes = null) {
             var model = new MealPlanModel(

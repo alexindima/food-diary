@@ -1,0 +1,103 @@
+<fd-ui-dialog
+    bodyScrollInset="edge"
+    [title]="(creating() ? 'MEAL_PLANS.RECIPE.CREATE_TITLE' : 'MEAL_PLANS.RECIPE.TITLE') | translate"
+    [disableClose]="vm.saving()"
+>
+    @let details = summary();
+    @if (vm.loading()) {
+        <div class="loading fd-center"><fd-ui-loader /></div>
+    } @else if (vm.error(); as error) {
+        <p role="alert" class="fd-ui-body-sm">{{ error | translate }}</p>
+    } @else {
+        <div class="editor fd-grid fd-gap-md fd-ui-body-sm" [attr.inert]="vm.saving() ? '' : null">
+            <div class="dish fd-row fd-gap-sm">
+                @if (image(); as src) {
+                    <!-- Owner-only recipe covers come from an authorized data URL. -->
+                    <img width="84" height="84" alt="" [src]="src" (error)="failure.markFailed(src)" />
+                } @else {
+                    <span class="illustration" aria-hidden="true" [style.background-image]="vm.recipe()?.illustration"></span>
+                }
+                <div class="fd-stack fd-gap-xxs">
+                    <h3 class="fd-ui-section-title">{{ vm.recipe()?.name }}</h3>
+                    <div class="fd-row fd-wrap fd-gap-xs">
+                        @let nutrition = vm.nutrition();
+                        <strong
+                            >{{ (nutrition.calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
+                        >
+                        <div class="fd-row fd-wrap fd-gap-xs fd-ui-caption fd-ui-text-muted">
+                            @for (macro of macros; track macro.type) {
+                                <span [class]="`macro fd-row fd-gap-xxs ${macro.type}`">
+                                    {{ macro.key | translate }} {{ (nutrition[macro.type] | localizedNumber: language() : 0 : 1) || '—' }}
+                                    {{ 'GENERAL.UNITS.G' | translate }}
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <fd-recipe-plan-picker />
+            <div class="counter fd-grid fd-gap-xxs" [hidden]="vm.readOnlyPlan()">
+                <span class="fd-ui-caption fd-ui-text-muted">{{ 'MEAL_PLANS.RECIPE.SERVINGS' | translate }}</span>
+                <div class="fd-row fd-gap-micro">
+                    <fd-ui-button
+                        size="sm"
+                        variant="secondary"
+                        fill="outline"
+                        icon="remove"
+                        [ariaLabel]="'MEAL_PLANS.UI.LESS' | translate"
+                        [disabled]="vm.servings() <= 1"
+                        [disabledReason]="'MEAL_PLANS.RECIPE.MIN' | translate"
+                        (click)="vm.setServings(vm.servings() - 1)"
+                    />
+                    <output [attr.aria-label]="'MEAL_PLANS.RECIPE.SERVINGS' | translate">{{ vm.servings() }}</output>
+                    <fd-ui-button
+                        size="sm"
+                        variant="secondary"
+                        fill="outline"
+                        icon="add"
+                        [ariaLabel]="'MEAL_PLANS.UI.MORE' | translate"
+                        [disabled]="vm.servings() >= maxServings"
+                        [disabledReason]="'MEAL_PLANS.RECIPE.MAX' | translate"
+                        (click)="vm.setServings(vm.servings() + 1)"
+                    />
+                </div>
+            </div>
+            <fd-recipe-plan-energy
+                [hidden]="vm.readOnlyPlan()"
+                [selected]="details.selected"
+                [meal]="details.meal"
+                [days]="details.days"
+                [servings]="details.servings"
+            />
+        </div>
+    }
+    <div fdUiDialogFooter class="actions fd-ui-actions fd-ui-actions--end">
+        <span
+            class="summary fd-ui-body-sm fd-ui-text-muted"
+            [hidden]="!ready() || creating() || vm.readOnlyPlan() || !details.selected.length"
+        >
+            {{ details.note | translate: { servings: details.servings, days: details.days } }}
+        </span>
+        <fd-ui-button
+            variant="secondary"
+            fill="outline"
+            [disabled]="vm.saving()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="vm.close()"
+            >{{ 'MEAL_PLANS.UI.CANCEL' | translate }}</fd-ui-button
+        >
+        @if (vm.error()) {
+            <fd-ui-button (click)="vm.retry()">{{ 'MEAL_PLANS.RETRY' | translate }}</fd-ui-button>
+        } @else {
+            <fd-ui-button
+                class="save"
+                [fullWidth]="true"
+                [disabled]="!vm.canSave()"
+                [disabledReason]="disabledReason() | translate"
+                [loading]="vm.saving() || vm.loading()"
+                (click)="vm.save()"
+                >{{ details.action | translate: { days: details.days, meal: details.meal | lowercase } }}</fd-ui-button
+            >
+        }
+    </div>
+</fd-ui-dialog>

@@ -11,7 +11,7 @@ import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingList } from '../../../shared/models/shopping-list.data';
 import type { MealPlan, MealPlanSummary } from '../models/meal-plan.data';
-import { planDurationDaysFromStored } from '../models/meal-plan-values';
+import { planDayNumber, planDurationDaysFromStored, plannedServings } from '../models/meal-plan-values';
 import { MealPlanService } from './meal-plan.service';
 
 const TEST_PLAN_DURATION_DAYS = 7;
@@ -81,6 +81,31 @@ describe('MealPlanService revision handling', () => {
         expect(finish.request.body).toEqual({ expectedScheduleRevision });
         finish.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
         await ending;
+    });
+});
+
+describe('MealPlanService recipe editing', () => {
+    it('applies selected days with both expected revisions and the same action key on another subscription', async () => {
+        const change = {
+            expectedRevision: 'menu-v1',
+            expectedRecipeRevision: 'serving-v2',
+            recipeId: entityId<'recipe'>('recipe'),
+            mealType: 'Lunch',
+            days: [
+                { day: planDayNumber(1), servings: plannedServings(2), replace: false },
+                { day: planDayNumber(2), servings: plannedServings(2), replace: true },
+            ],
+        };
+        const request = service.addRecipe(PLAN_ID, change, 'recipe-action');
+        const plan = { ...createMealPlan(), revision: 'menu-v3' };
+        for (const action of ['initial', 'replayed']) {
+            const saved = firstValueFrom(request);
+            const post = httpMock.expectOne({ method: 'POST', url: `${PLAN_URL}/meals` }, action);
+            expect(post.request.body).toEqual(change);
+            expect(post.request.headers.get('Idempotency-Key')).toBe('recipe-action');
+            post.flush(plan);
+            await expect(saved).resolves.toEqual(plan);
+        }
     });
 
     it('previews a personal plan and sends exactly its revision on explicit confirmation', async () => {

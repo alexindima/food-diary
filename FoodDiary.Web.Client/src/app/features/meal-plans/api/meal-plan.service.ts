@@ -11,13 +11,21 @@ import { requireSdkFields, sdkPage } from '../../../shared/api/sdk/sdk-response'
 import { shoppingListFromSdk } from '../../../shared/api/sdk/shopping-sdk.mapper';
 import { rethrowApiError } from '../../../shared/lib/api-error.utils';
 import type { PageOf } from '../../../shared/models/page-of.data';
-import type { MealPlanId } from '../../../shared/models/semantics/entity-id';
+import type { MealPlanId, RecipeId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingList } from '../../../shared/models/shopping-list.data';
 import type { MealPlan, MealPlanSummary } from '../models/meal-plan.data';
+import type { PlanDayNumber, PlannedServings } from '../models/meal-plan-values';
 import type { PersonalPlanDraft, PersonalPlanPreview } from '../models/personal-plan';
 import { mealPlanFromSdk, mealPlanSummaryFromSdk } from './meal-plan-sdk.mapper';
 
 export type MealPlanRange = { fromDay: number; dayCount: number };
+export type PlanRecipeChange = {
+    expectedRevision: string;
+    recipeId: RecipeId;
+    expectedRecipeRevision: string;
+    mealType: string;
+    days: Array<{ day: PlanDayNumber; servings: PlannedServings; replace: boolean }>;
+};
 export type PlannedIngredient = { name: string; amount?: number | null; unit?: string | null; note?: string | null };
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -70,6 +78,22 @@ export class MealPlanService {
         return this.sdk.client.getMealPlansById({ version: this.sdk.version, id }).pipe(
             map(mealPlanFromSdk),
             catchError((error: unknown) => rethrowApiError('Get meal plan error', error)),
+        );
+    }
+
+    public addRecipe(id: MealPlanId, change: PlanRecipeChange, key: string): Observable<MealPlan> {
+        return replayableCreate(
+            idempotencyKey =>
+                this.sdk.client.postMealPlansByIdMeals({
+                    version: this.sdk.version,
+                    id,
+                    idempotencyKey,
+                    addMealPlanRecipeHttpRequest: change,
+                }),
+            key,
+        ).pipe(
+            map(mealPlanFromSdk),
+            catchError((error: unknown) => rethrowApiError('Add recipe to meal plan error', error)),
         );
     }
 

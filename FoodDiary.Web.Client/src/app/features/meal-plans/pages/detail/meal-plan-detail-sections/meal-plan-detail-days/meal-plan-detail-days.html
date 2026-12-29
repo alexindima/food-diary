@@ -83,5 +83,16 @@
         } @empty {
             <p class="fd-ui-caption" [hidden]="day.hasUnavailableMeals">{{ 'MEAL_PLANS.UI.EMPTY' | translate }}</p>
         }
+        <fd-ui-button
+            size="sm"
+            variant="secondary"
+            fill="text"
+            icon="add"
+            [hidden]="!editable()"
+            [disabled]="blocked()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="addRecipe.emit()"
+            >{{ 'MEAL_PLANS.RECIPE_STATUS.PICK' | translate }}</fd-ui-button
+        >
     </fd-ui-card>
 }

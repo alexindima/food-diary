@@ -1,6 +1,8 @@
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using System.Globalization;
 using FoodDiary.Domain.Primitives;
 using UserIdType = FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids.UserId;
@@ -101,6 +103,30 @@ public sealed class MealPlan : AggregateRoot<MealPlanId> {
     }
 
     public MealPlanDay AddDay(int dayNumber) => AddDay(dayNumber, markModified: true);
+
+    public bool CanAssignRecipe(PlanDayNumber number, MealType type, bool replace) {
+        ArgumentNullException.ThrowIfNull(number);
+        if (UserId is null || number.Value > DurationDays || !Enum.IsDefined(type)) {
+            return false;
+        }
+        MealPlanDay? day = _days.Find(day => day.DayNumber == number.Value);
+        int matches = day?.Meals.Count(meal => meal.MealType == type) ?? 0;
+        // A catalog copy can contain several meals of one type. Never guess which one to remove.
+        return matches == (replace ? 1 : 0);
+    }
+
+    public void AssignRecipe(PlanDayNumber number, MealType type, MealPlanRecipeSnapshot recipe,
+        PlannedServings servings, bool replace) {
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(servings);
+        if (recipe.Id == RecipeId.Empty || !CanAssignRecipe(number, type, replace)) {
+            throw new InvalidOperationException("The selected meal does not match the personal plan.");
+        }
+        MealPlanDay day = _days.Find(day => day.DayNumber == number.Value) ?? AddTypedDay(number);
+        day.AssignRecipe(type, recipe, servings);
+        // Include the parent row's concurrency token when only children change.
+        SetModified();
+    }
 
     public bool CanStartOn(DateOnly date) =>
         UserId is not null && date > DateOnly.MinValue && date.DayNumber <= DateOnly.MaxValue.DayNumber - DurationDays + 1;

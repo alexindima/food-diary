@@ -1,3 +1,4 @@
+using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AddMealPlanRecipe;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.StartMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.FinishMealPlan;
@@ -15,6 +16,13 @@ using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
 namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Mappings;
 
 public static class MealPlanHttpMappings {
+    public static AddMealPlanRecipeCommand ToAddRecipeCommand(this AddMealPlanRecipeHttpRequest request, Guid userId, Guid planId) =>
+        new(userId, planId, request.RecipeId, request.ExpectedRecipeRevision, request.MealType,
+            [.. request.Days.Select(day => day is null
+                ? new MealPlanRecipeDayInput(0, 0, Replace: false)
+                : new MealPlanRecipeDayInput(day.Day, day.Servings, day.Replace))],
+            request.ExpectedRevision);
+
     public static StartMealPlanCommand ToStartMealPlanCommand(this StartMealPlanHttpRequest request, Guid userId, Guid planId) =>
         new(userId, planId, request.StartDate, request.ExpectedScheduleRevision);
 

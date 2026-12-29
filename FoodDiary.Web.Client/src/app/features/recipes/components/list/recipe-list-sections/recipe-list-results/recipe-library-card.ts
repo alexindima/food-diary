@@ -16,6 +16,7 @@ import { recipeNutrientPerServing } from '../../../../../../shared/lib/recipe-nu
 import { type Recipe, RecipeVisibility } from '../../../../../../shared/models/recipe.data';
 import { recipeCategoryKey } from '../../../../../../shared/models/recipe-category';
 import { recipeIllustration } from '../../../../lib/recipe-illustration';
+import { injectRecipePlan } from '../../../../lib/recipe-plan';
 
 @Component({
     selector: 'fd-recipe-library-card',
@@ -34,6 +35,7 @@ import { recipeIllustration } from '../../../../lib/recipe-illustration';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeLibraryCardComponent {
+    protected readonly openPlan = injectRecipePlan();
     public readonly recipe = input.required<Recipe>();
     public readonly compact = input(false);
     public readonly busy = input(false);

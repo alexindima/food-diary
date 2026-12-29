@@ -28,8 +28,10 @@ public sealed class PersonalPlanTests {
         _available.Add(_recipe, new MealPlanRecipeSnapshot(_recipe, "Soup", 2, [
             new(ProductId: null, 300, "Tomato", MeasurementUnit.G, Category: null),
             new(ProductId: null, 0, "Pepper", BaseUnit: null, Category: null) { IsText = true, AmountText = "to taste" },
-        ], TotalCalories: 450));
+        ], TotalCalories: 450) { ServingRevision = new string('a', 64) });
         _composition.GetRecipeSnapshotsAsync(Arg.Any<IReadOnlyCollection<RecipeId>>(), new UserId(_owner), CancellationToken.None)
+            .Returns(_available);
+        _composition.GetVisibleRecipeSummariesAsync(Arg.Any<IReadOnlyCollection<RecipeId>>(), Arg.Any<UserId>(), CancellationToken.None)
             .Returns(_available);
     }
 
@@ -39,6 +41,7 @@ public sealed class PersonalPlanTests {
         Assert.Equal(7, preview.Plan.Days.Count);
         Assert.Empty(preview.Plan.Days[2].Meals);
         Assert.Equal(225, Assert.Single(preview.Plan.Days[0].Meals).Calories);
+        Assert.Equal(_available[_recipe].ServingRevision, Assert.Single(preview.Plan.Days[0].Meals).RecipeServingRevision);
         Assert.Equal(300, Assert.Single(preview.Ingredients, item => string.Equals(item.Name, "Tomato", StringComparison.Ordinal)).Amount);
         Assert.Equal(2, preview.Ingredients.Count(item => string.Equals(item.Note, "to taste", StringComparison.Ordinal) && item.Amount is null));
         Assert.Empty(_plans.ReceivedCalls());
@@ -53,6 +56,7 @@ public sealed class PersonalPlanTests {
             () => Assert.Null(saved.StartDate),
             () => Assert.Null(saved.ScheduleRevision),
             () => Assert.Equal("Soup", first.RecipeName),
+            () => Assert.Equal(_available[_recipe].ServingRevision, first.RecipeServingRevision),
             () => Assert.Equal(225, first.Calories),
             () => Assert.Equal(_recipe.Value, second.RecipeId),
             () => Assert.False(saved.Days[0].HasUnavailableMeals),
@@ -64,6 +68,7 @@ public sealed class PersonalPlanTests {
     [Theory]
     [InlineData("amount")]
     [InlineData("ingredient")]
+    [InlineData("servingRevision")]
     [InlineData("access")]
     [InlineData("hidden")]
     [InlineData("incomplete")]
@@ -75,6 +80,7 @@ public sealed class PersonalPlanTests {
         switch (change) {
             case "amount": _available[_recipe] = recipe with { Servings = 3 }; break;
             case "ingredient": _available[_recipe] = recipe with { Ingredients = [recipe.Ingredients[0] with { Name = "Onion" }] }; break;
+            case "servingRevision": _available[_recipe] = recipe with { ServingRevision = new string('b', 64) }; break;
             case "access": _available.Clear(); break;
             case "hidden": _available[_recipe] = recipe with { HasHiddenIngredients = true }; break;
             case "incomplete": _available[_recipe] = recipe with { IngredientStatus = RecipeIngredientStatus.GraphLimitExceeded }; break;

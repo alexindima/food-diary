@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 127,
-    "endpoints": 439,
+    "endpoints": 440,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -18458,29 +18458,34 @@
             "line": 33
           },
           {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/meals",
+            "line": 43
+          },
+          {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 43
+            "line": 55
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans",
-            "line": 52
+            "line": 64
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 63
+            "line": 75
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/adopt",
-            "line": 70
+            "line": 82
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list",
-            "line": 81
+            "line": 93
           }
         ]
       },

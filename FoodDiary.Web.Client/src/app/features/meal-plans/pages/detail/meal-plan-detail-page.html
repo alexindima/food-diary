@@ -80,10 +80,12 @@
                         <fd-meal-plan-detail-days
                             [attr.data-tour-id]="menu.days().length === 1 ? 'meal-plan-detail-days' : null"
                             [selected]="day"
+                            [editable]="!!menu.plan()?.revision && !menu.plan()?.isCurated"
                             [blocked]="menu.busy()"
                             [error]="menu.diaryError()"
                             [addingMealId]="facade.addingMealId()"
                             [hasMealDraft]="facade.hasMealDraft()"
+                            (addRecipe)="chooseRecipeAsync()"
                             (retry)="menu.reloadDiary()"
                             (addMeal)="addMealToDiary($event)"
                             (openMeal)="entry($event)"

@@ -1,0 +1,109 @@
+@if (vm.planId() === null) {
+    <div class="plan-name fd-row fd-gap-xs">
+        <fd-ui-input
+            prefixIcon="edit"
+            prefixIconColor="var(--fd-color-primary-600)"
+            autocomplete="off"
+            floatLabel="always"
+            [formField]="name"
+            [maximumLength]="nameLimit"
+            [selectOnFocus]="true"
+            [fdUiFocusWhen]="vm.plans().length > 0"
+            [label]="'MEAL_PLANS.RECIPE.NAME' | translate"
+            [placeholder]="'MEAL_PLANS.RECIPE.NAME_HINT' | translate"
+            [error]="emptyName() ? ('MEAL_PLANS.RECIPE.NAME_REQUIRED' | translate) : null"
+            (fdUiTextEnter)="vm.save()"
+        />
+        <fd-ui-button
+            icon="close"
+            size="sm"
+            variant="secondary"
+            fill="text"
+            [hidden]="!vm.plans().length"
+            [ariaLabel]="'MEAL_PLANS.RECIPE.EXISTING' | translate"
+            (click)="back()"
+        />
+    </div>
+} @else {
+    <fd-ui-select
+        prefixIcon="calendar_month"
+        prefixIconColor="var(--fd-color-primary-600)"
+        [label]="'MEAL_PLANS.RECIPE.PLAN' | translate"
+        [value]="vm.planId()"
+        [options]="options()"
+        (valueChange)="selectPlan($event)"
+    />
+}
+@let page = week();
+<div role="status" [hidden]="!vm.readOnlyPlan()">{{ 'MEAL_PLANS.RECIPE_STATUS.INCOMPLETE_PLAN' | translate }}</div>
+<div class="calendar" [hidden]="vm.readOnlyPlan()">
+    <div class="fd-row fd-gap-xs fd-justify-between fd-wrap">
+        <div class="fd-row fd-gap-sm fd-wrap">
+            <strong>{{ page.heading }}</strong>
+            <span class="taken fd-ui-caption fd-ui-text-muted" [hidden]="!page.hasOccupied">{{
+                'MEAL_PLANS.RECIPE.OCCUPIED' | translate
+            }}</span>
+        </div>
+        <fd-ui-button fill="text" size="sm" (click)="vm.toggleDays(page.numbers)">{{ page.allKey | translate }}</fd-ui-button>
+    </div>
+    <div class="dates fd-grid" role="group" [class.undated]="page.undated" [attr.aria-label]="'MEAL_PLANS.RECIPE.PICK_DAYS' | translate">
+        <!-- The single-date calendar has no multi-select or per-day occupancy markers. -->
+        @for (day of page.dates; track day.number) {
+            <button
+                type="button"
+                class="date fd-grid fd-gap-micro"
+                [attr.aria-label]="day.label"
+                [attr.aria-pressed]="day.selected"
+                [class.occupied]="day.occupied"
+                (click)="vm.toggleDay(day.number)"
+            >
+                <span>{{ day.title }}</span>
+                <strong>{{ day.value }}</strong>
+                @if (day.selected) {
+                    <fd-ui-icon name="check" />
+                }
+            </button>
+        }
+    </div>
+    @if (page.more) {
+        <div class="pager fd-center fd-gap-xs fd-ui-caption fd-ui-text-muted">
+            <fd-ui-button
+                size="sm"
+                icon="chevron_left"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'MEAL_PLANS.UI.PREV' | translate"
+                [disabled]="offset() === 0"
+                [disabledReason]="'MEAL_PLANS.UI.PAGES' | translate: { first: offset() + 1, last: page.last, total: vm.days().length }"
+                (click)="offset.set(offset() - weekSize)"
+            />
+            <span aria-live="polite">{{
+                'MEAL_PLANS.UI.PAGES' | translate: { first: offset() + 1, last: page.last, total: vm.days().length }
+            }}</span>
+            <fd-ui-button
+                size="sm"
+                icon="chevron_right"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'MEAL_PLANS.UI.NEXT' | translate"
+                [disabled]="page.last === vm.days().length"
+                [disabledReason]="'MEAL_PLANS.UI.PAGES' | translate: { first: offset() + 1, last: page.last, total: vm.days().length }"
+                (click)="offset.set(offset() + weekSize)"
+            />
+        </div>
+    }
+</div>
+<div class="meals fd-grid fd-gap-micro" role="group" [hidden]="vm.readOnlyPlan()" [attr.aria-label]="'MEAL_PLANS.RECIPE.MEAL' | translate">
+    @for (meal of meals; track meal.type) {
+        <fd-ui-button
+            variant="secondary"
+            [fullWidth]="true"
+            [ariaLabel]="meal.label | translate"
+            [ariaPressed]="vm.mealType() === meal.type"
+            [class.active]="vm.mealType() === meal.type"
+            (click)="vm.selectMeal(meal.type)"
+        >
+            <span class="meal fd-center fd-gap-xxs"> <fd-ui-icon size="sm" [name]="meal.icon" />{{ meal.label | translate }} </span>
+        </fd-ui-button>
+    }
+</div>

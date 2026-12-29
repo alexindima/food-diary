@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 
@@ -24,6 +25,11 @@ public sealed class MealPlanMeal : Entity<MealPlanMealId> {
     }
 
     private MealPlanMeal() {
+    }
+
+    internal void ChangeServings(PlannedServings servings) {
+        Servings = servings.Value;
+        SetModified();
     }
 
     internal static MealPlanMeal Create(

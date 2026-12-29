@@ -6,7 +6,9 @@ import {
     DIETOLOGIST_RELATIONSHIP_ACTIONS,
     type DietologistRelationshipActions,
 } from '../features/dietologist/contracts/relationship-actions';
+import type { GoalsService } from '../features/goals/api/goals.service';
 import { CALORIE_GOAL_ACTIONS } from '../features/goals/contracts/calorie-goal-actions';
+import { NUTRITION_GOAL_LOOKUP, type NutritionGoalLookup } from '../features/goals/contracts/nutrition-goal-lookup';
 import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../features/goals/contracts/profile-goal-actions';
 import { HYDRATION_ACTIONS, type HydrationActions } from '../features/hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, type FavoriteMealActions, MEAL_ACTIONS, type MealActions } from '../features/meals/contracts/meal-actions';
@@ -19,6 +21,11 @@ import { FeatureAccessService } from '../shared/api/feature-access.service';
 import { type PlanLookup, READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { lazyFeatureAction } from './lazy-feature-action';
+
+async function loadGoalsAsync(): Promise<Type<GoalsService>> {
+    const { GoalsService } = await import('../features/goals/api/goals.service');
+    return GoalsService;
+}
 
 async function loadBillingAsync(): Promise<Type<PremiumBillingService>> {
     const { PremiumBillingService } = await import('../features/premium/api/premium-billing.service');
@@ -106,15 +113,17 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             deleteEntry: id => run(service => service.deleteEntry(id)),
         }),
     ),
-    provideFeatureActions(
-        PROFILE_GOAL_ACTIONS,
-        async () => {
-            const { GoalsService } = await import('../features/goals/api/goals.service');
-            return GoalsService;
-        },
-        (run): ProfileGoalActions => ({ updateGoals: request => run(service => service.updateGoals(request)) }),
-    ),
+    provideFeatureActions(PROFILE_GOAL_ACTIONS, loadGoalsAsync, (run): ProfileGoalActions => ({
+        updateGoals: request => run(service => service.updateGoals(request)),
+    })),
     { provide: CALORIE_GOAL_ACTIONS, useExisting: PROFILE_GOAL_ACTIONS },
+    provideFeatureActions(
+        NUTRITION_GOAL_LOOKUP,
+        loadGoalsAsync,
+        (run): NutritionGoalLookup =>
+            () =>
+                run(service => service.getGoals()),
+    ),
     provideFeatureActions(
         USDA_PRODUCT_LINK,
         async () => {

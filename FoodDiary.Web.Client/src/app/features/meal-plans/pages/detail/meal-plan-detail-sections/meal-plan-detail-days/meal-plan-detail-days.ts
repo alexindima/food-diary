@@ -21,6 +21,8 @@ export class MealPlanDetailDaysComponent {
     public readonly days = input<MealPlanDayViewModel[]>([]);
     public readonly selected = input<MenuDay | null>(null);
     public readonly blocked = input(false);
+    public readonly editable = input(false);
+    public readonly addRecipe = output();
     public readonly error = input(false);
     public readonly openMeal = output<MenuMeal>();
     public readonly retry = output();

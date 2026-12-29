@@ -20,7 +20,7 @@ internal sealed record PersonalPlanDraft(
     UserId Owner, PersonalPlanPreviewModel Preview, IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> Recipes) {
     private const int Days = 7;
     public static ReadSnapshotBudget SnapshotBudget { get; } =
-        new(TimeSpan.FromSeconds(15), MaximumQueries: 2 + (2 * MealPlanIngredientGraph.MaximumLevels));
+        new(TimeSpan.FromSeconds(15), MaximumQueries: 3 + (2 * MealPlanIngredientGraph.MaximumLevels));
 
     public static MealType? ResolveMealType(string? value) => value switch {
         "Breakfast" => MealType.Breakfast,
@@ -49,13 +49,24 @@ internal sealed record PersonalPlanDraft(
         RecipeId[] requested = [.. meals.Select(meal => new RecipeId(meal.RecipeId)).Distinct()];
         IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> available =
             await composition.GetRecipeSnapshotsAsync(requested, owner.Value, cancellationToken);
+        // Use the same visible serving basis as the saved plan and the recipe picker.
+        IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> summaries =
+            await composition.GetVisibleRecipeSummariesAsync(requested, owner.Value, cancellationToken);
         var recipes = new Dictionary<RecipeId, MealPlanRecipeSnapshot>();
         foreach (RecipeId id in requested) {
             if (!available.TryGetValue(id, out MealPlanRecipeSnapshot? snapshot) ||
+                !summaries.TryGetValue(id, out MealPlanRecipeSnapshot? summary) || summary.ServingRevision is null ||
                 ShoppingListIngredientAggregation.ForReview(snapshot) is not { } visible) {
                 return Result.Failure<PersonalPlanDraft>(MealPlanErrors.PersonalPlanChanged);
             }
-            recipes.Add(id, visible);
+            recipes.Add(id, visible with {
+                TotalCalories = summary.TotalCalories,
+                TotalProteins = summary.TotalProteins,
+                TotalFats = summary.TotalFats,
+                TotalCarbs = summary.TotalCarbs,
+                ImageUrl = summary.ImageUrl,
+                ServingRevision = summary.ServingRevision,
+            });
         }
         var ingredients = new ShoppingListIngredientAggregation();
         var days = new List<MealPlanDayReadModel>(Days);
@@ -67,7 +78,10 @@ internal sealed record PersonalPlanDraft(
                     return Result.Failure<PersonalPlanDraft>(error);
                 }
                 slots.Add(new MealPlanMealReadModel(Guid.NewGuid(), input.MealType, input.RecipeId, recipe.Name,
-                    input.Servings, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs));
+                    input.Servings, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs) {
+                    RecipeServingRevision = recipe.ServingRevision,
+                    RecipeImageUrl = recipe.ImageUrl,
+                });
             }
             days.Add(new MealPlanDayReadModel(Guid.NewGuid(), number, slots));
         }
@@ -77,7 +91,7 @@ internal sealed record PersonalPlanDraft(
         // Include the full visible composition, even if a substitution does not change the calories.
         // Generated aggregate and day IDs must not invalidate a preview on the next request.
         byte[] state = JsonSerializer.SerializeToUtf8Bytes(new {
-            version = 1,
+            version = 2,
             owner = owner.Value.Value,
             plan.Name,
             meals,
