@@ -443,11 +443,11 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--fd-space-xxs) var(--fd-space-md);
+        gap: var(--fd-space-card-inline-gap) calc(var(--fd-space-card-section-gap) + var(--fd-space-card-inline-gap));
     }
 
     .nutrient-badges__chip {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         white-space: nowrap;
     }
 
@@ -463,19 +463,19 @@
 
     @container (max-width: 548px) {
         .nutrient-badges__macros {
-            column-gap: clamp(var(--fd-space-xxs), 2.5cqi, var(--fd-space-sm));
+            column-gap: clamp(var(--fd-space-card-inline-gap), 2.5cqi, var(--fd-space-card-section-gap));
         }
         .nutrient-badges__chip-value {
             font-size: var(--fd-text-helper-size);
         }
         .nutrient-badges__chip {
-            gap: var(--fd-space-micro);
+            gap: var(--fd-space-card-tight-gap);
         }
     }
 
     @container (max-width: 315px) {
         .nutrient-badges__macros {
-            column-gap: var(--fd-space-xxs);
+            column-gap: var(--fd-space-card-inline-gap);
         }
     }
 }

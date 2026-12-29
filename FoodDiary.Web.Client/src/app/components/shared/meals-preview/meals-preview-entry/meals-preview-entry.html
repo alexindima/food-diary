@@ -30,7 +30,7 @@
                 <fd-ui-icon size="sm" [name]="entry().icon || 'restaurant_menu'" />
             </span>
             <span class="meals-preview__placeholder-text fd-ui-body">{{ mealLabel }}</span>
-            <span class="meals-preview__placeholder-toggle fd-row fd-align-center fd-gap-xxs">
+            <span class="meals-preview__placeholder-toggle fd-row fd-align-center">
                 <fd-ui-icon size="md" [name]="isExpanded() ? 'close' : 'add'" />
                 <span [hidden]="!inline()">{{ 'COMMON.ADD' | translate }}</span>
             </span>

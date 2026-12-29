@@ -73,6 +73,8 @@ for (const { directory, recursive } of [
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
     { directory: 'features/dashboard/components/hydration-card', recursive: true },
+    { directory: 'features/dashboard/components/meal-timeline', recursive: true },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-summary-block', recursive: false },
 ]) {
     const root = join(app, directory);
@@ -146,6 +148,24 @@ test('only the owning card can use chart and progress geometry for spacing', asy
     await checkSpacingCases(pulse, [], [plot, track]);
 });
 
+test('meal rows and their placeholder share the rail gap while geometry stays scoped to its owner', async () => {
+    const timeline = join(app, 'features/dashboard/components/meal-timeline');
+    const skeleton = join(app, 'features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.scss');
+    const edge = 'padding-block: var(--list-edge);';
+    const rail = 'column-gap: var(--rail-gap);';
+    const favorite = ['margin-inline-end: var(--favorite-offset);', 'margin-top: var(--favorite-top);'];
+    await checkSpacingCases(
+        join(timeline, '_meal-timeline-layout.scss'),
+        [edge, '--rail-gap: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));'],
+        ['--rail-gap: var(--fd-space-xs);', ...favorite],
+    );
+    for (const filename of [join(timeline, 'meal-timeline.scss'), skeleton]) {
+        await checkSpacingCases(filename, [rail], [edge, ...favorite]);
+    }
+    await checkSpacingCases(join(timeline, 'meal-timeline-entry/meal-timeline-entry.scss'), favorite, [edge, rail]);
+    await checkSpacingCases(join(timeline, 'meal-timeline-details/meal-timeline-details.scss'), [], [edge, rail, ...favorite]);
+});
+
 test('the water portion editor can balance its focus underline without deriving preset gaps from the border', async () => {
     const water = join(app, 'features/dashboard/components/hydration-card');
     const underline = ['padding: 0 0 var(--fd-border-width-emphasis);', 'padding-block-end: var(--fd-border-width-strong);'];
@@ -163,7 +183,10 @@ test('the water portion editor can balance its focus underline without deriving 
 
 test('card spacing is defined once without widget-specific theme aliases', async () => {
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
-    assert.doesNotMatch(tokens, /(?:--fd-(?:space|size)-)?(?:meal-entry|day-summary|dashboard-setup|dashboard-fasting|hydration)-[\w-]+:/);
+    assert.doesNotMatch(
+        tokens,
+        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting)|hydration)-[\w-]+:/,
+    );
 });
 
 test('unrelated components retain the standard spacing rule', async () => {

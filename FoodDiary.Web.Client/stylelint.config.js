@@ -140,9 +140,28 @@ export default {
             files: [
                 'src/app/components/shared/day-nutrition-summary/**/*.scss',
                 'src/app/features/dashboard/components/hydration-card/**/*.scss',
+                'src/app/features/dashboard/components/meal-timeline/**/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/*.scss',
             ],
             rules: cardSpacing(),
+        },
+        {
+            // The shared layout accounts for the space around a centered meal marker.
+            files: ['src/app/features/dashboard/components/meal-timeline/_meal-timeline-layout.scss'],
+            rules: cardSpacing(['--list-edge']),
+        },
+        {
+            files: [
+                'src/app/features/dashboard/components/meal-timeline/meal-timeline.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.scss',
+            ],
+            rules: cardSpacing(['--rail-gap']),
+        },
+        {
+            // Align the favorite icon while preserving its larger touch target.
+            files: ['src/app/features/dashboard/components/meal-timeline/meal-timeline-entry/meal-timeline-entry.scss'],
+            rules: cardSpacing(['--favorite-offset', '--favorite-top']),
         },
         {
             // The portion input swaps its underline thickness and bottom padding on focus.

@@ -45,7 +45,8 @@ const MOBILE_HEADER_MAX_PADDING = 4;
 const MOBILE_ACTION_SIZE = 44;
 const DESKTOP_TOOLBAR_ACTION_SIZE = 38;
 const MOBILE_CARD_CONTENT_MAX_GAP = 12;
-const MEAL_TIMELINE_HEADER_ACTION_SIZE = 32;
+const MEAL_DIARY_PHONE_HEIGHT = 40;
+const MEAL_DIARY_DESKTOP_HEIGHT = 32;
 const MEAL_TIMELINE_HEADER_MAX_GAP = 4;
 const MEAL_TIMELINE_MAX_TIME_INSET = 16;
 const MINIMUM_MOBILE_WIDTH = 320;
@@ -2896,16 +2897,7 @@ test.describe('dashboard compact meal header', () => {
                     const diary = timeline.getByRole('button', { name: language === 'ru' ? 'В дневник' : 'Open diary', exact: true });
                     await expect(title).toBeVisible();
                     await expect(diary).toBeVisible();
-                    const titleBox = await dashboardBoundsAsync(title);
-                    const actionBox = await dashboardBoundsAsync(diary);
-                    expect(Math.abs(titleBox.y + titleBox.height / 2 - actionBox.y - actionBox.height / 2)).toBeLessThanOrEqual(1);
-                    expect(actionBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width);
-                    expect(Math.round(actionBox.height)).toBe(MEAL_TIMELINE_HEADER_ACTION_SIZE);
-                    const header = await dashboardBoundsAsync(timeline.locator('.meal-timeline__header'));
-                    const list = await dashboardBoundsAsync(timeline.locator('.meal-timeline__list'));
-                    const headerToListGap = list.y - header.y - header.height;
-                    expect(headerToListGap).toBeGreaterThanOrEqual(0);
-                    expect(headerToListGap).toBeLessThanOrEqual(MEAL_TIMELINE_HEADER_MAX_GAP);
+                    await expectMealTimelineHeaderAsync(timeline, width < DASHBOARD_DESKTOP_START);
                     await expect(timeline.locator('.meal-timeline__row--empty')).toHaveCount(path.includes('?') ? 0 : 2);
                     await expectNoHorizontalOverflowAsync(page);
                     await testInfo.attach('webmcp-status', {
@@ -5248,7 +5240,41 @@ async function expectResponsiveDaySummaryAsync(chart: Locator): Promise<void> {
     }
 }
 
+async function expectMealTimelineHeaderAsync(timeline: Locator, mobile: boolean): Promise<void> {
+    const diary = timeline.locator('.meal-timeline__diary button');
+    const action = await dashboardBoundsAsync(diary);
+    const title = await dashboardBoundsAsync(timeline.locator('.meal-timeline__title'));
+    const header = await dashboardBoundsAsync(timeline.locator('.meal-timeline__header'));
+    const list = await dashboardBoundsAsync(timeline.locator('.meal-timeline__list'));
+    expect(Math.abs(title.y + title.height / 2 - action.y - action.height / 2)).toBeLessThanOrEqual(1);
+    expect(action.x).toBeGreaterThanOrEqual(title.x + title.width);
+    expect(action.height).toBe(mobile ? MEAL_DIARY_PHONE_HEIGHT : MEAL_DIARY_DESKTOP_HEIGHT);
+    expect(action.y + action.height).toBeLessThanOrEqual(list.y);
+    const headerToListGap = list.y - header.y - header.height;
+    expect(headerToListGap).toBeGreaterThanOrEqual(0);
+    expect(headerToListGap).toBeLessThanOrEqual(MEAL_TIMELINE_HEADER_MAX_GAP);
+    if (mobile) {
+        await expect(diary).toBeEnabled();
+        const edgesClickable = await diary.evaluate(button => {
+            button.scrollIntoView({ block: 'center', behavior: 'instant' });
+            const rect = button.getBoundingClientRect();
+            return [rect.top + 1, rect.bottom - 1].every(y => button.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
+        });
+        expect(edgesClickable, 'Both edges of the diary button receive taps').toBe(true);
+    }
+}
+
 async function expectMealTimelineLayoutAsync(timeline: Locator, entry: Locator, help: Locator, mobile: boolean): Promise<void> {
+    await expectMealTimelineHeaderAsync(timeline, mobile);
+    const slot = timeline.locator('.meals-preview__placeholder-main').first();
+    await expect(slot).toHaveCSS('height', `${mobile ? MOBILE_ACTION_SIZE : DESKTOP_MEAL_SLOT_HEIGHT}px`);
+    const meals = timeline.locator('.meal-timeline__row:has(fd-meal-timeline-entry)');
+    await expect(meals.first()).toBeVisible();
+    for (const meal of await meals.all()) {
+        const marker = await dashboardBoundsAsync(meal.locator('.meal-timeline__node'));
+        const title = await dashboardBoundsAsync(meal.locator('.meal-entry__title'));
+        expect(Math.abs(marker.y + marker.height / 2 - title.y - title.height / 2), 'Meal marker and title').toBeLessThanOrEqual(2);
+    }
     const photo = await dashboardBoundsAsync(entry.locator('fd-meal-thumbnail'));
     const quality = await dashboardBoundsAsync(help);
     const nutrients = await dashboardBoundsAsync(entry.locator('.nutrient-badges__macros'));

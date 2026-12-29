@@ -1,8 +1,8 @@
-<section class="meal-timeline fd-stack fd-gap-xxs">
+<section class="meal-timeline fd-stack">
     <div class="meal-timeline__header fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-header">
         <h2 class="meal-timeline__title fd-ui-title-md">{{ 'DASHBOARD.MEALS_TITLE' | translate }}</h2>
         <fd-ui-button class="meal-timeline__diary" variant="primary" fill="text" size="sm" (click)="viewAll.emit()">
-            <span class="fd-row fd-align-center fd-gap-xxs">
+            <span class="meal-timeline__diary-label fd-row fd-align-center">
                 {{ 'MEAL_TIMELINE.DIARY' | translate }}
                 <fd-ui-icon name="chevron_right" size="sm" />
             </span>

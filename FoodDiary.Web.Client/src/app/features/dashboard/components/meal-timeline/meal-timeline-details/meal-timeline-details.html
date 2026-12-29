@@ -5,7 +5,7 @@
     </fd-ui-button>
 </div>
 @for (item of items(); track $index) {
-    <div class="meal-composition__item fd-row fd-align-center fd-gap-xs">
+    <div class="meal-composition__item fd-row fd-align-center">
         <span class="meal-composition__name">{{ item.name || ('MEAL_TIMELINE.UNAVAILABLE' | translate) }}</span>
         <span>{{ item.amount | number: '1.0-3' : locale() }} {{ item.unitKey ? (item.unitKey | translate) : item.unitText }}</span>
         @if (item.calories !== null) {

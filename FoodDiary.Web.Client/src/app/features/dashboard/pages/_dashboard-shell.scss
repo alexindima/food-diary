@@ -57,19 +57,10 @@
         --fd-space-card-padding-x: var(--fd-space-dashboard-card-inset);
         --fd-space-card-padding-y: var(--fd-space-dashboard-card-inset);
 
-        @media #{variables.$media-phone-up} {
-            // A centered 32px marker already contributes 12px inside a 56px meal row.
-            --fd-space-dashboard-meal-list-edge: max(
-                0px,
-                calc(var(--fd-space-card-padding-y) - (var(--fd-size-control-xl) - var(--fd-size-control-sm)) / 2)
-            );
-        }
-
         @media #{variables.$media-phone} {
             --fd-space-dashboard-card-inset: var(--fd-space-phone-card-inset);
             --fd-space-card-inset-x: var(--fd-space-dashboard-card-inset);
             --fd-space-card-inset-y: var(--fd-space-dashboard-card-inset);
-            --fd-space-dashboard-meal-list-edge: var(--fd-space-micro);
             @include design-tokens.fd-card-action-insets;
         }
     }

@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use '../meal-timeline-layout' as layout;
 
 .meal-entry {
     --photo: 76px;
@@ -13,8 +14,8 @@
         'names names photo'
         'nutrition nutrition photo';
     align-items: center;
-    gap: var(--fd-space-xxs) calc(var(--fd-space-sm) + var(--fd-space-micro));
-    padding-block: var(--fd-space-sm);
+    gap: var(--fd-space-card-inline-gap) calc(var(--fd-space-card-section-gap) + var(--fd-space-card-tight-gap));
+    padding-block: var(--fd-space-card-section-gap);
     box-sizing: border-box;
     min-height: 119px;
     font-size: var(--entry-text);
@@ -44,7 +45,8 @@
     font-weight: var(--fd-font-weight-semibold);
 
     &:has(.meal-entry__favorite) {
-        margin-inline-end: max(calc(0px - var(--fd-space-xs)), calc((var(--fd-size-icon-lg) - var(--entry-action)) / 2));
+        --favorite-offset: max(calc(-1 * var(--fd-space-card-item-gap)), calc((var(--fd-size-icon-lg) - var(--entry-action)) / 2));
+        margin-inline-end: var(--favorite-offset);
     }
 }
 
@@ -65,7 +67,7 @@
 .meal-entry__description {
     display: none;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     &:first-child {
         display: flex;
     }
@@ -81,7 +83,7 @@
     white-space: nowrap;
     color: var(--fd-color-primary-600);
     background: var(--fd-bg-brand-tint);
-    padding: var(--fd-space-micro) var(--fd-space-xxs);
+    padding: var(--fd-space-card-tight-gap) var(--fd-space-card-inline-gap);
     border-radius: var(--fd-radius-sm);
     font-size: var(--fd-text-helper-size);
     font-weight: var(--fd-font-weight-medium);
@@ -97,6 +99,7 @@
 .meal-entry__nutrition {
     grid-area: nutrition;
     min-width: 0;
+    gap: var(--fd-space-card-item-gap);
 }
 
 .meal-entry__warning {
@@ -163,13 +166,14 @@
         color: light-dark(var(--fd-color-red-700), var(--fd-color-danger));
     }
     span {
-        padding: var(--fd-space-micro) var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
+        padding: var(--fd-space-card-tight-gap) var(--fd-space-card-inline-gap);
         border-radius: var(--fd-radius-md);
         background: color-mix(in srgb, currentColor 9%, transparent);
     }
 }
 
-@container meal-timeline (max-width: 548px) {
+@container meal-timeline (max-width: #{layout.$compact}) {
     .meal-entry {
         --photo: 57px;
         --entry-action: var(--fd-size-control-touch);
@@ -180,9 +184,9 @@
             'photo title energy'
             'photo names names'
             'nutrition nutrition nutrition';
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
         min-height: 130px;
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
     }
 
     .meal-entry__photo {
@@ -195,7 +199,8 @@
 
     .meal-entry__energy {
         align-self: start;
-        margin-top: calc(0px - var(--fd-space-xs));
+        --favorite-top: calc(-1 * var(--fd-space-card-item-gap));
+        margin-top: var(--favorite-top);
     }
 
     .meal-entry__description {
@@ -227,20 +232,19 @@
     .meal-entry {
         --photo: 39px;
         --entry-text: var(--fd-text-body-xs-size);
-        column-gap: var(--fd-space-xxs);
+        column-gap: var(--fd-space-card-inline-gap);
     }
     .meal-entry__nutrition {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 }
 
 @media #{variables.$media-phone} {
     .meal-entry {
         --entry-action: var(--fd-size-control-touch);
-        --entry-inset: calc(var(--fd-space-xxs) + var(--fd-space-micro));
         min-height: 0;
-        padding-block: var(--entry-inset);
-        row-gap: var(--fd-space-micro);
+        padding-block: var(--fd-space-card-action-gap);
+        row-gap: var(--fd-space-card-tight-gap);
 
         // The score's touch target already provides space below the nutrients.
         &:has(.meal-entry__quality):not(:has(.meal-entry__warning)) {
@@ -252,8 +256,9 @@
         margin-top: 0;
 
         &:has(.meal-entry__favorite) {
-            margin-top: calc(0px - var(--entry-inset));
-            margin-inline-end: calc(0px - var(--fd-space-card-padding-x));
+            --favorite-top: calc(-1 * var(--fd-space-card-action-gap));
+            --favorite-offset: calc(-1 * var(--fd-space-card-padding-x));
+            margin-top: var(--favorite-top);
         }
     }
 }

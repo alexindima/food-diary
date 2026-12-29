@@ -117,7 +117,7 @@ const scenarios: Scenario[] = [
         sections: [
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
             { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 12 },
-            { selector: 'fd-dashboard-meals-block', placeholderSelector: '[data-skeleton="meals"]', tolerance: 24 },
+            { selector: 'fd-dashboard-meals-block', placeholderSelector: '[data-skeleton="meals"]', tolerance: 24, heightTolerance: 1 },
             {
                 selector: 'fd-dashboard-hydration-block',
                 placeholderSelector: '[data-skeleton="hydration"]',
@@ -434,6 +434,7 @@ for (const { scenario, uiStyle } of layouts) {
             const body = page.locator('fd-page-body');
             const before: Array<{ section: Section; placeholder: Bounds | null }> = [];
             let quickAdd: Bounds | null = null;
+            let mealLabelInset: number | null = null;
             try {
                 await page.goto(scenario.path, { waitUntil: 'domcontentloaded' });
                 await expect(skeleton).toBeVisible();
@@ -448,6 +449,10 @@ for (const { scenario, uiStyle } of layouts) {
                 await checkWidthAsync(page);
                 if (scenario.path === '/dashboard') {
                     quickAdd = await startMealDraftAsync(body);
+                    const meals = skeleton.locator('[data-skeleton="meals"]');
+                    const label = await measureAsync(meals, '.meal > fd-skeleton:nth-child(2)');
+                    const list = await measureAsync(meals, '.meals');
+                    mealLabelInset = label.x - list.x;
                 }
                 for (const section of scenario.sections) {
                     before.push({
@@ -466,6 +471,11 @@ for (const { scenario, uiStyle } of layouts) {
             await checkWidthAsync(page);
             if (quickAdd !== null) {
                 await checkMealDraftAsync(body, quickAdd);
+            }
+            if (mealLabelInset !== null) {
+                const label = await measureAsync(body, '.meal-timeline__list .meals-preview__placeholder-text');
+                const list = await measureAsync(body, '.meal-timeline__list');
+                expect(Math.abs(label.x - list.x - mealLabelInset), 'Meal label shift after loading').toBeLessThanOrEqual(1);
             }
             for (const { section, placeholder } of before) {
                 await checkSectionAsync(body, section, placeholder);

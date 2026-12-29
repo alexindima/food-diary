@@ -1,0 +1,29 @@
+@use 'variables' as variables;
+
+// The placeholder and the timeline use the same container widths and slot geometry.
+$compact: 548px;
+$narrow: 330px;
+
+@mixin list {
+    --node: var(--fd-size-control-sm);
+    --rail-gap: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));
+    --slot-height: var(--fd-size-control-xl);
+
+    // The centered marker already provides part of the vertical card inset.
+    --list-edge: max(0px, calc(var(--fd-space-card-padding-y) - (var(--slot-height) - var(--node)) / 2));
+    padding-block: var(--list-edge);
+
+    @container (max-width: #{$compact}) {
+        --node: calc(var(--fd-size-control-sm) - var(--fd-space-card-tight-gap));
+        --rail-gap: var(--fd-space-card-item-gap);
+    }
+
+    @container (max-width: #{$narrow}) {
+        --node: var(--fd-size-control-xs);
+    }
+
+    @media #{variables.$media-phone} {
+        --slot-height: var(--fd-size-control-touch);
+        --list-edge: var(--fd-space-card-tight-gap);
+    }
+}

@@ -46,7 +46,7 @@
             </span>
         }
     </div>
-    <div class="meal-entry__nutrition fd-row fd-align-center fd-gap-xs">
+    <div class="meal-entry__nutrition fd-row fd-align-center">
         <fd-nutrient-badges
             class="nutrient-badges--inline"
             [proteins]="record.totalProteins"
@@ -64,7 +64,7 @@
                 [fdUiHint]="'PRODUCT_CARD.QUALITY_EXPLANATION' | translate"
                 [fdUiHintToggleOnClick]="true"
             >
-                <span class="fd-inline-center fd-gap-xxs">
+                <span class="fd-inline-center">
                     <fd-ui-icon name="eco" size="sm" />
                     {{ rating.score }}
                 </span>

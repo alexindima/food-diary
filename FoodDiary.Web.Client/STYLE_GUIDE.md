@@ -216,7 +216,7 @@ Use the existing card tokens before defining a new role. Cards share the same sp
 - Use `--fd-space-card-section-gap` where a stable interval separates groups. Use `--fd-space-card-compact-gap` for intervals that shrink on phones. Compose two gaps with addition or subtraction when an adjacent control already contributes part of an inset.
 - Use the matching `--fd-space-card-action-*-bottom` for a centered surface inside a larger touch target. Keep calculations in `fd-card-action-insets` alongside the variables they depend on.
 - Keep geometry specific to an illustration, plot or timer with the component. Share the layout with its loading placeholder. Reserve global theme tokens for reusable roles.
-- Stylelint checks margins, padding, gaps and control overrides in the meal composer, setup, summary, fasting and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
+- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, fasting and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
 
 ### Meal entry spacing
 
@@ -224,6 +224,10 @@ Use `--fd-space-card-inset-x` and `--fd-space-card-inset-y` on phones and `--fd-
 
 - Keep the stacked layout in one mixin. The row gap separates the capture controls from the divider. The manual button's target provides the space below the divider. Apply extra padding there only from 768px up.
 - Compare 555px and 556px in both styles. With 8px page gutters the container crosses 540px. The actions stay on the second row at the same height until the layout changes at a container width of 620px.
+
+### Dashboard meal timeline
+
+Share marker sizes, the gap before the label, slot heights and edge compensation with the skeleton through `_meal-timeline-layout.scss`. Keep empty slots at 44 px on phones and 56 px on desktop. Align the marker with the meal title even when the time moves below it. Keep the diary action centered in its 32 px header slot and reserve a 40 px phone target clear of the list.
 
 ### Dashboard goal setup spacing
 

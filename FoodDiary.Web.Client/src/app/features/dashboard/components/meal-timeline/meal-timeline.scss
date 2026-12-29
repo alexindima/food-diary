@@ -1,9 +1,15 @@
 @use 'variables' as variables;
+@use 'meal-timeline-layout' as layout;
 
 :host {
     display: block;
     min-width: 0;
     container: meal-timeline / inline-size;
+}
+
+.meal-timeline,
+.meal-timeline__diary-label {
+    gap: var(--fd-space-card-inline-gap);
 }
 
 .meal-timeline__title {
@@ -13,6 +19,14 @@
 
 .meal-timeline__diary {
     --fd-button-touch-min-size: var(--fd-size-control-sm);
+
+    @media #{variables.$media-phone} {
+        // Center the native target in the same header slot. Its bottom edge meets the list.
+        --fd-button-height-explicit: var(--fd-size-control-md);
+        --fd-button-touch-min-size: var(--fd-size-control-md);
+        height: var(--fd-size-control-sm);
+        align-items: center;
+    }
 }
 
 .meal-timeline__empty {
@@ -24,14 +38,13 @@
 }
 
 .meal-timeline__list {
-    --node: var(--fd-size-control-sm);
-    --node-center: var(--fd-size-control-xxs);
+    @include layout.list;
+    --node-center: calc(var(--fd-size-control-xl) / 2);
     --next-node-center: var(--node-center);
-    --rail: calc(var(--node) + max(48px, 3rem));
-    --rail-gap: calc(var(--fd-space-xs) + var(--fd-space-micro));
+    --rail: calc(var(--node) + max(var(--fd-size-control-lg), 3rem));
+    --title-center: calc(var(--fd-space-card-section-gap) + var(--fd-size-control-sm) / 2);
     margin: 0;
     list-style: none;
-    padding-block: var(--fd-space-dashboard-meal-list-edge);
     padding-inline-start: var(--fd-space-card-padding-x);
     padding-inline-end: 0;
     border: var(--fd-border-default);
@@ -51,6 +64,14 @@
     column-gap: var(--rail-gap);
     padding-inline-end: var(--fd-space-card-padding-x);
     position: relative;
+
+    &:not(.meal-timeline__row--empty) {
+        --node-center: var(--title-center);
+    }
+
+    &:has(+ .meal-timeline__row:not(.meal-timeline__row--empty)) {
+        --next-node-center: var(--title-center);
+    }
 
     &:not(:last-child)::before {
         content: '';
@@ -123,25 +144,24 @@
     }
 }
 
-@container meal-timeline (max-width: 548px) {
+@container meal-timeline (max-width: #{layout.$compact}) {
     .meal-timeline__list {
-        --node: calc(var(--fd-size-control-sm) - var(--fd-space-micro));
-        --node-center: calc(var(--fd-size-control-xs) + var(--fd-space-micro));
+        --time-height: calc(var(--fd-text-helper-size) * var(--fd-text-title-xs-line-height));
+        --node-center: calc(var(--fd-size-control-xs) + var(--fd-space-card-tight-gap));
+        --title-center: calc((var(--fd-size-control-touch) + var(--fd-space-card-item-gap) - var(--time-height)) / 2);
         --rail: var(--node);
-        --rail-gap: var(--fd-space-xs);
     }
     .meal-timeline__time {
         display: none;
     }
 }
 
-@container meal-timeline (max-width: 330px) {
-    .meal-timeline__list {
-        --node: var(--fd-size-control-xs);
-    }
-}
-
 @media #{variables.$media-phone} {
+    .meal-timeline__list {
+        // The time sits below the title in narrow rows. Center the marker on the title alone.
+        --title-center: calc((var(--fd-size-control-touch) + var(--fd-space-card-action-gap) - var(--time-height, 0px)) / 2);
+    }
+
     // The open composer already provides its own top inset.
     .meal-timeline__list:has(> .meal-timeline__row--active:first-child) {
         padding-block-start: 0;
@@ -149,11 +169,10 @@
 
     // A collapsed slot can sit beside a full meal or an open editor.
     .meal-timeline__row--empty:not(.meal-timeline__row--active) {
-        --fd-size-control-xl: var(--fd-size-control-touch);
-        --node-center: calc(var(--fd-size-control-touch) / 2);
+        --node-center: calc(var(--slot-height) / 2);
     }
 
     .meal-timeline__row:has(+ .meal-timeline__row--empty:not(.meal-timeline__row--active)) {
-        --next-node-center: calc(var(--fd-size-control-touch) / 2);
+        --next-node-center: calc(var(--slot-height) / 2);
     }
 }
