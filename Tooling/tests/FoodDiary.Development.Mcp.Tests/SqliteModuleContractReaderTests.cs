@@ -581,6 +581,47 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_NamedOperationKeepsFocusedTestsAcrossCallersAndPrioritizesNamedIntegrationSuite() {
+        const string suite = "Platform/tests/Infrastructure/SharedRecencyContextCompositionIntegrationTests.cs";
+        AddEdge(suite, isTest: true);
+        for (int index = 0; index < 10; index++) {
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Meal{index}Tests.cs"), isTest: true);
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Caller{index}Tests.cs"),
+                "CreateMealCommandHandler", [Create], isTest: true);
+        }
+        string[] terms = [Symbol, "sharedrecencycontextcompositionintegrationtests", "createmealcommandhandler"];
+        var reader = new SqliteModuleContractReader(_root, queryTerms: terms, requestsTests: true);
+        ModuleContractScope result = await reader.ReadAsync([Create, Update], "current", CancellationToken.None);
+        ModuleContractLink port = Assert.Single(result.Links);
+        var broad = new SqliteModuleContractReader(_root, queryTerms: terms);
+        ModuleContractLink ordinary = Assert.Single((await broad.ReadAsync([Create, Update], "current", CancellationToken.None)).Links);
+        Assert.Multiple(
+            () => Assert.Equal(12, port.TestCount),
+            () => Assert.Equal(8, port.TestPaths.Count),
+            () => Assert.Equal(suite, port.TestPaths[0]),
+            () => Assert.Equal(2, port.HandlerTestPaths!.Count),
+            () => Assert.Equal(["handler-tests", "tests"], result.TruncationReasons),
+            () => Assert.Equal(2, ordinary.TestPaths.Count),
+            () => Assert.Equal(suite, ordinary.TestPaths[0]));
+    }
+
+    [Fact]
+    public async Task ReadAsync_MultipleNamedContractsKeepTheBroadTestBudget() {
+        const string other = "IProductReader";
+        const string path = "Modules/Products/Contracts/IProductReader.cs";
+        AddEdge(Create, other, [path]);
+        foreach (string test in new[] { Test, "Modules/Meals/tests/A.cs", "Modules/Meals/tests/B.cs" }) {
+            AddEdge(test, isTest: true);
+            AddEdge(test, other, [path], isTest: true);
+        }
+        var reader = new SqliteModuleContractReader(_root, queryTerms: [Symbol, other], requestsTests: true);
+        ModuleContractScope result = await reader.ReadAsync([Create, Update], "current", CancellationToken.None);
+
+        Assert.Equal(2, result.Links.Count);
+        Assert.All(result.Links, link => Assert.Equal(2, link.TestPaths.Count));
+    }
+
+    [Fact]
     public async Task ReadAsync_FocusedPortKeepsLessFrequentConsumerTestsInsideTheEightPathLimit() {
         const string recipeTest = "Modules/Recipes/tests/RecipeFeatureTests.cs";
         AddEdge("Modules/Recipes/Application/RecordUsage.cs");

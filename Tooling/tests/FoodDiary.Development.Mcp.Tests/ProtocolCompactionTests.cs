@@ -215,6 +215,25 @@ public sealed class ProtocolCompactionTests {
     }
 
     [Fact]
+    public void CompactNavigation_ReportsOnlyPathLimitsAffectingVisibleLinks() {
+        const string path = "Modules/RecentItems/Contracts/IRecentItemUsageRecorder.cs";
+        ModuleContractLink declaration = new("RecentItems", "IRecentItemUsageRecorder", path,
+            ["Create.cs"], ["FirstTests.cs"], ConsumerCount: 1, TestCount: 3);
+        ModuleContractLink dependency = new("Users", "UserId", "Modules/Users/Contracts/UserId.cs",
+            [path], [], ConsumerCount: 100, ConsumerAreaCount: 15, HandlerTestCount: 30);
+        ModuleContractScope contracts = new(Ready: true, [declaration, dependency], Truncated: true, AmbiguousContracts: 0, MatchingContracts: 2) {
+            TruncationReasons = ["consumers", "handler-tests", "tests", "transaction-calls"],
+        };
+        DevelopmentContext context = CreateNavigation(path, contracts);
+        ModuleContractScope compact = Assert.IsType<ModuleContractScope>(context.ToCompact().ModuleContracts);
+        Assert.Multiple(
+            () => Assert.Equal(["tests", "transaction-calls", "compact"], compact.TruncationReasons),
+            () => Assert.True(compact.Truncated),
+            () => Assert.Equal(1, compact.CompactOmittedLinks),
+            () => Assert.Equal(["consumers", "handler-tests", "tests", "transaction-calls"], contracts.TruncationReasons));
+    }
+
+    [Fact]
     public void CompactNavigation_DistinguishesUnsampledSymbolsFromRecoverableLinks() {
         const string path = "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs";
         ModuleContractLink declaration = new("RecentItems", "IRecentItemUsageRecorder", path, ["CreateMeal.cs"], []);

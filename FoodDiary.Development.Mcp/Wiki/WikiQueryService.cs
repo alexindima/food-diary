@@ -377,7 +377,7 @@ public sealed class WikiQueryService(
             string[] seeds = SelectContractSeeds(candidates, listedSources,
                 broadSearch: explicitPath is null && exactSource is null && !requestsFlow);
             if (seeds.Length > 0) {
-                moduleContracts = await new SqliteModuleContractReader(repositoryRoot, explicitPath, sqlContext!.QueryTerms)
+                moduleContracts = await new SqliteModuleContractReader(repositoryRoot, explicitPath, sqlContext!.QueryTerms, requestsTests)
                     .ReadAsync(seeds, fullSnapshot.Fingerprint, cancellationToken);
                 if (!moduleContracts.Ready) {
                     errors.Add(new DevelopmentContextComponentError("module-contracts",

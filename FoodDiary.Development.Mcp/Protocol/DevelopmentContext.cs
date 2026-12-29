@@ -133,11 +133,21 @@ public sealed record DevelopmentContext(
                 ExpandedScopePaths.Contains(link.DeclarationPath, StringComparer.OrdinalIgnoreCase))];
         }
         if (focused.Length == 0 || focused.Length == contracts.Links.Count) { return contracts; }
+        // A hidden UserId can have thousands of references. Report the
+        // limits that still affect visible links separately from compacting.
+        bool Applies(string limit) => limit switch {
+            "consumers" => focused.Any(l => l.ConsumerCount > l.ConsumerPaths.Count),
+            "implementations" => focused.Any(l => l.ImplementationCount > (l.ImplementationPaths?.Count ?? 0)),
+            "owner-references" => focused.Any(l => l.OwnerReferenceCount > (l.OwnerReferencePaths?.Count ?? 0)),
+            "tests" => focused.Any(l => l.TestCount > l.TestPaths.Count),
+            "handler-tests" => focused.Any(l => l.HandlerTestCount > (l.HandlerTestPaths?.Count ?? 0)),
+            _ => true,
+        };
         return contracts with {
             Links = focused,
             Truncated = true,
             CompactOmittedLinks = contracts.Links.Count - focused.Length,
-            TruncationReasons = [.. contracts.TruncationReasons ?? [], "compact"],
+            TruncationReasons = [.. (contracts.TruncationReasons ?? []).Where(Applies), "compact"],
         };
     }
 }

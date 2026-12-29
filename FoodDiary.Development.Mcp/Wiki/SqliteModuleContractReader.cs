@@ -7,7 +7,7 @@ using Microsoft.Data.Sqlite;
 namespace FoodDiary.Development.Mcp.Wiki;
 
 internal sealed class SqliteModuleContractReader(
-    string repositoryRoot, string? explicitSource = null, IReadOnlyList<string>? queryTerms = null) {
+    string repositoryRoot, string? explicitSource = null, IReadOnlyList<string>? queryTerms = null, bool requestsTests = false) {
     private const int SeedLimit = 12;
     private const int LinkLimit = 6;
     private const int ConsumerLimit = 4;
@@ -256,6 +256,12 @@ internal sealed class SqliteModuleContractReader(
         List<ModuleContractLink> links = [];
         HashSet<string> sampledTests = [with(StringComparer.Ordinal)];
         HashSet<string> sampledConsumers = [with(StringComparer.Ordinal)];
+        // A test query often names both the port and a caller. Extra lexical
+        // hits should not shrink that port's test sample to two paths. Spend
+        // the focused budget once, never for an ambiguous or shared symbol.
+        Candidate[] requested = requestsTests
+            ? [.. matches.Where(c => !c.Shared && c.IsOperation && _terms.Contains(c.Symbol)).Take(2)]
+            : [];
         foreach (Candidate candidate in matches.Take(LinkLimit)) {
             cancellationToken.ThrowIfCancellationRequested();
             bool focused = !candidate.Shared && seeds.Length == 1 &&
@@ -278,8 +284,9 @@ internal sealed class SqliteModuleContractReader(
             string[] testAreas = candidate.OwnerReferences.Count > 0
                 ? [.. areas.Take(1), candidate.Owner!, .. areas.Skip(1)]
                 : areas;
-            string[] tests = SampleTests(candidate.Tests, testAreas, focused ? FocusedPathLimit : TestLimit, testRanks, sampledTests);
-            int handlerTestLimit = focused
+            bool focusedTests = focused || (requested.Length == 1 && ReferenceEquals(requested[0], candidate));
+            string[] tests = SampleTests(candidate.Tests, testAreas, focusedTests ? FocusedPathLimit : TestLimit, testRanks, sampledTests);
+            int handlerTestLimit = focusedTests
                 ? Math.Min(FocusedPathLimit, FocusedPathLimit + TestLimit - tests.Length)
                 : TestLimit;
             if (candidate.Implementations.Count > limit) { limits.Add("implementations"); }
@@ -560,7 +567,7 @@ internal sealed class SqliteModuleContractReader(
 
     // Two contracts often point at the same test suite. Preserve evidence for the
     // actual seed handler and use spare slots for distinct consumers and tests.
-    private static string[] SampleTests(IEnumerable<string> tests, string[] areas, int limit,
+    private string[] SampleTests(IEnumerable<string> tests, string[] areas, int limit,
         Dictionary<string, int> testRanks, HashSet<string> sampled) {
         int AreaRank(string path) => Array.FindIndex(areas, area =>
             path.StartsWith($"Modules/{area}/tests/", StringComparison.Ordinal) ||
@@ -568,15 +575,18 @@ internal sealed class SqliteModuleContractReader(
 
         (string Path, int Area, int Rank)[] ordered = [.. tests
             .Select(path => (Path: path, Area: AreaRank(path), Rank: testRanks.GetValueOrDefault(path)))
-            .OrderByDescending(item => item.Rank == RequestedHandlerRank)
+            .OrderByDescending(item => IsNamedPath(item.Path))
+            .ThenByDescending(item => item.Rank == RequestedHandlerRank)
             .ThenBy(item => item.Path.StartsWith("Tooling/tests/", StringComparison.Ordinal))
             .ThenByDescending(item => item.Rank)
             .ThenBy(item => item.Area < 0)
             .ThenBy(item => sampled.Contains(item.Path))
             .ThenBy(item => item.Area)
             .ThenBy(item => item.Path, StringComparer.Ordinal)];
-        string[] result = [.. ordered.Where(item => item.Area >= 0 || item.Rank > 0)
-            .DistinctBy(item => item.Area).Concat(ordered)
+        // A named integration suite may live outside every consumer area.
+        string[] result = [.. ordered.TakeWhile(item => IsNamedPath(item.Path))
+            .Concat(ordered.Where(item => item.Area >= 0 || item.Rank > 0)
+                .DistinctBy(item => item.Area)).Concat(ordered)
             .Select(item => item.Path).Distinct(StringComparer.Ordinal).Take(limit)];
         sampled.UnionWith(result);
         return result;

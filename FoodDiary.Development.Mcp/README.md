@@ -176,6 +176,10 @@ the checkout produces `invalid_repository_path`.
   three path limits to eight for that interface. An exact module declaration
   (including commands and DTOs) gets up to eight direct tests. Handler tests
   can use spare slots in this ten-test sample, up to eight per group.
+  A test request naming one module operation also gets this test budget for
+  that operation when the search includes callers. Naming multiple operations
+  keeps the broad limits. A named test suite takes priority even when it lives
+  outside the modules that use the contract.
   When sampling, tests that reference a seed handler take priority, followed
   by tests of named handlers and handlers in the requested module. The
   sample spans different consumer areas and favors test paths that earlier
@@ -219,7 +223,8 @@ the checkout produces `invalid_repository_path`.
   When compact navigation omits dependencies,
   `truncated` is true and `matchingContracts` retains the original count.
   `compactOmittedLinks` counts the sampled links recoverable by passing
-  `includeDetailedContext: true`. Other limits still apply.
+  `includeDetailedContext: true`. Path limits in `truncationReasons` describe
+  the visible links. Scope limits such as `links` still apply to the full lookup.
   For a list of source names, broad navigation can follow up to twelve
   matching sources instead of stopping at the first four. The six-link
   sample favors distinct operations across callers. When present,
