@@ -393,8 +393,7 @@ test('weekly AI link survives sign-in and opens the precise trial period', async
     await expect(reader.getByRole('heading', { name: 'Trial review', exact: true })).toBeVisible();
     const report = reader.locator('fd-analysis-report article');
     await expect(report).toContainText('Trial report from notification');
-    await expect(report).toContainText('Mar 11, 2026');
-    await expect(report).toContainText('Mar 18, 2026');
+    await expect(report).toContainText(/Mar 11\s*–\s*18, 2026/u, { useInnerText: true });
     await page.reload();
     await expect(report).toContainText('Trial report from notification');
 });

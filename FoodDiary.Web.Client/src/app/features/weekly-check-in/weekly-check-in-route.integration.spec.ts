@@ -237,6 +237,27 @@ describe('Rendered weekly review for a new diary', () => {
 });
 
 describe('Rendered weekly selection and report recovery', () => {
+    it('opens a reminder for the current Monday without recreating an already active review page', async () => {
+        const { harness, http, page } = await renderWeeklyPageAsync('/weekly-check-in');
+        const [previous, oldGoal, oldFollowing] = expectSelectionReads(http, PREVIOUS_WEEK, CURRENT_WEEK);
+        previous.flush(makeReport(PREVIOUS_DAYS_LOGGED));
+        oldGoal.flush(null);
+        oldFollowing.flush(null);
+        await settleAsync(harness);
+        expectDaysLogged(page, PREVIOUS_DAYS_LOGGED);
+
+        await harness.navigateByUrl(`/weekly-check-in?weekStart=${CURRENT_WEEK}`);
+        redraw(harness);
+        const [current, goal, following] = expectSelectionReads(http, CURRENT_WEEK, NEXT_WEEK);
+        current.flush(makeReport(CURRENT_DAYS_LOGGED));
+        goal.flush(makeGoal(CURRENT_WEEK, LONG_GOAL_DAYS, CURRENT_DAYS_LOGGED));
+        following.flush(null);
+        await settleAsync(harness);
+        expect(harness.routeNativeElement).toBe(page);
+        expectDaysLogged(page, CURRENT_DAYS_LOGGED);
+        expect(queryElement(page, '[data-tour-id="weekly-check-in-current-goal"]').textContent).toContain('6 / 7');
+    });
+
     it.each(['/weekly-check-in', `/weekly-check-in?weekStart=${NEXT_WEEK}`])('opens the last completed week at %s', async url => {
         const { harness, http, page } = await renderWeeklyPageAsync(url);
         const [report, selectedGoal, followingGoal] = expectSelectionReads(http, PREVIOUS_WEEK, CURRENT_WEEK);

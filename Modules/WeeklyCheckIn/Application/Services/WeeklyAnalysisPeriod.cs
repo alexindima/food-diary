@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
@@ -56,6 +57,33 @@ internal sealed record WeeklyAnalysisPeriod {
     // A grant ending at Monday midnight covers Sunday. One starting then cannot cover it.
     public bool CoveredAtClose(DateTime grantedAtUtc, DateTime? expiresAtUtc) =>
         grantedAtUtc < EndUtc && (expiresAtUtc is null || expiresAtUtc >= EndUtc);
+
+    // Read-side coverage already includes the profile zone. Only the scheduler needs the grant basis.
+    public static WeeklyAnalysisPeriod? AwaitedWeek(DateOnly monday, IReadOnlyList<AnalysisCoverage> intervals,
+        DateTime admission, DateTime now) {
+        WeeklyAnalysisPeriod? week = EligibleWeek(monday, intervals, fallbackZone: null, admission, now)?.Period;
+        return week is not null && LocalCalendar.DateAt(now, week.Zone) == monday.AddDays(7) ? week : null;
+    }
+
+    // Both scheduler admission and the read-only waiting state must use the
+    // entitlement and local midnight at close, even after a subscription change.
+    public static (WeeklyAnalysisPeriod Period, AnalysisBasis Basis)? EligibleWeek(DateOnly monday,
+        IReadOnlyList<AnalysisCoverage> intervals, string? fallbackZone, DateTime admission, DateTime now) {
+        foreach (AnalysisCoverage window in intervals) {
+            WeeklyAnalysisPeriod? week = Week(monday, window.TimeZoneId ?? fallbackZone);
+            if (week is null || week.EndUtc > now || week.EndUtc <= admission || !week.CoveredAtClose(window.FromUtc, window.UntilUtc)) {
+                continue;
+            }
+            if (window.HasPremiumRole && week.CoveredAtClose(window.FromUtc, window.PremiumEndsAtUtc)) {
+                return (week, AnalysisBasis.Premium);
+            }
+            if (window.ManualEndsAtUtc >= week.EndUtc) {
+                return (week, AnalysisBasis.ManualPremium);
+            }
+            break;
+        }
+        return null;
+    }
 
     public DateTime SlotUtc(Guid owner) {
         Span<byte> key = stackalloc byte[20];

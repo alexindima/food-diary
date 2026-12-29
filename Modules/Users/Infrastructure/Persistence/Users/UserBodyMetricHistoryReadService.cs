@@ -2,6 +2,7 @@ using System.Globalization;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Enums;
@@ -13,8 +14,31 @@ namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed class UserBodyMetricHistoryReadService(
     DbSet<User> users, DbSet<WeightGoal> weights, DbSet<WaistGoal> waists,
-    Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserBodyMetricHistoryReadService {
+    Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserBodyMetricHistoryReadService, IUserBodyMetricGoalReader {
     private IQueryable<User> AccessibleUsers => users.AsNoTracking().Where(user => user.IsActive && user.DeletedAt == null);
+
+    public async Task<BodyMetricGoals?> ReadAtCloseAsync(UserId userId, DateTime endExclusiveUtc, CancellationToken cancellationToken) {
+        if (endExclusiveUtc.Kind != DateTimeKind.Utc) {
+            throw new ArgumentException("Expected an exclusive UTC end.", nameof(endExclusiveUtc));
+        }
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+
+        // A replacement at the boundary belongs to the next period. Omit overlapping legacy goals.
+        return await AccessibleUsers.AsNoTracking().Where(user => user.Id == userId && user.HealthConsentAcceptedAtUtc != null &&
+                user.HealthConsentNoticeVersion == PrivacyNoticeVersions.Current)
+            .Select(user => new BodyMetricGoals(
+                user.WeightGoals.Where(goal => goal.StartedAtUtc < endExclusiveUtc &&
+                        (goal.Status == WeightGoalStatus.Active ? goal.EndedAtUtc == null : goal.EndedAtUtc >= endExclusiveUtc))
+                    .GroupBy(goal => goal.UserId).Where(group => group.Count() == 1)
+                    .Select(group => (double?)group.Max(goal => goal.TargetWeightKg)).FirstOrDefault(),
+                user.WaistGoals.Where(goal => goal.StartedAtUtc < endExclusiveUtc &&
+                        (goal.Status == WaistGoalStatus.Active ? goal.EndedAtUtc == null : goal.EndedAtUtc >= endExclusiveUtc))
+                    .GroupBy(goal => goal.UserId).Where(group => group.Count() == 1)
+                    .Select(group => (double?)group.Max(goal => goal.TargetWaistCm)).FirstOrDefault()))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
 
     private async Task<bool> CanReadAsync(UserId userId, CancellationToken cancellationToken) {
         if (synchronizeTransactionAsync is not null) {

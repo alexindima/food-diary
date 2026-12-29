@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -29,7 +30,8 @@ public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserA
         // Release the owner lock before the bounded repeatable read. A second
         // authorization under lock fences both withdrawal and a concurrent winner.
         bool trial = report.Kind == AnalysisKind.Trial;
-        AnalysisSnapshot? snapshot = await builder.ReadAsync(owner, period, includePrevious: !trial, cancellationToken);
+        AnalysisSnapshot? snapshot = await builder.ReadAsync(owner, period, includePrevious: !trial,
+            report.SchemaVersion is WeeklyReportVersion.QualitySchema, cancellationToken);
         return await store.ExecuteAsync<PreparedAnalysis?>(async token => {
             UserAnalysisAccess? profile = await access.LockAsync(owner, token);
             if (profile is null) {
@@ -74,7 +76,8 @@ public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserA
     private async Task<PreparedAnalysis?> BuildAsync(WeeklyNutritionAnalysis report, WeeklyAnalysisPeriod period,
         CancellationToken token) {
         bool trial = report.Kind == AnalysisKind.Trial;
-        AnalysisSnapshot? snapshot = await builder.ReadAsync(report.UserId, period, includePrevious: !trial, token);
+        AnalysisSnapshot? snapshot = await builder.ReadAsync(report.UserId, period, includePrevious: !trial,
+            report.SchemaVersion is WeeklyReportVersion.QualitySchema, token);
         return snapshot is null ? null : AnalysisPayload.Prepare(snapshot, report.Language, trial);
     }
 

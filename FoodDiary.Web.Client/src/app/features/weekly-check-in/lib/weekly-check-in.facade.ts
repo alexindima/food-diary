@@ -1,6 +1,6 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, map } from 'rxjs';
+import { afterNextRender, computed, DestroyRef, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, fromEvent, map } from 'rxjs';
 
 import { UserService } from '../../../shared/api/user.service';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
@@ -32,7 +32,7 @@ export class WeeklyCheckInFacade {
     );
     private readonly lastLoadedData = signal<LoadedWeekData | null>(null);
     public readonly currentWeekStart = computed(() => startOfLocalWeek(this.today()), { equal: (a, b) => a.getTime() === b.getTime() });
-    public readonly selectedWeek = signal(this.currentWeekStart());
+    public readonly selectedWeek = signal(this.currentWeekStart(), { equal: (a, b) => a.getTime() === b.getTime() });
     private readonly dataResource = rxResource({
         params: () => ({ weekStart: formatLocalDate(this.selectedWeek()), zone: this.zone() }),
         stream: ({ params }) => this.service.getData(params.weekStart, params.zone).pipe(map(data => ({ ...params, data }))),
@@ -76,6 +76,17 @@ export class WeeklyCheckInFacade {
     public readonly hasSelectedWeekGoalError = computed(() => this.selectedWeekGoalResource.error() !== undefined);
 
     public constructor() {
+        const browserDocument = inject(DOCUMENT);
+        const destroyRef = inject(DestroyRef);
+        afterNextRender(() => {
+            fromEvent(browserDocument, 'visibilitychange')
+                .pipe(takeUntilDestroyed(destroyRef))
+                .subscribe(() => {
+                    if (!browserDocument.hidden) {
+                        this.initialize();
+                    }
+                });
+        });
         effect(() => {
             if (this.dataResource.hasValue()) {
                 this.lastLoadedData.set(this.dataResource.value());

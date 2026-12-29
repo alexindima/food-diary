@@ -42,7 +42,8 @@ export function untilNextProfileDay(format: Intl.DateTimeFormat, now: number): n
 
 export function injectProfileCalendarDay(timeZone: Signal<string | null | undefined>): Signal<Date> {
     const local = inject(CurrentLocalDayService);
-    const view = inject(DOCUMENT).defaultView;
+    const browserDocument = inject(DOCUMENT);
+    const view = browserDocument.defaultView;
     const formatter = computed(() => profileDayFormatter(timeZone()));
     // Re-evaluate the instant when the profile zone changes, even after a long-lived tab resumes.
     const currentInstant = linkedSignal({ source: formatter, computation: () => Date.now() });
@@ -54,11 +55,19 @@ export function injectProfileCalendarDay(timeZone: Signal<string | null | undefi
                 return;
             }
             const delay = untilNextProfileDay(format, currentInstant());
-            const timer = view.setTimeout(() => {
+            const refresh = (): void => {
                 currentInstant.set(Date.now());
-            }, delay);
+            };
+            const resume = (): void => {
+                if (!browserDocument.hidden && format.format(currentInstant()) !== format.format(Date.now())) {
+                    refresh();
+                }
+            };
+            const timer = view.setTimeout(refresh, delay);
+            browserDocument.addEventListener('visibilitychange', resume);
             onCleanup(() => {
                 view.clearTimeout(timer);
+                browserDocument.removeEventListener('visibilitychange', resume);
             });
         });
     }

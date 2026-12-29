@@ -1,5 +1,6 @@
 using System.Text.Json;
 using FoodDiary.Modules.Meals.Contracts.Models;
+using FoodDiary.Modules.Usda.Contracts.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
@@ -45,6 +46,45 @@ public sealed class AnalysisPayloadTests {
         PreparedAnalysis shortWeek = Prepare(new AnalysisSnapshot(DateTime.UnixEpoch, Week("Oats")[..3], []));
         Assert.Equal(AnalysisCoverageLevel.InsufficientData, shortWeek.Evidence.Level);
         Assert.Null(shortWeek.Input);
+    }
+
+    [Fact]
+    public void Nutrients_FreezeSeparateCompleteDaySetsWithoutImputingMissingAmounts() {
+        AnalysisDay[] days = Week("Oats");
+        days[4] = days[4] with { Partial = true };
+        days[5] = days[5] with { Meals = [days[5].Meals[0]] };
+        days[6] = days[6] with { Meals = [days[6].Meals[0], days[6].Meals[0]] };
+        var original = new AnalysisSnapshot(DateTime.UnixEpoch, days, []);
+        WeeklyMicronutrientDay[] samples = [
+            .. days.Select(d => new WeeklyMicronutrientDay(d.Date, "calcium_mg", d.Number * 100, 1300)),
+            .. days.Skip(1).Select(d => new WeeklyMicronutrientDay(d.Date, "iron_mg", 6, 18)),
+        ];
+        PreparedAnalysis prepared = Prepare(original with { Micronutrients = samples });
+        Assert.StartsWith("diary-v1:", Prepare(original).DataVersion, StringComparison.Ordinal);
+        Assert.StartsWith(AnalysisPayload.QualityPrefix, prepared.DataVersion, StringComparison.Ordinal);
+        AnalysisEvidence frozen = AnalysisPayload.Evidence(AnalysisPayload.DisplayFacts(prepared))!;
+        AnalysisFact fact = Assert.Single(frozen.Facts, f => f.Kind is "micronutrient");
+        Assert.Equal("calcium_mg", fact.Metric);
+        Assert.Equal([1, 2, 3, 4], fact.Days);
+        Assert.Equal(250, fact.Value);
+        Assert.Equal(1300, fact.Reference);
+        samples[0] = samples[0] with { Amount = 0 };
+        Assert.NotEqual(prepared.DataVersion, Prepare(original with { Micronutrients = samples }).DataVersion, StringComparer.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(18, 8, 0)]
+    [InlineData(17, 8, 3)]
+    [InlineData(18, -1, 3)]
+    [InlineData(18, double.NaN, 3)]
+    public void DuplicateOrInvalidSamples_CannotSupportAnEstimate(double reference, double amount, int index) {
+        AnalysisDay[] days = Week("Oats");
+        WeeklyMicronutrientDay[] samples = [
+            .. days.Take(3).Select(d => new WeeklyMicronutrientDay(d.Date, "iron_mg", 8, 18)),
+            new(days[index].Date, "iron_mg", amount, reference),
+        ];
+        var snapshot = new AnalysisSnapshot(DateTime.UnixEpoch, days, []) { Micronutrients = samples };
+        Assert.DoesNotContain(Prepare(snapshot).Evidence.Facts, f => f.Kind is "micronutrient");
     }
 
     private static PreparedAnalysis Prepare(AnalysisSnapshot snapshot) => AnalysisPayload.Prepare(snapshot, "en", trial: false)!;

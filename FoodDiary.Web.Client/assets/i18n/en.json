@@ -5,7 +5,7 @@
         "WEEKLY_GOALS": "Nutrition goals",
         "WEEKLY_OPTIONAL": "Your regular weekly summary is still available without consent.",
         "WEEKLY_REQUIRES": "Allow health data processing and AI recognition first.",
-        "WEEKLY_DETAILS": "AI reviews are rolling out to Premium and trial users. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
+        "WEEKLY_DETAILS": "AI reviews are rolling out to Premium and trial users. With your permission Food Diary sends meal times, food and dish names and amounts, daily nutrition goals, calories, macronutrients, fiber and available vitamin and mineral data to OpenAI. Food Diary processes your weight, waist measurements and related goals internally without sending them to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
         "WEEKLY_WARNING": "You can withdraw consent here at any time. New requests will stop. Data already sent cannot be recalled.",
         "WITHDRAW_WEEKLY": "Turn off weekly analysis?",
         "WEEKLY_CONFIRM": "Allow diary analysis",
@@ -6731,7 +6731,7 @@
     },
     "WEEKLY_ANALYSIS_CONSENT": {
         "TITLE": "Weekly AI nutrition analysis",
-        "TEXT": "AI reviews are rolling out to Premium and trial users. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
+        "TEXT": "AI reviews are rolling out to Premium and trial users. With your permission Food Diary sends meal times, food and dish names and amounts, daily nutrition goals, calories, macronutrients, fiber and available vitamin and mineral data to OpenAI. Food Diary processes your weight, waist measurements and related goals internally without sending them to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
         "ACCEPT": "Enable automatic analysis"
     },
     "AI_CONSENT": {
@@ -9035,7 +9035,7 @@
     "WEEKLY_CHECK_IN": {
         "ANALYSIS": {
             "REFRESH": "Refresh status",
-            "REQUIREMENTS": "A report needs 4 logged days and at least one goal comparison or repeated food. A full review needs 6 comparable days for the same metric.",
+            "REQUIREMENTS": "Log meals on at least 4 days. To compare against your goals, we need 4 days with at least two meals at different times and a goal for the same metric. If fewer days qualify, a short review is possible when a food appears on multiple days. A full review needs 6 comparable days.",
             "UPGRADE": "Get weekly reviews with Premium",
             "DELETE": "Delete report",
             "CONFIRM": "Delete this report and its saved data? This cannot be undone. Your diary entries will stay.",
@@ -9068,7 +9068,8 @@
                 "consent_required": "Allow diary analysis",
                 "premium_required": "Get reviews with Premium",
                 "trial": "Trial review",
-                "empty": "No entries to compare"
+                "empty": "No entries to compare",
+                "scheduled": "Waiting for last week’s review"
             },
             "RETRY": "Try again",
             "COVERAGE": "Days logged — {{logged}}. Compared against goals on {{compared}} days.",
@@ -9114,14 +9115,16 @@
                 "missing": "You can find other weeks and available reviews in your history.",
                 "pending": "Your review will appear here automatically once it’s ready.",
                 "processing": "AI is comparing entries with your goals. Your review will appear here automatically.",
-                "insufficient": "Reviews need meals logged on at least 4 days, plus a goal comparison or a food recorded more than once.",
+                "insufficient": "Log meals on at least 4 days. We need a food logged on multiple days or 4 days that let us compare the same metric with a goal.",
                 "input_changed": "Your diary changed while we were preparing this review. Analysis stopped for this period.",
-                "unavailable": "You can still see your summary and daily entries. Check the status later.",
+                "unavailable": "This review won’t be retried. Your summary and daily chart are still available.",
                 "disabled": "You can still see your summary and daily nutrition. Reviews will appear here when available.",
                 "consent_required": "To get a review each Monday, check your consent for health data storage, AI processing and weekly analysis.",
                 "premium_required": "Each Monday AI highlights changes in your diary and suggests one idea for the week ahead.",
                 "trial": "When the trial ends, AI will prepare one review if you have enough entries.",
-                "empty": "Log meals on at least four days in a week to receive a review."
+                "empty": "Log meals on at least four days in a week to receive a review.",
+                "scheduled": "Reviews are prepared in batches on Mondays. Yours will appear here automatically.",
+                "input_limit": "This week has more entries than one review can process. Your summary still includes all of them."
             },
             "DELETING": "Deleting review…",
             "NEW_REPORT": "New AI review",

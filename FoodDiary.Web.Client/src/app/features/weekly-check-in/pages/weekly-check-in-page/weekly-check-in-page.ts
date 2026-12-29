@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
@@ -66,18 +67,29 @@ export class WeeklyCheckInPageComponent {
 
     private readonly route = inject(ActivatedRoute, { optional: true });
     private readonly router = inject(Router, { optional: true });
+    private readonly followLatest = signal(true);
     protected readonly language = injectCurrentLanguage();
 
     public constructor() {
-        const start = this.route?.snapshot.queryParamMap.get('weekStart');
-        const date = parseLocalDateInputValue(start);
-        if (date?.getDay() === 1 && date <= this.vm.today() && formatDateInputValue(date) === start) {
-            this.vm.selectedWeek.set(date);
-        } else {
-            this.vm.selectedWeek.set(addLocalDays(this.vm.currentWeekStart(), -DAYS_PER_WEEK));
-        }
+        this.route?.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+            const start = params.get('weekStart');
+            const date = parseLocalDateInputValue(start);
+            const valid = date?.getDay() === 1 && date <= this.vm.today() && formatDateInputValue(date) === start;
+            this.followLatest.set(!valid && !params.has('analysisId'));
+            this.vm.selectedWeek.set(valid ? date : this.previousWeek());
+        });
+        effect(() => {
+            if (this.followLatest()) {
+                this.vm.selectedWeek.set(this.previousWeek());
+            }
+        });
         this.vm.initialize();
     }
+
+    private previousWeek(): Date {
+        return addLocalDays(this.vm.currentWeekStart(), -DAYS_PER_WEEK);
+    }
+
     protected selectStart(start: CalendarDate): void {
         const date = parseLocalDateInputValue(start);
         if (date !== null) {
@@ -85,6 +97,7 @@ export class WeeklyCheckInPageComponent {
         }
     }
     protected selectWeek(date: Date): void {
+        this.followLatest.set(false);
         this.vm.selectedWeek.set(date);
         void this.router?.navigate([], {
             relativeTo: this.route,

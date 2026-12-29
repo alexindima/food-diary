@@ -12,6 +12,7 @@ using FoodDiary.JobManager.Services;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Contracts.Commands.CleanupAdminMcpDrafts;
 using FoodDiary.Modules.Recipes.Infrastructure.Moderation;
+using FoodDiary.Modules.Usda.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,6 +44,7 @@ public sealed class DependencyInjectionTests {
         Assert.NotEmpty(jobs);
         Assert.All(jobs, job => Assert.NotNull(scope.ServiceProvider.GetRequiredService(job)));
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<JobManagerHealth>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<IWeeklyMicronutrientReader>());
         await scope.ServiceProvider.GetRequiredService<WeeklyNutritionAnalysisSchedulerJob>().Execute();
         await scope.ServiceProvider.GetRequiredService<WeeklyNutritionAnalysisProcessingJob>().Execute();
         await scope.ServiceProvider.GetRequiredService<WeeklyNutritionAnalysisNotificationJob>().Execute();

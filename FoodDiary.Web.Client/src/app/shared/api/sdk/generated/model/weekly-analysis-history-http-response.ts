@@ -11,6 +11,7 @@ import { WeeklyAnalysisSummaryHttpResponse } from './weekly-analysis-summary-htt
 
 export interface WeeklyAnalysisHistoryHttpResponse {
     availability?: string;
+    expectingReport?: boolean;
     nextBefore?: string | null;
     selected?: WeeklyAnalysisSummaryHttpResponse | null;
     trial?: WeeklyAnalysisSummaryHttpResponse | null;

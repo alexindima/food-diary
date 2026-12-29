@@ -1,4 +1,4 @@
-import { PLATFORM_ID, signal } from '@angular/core';
+import { DOCUMENT, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,6 +22,17 @@ describe('Profile calendar day for measurement history', () => {
         vi.setSystemTime(new Date('2026-12-31T18:30:00Z'));
         const today = TestBed.runInInjectionContext(() => injectProfileCalendarDay(signal(zone)));
         expect(formatDateInputValue(today())).toBe(date);
+    });
+
+    it('refreshes a suspended profile clock on return without waiting for a delayed midnight timer', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-03-08T19:59:00Z'));
+        const today = TestBed.runInInjectionContext(() => injectProfileCalendarDay(signal('Asia/Dubai')));
+        TestBed.tick();
+        expect(formatDateInputValue(today())).toBe('2026-03-08');
+        vi.setSystemTime(new Date('2026-03-08T20:10:00Z'));
+        TestBed.inject(DOCUMENT).dispatchEvent(new Event('visibilitychange'));
+        expect(formatDateInputValue(today())).toBe('2026-03-09');
     });
 
     it.each([

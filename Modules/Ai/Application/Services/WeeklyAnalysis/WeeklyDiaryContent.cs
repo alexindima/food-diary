@@ -14,7 +14,12 @@ internal static partial class WeeklyDiaryContent {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public static string? Build(WeeklyDiary diary, bool trial) {
+    public static WeeklyDiary WithoutMicronutrients(WeeklyDiary diary) =>
+        diary.Facts.Any(f => f.Kind is "micronutrient")
+            ? diary with { Facts = [.. diary.Facts.Where(f => f.Kind is not "micronutrient")] }
+            : diary;
+
+    public static string? Build(WeeklyDiary diary, bool trial, bool includePatterns = true) {
         if (diary.Locale is not ("ru" or "en") || diary.LoggedDays < 4 || diary.Facts.Count == 0 ||
             diary.Days.SelectMany(d => d.Meals).SelectMany(m => m.Foods).Any(f =>
                 !SafeLabel(f.Name) || !SafeLabel(f.Unit) || f.Amount <= 0 || !double.IsFinite(f.Amount)) ||
@@ -22,7 +27,16 @@ internal static partial class WeeklyDiaryContent {
             return null;
         }
 
-        byte[] data = JsonSerializer.SerializeToUtf8Bytes(new {
+        WeeklyMealPattern[] patterns = includePatterns ? WeeklyMealPattern.Find(diary) : [];
+        byte[] data = Serialize(diary, trial, patterns);
+        if (data.Length > 32 * 1024 && patterns.Length != 0) {
+            data = Serialize(diary, trial, []);
+        }
+        return data.Length <= 32 * 1024 ? Encoding.UTF8.GetString(data) : null;
+    }
+
+    private static byte[] Serialize(WeeklyDiary diary, bool trial, WeeklyMealPattern[] patterns) =>
+        JsonSerializer.SerializeToUtf8Bytes(new {
             locale = diary.Locale,
             period = trial ? "trial" : "weekly",
             coverage = new { level = diary.Limited ? "limited" : "full", diary.LoggedDays, diary.ComparableDays, metrics = diary.Coverage },
@@ -39,9 +53,25 @@ internal static partial class WeeklyDiaryContent {
                 }),
             }),
             facts = diary.Facts,
+            strengthFactIds = diary.Facts.Where(fact => IsStrength(diary, fact)).Select(fact => fact.Id),
+            mealPatterns = patterns.Length == 0 ? null : patterns.Select(p => new {
+                factId = p.Fact.Id, p.Meal, p.BelowDays, p.NearDays,
+                belowGrams = Math.Round(p.BelowAverage, 1, MidpointRounding.AwayFromZero),
+                nearGrams = Math.Round(p.NearAverage, 1, MidpointRounding.AwayFromZero), p.ExampleDay,
+            }),
         }, Options);
-        return data.Length <= 32 * 1024 ? Encoding.UTF8.GetString(data) : null;
-    }
+
+    internal static WeeklyMetric? GoalCoverage(WeeklyDiary diary, WeeklyFact fact) =>
+        fact.Kind is "daily_goal" && fact.Reference is > 0
+            ? diary.Coverage.FirstOrDefault(metric =>
+                string.Equals(metric.Metric, fact.Metric, StringComparison.Ordinal) &&
+                metric.ComparableDays == fact.Days.Length && metric.ComparableDays >= 4 &&
+                metric.WithinGoalDays >= 0 && metric.WithinGoalDays <= metric.ComparableDays)
+            : null;
+
+    // Opposite deviations can cancel in an average. Only count days against their own goals.
+    internal static bool IsStrength(WeeklyDiary diary, WeeklyFact fact) =>
+        GoalCoverage(diary, fact) is { } coverage && coverage.WithinGoalDays > coverage.ComparableDays / 2;
 
     internal static bool SafeLabel(string value) =>
         !string.IsNullOrWhiteSpace(value) && !value.Any(char.IsControl) && !Instructions().IsMatch(value);

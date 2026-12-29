@@ -17,26 +17,34 @@ public sealed class WeeklyPromptResolver(ISender sender, IWeeklyAnalysisClient c
 
     internal async Task<string?> ResolveAsync(WeeklyReportVersion pinned, CancellationToken token) {
         if (!string.Equals(pinned.Model, client.WeeklyModel, StringComparison.Ordinal) ||
-            !string.Equals(pinned.Schema, WeeklyReportFormat.Version, StringComparison.Ordinal)) {
+            pinned.Schema is not (WeeklyReportFormat.Version or WeeklyReportVersion.PreviousSchema)) {
             return null;
         }
-        if (Version(AiPromptCatalog.WeeklyPrompt) == pinned) {
+        if (pinned.Schema is WeeklyReportFormat.Version && Version(AiPromptCatalog.WeeklyPrompt) == pinned) {
             return AiPromptCatalog.WeeklyPrompt;
         }
+        if (pinned.Schema is WeeklyReportVersion.PreviousSchema) {
+            if (Version(AiPromptCatalog.PatternWeeklyPrompt, pinned.Schema) == pinned) {
+                return AiPromptCatalog.PatternWeeklyPrompt;
+            }
+            if (Version(AiPromptCatalog.PreviousWeeklyPrompt, pinned.Schema) == pinned) {
+                return AiPromptCatalog.PreviousWeeklyPrompt;
+            }
+        }
         string active = await ActiveAsync(token);
-        if (Version(active) == pinned) {
+        if (Version(active, pinned.Schema) == pinned) {
             return active;
         }
 
         IReadOnlyList<AiPromptRevisionReadModel> history = await sender.Send(
             new GetAiPromptRevisionsQuery(AiPromptCatalog.WeeklyAnalysis, "en"), token);
-        return history.FirstOrDefault(r => r.IsActive && Version(r.PromptText) == pinned)?.PromptText;
+        return history.FirstOrDefault(r => r.IsActive && Version(r.PromptText, pinned.Schema) == pinned)?.PromptText;
     }
 
     private Task<string> ActiveAsync(CancellationToken token) =>
         sender.Send(new ResolveAiPromptQuery(AiPromptCatalog.WeeklyAnalysis, "en"), token);
 
-    private WeeklyReportVersion Version(string prompt) =>
+    private WeeklyReportVersion Version(string prompt, string schema = WeeklyReportFormat.Version) =>
         new(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(prompt.ReplaceLineEndings("\n")))),
-            WeeklyReportFormat.Version, client.WeeklyModel);
+            schema, client.WeeklyModel);
 }

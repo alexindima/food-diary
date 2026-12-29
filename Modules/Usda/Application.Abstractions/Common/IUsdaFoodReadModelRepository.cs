@@ -3,6 +3,9 @@ using FoodDiary.Modules.Usda.Contracts.Models;
 namespace FoodDiary.Modules.Usda.Application.Abstractions.Common;
 
 public interface IUsdaFoodReadModelRepository {
+    Task<IReadOnlyList<UsdaWeeklyNutrient>> GetWeeklyNutrientsAsync(
+        int[] fdcIds, int[] nutrientIds, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<UsdaFoodReadModel>> SearchReadModelsAsync(
         string query,
         int limit = 20,

@@ -1,4 +1,6 @@
+using System.Globalization;
 using FoodDiary.Modules.Notifications.Contracts.Common;
+
 namespace FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 
 public static class NotificationTargetUrlResolver {
@@ -26,6 +28,8 @@ public static class NotificationTargetUrlResolver {
             NotificationTypes.WeeklyNutritionAnalysisReady when
                 Guid.TryParseExact(referenceId, "D", out Guid reportId) && reportId != Guid.Empty =>
                 $"/weekly-check-in?analysisId={reportId:D}",
+            NotificationTypes.WeeklyGoalReminder when WeeklyGoalReminderTarget.Parse(referenceId) is { } reminder =>
+                string.Create(CultureInfo.InvariantCulture, $"/weekly-check-in?weekStart={reminder.WeekStart:yyyy-MM-dd}"),
             NotificationTypes.WeeklyGoalReminder => "/weekly-check-in",
             NotificationTypes.ClientTaskChangedForDietologist when !string.IsNullOrWhiteSpace(referenceId) =>
                 $"/dietologist/clients/{referenceId}",

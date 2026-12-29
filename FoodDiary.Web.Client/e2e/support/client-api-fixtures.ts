@@ -33,6 +33,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/users/privacy', createResponse: consentingPrivacyFixture },
     { path: '/users/info', createResponse: createUser },
     { path: '/users/overview', createResponse: createUserOverview },
+    { path: '/features', createResponse: () => ({ enabledFeatures: [] }) },
     { path: '/auth/sessions', createResponse: () => [] },
     { path: '/auth/facebook/configuration', createResponse: () => ({ enabled: false }) },
     { path: '/auth/facebook/status', createResponse: () => ({ enabled: false, linked: false }) },

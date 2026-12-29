@@ -41,6 +41,7 @@ internal static class AnalysisFacts {
         bool meaningful = facts.Count > 0;
         if (meaningful) {
             AddMealDistribution(facts, logged);
+            WeeklyNutrientEvidence.Append(snapshot, facts);
         }
         AnalysisCoverageLevel level = logged.Length switch {
             0 => AnalysisCoverageLevel.Empty,
@@ -133,7 +134,7 @@ internal static class AnalysisFacts {
 
     private static int[] Numbers(Sample[] points) => [.. points.Select(p => p.Day.Number)];
     private static double Round(double value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
-    private static string NextId(List<AnalysisFact> facts) => "f" + (facts.Count + 1).ToString(CultureInfo.InvariantCulture);
+    internal static string NextId(List<AnalysisFact> facts) => "f" + (facts.Count + 1).ToString(CultureInfo.InvariantCulture);
     private sealed record Metric(string Name, double Tolerance, Func<AnalysisNutrients, double?> Get);
     private sealed record Sample(AnalysisDay Day, double Actual, double Target);
 }

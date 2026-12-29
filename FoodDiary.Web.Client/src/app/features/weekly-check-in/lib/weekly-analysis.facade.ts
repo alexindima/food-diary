@@ -13,6 +13,10 @@ import { WeeklyCheckInFacade } from './weekly-check-in.facade';
 import { addLocalDays, DAYS_PER_WEEK } from './weekly-dates';
 
 const REFRESH_MS = 60_000;
+function isUnavailable(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && [HttpStatusCode.NotFound, HttpStatusCode.Forbidden].includes(error.status);
+}
+
 function previousWeek(week: CalendarDate): CalendarDate {
     const date = parseLocalDateInputValue(week);
     if (date === null) {
@@ -82,17 +86,17 @@ export class WeeklyAnalysisFacade {
     public readonly linkProblem = computed(() => this.linked() && !this.details.isLoading() && this.linkedPeriod() === null);
     public readonly retryLink = computed(() => {
         const error = this.details.error();
-        return (
-            this.linkProblem() &&
-            this.linkId() !== undefined &&
-            error !== undefined &&
-            !(error instanceof HttpErrorResponse && [HttpStatusCode.NotFound, HttpStatusCode.Forbidden].includes(error.status))
-        );
+        return this.linkProblem() && this.linkId() !== undefined && error !== undefined && !isUnavailable(error);
     });
-    public readonly waiting = computed(() =>
-        [this.active(), this.data()?.selected, this.data()?.trial].some(
-            period => period?.status === 'pending' || period?.status === 'processing',
-        ),
+    public readonly scheduled = computed(
+        () => this.past() && !this.linked() && this.data()?.selected === null && this.data()?.expectingReport === true,
+    );
+    public readonly waiting = computed(
+        () =>
+            this.scheduled() ||
+            [this.active(), this.data()?.selected, this.data()?.trial].some(
+                period => period?.status === 'pending' || period?.status === 'processing',
+            ),
     );
     public readonly erased = signal<WeeklyAnalysisId | null>(null);
     private readonly viewed = signal<ReadonlySet<WeeklyAnalysisId>>(new Set());
@@ -124,7 +128,10 @@ export class WeeklyAnalysisFacade {
         const report = this.archive.hasValue() ? this.archive.value() : undefined;
         return report?.period.status === 'ready' && report.period.id === period.id && period.id !== this.erased() ? report : null;
     });
-    public readonly readingError = computed(() => (this.browsing() !== null ? this.archive : this.details).error() !== undefined);
+    public readonly readingError = computed(() => {
+        const error = (this.browsing() !== null ? this.archive : this.details).error();
+        return error !== undefined && !isUnavailable(error);
+    });
     public readonly readingLoading = computed(() => (this.browsing() !== null ? this.archive : this.details).isLoading());
     public readonly confirming = linkedSignal({ source: this.reading, computation: () => false });
     public readonly deleteFailed = linkedSignal({ source: this.reading, computation: () => false });
@@ -210,8 +217,23 @@ export class WeeklyAnalysisFacade {
     }
 
     public refresh(): void {
+        if (this.deleting()) {
+            return;
+        }
         this.history.reload();
-        if (this.details.error() !== undefined || (this.linked() && this.report() === null)) {
+        // A completed report keeps its ID when the diary changes. Revalidate
+        // both the visible preview and any different report open in the archive.
+        this.details.reload();
+        this.archive.reload();
+        this.older.reload();
+    }
+
+    private poll(): void {
+        if (this.document.hidden || !this.waiting() || this.deleting()) {
+            return;
+        }
+        this.history.reload();
+        if (this.linked() && this.report() === null) {
             this.details.reload();
         }
     }
@@ -259,9 +281,7 @@ export class WeeklyAnalysisFacade {
             interval(REFRESH_MS)
                 .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe(() => {
-                    if (!this.document.hidden && this.waiting()) {
-                        this.refresh();
-                    }
+                    this.poll();
                 });
         });
         effect(() => {

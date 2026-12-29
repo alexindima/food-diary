@@ -12,6 +12,9 @@ public static class DependencyInjection {
             configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.AddScoped<IUsdaCatalogReadService, UsdaCatalogReadService>();
-        return services;
+        return services.AddWeeklyMicronutrientReader();
     }
+
+    public static IServiceCollection AddWeeklyMicronutrientReader(this IServiceCollection services) =>
+        services.AddScoped<IWeeklyMicronutrientReader, WeeklyMicronutrientReader>();
 }

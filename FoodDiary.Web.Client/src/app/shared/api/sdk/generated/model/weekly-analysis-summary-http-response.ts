@@ -9,10 +9,13 @@
  */
 
 export interface WeeklyAnalysisSummaryHttpResponse {
+    comparableDays?: number | null;
     endUtc?: string;
+    failureReason?: string | null;
     id?: string;
     localEnd?: string;
     localStart?: string;
+    loggedDays?: number | null;
     startUtc?: string;
     status?: string;
     timeZoneId?: string;

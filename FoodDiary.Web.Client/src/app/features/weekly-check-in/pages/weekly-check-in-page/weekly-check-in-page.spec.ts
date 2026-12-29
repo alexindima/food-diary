@@ -190,6 +190,28 @@ describe('Weekly nutrition details', () => {
 });
 
 describe('WeeklyCheckInPageComponent week selection and display', () => {
+    it('advances an automatic selection on Monday and preserves a week chosen with the picker', () => {
+        TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({})) } });
+        const fixture = renderWeeklyPage();
+        expect(context.facade.selectedWeek()).toEqual(new Date('2026-03-09T00:00:00'));
+
+        context.facade.currentWeekStart.set(new Date('2026-03-23T00:00:00'));
+        fixture.detectChanges();
+        expect(context.facade.selectedWeek()).toEqual(new Date('2026-03-16T00:00:00'));
+
+        getButton(getElement(fixture), 'button[aria-label="WEEKLY_CHECK_IN.WEEK_PICKER.PREVIOUS"]').click();
+        context.facade.currentWeekStart.set(new Date('2026-03-30T00:00:00'));
+        fixture.detectChanges();
+        expect(context.facade.selectedWeek()).toEqual(new Date('2026-03-09T00:00:00'));
+    });
+
+    it('keeps a reminder week pinned on the next Monday', () => {
+        const fixture = renderWeeklyPage();
+        context.facade.currentWeekStart.set(new Date('2026-03-30T00:00:00'));
+        fixture.detectChanges();
+        expect(context.facade.selectedWeek()).toEqual(new Date('2026-03-16T00:00:00'));
+    });
+
     it('forwards the real week picker previous and next selections to facade state', () => {
         const fixture = renderWeeklyPage();
         const element = getElement(fixture);

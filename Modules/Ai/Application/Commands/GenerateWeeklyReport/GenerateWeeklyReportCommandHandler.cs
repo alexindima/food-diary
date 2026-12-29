@@ -67,7 +67,20 @@ public sealed class GenerateWeeklyReportCommandHandler(ISender sender, WeeklyPro
             if (!await RenewAsync(job, beginTransfer: false, token)) {
                 return new WeeklyReportOutcome("unavailable");
             }
-            WeeklyProviderResponse count = await client.CountWeeklyAsync(prompt, content, token);
+            WeeklyProviderResponse count = await client.CountWeeklyAsync(prompt, content, job.Version.Schema, token);
+            WeeklyDiary provided = job.Diary;
+            // Optional nutrient facts and ranking hints must never displace meals or turn a previously valid
+            // diary into an oversized one. Recheck the lease before a second token count.
+            if (count is { Failure: null, InputTokens: > Input } &&
+                WeeklyDiaryContent.Build(WeeklyDiaryContent.WithoutMicronutrients(job.Diary), job.Trial, includePatterns: false) is { } compact &&
+                !string.Equals(compact, content, StringComparison.Ordinal)) {
+                if (!await RenewAsync(job, beginTransfer: false, token)) {
+                    return new WeeklyReportOutcome("unavailable");
+                }
+                provided = WeeklyDiaryContent.WithoutMicronutrients(job.Diary);
+                content = compact;
+                count = await client.CountWeeklyAsync(prompt, content, job.Version.Schema, token);
+            }
             if (count.Failure is not null || count.InputTokens is null or <= 0 or > Input) {
                 return new WeeklyReportOutcome(count.Failure ?? "input_limit", RetryAfter: count.RetryAfter);
             }
@@ -77,7 +90,7 @@ public sealed class GenerateWeeklyReportCommandHandler(ISender sender, WeeklyPro
 
             // An interrupted generation may still have been billed. Leave uncertain attempts pending.
             release = false;
-            WeeklyProviderResponse response = await client.SendWeeklyAsync(prompt, content, token);
+            WeeklyProviderResponse response = await client.SendWeeklyAsync(prompt, content, job.Version.Schema, token);
             if (response.Usage is null && response.Failure is not null) {
                 release = response.Failure is "provider_balance" or "circuit_open" or "rate_limited" or "rejected" or "configuration";
                 return new WeeklyReportOutcome(response.Failure, ReservationId: id, RetryAfter: response.RetryAfter);
@@ -86,7 +99,7 @@ public sealed class GenerateWeeklyReportCommandHandler(ISender sender, WeeklyPro
                 return new WeeklyReportOutcome("usage_mismatch", ReservationId: id);
             }
             await SettleAsync(id, job.Version.Model, response.Usage);
-            string? verified = response.Failure is null ? WeeklyReportValidation.Render(response.Output, job.Diary) : null;
+            string? verified = response.Failure is null ? WeeklyReportValidation.Render(response.Output, provided, job.Version.Schema) : null;
             if (verified is null) {
                 return new WeeklyReportOutcome("invalid_response", ReservationId: id);
             }

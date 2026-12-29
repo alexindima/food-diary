@@ -7,6 +7,18 @@ namespace FoodDiary.Modules.Usda.Infrastructure.Persistence;
 
 internal sealed class UsdaFoodRepository(DbSet<UsdaFood> foods, DbSet<UsdaFoodNutrient> foodNutrients,
     DbSet<UsdaFoodPortion> foodPortions, DbSet<DailyReferenceValue> referenceValues) : IUsdaFoodRepository {
+    public async Task<IReadOnlyList<UsdaWeeklyNutrient>> GetWeeklyNutrientsAsync(
+        int[] fdcIds, int[] nutrientIds, CancellationToken cancellationToken) {
+        // Unique keys on (food, nutrient) and (nutrient, age group, gender) bound this join.
+        return await (
+            from amount in foodNutrients.AsNoTracking()
+            join reference in referenceValues.AsNoTracking() on amount.NutrientId equals reference.NutrientId
+            where fdcIds.Contains(amount.FdcId) && nutrientIds.Contains(amount.NutrientId)
+                && reference.AgeGroup == "adult" && reference.Gender == "all"
+            select new UsdaWeeklyNutrient(amount.FdcId, amount.NutrientId, amount.Amount, amount.Nutrient.UnitName,
+                reference.Value, reference.Unit)).ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<UsdaFood>> SearchAsync(
         string query,
         int limit = 20,

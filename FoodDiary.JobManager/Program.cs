@@ -104,7 +104,7 @@ public partial class Program {
         builder.Services.AddNotificationResources();
         WeeklyAnalysisOptions weekly = builder.Configuration.GetSection("WeeklyNutritionAnalysis").Get<WeeklyAnalysisOptions>() ?? new WeeklyAnalysisOptions();
         WeeklyAnalysisScheduler.Monitor(weekly);
-        builder.Services.AddWeeklyAnalysisPersistence(weekly);
+        builder.Services.AddWeeklyMicronutrientRead().AddWeeklyAnalysisPersistence(weekly);
         builder.Services.AddJobManagerServices(builder.Configuration);
         builder.Services.AddJobManagerOpenTelemetry(builder.Configuration);
 

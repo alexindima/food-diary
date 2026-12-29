@@ -66,7 +66,7 @@ function setup(
     past: WritableSignal<boolean>;
     api: {
         history: Mock<() => Observable<AnalysisHistory>>;
-        report: Mock<() => Observable<AnalysisReport>>;
+        report: Mock<(id: string) => Observable<AnalysisReport>>;
         remove: Mock<() => Observable<undefined>>;
         markViewed: Mock<() => Observable<undefined>>;
     };
@@ -74,7 +74,7 @@ function setup(
     const api = {
         remove: vi.fn(() => of(undefined)),
         history: vi.fn(() => of(history)),
-        report: vi.fn(() => of(report)),
+        report: vi.fn<(id: string) => Observable<AnalysisReport>>(() => of(report)),
         markViewed: vi.fn(() => of(undefined)),
     };
     const past = signal(true);
@@ -225,22 +225,24 @@ describe('Weekly diet quality', () => {
         });
         translations.use('en');
         api.report.mockReturnValue(
-            of<AnalysisReport>({
-                ...report,
-                quality: {
-                    ideas: [
-                        {
-                            title: 'Add vegetables to noodles',
-                            description: 'Try these with dinner.',
-                            suggestedFoods: ['Peppers', 'Broccoli'],
-                        },
-                    ],
-                    nutrients: [
-                        { metric: 'vitamin_b12_ug', days: 5, average: 1.56, reference: 2.4 },
-                        { metric: 'sodium_mg', days: 4, average: 2100, reference: 2300 },
-                    ],
-                },
-            }),
+            of(
+                analysisReportFromSdk({
+                    ...report,
+                    quality: {
+                        ideas: [
+                            {
+                                title: 'Add vegetables to noodles',
+                                description: 'Try these with dinner.',
+                                suggestedFoods: ['Peppers', 'Broccoli'],
+                            },
+                        ],
+                        nutrients: [
+                            { metric: 'vitamin_b12_ug', days: 5, average: 1.56, reference: 2.4 },
+                            { metric: 'sodium_mg', days: 4, average: 2100, reference: 2300 },
+                        ],
+                    },
+                }),
+            ),
         );
         await fixture.whenStable();
         expect(renderedElement(host, '.insight__idea').textContent).toContain('Add vegetables to noodles');
@@ -266,7 +268,7 @@ describe('Weekly diet quality', () => {
 
     it('explains missing nutrient coverage without inventing zeroes or changing legacy reviews', async () => {
         const { api, fixture, host } = setup();
-        api.report.mockReturnValue(of({ ...report, quality: { ideas: [], nutrients: [] } }));
+        api.report.mockReturnValue(of(analysisReportFromSdk({ ...report, quality: { ideas: [], nutrients: [] } })));
         await fixture.whenStable();
         expect(host.textContent).toContain('One focus');
         clickButton(host, '.insight__read button');
@@ -276,7 +278,7 @@ describe('Weekly diet quality', () => {
         expect(reader.querySelector('[data-nutrient]')).toBeNull();
         expect(reader.querySelector('[data-kind="QUALITY"]')).toBeNull();
         api.report.mockReturnValue(of(report));
-        TestBed.inject(WeeklyAnalysisFacade).details.reload();
+        TestBed.inject(WeeklyAnalysisFacade).refresh();
         await fixture.whenStable();
         expect(reader.querySelector('fd-analysis-nutrients section')).toBeNull();
         expect(reader.textContent).toContain('One focus');
@@ -287,10 +289,10 @@ it('shows the diary meal first and compares local measurements in profile units'
     const { api, host, fixture } = setup();
     const weight = {
         latestValue: 74,
-        latestDate: calendarDate('2026-03-22'),
+        latestDate: '2026-03-22',
         samples: 5,
-        firstWeekStart: calendarDate('2026-02-24'),
-        lastWeekStart: calendarDate('2026-03-17'),
+        firstWeekStart: '2026-02-24',
+        lastWeekStart: '2026-03-17',
         firstWeekAverage: 75,
         lastWeekAverage: 74.25,
         firstWeekSamples: 2,
@@ -298,16 +300,18 @@ it('shows the diary meal first and compares local measurements in profile units'
         change: -0.75,
         target: 70,
     };
-    const bodyTrend = { localStart: calendarDate('2026-02-24'), localEnd: calendarDate('2026-03-23'), weight, waist: null };
+    const bodyTrend = { localStart: '2026-02-24', localEnd: '2026-03-23', weight, waist: null };
     api.report.mockReturnValue(
-        of<AnalysisReport>({
-            ...report,
-            diaryChanged: false,
-            bodyTrend,
-            strengths: [{ title: 'Daily goal' }],
-            recommendations: [],
-            focus: { title: 'Repeat breakfast', suggestedFoods: ['Yogurt', 'Berries'] },
-        }),
+        of(
+            analysisReportFromSdk({
+                ...report,
+                diaryChanged: false,
+                bodyTrend,
+                strengths: [{ title: 'Daily goal' }],
+                recommendations: [],
+                focus: { title: 'Repeat breakfast', suggestedFoods: ['Yogurt', 'Berries'] },
+            }),
+        ),
     );
     await fixture.whenStable();
     clickButton(host, '.insight__read button');
@@ -324,24 +328,26 @@ it('shows the diary meal first and compares local measurements in profile units'
     expect(body.textContent).toContain('GENERAL.UNITS.LB');
     expect(body.textContent).toContain('163');
     api.report.mockReturnValue(
-        of<AnalysisReport>({
-            ...report,
-            bodyTrend: {
-                ...bodyTrend,
-                weight: null,
-                waist: {
-                    ...weight,
-                    samples: 1,
-                    firstWeekStart: weight.lastWeekStart,
-                    firstWeekSamples: 1,
-                    lastWeekSamples: 1,
-                    change: null,
-                    target: null,
+        of(
+            analysisReportFromSdk({
+                ...report,
+                bodyTrend: {
+                    ...bodyTrend,
+                    weight: null,
+                    waist: {
+                        ...weight,
+                        samples: 1,
+                        firstWeekStart: weight.lastWeekStart,
+                        firstWeekSamples: 1,
+                        lastWeekSamples: 1,
+                        change: null,
+                        target: null,
+                    },
                 },
-            },
-        }),
+            }),
+        ),
     );
-    TestBed.inject(WeeklyAnalysisFacade).details.reload();
+    TestBed.inject(WeeklyAnalysisFacade).refresh();
     await fixture.whenStable();
     const refreshed = renderedElement(reader, 'fd-analysis-body-trend');
     expect(refreshed.textContent).toContain('BODY_SPARSE');
@@ -349,30 +355,9 @@ it('shows the diary meal first and compares local measurements in profile units'
     expect(refreshed.querySelector('.comparison')).toBeNull();
     expect(refreshed.querySelector('[data-measurement="WEIGHT"]')).toBeNull();
     api.report.mockReturnValue(of(report));
-    TestBed.inject(WeeklyAnalysisFacade).details.reload();
+    TestBed.inject(WeeklyAnalysisFacade).refresh();
     await fixture.whenStable();
     expect(reader.querySelector('fd-analysis-body-trend')).toBeNull();
-});
-
-describe('Weekly analysis data requirements', () => {
-    const oneDayShort = 3;
-    it.each([0, 1, oneDayShort])('shows %i logged days from the report snapshot towards the minimum', async loggedDays => {
-        const selected = { ...period, status: 'insufficient', loggedDays };
-        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
-        await fixture.whenStable();
-        const progress = host.querySelector('fd-analysis-status [role="progressbar"]');
-        expect(progress?.getAttribute('aria-valuenow')).toBe(String(loggedDays));
-        expect(progress?.getAttribute('aria-valuemax')).toBe('4');
-        expect(progress?.querySelectorAll('.logged')).toHaveLength(loggedDays);
-    });
-
-    it('explains the eligible sample from the snapshot even after the diary changes', async () => {
-        const selected = { ...period, status: 'insufficient', loggedDays: 6, comparableDays: 2 };
-        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
-        await fixture.whenStable();
-        expect(host.textContent).toContain('MISSING_COMPARISONS');
-        expect(host.textContent).not.toContain('MISSING_DAYS');
-    });
 });
 
 describe('Weekly analysis', () => {
@@ -422,6 +407,95 @@ describe('Weekly analysis', () => {
         expect(api.markViewed).toHaveBeenCalledWith(period.id);
     });
 });
+describe('Weekly analysis freshness and coverage', () => {
+    it('polls before the scheduler creates the row and stops once a report arrives', async () => {
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        try {
+            const { fixture, api, host } = setup(analysisHistoryFromSdk({ expectingReport: true, weeks: [] }));
+            await fixture.whenStable();
+            expect(host.textContent).toContain('STATUS.scheduled');
+            expect(api.report).not.toHaveBeenCalled();
+            api.history.mockReturnValue(of(analysisHistoryFromSdk({ selected: period, weeks: [period] })));
+            const minute = 60_000;
+            vi.advanceTimersByTime(minute);
+            await fixture.whenStable();
+            expect(host.textContent).toContain('One focus');
+            vi.advanceTimersByTime(minute);
+            await fixture.whenStable();
+            expect(api.history).toHaveBeenCalledTimes(2);
+            expect(api.report).toHaveBeenCalledOnce();
+            expect(api.markViewed).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('refreshes the same ready report on resume, including its changed and limited flags', async () => {
+        const { fixture, api, host } = setup();
+        api.report.mockReturnValueOnce(of({ ...report, diaryChanged: false }));
+        await fixture.whenStable();
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        expect(host.textContent).not.toContain('CHANGED_SHORT');
+        api.report.mockReturnValue(of({ ...report, limited: true }));
+        document.dispatchEvent(new Event('visibilitychange'));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('CHANGED_SHORT');
+        expect(host.textContent).toContain('LIMITED_SHORT');
+        expect(document.querySelector('fd-analysis-report article')?.textContent).toContain('ANALYSIS.CHANGED');
+        expect(api.markViewed).toHaveBeenCalledOnce();
+    });
+
+    it('removes the archive content and export option when access was lost', async () => {
+        const { fixture, api } = setup();
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        await fixture.whenStable();
+        const older = analysisReportFromSdk({ ...report, period: { ...period, id: 'archived' } });
+        api.report.mockImplementation(id => of(id === older.period.id ? older : report));
+        vm.browsing.set(older.period);
+        await fixture.whenStable();
+        expect(vm.reading()?.period.id).toBe('archived');
+        api.report.mockImplementation(id =>
+            id === older.period.id ? throwError(() => new HttpErrorResponse({ status: 404 })) : of(report),
+        );
+        document.dispatchEvent(new Event('visibilitychange'));
+        await fixture.whenStable();
+        expect(vm.reading()).toBeNull();
+        expect(vm.readingError()).toBe(false);
+        expect(vm.report()).toBe(report);
+    });
+});
+
+describe('Weekly analysis data requirements', () => {
+    const oneDayShort = 3;
+    it.each([0, 1, oneDayShort])('shows %i logged days from the report snapshot towards the minimum', async loggedDays => {
+        const selected = { ...period, status: 'insufficient', loggedDays };
+        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        await fixture.whenStable();
+        const progress = host.querySelector('fd-analysis-status [role="progressbar"]');
+        expect(progress?.getAttribute('aria-valuenow')).toBe(String(loggedDays));
+        expect(progress?.getAttribute('aria-valuemax')).toBe('4');
+        expect(progress?.querySelectorAll('.logged')).toHaveLength(loggedDays);
+    });
+
+    it('explains the eligible sample from the snapshot even after the diary changes', async () => {
+        const selected = { ...period, status: 'insufficient', loggedDays: 6, comparableDays: 2 };
+        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('MISSING_COMPARISONS');
+        expect(host.textContent).not.toContain('MISSING_DAYS');
+    });
+
+    it.each(['input_limit', 'failed'])('does not offer to refresh after a terminal %s failure', async failureReason => {
+        const selected = { ...period, status: 'unavailable', failureReason };
+        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        await fixture.whenStable();
+        expect(host.textContent).toContain(failureReason === 'input_limit' ? 'HELP.input_limit' : 'HELP.unavailable');
+        expect(host.textContent).toContain('ANALYSIS.HISTORY');
+        expect(host.textContent).not.toContain('ANALYSIS.REFRESH');
+    });
+});
+
 describe('Analysis preview transitions', () => {
     it('drops a pending response and clears the previous period immediately', async () => {
         const { fixture, api, host, week } = setup();
@@ -578,7 +652,7 @@ describe('Weekly history navigation', () => {
         route.next(convertToParamMap({ analysisId: linkedId }));
         api.report
             .mockReturnValueOnce(throwError(() => new Error('offline')))
-            .mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: { ...period, id: linkedId }, focus: null, summary: null })));
+            .mockReturnValue(of(analysisReportFromSdk({ ...report, period: { ...period, id: linkedId }, focus: null, summary: null })));
         const vm = TestBed.inject(WeeklyAnalysisFacade);
         await fixture.whenStable();
         expect(vm.sections()).toEqual([]);

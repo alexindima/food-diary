@@ -42,11 +42,11 @@ public sealed class WeeklyAnalysisClientTests {
         using var throttled = new HttpClient(new Handler(HttpStatusCode.TooManyRequests));
         using var success = new HttpClient(new Handler(HttpStatusCode.OK));
         using (new AiOperationContext(operation) { Trial = true }) {
-            await Create(success).CountWeeklyAsync("private", "private", CancellationToken.None);
-            await Create(throttled).SendWeeklyAsync("private", "private", CancellationToken.None);
+            await Create(success).CountWeeklyAsync("private", "private", "weekly-v3", CancellationToken.None);
+            await Create(throttled).SendWeeklyAsync("private", "private", "weekly-v3", CancellationToken.None);
         }
         using (new AiOperationContext(operation, 2) { Trial = true }) {
-            await Create(success).SendWeeklyAsync("private", "private", CancellationToken.None);
+            await Create(success).SendWeeklyAsync("private", "private", "weekly-v3", CancellationToken.None);
         }
         Assert.Null(AiOperationContext.Current);
         Assert.Equal([("count", "no", "200"), ("generation", "no", "429"), ("generation", "yes", "200")], attempts);
@@ -58,8 +58,8 @@ public sealed class WeeklyAnalysisClientTests {
         using var handler = new Handler(HttpStatusCode.OK);
         using var http = new HttpClient(handler);
         OpenAiFoodClient client = Create(http);
-        WeeklyProviderResponse budget = await client.CountWeeklyAsync("System", "Diary", CancellationToken.None);
-        WeeklyProviderResponse answer = await client.SendWeeklyAsync("System", "Diary", CancellationToken.None);
+        WeeklyProviderResponse budget = await client.CountWeeklyAsync("System", "Diary", "weekly-v3", CancellationToken.None);
+        WeeklyProviderResponse answer = await client.SendWeeklyAsync("System", "Diary", "weekly-v3", CancellationToken.None);
         Assert.Equal(4120, budget.InputTokens);
         Assert.Equal(4120, answer.Usage!.InputTokens);
         Assert.Equal(610, answer.Usage.OutputTokens);
@@ -70,6 +70,8 @@ public sealed class WeeklyAnalysisClientTests {
         foreach (string field in new[] { "input", "text", "model" }) {
             Assert.Equal(count.RootElement.GetProperty(field).GetRawText(), send.RootElement.GetProperty(field).GetRawText());
         }
+        Assert.True(send.RootElement.GetProperty("text").GetProperty("format").GetProperty("schema")
+            .GetProperty("properties").TryGetProperty("quality", out _));
         JsonElement messages = send.RootElement.GetProperty("input");
         Assert.Equal("system", messages[0].GetProperty("role").GetString());
         Assert.Equal("user", messages[1].GetProperty("role").GetString());
@@ -84,7 +86,7 @@ public sealed class WeeklyAnalysisClientTests {
     public async Task ProviderFailuresAreRedactedAndNeverRetried(HttpStatusCode status, string error) {
         using var handler = new Handler(status);
         using var http = new HttpClient(handler);
-        WeeklyProviderResponse result = await Create(http).SendWeeklyAsync("System", "Diary", CancellationToken.None);
+        WeeklyProviderResponse result = await Create(http).SendWeeklyAsync("System", "Diary", "weekly-v3", CancellationToken.None);
         Assert.Equal(error, result.Failure);
         Assert.Equal(TimeSpan.FromMinutes(2), result.RetryAfter);
         Assert.Null(result.Output);
@@ -96,8 +98,8 @@ public sealed class WeeklyAnalysisClientTests {
         using var handler = new BlockedHandler();
         using var http = new HttpClient(handler);
         OpenAiFoodClient client = Create(http);
-        Assert.Equal("circuit_open", (await client.CountWeeklyAsync("System", "Diary", CancellationToken.None)).Failure);
-        Assert.Equal("circuit_open", (await client.SendWeeklyAsync("System", "Diary", CancellationToken.None)).Failure);
+        Assert.Equal("circuit_open", (await client.CountWeeklyAsync("System", "Diary", "weekly-v3", CancellationToken.None)).Failure);
+        Assert.Equal("circuit_open", (await client.SendWeeklyAsync("System", "Diary", "weekly-v3", CancellationToken.None)).Failure);
     }
 
     [ExcludeFromCodeCoverage]

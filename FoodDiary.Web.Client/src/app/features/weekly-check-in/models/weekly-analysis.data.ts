@@ -26,11 +26,13 @@ export type AnalysisPeriod = {
     viewed: boolean;
     loggedDays?: number | null;
     comparableDays?: number | null;
+    failureReason?: string | null;
 };
 export type AnalysisHistory = {
     availability: (typeof ANALYSIS_AVAILABILITY)[number];
     selected: AnalysisPeriod | null;
     trial: AnalysisPeriod | null;
+    expectingReport?: boolean;
     trialLoggedDays: number | null;
     weeks: AnalysisPeriod[];
     nextBefore: CalendarDate | null;

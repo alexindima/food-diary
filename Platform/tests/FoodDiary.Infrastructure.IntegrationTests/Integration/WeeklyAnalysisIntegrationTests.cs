@@ -10,6 +10,8 @@ using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Modules.Ai.Infrastructure;
 using FoodDiary.Modules.AiPromptTemplates.Infrastructure;
+using FoodDiary.Modules.BodyMetrics.Domain.Entities.Tracking;
+using FoodDiary.Modules.BodyMetrics.Infrastructure;
 using FoodDiary.Modules.FeatureRollouts.Domain.Entities;
 using FoodDiary.Modules.FeatureRollouts.Infrastructure;
 using FoodDiary.Modules.FeatureRollouts.Infrastructure.Persistence;
@@ -146,7 +148,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             Assert.NotNull((await ReserveAsync(planning, outside, Week)).WeekId);
             id = Assert.IsType<Guid>((await ReserveAsync(planning, pilot, Week)).WeekId);
             Assert.False(await ProcessAsync(planning));
-            await client.DidNotReceiveWithAnyArgs().CountWeeklyAsync(default!, default!, default);
+            await client.DidNotReceiveWithAnyArgs().CountWeeklyAsync(default!, default!, default!, default);
         }
         await using (ServiceProvider generating = Host(schedule: false, process: true, notify: false, owners: [pilot.Id.Value])) {
             Assert.True(await ProcessAsync(generating));
@@ -177,7 +179,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             .CheckAsync(pilot.Id, id, token));
         Assert.Equal(AnalysisStatus.Pending, (await db.Set<WeeklyNutritionAnalysis>().AsNoTracking()
             .SingleAsync(report => report.UserId == outside.Id, token)).Status);
-        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default!, default);
     }
 
     [RequiresDockerFact]
@@ -219,7 +221,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Equal(2, await db.Notifications.CountAsync(token));
         Assert.Single(await db.Notifications.Where(n => n.UserId == trial.Id).ToListAsync(token));
         Assert.Single(await db.Notifications.Where(n => n.UserId == paid.Id).ToListAsync(token));
-        await client.ReceivedWithAnyArgs(2).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(2).SendWeeklyAsync(default!, default!, default!, default);
     }
 
     [RequiresDockerFact]
@@ -233,7 +235,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         await db.SaveChangesAsync();
         var clock = new Clock(Monday.AddDays(7).AddHours(10));
         IWeeklyAnalysisClient client = WeeklyClient();
-        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse("rejected"));
         await using ServiceProvider provider = CreateServices(db, clock, Monday, weeklyClient: client);
         CancellationToken token = CancellationToken.None;
@@ -247,8 +249,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             // At most three due claims. Revocation can cancel before the claim.
         }
         Assert.False(await ProcessAsync(provider));
-        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
-        await client.ReceivedWithAnyArgs(1).CountWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).CountWeeklyAsync(default!, default!, default!, default);
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
         Assert.Empty(await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>().DueAsync(afterUtc: null, Guid.Empty, token));
         Assert.All(await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToListAsync(token), row => Assert.Null(row.VerifiedResultJson));
@@ -561,15 +563,15 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         var clock = new Clock(Monday.AddHours(3));
         IWeeklyAnalysisClient client = Substitute.For<IWeeklyAnalysisClient>();
         client.WeeklyModel.Returns("test-model");
-        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(InputTokens: 3700));
-        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(Output: Reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
         await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
         Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).TrialId);
         WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(r => r.Id == id);
         Assert.Equal(64, saved.PromptVersion!.Length);
-        Assert.Equal("weekly-v2", saved.SchemaVersion);
+        Assert.Equal("weekly-v3", saved.SchemaVersion);
         Assert.Equal("test-model", saved.Model);
         Assert.Null((await GenerateAsync(provider, user, id)).VerifiedJson);
         clock.Now = Monday.AddDays(8);
@@ -578,10 +580,10 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Null((await GenerateAsync(provider, other, id)).VerifiedJson);
         Assert.Contains("weeklyFocus", (await GenerateAsync(provider, user, id)).VerifiedJson, StringComparison.Ordinal);
         Assert.Equal("duplicate", (await GenerateAsync(provider, user, id)).Failure);
-        await client.Received(1).CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await client.Received(1).CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
         await client.Received(1).SendWeeklyAsync(Arg.Is<string>(s => s.StartsWith("You are", StringComparison.Ordinal)),
             Arg.Is<string>(s => s.Contains("\"locale\":\"ru\"", StringComparison.Ordinal) &&
-                s.Contains("\"period\":\"trial\"", StringComparison.Ordinal)), Arg.Any<CancellationToken>());
+                s.Contains("\"period\":\"trial\"", StringComparison.Ordinal)), "weekly-v3", Arg.Any<CancellationToken>());
         Assert.Single(await db.AiQuotaReservations.Where(r => r.UserId == user.Id.Value).ToListAsync());
     }
 
@@ -635,7 +637,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Equal(AnalysisStatus.Failed, row.Status);
         Assert.Equal("ambiguous_charge", row.FailureCode);
         Assert.Null(row.VerifiedResultJson);
-        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default!, default);
     }
 
     [RequiresDockerFact]
@@ -644,7 +646,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         (User user, Meal[] meals) = await SeedDiaryAsync(db, trial: true);
         var clock = new Clock(Monday.AddDays(1));
         IWeeklyAnalysisClient client = WeeklyClient();
-        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse("rate_limited", RetryAfter: TimeSpan.FromMinutes(11)));
         await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
         await ReserveAsync(provider, user, Week);
@@ -663,7 +665,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Equal(AnalysisStatus.Failed, row.Status);
         Assert.Null(row.VerifiedResultJson);
         Assert.Null(row.NextAttemptAtUtc);
-        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default!, default);
     }
 
     [RequiresDockerFact]
@@ -672,7 +674,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         (User user, _) = await SeedDiaryAsync(db, trial: true);
         var clock = new Clock(Monday.AddDays(8));
         IWeeklyAnalysisClient client = WeeklyClient();
-        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse("rate_limited", RetryAfter: TimeSpan.FromMinutes(11)),
                 new WeeklyProviderResponse(Output: Reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
         await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
@@ -690,7 +692,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.NotNull(row.VerifiedResultJson);
         Assert.Equal(clock.Now, row.NextAttemptAtUtc);
         Assert.False(await ProcessAsync(provider));
-        await client.ReceivedWithAnyArgs(2).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(2).SendWeeklyAsync(default!, default!, default!, default);
     }
 
     [RequiresDockerFact]
@@ -731,7 +733,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Equal(NotificationIntent.WeeklyNutritionAnalysisReady(id, trial: true).PayloadJson, notice.PayloadJson);
         Assert.Equal(notice.Id, (await db.NotificationWebPushOutbox.AsNoTracking().SingleAsync()).NotificationId);
         Assert.False(await ProcessAsync(provider));
-        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default!, default);
     }
 
     [RequiresDockerFact]
@@ -739,7 +741,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         var clock = new Clock(Monday.AddDays(8));
         IWeeklyAnalysisClient client = WeeklyClient();
-        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse("rate_limited"));
         await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
         for (int i = 0; i < 4; i++) {
@@ -750,7 +752,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             Assert.True(await ProcessAsync(provider));
         }
         Assert.False(await ProcessAsync(provider));
-        await client.ReceivedWithAnyArgs(3).CountWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(3).CountWeeklyAsync(default!, default!, default!, default);
         Assert.Equal(1, await db.Set<WeeklyNutritionAnalysis>().CountAsync(row => row.Status == AnalysisStatus.Pending));
         foreach (int minutes in new[] { 5, 15, 30, 60, 60, 60, 60, 60 }) {
             clock.Now = clock.Now.AddMinutes(minutes + 1);
@@ -760,8 +762,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         }
         Assert.Equal(4, await db.Set<WeeklyNutritionAnalysis>().CountAsync(row =>
             row.Status == AnalysisStatus.Failed && row.Attempt == 5));
-        await client.ReceivedWithAnyArgs(20).CountWeeklyAsync(default!, default!, default);
-        await client.DidNotReceiveWithAnyArgs().SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(20).CountWeeklyAsync(default!, default!, default!, default);
+        await client.DidNotReceiveWithAnyArgs().SendWeeklyAsync(default!, default!, default!, default);
     }
 
     [RequiresDockerFact]
@@ -852,6 +854,46 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     }
 
     [RequiresDockerFact]
+    public async Task OwnerRead_OnlyWaitsForAnEligibleUnreservedWeekAndKeepsErasureFinal() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        User owner = Enroll();
+        owner.SetManualPremiumGrant(Monday.AddDays(7), "Access at close");
+        db.Users.Add(owner);
+        await db.SaveChangesAsync();
+        var clock = new Clock(Monday.AddDays(7).AddHours(10));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        GetWeeklyAnalysesQueryHandler history = ActivatorUtilities.CreateInstance<GetWeeklyAnalysesQueryHandler>(scope.ServiceProvider);
+        var query = new GetWeeklyAnalysesQuery(owner.Id.Value, Week, Before: null);
+        CancellationToken token = CancellationToken.None;
+
+        AnalysisHistory before = (await history.Handle(query, token)).Value;
+        Assert.Equal("premium_required", before.Availability);
+        Assert.True(before.ExpectingReport);
+        Assert.Null(before.Selected);
+        Assert.Empty(await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToListAsync(token));
+
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, owner, Week)).WeekId);
+        AnalysisHistory pending = (await history.Handle(query, token)).Value;
+        Assert.False(pending.ExpectingReport);
+        Assert.Equal("pending", pending.Selected!.Status);
+        Assert.True(await ProcessAsync(provider));
+        AnalysisHistory insufficient = (await history.Handle(query, token)).Value;
+        Assert.Equal("insufficient", insufficient.Selected!.Status);
+        Assert.Equal(0, insufficient.Selected.LoggedDays);
+        Assert.Equal(0, Assert.Single(insufficient.Weeks).ComparableDays);
+
+        DeleteWeeklyAnalysisCommandHandler erase = ActivatorUtilities.CreateInstance<DeleteWeeklyAnalysisCommandHandler>(scope.ServiceProvider);
+        Assert.True((await erase.Handle(new DeleteWeeklyAnalysisCommand(owner.Id.Value, id), token)).IsSuccess);
+        AnalysisHistory erased = (await history.Handle(query, token)).Value;
+        Assert.False(erased.ExpectingReport);
+        Assert.Null(erased.Selected);
+        Assert.Empty(erased.Weeks);
+        await client.DidNotReceiveWithAnyArgs().SendWeeklyAsync(default!, default!, default!, default);
+    }
+
+    [RequiresDockerFact]
     public async Task OwnerRead_CurrentSetupTracksGrantExpiryWithoutReservingAReport() {
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         User owner = Enroll();
@@ -935,8 +977,59 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Null(erased.DataVersion);
         Assert.Null(erased.VerifiedResultJson);
         Assert.Null(erased.NextAttemptAtUtc);
-        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default!, default);
     }
+
+    [RequiresDockerFact]
+    public async Task OwnerRead_BodyMeasurementsUseTheSameSnapshotAndNeverEnterTheSavedOrProviderReport() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User owner, _) = await SeedDiaryAsync(db);
+        var clock = new Clock(Monday.AddDays(8));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        db.Add(owner.StartWeightGoal(68.37, 75.63, Monday));
+        db.Add(owner.StartWaistGoal(79.41, 83.97, Monday));
+        var latest = WeightEntry.Create(owner.Id, Monday.AddDays(6), 74.51);
+        db.WeightEntries.AddRange(WeightEntry.Create(owner.Id, Monday.AddDays(-21), 75.63), latest,
+            WeightEntry.Create(owner.Id, Monday.AddDays(7), 73.12));
+        db.WaistEntries.Add(WaistEntry.Create(owner.Id, Monday, 83.97));
+        await db.SaveChangesAsync();
+        await using ServiceProvider worker = CreateServices(db, clock, weeklyClient: client);
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(worker, owner, Week)).WeekId);
+        Assert.True(await ProcessAsync(worker));
+        WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(row => row.Id == id);
+        Assert.Equal(AnalysisStatus.Completed, saved.Status);
+        await client.Received(1).CountWeeklyAsync(Arg.Any<string>(), Arg.Is<string>(body => HasNoBodyMetrics(body)), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await client.Received(1).SendWeeklyAsync(Arg.Any<string>(), Arg.Is<string>(body => HasNoBodyMetrics(body)), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        Assert.True(HasNoBodyMetrics(saved.FactsJson!));
+        Assert.True(HasNoBodyMetrics(saved.VerifiedResultJson!));
+
+        await using ServiceProvider reader = CreateServices(db, clock, beforeGoals: async token => {
+            latest.Update(weight: 74.32);
+            await db.SaveChangesAsync(token);
+        }, weeklyClient: client);
+        await using AsyncServiceScope scope = reader.CreateAsyncScope();
+        GetWeeklyAnalysisQueryHandler handler = ActivatorUtilities.CreateInstance<GetWeeklyAnalysisQueryHandler>(scope.ServiceProvider);
+        var query = new GetWeeklyAnalysisQuery(owner.Id.Value, id);
+        AnalysisReport first = (await handler.Handle(query, CancellationToken.None)).Value;
+        Assert.False(first.DiaryChanged);
+        Assert.Equal(74.51, first.BodyTrend!.Weight!.LatestValue);
+        Assert.Equal(-1.12, first.BodyTrend.Weight.Change);
+        Assert.Equal(68.37, first.BodyTrend.Weight.Target);
+        Assert.Equal(83.97, first.BodyTrend.Waist!.LatestValue);
+        Assert.Equal(79.41, first.BodyTrend.Waist.Target);
+        Assert.Null(first.BodyTrend.Waist.Change);
+
+        AnalysisReport refreshed = (await handler.Handle(query, CancellationToken.None)).Value;
+        Assert.False(refreshed.DiaryChanged);
+        Assert.Equal(74.32, refreshed.BodyTrend!.Weight!.LatestValue);
+        Assert.Equal(first.Summary, refreshed.Summary);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default!, default);
+    }
+
+    private static bool HasNoBodyMetrics(string body) =>
+        !body.Contains("weight", StringComparison.OrdinalIgnoreCase) && !body.Contains("waist", StringComparison.OrdinalIgnoreCase) &&
+        !body.Contains("68.37", StringComparison.Ordinal) && !body.Contains("79.41", StringComparison.Ordinal) &&
+        !body.Contains("74.51", StringComparison.Ordinal) && !body.Contains("83.97", StringComparison.Ordinal);
 
     [RequiresDockerFact]
     public async Task OwnerRead_HistoryIsBoundedAndSelectedWeekIsIndependentOfCursor() {
@@ -969,9 +1062,9 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     private static IWeeklyAnalysisClient WeeklyClient() {
         IWeeklyAnalysisClient client = Substitute.For<IWeeklyAnalysisClient>();
         client.WeeklyModel.Returns("test-model");
-        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(InputTokens: 3700));
-        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(Output: Reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
         return client;
     }
@@ -987,7 +1080,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     }
 
     private const string Reply = """
-            {"status":"complete","summaryFactId":"f1","strengths":[],"observations":[],"recommendations":[],
+            {"status":"complete","quality":[],"summaryFactId":"f1","strengths":[],"observations":[],"recommendations":[],
             "weeklyFocus":{"action":"log","targetDays":null,"factId":"f1"}}
             """;
 
@@ -1044,6 +1137,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
                 ["ConnectionStrings:DefaultConnection"] = context.Database.GetConnectionString(),
             }).Build());
         services.AddMealsPersistence();
+        services.AddBodyMetricsModule();
         services.AddNotificationsModule().AddNotificationsPersistence();
         services.AddAiPromptTemplatesModule().AddAiModule().AddAiProvider(new ConfigurationBuilder().Build());
         services.AddUsersPersistence().AddWeeklyAnalysisPersistence(rollout ?? new WeeklyAnalysisOptions {

@@ -24,6 +24,42 @@ public sealed class WeeklyCheckInHttpMappingsTests {
     }
 
     [Fact]
+    public void ToHttpResponse_MapsScheduledWeekAndExplanationsForOlderReports() {
+        var monday = new DateOnly(2026, 12, 7);
+        var start = monday.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var past = new AnalysisSummary(Guid.NewGuid(), Trial: false, "insufficient", monday, monday.AddDays(6),
+            start, start.AddDays(7), "UTC", Viewed: false) { LoggedDays = 6, ComparableDays = 3 };
+        AnalysisSummary failed = past with {
+            Id = Guid.NewGuid(), Status = "unavailable", FailureReason = "input_limit", LoggedDays = null, ComparableDays = null,
+        };
+        var page = new AnalysisHistory(Selected: null, Trial: null, TrialLoggedDays: null, [past, failed],
+            NextBefore: null, "available") { ExpectingReport = true };
+        WeeklyAnalysisHistoryHttpResponse response = page.ToHttpResponse();
+        Assert.True(response.ExpectingReport);
+        Assert.Null(response.Selected);
+        Assert.Equal(6, response.Weeks[0].LoggedDays);
+        Assert.Equal(3, response.Weeks[0].ComparableDays);
+        Assert.Equal("input_limit", response.Weeks[1].FailureReason);
+    }
+
+    [Fact]
+    public void ToHttpResponse_MeasurementsBelongOnlyToTheOptionalDetailProjection() {
+        var monday = new DateOnly(2026, 12, 7);
+        var start = monday.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var period = new AnalysisSummary(Guid.NewGuid(), Trial: false, "ready", monday, monday.AddDays(6),
+            start, start.AddDays(7), "UTC", Viewed: true);
+        var report = new AnalysisReport(period, 6, 4, Limited: false, DiaryChanged: false, "Saved", [], [], [], Focus: null, []);
+        Assert.Null(report.ToHttpResponse().BodyTrend);
+        var weight = new AnalysisBodyMetric(71.3, monday.AddDays(3), 5, monday.AddDays(-14), monday,
+            72.1, 71.4, 2, 3, -0.7, 70);
+        var trend = new AnalysisBodyTrend(monday.AddDays(-21), period.LocalEnd, weight, Waist: null);
+        WeeklyAnalysisReportHttpResponse response = (report with { BodyTrend = trend }).ToHttpResponse();
+        Assert.Equal(new WeeklyAnalysisBodyTrendHttpResponse(trend.LocalStart, trend.LocalEnd,
+            new WeeklyAnalysisBodyMetricHttpResponse(71.3, monday.AddDays(3), 5, monday.AddDays(-14), monday,
+                72.1, 71.4, 2, 3, -0.7, 70), Waist: null), response.BodyTrend);
+    }
+
+    [Fact]
     public void ToQuery_MapsUserIdAndWeekStart() {
         var userId = Guid.NewGuid();
         var weekStart = new DateOnly(2026, 4, 6);

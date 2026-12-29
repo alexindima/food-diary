@@ -15,18 +15,17 @@ public sealed class WeeklyGoalPushEligibility(IWeeklyGoalRepository goals) : IWe
         string occurrence = string.Create(CultureInfo.InvariantCulture,
             $"{goal.Id.Value:N}:{date:yyyyMMdd}:{goal.ReminderScheduleChangedAtUtc.Ticks / TimeSpan.TicksPerMicrosecond}:{goal.ReminderTimeMinutes}:{goal.TimeZoneOffsetMinutes}");
         string fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(occurrence)));
-        return string.Create(CultureInfo.InvariantCulture, $"{date:yyyyMMdd}:{fingerprint}");
+        return new WeeklyGoalReminderTarget(date).ToReference(fingerprint);
     }
 
     public async Task<bool> CanDeliverAsync(UserId userId, string? referenceId, DateTime nowUtc, CancellationToken cancellationToken) {
-        if (referenceId is not { Length: 73 } || referenceId[8] != ':' ||
-            !DateOnly.TryParseExact(referenceId.AsSpan(0, 8), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date)) {
+        if (WeeklyGoalReminderTarget.Parse(referenceId) is not { } target) {
             // Legacy ID-only references do not identify the scheduled occurrence.
             return false;
         }
 
-        int daysSinceMonday = ((int)date.DayOfWeek + 6) % 7;
-        var week = date.AddDays(-daysSinceMonday).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        DateOnly date = target.Date;
+        var week = target.WeekStart.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         WeeklyGoal? goal = await goals.GetAsync(userId, week, asTracking: false, cancellationToken);
         return goal?.LastReminderLocalDate == date && goal.GetScheduledReminderDate(nowUtc) == date &&
             string.Equals(referenceId, Reference(goal, date), StringComparison.Ordinal);

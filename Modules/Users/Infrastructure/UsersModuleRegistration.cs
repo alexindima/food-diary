@@ -53,9 +53,11 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserNotificationProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserTdeeProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserWeeklyCheckInProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
-        services.AddScoped<IUserBodyMetricHistoryReadService>(provider => new UserBodyMetricHistoryReadService(
+        services.AddScoped(provider => new UserBodyMetricHistoryReadService(
             provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().WeightGoals,
             provider.GetRequiredService<UsersDbContext>().WaistGoals, CreateTransactionSynchronizer(provider)));
+        services.AddScoped<IUserBodyMetricHistoryReadService>(static provider => provider.GetRequiredService<UserBodyMetricHistoryReadService>());
+        services.AddScoped<IUserBodyMetricGoalReader>(static provider => provider.GetRequiredService<UserBodyMetricHistoryReadService>());
         services.AddScoped<IBodyGoalLock, BodyGoalLock>();
         services.AddScoped<IEmailLoginAccountStore, EmailLoginAccountStore>();
         services.AddScoped<UserRepository>(provider => new UserRepository(
@@ -87,6 +89,7 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserTelegramDiaryTransfer, UserTelegramDiaryTransfer>();
         services.AddScoped<IUserPrivacyStateReader, UserPrivacyStateReader>();
         services.AddScoped<IUserAnalysisAccess, UserAnalysisAccessService>();
+        services.AddScoped<IUserAnalysisCoverageReader, UserAnalysisAccessService>();
         services.AddScoped<IUserAssistantAccess, UserAssistantAccessService>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserDataPurgeParticipant, AtomicCommandReceiptsUserDataPurgeParticipant>());
         return services;

@@ -189,7 +189,7 @@
         "tracked:UsdaFoodPortion"
       ],
       "reason": "Registers only USDA-owned sets on the shared connection; repository remains no-tracking and read-only. Central import and migrations unchanged.",
-      "technicalSourceSha256": "fcfac1803352fce6aba98656576481657c0e696f326af6991c18ed85396dc5a8"
+      "technicalSourceSha256": "304bddc9124ce3058e343807057b2ceda3f11f6029fbb7c4bcb6e9fef426f236"
     },
     "Modules/OpenFoodFacts/Infrastructure/ModuleRegistration.cs": {
       "module": "OpenFoodFacts",
@@ -1599,7 +1599,7 @@
         "entity:UserPreferences"
       ],
       "reason": "Joins the caller transaction and locks one Users row with a parameterized identifier. Reads the current grant and bounded historical coverage without tracking or independent saves.",
-      "technicalSourceSha256": "fd9c357bf92f337f50b37c26116dbcb5d9703cabcec8cb95d132ea9e886838e1"
+      "technicalSourceSha256": "6eb6a3c05df1730e2e4d1d8b567e1512bc3f9d8499045df5a28ee2a7f3e3a709"
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserAssistantAccessService.cs": {
       "module": "Users",
@@ -1643,7 +1643,7 @@
         "write:WeeklyNutritionAnalysis"
       ],
       "reason": "Enlists the owner context in the shared coordinator. Serializes queue admission with a transaction advisory lock and claims a single due row. Projects report kind for aggregate monitoring without reading diary content. Uses bounded work projections and locks the owner before transfer and publication. Commit and retries remain with the coordinator.",
-      "technicalSourceSha256": "678ab07c6253c0fa6ffc5f4ad04a751fcb2ae8f42529f77ddaf282e88d53cd39"
+      "technicalSourceSha256": "efab8412d30bab749352839454ba490c733cf9132bf19173b82de5f6cf7fcf92"
     },
     "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs": {
       "module": "WeeklyCheckIn",
@@ -1851,7 +1851,7 @@
         "entity:Meal",
         "entity:Product"
       ],
-      "reason": "Direct USDA projection over meal items, meals and products. Filters by owner and UTC day and orders by meal item ID before applying the limit. No owner writes or tracking."
+      "reason": "Bounded USDA projections for one owner and UTC range. Check unresolved AI items for coverage and match saved gram portions to product revisions. Order by unique identity before limiting. No owner writes or tracking."
     },
     "Modules/Products/Infrastructure/Persistence/Products/ProductSnapshotReadService.cs": {
       "module": "Products",
@@ -2167,7 +2167,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "bc6d90ac13ae166ffffbf5a56d1191da6c045f1a1223d8fe9f296ff9bf89e4bd"
+      "technicalSourceSha256": "1d2d960095ab12ea9d26a954ef8fcd1ad9c2d6ddf85532c60c375b320de12452"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",

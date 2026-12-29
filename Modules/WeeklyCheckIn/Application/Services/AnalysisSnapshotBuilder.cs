@@ -2,6 +2,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Meals.Contracts.Models;
+using FoodDiary.Modules.Usda.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -10,15 +11,19 @@ using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
 public sealed class AnalysisSnapshotBuilder(IAnalysisMealReader meals, IUserDailyGoalsReadService goals,
-    IReadSnapshotExecutor snapshots, TimeProvider clock) {
-    private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 10);
+    IReadSnapshotExecutor snapshots, TimeProvider clock, IWeeklyMicronutrientReader? micronutrients = null) {
+    private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 12);
 
     internal Task<AnalysisSnapshot?> ReadAsync(UserId owner, WeeklyAnalysisPeriod period, bool includePrevious,
         CancellationToken cancellationToken) =>
-        snapshots.ExecuteAsync(Budget, token => ReadSnapshotAsync(owner, period, includePrevious, token), cancellationToken);
+        ReadAsync(owner, period, includePrevious, includeQuality: false, cancellationToken);
+
+    internal Task<AnalysisSnapshot?> ReadAsync(UserId owner, WeeklyAnalysisPeriod period, bool includePrevious,
+        bool includeQuality, CancellationToken cancellationToken) =>
+        snapshots.ExecuteAsync(Budget, token => ReadSnapshotAsync(owner, period, includePrevious, includeQuality, token), cancellationToken);
 
     private async Task<AnalysisSnapshot?> ReadSnapshotAsync(UserId owner, WeeklyAnalysisPeriod period, bool includePrevious,
-        CancellationToken token) {
+        bool includeQuality, CancellationToken token) {
         DateTime cutoff = clock.GetUtcNow().UtcDateTime;
         IReadOnlyList<AnalysisMeal>? current = await meals.ReadAsync(owner, period.StartUtc, period.EndUtc, token);
         if (current is null || HasInvalidUnits(current)) {
@@ -33,8 +38,18 @@ public sealed class AnalysisSnapshotBuilder(IAnalysisMealReader meals, IUserDail
         DateOnly[] today = Dates(period);
         DateOnly[] before = prior is null || earlier is null ? [] : Dates(prior);
         IReadOnlyDictionary<DateOnly, UserDailyGoals> daily = await goals.GetDailyGoalsAsync(owner, [.. before, .. today], token);
-        return new AnalysisSnapshot(cutoff, Build(period, today, current, daily),
-            prior is null || earlier is null ? [] : Build(prior, before, earlier, daily));
+        AnalysisDay[] days = Build(period, today, current, daily);
+        var snapshot = new AnalysisSnapshot(cutoff, days, prior is null || earlier is null ? [] : Build(prior, before, earlier, daily));
+        if (!includeQuality) {
+            return snapshot;
+        }
+
+        // Never call a food provider in this transaction or include the previous week's ingredients.
+        return snapshot with {
+            Micronutrients = micronutrients is not null && days.Count(WeeklyNutrientEvidence.CanCompare) >= 4
+                ? await micronutrients.ReadAsync(owner, period.StartUtc, period.EndUtc, period.Zone, token)
+                : [],
+        };
     }
 
     private static bool HasInvalidUnits(IReadOnlyList<AnalysisMeal> rows) =>

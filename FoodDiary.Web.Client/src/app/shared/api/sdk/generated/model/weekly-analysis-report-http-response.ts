@@ -8,10 +8,13 @@
  * Do not edit the class manually.
  */
 import { WeeklyAnalysisAdviceHttpResponse } from './weekly-analysis-advice-http-response';
+import { WeeklyAnalysisBodyTrendHttpResponse } from './weekly-analysis-body-trend-http-response';
 import { WeeklyAnalysisComparisonHttpResponse } from './weekly-analysis-comparison-http-response';
+import { WeeklyAnalysisQualityHttpResponse } from './weekly-analysis-quality-http-response';
 import { WeeklyAnalysisSummaryHttpResponse } from './weekly-analysis-summary-http-response';
 
 export interface WeeklyAnalysisReportHttpResponse {
+    bodyTrend?: WeeklyAnalysisBodyTrendHttpResponse | null;
     comparableDays?: number;
     comparisons?: Array<WeeklyAnalysisComparisonHttpResponse>;
     diaryChanged?: boolean;
@@ -20,6 +23,7 @@ export interface WeeklyAnalysisReportHttpResponse {
     loggedDays?: number;
     observations?: Array<WeeklyAnalysisAdviceHttpResponse>;
     period?: WeeklyAnalysisSummaryHttpResponse;
+    quality?: WeeklyAnalysisQualityHttpResponse | null;
     recommendations?: Array<WeeklyAnalysisAdviceHttpResponse>;
     strengths?: Array<WeeklyAnalysisAdviceHttpResponse>;
     summary?: string | null;

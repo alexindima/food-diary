@@ -112,7 +112,7 @@ async function settleAsync(): Promise<void> {
 
 afterEach(() => vi.useRealTimers());
 
-describe('WeeklyCheckInFacade calendar boundaries', () => {
+describe('WeeklyCheckInFacade calendar boundaries and resume', () => {
     it('keeps the selected week and closes editing as Mondays pass while suspended', () => {
         const { facade } = setup(new Intl.DateTimeFormat().resolvedOptions().timeZone);
         const selected = facade.selectedWeekStartIso();
@@ -130,6 +130,29 @@ describe('WeeklyCheckInFacade calendar boundaries', () => {
         vi.setSystemTime(new Date('2026-03-30T00:00:00'));
         browserDocument.dispatchEvent(new Event('visibilitychange'));
         expect(facade.isGoalPeriodClosed()).toBe(true);
+    });
+
+    it('rechecks the summary and both goals when visible, retaining the displayed data until the refresh completes', async () => {
+        const { facade, dataService, goals } = setup();
+        await settleAsync();
+        const previous = facade.data();
+        const pending = new Subject<WeeklyCheckInData>();
+        const progressDays = 4;
+        dataService.getData.mockClear().mockReturnValueOnce(pending);
+        goals.getGoal.mockClear().mockReturnValue(of({ ...GOAL, progressDays }));
+        const browserDocument = TestBed.inject(DOCUMENT);
+        browserDocument.dispatchEvent(new Event('visibilitychange'));
+        await settleAsync();
+        expect(dataService.getData).toHaveBeenCalledExactlyOnceWith('2026-03-16', PROFILE_ZONE);
+        expect(goals.getGoal).toHaveBeenCalledTimes(2);
+        expect(facade.data()).toBe(previous);
+        expect(facade.isRefreshing()).toBe(true);
+        expect(facade.weeklyGoal()?.progressDays).toBe(progressDays);
+        expect(facade.selectedWeekGoal()?.progressDays).toBe(progressDays);
+        pending.next(createData(OLD_WEEK_CALORIES));
+        pending.complete();
+        await settleAsync();
+        expect(facade.thisWeek()?.totalCalories).toBe(OLD_WEEK_CALORIES);
     });
 });
 

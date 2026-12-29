@@ -12,7 +12,8 @@ const ACTION = {
     error: 'RETRY',
     pending: 'REFRESH',
     processing: 'REFRESH',
-    unavailable: 'REFRESH',
+    scheduled: 'REFRESH',
+    unavailable: 'HISTORY',
     premium_required: 'PREMIUM',
     consent_required: 'CONSENT',
     input_changed: 'HISTORY',
@@ -37,6 +38,9 @@ export class AnalysisStatusComponent {
         if (!this.vm.past()) {
             return 'current';
         }
+        if (this.vm.scheduled()) {
+            return 'scheduled';
+        }
         const availability = this.vm.data()?.availability;
         return availability !== undefined && availability !== 'available' ? availability : 'missing';
     });
@@ -59,7 +63,15 @@ export class AnalysisStatusComponent {
     });
     private readonly empty = computed(() => (this.status() === 'missing' || this.status() === 'insufficient') && this.logged() === 0);
     protected readonly title = computed(() => `${KEY}STATUS.${this.empty() ? 'empty' : this.status()}`);
-    protected readonly body = computed(() => `${KEY}HELP.${this.empty() ? 'empty' : this.status()}`);
+    protected readonly body = computed(() => {
+        if (this.empty()) {
+            return `${KEY}HELP.empty`;
+        }
+        if (this.status() === 'unavailable' && this.vm.active()?.failureReason === 'input_limit') {
+            return `${KEY}HELP.input_limit`;
+        }
+        return `${KEY}HELP.${this.status()}`;
+    });
     protected readonly action = computed(() => {
         const status = this.status();
         if (status === 'current') {

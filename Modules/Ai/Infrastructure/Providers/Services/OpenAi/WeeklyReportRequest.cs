@@ -3,12 +3,12 @@ using FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
 namespace FoodDiary.Modules.Ai.Infrastructure.Providers.Services.OpenAi;
 
 internal static class WeeklyReportRequest {
-    public static object Build(string model, string system, string data) => new {
+    public static object Build(string model, string system, string data, string schema = WeeklyReportFormat.Version) => new {
         model,
         store = false,
         max_output_tokens = WeeklyReportFormat.MaxOutputTokens,
         input = new[] { Message("system", system), Message("user", data) },
-        text = WeeklyReportFormat.Build(),
+        text = WeeklyReportFormat.Build(schema),
     };
 
     private static object Message(string role, string text) =>

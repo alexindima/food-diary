@@ -13,18 +13,18 @@ namespace FoodDiary.Modules.Ai.Infrastructure.Providers.Services.OpenAi;
 public sealed partial class OpenAiFoodClient : IWeeklyAnalysisClient {
     public string WeeklyModel => _options.TextModel;
 
-    public Task<WeeklyProviderResponse> CountWeeklyAsync(string system, string data, CancellationToken cancellationToken) =>
-        WeeklyPostAsync(system, data, count: true, cancellationToken);
+    public Task<WeeklyProviderResponse> CountWeeklyAsync(string system, string data, string schema, CancellationToken cancellationToken) =>
+        WeeklyPostAsync(system, data, schema, count: true, cancellationToken);
 
-    public Task<WeeklyProviderResponse> SendWeeklyAsync(string system, string data, CancellationToken cancellationToken) =>
-        WeeklyPostAsync(system, data, count: false, cancellationToken);
+    public Task<WeeklyProviderResponse> SendWeeklyAsync(string system, string data, string schema, CancellationToken cancellationToken) =>
+        WeeklyPostAsync(system, data, schema, count: false, cancellationToken);
 
     // One HTTP attempt per call. The report worker owns retries and must recheck access before every attempt.
-    private async Task<WeeklyProviderResponse> WeeklyPostAsync(string system, string data, bool count, CancellationToken token) {
+    private async Task<WeeklyProviderResponse> WeeklyPostAsync(string system, string data, string schema, bool count, CancellationToken token) {
         if (string.IsNullOrWhiteSpace(_options.ApiKey) || string.IsNullOrWhiteSpace(WeeklyModel)) {
             return new WeeklyProviderResponse("configuration");
         }
-        JsonObject payload = JsonSerializer.SerializeToNode(WeeklyReportRequest.Build(WeeklyModel, system, data))!.AsObject();
+        JsonObject payload = JsonSerializer.SerializeToNode(WeeklyReportRequest.Build(WeeklyModel, system, data, schema))!.AsObject();
         if (count) {
             payload.Remove("max_output_tokens");
             payload.Remove("store");

@@ -17,8 +17,10 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
     private static IQueryable<AnalysisReadRow> Project(IQueryable<WeeklyNutritionAnalysis> rows, bool detail = false) =>
         rows.Select(row => new AnalysisReadRow(row.Id, row.Basis == AnalysisBasis.Trial, row.Status, row.LocalStart,
                 row.StartUtc, row.EndUtc, row.TimeZoneId, row.ViewedAtUtc, row.TrialReportId, detail ? row.DataVersion : null,
-                row.Language, detail || row.Basis == AnalysisBasis.Trial ? row.FactsJson : null,
-                detail && row.Status == AnalysisStatus.Completed ? row.VerifiedResultJson : null, row.FailureCode == "input_changed"));
+                row.Language, detail || row.Basis == AnalysisBasis.Trial || row.Status == AnalysisStatus.InsufficientData ? row.FactsJson : null,
+                detail && row.Status == AnalysisStatus.Completed ? row.VerifiedResultJson : null, row.FailureCode == "input_changed") {
+            InputLimit = row.FailureCode == "input_limit",
+        });
 
     public async Task<IReadOnlyList<AnalysisMonitoringRow>> MonitoringAsync(DateTime nowUtc, CancellationToken cancellationToken) {
         const int maximum = 10000;
@@ -39,6 +41,14 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
 
     public Task<AnalysisReadRow?> ForWeekAsync(UserId owner, DateOnly monday, CancellationToken cancellationToken) =>
         Project(Visible(owner).Where(row => row.Basis != AnalysisBasis.Trial && row.LocalStart == monday)).SingleOrDefaultAsync(cancellationToken);
+
+    // Erasure retains the reservation. Never promise a replacement for an invisible report.
+    public Task<bool> HasReservationAsync(UserId owner, DateOnly monday, DateTime? overlappingTrialStartUtc,
+        CancellationToken cancellationToken) =>
+        context.Reports.AsNoTracking().AnyAsync(row => row.UserId == owner &&
+            ((row.Basis != AnalysisBasis.Trial && row.LocalStart == monday) ||
+                (overlappingTrialStartUtc != null && row.Basis == AnalysisBasis.Trial &&
+                    row.StartUtc == overlappingTrialStartUtc && row.Status == AnalysisStatus.Cancelled)), cancellationToken);
 
     public Task<AnalysisReadRow?> LatestTrialAsync(UserId owner, CancellationToken cancellationToken) =>
         Project(Visible(owner).Where(row => row.Basis == AnalysisBasis.Trial).OrderByDescending(row => row.StartUtc).ThenBy(row => row.Id))

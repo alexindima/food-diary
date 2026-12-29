@@ -48,20 +48,8 @@ public sealed class WeeklyAnalysisRegistry(
         var anchor = monday.Value.AddDays(7).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         IReadOnlyList<AnalysisCoverage> intervals = await access.ReadCoverageAsync(owner, profile.ConsentId,
             anchor.AddDays(-1), anchor.AddDays(1), token);
-        foreach (AnalysisCoverage window in intervals) {
-            var week = WeeklyAnalysisPeriod.Week(monday.Value, window.TimeZoneId ?? profile.TimeZoneId);
-            if (week is null || week.EndUtc > now || week.EndUtc <= options.Admission(owner.Value) || !week.CoveredAtClose(window.FromUtc, window.UntilUtc)) {
-                continue;
-            }
-
-            AnalysisBasis basis;
-            if (window.HasPremiumRole && week.CoveredAtClose(window.FromUtc, window.PremiumEndsAtUtc)) {
-                basis = AnalysisBasis.Premium;
-            } else if (window.ManualEndsAtUtc >= week.EndUtc) {
-                basis = AnalysisBasis.ManualPremium;
-            } else {
-                break;
-            }
+        if (WeeklyAnalysisPeriod.EligibleWeek(monday.Value, intervals, profile.TimeZoneId, options.Admission(owner.Value), now)
+            is { Period: var week, Basis: var basis }) {
             WeeklyNutritionAnalysis? linked = trial is not null && week.IsCoveredByTrial(trial.StartUtc, trial.EndUtc) ? trial : null;
             var report = WeeklyNutritionAnalysis.Reserve(grant with { Basis = basis }, week.ToPeriod(), now, linked, week.SlotUtc(owner.Value));
             report.PinGeneration(version.Prompt, version.Schema, version.Model);

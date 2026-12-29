@@ -11137,6 +11137,88 @@
                 },
                 "type": "object"
             },
+            "WeeklyAnalysisBodyMetricHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "change": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "firstWeekAverage": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "firstWeekSamples": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "firstWeekStart": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "lastWeekAverage": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "lastWeekSamples": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lastWeekStart": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "latestDate": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "latestValue": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "samples": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "target": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyAnalysisBodyTrendHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "localEnd": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "localStart": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "waist": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisBodyMetricHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "weight": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisBodyMetricHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "WeeklyAnalysisComparisonHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -11163,6 +11245,9 @@
                 "properties": {
                     "availability": {
                         "type": "string"
+                    },
+                    "expectingReport": {
+                        "type": "boolean"
                     },
                     "nextBefore": {
                         "format": "date",
@@ -11199,9 +11284,56 @@
                 },
                 "type": "object"
             },
+            "WeeklyAnalysisNutrientHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "average": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "days": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "metric": {
+                        "type": "string"
+                    },
+                    "reference": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyAnalysisQualityHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "ideas": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "nutrients": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyAnalysisNutrientHttpResponse"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
             "WeeklyAnalysisReportHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "bodyTrend": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisBodyTrendHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "comparableDays": {
                         "format": "int32",
                         "type": "integer"
@@ -11243,6 +11375,14 @@
                             }
                         ]
                     },
+                    "quality": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisQualityHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "recommendations": {
                         "items": {
                             "$ref": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
@@ -11265,8 +11405,17 @@
             "WeeklyAnalysisSummaryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "comparableDays": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "endUtc": {
                         "format": "date-time",
+                        "type": "string"
+                    },
+                    "failureReason": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "id": {
@@ -11280,6 +11429,11 @@
                     "localStart": {
                         "format": "date",
                         "type": "string"
+                    },
+                    "loggedDays": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
                     },
                     "startUtc": {
                         "format": "date-time",

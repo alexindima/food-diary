@@ -16,7 +16,10 @@ public sealed class AiPromptPreviewRendererTests {
         Assert.True(format.RootElement["strict"].GetBoolean());
         JsonElement schema = format.RootElement["schema"];
         Assert.False(schema["additionalProperties"].GetBoolean());
-        Assert.Equal(6, schema["required"].GetArrayLength());
+        Assert.Equal(7, schema["required"].GetArrayLength());
+        Assert.Contains(schema["required"].EnumerateArray(), item => item.ValueEquals("quality"));
+        Assert.Equal(2, schema["properties"]["quality"]["maxItems"].GetInt32());
+        Assert.False(schema["properties"]["quality"]["items"]["additionalProperties"].GetBoolean());
         Assert.True(schema["properties"].TryGetProperty("summaryFactId", out _));
         Assert.False(schema["properties"]["recommendations"]["items"]["additionalProperties"].GetBoolean());
         string preview = renderer.Render(new AiPromptDraft(key, locale, "Review", "private", Guid.NewGuid(), Items: null));

@@ -67,6 +67,7 @@ public sealed class NotificationContractTests {
     [InlineData(NotificationTypes.MealReminder, "2026-12-25", "/dashboard?intent=log-meal")]
     [InlineData(NotificationTypes.WeightReminder, "2026-12-21", "/weight-history")]
     [InlineData(NotificationTypes.WeeklyGoalReminder, null, "/weekly-check-in")]
+    [InlineData(NotificationTypes.WeeklyGoalReminder, "legacy-goal-id", "/weekly-check-in")]
     [InlineData(NotificationTypes.ClientTaskChangedForDietologist, null, null)]
     [InlineData(NotificationTypes.ClientTaskChangedForDietologist, "client-id", "/dietologist/clients/client-id")]
     [InlineData(NotificationTypes.NewRecommendationCommentForDietologist, "bad", null)]
@@ -89,6 +90,18 @@ public sealed class NotificationContractTests {
         string? url = NotificationTargetUrlResolver.Resolve(notificationType, referenceId);
 
         Assert.Equal(expectedUrl, url);
+    }
+
+    [Theory]
+    [InlineData("20261228", "/weekly-check-in?weekStart=2026-12-28")]
+    [InlineData("20270103", "/weekly-check-in?weekStart=2026-12-28")]
+    [InlineData("20270104", "/weekly-check-in?weekStart=2027-01-04")]
+    [InlineData("20270229", "/weekly-check-in")]
+    public void WeeklyGoalReminder_OpensMondayOfTheScheduledLocalWeek(string date, string expected) {
+        string reference = date + ":" + new string('A', 64);
+
+        Assert.Equal(expected, NotificationTargetUrlResolver.Resolve(NotificationTypes.WeeklyGoalReminder, reference));
+        Assert.Equal("/weekly-check-in", NotificationTargetUrlResolver.Resolve(NotificationTypes.WeeklyGoalReminder, reference[..^1] + "&"));
     }
 
     [Theory]

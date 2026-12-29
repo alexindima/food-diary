@@ -6,6 +6,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 using FoodDiary.Results;
 
@@ -20,14 +21,22 @@ public sealed class WeeklyAnalysisHistoryTests {
     private readonly IWeeklyAnalysisOfferPolicy _offers = Substitute.For<IWeeklyAnalysisOfferPolicy>();
     private readonly IUserAiProfileReadService _profiles = Substitute.For<IUserAiProfileReadService>();
     private readonly IUserPrivacyStateReader _privacy = Substitute.For<IUserPrivacyStateReader>();
+    private readonly IUserAnalysisCoverageReader _coverage = Substitute.For<IUserAnalysisCoverageReader>();
+    private readonly TimeProvider _clock = Substitute.For<TimeProvider>();
     private readonly GetWeeklyAnalysesQueryHandler _handler;
 
     public WeeklyAnalysisHistoryTests() {
-        TimeProvider clock = Substitute.For<TimeProvider>();
-        clock.GetUtcNow().Returns(new DateTimeOffset(Now));
+        _clock.GetUtcNow().Returns(new DateTimeOffset(Now));
         _handler = new GetWeeklyAnalysesQueryHandler(_reports, _access, Substitute.For<IAnalysisMealReader>(),
-            clock, new TestReadSnapshot(), _offers, _profiles, _privacy);
+            _clock, new TestReadSnapshot(), _offers, _profiles, _privacy, _coverage,
+            new WeeklyAnalysisOptions {
+                EnabledFromUtc = new DateTimeOffset(Now.AddDays(-10)),
+                AllEligibleUsers = true,
+                AllEligibleFromUtc = new DateTimeOffset(Now.AddDays(-10)),
+            });
         _offers.IsAvailable(_owner).Returns(returnThis: true);
+        _coverage.ReadCurrentCoverageAsync(_owner, Now.Date.AddDays(-1), Now.Date.AddDays(1), CancellationToken.None)
+            .Returns(Array.Empty<AnalysisCoverage>());
         _reports.HistoryAsync(_owner, before: null, CancellationToken.None).Returns(Array.Empty<AnalysisReadRow>());
         SetProfile(premium: true);
         SetConsents(health: true, ai: true, weekly: true);
@@ -45,9 +54,103 @@ public sealed class WeeklyAnalysisHistoryTests {
         SetProfile(premium, start, end);
         AnalysisHistory history = await HistoryAsync();
         Assert.Equal(expected, history.Availability);
+        Assert.False(history.ExpectingReport);
         Assert.Null(history.Selected);
         Assert.Null(history.Trial);
         Assert.Empty(history.Weeks);
+    }
+
+    [Theory]
+    [InlineData("UTC", -48, 0, true)]
+    [InlineData("UTC", -48, -1, false)]
+    [InlineData("UTC", 0, 48, false)]
+    [InlineData("America/Los_Angeles", -48, 48, false)]
+    [InlineData("Europe/Moscow", -48, -3, true)]
+    [InlineData("invalid/zone", -48, 48, false)]
+    public async Task Waiting_UsesHistoricLocalCloseNotCurrentPlan(string zone, int startHour, int endHour, bool expecting) {
+        SetProfile(premium: !expecting);
+        SetCoverage(new AnalysisCoverage(Now.Date.AddHours(startHour), UntilUtc: null, zone, TrialStartUtc: null,
+            HasPremiumRole: true, Now.Date.AddHours(endHour), ManualEndsAtUtc: null));
+        AnalysisHistory history = await HistoryAsync();
+        Assert.Equal(expecting, history.ExpectingReport);
+        Assert.Null(history.Selected);
+    }
+
+    [Theory]
+    [InlineData(-11, true)]
+    [InlineData(7, true)]
+    [InlineData(8, false)]
+    [InlineData(168, false)]
+    public async Task Waiting_OnlyOnTheLocalMondayAfterTheRequestedWeek(int hoursFromNow, bool expecting) {
+        _clock.GetUtcNow().Returns(new DateTimeOffset(Now.AddHours(hoursFromNow)));
+        SetCoverage(new AnalysisCoverage(Now.AddDays(-2), UntilUtc: null, "Asia/Tokyo", TrialStartUtc: null,
+            HasPremiumRole: false, PremiumEndsAtUtc: null, Now.AddDays(1)));
+        Assert.Equal(expecting, (await HistoryAsync()).ExpectingReport);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Waiting_DoesNotPromiseDeletedReportsOrTheirTrialReplacement(bool overlappingTrial) {
+        SetProfile(premium: true, overlappingTrial ? -7 : null, overlappingTrial ? 0 : null);
+        SetCoverage(new AnalysisCoverage(Now.AddDays(-10), UntilUtc: null, "UTC", TrialStartUtc: null,
+            HasPremiumRole: true, PremiumEndsAtUtc: null, ManualEndsAtUtc: null));
+        _reports.HasReservationAsync(_owner, Monday, overlappingTrial ? Now.AddDays(-7) : null, CancellationToken.None)
+            .Returns(returnThis: true);
+        Assert.False((await HistoryAsync()).ExpectingReport);
+    }
+
+    [Fact]
+    public async Task Waiting_RequiresCurrentConsentAndNoVisibleReservation() {
+        SetConsents(health: true, ai: true, weekly: false);
+        Assert.False((await HistoryAsync()).ExpectingReport);
+        SetConsents(health: true, ai: true, weekly: true);
+        _reports.ForWeekAsync(_owner, Monday, CancellationToken.None).Returns(SavedReport() with { Status = AnalysisStatus.Pending });
+        Assert.False((await HistoryAsync()).ExpectingReport);
+        await _coverage.DidNotReceiveWithAnyArgs().ReadCurrentCoverageAsync(default, default, default, default);
+    }
+
+    [Fact]
+    public async Task Waiting_AmbiguousCoveragePreservesOrdinaryHistory() {
+        _coverage.ReadCurrentCoverageAsync(_owner, Now.Date.AddDays(-1), Now.Date.AddDays(1), CancellationToken.None)
+            .Returns(Task.FromException<IReadOnlyList<AnalysisCoverage>>(new AnalysisCoverageLimitException()));
+        AnalysisReadRow saved = SavedReport();
+        _reports.HistoryAsync(_owner, before: null, CancellationToken.None).Returns(new[] { saved });
+        AnalysisHistory history = await HistoryAsync();
+        Assert.False(history.ExpectingReport);
+        Assert.Equal(saved.Id, Assert.Single(history.Weeks).Id);
+    }
+
+    [Theory]
+    [InlineData(AnalysisStatus.Failed, false, false, "unavailable", "failed")]
+    [InlineData(AnalysisStatus.Failed, false, true, "unavailable", "input_limit")]
+    [InlineData(AnalysisStatus.Failed, true, false, "input_changed", null)]
+    [InlineData(AnalysisStatus.RetryScheduled, false, false, "processing", null)]
+    [InlineData(AnalysisStatus.Processing, false, false, "processing", null)]
+    public async Task FailureReason_OnlySuppliedForPermanentFailures(AnalysisStatus status, bool changed, bool oversized,
+        string expectedStatus, string? reason) {
+        _reports.ForWeekAsync(_owner, Monday, CancellationToken.None)
+            .Returns(SavedReport() with { Status = status, InputChanged = changed, InputLimit = oversized });
+        AnalysisSummary? selected = (await HistoryAsync()).Selected;
+        Assert.Equal(expectedStatus, selected!.Status);
+        Assert.Equal(reason, selected.FailureReason);
+        Assert.Null(selected.ComparableDays);
+        Assert.Null(selected.LoggedDays);
+    }
+
+    [Fact]
+    public async Task Insufficient_ShowsSnapshotAndBestSingleMetricNotUnion() {
+        var evidence = new AnalysisEvidence(AnalysisCoverageLevel.InsufficientData, 6, 5,
+            [new AnalysisMetricCoverage("kcal", 6, 2, 0, 10), new AnalysisMetricCoverage("protein_g", 6, 3, 0, 10)], []);
+        string facts = AnalysisPayload.DisplayFacts(new PreparedAnalysis("v1", Now, evidence, Input: null));
+        AnalysisReadRow saved = SavedReport() with { Status = AnalysisStatus.InsufficientData, Facts = facts };
+        _reports.ForWeekAsync(_owner, Monday, CancellationToken.None).Returns(saved);
+        _reports.HistoryAsync(_owner, before: null, CancellationToken.None).Returns(new[] { saved });
+        AnalysisHistory history = await HistoryAsync();
+        Assert.Equal("insufficient", history.Selected!.Status);
+        Assert.Equal(6, history.Selected.LoggedDays);
+        Assert.Equal(3, history.Selected.ComparableDays);
+        Assert.Equal(history.Selected, Assert.Single(history.Weeks));
     }
 
     [Theory]
@@ -86,6 +189,10 @@ public sealed class WeeklyAnalysisHistoryTests {
 
     private async Task<AnalysisHistory> HistoryAsync() =>
         ResultAssert.Success(await _handler.Handle(new GetWeeklyAnalysesQuery(_owner.Value, Monday, Before: null), CancellationToken.None));
+
+    private void SetCoverage(AnalysisCoverage window) =>
+        _coverage.ReadCurrentCoverageAsync(_owner, Now.Date.AddDays(-1), Now.Date.AddDays(1), CancellationToken.None)
+            .Returns(new[] { window });
 
     private void SetProfile(bool premium, int? start = null, int? end = null) =>
         _profiles.GetAiProfileAsync(_owner, CancellationToken.None).Returns(Result.Success(new UserAiProfileModel(

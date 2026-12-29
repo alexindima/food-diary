@@ -17,7 +17,8 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
 
 public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports, ICurrentUserAccessService users,
     IAnalysisMealReader meals, TimeProvider clock, IReadSnapshotExecutor snapshots,
-    IWeeklyAnalysisOfferPolicy offers, IUserAiProfileReadService profiles, IUserPrivacyStateReader privacy)
+    IWeeklyAnalysisOfferPolicy offers, IUserAiProfileReadService profiles, IUserPrivacyStateReader privacy,
+    IUserAnalysisCoverageReader coverage, WeeklyAnalysisOptions options)
     : IQueryHandler<GetWeeklyAnalysesQuery, Result<AnalysisHistory>> {
     private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 12);
 
@@ -34,42 +35,68 @@ public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports,
         }
 
         AnalysisReadRow? selected = await reports.ForWeekAsync(user.Value, query.WeekStart, token);
+        DateOnly? unreserved = selected is null && query.Before is null ? query.WeekStart : null;
         AnalysisReadRow? trial = await reports.LatestTrialAsync(user.Value, token);
         if (selected?.TrialReportId is { } linked) {
             selected = trial?.Id == linked ? trial : await reports.FindReportAsync(user.Value, linked, token);
         }
         IReadOnlyList<AnalysisReadRow> rows = await reports.HistoryAsync(user.Value, query.Before, token);
+        (string availability, bool expecting) = await AvailabilityAsync(user.Value, unreserved, token);
         return Result.Success(new AnalysisHistory(selected is null ? null : AnalysisSummary.From(selected),
             trial is null ? null : AnalysisSummary.From(trial), await LoggedDaysAsync(user.Value, trial, token),
             [.. rows.Take(10).Select(AnalysisSummary.From)], rows.Count > 10 ? rows[9].LocalStart : null,
-            await AvailabilityAsync(user.Value, token)));
+            availability) { ExpectingReport = expecting });
     }
 
     // Current setup guides the next report. Previously earned reports keep their own status and access.
-    private async Task<string> AvailabilityAsync(UserId owner, CancellationToken token) {
+    private async Task<(string Availability, bool Expecting)> AvailabilityAsync(UserId owner, DateOnly? unreserved, CancellationToken token) {
         if (!offers.IsAvailable(owner)) {
-            return "disabled";
+            return ("disabled", false);
         }
 
         Result<UserAiProfileModel> profile = await profiles.GetAiProfileAsync(owner, token);
         if (profile.IsFailure || profile.Value.UserId != owner) {
-            return "disabled";
+            return ("disabled", false);
         }
 
         DateTime now = clock.GetUtcNow().UtcDateTime;
         bool trial = profile.Value.PremiumTrialStartedAtUtc <= now && profile.Value.PremiumTrialEndsAtUtc > now;
-        if (!profile.Value.HasAssignedPremium && !trial) {
-            return "premium_required";
-        }
-
         UserPrivacyStateModel? consents = await privacy.GetAsync(owner, token);
+        bool accepted = consents is { HealthAcceptedAtUtc: not null, AiAcceptedAtUtc: not null, WeeklyAnalysisAcceptedAtUtc: not null };
+        bool expecting = accepted && unreserved is { } monday &&
+            await ExpectingReportAsync(profile.Value, monday, now, token);
+        if (!profile.Value.HasAssignedPremium && !trial) {
+            return ("premium_required", expecting);
+        }
         if (consents is null) {
-            return "disabled";
+            return ("disabled", false);
         }
-        if (consents.HealthAcceptedAtUtc is null || consents.AiAcceptedAtUtc is null || consents.WeeklyAnalysisAcceptedAtUtc is null) {
-            return "consent_required";
+        if (!accepted) {
+            return ("consent_required", false);
         }
-        return profile.Value.HasAssignedPremium ? "available" : "trial";
+        return (profile.Value.HasAssignedPremium ? "available" : "trial", expecting);
+    }
+
+    private async Task<bool> ExpectingReportAsync(UserAiProfileModel profile, DateOnly monday, DateTime now, CancellationToken token) {
+        // The local Monday can fall anywhere between Sunday and Tuesday UTC.
+        if (DateOnly.FromDateTime(now).DayNumber - monday.DayNumber is < 6 or > 8) {
+            return false;
+        }
+        var anchor = monday.AddDays(7).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        IReadOnlyList<AnalysisCoverage> intervals;
+        try {
+            intervals = await coverage.ReadCurrentCoverageAsync(profile.UserId, anchor.AddDays(-1), anchor.AddDays(1), token);
+        } catch (AnalysisCoverageLimitException) {
+            // The scheduler also defers ambiguous coverage. Keep existing history available.
+            return false;
+        }
+        var week = WeeklyAnalysisPeriod.AwaitedWeek(monday, intervals, options.Admission(profile.UserId.Value), now);
+        if (week is null) {
+            return false;
+        }
+        DateTime? trial = profile.PremiumTrialStartedAtUtc is { } start && profile.PremiumTrialEndsAtUtc is { } end &&
+            week.IsCoveredByTrial(start, end) ? start : null;
+        return !await reports.HasReservationAsync(profile.UserId, monday, trial, token);
     }
 
     private async Task<int?> LoggedDaysAsync(UserId owner, AnalysisReadRow? trial, CancellationToken token) {

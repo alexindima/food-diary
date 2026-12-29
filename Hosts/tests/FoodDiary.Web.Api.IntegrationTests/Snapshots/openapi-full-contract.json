@@ -47378,6 +47378,119 @@
       ]
     },
     {
+      "Name": "WeeklyAnalysisBodyMetricHttpResponse",
+      "Properties": [
+        {
+          "Name": "change",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "firstWeekAverage",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "firstWeekSamples",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "firstWeekStart",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "lastWeekAverage",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "lastWeekSamples",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "lastWeekStart",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "latestDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "latestValue",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "samples",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "target",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyAnalysisBodyTrendHttpResponse",
+      "Properties": [
+        {
+          "Name": "localEnd",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "localStart",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "waist",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisBodyMetricHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "weight",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisBodyMetricHttpResponse",
+          "Nullable": false
+        }
+      ]
+    },
+    {
       "Name": "WeeklyAnalysisComparisonHttpResponse",
       "Properties": [
         {
@@ -47419,6 +47532,12 @@
           "Nullable": true
         },
         {
+          "Name": "expectingReport",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "nextBefore",
           "Required": false,
           "Type": "string",
@@ -47454,8 +47573,65 @@
       ]
     },
     {
+      "Name": "WeeklyAnalysisNutrientHttpResponse",
+      "Properties": [
+        {
+          "Name": "average",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "days",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "metric",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "reference",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyAnalysisQualityHttpResponse",
+      "Properties": [
+        {
+          "Name": "ideas",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+        },
+        {
+          "Name": "nutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/WeeklyAnalysisNutrientHttpResponse"
+        }
+      ]
+    },
+    {
       "Name": "WeeklyAnalysisReportHttpResponse",
       "Properties": [
+        {
+          "Name": "bodyTrend",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisBodyTrendHttpResponse",
+          "Nullable": false
+        },
         {
           "Name": "comparableDays",
           "Required": false,
@@ -47509,6 +47685,12 @@
           "Nullable": false
         },
         {
+          "Name": "quality",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisQualityHttpResponse",
+          "Nullable": false
+        },
+        {
           "Name": "recommendations",
           "Required": false,
           "Type": "array",
@@ -47534,11 +47716,24 @@
       "Name": "WeeklyAnalysisSummaryHttpResponse",
       "Properties": [
         {
+          "Name": "comparableDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
           "Name": "endUtc",
           "Required": false,
           "Type": "string",
           "Format": "date-time",
           "Nullable": false
+        },
+        {
+          "Name": "failureReason",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         },
         {
           "Name": "id",
@@ -47560,6 +47755,13 @@
           "Type": "string",
           "Format": "date",
           "Nullable": false
+        },
+        {
+          "Name": "loggedDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
         },
         {
           "Name": "startUtc",
