@@ -9,6 +9,7 @@ import { ruleName } from '../../../stylelint-rules/design-token-values.js';
 
 const app = resolve(import.meta.dirname, '../../../src/app');
 const inputBar = join(app, 'components/shared/ai-input-bar');
+const setupCard = join(app, 'features/dashboard/components/dashboard-setup-card/dashboard-setup-card');
 
 async function lintSpacing(codeFilename, declarations) {
     const result = await stylelint.lint({
@@ -16,6 +17,19 @@ async function lintSpacing(codeFilename, declarations) {
         codeFilename,
     });
     return result.results[0].warnings.filter(warning => warning.rule === ruleName);
+}
+
+async function checkTemplateSpacing(filename) {
+    const template = await readFile(filename, 'utf8');
+    assert.doesNotMatch(template, /(?:\bfd-gap-|--fd-space-)(?:micro|xxs|xs|sm|md|lg|xl|xxl)\b/);
+}
+
+async function checkSpacingCases(filename, allowed, rejected) {
+    const warnings = await lintSpacing(filename, [...allowed, ...rejected].join('\n'));
+    assert.deepEqual(
+        warnings.map(warning => warning.line),
+        rejected.map((_, index) => allowed.length + index + 2),
+    );
 }
 
 for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
@@ -75,20 +89,41 @@ for (const { directory, recursive } of [
                     'gap: var(--fd-space-day-summary-chart-row-gap) var(--fd-space-meal-entry-inset);',
                     '--pulse-gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));',
                 ];
-                const warnings = await lintSpacing(filename, [...allowed, ...rejected].join('\n'));
-                assert.deepEqual(
-                    warnings.map(warning => warning.line),
-                    rejected.map((_, index) => allowed.length + index + 2),
-                );
+                await checkSpacingCases(filename, allowed, rejected);
             });
         } else if (file.endsWith('.html')) {
-            test(`${file} keeps primitive spacing utilities out of day summary templates`, async () => {
-                const template = await readFile(filename, 'utf8');
-                assert.doesNotMatch(template, /(?:\bfd-gap-|--fd-space-)(?:micro|xxs|xs|sm|md|lg|xl|xxl)\b/);
-            });
+            test(`${file} keeps primitive spacing utilities out of day summary templates`, () => checkTemplateSpacing(filename));
         }
     }
 }
+
+test('the dashboard setup card requires dashboard or card spacing tokens', async () => {
+    const allowed = [
+        'margin-block-end: var(--fd-space-dashboard-column-gap);',
+        'gap: var(--fd-space-dashboard-setup-action-gap);',
+        'padding: 0 var(--fd-space-card-inset-x);',
+    ];
+    const rejected = [
+        'gap: var(--fd-space-xs);',
+        'margin-inline-end: var(--target-width);',
+        'padding: 0 var(--fd-space-day-summary-chart-row-gap);',
+        '--fd-card-density-compact-padding-bottom: 6px;',
+    ];
+    await checkSpacingCases(`${setupCard}.scss`, allowed, rejected);
+});
+
+test('the dashboard setup card checks every positioned inset', async () => {
+    const allowed = ['inset: 0 var(--fd-space-dashboard-setup-dismiss) 0 auto;', 'inset-block: var(--fd-space-card-inset-y) 0;'];
+    const rejected = [
+        'inset-inline-end: var(--fd-space-xxs);',
+        'inset: auto 0 4px auto;',
+        'inset-block-start: var(--target-inset);',
+        'inset-inline: var(--fd-space-dashboard-setup-inset) 4px;',
+    ];
+    await checkSpacingCases(`${setupCard}.scss`, allowed, rejected);
+});
+
+test('the dashboard setup template avoids primitive spacing utilities', () => checkTemplateSpacing(`${setupCard}.html`));
 
 test('unrelated components retain the standard spacing rule', async () => {
     const warnings = await lintSpacing(join(inputBar, 'ai-photo-result/ai-photo-result.scss'), 'gap: var(--fd-space-sm);\npadding: 8px;');

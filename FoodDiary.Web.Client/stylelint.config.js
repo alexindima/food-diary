@@ -142,6 +142,15 @@ export default {
             },
         },
         {
+            files: ['src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.scss'],
+            rules: {
+                'food-diary/design-token-values': [
+                    true,
+                    { spacingTokenPrefixes: ['--fd-space-dashboard-', '--fd-space-card-'], checkInsets: true },
+                ],
+            },
+        },
+        {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],
             rules: {
                 'declaration-property-value-disallowed-list': {

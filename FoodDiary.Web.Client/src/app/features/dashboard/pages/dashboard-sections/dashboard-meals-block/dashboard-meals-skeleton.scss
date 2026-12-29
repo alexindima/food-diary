@@ -13,7 +13,7 @@
 .meals {
     @include skeleton.panel;
     --node: var(--fd-size-control-sm);
-    padding: var(--fd-space-micro) var(--fd-space-sm);
+    padding-block: var(--fd-space-dashboard-meal-list-edge);
 }
 
 .meal {
@@ -39,15 +39,10 @@
 @container (max-width: 330px) {
     .meals {
         --node: var(--fd-size-control-xs);
-        padding-inline: var(--fd-space-xs);
     }
 }
 
 @media #{variables.$media-phone} {
-    .meals {
-        padding-inline: var(--fd-space-card-padding-x);
-    }
-
     .meal {
         min-height: var(--fd-size-control-touch);
     }

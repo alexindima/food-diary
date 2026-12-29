@@ -240,10 +240,6 @@
 
 // Keep the bottom row of nutrients and the current meal on the same baseline.
 @container desktop-day (width >= 688px) {
-    .day-summary {
-        padding-inline: var(--fd-space-card-padding-y);
-    }
-
     .day-summary__details {
         --body-height: var(--fd-size-day-summary-body-desktop);
     }
@@ -293,6 +289,12 @@
     }
     .legend {
         --fd-button-font-size: var(--fd-text-helper-size);
+    }
+}
+
+@container desktop-day (width > 0) {
+    .day-summary {
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     }
 }
 

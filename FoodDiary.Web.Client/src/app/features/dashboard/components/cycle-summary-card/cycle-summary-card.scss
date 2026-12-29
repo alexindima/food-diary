@@ -13,7 +13,7 @@
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border-radius: var(--fd-radius-card);
     border: var(--fd-border-strong);
     background: var(--fd-bg-card-surface);
@@ -227,11 +227,8 @@
         }
     }
 
-    &__setup {
-        padding-block: var(--fd-space-xs);
-        fd-ui-button {
-            align-self: end;
-        }
+    &__setup fd-ui-button {
+        align-self: end;
     }
 
     &__illustration {
@@ -248,8 +245,6 @@
 
 @media #{variables.$media-phone} {
     .cycle-summary-card {
-        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-
         &:has(.cycle-summary-card__overview) {
             padding-block-start: var(--fd-space-card-action-top);
         }
@@ -259,7 +254,6 @@
         }
 
         &__setup {
-            padding-block: 0;
             gap: var(--fd-space-card-content-gap);
         }
 

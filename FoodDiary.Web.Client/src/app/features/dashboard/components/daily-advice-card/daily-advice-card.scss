@@ -5,7 +5,7 @@
 .daily-advice-card {
     --fd-color-accent: var(--fd-color-amber-500);
     border-radius: var(--fd-radius-card);
-    padding: var(--fd-space-card-profile-gap);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border: var(--fd-border-strong);
     background:
         radial-gradient(circle at top left, color-mix(in srgb, var(--fd-color-accent) 9%, transparent), transparent 7rem),

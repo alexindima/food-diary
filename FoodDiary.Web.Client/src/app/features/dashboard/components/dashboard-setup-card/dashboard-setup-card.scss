@@ -1,3 +1,4 @@
+@use 'design-tokens';
 @use 'variables' as variables;
 
 :host {
@@ -7,6 +8,7 @@
 }
 
 fd-ui-card {
+    @include design-tokens.fd-dashboard-setup-spacing;
     position: relative;
     --fd-card-height: auto;
     --fd-card-content-height: auto;
@@ -16,14 +18,12 @@ fd-ui-card {
         var(--fd-bg-surface-raised) 29%,
         color-mix(in srgb, var(--fd-color-primary-500) 10%, var(--fd-bg-surface-raised))
     );
-    --target-width: 154px;
-    --target-inset: var(--fd-size-control-touch);
 
     &::after {
         content: '';
         position: absolute;
-        inset: 0 var(--target-inset) 0 auto;
-        width: var(--target-width);
+        inset: 0 var(--fd-space-dashboard-setup-dismiss) 0 auto;
+        width: var(--fd-size-dashboard-setup-target);
         background: url('./dashboard-setup-target.svg') center bottom / contain no-repeat;
         pointer-events: none;
     }
@@ -41,7 +41,7 @@ fd-ui-card {
 
 .dashboard-setup-card__copy {
     position: relative;
-    margin-inline-end: calc(var(--target-width) + var(--target-inset));
+    margin-inline-end: var(--fd-space-dashboard-setup-copy-end);
 
     h2 {
         color: var(--fd-color-text);
@@ -50,41 +50,38 @@ fd-ui-card {
 
     p {
         max-width: 55ch;
-        margin: var(--fd-space-xxs) 0 0;
+        margin: var(--fd-space-dashboard-setup-inset) 0 0;
         text-wrap: pretty;
     }
 }
 
 .dashboard-setup-card__actions {
-    margin-block-start: var(--fd-space-sm);
+    gap: var(--fd-space-dashboard-setup-action-gap);
+    margin-block-start: var(--fd-space-card-compact-gap);
 }
 
 .dashboard-setup-card__dismiss {
     position: absolute;
-    inset-block-start: var(--fd-space-xxs);
-    inset-inline-end: var(--fd-space-xxs);
+    inset-block-start: var(--fd-space-dashboard-setup-inset);
+    inset-inline-end: var(--fd-space-dashboard-setup-inset);
 }
 
-@container (width < 540px) {
-    fd-ui-card {
-        --target-width: min(28cqi, 108px);
-        --target-inset: var(--fd-space-xxs);
-
-        &::after {
-            inset-block: var(--fd-size-control-touch) var(--fd-space-xxs);
-        }
+@mixin compact-setup-layout {
+    fd-ui-card::after {
+        inset: var(--fd-space-dashboard-setup-dismiss) var(--fd-space-dashboard-setup-inset) var(--fd-space-dashboard-setup-inset) auto;
+        width: var(--fd-size-dashboard-setup-narrow-target);
     }
 
     .dashboard-setup-card__copy {
         margin-inline-end: 0;
 
         h2 {
-            margin-inline-end: var(--fd-size-control-touch);
+            margin-inline-end: var(--fd-space-dashboard-setup-dismiss);
         }
 
         p,
         .dashboard-setup-card__actions {
-            margin-inline-end: var(--target-width);
+            margin-inline-end: var(--fd-space-dashboard-setup-narrow-copy-end);
         }
 
         p {
@@ -93,12 +90,17 @@ fd-ui-card {
     }
 }
 
+@media #{variables.$media-phone-up} {
+    @container (width < 540px) {
+        @include compact-setup-layout;
+    }
+}
+
 @media #{variables.$media-phone} {
+    @include compact-setup-layout;
+
     fd-ui-card {
-        // Match the visible button's bottom inset to the left inset, including the transparent touch area.
-        --fd-card-density-compact-padding-bottom: calc(
-            var(--fd-space-card-padding-x) - (var(--fd-button-touch-min-size) - var(--fd-size-control-sm)) / 2
-        );
+        --fd-card-density-compact-padding-bottom: var(--fd-space-dashboard-setup-action-bottom);
     }
 
     .dashboard-setup-card__actions {

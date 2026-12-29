@@ -21,7 +21,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-xs);
     block-size: 19.75rem;
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border-radius: var(--fd-radius-card);
     border: var(--fd-border-strong);
     background: var(--fd-bg-card-surface);
@@ -64,9 +64,11 @@
         grid-row: 2/-1;
         overflow-y: auto;
     }
-    &__loading,
-    &__empty {
+    &__loading {
         justify-content: center;
+    }
+    &__empty {
+        justify-content: space-between;
     }
     &__settings {
         padding: var(--fd-space-xs);
@@ -79,7 +81,7 @@
 @container (max-width: 328px) {
     .tdee-card {
         block-size: 20.5rem;
-        padding-inline: var(--fd-space-sm);
+
         &__heading h3 {
             font-size: var(--fd-text-body-sm-size);
         }

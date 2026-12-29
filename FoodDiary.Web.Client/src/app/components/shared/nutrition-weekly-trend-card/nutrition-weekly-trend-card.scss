@@ -297,6 +297,12 @@
     display: none;
 }
 
+@media #{variables.$media-phone-up} {
+    .nutrition-trend--interactive {
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    }
+}
+
 @media #{variables.$media-phone} {
     .nutrition-trend--interactive {
         @include layout.phone-card;

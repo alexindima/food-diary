@@ -55,7 +55,6 @@
 @media #{variables.$media-phone-up} and (any-pointer: coarse) {
     .water {
         box-sizing: content-box;
-        padding: var(--fd-space-card-profile-gap);
         height: calc(6 * var(--fd-size-control-touch));
     }
 }
@@ -67,10 +66,6 @@
 }
 
 @media #{variables.$media-phone} {
-    .metric {
-        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    }
-
     :host([data-skeleton='fasting']) .metric {
         height: fasting.$phone-height;
     }

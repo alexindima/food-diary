@@ -100,8 +100,11 @@ const checkThemedSpacing = (property, value, prefixes) => {
     return items.split(/\s+/).every(item => spacingReset.test(item)) ? null : messages.themedSpacing(property, prefixes);
 };
 
-const checkSpacing = (property, value, spacingTokenPrefixes) => {
-    if (spacingTokenPrefixes && (spacingProperties.has(property) || spacingOverride.test(property))) {
+const isSpacingProperty = (property, checkInsets) =>
+    spacingProperties.has(property) || spacingOverride.test(property) || (checkInsets && /^inset(?:-|$)/.test(property));
+
+const checkSpacing = (property, value, { spacingTokenPrefixes, checkInsets }) => {
+    if (spacingTokenPrefixes && isSpacingProperty(property, checkInsets)) {
         return checkThemedSpacing(property, value, spacingTokenPrefixes);
     }
 
@@ -166,15 +169,15 @@ const checkTransitionTime = (property, value) => {
         : null;
 };
 
-const getDeclarationMessage = (property, value, spacingTokenPrefixes) =>
-    checkSpacing(property, value, spacingTokenPrefixes) ??
+const getDeclarationMessage = (property, value, options) =>
+    checkSpacing(property, value, options) ??
     checkRadius(property, value) ??
     checkRepeatedSizing(property, value) ??
     checkShadow(property, value) ??
     checkTypography(property, value) ??
     checkTransitionTime(property, value);
 
-const ruleFunction = (primaryOption, { spacingTokenPrefixes } = {}) => {
+const ruleFunction = (primaryOption, options = {}) => {
     return (root, result) => {
         if (primaryOption !== true) {
             return;
@@ -184,11 +187,11 @@ const ruleFunction = (primaryOption, { spacingTokenPrefixes } = {}) => {
             const property = declaration.prop.toLowerCase();
             const value = declaration.value;
 
-            if ((!spacingTokenPrefixes && isCustomProperty(property)) || isSassVariable(property)) {
+            if ((!options.spacingTokenPrefixes && isCustomProperty(property)) || isSassVariable(property)) {
                 return;
             }
 
-            const message = getDeclarationMessage(property, value, spacingTokenPrefixes);
+            const message = getDeclarationMessage(property, value, options);
             if (message) {
                 report({ result, declaration, message });
             }

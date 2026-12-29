@@ -13,7 +13,7 @@
     overflow: hidden;
     border: var(--fd-border-strong);
     border-radius: var(--fd-radius-card);
-    padding: var(--fd-space-card-profile-gap);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     background: var(--fd-bg-card-surface);
     color: var(--fd-color-text);
     box-shadow: var(--fd-shadow-lg);

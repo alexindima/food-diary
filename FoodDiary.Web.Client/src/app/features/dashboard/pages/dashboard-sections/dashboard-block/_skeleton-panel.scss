@@ -1,5 +1,5 @@
 @mixin panel {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     background: var(--fd-bg-card-surface);
     border-radius: var(--fd-radius-card);
     border: var(--fd-border-strong);

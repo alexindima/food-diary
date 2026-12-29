@@ -52,14 +52,14 @@ function dashboardSnapshot(user: UserHttpResponse, weight: WeightEntryHttpRespon
     };
 }
 
-async function setupAccountAsync(page: Page, mode: 'calculated' | 'manual'): Promise<string[]> {
+async function setupAccountAsync(page: Page, mode: 'calculated' | 'manual', uiStyle: 'classic' | 'modern' = 'classic'): Promise<string[]> {
     await page.clock.setFixedTime(new Date(`${day}T12:00:00Z`));
     await page.addInitScript(() => {
         localStorage.setItem('fd_language', 'ru');
     });
     const auth = await installClientAuthApiAsync(
         page,
-        userFixture({ language: 'ru', timeZoneId: 'Europe/Moscow', theme: 'blue', goalsRevision: '1', ...defaults }),
+        userFixture({ language: 'ru', timeZoneId: 'Europe/Moscow', theme: 'blue', uiStyle, goalsRevision: '1', ...defaults }),
     );
     auth.authenticated = true;
     const writes: string[] = [];
@@ -125,6 +125,46 @@ async function enterProfileAsync(page: Page): Promise<void> {
     await page.getByRole('option', { name: 'Умеренная' }).click();
     await expect(page.locator('button#setup-activity')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByRole('listbox')).toBeHidden();
+}
+
+const phoneInsets = { classic: 8, modern: 6 } as const;
+const cardEdges = [
+    'fd-dashboard-quick-add .ai-input-bar__row',
+    'fd-dashboard-setup-card .fd-ui-card',
+    '.day-summary',
+    '.nutrition-trend',
+    '.hydration-card',
+    '.weight-trend-card',
+    '.tdee-card',
+];
+
+async function expectCardInsetsAsync(page: Page, inset: number): Promise<void> {
+    for (const selector of cardEdges) {
+        const card = page.locator(selector).first();
+        await expect(card).toHaveCSS('padding-left', `${inset}px`);
+        await expect(card).toHaveCSS('padding-right', `${inset}px`);
+    }
+    await expect(page.locator('.meal-timeline__list')).toHaveCSS('padding-left', `${inset}px`);
+}
+
+for (const uiStyle of ['classic', 'modern'] as const) {
+    test(`shares the ${uiStyle} dashboard inset across cards and viewport changes`, async ({ page }) => {
+        await setupAccountAsync(page, 'manual', uiStyle);
+        await page.goto('/dashboard');
+        const desktopStart = 768;
+        const desktopInset = 12;
+        for (const width of [desktopStart - 1, desktopStart, viewports[0].width]) {
+            await page.setViewportSize({ width, height: viewports[0].height });
+            await expectCardInsetsAsync(page, width < desktopStart ? phoneInsets[uiStyle] : desktopInset);
+        }
+
+        // Equal defaults can hide a widget that still uses an unrelated spacing token.
+        const customInset = 17;
+        await page.locator('.dashboard__body').evaluate((body, value) => {
+            body.style.setProperty('--fd-space-dashboard-card-inset', `${value}px`);
+        }, customInset);
+        await expectCardInsetsAsync(page, customInset);
+    });
 }
 
 test.describe('first visit on a phone', () => {

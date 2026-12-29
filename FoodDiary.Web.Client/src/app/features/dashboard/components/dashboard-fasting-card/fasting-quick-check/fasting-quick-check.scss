@@ -12,7 +12,7 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: var(--fd-space-xs);
     height: 100%;
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     color: var(--fd-color-text);
 }
 
@@ -77,10 +77,6 @@ fd-ui-emoji-picker {
 }
 
 @container (width < 380px) {
-    .quick-check {
-        padding-inline: var(--fd-space-sm);
-    }
-
     .quick-check__row {
         grid-template-columns: minmax(0, 1fr);
         gap: var(--fd-space-xxs);
@@ -100,7 +96,7 @@ fd-ui-emoji-picker {
 
 @media #{variables.$media-phone} {
     .quick-check {
-        padding: var(--fd-space-card-action-top) var(--panel-padding) calc(var(--fd-space-card-padding-y) - var(--check-in-inset));
+        padding-block: var(--fd-space-card-action-top) calc(var(--fd-space-card-padding-y) - var(--check-in-inset));
         gap: var(--fd-space-micro);
     }
     .quick-check__scales {

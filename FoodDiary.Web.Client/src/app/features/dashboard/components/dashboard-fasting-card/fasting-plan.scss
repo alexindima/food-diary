@@ -4,7 +4,7 @@
     display: grid;
     height: 100%;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
-    padding: var(--fd-space-sm) var(--panel-padding);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     font-size: var(--fd-text-body-sm-size);
 }
 h3,

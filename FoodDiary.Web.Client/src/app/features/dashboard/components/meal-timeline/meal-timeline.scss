@@ -16,7 +16,7 @@
 }
 
 .meal-timeline__empty {
-    padding: var(--fd-space-empty-state-padding);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border: var(--fd-border-dashed);
     border-radius: var(--fd-radius-card);
     text-align: center;
@@ -25,15 +25,14 @@
 
 .meal-timeline__list {
     --node: var(--fd-size-control-sm);
-    --row-end-inset: var(--fd-space-md);
     --node-center: var(--fd-size-control-xxs);
     --next-node-center: var(--node-center);
     --rail: calc(var(--node) + max(48px, 3rem));
     --rail-gap: calc(var(--fd-space-xs) + var(--fd-space-micro));
     margin: 0;
     list-style: none;
-    padding-block: var(--fd-space-micro);
-    padding-inline-start: var(--fd-space-sm);
+    padding-block: var(--fd-space-dashboard-meal-list-edge);
+    padding-inline-start: var(--fd-space-card-padding-x);
     padding-inline-end: 0;
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-card);
@@ -50,7 +49,7 @@
     display: grid;
     grid-template-columns: var(--rail) minmax(0, 1fr);
     column-gap: var(--rail-gap);
-    padding-inline-end: var(--row-end-inset);
+    padding-inline-end: var(--fd-space-card-padding-x);
     position: relative;
 
     &:not(:last-child)::before {
@@ -130,8 +129,6 @@
         --node-center: calc(var(--fd-size-control-xs) + var(--fd-space-micro));
         --rail: var(--node);
         --rail-gap: var(--fd-space-xs);
-        --row-end-inset: var(--fd-space-sm);
-        padding-inline-start: var(--fd-space-sm);
     }
     .meal-timeline__time {
         display: none;
@@ -141,17 +138,10 @@
 @container meal-timeline (max-width: 330px) {
     .meal-timeline__list {
         --node: var(--fd-size-control-xs);
-        --row-end-inset: var(--fd-space-xs);
-        padding-inline-start: var(--fd-space-xs);
     }
 }
 
 @media #{variables.$media-phone} {
-    .meal-timeline__list {
-        --row-end-inset: var(--fd-space-card-padding-x);
-        padding-inline-start: var(--fd-space-card-padding-x);
-    }
-
     // The open composer already provides its own top inset.
     .meal-timeline__list:has(> .meal-timeline__row--active:first-child) {
         padding-block-start: 0;

@@ -200,6 +200,14 @@ Use a link for History when it opens a dedicated page. Keep the selected day in 
 
 Check both styles at 320px, a typical phone width, 767px and 768px. Include Russian and English labels, empty and populated cards, and a touch pointer. Measure the native control, check taps at its edges, and verify that neighboring controls receive their own taps.
 
+### Dashboard card edges
+
+Use `--fd-space-dashboard-card-inset` as the source for the dashboard body, including alternate states and loading placeholders. Set the desktop value in each theme's `dashboard-card-inset` entry (currently 12px in both). Below 768px the body uses `--fd-space-phone-card-inset` (Modern 6px, Classic 8px).
+
+- Let `fd-ui-card` inherit the page values. Custom card surfaces use `--fd-space-card-padding-y` and `--fd-space-card-padding-x`. Keep the same edges in narrow columns. The landing page and other routes retain their own density.
+- Apply the inset once per edge. Keep the timeline's row allowance and the compensation for transparent touch targets. Scope those calculations to the same element as their input variables.
+- Check both themes across 767px and 768px. Override the dashboard inset temporarily in the browser to catch local padding overrides in cards, editors and skeletons.
+
 ### Meal entry spacing
 
 Use `--fd-space-meal-entry-*` for the composer and its projected actions. Use `--fd-space-card-*` for shared card layout. Define values for Modern and Classic in `fd-ui-style-spacing-token` and emit them in `design-tokens.scss`. Keep the spacing scale and arithmetic there. Avoid generic gap utilities such as `fd-gap-xs` in the templates.
@@ -208,6 +216,12 @@ Use `--fd-space-meal-entry-*` for the composer and its projected actions. Use `-
 - Keep the stacked layout in one mixin. On phones the row gap separates the capture controls from the divider. The manual button's target provides the space below the divider. Apply extra padding there only from 768px up. Container width selects the layout independently of phone density.
 - Stylelint checks margins, padding, gaps and spacing overrides in `ai-input-bar.scss` and `ai-input-action-bar.scss` via `spacingTokenPrefixes`. Allow resets, automatic margins and the one-border overlap of the attached result panel. Add the same check when migrating another card.
 - Compare the dashboard at 555px and 556px in both styles. With 8px page gutters the container crosses 540px. The actions must stay on the second row at the same height until the layout changes at a container width of 620px.
+
+### Dashboard goal setup spacing
+
+Use the shared compact card padding and `--fd-space-card-compact-gap` above the desktop action. Use `--fd-space-dashboard-setup-*` for the hint, dismiss control, illustration clearance and gap between the button and progress label. Stylelint checks spacing and positioned insets. Keep primitive spacing utilities out of the template.
+
+Use the compact layout on phones and in desktop cards narrower than 540px. Crossing 540px inside a phone must keep the same illustration, text size and button density. Keep illustration sizes and matching text clearance together in `fd-dashboard-setup-spacing`. On phones align the bottom of the visible button with the side inset without shrinking its touch target. Check the first and resumed steps in both styles.
 
 ### Day summary and day pulse spacing
 
