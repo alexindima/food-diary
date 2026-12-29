@@ -35,9 +35,16 @@ function openDialog(data: CatalogPortionData): { host: HTMLElement; close: Mock;
 }
 
 describe('CatalogPortionComponent', () => {
-    it('previews energy and each macro against the budget and returns only the selected serving count', () => {
+    it('previews the portion and returns the selected meal type and amount', () => {
         const remaining = { calories: 80, protein: 6, fat: 3, carbs: 4 };
-        const { host, close, click } = openDialog({ recipe, remaining, portions: 1 });
+        const { host, close, click } = openDialog({ recipe, remaining, portions: 1, mealType: 'BREAKFAST' });
+        expect(host.querySelector('fd-ui-select')?.textContent).toContain('MEAL_TYPES.BREAKFAST');
+        click('fd-ui-select button', 0);
+        const dinner = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(option =>
+            option.textContent.includes('MEAL_TYPES.DINNER'),
+        );
+        expect(dinner).toBeDefined();
+        dinner?.click();
         expect(host.querySelector('.energy.over strong')?.textContent).toContain('20 GENERAL.UNITS.KCAL');
         expect(host.querySelector('.macros .over strong')?.textContent).toContain('6 GENERAL.UNITS.G');
         click('.step button', 0);
@@ -46,11 +53,11 @@ describe('CatalogPortionComponent', () => {
         expect(host.querySelector('.macros .over strong')?.textContent).toContain('1 GENERAL.UNITS.G');
         expect(host.querySelector<HTMLButtonElement>('.step button')?.disabled).toBe(true);
         click('[fdUiDialogFooter] button', 1);
-        expect(close).toHaveBeenCalledExactlyOnceWith(half);
+        expect(close).toHaveBeenCalledExactlyOnceWith({ portions: half, mealType: 'DINNER' });
     });
 
     it('starts at the suggested half portion and omits the comparison when goals are unavailable', () => {
-        const { host, close, click } = openDialog({ recipe, remaining: null, portions: half });
+        const { host, close, click } = openDialog({ recipe, remaining: null, portions: half, mealType: 'SNACK' });
         expect(host.querySelector('.balance')).toBeNull();
         click('.step button', 1);
         expect(host.querySelector('.nutrition strong')?.textContent).toContain('100 GENERAL.UNITS.KCAL');
@@ -59,7 +66,12 @@ describe('CatalogPortionComponent', () => {
     });
 
     it('prevents logging a recipe with unknown nutrition instead of showing a zero-calorie serving', () => {
-        const { host, close, click } = openDialog({ recipe: { ...recipe, totalCalories: null }, remaining: null, portions: 1 });
+        const { host, close, click } = openDialog({
+            recipe: { ...recipe, totalCalories: null },
+            remaining: null,
+            portions: 1,
+            mealType: 'LUNCH',
+        });
         expect(host.textContent).toContain('PUBLIC_RECIPES.PORTION.UNAVAILABLE');
         expect(host.querySelector('.nutrition')).toBeNull();
         click('[fdUiDialogFooter] button', 1);
@@ -68,7 +80,7 @@ describe('CatalogPortionComponent', () => {
 
     it('does not label a floating point difference as an excess of zero grams', () => {
         const remaining = { calories: 100, protein: 5, fat: 2.5, carbs: 9.999999 };
-        const { host } = openDialog({ recipe, remaining, portions: 1 });
+        const { host } = openDialog({ recipe, remaining, portions: 1, mealType: 'LUNCH' });
         expect(host.querySelector('.macros .over')).toBeNull();
         expect(host.querySelector('.macros')?.textContent).toContain('0 GENERAL.UNITS.G');
     });

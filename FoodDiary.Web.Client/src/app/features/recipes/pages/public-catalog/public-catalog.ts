@@ -8,6 +8,7 @@ import { FdUiButtonComponent, FdUiIconComponent, FdUiInputComponent, FdUiSelectC
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { debounceTime, map, type Observable, of, skip, switchMap } from 'rxjs';
 
+import { ActiveFiltersComponent } from '../../../../components/shared/active-filters/active-filters';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { AuthService } from '../../../../services/auth.service';
@@ -20,6 +21,7 @@ import { CatalogDiaryFacade } from '../../lib/catalog-diary.facade';
 import {
     CALORIE_PRESETS,
     CATALOG_SEARCH_LIMIT,
+    CATALOG_SORTS,
     type CatalogFilters,
     catalogParams,
     filtersKey,
@@ -44,6 +46,7 @@ const FAST = '15';
 @Component({
     selector: 'fd-public-recipe-catalog',
     imports: [
+        ActiveFiltersComponent,
         CatalogBalanceComponent,
         CatalogResultsComponent,
 
@@ -124,15 +127,37 @@ export class PublicRecipeCatalogComponent {
     protected readonly proteinOptions = computed(() =>
         this.options(PROTEIN_PRESETS, 'PUBLIC_RECIPES.CATALOG_UI.ANY', 'PUBLIC_RECIPES.CATALOG_UI.AT_LEAST'),
     );
-    protected readonly hasFilters = computed(() => {
-        const v = this.filters();
-        return (
-            v.maxCalories.length > 0 ||
-            v.minProtein.length > 0 ||
-            v.maxTotalTime.length > 0 ||
-            v.language !== normalizeRecipeLanguage(this.appLanguage()) ||
-            v.sortBy !== 'newest'
-        );
+    protected readonly sortOptions = computed(() => {
+        this.appLanguage();
+        return Object.entries(CATALOG_SORTS).map(([value, key]) => ({ value, label: this.translate.instant(key) }));
+    });
+    protected readonly languages = computed(() => {
+        this.appLanguage();
+        return ['', 'ru', 'en'].map(value => ({
+            value,
+            label: this.translate.instant(`RECIPE_LANGUAGE.${value.length > 0 ? value.toUpperCase() : 'ALL'}`),
+        }));
+    });
+    protected readonly chips = computed(() => {
+        const language = normalizeRecipeLanguage(this.appLanguage());
+        const filters = this.filters();
+        const entries = [
+            { id: 'maxTotalTime', options: this.timeOptions(), initial: '' },
+            { id: 'maxCalories', options: this.calorieOptions(), initial: '' },
+            { id: 'minProtein', options: this.proteinOptions(), initial: '' },
+            { id: 'language', options: this.languages(), initial: language },
+            { id: 'sortBy', options: this.sortOptions(), initial: 'newest' },
+        ] as const;
+        return entries.flatMap(({ id, options, initial }) => {
+            const value = filters[id];
+            const selected = options.find(option => option.value === value);
+            if (value === initial || selected === undefined) {
+                return [];
+            }
+            const label =
+                id === 'minProtein' ? this.translate.instant('PUBLIC_RECIPES.CATALOG_UI.PROTEIN_CHIP', { value }) : selected.label;
+            return [{ id, label, initial }];
+        });
     });
     private readonly invalidUrlPage = computed(() => hasInvalidPaginationPage(this.page() ?? null));
     private readonly pendingDraft = computed(() => filtersKey(this.filters()) !== filtersKey(this.routeFilters()));
@@ -220,7 +245,21 @@ export class PublicRecipeCatalogComponent {
                 }
                 return of({ page, portions: 1, remaining });
             }),
+            switchMap(result => {
+                if (remaining === null || result.page.totalItems > 0) {
+                    return of(result);
+                }
+                // Only promise that disabling matching will help if the same criteria have results without goals.
+                return this.facade.query({ ...query, page: 1 }).pipe(map(all => ({ ...result, limitedByGoals: all.totalItems > 0 })));
+            }),
         );
+    }
+
+    protected removeFilter(id: string): void {
+        const chip = this.chips().find(item => item.id === id);
+        if (chip !== undefined) {
+            this.apply({ [chip.id]: chip.initial });
+        }
     }
 
     protected async toggleFavoriteAsync(recipe: PublicRecipe): Promise<void> {
@@ -265,7 +304,7 @@ export class PublicRecipeCatalogComponent {
             maxCalories: '',
             minProtein: '',
             language: normalizeRecipeLanguage(this.appLanguage()),
-            saved: false,
+            sortBy: 'newest',
         });
     }
 }

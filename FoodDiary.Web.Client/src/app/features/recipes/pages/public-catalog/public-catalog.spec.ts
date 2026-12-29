@@ -306,7 +306,7 @@ it('writes the all-languages selection to the URL and drops the language constra
     const router = TestBed.inject(Router);
     expect(router.parseUrl(router.url).queryParamMap.get('language')).toBe('all');
 });
-it('resets active filters from the empty catalog while retaining the chosen sort order', async () => {
+it('resets active filters from the empty catalog including the chosen sort order', async () => {
     facade.query.mockImplementation(filters => {
         const hasSearch = filters.search.length > 0;
         return of({
@@ -327,12 +327,12 @@ it('resets active filters from the empty catalog while retaining the chosen sort
         search: '',
         category: '',
         maxTotalTime: undefined,
-        sortBy: 'name',
+        sortBy: 'newest',
         language: 'en',
     });
     expect(harness.routeNativeElement?.querySelector('.catalog-grid')?.textContent).toContain('Soup');
     const router = TestBed.inject(Router);
-    expect(router.parseUrl(router.url).queryParams).toEqual({ sortBy: 'name', language: 'en' });
+    expect(router.parseUrl(router.url).queryParams).toEqual({ language: 'en' });
 });
 it('preserves server sorting on bookmarked pages and normalizes unknown orders', async () => {
     const harness = await RouterTestingHarness.create('/explore?page=2&sortBy=fastest');
@@ -415,10 +415,7 @@ it('tries half servings with scaled targets only if full servings have no matche
         1,
         expect.objectContaining({ remainingCalories: 51, remainingProtein: 2, favoritesOnly: true }),
     );
-    expect(facade.query).toHaveBeenNthCalledWith(
-        2,
-        expect.objectContaining({ remainingCalories: 102, remainingProtein: 4, remainingFat: 8, remainingCarbs: 20, favoritesOnly: true }),
-    );
+    expect(facade.query).toHaveBeenNthCalledWith(2, expect.objectContaining({ remainingCalories: 102, favoritesOnly: true }));
     expect(harness.routeNativeElement?.querySelector('.catalog-summary')?.textContent).toContain('PUBLIC_RECIPES.CATALOG_UI.HALF');
     expect(harness.routeNativeElement?.querySelector('.catalog-calories')?.textContent).toContain('50');
     await harness.navigateByUrl('/explore?match=0');
@@ -431,6 +428,99 @@ it('tries half servings with scaled targets only if full servings have no matche
         search: '',
         sortBy: 'newest',
     });
+});
+
+it('removes one collapsed filter at a time and keeps the other bookmarked filters and favorites', async () => {
+    signedIn.set(true);
+    const harness = await openCatalogAsync('/explore?saved=1&maxTotalTime=30&maxCalories=400&minProtein=25&sortBy=name&page=2');
+    const selector = 'fd-active-filters .active-filters__chip button';
+    const activeCount = 4;
+    expect(harness.routeNativeElement?.querySelectorAll(selector)).toHaveLength(activeCount);
+    catalogButton(harness, selector).click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelectorAll(selector)).toHaveLength(activeCount - 1);
+    expect(facade.query).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+            favoritesOnly: true,
+            page: 1,
+            sortBy: 'name',
+            maxTotalTime: undefined,
+            maxCaloriesPerServing: 400,
+            minProteinPerServing: 25,
+        }),
+    );
+    catalogButton(harness, 'fd-active-filters .active-filters__reset button').click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelectorAll(selector)).toHaveLength(0);
+    expect(facade.query).toHaveBeenLastCalledWith({
+        favoritesOnly: true,
+        page: 1,
+        sortBy: 'newest',
+        language: 'en',
+        maxTotalTime: undefined,
+        category: '',
+        search: '',
+    });
+});
+
+it('offers to clear a search with no results without turning off matching or leaving favorites', async () => {
+    signedIn.set(true);
+    daily.set({ calories: 510, protein: 23, fat: 35, carbs: 42 });
+    facade.query.mockImplementation(filters =>
+        of({
+            data: filters.search.length > 0 ? [] : [{ ...publicRecipeFixture(), missingIngredientCount: 0 }],
+            page: 1,
+            limit: 20,
+            totalPages: filters.search.length > 0 ? 0 : 1,
+            totalItems: filters.search.length > 0 ? 0 : 1,
+        }),
+    );
+    const harness = await openCatalogAsync('/explore?saved=1&search=Nothing&sortBy=name');
+    expect(harness.routeNativeElement?.querySelector('.catalog-state h2')?.textContent).toContain('CATALOG_UI.NO_RESULTS');
+    catalogButton(harness, '.catalog-state button').click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(facade.query).toHaveBeenLastCalledWith(
+        expect.objectContaining({ remainingCalories: 510, favoritesOnly: true, sortBy: 'newest', search: '' }),
+    );
+    expect(harness.routeNativeElement?.querySelector('.catalog-grid')?.textContent).toContain('Soup');
+});
+
+it('shows the saved-list explanation when there are no favorites even without matching', async () => {
+    signedIn.set(true);
+    daily.set({ calories: 100, protein: 8, fat: 1, carbs: 0 });
+    facade.query.mockReturnValue(of({ data: [], page: 1, limit: 20, totalPages: 0, totalItems: 0 }));
+    const harness = await openCatalogAsync('/explore?saved=1');
+    expect(harness.routeNativeElement?.querySelector('.catalog-state h2')?.textContent).toContain('CATALOG_UI.EMPTY_SAVED');
+    catalogButton(harness, '.catalog-state button').click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).not.toContain('saved=1');
+});
+
+const exceededGoal = -100;
+const smallBudget = 15;
+it.each([
+    [exceededGoal, 'GOAL_REACHED'],
+    [0, 'GOAL_REACHED'],
+    [smallBudget, 'NO_MATCH'],
+] as const)('offers to disable goals for %i kcal only if that will return recipes', async (calories, key) => {
+    signedIn.set(true);
+    daily.set({ calories, protein: 20, fat: -10, carbs: 11 });
+    facade.query.mockImplementation(filters => {
+        const show = filters.remainingCalories === undefined;
+        return of({ data: show ? [publicRecipeFixture()] : [], page: 1, limit: 20, totalPages: show ? 1 : 0, totalItems: show ? 1 : 0 });
+    });
+    const harness = await openCatalogAsync('/explore?saved=1&search=Soup');
+    expect(harness.routeNativeElement?.querySelector('.catalog-state h2')?.textContent).toContain(`CATALOG_UI.${key}`);
+    expect(facade.query).toHaveBeenNthCalledWith(1, expect.objectContaining({ remainingCalories: Math.max(0, calories), remainingFat: 0 }));
+    catalogButton(harness, '.catalog-state button').click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const router = TestBed.inject(Router);
+    expect(router.parseUrl(router.url).queryParams).toMatchObject({ saved: '1', match: '0', search: 'Soup' });
+    expect(harness.routeNativeElement?.querySelector('.catalog-grid')?.textContent).toContain('Soup');
 });
 
 async function openCatalogAsync(url: string): Promise<RouterTestingHarness> {

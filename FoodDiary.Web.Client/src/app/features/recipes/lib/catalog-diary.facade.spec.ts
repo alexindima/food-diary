@@ -5,7 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { AuthService } from '../../../services/auth.service';
@@ -13,35 +13,44 @@ import type { MealManageDto } from '../../../shared/models/meal.data';
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { MEAL_ACTIONS } from '../../meals/contracts/meal-actions';
+import type { CatalogPortionData, CatalogPortionSelection } from '../dialogs/catalog-portion/catalog-portion';
 import { CatalogDiaryFacade } from './catalog-diary.facade';
+import { CatalogGoalsFacade } from './catalog-goals.facade';
 import { publicRecipeFixture } from './public-recipe.test-helper';
 
 const HALF_PORTION = 0.5;
 const recipe = { ...publicRecipeFixture(), missingIngredientCount: 0, servingRevision: 'original' };
 const balance = { calories: 120, protein: 8, fat: 4, carbs: 15 };
+const selection: CatalogPortionSelection = { portions: HALF_PORTION, mealType: 'DINNER' };
+const day = signal(new Date());
+const zone = signal<string | null>(null);
 
 const owner = signal<string | null>('first');
 const create = vi.fn<(data: MealManageDto, key: string) => Observable<unknown>>();
-const afterClosed = vi.fn<() => Observable<number | undefined>>();
+const afterClosed = vi.fn<() => Observable<CatalogPortionSelection | undefined>>();
 const close = vi.fn();
-const open = vi.fn();
-const toast = { success: vi.fn(), error: vi.fn() };
+const open = vi.fn<(component: unknown, config: { data: CatalogPortionData }) => unknown>();
+const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
 const ensureHealthConsentAsync = vi.fn();
 let diary: CatalogDiaryFacade;
 let changes: NutritionDataInvalidationService;
 
 beforeEach(() => {
     owner.set('first');
+    day.set(new Date());
+    zone.set(null);
     create.mockReset().mockReturnValue(of({}));
-    afterClosed.mockReset().mockReturnValue(of(HALF_PORTION));
+    afterClosed.mockReset().mockReturnValue(of(selection));
     close.mockClear();
     open.mockReset().mockReturnValue({ afterClosed, close });
     toast.success.mockClear();
     toast.error.mockClear();
+    toast.info.mockClear();
     ensureHealthConsentAsync.mockReset().mockResolvedValue(true);
     TestBed.configureTestingModule({
         providers: [
             CatalogDiaryFacade,
+            { provide: CatalogGoalsFacade, useValue: { day, zone } },
             { provide: AuthService, useValue: { isAuthenticated: (): boolean => owner() !== null, getUserId: owner } },
             { provide: MEAL_ACTIONS, useValue: { create } },
             { provide: FdUiDialogService, useValue: { open } },
@@ -62,13 +71,12 @@ describe('CatalogDiaryFacade', () => {
         expect(diary.busy()).toBe(true);
         await diary.chooseAsync(recipe, balance, 1);
         expect(await saving).toBe(false);
-        expect(open).toHaveBeenCalledExactlyOnceWith(
-            expect.anything(),
-            expect.objectContaining({ data: { recipe, remaining: balance, portions: 1 } }),
-        );
+        expect(open).toHaveBeenCalledOnce();
+        expect(requiredItem(open.mock.calls, 0)[1].data).toMatchObject({ recipe, remaining: balance, portions: 1 });
         expect(create).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 isNutritionAutoCalculated: true,
+                mealType: 'DINNER',
                 items: [{ recipeId: recipe.id, productId: null, amount: HALF_PORTION, expectedRecipeRevision: recipe.servingRevision }],
             }),
             expect.stringMatching(/.+/),
@@ -82,6 +90,16 @@ describe('CatalogDiaryFacade', () => {
 });
 
 describe('CatalogDiaryFacade retry identity', () => {
+    it('does not reuse the unconfirmed dinner request for another meal type', async () => {
+        create.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+        await diary.chooseAsync(recipe, balance, HALF_PORTION);
+        afterClosed.mockReturnValueOnce(of({ ...selection, mealType: 'LUNCH' }));
+        await diary.chooseAsync(recipe, balance, HALF_PORTION);
+        const [data, key] = requiredItem(create.mock.calls, 1);
+        expect(data.mealType).toBe('LUNCH');
+        expect(key).not.toBe(requiredItem(create.mock.calls, 0)[1]);
+    });
+
     it.each([
         new HttpErrorResponse({ status: HttpStatusCode.RequestTimeout }),
         new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Idempotency.InProgress' } }),
@@ -130,6 +148,73 @@ describe('CatalogDiaryFacade retry identity', () => {
     });
 });
 
+describe('CatalogDiaryFacade profile day', () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-12-29T14:59:00Z'));
+        zone.set('Asia/Tokyo');
+        day.set(new Date('2026-12-29T00:00:00'));
+        TestBed.tick();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('suggests the meal for profile time while storing the true instant and explicit choice', async () => {
+        await diary.chooseAsync(recipe, balance, HALF_PORTION);
+        expect(requiredItem(open.mock.calls, 0)[1].data.mealType).toBe('SNACK');
+        const [payload] = requiredItem(create.mock.calls, 0);
+        expect(payload.date.toISOString()).toBe('2026-12-29T14:59:00.000Z');
+        expect(payload.mealType).toBe('DINNER');
+        zone.set('America/New_York');
+        await diary.chooseAsync(recipe, balance, HALF_PORTION);
+        expect(requiredItem(open.mock.calls, 1)[1].data.mealType).toBe('BREAKFAST');
+    });
+
+    it('closes the old preview at profile midnight and waits for a fresh confirmation', async () => {
+        const choice = new Subject<CatalogPortionSelection>();
+        afterClosed.mockReturnValueOnce(choice);
+        const result = diary.chooseAsync(recipe, balance, 1);
+        await vi.waitFor(() => {
+            expect(choice.observed).toBe(true);
+        });
+        vi.setSystemTime(new Date('2026-12-29T15:01:00Z'));
+        day.set(new Date('2026-12-30T00:00:00'));
+        TestBed.tick();
+        await result;
+        expect(close).toHaveBeenCalledOnce();
+        expect(toast.info).toHaveBeenCalledExactlyOnceWith('PUBLIC_RECIPES.PORTION.DAY_CHANGED');
+        expect(create).not.toHaveBeenCalled();
+        expect(diary.busy()).toBe(false);
+        const fresh = { ...balance, calories: 900 };
+        await diary.chooseAsync(recipe, fresh, 1);
+        expect(requiredItem(open.mock.calls, 1)[1].data.remaining).toEqual(fresh);
+        expect(create).toHaveBeenCalledOnce();
+    });
+
+    it('rejects a stale confirmation before a suspended tab has ticked its midnight timer', async () => {
+        afterClosed.mockImplementationOnce(() => {
+            vi.setSystemTime(new Date('2026-12-29T15:00:01Z'));
+            return of(selection);
+        });
+        await diary.chooseAsync(recipe, balance, HALF_PORTION);
+        expect(toast.info).toHaveBeenCalledExactlyOnceWith('PUBLIC_RECIPES.PORTION.DAY_CHANGED');
+        expect(create).not.toHaveBeenCalled();
+    });
+
+    it('uses a fresh operation after midnight in the profile zone, even when UTC is still on the previous date', async () => {
+        create.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+        await diary.chooseAsync(recipe, balance, HALF_PORTION);
+        vi.setSystemTime(new Date('2026-12-29T15:01:00Z'));
+        day.set(new Date('2026-12-30T00:00:00'));
+        await diary.chooseAsync(recipe, balance, HALF_PORTION);
+        const [payload, key] = requiredItem(create.mock.calls, 1);
+        expect(payload.date.toISOString()).toBe('2026-12-29T15:01:00.000Z');
+        expect(key).not.toBe(requiredItem(create.mock.calls, 0)[1]);
+    });
+});
+
 describe('CatalogDiaryFacade account isolation', () => {
     it('drops uncertain requests on account change even after the original user returns', async () => {
         create.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
@@ -143,7 +228,7 @@ describe('CatalogDiaryFacade account isolation', () => {
     });
 
     it('does not write a cancelled or previous account selection', async () => {
-        const choice = new Subject<number>();
+        const choice = new Subject<CatalogPortionSelection>();
         afterClosed.mockReturnValueOnce(of(undefined)).mockReturnValueOnce(choice);
         await diary.chooseAsync(recipe, null, 1);
         const pending = diary.chooseAsync(recipe, balance, HALF_PORTION);
@@ -154,7 +239,7 @@ describe('CatalogDiaryFacade account isolation', () => {
         TestBed.tick();
         expect(close).toHaveBeenCalledOnce();
         expect(choice.observed).toBe(false);
-        choice.next(HALF_PORTION);
+        choice.next(selection);
         await pending;
         expect(create).not.toHaveBeenCalled();
         expect(changes.statisticsVersion()).toBe(0);

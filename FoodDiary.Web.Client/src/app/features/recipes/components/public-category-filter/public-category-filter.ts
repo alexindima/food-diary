@@ -12,5 +12,5 @@ import { injectRecipeCategoryOptions } from '../../lib/recipe-category-options';
 })
 export class PublicCategoryFilterComponent {
     public readonly category = model('');
-    protected readonly options = injectRecipeCategoryOptions(true);
+    protected readonly options = injectRecipeCategoryOptions(true, 'PUBLIC_RECIPES.CATALOG_UI.ANY_CATEGORY');
 }

@@ -5513,6 +5513,16 @@
     },
     "PUBLIC_RECIPES": {
         "CATALOG_UI": {
+            "SHORT_REMAINING": "Left today",
+            "PROTEIN_CHIP": "Protein ≥ {{value}} g",
+            "GOAL_REACHED": "Daily calorie goal reached",
+            "NO_RESULTS": "No recipes found",
+            "SEARCH_HINT": "Try a different search or clear your filters.",
+            "CLEAR_FILTERS": "Clear filters",
+            "SAVED_HINT": "Tap the star on a recipe to save it here.",
+            "OPEN_CATALOG": "Browse all recipes",
+            "LANGUAGE_HINT": "Try looking for recipes in other languages.",
+            "ALL_LANGUAGES": "All languages",
             "FILTERS": "Filters",
             "NO_GOALS": "Set daily goals to get recipe matches.",
             "FAVORITES": "Favorite recipes",
@@ -5541,6 +5551,10 @@
             "EMPTY_SAVED": "No matching favorites"
         },
         "CARD": {
+            "PROTEIN_MET": "Meets your protein goal",
+            "PROTEIN_COVERAGE": "{{value}}% of remaining protein",
+            "CALORIES_MET": "Meets your calorie goal",
+            "HALF_BADGE": "½ serving",
             "CALORIES_LEFT": "{{value}} kcal left",
             "CALORIES_OVER": "{{value}} kcal over goal",
             "FAT_OVER": "{{value}} g over fat goal",
@@ -5553,6 +5567,7 @@
             "ADD": "Choose a serving and add to diary"
         },
         "PORTION": {
+            "DAY_CHANGED": "A new day has started. Reopen the recipe to check your remaining goals and add a serving.",
             "MINUTES": "min",
             "COUNT": "Servings",
             "LESS": "Remove half a serving",

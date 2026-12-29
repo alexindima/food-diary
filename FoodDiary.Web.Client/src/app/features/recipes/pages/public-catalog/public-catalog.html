@@ -19,8 +19,8 @@
         </div>
         <fd-ui-button
             icon="tune"
-            [variant]="expanded() || hasFilters() ? 'primary' : 'secondary'"
-            [fill]="expanded() || hasFilters() ? 'solid' : 'outline'"
+            [variant]="expanded() || chips().length > 0 ? 'primary' : 'secondary'"
+            [fill]="expanded() || chips().length > 0 ? 'solid' : 'outline'"
             [ariaExpanded]="expanded()"
             (click)="expanded.set(!expanded())"
             >{{ filterLabel }}</fd-ui-button
@@ -63,24 +63,13 @@
                     [formField]="filterForm.language"
                     [label]="'RECIPE_LANGUAGE.LABEL' | translate"
                     [ariaLabel]="'RECIPE_LANGUAGE.LABEL' | translate"
-                    [options]="[
-                        { value: '', label: 'RECIPE_LANGUAGE.ALL' | translate },
-                        { value: 'ru', label: 'RECIPE_LANGUAGE.RU' | translate },
-                        { value: 'en', label: 'RECIPE_LANGUAGE.EN' | translate },
-                    ]"
+                    [options]="languages()"
                 />
                 <fd-ui-select
                     [formField]="filterForm.sortBy"
                     [label]="'PUBLIC_RECIPES.SORT' | translate"
                     [ariaLabel]="'PUBLIC_RECIPES.SORT' | translate"
-                    [options]="[
-                        { value: 'newest', label: 'PUBLIC_RECIPES.NEWEST' | translate },
-                        { value: 'oldest', label: 'PUBLIC_RECIPES.OLDEST' | translate },
-                        { value: 'fastest', label: 'PUBLIC_RECIPES.FASTEST' | translate },
-                        { value: 'slowest', label: 'PUBLIC_RECIPES.SLOWEST' | translate },
-                        { value: 'name', label: 'PUBLIC_RECIPES.BY_NAME' | translate },
-                        { value: 'name_desc', label: 'PUBLIC_RECIPES.BY_NAME_DESC' | translate },
-                    ]"
+                    [options]="sortOptions()"
                 />
                 <fd-ui-select
                     [formField]="filterForm.maxCalories"
@@ -141,6 +130,11 @@
                 <fd-ui-icon name="schedule" size="sm" />{{ 'PUBLIC_RECIPES.TIME_UP_TO' | translate: { minutes: fast } }}
             </button>
         </nav>
+        <fd-active-filters
+            [hidden]="expanded() || chips().length === 0"
+            [chips]="chips()"
+            (filterRemoved)="removeFilter($event)"
+            (filtersReset)="reset()" />
         <p class="catalog-status" role="status" [hidden]="!favorites.message()">{{ favorites.message() ?? '' | translate }}</p>
         <fd-catalog-results
             [results]="results()"
@@ -151,7 +145,9 @@
             [allowAdd]="!!owner() && !diary.busy()"
             (favoriteRequested)="toggleFavoriteAsync($event)"
             (portionRequested)="addAsync($event.recipe, $event.portions)"
-            (clearRequested)="$event ? apply({ match: false }) : reset()"
+            (clearRequested)="reset()"
+            (disableMatch)="apply({ match: false })"
+            (showCatalog)="apply({ saved: false, language: '' })"
             (pageChanged)="changePage($event)"
             (retryRequested)="retry()"
     /></fd-page-body>

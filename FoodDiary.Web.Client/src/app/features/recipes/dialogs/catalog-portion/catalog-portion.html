@@ -11,6 +11,12 @@
                 >{{ ingredients ? '·' : '' }} {{ minutes }} {{ 'PUBLIC_RECIPES.PORTION.MINUTES' | translate }}</span
             >
         </div>
+        <fd-ui-select
+            [label]="'MEAL_MANAGE.MEAL_TYPE_LABEL' | translate"
+            [options]="mealTypes()"
+            [value]="mealType()"
+            (optionSelected)="mealType.set($event.value)"
+        />
         <div class="count">
             <strong>{{ 'PUBLIC_RECIPES.PORTION.COUNT' | translate }}</strong>
             <div class="step">
@@ -83,7 +89,7 @@
             icon="add"
             [disabled]="nutrition() === null"
             [disabledReason]="'PUBLIC_RECIPES.PORTION.UNAVAILABLE' | translate"
-            (click)="ref.close(portions())"
+            (click)="ref.close({ portions: portions(), mealType: mealType() })"
             >{{ 'PUBLIC_RECIPES.PORTION.ADD' | translate }}</fd-ui-button
         >
     </div>

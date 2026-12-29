@@ -21,23 +21,49 @@ const illustrations: Partial<Record<RecipeCategory, string>> = {
     appetizers: '3',
 };
 
-function portionSummary(
-    nutrition: CatalogNutrition | null,
-    remaining: CatalogNutrition | null,
-): { label: string; value: number; matched: boolean } | null {
+const HALF_SERVING = 0.5;
+const PERCENT = 100;
+const MIN_PROTEIN_SHARE = 20;
+
+type PortionHint = { label: string; value?: number; tone: 'matched' | 'neutral' | 'over' };
+
+function proteinHint(needed: number, supplied: number, energyShareIsHigher: boolean, caloriesLeft: number): PortionHint {
+    const left = Number((needed - supplied).toFixed(1));
+    if (left <= 0) {
+        return { label: 'PUBLIC_RECIPES.CARD.PROTEIN_MET', tone: 'matched' };
+    }
+    // A partial serving must never display 100% while grams are still missing.
+    const share = Math.floor((supplied / needed) * PERCENT);
+    if (share >= MIN_PROTEIN_SHARE) {
+        return { label: 'PUBLIC_RECIPES.CARD.PROTEIN_COVERAGE', value: share, tone: 'neutral' };
+    }
+    return energyShareIsHigher
+        ? { label: 'PUBLIC_RECIPES.CARD.CALORIES_LEFT', value: caloriesLeft, tone: 'neutral' }
+        : { label: 'PUBLIC_RECIPES.CARD.PROTEIN_LEFT', value: left, tone: 'neutral' };
+}
+
+function portionSummary(nutrition: CatalogNutrition | null, remaining: CatalogNutrition | null): PortionHint | null {
     if (nutrition === null || remaining === null) {
         return null;
     }
-    const differences = [
-        { label: 'PUBLIC_RECIPES.CARD.CALORIES_OVER', value: nutrition.calories - remaining.calories },
-        { label: 'PUBLIC_RECIPES.CARD.FAT_OVER', value: nutrition.fat - remaining.fat },
-        { label: 'PUBLIC_RECIPES.CARD.CARBS_OVER', value: nutrition.carbs - remaining.carbs },
-        { label: 'PUBLIC_RECIPES.CARD.PROTEIN_LEFT', value: remaining.protein - nutrition.protein },
-    ];
-    const pending = differences.find(item => item.value > 0);
-    return pending !== undefined
-        ? { ...pending, matched: false }
-        : { label: 'PUBLIC_RECIPES.CARD.CALORIES_LEFT', value: remaining.calories - nutrition.calories, matched: true };
+    // Keep an existing excess and compare at the same precision as the portion dialog.
+    const calories = Number((remaining.calories - nutrition.calories).toFixed(1));
+    const excess = [
+        { label: 'PUBLIC_RECIPES.CARD.CALORIES_OVER', value: -calories },
+        { label: 'PUBLIC_RECIPES.CARD.FAT_OVER', value: Number((nutrition.fat - remaining.fat).toFixed(1)) },
+        { label: 'PUBLIC_RECIPES.CARD.CARBS_OVER', value: Number((nutrition.carbs - remaining.carbs).toFixed(1)) },
+    ].find(item => item.value > 0);
+    if (excess !== undefined) {
+        return { ...excess, tone: 'over' };
+    }
+    if (Number(remaining.protein.toFixed(1)) > 0) {
+        // For smaller contributions, highlight the budget the serving uses up fastest.
+        const energyShareIsHigher = nutrition.calories * remaining.protein > nutrition.protein * remaining.calories;
+        return proteinHint(remaining.protein, nutrition.protein, energyShareIsHigher, calories);
+    }
+    return calories === 0
+        ? { label: 'PUBLIC_RECIPES.CARD.CALORIES_MET', tone: 'matched' }
+        : { label: 'PUBLIC_RECIPES.CARD.CALORIES_LEFT', value: calories, tone: 'matched' };
 }
 
 @Component({
@@ -70,7 +96,8 @@ export class PublicRecipeCardComponent {
     protected readonly canAdd = computed(() => this.allowAdd() && this.nutrition() !== null);
     protected readonly showFooter = computed(() => this.canAdd() || this.summary() !== null);
     protected readonly favoriteLabel = computed(() => (this.saved() ? 'PUBLIC_RECIPES.UNSAVE' : 'PUBLIC_RECIPES.SAVE'));
-    protected readonly portionKey = computed(() => (this.portions() === 1 ? 'PUBLIC_RECIPES.PER_SERVING' : 'PUBLIC_RECIPES.CARD.HALF'));
+    protected readonly halfServing = computed(() => this.portions() === HALF_SERVING);
+    protected readonly portionKey = computed(() => (this.halfServing() ? 'PUBLIC_RECIPES.CARD.HALF' : 'PUBLIC_RECIPES.PER_SERVING'));
     protected readonly missingLabel = computed(() =>
         this.recipe().totalCalories === null ? 'PUBLIC_RECIPES.NO_NUTRITION' : 'PUBLIC_RECIPES.PARTIAL_SHORT',
     );

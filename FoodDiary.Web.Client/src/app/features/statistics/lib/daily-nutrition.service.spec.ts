@@ -20,7 +20,7 @@ describe('DailyNutritionService', () => {
         );
         TestBed.configureTestingModule({ providers: [{ provide: StatisticsService, useValue: { getSummary } }] });
         const result = await firstValueFrom(TestBed.inject(DailyNutritionService).remaining(day, zone));
-        expect(result).toEqual({ calories: 250, protein: 15, fat: 0, carbs: 61 });
+        expect(result).toEqual({ calories: 250, protein: 15, fat: -4, carbs: 61 });
         expect(getSummary).toHaveBeenCalledWith(
             expect.objectContaining({
                 timeZoneId: zone,
@@ -30,6 +30,14 @@ describe('DailyNutritionService', () => {
             }),
             expect.anything(),
         );
+    });
+
+    it('retains a previous excess for all four values', async () => {
+        const nutrition = [{ totalCalories: 2100, totalProteins: 141, totalFats: 80, totalCarbs: 194.5 }];
+        const getSummary = vi.fn().mockReturnValue(of({ days: [goals], nutrition }));
+        TestBed.configureTestingModule({ providers: [{ provide: StatisticsService, useValue: { getSummary } }] });
+        const service = TestBed.inject(DailyNutritionService);
+        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({ calories: -100, protein: -6, fat: -10, carbs: -4.5 });
     });
 
     it('distinguishes a scheduled zero on a day without meals from missing goals and a missing snapshot', async () => {

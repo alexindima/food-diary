@@ -2,7 +2,7 @@ import type { PageOf } from '../../../shared/models/page-of.data';
 import type { PublicRecipe, PublicRecipeFilters } from '../models/public-recipe.data';
 
 export type CatalogNutrition = { calories: number; protein: number; fat: number; carbs: number };
-export type CatalogResults = { page: PageOf<PublicRecipe>; portions: number; remaining: CatalogNutrition | null };
+export type CatalogResults = { limitedByGoals?: boolean; page: PageOf<PublicRecipe>; portions: number; remaining: CatalogNutrition | null };
 
 function usableServing(recipe: PublicRecipe, portions: number): boolean {
     return (
@@ -13,6 +13,15 @@ function usableServing(recipe: PublicRecipe, portions: number): boolean {
         recipe.unknownNutrients?.some(name => /^(calories|proteins?|fats?|carbs?)(PerBase)?$/i.test(name)) !== true
     );
 }
+export function searchBudget(balance: CatalogNutrition): CatalogNutrition {
+    return {
+        calories: Math.max(0, balance.calories),
+        protein: Math.max(0, balance.protein),
+        fat: Math.max(0, balance.fat),
+        carbs: Math.max(0, balance.carbs),
+    };
+}
+
 function matches(n: CatalogNutrition, remaining: CatalogNutrition): boolean {
     return n.protein >= remaining.protein && n.fat <= remaining.fat && n.carbs <= remaining.carbs && n.calories <= remaining.calories;
 }
@@ -36,14 +45,14 @@ export function catalogQuery(filters: PublicRecipeFilters, goal: CatalogNutritio
     if (goal === null) {
         return filters;
     }
+    const budget = searchBudget(goal);
     return {
         ...filters,
         maxCaloriesPerServing: filters.maxCaloriesPerServing === undefined ? undefined : filters.maxCaloriesPerServing / portions,
         minProteinPerServing: filters.minProteinPerServing === undefined ? undefined : filters.minProteinPerServing / portions,
-        remainingCalories: goal.calories / portions,
-        remainingProtein: goal.protein / portions,
-        remainingFat: goal.fat / portions,
-        remainingCarbs: goal.carbs / portions,
+        remainingCalories: budget.calories / portions,
+        // Half portions form one group and follow the requested order across the whole page.
+        ...(portions === 1 ? { remainingProtein: budget.protein, remainingFat: budget.fat, remainingCarbs: budget.carbs } : {}),
     };
 }
 
@@ -62,6 +71,7 @@ export function catalogSections(result: CatalogResults): Array<{ label: string; 
     if (remaining.protein <= 0) {
         return [{ label: 'ENERGY', recipes: rows }];
     }
+    const budget = searchBudget(remaining);
     const primary: PublicRecipe[] = [],
         alternatives: PublicRecipe[] = [];
     for (const recipe of rows) {
@@ -69,7 +79,7 @@ export function catalogSections(result: CatalogResults): Array<{ label: string; 
         if (n === null) {
             continue;
         }
-        if (matches(n, remaining)) {
+        if (matches(n, budget)) {
             primary.push(recipe);
         } else {
             alternatives.push(recipe);

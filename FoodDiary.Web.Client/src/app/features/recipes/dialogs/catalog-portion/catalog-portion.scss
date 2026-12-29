@@ -62,6 +62,9 @@
 }
 
 @media (max-width: 520px) {
+    .cover {
+        height: clamp(5rem, 12dvh, 7rem);
+    }
     .nutrition {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -73,5 +76,17 @@
     }
     .nutrition span strong {
         display: block;
+    }
+}
+
+@media (max-width: 520px) and (max-height: 780px) {
+    .cover {
+        display: none;
+    }
+    .balance {
+        padding: var(--fd-space-sm);
+    }
+    .energy {
+        gap: var(--fd-space-xxs);
     }
 }

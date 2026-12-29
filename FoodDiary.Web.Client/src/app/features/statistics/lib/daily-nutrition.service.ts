@@ -29,10 +29,11 @@ export class DailyNutritionService {
                     return null;
                 }
                 return {
-                    calories: Math.max(0, calorieGoal - actual.totalCalories),
-                    protein: Math.max(0, proteinGoal - actual.totalProteins),
-                    fat: Math.max(0, fatGoal - actual.totalFats),
-                    carbs: Math.max(0, carbGoal - actual.totalCarbs),
+                    // Keep the signed difference for the after-meal preview, including any previous excess.
+                    calories: calorieGoal - actual.totalCalories,
+                    protein: proteinGoal - actual.totalProteins,
+                    fat: fatGoal - actual.totalFats,
+                    carbs: carbGoal - actual.totalCarbs,
                 };
             }),
         );

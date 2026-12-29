@@ -106,18 +106,30 @@
     display: none;
 }
 
-.catalog-time {
+.catalog-time,
+.catalog-half {
     display: inline-flex;
     align-items: center;
     gap: var(--fd-space-xxs);
     position: absolute;
     left: var(--fd-space-xs);
-    bottom: var(--fd-space-xs);
     border-radius: var(--fd-radius-pill);
     padding: var(--fd-space-xxs) var(--fd-space-xs);
     background: color-mix(in srgb, var(--fd-color-slate-900) 78%, transparent);
     color: var(--fd-color-white);
     font-size: var(--fd-text-helper-size);
+}
+
+.catalog-time {
+    bottom: var(--fd-space-xs);
+}
+
+.catalog-half {
+    top: var(--fd-space-xs);
+    background: var(--fd-bg-surface);
+    color: var(--fd-color-primary-700);
+    box-shadow: var(--fd-shadow-sm);
+    font-weight: var(--fd-text-action-weight);
 }
 
 .catalog-time[hidden],
@@ -200,6 +212,7 @@
     padding-top: var(--fd-space-xxs);
     min-height: calc(var(--catalog-action) + var(--fd-space-xxs));
     margin-bottom: calc(var(--fd-space-xs) - var(--catalog-inset));
+    overflow-wrap: anywhere;
 }
 
 .catalog-result fd-skeleton,
@@ -209,6 +222,10 @@
 
 .catalog-result .matched {
     color: var(--fd-color-nutrition-proteins-text);
+}
+
+.catalog-result .over {
+    color: var(--fd-color-notice-warning-action);
 }
 
 .catalog-add,
@@ -260,6 +277,16 @@
 
     .catalog-time {
         display: none;
+    }
+
+    .catalog-half {
+        inset: auto 0 0;
+        justify-content: center;
+        text-align: center;
+        padding: var(--fd-space-xxs) 0;
+        border-radius: 0;
+        background: color-mix(in srgb, var(--fd-color-primary-600) 8%, var(--fd-bg-surface));
+        overflow-wrap: anywhere;
     }
 
     .catalog-details {

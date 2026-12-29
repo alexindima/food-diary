@@ -38,16 +38,11 @@
                     </div>
                 </section>
             } @empty {
-                <div class="catalog-state">
-                    <h2>
-                        {{
-                            (data.remaining ? `${key}NO_MATCH` : selection.saved ? `${key}EMPTY_SAVED` : 'PUBLIC_RECIPES.EMPTY') | translate
-                        }}
-                    </h2>
-                    <p>{{ (data.remaining ? `${key}NO_MATCH_HINT` : 'PUBLIC_RECIPES.EMPTY_HINT') | translate }}</p>
-                    <fd-ui-button variant="outline" (click)="clearRequested.emit(!!data.remaining)">{{
-                        (data.remaining ? `${key}SHOW_ALL` : 'PUBLIC_RECIPES.RESET') | translate
-                    }}</fd-ui-button>
+                @let state = empty();
+                <div class="catalog-state" role="status">
+                    <h2>{{ key + state.title | translate }}</h2>
+                    <p>{{ key + state.hint | translate }}</p>
+                    <fd-ui-button variant="outline" (click)="state.event.emit()">{{ key + state.action | translate }}</fd-ui-button>
                 </div>
             }
             <fd-ui-pagination

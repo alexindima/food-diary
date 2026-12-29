@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -55,7 +57,8 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
         expect(element.querySelector('.catalog-card-link')?.getAttribute('href')).toBe('/explore/recipe');
-        expect(element.querySelector('.catalog-result .matched')?.textContent).toContain('PUBLIC_RECIPES.CARD.CALORIES_LEFT');
+        expect(element.querySelector('.catalog-result .matched')?.textContent).toContain('PUBLIC_RECIPES.CARD.PROTEIN_MET');
+        expect(element.querySelector('.catalog-half')).toBeNull();
         const action = element.querySelector('.catalog-add:not([hidden]) button');
         if (!(action instanceof HTMLButtonElement)) {
             throw new Error('Expected an add action');
@@ -66,9 +69,10 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         const half = 0.5;
         fixture.componentRef.setInput('portions', half);
         fixture.detectChanges();
+        expect(element.querySelector('.catalog-half')?.textContent).toContain('PUBLIC_RECIPES.CARD.HALF_BADGE');
         expect(element.querySelector('.catalog-calories')?.textContent).toContain('50');
         expect(element.querySelector('.protein')?.textContent).toMatch(/2[.,]5/);
-        expect(element.querySelector('.catalog-result')?.textContent).toContain('PUBLIC_RECIPES.CARD.PROTEIN_LEFT');
+        expect(element.querySelector('.catalog-result')?.textContent).toContain('PUBLIC_RECIPES.CARD.PROTEIN_COVERAGE');
         expect(element.querySelector('.catalog-result .matched')).toBeNull();
     });
 
@@ -82,6 +86,47 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         expect(element.querySelector('.catalog-result[hidden]')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('.catalog-add:not([hidden])')).toBeNull();
         expect(element.querySelector('.catalog-macros')).toBeNull();
+    });
+});
+
+describe('PublicRecipeCardComponent serving hints', () => {
+    const balance = { calories: 200, protein: 5, fat: 4, carbs: 10 };
+    it.each([
+        { remaining: { protein: 20 }, label: 'PROTEIN_COVERAGE', amount: 25 },
+        { remaining: { protein: 25 }, label: 'PROTEIN_COVERAGE', amount: 20 },
+        { remaining: { protein: 50 }, label: 'CALORIES_LEFT', amount: 100 },
+        { remaining: { protein: 50, calories: 1200 }, label: 'PROTEIN_LEFT', amount: 45 },
+        { remaining: { protein: 0 }, label: 'CALORIES_LEFT', amount: 100 },
+        { remaining: { protein: -5 }, label: 'CALORIES_LEFT', amount: 100 },
+        { remaining: { calories: -10 }, label: 'CALORIES_OVER', amount: 110 },
+        { remaining: { fat: -1 }, label: 'FAT_OVER', amount: 3.5 },
+        { remaining: { carbs: -4 }, label: 'CARBS_OVER', amount: 14 },
+        { remaining: { carbs: 9, protein: 10 }, label: 'CARBS_OVER', amount: 1 },
+    ])('shows $label with the projected amount for $remaining', async ({ remaining, label, amount }) => {
+        const fixture = createCard();
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { PUBLIC_RECIPES: { CARD: { [label]: 'amount {{value}}' } } });
+        await firstValueFrom(translate.use('en'));
+        fixture.componentRef.setInput('recipe', { ...publicRecipeFixture(), missingIngredientCount: 0 });
+        fixture.componentRef.setInput('remaining', { ...balance, ...remaining });
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+        const hint = element.querySelector('.catalog-result span');
+        expect(hint?.textContent.trim().endsWith(`amount ${amount}`)).toBe(true);
+        expect(hint?.classList.contains('over')).toBe(label.endsWith('_OVER'));
+    });
+
+    it('avoids an excess of zero at display precision and clears the hint when matching is disabled', () => {
+        const fixture = createCard();
+        fixture.componentRef.setInput('recipe', { ...publicRecipeFixture(), missingIngredientCount: 0 });
+        fixture.componentRef.setInput('remaining', { ...balance, calories: 99.99, fat: 2.4999, protein: 0 });
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+        expect(element.querySelector('.catalog-result .matched')?.textContent).toContain('PUBLIC_RECIPES.CARD.CALORIES_MET');
+        fixture.componentRef.setInput('remaining', null);
+        fixture.detectChanges();
+        expect(element.querySelector('.catalog-result[hidden]')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('.catalog-result .matched')).toBeNull();
     });
 });
 

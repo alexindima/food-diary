@@ -16,6 +16,43 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class RecipeServingSearchIntegrationTests(PostgresDatabaseFixture fixture) {
     [RequiresDockerFact]
+    public async Task Search_RespectsSelectedOrderWithinEachVisibleSectionAsync() {
+        await using FoodDiaryDbContext context = await fixture.CreateDbContextAsync();
+        var owner = User.Create("serving-order@example.test", "hash");
+        var quick = Recipe.Create(owner.Id, "A", 1, prepTime: 5);
+        var medium = Recipe.Create(owner.Id, "B", 1, prepTime: 10, cookTime: 10);
+        var highProtein = Recipe.Create(owner.Id, "C", 1, cookTime: 30);
+        quick.SetManualNutrition(280, 10, 18, 20, 0, 0);
+        medium.SetManualNutrition(280, 20, 5, 20, 0, 0);
+        highProtein.SetManualNutrition(280, 30, 10, 20, 0, 0);
+        context.AddRange(owner, quick, medium, highProtein);
+        DateTime today = new(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc);
+        context.Entry(quick).Property(x => x.CreatedOnUtc).CurrentValue = today;
+        context.Entry(medium).Property(x => x.CreatedOnUtc).CurrentValue = today.AddDays(-1);
+        context.Entry(highProtein).Property(x => x.CreatedOnUtc).CurrentValue = today.AddDays(-2);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var read = new RecipeOverviewReadService(context);
+        var goals = new RecipeServingFilters(RemainingCalories: 300, RemainingProtein: 30, RemainingFat: 15, RemainingCarbs: 25);
+        foreach (string sortBy in new[] { "name", "fastest", "newest" }) {
+            Assert.Equal(["C", "A", "B"], await NamesAsync(sortBy, goals));
+            Assert.Equal(["A", "B", "C"], await NamesAsync(sortBy, goals with { RemainingProtein = 0 }));
+        }
+        foreach (string sortBy in new[] { "name_desc", "slowest", "oldest" }) {
+            Assert.Equal(["C", "B", "A"], await NamesAsync(sortBy, goals));
+        }
+        Assert.Equal(["A", "B", "C"], await NamesAsync("name", new RecipeServingFilters(RemainingCalories: 300)));
+        Assert.Equal(["A", "B", "C"], await NamesAsync("name", new RecipeServingFilters(MinProteinPerServing: 10)));
+
+        async Task<string[]> NamesAsync(string sortBy, RecipeServingFilters serving) {
+            var filters = new RecipeQueryFilters(Search: null, SortBy: sortBy, Serving: serving);
+            (IReadOnlyList<RecipeOverviewReadItem> rows, _) = await read.GetPagedAsync(UserId.Empty, includePublic: true, 1, 10, filters);
+            return [.. rows.Select(row => row.Name)];
+        }
+    }
+
+    [RequiresDockerFact]
     public async Task Search_UsesCurrentIngredientsAndYieldBeforeSortingPagingAndFavoritesAsync() {
         await using FoodDiaryDbContext context = await fixture.CreateDbContextAsync();
         var owner = User.Create("serving-owner@example.test", "hash");

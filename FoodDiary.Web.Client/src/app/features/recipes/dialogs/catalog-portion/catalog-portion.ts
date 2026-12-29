@@ -1,19 +1,22 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
+import { MEAL_TYPE_OPTIONS, type MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import { type CatalogNutrition, servingNutrition } from '../../lib/catalog-nutrition';
 import { recipeImages } from '../../lib/public-recipe.utils';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 
-export type CatalogPortionData = { recipe: PublicRecipe; remaining: CatalogNutrition | null; portions: number };
+export type CatalogPortionSelection = { portions: number; mealType: MealTypeOption };
+export type CatalogPortionData = CatalogPortionSelection & { recipe: PublicRecipe; remaining: CatalogNutrition | null };
 
 const MAX_SERVINGS = 100;
 const PORTION_STEP = 0.5;
@@ -26,15 +29,29 @@ const MACROS = [
 
 @Component({
     selector: 'fd-catalog-portion',
-    imports: [TranslatePipe, LocalizedNumberPipe, NgOptimizedImage, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
+    imports: [
+        TranslatePipe,
+        LocalizedNumberPipe,
+        NgOptimizedImage,
+        FdUiButtonComponent,
+        FdUiDialogComponent,
+        FdUiDialogFooterDirective,
+        FdUiSelectComponent,
+    ],
     templateUrl: './catalog-portion.html',
     styleUrl: './catalog-portion.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogPortionComponent {
     protected readonly data = inject<CatalogPortionData>(FD_UI_DIALOG_DATA);
-    protected readonly ref = inject<FdUiDialogRef<CatalogPortionComponent, number>>(FdUiDialogRef);
+    protected readonly ref = inject<FdUiDialogRef<CatalogPortionComponent, CatalogPortionSelection>>(FdUiDialogRef);
+    private readonly translate = inject(TranslateService);
     protected readonly language = injectCurrentLanguage();
+    protected readonly mealType = signal(this.data.mealType);
+    protected readonly mealTypes = computed(() => {
+        this.language();
+        return MEAL_TYPE_OPTIONS.map(value => ({ value, label: this.translate.instant(`MEAL_TYPES.${value}`) }));
+    });
     private readonly recipe = this.data.recipe;
     protected readonly image = signal(recipeImages(this.recipe)[0] ?? null);
     protected readonly minutes = (this.recipe.prepTime ?? 0) + (this.recipe.cookTime ?? 0);

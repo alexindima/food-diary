@@ -33,7 +33,7 @@ export function normalizeFilters(source: CatalogFilters, fallback: string): Cata
         maxTotalTime: Number.isInteger(time) && time > 0 && time <= MAX_TIME ? String(time) : '',
         maxCalories: CALORIE_PRESETS.includes(source.maxCalories) ? source.maxCalories : '',
         minProtein: PROTEIN_PRESETS.includes(source.minProtein) ? source.minProtein : '',
-        sortBy: ['newest', 'oldest', 'fastest', 'slowest', 'name', 'name_desc'].includes(source.sortBy) ? source.sortBy : 'newest',
+        sortBy: Object.hasOwn(CATALOG_SORTS, source.sortBy) ? source.sortBy : 'newest',
         language: source.language === 'all' ? '' : ['ru', 'en'].includes(source.language) ? source.language : fallback,
     };
 }
@@ -73,4 +73,22 @@ export function catalogParams(filters: CatalogFilters, page: number): Record<str
 
 function optionalFilter(value: string): string | null {
     return value.length > 0 ? value : null;
+}
+
+export const CATALOG_SORTS = {
+    newest: 'PUBLIC_RECIPES.NEWEST',
+    oldest: 'PUBLIC_RECIPES.OLDEST',
+    fastest: 'PUBLIC_RECIPES.FASTEST',
+    slowest: 'PUBLIC_RECIPES.SLOWEST',
+    name: 'PUBLIC_RECIPES.BY_NAME',
+    name_desc: 'PUBLIC_RECIPES.BY_NAME_DESC',
+};
+
+export function hasCatalogCriteria(filters: CatalogFilters, defaultLanguage: string): boolean {
+    return (
+        filters.language !== defaultLanguage ||
+        [filters.search, filters.category, filters.minProtein, filters.maxCalories, filters.maxTotalTime].some(
+            value => value.trim().length > 0,
+        )
+    );
 }

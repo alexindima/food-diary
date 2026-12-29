@@ -1,8 +1,12 @@
 @let key = 'PUBLIC_RECIPES.CATALOG_UI.';
-@let balance = goals.remaining();
+@let balance = budget();
 <section class="catalog-balance" [attr.aria-busy]="goals.loading()">
     <div class="balance-heading">
-        <h2>{{ `${key}REMAINING` | translate }}</h2>
+        <h2>
+            <span class="full-title">{{ `${key}REMAINING` | translate }}</span><span class="short-title">{{
+                `${key}SHORT_REMAINING` | translate
+            }}</span>
+        </h2>
         <div class="balance-toggle">
             {{ `${key}MATCH` | translate
             }}<fd-ui-switch [checked]="match()" [ariaLabel]="`${key}MATCH` | translate" (checkedChange)="match.set($event)" />

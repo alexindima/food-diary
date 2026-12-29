@@ -41,6 +41,7 @@ public sealed class PublicRecipeQueryTests {
 
     [Theory]
     [InlineData(0d, 0d, 0d, 0d, true)]
+    [InlineData(450d, null, null, null, true)]
     [InlineData(450d, 30d, 18d, 42d, true)]
     [InlineData(null, 30d, null, null, false)]
     [InlineData(-1d, 0d, 0d, 0d, false)]

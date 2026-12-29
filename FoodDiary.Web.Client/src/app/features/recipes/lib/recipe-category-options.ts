@@ -6,13 +6,16 @@ import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-langu
 import { RECIPE_CATEGORIES, type RecipeCategory, recipeCategoryKey } from '../../../shared/models/recipe-category';
 
 export function injectRecipeCategoryOptions(includeAll?: false): Signal<Array<FdUiSelectOption<RecipeCategory>>>;
-export function injectRecipeCategoryOptions(includeAll: true): Signal<Array<FdUiSelectOption<RecipeCategory | ''>>>;
-export function injectRecipeCategoryOptions(includeAll = false): Signal<Array<FdUiSelectOption<RecipeCategory | ''>>> {
+export function injectRecipeCategoryOptions(includeAll: true, allLabelKey?: string): Signal<Array<FdUiSelectOption<RecipeCategory | ''>>>;
+export function injectRecipeCategoryOptions(
+    includeAll = false,
+    allLabelKey = 'PUBLIC_RECIPES.ANY_CATEGORY',
+): Signal<Array<FdUiSelectOption<RecipeCategory | ''>>> {
     const translate = inject(TranslateService);
     const language = injectCurrentLanguage();
     return computed(() => {
         language();
         const options = RECIPE_CATEGORIES.map(value => ({ value, label: translate.instant(recipeCategoryKey(value)) }));
-        return includeAll ? [{ value: '', label: translate.instant('PUBLIC_RECIPES.ANY_CATEGORY') }, ...options] : options;
+        return includeAll ? [{ value: '', label: translate.instant(allLabelKey) }, ...options] : options;
     });
 }

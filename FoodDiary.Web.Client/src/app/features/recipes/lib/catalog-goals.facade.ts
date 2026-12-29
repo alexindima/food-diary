@@ -26,8 +26,8 @@ export class CatalogGoalsFacade {
         params: () => (this.profile() === null ? (this.owner() ?? undefined) : undefined),
         stream: ({ params }) => this.profiles.getInfoSilently().pipe(map(user => user?.id === params)),
     });
-    private readonly zone = computed(() => this.profile()?.timeZoneId);
-    private readonly today = injectProfileCalendarDay(this.zone);
+    public readonly zone = computed(() => this.profile()?.timeZoneId);
+    public readonly day = injectProfileCalendarDay(this.zone);
     private readonly balance = rxResource({
         params: () => {
             const user = this.profile();
@@ -36,7 +36,7 @@ export class CatalogGoalsFacade {
             }
             return {
                 owner: user.id,
-                day: this.today(),
+                day: this.day(),
                 zone: profileDayFormatter(this.zone())?.resolvedOptions().timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
                 revision: this.invalidation.statisticsVersion(),
             };

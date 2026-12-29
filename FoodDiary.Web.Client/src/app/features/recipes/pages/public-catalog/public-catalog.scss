@@ -115,6 +115,7 @@
     }
 }
 
+fd-active-filters[hidden],
 .chip[hidden] {
     display: none;
 }
@@ -127,7 +128,7 @@
         padding: var(--fd-space-md);
     }
 }
-@media (max-width: 365px) {
+@media (max-width: 380px) {
     .quick-time {
         padding-inline: var(--fd-space-sm);
         gap: var(--fd-space-xxs);

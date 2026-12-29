@@ -12,6 +12,9 @@
         } @else {
             <div class="catalog-placeholder" [style.background-image]="placeholder()"></div>
         }
+        @if (halfServing()) {
+            <span class="catalog-half">{{ 'PUBLIC_RECIPES.CARD.HALF_BADGE' | translate }}</span>
+        }
         <span class="catalog-time" [hidden]="time() === null">
             <fd-ui-icon name="schedule" size="sm" />{{ time() }} {{ 'PUBLIC_RECIPES.MIN' | translate }}
         </span>
@@ -65,8 +68,8 @@
         </div>
         <div class="catalog-result" [hidden]="!showFooter()">
             @if (summary(); as note) {
-                <span [class.matched]="note.matched">
-                    <fd-ui-icon name="check_circle" size="sm" [hidden]="!note.matched" />
+                <span [class.matched]="note.tone === 'matched'" [class.over]="note.tone === 'over'">
+                    <fd-ui-icon name="check_circle" size="sm" [hidden]="note.tone !== 'matched'" />
                     {{ note.label | translate: { value: note.value | number: '1.0-1' : locale() } }}
                 </span>
             } @else {

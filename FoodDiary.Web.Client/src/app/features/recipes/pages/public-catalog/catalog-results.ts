@@ -6,9 +6,10 @@ import { FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent, FdUiPagina
 import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { PublicRecipeCardComponent } from '../../components/public-card/public-card';
 import { PublicRecipeCardSkeletonComponent } from '../../components/public-card/public-card-skeleton';
-import type { CatalogFilters } from '../../lib/catalog-filters';
+import { type CatalogFilters, hasCatalogCriteria } from '../../lib/catalog-filters';
 import { type CatalogResults, catalogSections } from '../../lib/catalog-nutrition';
 import { PublicCatalogFavoritesFacade } from '../../lib/public-catalog-favorites.facade';
+import { normalizeRecipeLanguage } from '../../lib/recipe-language.utils';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 @Component({
     selector: 'fd-catalog-results',
@@ -37,7 +38,26 @@ export class CatalogResultsComponent {
     public readonly appLanguage = input.required<string>();
     public readonly favoriteRequested = output<PublicRecipe>();
     public readonly portionRequested = output<{ recipe: PublicRecipe; portions: number }>();
-    public readonly clearRequested = output<boolean>();
+    public readonly clearRequested = output();
+    public readonly disableMatch = output();
+    public readonly showCatalog = output();
+    protected readonly empty = computed(() => {
+        const data = this.results();
+        if (data?.limitedByGoals === true) {
+            return {
+                title: (data.remaining?.calories ?? 0) > 0 ? 'NO_MATCH' : 'GOAL_REACHED',
+                hint: 'NO_MATCH_HINT',
+                action: 'SHOW_ALL',
+                event: this.disableMatch,
+            };
+        }
+        if (hasCatalogCriteria(this.filters(), normalizeRecipeLanguage(this.appLanguage()))) {
+            return { title: 'NO_RESULTS', hint: 'SEARCH_HINT', action: 'CLEAR_FILTERS', event: this.clearRequested };
+        }
+        return this.filters().saved
+            ? { title: 'EMPTY_SAVED', hint: 'SAVED_HINT', action: 'OPEN_CATALOG', event: this.showCatalog }
+            : { title: 'NO_RESULTS', hint: 'LANGUAGE_HINT', action: 'ALL_LANGUAGES', event: this.showCatalog };
+    });
     public readonly pageChanged = output<number>();
     public readonly retryRequested = output();
     protected readonly sections = computed(() => {

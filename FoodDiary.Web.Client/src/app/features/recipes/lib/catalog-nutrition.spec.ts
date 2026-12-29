@@ -53,14 +53,22 @@ describe('Catalog portion nutrition', () => {
         expect(catalogQuery(filters, remaining, half)).toStrictEqual({
             ...filters,
             remainingCalories: 400,
-            remainingProtein: 10,
-            remainingFat: 6,
-            remainingCarbs: 20,
             maxCaloriesPerServing: 500,
             minProteinPerServing: 30,
         });
         expect(catalogQuery(filters, remaining)).toStrictEqual(expected);
         expect(filters).not.toHaveProperty('remainingCalories');
+    });
+
+    it('clamps the search budget without destroying the signed values needed for the preview', () => {
+        const balance = { calories: -100, protein: -2, fat: -10, carbs: 12 };
+        expect(catalogQuery(filters, balance)).toMatchObject({
+            remainingCalories: 0,
+            remainingProtein: 0,
+            remainingFat: 0,
+            remainingCarbs: 12,
+        });
+        expect(balance).toEqual({ calories: -100, protein: -2, fat: -10, carbs: 12 });
     });
 
     it('distinguishes complete protein matches from recipes exceeding the remaining fat or carbs and recipes below the protein target', () => {

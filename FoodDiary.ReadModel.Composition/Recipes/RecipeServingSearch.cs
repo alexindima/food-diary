@@ -22,10 +22,9 @@ internal static class RecipeServingSearch {
         double protein = filters.RemainingProtein ?? 0;
         double fat = filters.RemainingFat ?? double.MaxValue;
         double carbs = filters.RemainingCarbs ?? double.MaxValue;
+        // Keep the protein section first across pages. Within each visible section the selected sort wins.
         IOrderedQueryable<ServingRow> ranked = rows
-            .OrderByDescending(x => x.Protein >= protein && x.Fat <= fat && x.Carbs <= carbs)
-            .ThenBy(x => (Math.Max(0, x.Fat - fat) * 9) + (Math.Max(0, x.Carbs - carbs) * 4))
-            .ThenBy(x => Math.Max(0, protein - x.Protein));
+            .OrderByDescending(x => protein > 0 && x.Protein >= protein && x.Fat <= fat && x.Carbs <= carbs);
         IOrderedQueryable<ServingRow> ordered = sortBy switch {
             "oldest" => ranked.ThenBy(x => x.Created),
             "fastest" => ranked.ThenBy(x => x.Minutes == null).ThenBy(x => x.Minutes),
