@@ -99,7 +99,8 @@ public class WeeklyCheckInCalculatorTests {
     [Fact]
     public void BuildSummary_WithHydration_CalculatesDailyAverage() {
         WeekSummaryModel summary = BuildSummary([], hydration: new Dictionary<DateOnly, long> {
-            [Period.FirstDate] = 1600, [Period.FirstDate.AddDays(3)] = 2200,
+            [Period.FirstDate] = 1600,
+            [Period.FirstDate.AddDays(3)] = 2200,
         });
 
         Assert.Equal(3800, summary.TotalHydrationMl);

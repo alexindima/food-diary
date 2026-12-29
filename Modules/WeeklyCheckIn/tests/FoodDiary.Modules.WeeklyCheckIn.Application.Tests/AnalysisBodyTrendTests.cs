@@ -62,7 +62,11 @@ public sealed class AnalysisBodyTrendTests {
         _goals.ReadAtCloseAsync(_owner, end, CancellationToken.None).Returns(new BodyMetricGoals(TargetWeightKg: null, 82));
         SetMeasurements([], [Waist(27, 85), Waist(28, 84)]);
         AnalysisReport report = await ReadAsync(_saved with {
-            Trial = true, LocalStart = Start.AddDays(20), StartUtc = end.AddDays(-7), EndUtc = end, TimeZoneId = "Asia/Kathmandu",
+            Trial = true,
+            LocalStart = Start.AddDays(20),
+            StartUtc = end.AddDays(-7),
+            EndUtc = end,
+            TimeZoneId = "Asia/Kathmandu",
         });
         AnalysisBodyTrend trend = Assert.IsType<AnalysisBodyTrend>(report.BodyTrend);
         Assert.Equal(Start, trend.LocalStart);

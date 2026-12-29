@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
@@ -16,8 +17,15 @@ import { FeatureAccessService } from '../../shared/api/feature-access.service';
 import type { AssistantStateHttpResponse } from '../../shared/api/sdk/generated/model/assistant-state-http-response';
 import { BrowserStorageService } from '../../shared/platform/browser-storage.service';
 import { ViewportService } from '../../shared/platform/viewport.service';
+import { QuickMealService } from '../meals/contracts/quick-meal';
+import { AssistantChatComponent } from './components/assistant-chat';
+import { AssistantComposerComponent } from './components/assistant-composer';
+import { AssistantExperimentComponent } from './components/assistant-experiment';
+import { AssistantMemoryComponent } from './components/assistant-memory';
+import { AssistantSettingsComponent } from './components/assistant-settings';
 import { ASSISTANT_AVAILABLE } from './contracts/assistant-availability';
 import { NutritionAssistantFacade } from './lib/nutrition-assistant.facade';
+import { MEMORY_LIMIT } from './models/nutrition-assistant.data';
 import routes from './nutrition-assistant.routes';
 
 const API = environment.apiUrls.nutritionAssistant;
@@ -107,7 +115,11 @@ async function openAsync(initial: AssistantStateHttpResponse = RESPONSE, url = P
             provideHttpClient(),
             provideHttpClientTesting(),
             provideTranslateTesting(),
-            { provide: AuthService, useValue: { getUserId: owner, getSessionKey: session, isPremium: signal(true) } },
+            {
+                provide: AuthService,
+                useValue: { getUserId: owner, getSessionKey: session, isPremium: signal(true), isAuthenticated: signal(true) },
+            },
+            { provide: QuickMealService, useValue: { hasItems: signal(false) } },
             { provide: ASSISTANT_AVAILABLE, useValue: available },
             { provide: FeatureAccessService, useValue: { pending, refresh } },
             { provide: ViewportService, useValue: { isMobile: mobile } },
@@ -685,5 +697,192 @@ describe('Assistant delivery and retry', () => {
         await harness.fixture.whenStable();
         draw();
         expect(vm.state()?.messages).toEqual([]);
+    });
+});
+
+describe('Assistant memory controls', () => {
+    it('trims new preferences, blocks a duplicate write and clears the editor only on success', async () => {
+        const settings = { ...SETTINGS, memoryEnabled: true };
+        const { vm, harness, draw, page, http } = await openAsync({ ...RESPONSE, settings });
+        vm.panel.set('memory');
+        draw();
+        const editor = harness.fixture.debugElement.query(By.directive(AssistantMemoryComponent)).injector.get(AssistantMemoryComponent);
+        editor['save']();
+        http.expectNone(request => request.method === 'POST');
+        editor['fields'].text().value.set('  No onions  ');
+        draw();
+        button(page, 'REMEMBER').click();
+        const req = post('manage');
+        expect(req.request.body).toEqual({ kind: 'saveMemory', revision: 3, text: 'No onions' });
+        vm.manage({ kind: 'clearHistory' });
+        vm.download();
+        expect(editor['canSave']()).toBe(false);
+        req.flush({ ...RESPONSE, settings, memories: [{ id: 'a', text: 'No onions' }] });
+        draw();
+        expect(editor['model']().text).toBe('');
+        expect(page.textContent).toContain('No onions');
+    });
+    it('supports editing at capacity and restores the limit on cancellation', async () => {
+        const settings = { ...SETTINGS, memoryEnabled: true };
+        const memories = Array.from({ length: MEMORY_LIMIT }, (_, i) => ({ id: String(i), text: `Lunch ${String(i)}` }));
+        const { vm, harness, draw, page } = await openAsync({ ...RESPONSE, settings, memories });
+        vm.panel.set('memory');
+        draw();
+        const editor = harness.fixture.debugElement.query(By.directive(AssistantMemoryComponent)).injector.get(AssistantMemoryComponent);
+        expect(editor['full']()).toBe(true);
+        button(page, 'EDIT').click();
+        draw();
+        expect(editor['model']().text).toBe('Lunch 0');
+        expect(editor['full']()).toBe(false);
+        button(page, 'CANCEL').click();
+        draw();
+        expect(editor['full']()).toBe(true);
+        button(page, 'EDIT').click();
+        draw();
+        editor['fields'].text().value.set('Lunch at noon');
+        draw();
+        button(page, 'SAVE').click();
+        const change = post('manage');
+        expect(change.request.body).toMatchObject({ kind: 'saveMemory', text: 'Lunch at noon', id: '0' });
+        change.flush({ ...RESPONSE, settings });
+        draw();
+    });
+});
+describe('Assistant experiments and navigation', () => {
+    it('starts a custom experiment and submits the follow-up separately', async () => {
+        const settings = { ...SETTINGS, initiativeMode: 'gentle', memoryEnabled: true };
+        const { draw, harness, http } = await openAsync({ ...RESPONSE, settings });
+        const editor = harness.fixture.debugElement
+            .query(By.directive(AssistantExperimentComponent))
+            .injector.get(AssistantExperimentComponent);
+        expect(editor['due']()).toBe('');
+        editor['save']();
+        http.expectNone(request => request.method === 'POST');
+        editor['fields'].text().value.set('  Lunch  ');
+        editor['save']();
+        const start = post('manage');
+        expect(start.request.body).toMatchObject({ kind: 'startExperiment', text: 'Lunch' });
+        start.flush({ ...RESPONSE, settings, experiment: { text: 'Lunch', dueDate: '2027-01-12' } });
+        draw();
+        expect(editor['due']()).toContain('12');
+        editor['fields'].text().value.set('Worked');
+        editor['save']();
+        const feedback = post('manage');
+        expect(feedback.request.body).toMatchObject({ kind: 'feedback', text: 'Worked' });
+        feedback.flush({ ...RESPONSE, settings });
+        draw();
+        expect(editor['model']().text).toBe('');
+    });
+    it('filters messages without sending a draft while searching', async () => {
+        const { harness, draw, page, http } = await openAsync(conversation);
+        const chat = harness.fixture.debugElement.query(By.directive(AssistantChatComponent)).injector.get(AssistantChatComponent);
+        chat['searching'].set(true);
+        chat['fields'].query().value.set(' SIMPLE ');
+        draw();
+        expect(page.querySelector('article')?.textContent).toContain(ANSWER.text);
+        chat['fields'].query().value.set('not in messages');
+        draw();
+        expect(page.querySelector('article')).toBeNull();
+        http.expectNone(request => request.method === 'POST');
+    });
+    it('keeps drafts after rate limiting and does not refresh access on server errors', async () => {
+        const { vm, draw, http, pending } = await openAsync();
+        vm.draft.update(value => ({ ...value, text: 'Ask' }));
+        vm.send();
+        post('messages').flush(null, { status: HTTP_STATUS.TooManyRequests, statusText: 'Slow down' });
+        draw();
+        expect(vm.problem()).toBe('NUTRITION_ASSISTANT.ACCESS_CHANGED');
+        http.expectOne(API).flush(null, { status: 500, statusText: 'Offline' });
+        draw();
+        expect(pending()).toBe(false);
+        expect(vm.draft().text).toBe('Ask');
+    });
+});
+describe('Assistant action reviews', () => {
+    it.each(['plan', 'shopping'])('opens a %s proposal without persisting it', async kind => {
+        const action = {
+            kind,
+            title: 'Soup',
+            description: '',
+            servings: 2,
+            steps: ['Boil'],
+            ingredients: [{ name: 'Water', amount: '1 cup' }],
+            meals: [{ day: 1, mealType: 'Lunch', title: 'Soup', servings: 2 }],
+        };
+        const { page, http, vm, draw } = await openAsync({ ...RESPONSE, messages: [{ ...ANSWER, action }] });
+        expect(vm.state()?.messages[0]?.action).toEqual(action);
+        page.querySelector<HTMLButtonElement>('fd-assistant-actions button')?.click();
+        draw();
+        expect(page.querySelector(`fd-assistant-${kind}`)).not.toBeNull();
+        http.expectNone(request => request.method === 'POST');
+    });
+});
+describe('Assistant panels during unavailable states', () => {
+    it('does not submit or expose earlier messages and preferences after loss of access', async () => {
+        const { harness, vm, available, draw } = await openAsync();
+        const chat = harness.fixture.debugElement.query(By.directive(AssistantChatComponent)).injector.get(AssistantChatComponent);
+        const composer = harness.fixture.debugElement
+            .query(By.directive(AssistantComposerComponent))
+            .injector.get(AssistantComposerComponent);
+        vm.draft.update(current => ({ ...current, attachReport: true }));
+        expect(composer['missingDiary']()).toBe(true);
+        composer['insertHint']();
+        composer['send']();
+        expect(vm.draft().text).toBe('');
+        await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
+        vm.panel.set('settings');
+        draw();
+        const settings = harness.fixture.debugElement
+            .query(By.directive(AssistantSettingsComponent))
+            .injector.get(AssistantSettingsComponent);
+        vm.panel.set('memory');
+        draw();
+        const memory = harness.fixture.debugElement.query(By.directive(AssistantMemoryComponent)).injector.get(AssistantMemoryComponent);
+        settings['choose'](false);
+        expect(settings['choices']().diaryDays).toBe(0);
+        available.set(false);
+        expect(vm.days()).toBe(0);
+        expect(chat['messages']()).toEqual([]);
+        expect(chat['reset']()).toBe('');
+        expect(memory['memories']()).toEqual([]);
+        expect(settings['choices']()).toMatchObject({ revision: 0, language: 'ru' });
+        expect(settings['canSave']()).toBe(false);
+    });
+});
+
+describe('Assistant request isolation', () => {
+    it('does not start another read during a settings change and keeps the hint preference', async () => {
+        const { vm, draw, http } = await openAsync();
+        vm.save({ ...SETTINGS, includeGoals: true });
+        vm.refresh();
+        draw();
+        http.expectNone(API);
+        post('settings').flush({ ...RESPONSE, settings: { ...SETTINGS, includeGoals: true } });
+        expect(vm.replyHints()).toBe(true);
+    });
+    it('removes the owner-specific preference when re-enabling hints', async () => {
+        const { vm, http } = await openAsync();
+        vm.save(SETTINGS, false);
+        expect(vm.replyHints()).toBe(false);
+        vm.save(SETTINGS, true);
+        expect(vm.replyHints()).toBe(true);
+        expect(TestBed.inject(BrowserStorageService).getItem('local', 'fd.assistant.replyHints.owner')).toBeNull();
+        http.expectNone(request => request.method === 'POST');
+    });
+    it('keeps a malformed response separate from status-based failures', async () => {
+        const { vm } = await openAsync();
+        vm.manage({ kind: 'clearHistory' });
+        post('manage').flush({});
+        expect(vm.problem()).toBe('NUTRITION_ASSISTANT.FAILED');
+    });
+    it('discards a late delivery error after switching accounts', async () => {
+        const { owner, vm, draw, http } = await openAsync();
+        vm.manage({ kind: 'clearHistory' });
+        const old = post('manage');
+        owner.set('other');
+        draw();
+        http.expectOne(API).flush(RESPONSE);
+        old.flush(null, { status: HTTP_STATUS.Forbidden, statusText: 'Forbidden' });
+        expect(vm.problem()).toBeNull();
     });
 });

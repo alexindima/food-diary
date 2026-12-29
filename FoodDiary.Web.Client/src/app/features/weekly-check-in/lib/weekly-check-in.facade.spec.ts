@@ -113,6 +113,23 @@ async function settleAsync(): Promise<void> {
 afterEach(() => vi.useRealTimers());
 
 describe('WeeklyCheckInFacade calendar boundaries and resume', () => {
+    it('does not fetch another weekly report or its goals while the tab is hidden', async () => {
+        const { dataService, goals } = setup();
+        await settleAsync();
+        const browserDocument = TestBed.inject(DOCUMENT);
+        const hidden = vi.spyOn(browserDocument, 'hidden', 'get').mockReturnValue(true);
+        try {
+            dataService.getData.mockClear();
+            goals.getGoal.mockClear();
+            browserDocument.dispatchEvent(new Event('visibilitychange'));
+            await settleAsync();
+            expect(dataService.getData).not.toHaveBeenCalled();
+            expect(goals.getGoal).not.toHaveBeenCalled();
+        } finally {
+            hidden.mockRestore();
+        }
+    });
+
     it('keeps the selected week and closes editing as Mondays pass while suspended', () => {
         const { facade } = setup(new Intl.DateTimeFormat().resolvedOptions().timeZone);
         const selected = facade.selectedWeekStartIso();

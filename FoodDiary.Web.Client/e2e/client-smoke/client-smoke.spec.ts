@@ -15,6 +15,7 @@ import {
     createBillingOverview,
     createClientApiResponse,
     createDashboardSnapshot,
+    createFastingOverview,
     createMeal,
     createMealItem,
     createMealsOverview,
@@ -682,6 +683,13 @@ test.describe('authenticated accessibility', () => {
 
             for (const route of ACCESSIBILITY_ROUTES) {
                 await page.goto(route);
+                if (route === '/fasting') {
+                    await expect(page.getByRole('heading', { name: 'Choose a mode', level: 2 })).toBeVisible();
+                    const modes = page.locator('fd-fasting-mode-cards');
+                    for (const name of [/^Every day\b/u, /^One time\b/u, /^By day\b/u]) {
+                        await expect(modes.getByRole('button', { name })).toBeVisible();
+                    }
+                }
                 await stabilizeAccessibilityPageAsync(page, route);
                 await expect(page).toHaveURL(url => url.pathname === route);
                 const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -700,6 +708,33 @@ test.describe('authenticated accessibility', () => {
                 }
                 runtimeErrors.length = 0;
             }
+        });
+
+        test(`active fasting timer and history are accessible on ${viewport.name}`, async ({ page }) => {
+            const { runtimeErrors } = observeNetworkAudit(page);
+            await page.setViewportSize(viewport);
+            await page.clock.setFixedTime(new Date('2026-04-19T15:00:00Z'));
+            await prepareResponsivePageAsync(page, '/fasting');
+            await page.route('**/api/v1/fasting/overview*', async route => {
+                const currentSession = { ...createDashboardRegressionFast('Intermittent'), id: fixtureUuid('fasting-accessibility') };
+                await route.fulfill(
+                    jsonFixture(fixtureContract, 'GET', route.request().url(), { ...createFastingOverview(), currentSession }),
+                );
+            });
+
+            await page.goto('/fasting');
+            const progress = page.getByRole('progressbar', { name: 'Fasting window', exact: true });
+            await expect(progress).toBeVisible();
+            await expect(progress).toHaveAttribute('aria-valuenow', '25');
+            await expect(page.getByRole('button', { name: 'History', exact: true })).toBeVisible();
+            const clock = page.getByRole('button', { name: /Switch between elapsed and remaining time/u });
+            await expect(clock).toHaveAccessibleName(/^Time left to fast 12:00:00\./u);
+            await stabilizeAccessibilityPageAsync(page, '/fasting');
+            const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+            expect(results.violations).toEqual([]);
+            await clock.press('Enter');
+            await expect(clock).toHaveAccessibleName(/^Elapsed 04:00:00\./u);
+            expect(runtimeErrors).toEqual([]);
         });
     }
 });
@@ -985,9 +1020,13 @@ async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESS
             await expect(control).toHaveAccessibleName(/\S+/u);
         }
     }
+    if (route === '/goals') {
+        await expect(page.getByRole('button', { name: 'Show goals tour', exact: true })).toBeVisible();
+    }
     if (route === '/fasting') {
-        await expect(page.locator('.fd-ui-progress-ring')).toHaveAttribute('aria-label', /\S+/u);
-        await expect(page.locator('.fasting-redesign__history-action > button')).toHaveAccessibleName(/\S+/u);
+        await expect(page.getByRole('heading', { name: 'Fasting', level: 1, exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Fasting reminder settings', exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Show fasting tour', exact: true })).toBeVisible();
     }
 
     await page.addStyleTag({ content: ACCESSIBILITY_STABILITY_CSS });
@@ -1807,7 +1846,21 @@ test.describe('deterministic authenticated feature fixtures', () => {
         await expect(page.getByRole('heading', { name: 'Meal Plans', level: 1 })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Balanced week', level: 2 })).toBeVisible();
         await expect(page.getByText('Greek yogurt breakfast')).toBeVisible();
-        await expect(page.getByRole('button', { name: /Generate shopping list/ })).toBeVisible();
+        const shopping = page.locator('fd-meal-plan-detail-header').getByRole('button', { name: 'Shopping list', exact: true });
+        await expect(shopping).toBeVisible();
+        const preview = page.waitForRequest('**/api/v1/meal-plans/6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3/shopping-list*');
+        await shopping.click();
+        const request = await preview;
+        expect(request.method()).toBe('GET');
+        expect(Object.fromEntries(new URL(request.url()).searchParams)).toEqual({ fromDay: '1', dayCount: '7' });
+
+        const dialog = page.getByRole('dialog', { name: 'Shopping', exact: true });
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByText('Balanced week', { exact: true })).toBeVisible();
+        await expect(dialog.getByText('Days 1–7', { exact: true })).toBeVisible();
+        await expect(dialog.getByText('Greek yogurt', { exact: true })).toBeVisible();
+        await expect(dialog.getByText('180 g', { exact: true })).toBeVisible();
+        await expect(dialog.getByRole('button', { name: 'Create list', exact: true })).toBeEnabled();
     });
 
     test('renders deterministic lesson detail and marks it read', async ({ page }) => {

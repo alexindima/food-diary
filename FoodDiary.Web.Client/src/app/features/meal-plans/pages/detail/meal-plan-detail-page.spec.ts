@@ -3,11 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { UserService } from '../../../../shared/api/user.service';
 import { MealPlanDiaryFacade } from '../../lib/meal-plan-diary.facade';
+import { menuDays, shiftDay } from '../../lib/plan-calendar';
 import { PlanMenuFacade } from '../../lib/plan-menu.facade';
 
 const TEST_PLAN_DURATION_DAYS = 7;
@@ -25,6 +26,8 @@ import {
     plannedServingsFromStored,
 } from '../../models/meal-plan-values';
 import { MealPlanDetailPageComponent } from './meal-plan-detail-page';
+import { PlanTotalsComponent } from './plan-totals';
+import { PlanWeekComponent } from './plan-week';
 
 describe('MealPlanDetailPageComponent route reuse', () => {
     it('loads and acts on the current plan when Angular reuses the detail route', async () => {
@@ -72,6 +75,123 @@ describe('MealPlanDetailPageComponent route reuse', () => {
         expect(facade.adopt).toHaveBeenCalledWith('plan-2', expect.any(Function));
         await harness.navigateByUrl('/meal-plans/plan-2?from=notice', MealPlanDetailPageComponent);
         expect(facade.loadPlan).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('Meal plan schedule and shopping navigation', () => {
+    it.each([null, 'plan-1', 'replacement'])('handles the confirmed schedule destination %s only once', result => {
+        const plan = createMealPlan();
+        const facade = createFacadeStub(plan);
+        const router = createRouterStub();
+        const closed = new Subject<string | null>();
+        const component = createComponent(facade, plan.id, router, closed);
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        facade.pendingAction.set('delete');
+        component['schedule']();
+        expect(open).not.toHaveBeenCalled();
+        facade.pendingAction.set(null);
+        component['schedule'](result === null);
+        component['schedule']();
+        expect(open).toHaveBeenCalledOnce();
+        closed.next(result);
+        if (result === plan.id) {
+            expect(facade.retryPlan).toHaveBeenCalledOnce();
+            expect(router.navigate).not.toHaveBeenCalled();
+        } else if (result === null) {
+            expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
+        } else {
+            expect(router.navigate).toHaveBeenCalledWith(['/meal-plans', result], { replaceUrl: true, queryParamsHandling: 'preserve' });
+        }
+    });
+
+    it('goes to all lists when creation returns no specific destination', () => {
+        const plan = createMealPlan();
+        const router = createRouterStub();
+        const closed = new Subject<string>();
+        const component = createComponent(createFacadeStub(plan), plan.id, router, closed);
+        component['shopping']();
+        closed.next('');
+        expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/shopping-lists']);
+    });
+});
+
+describe('Meal plan diary access', () => {
+    it('requires a selected plan and day and opens a read-only preview without a schedule', () => {
+        const plan = createMealPlan();
+        const facade = createFacadeStub(null);
+        const closed = new Subject<string>();
+        const component = createComponent(facade, plan.id, createRouterStub(), closed);
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        const meal = requiredItem(requiredItem(menuDays(plan, '', 'en', []), 0).meals, 0);
+        component['schedule']();
+        component['entry'](meal);
+        expect(component['menu'].selected()).toBe(1);
+        expect(component['menu'].range()).toBe('');
+        expect(open).not.toHaveBeenCalled();
+        facade.selectedPlan.set(plan);
+        component['menu'].selected.set(0);
+        component['entry'](meal);
+        expect(open).not.toHaveBeenCalled();
+        component['menu'].pick(1);
+        component['entry'](meal);
+        component['entry'](meal);
+        expect(open).toHaveBeenCalledOnce();
+        expect(requiredItem(open.mock.calls, 0)[1]).toMatchObject({ data: { meal, date: '', caption: 'MEAL_PLANS.DAY', readonly: true } });
+        closed.next('reloadPlan');
+        expect(facade.retryPlan).toHaveBeenCalledOnce();
+    });
+
+    it.each(['editable', 'noRevision', 'unavailable'])('uses the dated meal and checks access to the diary entry for %s', state => {
+        const plan = { ...createMealPlan(), isCurated: false, isActive: true, startDate: '2099-12-31' };
+        const facade = createFacadeStub(plan);
+        const closed = new Subject<string>();
+        facade.diary.mockReturnValue(state === 'unavailable' ? throwError(() => new Error('offline')) : of([]));
+        const component = createComponent(facade, plan.id, createRouterStub(), closed);
+        const menu = component['menu'];
+        TestBed.tick();
+        const day = menu.day();
+        if (day === null) {
+            throw new Error('Missing start day');
+        }
+        const meal = { ...requiredItem(day.meals, 0), recipeServingRevision: state === 'noRevision' ? null : 'revision-1' };
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        component['entry'](meal);
+        expect(open).toHaveBeenCalledOnce();
+        expect(requiredItem(open.mock.calls, 0)[1]).toMatchObject({
+            data: { date: plan.startDate, caption: day.caption, readonly: state !== 'editable' },
+        });
+        expect(menu.status()).toBe('UPCOMING');
+        expect(menu.range()).not.toBe('');
+        closed.next('reloadDiary');
+        TestBed.tick();
+        expect(facade.diary).toHaveBeenCalledTimes(2);
+        expect(facade.retryPlan).not.toHaveBeenCalled();
+    });
+
+    it('keeps a selected day on refresh and resets it when a schedule starts or ends', () => {
+        const sample = createMealPlan();
+        const first = requiredItem(sample.days, 0);
+        const plan = {
+            ...sample,
+            days: [first, { ...first, id: entityId<'meal-plan-day'>('day-2'), dayNumber: planDayNumberFromStored(2), meals: [] }],
+        };
+        const facade = createFacadeStub(plan);
+        const menu = createComponent(facade, plan.id)['menu'];
+        expect(menu.status()).toBe('PREVIEW');
+        expect(menu.visibleDay()).toBeNull();
+        menu.pick(2);
+        menu.pick(0);
+        menu.pick(TEST_PLAN_DURATION_DAYS + 1);
+        expect(menu.visibleDay()?.number).toBe(2);
+        facade.selectedPlan.set({ ...plan });
+        expect(menu.selected()).toBe(2);
+        expect(menu.view()).toBe('week');
+        facade.selectedPlan.set({ ...plan, isActive: true, startDate: menu.today() });
+        expect(menu.status()).toBe('ACTIVE');
+        expect(menu.selected()).toBe(1);
+        facade.selectedPlan.set({ ...plan, isActive: true, startDate: shiftDay(menu.today(), -TEST_PLAN_DURATION_DAYS) });
+        expect(menu.status()).toBe('ENDED');
+        expect(menu.selected()).toBe(TEST_PLAN_DURATION_DAYS);
     });
 });
 
@@ -149,20 +269,22 @@ describe('MealPlanDetailPageComponent', () => {
 
 type FacadeStub = Pick<MealPlanFacade, 'actionErrorKey' | 'addingMealId' | 'hasDetailLoadError' | 'hasMealDraft'> & {
     addMealToDiary: ReturnType<typeof vi.fn>;
+    diary: ReturnType<typeof vi.fn<MealPlanDiaryFacade['list']>>;
     pendingAction: ReturnType<typeof signal<'adopt' | 'delete' | null>>;
     deletePlan: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
     selectedPlan: ReturnType<typeof signal<MealPlan | null>>;
     personalDestination: ReturnType<typeof signal<null>>;
     isDetailLoading: ReturnType<typeof signal<boolean>>;
     loadPlan: ReturnType<typeof vi.fn<MealPlanFacade['loadPlan']>>;
+    retryPlan: ReturnType<typeof vi.fn<MealPlanFacade['retryPlan']>>;
     adopt: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
 };
 
-function createComponent(
+function createComponent<Result = boolean>(
     facade: FacadeStub,
     routeId: string | null,
     router = createRouterStub(),
-    closed = new Subject<boolean>(),
+    closed = new Subject<Result>(),
 ): MealPlanDetailPageComponent {
     TestBed.configureTestingModule({
         imports: [MealPlanDetailPageComponent],
@@ -170,9 +292,9 @@ function createComponent(
             provideTranslateTesting(),
             {
                 provide: FdUiDialogService,
-                useValue: { open: vi.fn(() => ({ afterClosed: (): Subject<boolean> => closed, close: vi.fn() })) },
+                useValue: { open: vi.fn(() => ({ afterClosed: (): Subject<Result> => closed, close: vi.fn() })) },
             },
-            { provide: Router, useValue: router },
+            provideRouter([]),
         ],
     });
     TestBed.overrideComponent(MealPlanDetailPageComponent, {
@@ -180,20 +302,21 @@ function createComponent(
             providers: [
                 PlanMenuFacade,
                 { provide: UserService, useValue: { user: signal(null) } },
-                { provide: MealPlanDiaryFacade, useValue: {} },
+                { provide: MealPlanDiaryFacade, useValue: { list: facade.diary } },
                 { provide: MealPlanFacade, useValue: facade },
             ],
         },
     });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockImplementation(router.navigate);
     const fixture = TestBed.createComponent(MealPlanDetailPageComponent);
     fixture.componentRef.setInput('id', routeId ?? undefined);
     fixture.detectChanges();
     return fixture.componentInstance;
 }
 
-function createRouterStub(): { navigate: ReturnType<typeof vi.fn<(commands: string[]) => Promise<boolean>>> } {
+function createRouterStub(): { navigate: ReturnType<typeof vi.fn<Router['navigate']>> } {
     return {
-        navigate: vi.fn(async () => {
+        navigate: vi.fn<Router['navigate']>(async () => {
             await waitForAsyncTasksAsync();
             return true;
         }),
@@ -203,6 +326,7 @@ function createRouterStub(): { navigate: ReturnType<typeof vi.fn<(commands: stri
 function createFacadeStub(plan: MealPlan | null): FacadeStub {
     return {
         addMealToDiary: vi.fn(),
+        diary: vi.fn<MealPlanDiaryFacade['list']>().mockReturnValue(of([])),
         pendingAction: signal(null),
         deletePlan: vi.fn(),
         selectedPlan: signal(plan),
@@ -213,10 +337,37 @@ function createFacadeStub(plan: MealPlan | null): FacadeStub {
         hasDetailLoadError: signal(false),
         hasMealDraft: signal(false),
         loadPlan: vi.fn(),
+        retryPlan: vi.fn(),
         adopt: vi.fn(),
     };
 }
 
+describe('Meal plan nutrition', () => {
+    it('hides the average without visible days', () => {
+        const visible = signal(menuDays(createMealPlan(), '', 'en', []).slice(0, 1));
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting(), { provide: PlanMenuFacade, useValue: { visible } }] });
+        const week = TestBed.createComponent(PlanWeekComponent).componentInstance;
+        expect(week['average']()).toBe(requiredItem(visible(), 0).calories);
+        visible.set([]);
+        expect(week['average']()).toBeNull();
+    });
+
+    it('shows energy shares only for complete daily totals with some energy', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+        const fixture = TestBed.createComponent(PlanTotalsComponent);
+        const day = requiredItem(menuDays(createMealPlan(), '', 'en', []), 0);
+        const meal = requiredItem(day.meals, 0);
+        const render = (fats: number | null): HTMLElement | null => {
+            fixture.componentRef.setInput('day', { ...day, meals: [{ ...meal, proteins: 0, fats, carbs: 0 }] });
+            fixture.detectChanges();
+            return (fixture.nativeElement as HTMLElement).querySelector('.bar');
+        };
+        expect(render(null)).toBeNull();
+        expect(render(0)).toBeNull();
+        const fatGrams = 2;
+        expect(render(fatGrams)?.querySelector<HTMLElement>('.fats')?.style.flexGrow).toBe('18');
+    });
+});
 describe('Meal plan deletion confirmation', () => {
     it('does not delete or navigate when confirmation is cancelled', () => {
         const facade = createFacadeStub({ ...createMealPlan(), isCurated: false });

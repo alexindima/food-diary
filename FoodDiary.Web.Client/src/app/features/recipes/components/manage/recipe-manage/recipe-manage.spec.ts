@@ -475,6 +475,66 @@ const manualRecipeEdits: Array<[string, (component: RecipeManageComponent) => vo
     ],
 ];
 
+function soupSuggestion(): RecipeSuggestion {
+    return new RecipeSuggestion('owner', 'suggestion-action', {
+        name: 'Tomato soup',
+        description: null,
+        cookMinutes: DEFAULT_COOK_TIME,
+        prepMinutes: null,
+        servings: 2,
+        sourceUrl: null,
+        authorNutrition: null,
+        ingredients: [{ name: 'Tomato', amount: '150 g', stepIndex: 0 }],
+        steps: ['Cook the tomato'],
+    });
+}
+
+describe('RecipeManageComponent suggested recipes', () => {
+    it('preserves local edits to an existing recipe when an unrelated suggestion arrives', async () => {
+        const { fixture, facade } = await setupComponentAsync();
+        fixture.componentRef.setInput('recipe', createRecipe());
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const name = host.querySelector('fd-recipe-basic-info fd-ui-input input');
+        if (!(name instanceof HTMLInputElement)) {
+            throw new Error('Expected an editable recipe name.');
+        }
+        name.value = 'Revised lunch';
+        name.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        fixture.componentRef.setInput('suggestion', soupSuggestion());
+        fixture.detectChanges();
+        expect(name.isConnected).toBe(true);
+        expect(name.value).toBe('Revised lunch');
+        expect(facade.addRecipe).not.toHaveBeenCalled();
+    });
+
+    it('saves a reviewed suggestion privately with its original action key', async () => {
+        const { fixture, facade } = await setupComponentAsync();
+        const suggestion = soupSuggestion();
+        fixture.componentRef.setInput('suggestion', suggestion);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const save = host.querySelector('button[type="submit"]');
+        if (!(save instanceof HTMLButtonElement)) {
+            throw new Error('Expected the recipe form submit button.');
+        }
+        expect(save.textContent).toContain('NUTRITION_ASSISTANT_ACTIONS.SAVE_RECIPE');
+        expect(facade.addRecipe).not.toHaveBeenCalled();
+        save.click();
+        await fixture.whenStable();
+        expect(facade.addRecipe).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                name: suggestion.draft.name,
+                visibility: RecipeVisibility.Private,
+                servings: suggestion.draft.servings,
+            }),
+            suggestion.key,
+        );
+        expect(facade.updateRecipe).not.toHaveBeenCalled();
+    });
+});
+
 describe('RecipeManageComponent manual edit cancellation', () => {
     it('opens an unsaved private suggestion with literal ingredients and no manual AI nutrition', async () => {
         const { component, fixture, facade } = await setupComponentAsync();

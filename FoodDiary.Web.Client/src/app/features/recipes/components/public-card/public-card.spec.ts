@@ -166,3 +166,14 @@ describe('PublicRecipeCardComponent loading and covers', () => {
         expect(element.querySelector('.catalog-image--loaded')).not.toBeNull();
     });
 });
+
+describe('Public recipe time', () => {
+    it.each([
+        { cookTime: null, prepTime: 10 },
+        { prepTime: null, cookTime: 10 },
+    ])('shows the available time for %o', timing => {
+        const fixture = createCard();
+        fixture.componentRef.setInput('recipe', { ...publicRecipeFixture(), ...timing });
+        expect(fixture.componentInstance['time']()).toBe(timing.cookTime ?? timing.prepTime);
+    });
+});

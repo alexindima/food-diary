@@ -51,7 +51,8 @@ public sealed partial class WikiQueryServiceTests {
             ? CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch")
             : CreateSqlContext(ready: true, fresh: true);
         WikiContextSearchResult current = CreateSqlContext(ready: true, fresh: true) with {
-            ChangeSetFingerprint = settled.Fingerprint, GitHead = settled.GitHead,
+            ChangeSetFingerprint = settled.Fingerprint,
+            GitHead = settled.GitHead,
             Candidates = [new WikiContextSearchCandidate(1, "New.cs", "code", "symbol", 80, 1, [])],
         };
         search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),

@@ -31,6 +31,27 @@ function setup(): {
 }
 
 describe('PersonalPlanFacade', () => {
+    it('ignores duplicate reviews and lets the user retry a failed preview', () => {
+        const { facade, service } = setup();
+        const pending = new Subject<PersonalPlanPreview>();
+        service.previewPersonal.mockReturnValueOnce(pending);
+        facade.review(draft);
+        facade.review(draft);
+        expect(service.previewPersonal).toHaveBeenCalledTimes(1);
+        pending.error(new Error('Preview unavailable'));
+        expect(facade.failed()).toBe(true);
+        expect(facade.busy()).toBe(false);
+        facade.confirm('invalid');
+        expect(service.createPersonal).not.toHaveBeenCalled();
+        facade.review(draft);
+        expect(facade.failed()).toBe(false);
+        expect(facade.preview()).toEqual(preview);
+        facade.confirm('key');
+        facade.review(draft);
+        expect(service.previewPersonal).toHaveBeenCalledTimes(2);
+        expect(facade.saved()).toEqual(plan);
+    });
+
     it('only saves on explicit confirmation of a current preview, once', () => {
         const { facade, service } = setup();
         facade.confirm('key');

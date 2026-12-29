@@ -77,7 +77,7 @@ different baseline, either changed snapshot, changed identity, missing payload
 or stale change list cannot inherit the acceptance; malformed records fail closed.
 Synthetic comparisons never load a repository release decision.
 
-The approved transition from `4c23f2292793e3598191e4427168d04b85399e44`
+The approved transition from `48dee3abfca0719af341d1c68bead55966c45677`
 covers three changes.
 
 - Meal plan deletion requires the original `expectedScheduleRevision`. An old

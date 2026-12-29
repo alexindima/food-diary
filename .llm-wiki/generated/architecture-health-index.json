@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 127,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 251,
+    "componentsWithoutDirectSpecs": 247,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -1102,7 +1102,7 @@
       "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.spec.ts"
     },
     {
       "class": "NutritionDetailsDialogComponent",
@@ -1182,7 +1182,7 @@
       "feature": "fasting",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.spec.ts"
     },
     {
       "class": "FastingSafetyDialogComponent",
@@ -1214,7 +1214,7 @@
       "feature": "fasting",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.spec.ts"
     },
     {
       "class": "ConfigurableTablePreviewComponent",
@@ -1414,7 +1414,7 @@
       "feature": "meal-plans",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.spec.ts"
     },
     {
       "class": "MealDetailComponent",
@@ -3904,19 +3904,6 @@
       "specPath": null
     },
     {
-      "class": "DashboardSetupDialogComponent",
-      "selector": "fd-dashboard-setup-dialog",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "DashboardSetupGoalsComponent",
       "selector": "fd-dashboard-setup-goals",
       "feature": "dashboard",
@@ -5191,19 +5178,6 @@
       "specPath": null
     },
     {
-      "class": "FastingProtocolDialogComponent",
-      "selector": "fd-fasting-protocol-dialog",
-      "feature": "fasting",
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "FastingRedesignHistoryComponent",
       "selector": "fd-fasting-redesign-history",
       "feature": "fasting",
@@ -5553,19 +5527,6 @@
           "type": "IntermittentFastingProtocol"
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "FastingStartDialogComponent",
-      "selector": "fd-fasting-start-dialog",
-      "feature": "fasting",
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
       "specPath": null
     },
     {
@@ -7003,19 +6964,6 @@
           "required": true
         }
       ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "PlanShoppingDialogComponent",
-      "selector": "fd-plan-shopping-dialog",
-      "feature": "meal-plans",
-      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-dialog.scss"
-      ],
-      "inputs": [],
       "outputs": [],
       "specPath": null
     },

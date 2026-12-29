@@ -603,6 +603,18 @@ describe('Rendered AI composer entry points', () => {
     });
 });
 
+describe('AiInputActionBarComponent drafts', () => {
+    it('persists the child editor when quick add requests a draft save', async () => {
+        await configureAiInputBarAsync({ isPremium: true, speechSupported: true });
+        const fixture = TestBed.createComponent(AiInputActionBarComponent);
+        fixture.componentRef.setInput('mode', 'create');
+        fixture.detectChanges();
+        const save = vi.spyOn(AiInputBarComponent.prototype, 'saveDraft');
+        fixture.componentInstance.saveDraft();
+        expect(save).toHaveBeenCalledOnce();
+        save.mockRestore();
+    });
+});
 describe('AiInputActionBarComponent meal entry', () => {
     it.each([
         { isPremium: false, mode: 'create' },

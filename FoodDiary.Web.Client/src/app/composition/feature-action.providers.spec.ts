@@ -15,6 +15,8 @@ import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../features/meals/contracts
 import { PremiumBillingService } from '../features/premium/api/premium-billing.service';
 import { RecipeService } from '../features/recipes/api/recipe.service';
 import { RECIPE_LOOKUP } from '../features/recipes/contracts/recipe-lookup';
+import { DAILY_NUTRITION } from '../features/statistics/contracts/daily-nutrition';
+import { DailyNutritionService } from '../features/statistics/lib/daily-nutrition.service';
 import { UsdaService } from '../features/usda/api/usda.service';
 import { USDA_PRODUCT_LINK } from '../features/usda/contracts/usda-product-link';
 import { READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
@@ -211,5 +213,28 @@ describe('Lazy entitlement and nutrition actions', () => {
         expect(owner.getFoodDetail).toHaveBeenCalledExactlyOnceWith(fdcId);
         expect(owner.linkProduct).toHaveBeenCalledExactlyOnceWith(productId, fdcId, 'after-save');
         expect(owner.unlinkProduct).toHaveBeenCalledExactlyOnceWith(productId, 'observed');
+    });
+});
+
+describe('Lazy diary capabilities', () => {
+    it('passes the local day and time zone to the balance service on subscription', async () => {
+        const day = new Date('2026-10-06T21:30:00Z');
+        const balance = { calorieGoal: 1800, calories: 300, protein: 10, fat: 12, carbs: 50 };
+        const remaining = vi.fn(() => of(balance));
+        TestBed.configureTestingModule({
+            providers: [...FEATURE_ACTION_PROVIDERS, { provide: DailyNutritionService, useValue: { remaining } }],
+        });
+        const request = TestBed.inject(DAILY_NUTRITION)(day, 'Europe/Berlin');
+        expect(remaining).not.toHaveBeenCalled();
+        expect(await firstValueFrom(request)).toEqual(balance);
+        expect(remaining).toHaveBeenCalledExactlyOnceWith(day, 'Europe/Berlin');
+    });
+    it('forwards the creation key alongside an unchanged meal', async () => {
+        const meal = { date: new Date('2026-10-06T21:30:00Z'), items: [], isNutritionAutoCalculated: false, manualCalories: 200 };
+        const created = { id: entityId<'meal'>('created') };
+        const create = vi.fn(() => of(created));
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: MealService, useValue: { create } }] });
+        expect(await firstValueFrom(TestBed.inject(MEAL_ACTIONS).create(meal, 'retry-key'))).toEqual(created);
+        expect(create).toHaveBeenCalledExactlyOnceWith(meal, 'retry-key');
     });
 });

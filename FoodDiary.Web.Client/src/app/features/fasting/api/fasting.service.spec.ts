@@ -102,6 +102,15 @@ function resetTestingModuleWithCustomHistoryLimit(historyPageSize: number): void
 }
 
 describe('FastingService start encoding', () => {
+    it('sends the chosen backdated start as a UTC instant', async () => {
+        const intent = intermittentFastingStart('Fast16Eat8', fastingDailyWindow(INTERMITTENT_FAST_HOURS));
+        const pending = firstValueFrom(service.start(intent, new Date('2026-11-19T00:15:00+03:00')));
+        const request = httpMock.expectOne({ method: 'POST', url: `${BASE_URL}/start` });
+        expect(request.request.body).toMatchObject({ startedAtUtc: '2026-11-18T21:15:00.000Z' });
+        request.flush(SESSION_RESPONSE);
+        await expect(pending).resolves.toMatchObject({ id: SESSION_RESPONSE.id });
+    });
+
     it.each([
         [
             intermittentFastingStart('Fast16Eat8', fastingDailyWindow(INTERMITTENT_FAST_HOURS)),
@@ -197,6 +206,13 @@ describe('FastingService start notes', () => {
 });
 
 describe('FastingService overview', () => {
+    it('preserves calendar days and counts for the full week independently of paged history', async () => {
+        const week = [{ date: '2026-12-31', durationHours: 15.5, sessionCount: 2, completedCount: 1, withCheckInCount: 1 }];
+        const pending = firstValueFrom(service.getOverview());
+        httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/overview` }).flush({ ...createOverview(), week });
+        await expect(pending).resolves.toMatchObject({ week });
+    });
+
     it('should request fasting overview', async () => {
         const overview = createOverview();
 

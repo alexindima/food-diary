@@ -4,6 +4,41 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
     [Theory]
+    [InlineData("read stock item", "Backend", "GetStockItemsQueryHandler.cs")]
+    [InlineData("fetch stock item details", "Any", "GetStockItemByIdQueryHandler.cs")]
+    [InlineData("read archived stock items", "Backend", "GetArchivedStockItemsQueryHandler.cs")]
+    [InlineData("write stock item", "Backend", null)]
+    [InlineData("read stock item", "Frontend", null)]
+    public async Task SearchAsync_RecognizesCompleteReadSubjects(string query, string changeType, string? expected) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search VALUES
+                ('code','archive','Modules/Stock/Application/Queries/GetArchivedStockItemsQueryHandler.cs','','csharp','Get Archived Stock Items',''),
+                ('code','preview','Modules/Stock/Application/Queries/PreviewStockItemQueryHandler.cs','','csharp','Preview Stock Item',''),
+                ('code','item','Modules/Stock/Application/Queries/GetStockItemByIdQueryHandler.cs','','csharp','Get Stock Item By Id',''),
+                ('code','items','Modules/Stock/Application/Queries/GetStockItemsQueryHandler.cs','','csharp','Get Stock Items',''),
+                ('code','other','Modules/Stock/Infrastructure/GetStockItemsQueryHandler.cs','','csharp','Get Stock Items','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, 10, changeType, module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+
+        Assert.NotEmpty(result.Candidates);
+        const string reason = "complete query subject";
+        if (expected is null) {
+            Assert.DoesNotContain(result.Candidates, candidate => candidate.Reasons.Contains(reason, StringComparer.Ordinal));
+            return;
+        }
+        WikiContextSearchCandidate first = result.Candidates[0];
+        Assert.Equal($"Modules/Stock/Application/Queries/{expected}", first.Path);
+        Assert.Contains(reason, first.Reasons, StringComparer.Ordinal);
+        Assert.DoesNotContain(result.Candidates, candidate =>
+            (candidate.Path.Contains("/Infrastructure/", StringComparison.Ordinal) || candidate.Path.Contains("Preview", StringComparison.Ordinal)) &&
+            candidate.Reasons.Contains(reason, StringComparer.Ordinal));
+    }
+
+    [Theory]
     [InlineData("client smoke test", "FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts", "named frontend test")]
     [InlineData("интеграционные тесты маршрутов Angular", "FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts", "named frontend test")]
     [InlineData("Invite form tests", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts", "named frontend test")]

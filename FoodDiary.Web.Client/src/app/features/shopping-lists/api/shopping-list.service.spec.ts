@@ -149,6 +149,15 @@ describe('ShoppingListService picker and overview contracts', () => {
 });
 
 describe('ShoppingListService mutations', () => {
+    it('surfaces the append revision conflict without retrying the write', async () => {
+        const items = [{ name: 'Beans', amountText: 'one can' }];
+        const pending = firstValueFrom(service.append(MOCK_LIST.id, MOCK_LIST.revision, items, 'action-1'));
+        const request = httpMock.expectOne(`${BASE_URL}/${MOCK_LIST.id}/append`);
+        request.flush({ error: 'ShoppingList.Changed' }, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict });
+        httpMock.expectNone(`${BASE_URL}/${MOCK_LIST.id}/append`);
+    });
+
     it('appends confirmed quantities without replacing the original collection', async () => {
         const items = [{ name: 'Chickpeas', amountText: 'one can' }];
         const pending = firstValueFrom(service.append(MOCK_LIST.id, MOCK_LIST.revision, items, 'action-1'));

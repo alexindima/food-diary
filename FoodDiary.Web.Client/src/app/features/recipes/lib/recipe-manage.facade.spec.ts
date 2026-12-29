@@ -503,6 +503,24 @@ const recoveryRecipe = {
 };
 
 describe('RecipeManageFacade create retry', () => {
+    it('keeps the same suggestion key across retry and commits only after confirmation', () => {
+        const key = 'suggestion-action';
+        const draft = { ...recoveryRecipe, visibility: RecipeVisibility.Private };
+        const committed = vi.fn();
+        const subscription = facade.committed$.subscribe(committed);
+        recipeService.create.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+        facade.addRecipe(draft, key);
+        expect(recipeService.create).toHaveBeenCalledExactlyOnceWith(draft, key);
+        expect(committed).not.toHaveBeenCalled();
+        expect(navigationService.navigateToRecipeListAsync).not.toHaveBeenCalled();
+        facade.addRecipe(draft, key);
+        expect(recipeService.create).toHaveBeenCalledTimes(2);
+        expect(recipeService.create).toHaveBeenLastCalledWith(draft, key);
+        expect(committed).toHaveBeenCalledOnce();
+        expect(navigationService.navigateToRecipeListAsync).toHaveBeenCalledOnce();
+        subscription.unsubscribe();
+    });
+
     it('blocks a duplicate create, shows the backend error and commits only the successful retry', () => {
         const pending = new Subject<Recipe>();
         recipeService.create.mockReturnValueOnce(pending);

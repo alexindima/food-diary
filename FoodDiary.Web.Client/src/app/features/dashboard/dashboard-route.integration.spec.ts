@@ -26,6 +26,7 @@ import type { HydrationEntryHttpResponse } from '../../shared/api/sdk/generated/
 import type { MealHttpResponse } from '../../shared/api/sdk/generated/model/meal-http-response';
 import { UserService } from '../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../shared/development/development-tools';
+import { AiMealInputDraftService } from '../../shared/forms/ai-meal-input-draft.service';
 import { LocalizationService } from '../../shared/i18n/localization.service';
 import type { DashboardSnapshot } from '../../shared/models/dashboard.data';
 import type { GoalsResponse } from '../../shared/models/goals.data';
@@ -43,6 +44,7 @@ import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../meals/contracts/meal-act
 import { DashboardService } from './api/dashboard.service';
 import dashboardRoutes from './dashboard.routes';
 import { DashboardMeasurementFacade } from './lib/dashboard-measurement.facade';
+import { DashboardMeasurementOrigin } from './lib/dashboard-measurement-origin';
 import { DashboardComponent } from './pages/dashboard';
 import { DashboardQuickAddComponent } from './pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add';
 
@@ -942,6 +944,22 @@ describe('Dashboard date filter and route state', () => {
         expect(router.parseUrl(router.url).queryParams).toEqual({ campaign: 'diary', date: DASHBOARD_DATE });
         expect(readSnapshot).toHaveBeenCalledTimes(1);
     });
+});
+
+it('stores the quick-add draft before navigating to weight history', async () => {
+    useDashboardDay();
+    const { harness, router } = await renderDashboardAsync(makeSnapshot());
+    const user = entityId<'user'>('dashboard-owner');
+    vi.spyOn(TestBed.inject(AuthService), 'getUserId').mockReturnValue(user);
+    const drafts = TestBed.inject(AiMealInputDraftService);
+    const composer = element(harness, 'fd-dashboard-quick-add');
+    typeComposerText(composer, 'Soup with beans');
+    redraw(harness);
+    const origin = new DashboardMeasurementOrigin('weight');
+    const path = document.location.pathname;
+    await router.navigateByUrl('/weight-history', { info: origin });
+    expect(router.url).toBe('/weight-history');
+    expect(drafts.take(user, path)).toBe('Soup with beans');
 });
 
 describe('Dashboard quick add before the first snapshot', () => {

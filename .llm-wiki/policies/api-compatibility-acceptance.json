@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "coordinate-meal-plans-recipes-and-fasting-2026-12-29",
-  "baseCommit": "4c23f2292793e3598191e4427168d04b85399e44",
+  "baseCommit": "48dee3abfca0719af341d1c68bead55966c45677",
   "decision": "Require the original schedule revision for meal plan deletion so stale clients cannot remove a changed schedule. Allow recipe overview searches up to 256 characters instead of 128. Include the required week in the fasting overview for the weekly progress display.",
   "clientRollout": "Coordinate the API, web client and PWA update. Serve the new API before enabling longer queries or reading the fasting week. Refresh open tabs and installed clients before deleting a meal plan. Reload the plan on a revision conflict and ask the user to retry. Roll back clients before the API.",
   "snapshots": [

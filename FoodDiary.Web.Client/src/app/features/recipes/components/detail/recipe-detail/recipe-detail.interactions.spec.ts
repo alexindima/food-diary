@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom } from 'rxjs';
 import { expect, it, type Mock, vi } from 'vitest';
 
@@ -58,7 +59,10 @@ function recipe(overrides: Partial<Recipe> = {}): Recipe {
     };
 }
 
-async function renderDetailsAsync(data: Recipe): Promise<{
+async function renderDetailsAsync(
+    data: Recipe,
+    message = signal<string | null>(null),
+): Promise<{
     fixture: ComponentFixture<RecipeDetailComponent>;
     host: HTMLElement;
     close: Mock<FdUiDialogRef<unknown, RecipeDetailActionResult>['close']>;
@@ -88,7 +92,7 @@ async function renderDetailsAsync(data: Recipe): Promise<{
                         addedAmount: (): undefined => undefined,
                         target: signal(null),
                         busy: signal(false),
-                        message: signal(null),
+                        message,
                     },
                 },
             ],
@@ -111,6 +115,49 @@ function button(host: HTMLElement, label: string): HTMLButtonElement {
     }
     return control;
 }
+
+it('explains why shopping is disabled when all ingredients are at home and allows unchecking them', async () => {
+    const { host, fixture, http, addAll } = await renderDetailsAsync(recipe());
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    const ingredient = host.querySelector('fd-recipe-detail-ingredient-preview input[type="checkbox"]');
+    if (!(ingredient instanceof HTMLInputElement)) {
+        throw new Error('Expected an ingredient checkbox.');
+    }
+    const add = button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST');
+    ingredient.click();
+    fixture.detectChanges();
+    expect(add.disabled).toBe(true);
+    expect(add.title).toBe('RECIPE_DETAIL.ALL_AT_HOME');
+    add.click();
+    expect(addAll).not.toHaveBeenCalled();
+
+    ingredient.click();
+    fixture.detectChanges();
+    expect(add.disabled).toBe(false);
+    expect(add.hasAttribute('title')).toBe(false);
+    add.click();
+    expect(addAll).toHaveBeenCalledOnce();
+    http.verify();
+});
+
+it('reports a shopping failure once and keeps the recipe open for retry', async () => {
+    const message = signal<string | null>(null);
+    const { host, fixture, http, addAll, close } = await renderDetailsAsync(recipe(), message);
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+    const add = button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST');
+    add.click();
+    message.set('PUBLIC_RECIPES.SHOPPING_ERROR');
+    fixture.detectChanges();
+    expect(error).toHaveBeenCalledExactlyOnceWith('RECIPE_DETAIL.SHOPPING_LIST_ERROR');
+    message.set(null);
+    fixture.detectChanges();
+    add.click();
+    expect(addAll).toHaveBeenCalledTimes(2);
+    expect(close).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledOnce();
+    http.verify();
+});
 
 it('allows a used recipe to pass its localized nested servings to the shopping list while editing stays unavailable', async () => {
     const { host, close, addAll, http } = await renderDetailsAsync(recipe());

@@ -75,6 +75,11 @@ those members in the same module as the matching interface to get this boost.
 Verify the implementation relationship in code. Explicit scopes, role
 exclusions and requests for tests keep their usual ranking.
 
+When looking for a backend read handler, name the full subject and any
+qualifier such as `archived`. Include `detail` or `id` for a single record.
+The ranking explanation shows `complete query subject` when the handler
+matches the compound subject and lookup type.
+
 Ranking-policy changes also require the focused .NET
 `SqliteWikiContextSearchTests` through change policy. Retrieval corpora and
 Node/.NET parity alone do not cover reader rejection and negative cases.

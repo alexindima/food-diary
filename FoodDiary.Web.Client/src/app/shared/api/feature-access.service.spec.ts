@@ -89,12 +89,14 @@ describe('feature visibility', () => {
         expect(await firstValueFrom(service.check('sample'))).toBe(false);
         http.expectNone(endpoint);
         user.set('one');
+        expect(service.pending()).toBe(true);
         const allowed = firstValueFrom(service.check('sample'));
         TestBed.tick();
         expect(visible()).toBe(false);
         http.expectOne({ method: 'GET', url: endpoint }).flush({ enabledFeatures: ['sample'] });
         await TestBed.inject(ApplicationRef).whenStable();
         expect(await allowed).toBe(true);
+        expect(service.pending()).toBe(false);
         expect(visible()).toBe(true);
         expect(service.enabled('unknown')()).toBe(false);
 

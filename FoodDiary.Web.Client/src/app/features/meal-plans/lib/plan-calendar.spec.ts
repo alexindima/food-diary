@@ -4,7 +4,7 @@ import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { MealPlan, MealPlanMeal } from '../models/meal-plan.data';
 import { planDayNumber, planDurationDays, plannedMealTypeFromStored, plannedServings } from '../models/meal-plan-values';
-import { currentNumber, dateSpan, DAYS_IN_WEEK, menuDays, shiftDay, totalOf } from './plan-calendar';
+import { currentNumber, dateSpan, DAYS_IN_WEEK, imageFor, menuDays, servingLabel, shiftDay, totalOf } from './plan-calendar';
 
 const firstDay = '2028-02-28';
 const leapDay = '2028-02-29';
@@ -36,6 +36,14 @@ const plan: MealPlan = {
 };
 
 describe('Meal plan calendar', () => {
+    it('avoids five-digit calendar years and keeps fractional servings localized', () => {
+        expect(shiftDay('9999-12-31', 1)).toBe('');
+        expect(imageFor({ ...meal, recipeImageUrl: ' https://example.org/lunch.png ' })).toBe('https://example.org/lunch.png');
+        const servings = 1.5;
+        expect(servingLabel(servings, 'ru-RU')).toBe('MEAL_PLANS.UI.SERVINGS_FEW');
+        expect(servingLabel(2, 'en')).toBe('MEAL_PLANS.UI.SERVINGS_MANY');
+    });
+
     it('maps the correct occurrence by date and plan row without filling missing days or modifying planned amounts', () => {
         const entry = {
             mealId: entityId<'meal'>('diary'),

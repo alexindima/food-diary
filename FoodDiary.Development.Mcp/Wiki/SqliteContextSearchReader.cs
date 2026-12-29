@@ -384,9 +384,9 @@ public sealed class SqliteContextSearchReader {
         CancellationToken cancellationToken,
         bool hasCompactFeatures,
         SqliteTransaction? transaction = null) {
+        // Short acronyms such as EF and AI must not match EffectiveFrom or Aisle.
         string match = string.Join(
             " OR ",
-            // Short acronyms such as EF and AI must not match EffectiveFrom or Aisle.
             queryTerms.Select(term => $"\"{term.Replace("\"", "\"\"", StringComparison.Ordinal)}\"{(term.Length > 2 ? "*" : string.Empty)}"));
         List<RawCandidate> candidates = [];
         // The ordinary projection keeps paths outside FTS content so recalling
@@ -642,7 +642,7 @@ public sealed class SqliteContextSearchReader {
                 LIMIT $limit;
                 """;
             (string subjectMatch, string subjectKind, int subjectLimit) = (consumers.Length, diagnostic) switch {
-                (> 0, _) => (string.Join(" OR ", consumers.Select(term => term.Contains('-', StringComparison.Ordinal)
+                ( > 0, _) => (string.Join(" OR ", consumers.Select(term => term.Contains('-', StringComparison.Ordinal)
                     ? $"body : \"selector {term}\"" : $"title : \"consumer {term}\"")), "query-document", candidateLimit),
                 (_, true) => ($"body : (\"{directQueryTerms[0]}\" AND \"{directQueryTerms[1]}\" AND (LogWarning OR LogError OR LogCritical))",
                     "code", Math.Min(identityCandidateLimit, 8)),
@@ -985,6 +985,9 @@ public sealed class SqliteContextSearchReader {
         foreach (string term in directTerms.Where(term => term is [.., 's'])) {
             subjectTerms.UnionWith(directTermVariants[term]);
         }
+        bool readIntent = changeType.ToLowerInvariant() is "backend" or "any" && !explicitlyRequestsTest &&
+            !requestsDocumentation && !requestsGuidance && !frontendIntent && !wikiIntent && negativeRoleGroups.Count == 0 &&
+            subjectTerms.Overlaps(["read", "get", "load", "fetch", "retrieve"]);
         // Expand only compact module roles here. FTS and the leading ranks keep the original query.
         HashSet<string> navigationRoleTerms = [with(terms, StringComparer.Ordinal)];
         if (terms.Contains("calculation")) { navigationRoleTerms.Add("calculator"); }
@@ -1324,8 +1327,8 @@ public sealed class SqliteContextSearchReader {
                 genericAffinity.IntegrationIntentTerms,
                 genericAffinity.IntegrationPathPrefixes,
                 genericAffinity.IntegrationScore);
+            // Moving a provider under its owner must not add a second layer bonus.
             bool excludesInfrastructureAffinity = excludesInfrastructureIntent ||
-                // Moving a provider under its owner must not add a second layer bonus.
                 (normalizedPath.StartsWith("modules/", StringComparison.Ordinal) &&
                     selectorPaths.Any(path => path.StartsWith("fooddiary.integrations/", StringComparison.Ordinal)));
             if (!excludesInfrastructureAffinity) {
@@ -1506,7 +1509,10 @@ public sealed class SqliteContextSearchReader {
                     matchedFileWords++;
                 }
             }
-            if (!matchedRankingPolicy && fileWords.Length >= 2 && matchedFileWords == fileWords.Length) {
+            if (readIntent && !isTest && roleIdentity.Length > 0 && HasCompleteReadSubject(fileWords, subjectTerms)) {
+                score += policy.DirectFileNameAffinity.ScorePerMatch;
+                reasons.Add("complete query subject");
+            } else if (!matchedRankingPolicy && fileWords.Length >= 2 && matchedFileWords == fileWords.Length) {
                 score += policy.DirectFileNameAffinity.ScorePerMatch;
                 reasons.Add("complete compound file identity");
             }
@@ -1723,6 +1729,27 @@ public sealed class SqliteContextSearchReader {
             }
         }
         return [.. selected.Select((candidate, index) => candidate with { Rank = index + 1 })];
+    }
+
+    // Keep this rule aligned with completeReadSubject in code-graph-path-layout.mjs.
+    private static bool HasCompleteReadSubject(string[] words, HashSet<string> subjects) {
+        if (words is not ["get", .., "query", "handler"]) { return false; }
+        int end = words.Length - 2;
+        bool lookup = subjects.Contains("id") || subjects.Contains("detail");
+        if (words is [.., "by", "id", "query", "handler"]) {
+            if (!lookup) { return false; }
+            end -= 2;
+        }
+        // Require a compound subject and an explicit match for every qualifier.
+        if (end < 3) { return false; }
+        for (int index = 1; index < end; index++) {
+            string word = words[index];
+            if (subjects.Contains(word)) { continue; }
+            if (lookup || word is not [.., 's'] || !GetEnglishMorphologicalVariants(word).Any(subjects.Contains)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // For short lists of identifiers, literal sources take precedence over

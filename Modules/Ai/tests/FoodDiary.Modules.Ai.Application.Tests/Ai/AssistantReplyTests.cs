@@ -213,11 +213,15 @@ public sealed class AssistantReplyTests {
         string context = JsonSerializer.Serialize(new {
             message = "Where should I start?",
             diary = new {
-                from = start, through = start.AddDays(6), loggedDays = 5, mealCount = 5,
+                from = start,
+                through = start.AddDays(6),
+                loggedDays = 5,
+                mealCount = 5,
                 frequentFoods = Array.Empty<string>(),
                 catalog = new[] { "Soup", "Beans", "Rice" }.Select((name, code) => new { code, name, unit = "g" }),
                 days = Enumerable.Range(0, 5).Select(i => new {
-                    date = start.AddDays(i), weekday = i < 4,
+                    date = start.AddDays(i),
+                    weekday = i < 4,
                     meals = new[] {
                         new {
                             type = "Lunch", items = i < 3 ? new[] { new[] { 0, 125 } } : [[2, 55], [1, 80]],
@@ -272,12 +276,19 @@ public sealed class AssistantReplyTests {
         string context = JsonSerializer.Serialize(new {
             message = "What is a useful change?",
             diary = new {
-                from = start, through = start.AddDays(27), loggedDays = 28, mealCount = 112,
-                frequentFoods = Array.Empty<string>(), catalog = new[] { new { code = 0, name = "Rice", unit = "g" } },
+                from = start,
+                through = start.AddDays(27),
+                loggedDays = 28,
+                mealCount = 112,
+                frequentFoods = Array.Empty<string>(),
+                catalog = new[] { new { code = 0, name = "Rice", unit = "g" } },
                 days = Enumerable.Range(0, 28).Select(i => new {
-                    date = start.AddDays(i), weekday = start.AddDays(i).DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday),
+                    date = start.AddDays(i),
+                    weekday = start.AddDays(i).DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday),
                     meals = Enumerable.Range(0, 4).Select(_ => new {
-                        type = "Lunch", items = new[] { new[] { 0, 125 } }, totals = new double?[] { 200, 2, 1.3, 35, null },
+                        type = "Lunch",
+                        items = new[] { new[] { 0, 125 } },
+                        totals = new double?[] { 200, 2, 1.3, 35, null },
                     }),
                 }),
             },
@@ -301,8 +312,10 @@ public sealed class AssistantReplyTests {
         var profile = new UserAiProfileModel((UserId)_request.Owner, "en", 1, 1, HasAcceptedAiConsent: false, HasAssignedPremium: true);
         _profiles.GetAiProfileAsync((UserId)_request.Owner, Arg.Any<CancellationToken>())
             .Returns(Result.Success(profile), Result.Success(profile with {
-                HasAcceptedAiConsent = true, HasAssignedPremium = false,
-                PremiumTrialStartedAtUtc = DateTime.UnixEpoch, PremiumTrialEndsAtUtc = DateTime.UnixEpoch.AddDays(7),
+                HasAcceptedAiConsent = true,
+                HasAssignedPremium = false,
+                PremiumTrialStartedAtUtc = DateTime.UnixEpoch,
+                PremiumTrialEndsAtUtc = DateTime.UnixEpoch.AddDays(7),
             }));
         Assert.Equal("unavailable", (await _handler.Handle(_request, CancellationToken.None)).Failure);
         Assert.Equal("unavailable", (await _handler.Handle(_request, CancellationToken.None)).Failure);

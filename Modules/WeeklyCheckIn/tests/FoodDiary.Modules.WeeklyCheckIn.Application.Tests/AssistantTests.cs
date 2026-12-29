@@ -49,7 +49,9 @@ public sealed class AssistantTests {
         _clock.GetUtcNow().Returns(new DateTimeOffset(Monday));
         _options = new AssistantOptions {
             DiaryEnabled = true,
-            MemoryEnabled = true, ActionsEnabled = true, InitiativesEnabled = true,
+            MemoryEnabled = true,
+            ActionsEnabled = true,
+            InitiativesEnabled = true,
         };
         _profiles.LockAsync(_owner, Arg.Any<CancellationToken>()).Returns(_ => _profile);
         _profiles.ReadAsync(_owner, Arg.Any<CancellationToken>()).Returns(_ => _profile);

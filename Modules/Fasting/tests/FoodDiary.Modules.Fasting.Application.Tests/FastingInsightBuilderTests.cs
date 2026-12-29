@@ -16,7 +16,9 @@ public sealed class FastingInsightBuilderTests {
     public void BuildAlerts_EatingPeriods_DoNotPromptAboutOngoingFasting(FastingOccurrenceKind kind) {
         FastingOccurrenceAnalysis row = CreateAnalysis(24, 1, 1, ["dizziness"]);
         FastingOccurrenceReadModel eating = row.Occurrence with {
-            Kind = kind, Status = FastingOccurrenceStatus.Active, EndedAtUtc = null,
+            Kind = kind,
+            Status = FastingOccurrenceStatus.Active,
+            EndedAtUtc = null,
         };
 
         Assert.Empty(FastingInsightBuilder.BuildAlerts(eating, latestCheckIn: null, FixedNow));
@@ -35,7 +37,8 @@ public sealed class FastingInsightBuilderTests {
             FastingOccurrenceAnalysis row = CreateAnalysis(8, 5, 5, ["headache"]);
             return row with {
                 Occurrence = row.Occurrence with {
-                    Kind = kind, Status = status,
+                    Kind = kind,
+                    Status = status,
                     EndedAtUtc = status is FastingOccurrenceStatus.Active or FastingOccurrenceStatus.Scheduled ? null : FixedNow,
                 },
             };
@@ -55,7 +58,8 @@ public sealed class FastingInsightBuilderTests {
             FastingOccurrenceAnalysis row = CreateAnalysis(36, 5, 5, []);
             return row with {
                 Occurrence = row.Occurrence with {
-                    Status = FastingOccurrenceStatus.Interrupted, StartedAtUtc = FixedNow.AddHours(-12),
+                    Status = FastingOccurrenceStatus.Interrupted,
+                    StartedAtUtc = FixedNow.AddHours(-12),
                 },
             };
         }

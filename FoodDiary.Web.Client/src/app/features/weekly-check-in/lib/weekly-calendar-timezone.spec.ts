@@ -61,6 +61,15 @@ describe('weekly goal calendar boundaries in the active timezone', () => {
 });
 
 describe('weekly reminder time zone offsets', () => {
+    it('uses a neutral offset when the formatter omits the zone name', () => {
+        const parts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValueOnce([{ type: 'hour', value: '10' }]);
+        try {
+            expect(reminderOffsetMinutes('Europe/Berlin', new Date('2026-03-01T09:00:00Z'))).toBe(0);
+        } finally {
+            parts.mockRestore();
+        }
+    });
+
     it.each([
         { zone: 'UTC', at: '2026-03-01T12:00:00Z', minutes: 0 },
         { zone: 'Asia/Kathmandu', at: '2026-03-01T12:00:00Z', minutes: 345 },

@@ -508,3 +508,20 @@ describe('RecipeCardComponent nutrition completeness', () => {
         },
     );
 });
+
+describe('Recipe card nutrition fallback', () => {
+    it('shows zero macros for an unavailable serving basis', async () => {
+        const { fixture, component } = await setupRecipeCardAsync();
+        fixture.componentRef.setInput('recipe', {
+            ...MOCK_RECIPE,
+            servings: 0,
+            totalProteins: null,
+            totalFats: null,
+            totalCarbs: null,
+            totalFiber: null,
+            totalAlcohol: null,
+        });
+        fixture.detectChanges();
+        expect(component['nutrition']()).toEqual({ proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 });
+    });
+});

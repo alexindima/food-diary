@@ -161,6 +161,19 @@ describe('HydrationCardComponent context changes and details', () => {
     });
 });
 
+it('returns focus to the card when loading replaces the history trigger during dismissal', async () => {
+    const { fixture } = await setupComponentAsync();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    getButton(host, '.hydration-card__history').click();
+    fixture.detectChanges();
+    getButton(host, '.hydration-history__nav').click();
+    fixture.componentRef.setInput('isLoading', true);
+    fixture.detectChanges();
+    expect(host.querySelector('fd-hydration-history')).toBeNull();
+    expect(host.ownerDocument.activeElement).toBe(host.querySelector('.hydration-card'));
+});
+
 function confirmEntry(fixture: ComponentFixture<HydrationCardComponent>, id: string): void {
     fixture.componentRef.setInput('undoEntryId', id);
     fixture.componentRef.setInput('isLoading', false);

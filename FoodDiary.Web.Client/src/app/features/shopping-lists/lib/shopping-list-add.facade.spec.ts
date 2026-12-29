@@ -53,6 +53,108 @@ beforeEach(() => {
 });
 describe('reviewed shopping suggestions', () => {
     const items = [{ name: 'Canned beans', amountText: 'one can' }];
+    it('requires sign-in and leaves no preview after cancelling the picker', async () => {
+        authenticated.set(false);
+        await facade.previewAsync();
+        expect(api.getSelectionPage).not.toHaveBeenCalled();
+        authenticated.set(true);
+        dialogs.open.mockReturnValue({ afterClosed: () => of(undefined) });
+        await facade.previewAsync();
+        expect(facade.previewTarget()).toBeNull();
+        expect(facade.message()).toBeNull();
+        expect(facade.busy()).toBe(false);
+        expect(api.getById).not.toHaveBeenCalled();
+    });
+
+    it.each(['different list', 'empty revision', 'read failure'])('rejects a preview after %s', async scenario => {
+        dialogs.open.mockReturnValue({ afterClosed: () => of({ id: list.id, name: list.name }) });
+        const wrong = { ...list, id: entityId<'shopping-list'>('other') };
+        api.getById.mockReturnValue(
+            scenario === 'read failure'
+                ? throwError(() => new Error('Offline'))
+                : of(scenario === 'different list' ? wrong : { ...list, revision: '   ' }),
+        );
+        await facade.previewAsync();
+        expect(facade.previewTarget()).toBeNull();
+        expect(facade.message()).toBe('PUBLIC_RECIPES.SHOPPING_ERROR');
+        await facade.confirmAsync(items, 'suggestion-1');
+        expect(api.append).not.toHaveBeenCalled();
+    });
+
+    it.each(['success', 'failure'])('discards a stale preview %s after switching suggestions', async result => {
+        dialogs.open.mockReturnValue({ afterClosed: () => of({ id: list.id, name: list.name }) });
+        const pending = new Subject<ShoppingList>();
+        api.getById.mockReturnValue(pending);
+        const read = facade.previewAsync();
+        await vi.waitFor(() => {
+            expect(pending.observed).toBe(true);
+        });
+        if (result === 'success') {
+            pending.next(list);
+        } else {
+            pending.error(new Error('Offline'));
+        }
+        facade.setScope('next', 'New shopping list');
+        await read;
+        expect(facade.message()).toBeNull();
+        expect(facade.previewTarget()).toBeNull();
+        expect(facade.busy()).toBe(false);
+    });
+
+    it('does not carry a confirmation error into a different suggestion', async () => {
+        const pending = new Subject<ShoppingList>();
+        api.create.mockReturnValue(pending);
+        await facade.previewAsync();
+        const saved = facade.confirmAsync(items, 'suggestion-1');
+        expect(pending.observed).toBe(true);
+        facade.setScope('next', 'New shopping list');
+        await saved;
+        expect(pending.observed).toBe(false);
+        expect(facade.message()).toBeNull();
+        expect(facade.confirmed()).toBe(false);
+    });
+});
+
+describe('shopping suggestion confirmation', () => {
+    const items = [{ name: 'Canned beans', amountText: 'one can' }];
+    it.each([
+        ['new list', 'suggestion change'],
+        ['existing list', 'suggestion change'],
+        ['new list', 'logout'],
+        ['existing list', 'logout'],
+    ])('drops a successful %s confirmation after %s', async (destination, transition) => {
+        const response = new Subject<ShoppingList>();
+        if (destination === 'existing list') {
+            dialogs.open.mockReturnValue({ afterClosed: () => of({ id: list.id, name: list.name }) });
+            api.append.mockReturnValue(response);
+        } else {
+            api.create.mockReturnValue(response);
+        }
+        await facade.previewAsync();
+        const saved = facade.confirmAsync(items, 'suggestion-1');
+        expect(response.observed).toBe(true);
+        response.next(list);
+        if (transition === 'logout') {
+            authenticated.set(false);
+            TestBed.tick();
+        } else {
+            facade.setScope('suggestion-2', 'New shopping list');
+        }
+        await saved;
+        expect(facade.confirmed()).toBe(false);
+        expect(facade.previewTarget()).toBeNull();
+        expect(facade.message()).toBeNull();
+    });
+
+    it('does not invent a version for a destination without a reviewed revision', async () => {
+        facade.previewTarget.set({ id: list.id, name: list.name });
+        api.append.mockReturnValue(throwError(() => new Error('Revision required')));
+        await facade.confirmAsync(items, 'suggestion-1');
+        expect(api.append).toHaveBeenCalledExactlyOnceWith(list.id, '', items, 'suggestion-1');
+        expect(facade.confirmed()).toBe(false);
+        expect(facade.previewTarget()).toBeNull();
+    });
+
     it('does not write on preview and sends the original revision once on double confirmation', async () => {
         dialogs.open.mockReturnValue({ afterClosed: () => of({ id: list.id, name: list.name }) });
         const pending = new Subject<ShoppingList>();

@@ -12,6 +12,7 @@ import { requiredItem } from '../../../../testing/required-item';
 import { RecipeService } from '../api/recipe.service';
 import { RecipeNavigationService } from '../lib/recipe-navigation.service';
 import { recipeResolver } from './recipe.resolver';
+import { recipeCopyResolver } from './recipe-copy.resolver';
 
 @Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class RecipeDestination {}
@@ -52,6 +53,7 @@ describe('recipeResolver', () => {
     });
 
     it.each([
+        { response: of({ ...recipe, usageCount: 1, steps: [{ ingredients: [{ kind: 'legacy' }] }] }), key: 'EDIT_IN_USE' },
         { response: of(null), key: 'EDIT_UNAVAILABLE' },
         { response: of({ ...recipe, isOwnedByCurrentUser: false }), key: 'EDIT_UNAVAILABLE' },
         { response: throwError(() => new HttpErrorResponse({ status: HttpStatusCode.NotFound })), key: 'EDIT_UNAVAILABLE' },
@@ -82,5 +84,53 @@ describe('recipeResolver', () => {
         await vi.waitFor(() => {
             expect(TestBed.inject(Router).url).toBe('/recipes/r1/copy?scope=recent');
         });
+    });
+});
+
+describe('Recipe copy access', () => {
+    it.each([
+        { path: 'missing', error: false },
+        { path: 'r1/copy', error: true },
+        { path: 'r2/copy', error: false },
+    ])('rejects $path before entering the copy editor', async ({ path, error }) => {
+        const getById = vi.fn(() =>
+            error ? throwError(() => new Error('unavailable')) : of({ ...recipe, isOwnedByCurrentUser: false, visibility: 'Private' }),
+        );
+        TestBed.configureTestingModule({
+            providers: [
+                provideRouter([
+                    { path: 'recipes', component: RecipeDestination },
+                    { path: 'recipes/missing', component: RecipeDestination, resolve: { recipe: recipeCopyResolver } },
+                    { path: 'recipes/:id/copy', component: RecipeDestination, resolve: { recipe: recipeCopyResolver } },
+                ]),
+                { provide: RecipeService, useValue: { getById } },
+                { provide: TranslateService, useValue: { instant: (key: string): string => key } },
+            ],
+        });
+        await RouterTestingHarness.create(`/recipes/${path}?scope=recent`);
+        expect(getById).toHaveBeenCalledTimes(path === 'missing' ? 0 : 1);
+        expect(TestBed.inject(Router).url).toBe(list);
+    });
+    it('keeps a copy prompt inert after the recipe list filters change', async () => {
+        TestBed.configureTestingModule({
+            providers: [
+                provideRouter([
+                    { path: 'recipes', component: RecipeDestination },
+                    { path: 'recipes/:id/edit', component: RecipeDestination, resolve: { recipe: recipeResolver } },
+                ]),
+                { provide: RecipeService, useValue: { getForEdit: vi.fn().mockReturnValue(of({ ...recipe, usageCount: 1 })) } },
+                { provide: TranslateService, useValue: { instant: (key: string): string => key } },
+            ],
+        });
+        const harness = await RouterTestingHarness.create(list);
+        await harness.navigateByUrl(edit);
+        const toast = TestBed.inject(FdUiToastService);
+        const notice = requiredItem(toast.toasts(), 0);
+        const router = TestBed.inject(Router);
+        const changed = '/recipes?scope=own';
+        vi.spyOn(router, 'url', 'get').mockReturnValue(changed);
+        const copy = vi.spyOn(TestBed.inject(RecipeNavigationService), 'navigateToRecipeCopyAsync');
+        toast.triggerAction(notice.id);
+        expect(copy).not.toHaveBeenCalled();
     });
 });

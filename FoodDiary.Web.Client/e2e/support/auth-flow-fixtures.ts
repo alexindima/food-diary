@@ -3,6 +3,7 @@ import { expect, type Page, type WebSocketRoute } from '@playwright/test';
 
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import { consentingPrivacyFixture, userFixture } from '../../src/testing/api-fixtures';
+import { createEnabledFeatures } from './client-api-fixtures';
 import { jsonFixture, OpenApiFixtures } from './openapi-fixtures.mjs';
 
 const RECORD_SEPARATOR = '\u001E';
@@ -118,6 +119,7 @@ export async function installClientAuthApiAsync(
             '/api/v1/auth/facebook/configuration': () => ({ enabled: false }),
             '/api/v1/auth/facebook/status': () => ({ enabled: false, linked: false }),
             '/api/v1/auth/telegram/configuration': () => ({ loginEnabled: true, registrationEnabled: true, oidcEnabled: true }),
+            '/api/v1/features': createEnabledFeatures,
             '/api/v1/users/privacy': consentingPrivacyFixture,
             '/api/v1/users/info': () => {
                 state.profileRequests++;

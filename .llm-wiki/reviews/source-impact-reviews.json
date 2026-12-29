@@ -213,8 +213,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "0d998e177b8ec6295145cbfbb512d2468452aa3c05adf865d1b3906c356bcd5a",
-          "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
+          "sha256": "3cb52fdf5ab0e73d1a1408bb7e82d4a2b1c90b5faba552e80cbbbe710f7aa942",
+          "reviewReason": "Four new dialog specs remove the dashboard setup, two fasting dialogs and plan shopping from the missing-spec list. The drift checks and removal criteria are unchanged."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -227,10 +227,10 @@
           "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
         }
       ],
-      "reason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:53:01.7964411Z"
+      "reason": "Four new dialog specs remove the dashboard setup, two fasting dialogs and plan shopping from the missing-spec list. The drift checks and removal criteria are unchanged.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:37.5398018Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -318,8 +318,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "f289fd78b080763a162ced2857bc8045a9c213f64da63b7fd7d8ede26e1b1253",
-          "reviewReason": "The regenerated index includes the fd-catalog-portion and fd-catalog-balance selectors with their templates and adjacent specs. The component, translation and consumer views still use the same schema and generator. The page describes these queries without pinning component counts."
+          "sha256": "2e3bd74e7364d2c37bf34d31f9131d94e16c1bb89918457d264044c3d5aa996a",
+          "reviewReason": "The dialog spec links and the count of 247 components without direct specs match the new dashboard, fasting and plan tests. Component contracts are unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -327,10 +327,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The regenerated index includes the fd-catalog-portion and fd-catalog-balance selectors with their templates and adjacent specs. The component, translation and consumer views still use the same schema and generator. The page describes these queries without pinning component counts.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:49:32.6481519Z"
+      "reason": "The dialog spec links and the count of 247 components without direct specs match the new dashboard, fasting and plan tests. Component contracts are unchanged.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:38.2017036Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,14 +406,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "ae66dc2112f3a4d2e17b628f3b1cfd93350b88e92a600c3021a8b29d8a4a7516",
-          "reviewReason": "The refreshed indexes cover 1166 critical symbols with 69 lacking indexed references. RecipeStepInputValidator inherits six test file references through CreateRecipeCommandValidator and UpdateRecipeCommandValidator. The page now explains how the index reports inherited references."
+          "sha256": "3d8db38c42c2f12a710b5587e00d9d9e46aee82bcfa22f440d8f57a70c7a5fac",
+          "reviewReason": "Checked the recalculated line, decision and risk counts for the SQLite reader, formatted backend code and client simplifications. The metric definitions and interpretation are unchanged."
         }
       ],
-      "reason": "The refreshed indexes cover 1166 critical symbols with 69 lacking indexed references. RecipeStepInputValidator inherits six test file references through CreateRecipeCommandValidator and UpdateRecipeCommandValidator. The page now explains how the index reports inherited references.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:53:02.4057176Z"
+      "reason": "Checked the recalculated line, decision and risk counts for the SQLite reader, formatted backend code and client simplifications. The metric definitions and interpretation are unchanged.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:38.7783073Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -468,8 +468,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a5894f8f8efa16205014a95c471553efeffea21876138cf13017fe659baea33d",
-          "reviewReason": "The inventory now includes AssistantService and OpenAiFoodClient.Assistant as network policy candidates. AiProviderRegistration still wires both clients. The inventory retains 20 Compose services, 18 hosted workers and 26 recurring registrations. Existing topology queries and their scope remain accurate."
+          "sha256": "9ad4786727198df99bdf8155793098ed4ef757f06234c65c01c8dbdbb4a95dcd",
+          "reviewReason": "Only the source fingerprint changed. The host, route, integration and worker relationships in the topology are identical."
         },
         {
           "path": "docker-compose.yml",
@@ -492,10 +492,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The inventory now includes AssistantService and OpenAiFoodClient.Assistant as network policy candidates. AiProviderRegistration still wires both clients. The inventory retains 20 Compose services, 18 hosted workers and 26 recurring registrations. Existing topology queries and their scope remain accurate.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:50:07.4650423Z"
+      "reason": "Only the source fingerprint changed. The host, route, integration and worker relationships in the topology are identical.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:39.0890398Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -628,8 +628,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "0d998e177b8ec6295145cbfbb512d2468452aa3c05adf865d1b3906c356bcd5a",
-          "reviewReason": "WeeklyCheckIn fan-out rose from six to eight after adding the feature rollout and USDA contracts. Dependencies remain within the matrix. CatalogPortionComponent has no static consumers because catalog-diary.facade.ts loads it dynamically. Both candidates fit the existing investigation procedure."
+          "sha256": "3cb52fdf5ab0e73d1a1408bb7e82d4a2b1c90b5faba552e80cbbbe710f7aa942",
+          "reviewReason": "Four new dialog specs remove the dashboard setup, two fasting dialogs and plan shopping from the missing-spec list. The drift checks and removal criteria are unchanged."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -642,10 +642,10 @@
           "reviewReason": "The matrix now shares expected production references and includes the Usda contract for weekly analysis and test consumers. The matching health report preserves the documented review of drift, candidates and test coverage."
         }
       ],
-      "reason": "WeeklyCheckIn fan-out rose from six to eight after adding the feature rollout and USDA contracts. Dependencies remain within the matrix. CatalogPortionComponent has no static consumers because catalog-diary.facade.ts loads it dynamically. Both candidates fit the existing investigation procedure.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:53:02.8063314Z"
+      "reason": "Four new dialog specs remove the dashboard setup, two fasting dialogs and plan shopping from the missing-spec list. The drift checks and removal criteria are unchanged.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:37.8301451Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -659,14 +659,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "821eb1844dc376b706b59d817e81f60c8c7aee0109da67398b212928afa77e1e",
-          "reviewReason": "Compared incremental projection rows with a forced rebuild. Symbols, reference identity, typed edges and duplicate handling preserve the contract review evidence."
+          "sha256": "f4540c1f6d24916df65f264a18b3193bc18e7d5ace12895936ed456d3a844c1e",
+          "reviewReason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls."
         }
       ],
-      "reason": "Compared incremental projection rows with a forced rebuild. Symbols, reference identity, typed edges and duplicate handling preserve the contract review evidence.",
-      "baseRef": "e29e3b6af7",
-      "gitHead": "b11e192c7ef45c236fbdb6254df5d30d420f2348",
-      "reviewedAtUtc": "2026-12-28T14:29:03.7064647Z"
+      "reason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:39.7271981Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -1020,8 +1020,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "821eb1844dc376b706b59d817e81f60c8c7aee0109da67398b212928afa77e1e",
-          "reviewReason": "Focused component navigation skips incidental server links without widening scope. Navigation may repeat once after a stable Git recheck. Publication remains serialized, full test plans run once, and the existing cache key and freshness guarantees still apply."
+          "sha256": "f4540c1f6d24916df65f264a18b3193bc18e7d5ace12895936ed456d3a844c1e",
+          "reviewReason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls."
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
@@ -1034,10 +1034,10 @@
           "reviewReason": "Focused component navigation skips incidental server links without widening scope. Navigation may repeat once after a stable Git recheck. Publication remains serialized, full test plans run once, and the existing cache key and freshness guarantees still apply."
         }
       ],
-      "reason": "Focused component navigation skips incidental server links without widening scope. Navigation may repeat once after a stable Git recheck. Publication remains serialized, full test plans run once, and the existing cache key and freshness guarantees still apply.",
-      "baseRef": "e29e3b6af7",
-      "gitHead": "d894302f7766e9d16076e83235d8c9107ab1a792",
-      "reviewedAtUtc": "2026-12-28T14:51:52.5298224Z"
+      "reason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:40.0736807Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1172,8 +1172,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "821eb1844dc376b706b59d817e81f60c8c7aee0109da67398b212928afa77e1e",
-          "reviewReason": "The graph now retains unchanged child rows on small edits. Impact queries still read the same typed edge keys and evidence under the same transaction."
+          "sha256": "f4540c1f6d24916df65f264a18b3193bc18e7d5ace12895936ed456d3a844c1e",
+          "reviewReason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1186,10 +1186,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The graph now retains unchanged child rows on small edits. Impact queries still read the same typed edge keys and evidence under the same transaction.",
-      "baseRef": "e29e3b6af7",
-      "gitHead": "b11e192c7ef45c236fbdb6254df5d30d420f2348",
-      "reviewedAtUtc": "2026-12-28T14:29:05.2719333Z"
+      "reason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:40.4374639Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1290,8 +1290,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "bd5b8c466b5376e39f4d2acb1cd1e2a7bb48cde6262e56540b246439f9305767",
-          "reviewReason": "Independent TypeScript batches share the existing byte budget. The single-process command path still owns its timeout, cancellation, and output limit. Index generator ordering and transaction recovery are unchanged."
+          "sha256": "d463cd310a0f775260e4cf1483930ab95087675302f1fe8a349c3d0fe55e92e4",
+          "reviewReason": "New cases check qualified read subjects and list versus detail intent in the existing Node test suite. Pipeline phases, caching and regression thresholds are unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph-process.mjs",
@@ -1344,10 +1344,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Reader reuse checks source identity and complete search projections. Explicit recovery, generation ordering, index publication and verification receipts are unchanged.",
-      "baseRef": "c8106d0993",
-      "gitHead": "db27a8b11282952b6d1f04205969101fac70286e",
-      "reviewedAtUtc": "2026-12-28T03:38:47.1504644Z"
+      "reason": "New cases check qualified read subjects and list versus detail intent in the existing Node test suite. Pipeline phases, caching and regression thresholds are unchanged.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:41.1927023Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1559,8 +1559,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "821eb1844dc376b706b59d817e81f60c8c7aee0109da67398b212928afa77e1e",
-          "reviewReason": "The optional writer profile adds a row count and timing. The request telemetry keeps only allowlisted stages and error codes and persists no query text or source bodies."
+          "sha256": "f4540c1f6d24916df65f264a18b3193bc18e7d5ace12895936ed456d3a844c1e",
+          "reviewReason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -1578,10 +1578,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The no-store public recipe search accepts calorie and macro limits in the POST body. The separate assistant provider checks CanTransferAsync before dispatch and disables storage for generation. The four indexed transfer leads omit that call, so reviewing actual provider code remains necessary.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:52:49.3825724Z"
+      "reason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:40.8172506Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1787,8 +1787,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a5894f8f8efa16205014a95c471553efeffea21876138cf13017fe659baea33d",
-          "reviewReason": "The assistant has a separate 60-second client with redirects and cookies disabled. Transfer permission is rechecked before counting or generation. WeeklyAnalysisStore checks reservations by owner and week. No recurring job was added. The existing workflow still requires runtime evidence for delivery and routing."
+          "sha256": "9ad4786727198df99bdf8155793098ed4ef757f06234c65c01c8dbdbb4a95dcd",
+          "reviewReason": "Only the source fingerprint changed. The host, route, integration and worker relationships in the topology are identical."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1801,10 +1801,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The assistant has a separate 60-second client with redirects and cookies disabled. Transfer permission is rechecked before counting or generation. WeeklyAnalysisStore checks reservations by owner and week. No recurring job was added. The existing workflow still requires runtime evidence for delivery and routing.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:50:08.0606553Z"
+      "reason": "Only the source fingerprint changed. The host, route, integration and worker relationships in the topology are identical.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:39.4683656Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2281,19 +2281,19 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "bd5b8c466b5376e39f4d2acb1cd1e2a7bb48cde6262e56540b246439f9305767",
-          "reviewReason": "The writer drains local parsers before staging larger batches. The tests exercise the shared output ceiling, rollback, missing mirrors and final publication checks. The repair and ownership commands retain their previous meaning."
+          "sha256": "d463cd310a0f775260e4cf1483930ab95087675302f1fe8a349c3d0fe55e92e4",
+          "reviewReason": "Compound read subjects use the existing file-name weight once. The added tests cover missing qualifiers and detail intent. Reader recovery, corpus selection and evaluation thresholds are unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "821eb1844dc376b706b59d817e81f60c8c7aee0109da67398b212928afa77e1e",
-          "reviewReason": "Incremental reconciliation preserves the graph schema, repair fallback and post-commit dependency checks. Full builds and the existing diagnostic commands are still available."
+          "sha256": "f4540c1f6d24916df65f264a18b3193bc18e7d5ace12895936ed456d3a844c1e",
+          "reviewReason": "Compound read subjects use the existing file-name weight once. The added tests cover missing qualifiers and detail intent. Reader recovery, corpus selection and evaluation thresholds are unchanged."
         }
       ],
-      "reason": "Incremental reconciliation preserves the graph schema, repair fallback and post-commit dependency checks. Full builds and the existing diagnostic commands are still available.",
-      "baseRef": "e29e3b6af7",
-      "gitHead": "b11e192c7ef45c236fbdb6254df5d30d420f2348",
-      "reviewedAtUtc": "2026-12-28T14:29:08.4711324Z"
+      "reason": "Compound read subjects use the existing file-name weight once. The added tests cover missing qualifiers and detail intent. Reader recovery, corpus selection and evaluation thresholds are unchanged.",
+      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
+      "reviewedAtUtc": "2026-12-29T14:37:41.5720946Z"
     }
   ]
 }

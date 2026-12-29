@@ -30,7 +30,11 @@ public sealed class WeeklyCheckInHttpMappingsTests {
         var past = new AnalysisSummary(Guid.NewGuid(), Trial: false, "insufficient", monday, monday.AddDays(6),
             start, start.AddDays(7), "UTC", Viewed: false) { LoggedDays = 6, ComparableDays = 3 };
         AnalysisSummary failed = past with {
-            Id = Guid.NewGuid(), Status = "unavailable", FailureReason = "input_limit", LoggedDays = null, ComparableDays = null,
+            Id = Guid.NewGuid(),
+            Status = "unavailable",
+            FailureReason = "input_limit",
+            LoggedDays = null,
+            ComparableDays = null,
         };
         var page = new AnalysisHistory(Selected: null, Trial: null, TrialLoggedDays: null, [past, failed],
             NextBefore: null, "available") { ExpectingReport = true };

@@ -1,9 +1,10 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { type Observable, of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
@@ -12,7 +13,7 @@ import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { type MealPlanDiaryEntry, MealPlanDiaryFacade } from '../lib/meal-plan-diary.facade';
-import { plannedMealTypeFromStored, plannedServings } from '../models/meal-plan-values';
+import { plannedMealTypeFromStored, plannedServingsFromStored } from '../models/meal-plan-values';
 import { PlanEntryDialogComponent, type PlanEntryDialogData } from './plan-entry-dialog';
 
 const saved: MealPlanDiaryEntry = {
@@ -28,7 +29,9 @@ const saved: MealPlanDiaryEntry = {
     carbsPerServing: null,
 };
 
-function openDialog(entry: MealPlanDiaryEntry | null): {
+type EntryHarness = {
+    descriptionAsync: () => Promise<string>;
+    submit: () => void;
     nutrition: () => string[];
     decrease: () => void;
     click: (key: string) => void;
@@ -36,13 +39,11 @@ function openDialog(entry: MealPlanDiaryEntry | null): {
     remove: Mock<MealPlanDiaryFacade['remove']>;
     close: Mock;
     toast: { success: Mock; error: Mock };
-} {
-    const save = vi.fn<MealPlanDiaryFacade['save']>();
-    const remove = vi.fn<MealPlanDiaryFacade['remove']>();
-    const close = vi.fn();
-    const toast = { success: vi.fn(), error: vi.fn() };
-    const data: PlanEntryDialogData = {
-        date: saved.date,
+};
+
+function entryData(entry: MealPlanDiaryEntry | null, date: string, servings: number): PlanEntryDialogData {
+    return {
+        date,
         caption: 'Today',
         readonly: false,
         meal: {
@@ -52,13 +53,21 @@ function openDialog(entry: MealPlanDiaryEntry | null): {
             mealTypeKey: 'MEAL_PLANS.MEAL_TYPE.LUNCH',
             image: 'assets/images/meal-plans/plate-0.svg',
             servingLabel: 'MEAL_PLANS.UI.SERVINGS_FEW',
-            servings: plannedServings(2),
+            servings: plannedServingsFromStored(servings),
             calories: 800,
             nutritionItems: [{ value: 800, prefix: '', unitKey: 'GENERAL.UNITS.KCAL' }],
             comparison: null,
             entry,
         },
     };
+}
+
+function openDialog(entry: MealPlanDiaryEntry | null, date: string = saved.date, servings = 2, missingRecipe = false): EntryHarness {
+    const save = vi.fn<MealPlanDiaryFacade['save']>();
+    const remove = vi.fn<MealPlanDiaryFacade['remove']>();
+    const close = vi.fn();
+    const toast = { success: vi.fn(), error: vi.fn() };
+    const data = entryData(entry, date, servings);
     TestBed.configureTestingModule({
         imports: [PlanEntryDialogComponent],
         providers: [
@@ -67,7 +76,21 @@ function openDialog(entry: MealPlanDiaryEntry | null): {
             { provide: FdUiDialogRef, useValue: { close, acquireDismissalLock: (): Mock => vi.fn() } },
             { provide: FdUiToastService, useValue: toast },
             { provide: MealPlanDiaryFacade, useValue: { save, remove } },
-            { provide: RECIPE_LOOKUP, useValue: { getById: (): Observable<null> => of(null) } },
+            {
+                provide: RECIPE_LOOKUP,
+                useValue: {
+                    getById: vi.fn().mockReturnValue(
+                        missingRecipe
+                            ? throwError(() => new Error('Unavailable recipe'))
+                            : of({
+                                  steps: [
+                                      { ingredients: [{ productName: 'Rice' }, { nestedRecipeName: 'Sauce' }] },
+                                      { ingredients: [{ textName: 'Salt' }, { productName: 'Rice' }, {}] },
+                                  ],
+                              }),
+                    ),
+                },
+            },
         ],
     });
     const fixture = TestBed.createComponent(PlanEntryDialogComponent);
@@ -86,6 +109,14 @@ function openDialog(entry: MealPlanDiaryEntry | null): {
             button.click();
             fixture.detectChanges();
         },
+        descriptionAsync: async (): Promise<string> => {
+            await fixture.whenStable();
+            fixture.detectChanges();
+            return host.querySelector('.dish p')?.textContent ?? '';
+        },
+        submit: (): void => {
+            fixture.debugElement.query(By.css('[fdUiDialogFooter] fd-ui-button:last-child')).triggerEventHandler('click');
+        },
         nutrition: (): string[] => Array.from(host.querySelectorAll('.nutrition strong'), element => element.textContent.trim()),
         decrease: (): void => {
             requiredItem(host.querySelectorAll<HTMLButtonElement>('.step button'), 0).click();
@@ -95,6 +126,33 @@ function openDialog(entry: MealPlanDiaryEntry | null): {
 }
 
 describe('PlanEntryDialogComponent', () => {
+    it('preserves calories for a legacy zero portion and omits ingredients if lookup fails', async () => {
+        const dialog = openDialog(null, saved.date, 0, true);
+        await expect(dialog.descriptionAsync()).resolves.toBe('');
+        expect(dialog.nutrition()).toEqual(['800 GENERAL.UNITS.KCAL']);
+        dialog.decrease();
+        expect(dialog.nutrition()).toEqual(['400 GENERAL.UNITS.KCAL']);
+    });
+    it('shows ingredient names once across steps and ignores a second submission while saving', async () => {
+        const dialog = openDialog(null);
+        await expect(dialog.descriptionAsync()).resolves.toBe('Rice, Sauce, Salt');
+        const pending = new Subject<MealPlanDiaryEntry>();
+        dialog.save.mockReturnValue(pending);
+        dialog.click('ADD');
+        dialog.submit();
+        expect(dialog.save).toHaveBeenCalledOnce();
+        pending.next(saved);
+        pending.complete();
+        expect(dialog.close).toHaveBeenCalledExactlyOnceWith('reloadDiary');
+    });
+
+    it('does not write when no calendar date is available', () => {
+        const dialog = openDialog(null, '');
+        dialog.click('ADD');
+        expect(dialog.save).not.toHaveBeenCalled();
+        expect(dialog.close).not.toHaveBeenCalled();
+    });
+
     it('scales an existing portion from its saved recipe, including zeros and excluding unknown values', () => {
         const dialog = openDialog(saved);
         expect(dialog.nutrition()).toEqual(['200 GENERAL.UNITS.KCAL', '12 GENERAL.UNITS.G', '0 GENERAL.UNITS.G']);

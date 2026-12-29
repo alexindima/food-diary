@@ -1,3 +1,5 @@
+import type { EnabledFeaturesHttpResponse } from '../../src/app/shared/api/sdk/generated/model/enabled-features-http-response';
+import type { PlannedIngredientHttpResponse } from '../../src/app/shared/api/sdk/generated/model/planned-ingredient-http-response';
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import type { ShoppingListOverview } from '../../src/app/shared/models/shopping-list.data';
 import type { WaistHistoryPageSummary } from '../../src/app/shared/models/waist-entry.data';
@@ -33,7 +35,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/users/privacy', createResponse: consentingPrivacyFixture },
     { path: '/users/info', createResponse: createUser },
     { path: '/users/overview', createResponse: createUserOverview },
-    { path: '/features', createResponse: () => ({ enabledFeatures: [] }) },
+    { path: '/features', createResponse: createEnabledFeatures },
     { path: '/auth/sessions', createResponse: () => [] },
     { path: '/auth/facebook/configuration', createResponse: () => ({ enabled: false }) },
     { path: '/auth/facebook/status', createResponse: () => ({ enabled: false, linked: false }) },
@@ -108,6 +110,10 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
         createResponse: () => createMeal('e09f5f5f-a5d9-5af4-8045-2946ea17eb0d', '2026-04-19T18:00:00Z', []),
     },
     { path: '/meal-plans/6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3', createResponse: createMealPlanDetail },
+    {
+        path: '/meal-plans/6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3/shopping-list',
+        createResponse: (): PlannedIngredientHttpResponse[] => [{ name: 'Greek yogurt', amount: 180, unit: 'G' }],
+    },
     { path: '/lessons/555f41d3-cf0b-5793-8bf0-3aba16050966', createResponse: createLessonDetail },
     { path: '/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48', createResponse: createOwnedRecipe },
     { path: '/dietologist/clients/attention', createResponse: () => [] },
@@ -145,6 +151,10 @@ export function createClientApiResponse(
         return { status: HTTP_NO_CONTENT_STATUS };
     }
     return jsonFixture(contract, method, path, body);
+}
+
+export function createEnabledFeatures(): EnabledFeaturesHttpResponse {
+    return { enabledFeatures: [] };
 }
 
 export function createDashboardSnapshot(): Record<string, unknown> {
@@ -245,7 +255,7 @@ export function createBillingOverview(): Record<string, unknown> {
     };
 }
 
-function createFastingOverview(): Record<string, unknown> {
+export function createFastingOverview(): Record<string, unknown> {
     return {
         currentSession: null,
         stats: {

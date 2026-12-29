@@ -1,10 +1,10 @@
-import { Location } from '@angular/common';
+import { Location, PlatformLocation } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, firstValueFrom } from 'rxjs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isRecord } from '../../../shared/lib/unknown-value.utils';
 import { RecipeNavigationService } from './recipe-navigation.service';
@@ -80,3 +80,65 @@ async function expectBackToAsync(url: string): Promise<void> {
     const destination = await back;
     expect(destination.urlAfterRedirects).toBe(url);
 }
+
+describe('Dialog scroll handover', () => {
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: NavigationDestinationComponent }])] });
+        await RouterTestingHarness.create(LIST);
+    });
+    function simulateDialog(): { release: () => void; off: ReturnType<typeof vi.fn> } {
+        const location = TestBed.inject(Location);
+        location.go(LIST, '', { recipeScroll: 310, __fdUiDialog: { id: 'open' } });
+        const off = vi.fn();
+        let release = (): void => {
+            throw new Error('No popstate listener');
+        };
+        vi.spyOn(TestBed.inject(PlatformLocation), 'onPopState').mockImplementation(callback => {
+            release = (): void => {
+                callback({ type: 'popstate', state: null });
+            };
+            return off;
+        });
+        return {
+            release: (): void => {
+                release();
+            },
+            off,
+        };
+    }
+    it.each([null, { retained: true }])('restores the list offset when the overlay releases to %j', async state => {
+        const { release, off } = simulateDialog();
+        const location = TestBed.inject(Location);
+        const pending = TestBed.inject(RecipeNavigationService).navigateToRecipeAddAsync();
+        location.replaceState(LIST, '', state);
+        const replace = vi.spyOn(location, 'replaceState');
+        release();
+        await pending;
+        expect(off).toHaveBeenCalledOnce();
+        expect(replace).toHaveBeenCalledWith(LIST, '', { ...state, recipeScroll: 310 });
+        expect(TestBed.inject(Router).url).toContain('/recipes/add');
+    });
+    it('does not open the editor over a newer navigation', async () => {
+        const { release } = simulateDialog();
+        const pending = TestBed.inject(RecipeNavigationService).navigateToRecipeAddAsync();
+        const router = TestBed.inject(Router);
+        await router.navigateByUrl('/dashboard');
+        release();
+        await pending;
+        expect(router.url).toBe('/dashboard');
+    });
+    it('restores a saved offset from a direct editor URL', async () => {
+        const router = TestBed.inject(Router);
+        await router.navigateByUrl('/recipes/add', { state: { recipeScroll: 155 } });
+        await TestBed.inject(RecipeNavigationService).navigateToRecipeListAsync();
+        expect(TestBed.inject(Location).getState()).toMatchObject({ recipeScroll: 155 });
+    });
+});
+
+it('does not register a direct editor entry as a return to the list', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: NavigationDestinationComponent }])] });
+    await RouterTestingHarness.create('/dashboard');
+    await TestBed.inject(RecipeNavigationService).navigateToRecipeAddAsync();
+    expect(TestBed.inject(Router).url).toBe('/recipes/add');
+    expect(TestBed.inject(Router).lastSuccessfulNavigation()?.extras.state?.['recipeListUrl']).toBeUndefined();
+});

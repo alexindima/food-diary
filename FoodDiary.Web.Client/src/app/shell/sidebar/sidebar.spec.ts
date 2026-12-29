@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { SIDEBAR_MOBILE_VIEWPORT_QUERY } from '../../config/runtime-ui.tokens';
 import { DashboardService } from '../../features/dashboard/api/dashboard.service';
+import { ASSISTANT_AVAILABLE } from '../../features/nutrition-assistant/contracts/assistant-availability';
 import { AuthService } from '../../services/auth.service';
 import { UnsavedChangesService } from '../../services/unsaved-changes.service';
 import { UserService } from '../../shared/api/user.service';
@@ -451,3 +452,20 @@ function createDialogServiceMock(): {
         })),
     };
 }
+
+describe('Sidebar assistant visibility', () => {
+    beforeEach(setupSidebarTestEnvironment);
+    afterEach(cleanupSidebarTestEnvironment);
+    it('shows a single assistant link while the rollout is enabled', () => {
+        const available = signal(true);
+        TestBed.overrideProvider(ASSISTANT_AVAILABLE, { useValue: available });
+        const { fixture } = createComponent();
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const links = (): number => root.querySelectorAll('a[href="/nutrition-assistant"]').length;
+        expect(links()).toBe(1);
+        available.set(false);
+        fixture.detectChanges();
+        expect(links()).toBe(0);
+    });
+});

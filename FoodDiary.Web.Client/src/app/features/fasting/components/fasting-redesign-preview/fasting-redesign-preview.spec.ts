@@ -10,6 +10,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { cycleAdvance } from '../../lib/fasting-cycle-action';
 import type { FastingProtocolPreview } from '../../lib/fasting-page.types';
+import { FastingRedesignHistoryComponent } from './fasting-redesign-history';
 import { FastingRedesignPreviewComponent } from './fasting-redesign-preview';
 
 const INTERMITTENT_HOURS = 16;
@@ -52,6 +53,73 @@ describe('FastingRedesignPreviewComponent', () => {
         fixture.componentRef.setInput('progressPercent', TEST_PROGRESS_PERCENT);
         fixture.componentRef.setInput('now', new Date('2026-08-11T16:00:00Z'));
         fixture.componentRef.setInput('selectedProtocol', SELECTED_INTERMITTENT_PROTOCOL);
+    });
+
+    it('switches elapsed and remaining time without changing the active phase', () => {
+        fixture.componentRef.setInput('session', createSession());
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const clock = requiredItem(root.querySelectorAll<HTMLButtonElement>('fd-fasting-heading button'), 0);
+        expect(clock.getAttribute('aria-label')).toContain('15:00:00');
+        expect(component['stageView']()).not.toBeNull();
+        clock.click();
+        fixture.detectChanges();
+        expect(clock.getAttribute('aria-label')).toContain('FASTING.REDESIGN.ELAPSED 01:00:00');
+        expect(root.querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('FASTING.FASTING_WINDOW');
+    });
+
+    it('offers the next cycle day once its break has elapsed, without advancing automatically', () => {
+        fixture.componentRef.setInput(
+            'session',
+            createSession({
+                planType: 'Cyclic',
+                occurrenceKind: 'EatDay',
+                plannedDurationHours: 8,
+                startedAtUtc: utcInstant('2026-08-10T15:00:00Z'),
+            }),
+        );
+        fixture.componentRef.setInput('now', new Date('2026-08-11T14:59:59Z'));
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const clock = requiredItem(root.querySelectorAll<HTMLButtonElement>('fd-fasting-heading button'), 0);
+        expect(clock.getAttribute('aria-label')).toContain('FASTING.PHASES.NEXT_DAY 00:00:01');
+        fixture.componentRef.setInput('now', new Date('2026-08-11T15:00:00Z'));
+        fixture.detectChanges();
+        expect(clock.getAttribute('aria-label')).toContain('FASTING.PHASES.DAY_READY 00:00:00');
+    });
+
+    it('resets active labels and omits the intermediate time on a very short daily schedule', () => {
+        fixture.componentRef.setInput('session', createSession({ plannedDurationHours: 24 }));
+        expect(component['plannedFood']()).toBeNull();
+        fixture.componentRef.setInput('session', null);
+        fixture.componentRef.setInput('selectedProtocol', { mode: 'intermittent', durationHours: 1 });
+        fixture.detectChanges();
+        expect(component['managementLabelKey']()).toBe('FASTING.END_FAST');
+        expect(component['wellbeing']()).toEqual({ key: 'FASTING.REDESIGN.SESSION_DETAILS_TITLE', params: {} });
+        expect(component['schedule']().middle).toBeNull();
+    });
+
+    it('uses server counts for every reported day and shows food days from history', () => {
+        fixture.componentRef.setInput('session', null);
+        fixture.componentRef.setInput('history', [
+            createSession({
+                status: 'Interrupted',
+                occurrenceKind: 'EatingWindow',
+                startedAtUtc: utcInstant(new Date(TUESDAY_MORNING_START).toISOString()),
+                endedAtUtc: utcInstant(new Date(TUESDAY_MORNING_END).toISOString()),
+            }),
+        ]);
+        fixture.componentRef.setInput('week', [
+            { date: '2026-08-10', sessionCount: 2, completedCount: 1, withCheckInCount: 1, durationHours: 14 },
+            { date: '2026-08-11', sessionCount: 0, completedCount: 0, withCheckInCount: 0, durationHours: 0 },
+        ]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const days = root.querySelectorAll<HTMLElement>('.fasting-redesign__day-ring');
+        expect(requiredItem(days, 0).style.getPropertyValue('--fd-fasting-day-progress')).toBe('50%');
+        expect(requiredItem(days, 1).style.getPropertyValue('--fd-fasting-day-progress')).toBe('0%');
+        expect(requiredItem(days, 1).getAttribute('aria-label')).toBe('FASTING.EAT_DAY');
+        expect(root.querySelector('.summary strong')?.textContent.trim()).toBe('2');
     });
 
     it('flags an overdue active session without presenting a further fasting stage', () => {
@@ -592,6 +660,19 @@ it('keeps completed daily progress while another session in the history is still
     expect(ring?.querySelector('fd-ui-icon')).toBeInstanceOf(Element);
 });
 
+it('leaves the date range blank before any rhythm days are available', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(FastingRedesignHistoryComponent);
+    fixture.componentRef.setInput('today', new Date(TUESDAY_AFTERNOON));
+    fixture.componentRef.setInput('rhythmDays', []);
+    fixture.componentRef.setInput('recentRows', []);
+    fixture.componentRef.setInput('currentLocale', 'en');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-tour-id="fasting-stats"] header > span')?.textContent).toBe('');
+    expect(root.textContent).toContain('FASTING.REDESIGN.WEEK_EMPTY');
+});
+
 it('distinguishes the food window from a full day in a 1+2 cycle', () => {
     const day = createSession({
         planType: 'Cyclic',
@@ -637,6 +718,8 @@ it('advances each fasting day in a 2+1 cycle unless a phase change was explicitl
         cyclicPhaseDayTotal: 2,
     });
     const reached = new Date('2026-08-12T15:00:00Z');
+    const fractionalDay = 1.5;
+    expect(cycleAdvance({ ...day, cyclicPhaseDayNumber: fractionalDay }, reached)).toBeNull();
     expect(cycleAdvance(day, reached)).toMatchObject({ samePhase: true, day: 2, actionKey: 'FASTING.SKIP_DAY' });
     expect(cycleAdvance(day, reached, true)).toMatchObject({ samePhase: false, day: 3, actionKey: 'FASTING.SKIP_FASTING_PERIOD' });
     expect(cycleAdvance({ ...day, cyclicPhaseDayNumber: 2 }, reached)).toMatchObject({ samePhase: false, day: 3 });

@@ -216,19 +216,23 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         Assert.Equal(1, mine.FavoriteTotalCount);
         Assert.Equal(owned.Id.Value, Assert.Single(mine.RecentItems).Id);
         RecipeOverviewModel filtered = ResultAssert.Success(await handler.Handle(query with {
-            CaloriesFrom = 300, CaloriesTo = 400,
+            CaloriesFrom = 300,
+            CaloriesTo = 400,
         }, CancellationToken.None));
         Assert.Equal(owned.Id.Value, Assert.Single(filtered.AllRecipes.Data).Id);
         Assert.Empty(filtered.RecentItems);
         Assert.Equal(2, filtered.MineTotalCount);
         RecipeOverviewModel recent = ResultAssert.Success(await handler.Handle(query with {
-            Scope = "recent", IncludePublic = false, Limit = 1,
+            Scope = "recent",
+            IncludePublic = false,
+            Limit = 1,
         }, CancellationToken.None));
         Assert.Equal(2, recent.AllRecipes.TotalItems);
         Assert.Equal(shared.Id.Value, Assert.Single(recent.AllRecipes.Data).Id);
         Assert.True(Assert.Single(recent.AllRecipes.Data).IsFavorite);
         RecipeOverviewModel favorites = ResultAssert.Success(await handler.Handle(query with {
-            Scope = "favorites", IncludePublic = false,
+            Scope = "favorites",
+            IncludePublic = false,
         }, CancellationToken.None));
         Assert.Equal(shared.Id.Value, Assert.Single(favorites.AllRecipes.Data).Id);
         Assert.Empty(favorites.RecentItems);

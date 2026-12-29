@@ -2,7 +2,7 @@ import { registerLocaleData } from '@angular/common';
 import localeRu from '@angular/common/locales/ru';
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { type FdTourDefinition, FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -138,6 +138,78 @@ describe('FastingPageComponent rendered workflow', () => {
     });
 });
 
+describe('FastingPageComponent first visit', () => {
+    beforeEach(createComponentAsync);
+
+    it('offers a short tour and reminder settings before the first plan is chosen', () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        facade.plan.set(null);
+        fixture.detectChanges();
+        expect(pageHost().querySelector('fd-fasting-mode-cards')).toBeInstanceOf(HTMLElement);
+        pageButton('FASTING.TOUR.START_TOUR').click();
+        const [definition] = requiredItem(tourService.start.mock.calls, 0) as [FdTourDefinition];
+        expect(definition.steps.map(step => step.id)).toEqual(['timer', 'help']);
+        pageButton('FASTING.PLAN.REMINDERS').click();
+        expect(navigate).toHaveBeenCalledWith(['/profile'], { queryParams: { section: 'fasting-reminders' } });
+    });
+
+    it('ignores timer controls rendered before a plan is cleared and a check-in without a session', () => {
+        const start = pageButton('FASTING.START_FAST');
+        const edit = pageHost().querySelector<HTMLButtonElement>('button[aria-label^="FASTING.PLAN.CHANGE_TIME"]');
+        expect(edit).toBeInstanceOf(HTMLButtonElement);
+        facade.plan.set(null);
+        start.click();
+        edit?.click();
+        component['openCheckInForm']();
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(facade.startFasting).not.toHaveBeenCalled();
+    });
+});
+
+describe('FastingPageComponent cycle confirmations', () => {
+    beforeEach(createComponentAsync);
+
+    function confirmCycleDay(day: number): { session: FastingSession; answer: Subject<'confirm'> } {
+        const session: FastingSession = {
+            ...createSession(),
+            planType: 'Cyclic',
+            protocol: 'Cyclic',
+            occurrenceKind: 'FastDay',
+            cyclicFastDays: CYCLIC_FAST_DAYS,
+            cyclicEatDays: CYCLIC_EAT_DAYS,
+            cyclicPhaseDayNumber: day,
+            cyclicPhaseDayTotal: CYCLIC_FAST_DAYS,
+        };
+        const answer = new Subject<'confirm'>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => answer });
+        facade.currentSession.set(session);
+        facade.isActive.set(true);
+        fixture.detectChanges();
+        const action = day === 1 ? 'FASTING.SKIP_DAY' : 'FASTING.SKIP_FASTING_PERIOD';
+        pageButton(action).click();
+        expect(dialogService.open.mock.lastCall).toMatchObject([FastingEndConfirmDialogComponent, { data: { confirmLabel: action } }]);
+        return { session, answer };
+    }
+
+    it.each([1, CYCLIC_FAST_DAYS])('advances day %i within a phase or across the phase boundary', day => {
+        const { answer } = confirmCycleDay(day);
+        answer.next('confirm');
+        answer.complete();
+        expect(facade.postponeCyclicDay).toHaveBeenCalledTimes(day === 1 ? 1 : 0);
+        expect(facade.skipCyclicDay).toHaveBeenCalledTimes(day === 1 ? 0 : 1);
+        expect(facade.endFasting).not.toHaveBeenCalled();
+    });
+
+    it.each([{ durationRevision: 1 }, { plannedDurationHours: 18 }])('rejects confirmation after the target changes to %o', changes => {
+        const { session, answer } = confirmCycleDay(1);
+        facade.currentSession.set({ ...session, ...changes });
+        answer.next('confirm');
+        answer.complete();
+        expect(facade.skipCyclicDay).not.toHaveBeenCalled();
+        expect(facade.postponeCyclicDay).not.toHaveBeenCalled();
+    });
+});
+
 describe('FastingPageComponent overview recovery', () => {
     beforeEach(createComponentAsync);
 
@@ -218,7 +290,7 @@ describe('FastingPageComponent rendered dialogs', () => {
         expect(dialogHost.querySelector('fd-fasting-check-in-chart')).not.toBeNull();
         expect(dialogHost.querySelectorAll('fd-fasting-history-check-in-entry')).toHaveLength(2);
 
-        pageButton('COMMON.CLOSE', dialogHost).click();
+        pageButton('COMMON.CLOSE', requiredItem(dialogHost.querySelectorAll<HTMLElement>('.footer'), 0)).click();
         expect(dialogRef.close).toHaveBeenCalledOnce();
     });
 
@@ -240,6 +312,50 @@ describe('FastingPageComponent rendered dialogs', () => {
         expect(requiredItem(times, 1).textContent).toMatch(/May 1.*01:00/);
         expect(host.querySelector('.status.interrupted')?.textContent).toContain('FASTING.BADGE_ENDED_EARLY');
         expect(host.querySelector('.status.complete')).toBeNull();
+    });
+});
+
+describe('FastingPageComponent repeating a historical plan', () => {
+    beforeEach(createComponentAsync);
+
+    it('allows repeating a completed session even with no saved plan', () => {
+        facade.plan.set(null);
+        const result = new Subject<'repeat'>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => result });
+        dialogRef.close.mockImplementation((resultType: 'repeat') => {
+            result.next(resultType);
+        });
+        component['openSessionDetails']({
+            ...createSession(),
+            status: 'Completed',
+            endedAtUtc: utcInstant('2026-04-12T22:00:00Z'),
+        });
+        dialogData = (requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FastingSessionDetailsDialogData }).data;
+        const dialog = TestBed.createComponent(FastingSessionDetailsDialogComponent);
+        dialog.detectChanges();
+        pageButton('FASTING.PLAN.REPEAT', dialog.nativeElement as HTMLElement).click();
+        result.complete();
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith('repeat');
+        expect(facade.applyPlan).toHaveBeenCalledExactlyOnceWith(DEFAULT_FASTING_PLAN);
+        expect(facade.startFasting).not.toHaveBeenCalled();
+    });
+
+    it('ignores the details callback when a history dialog has already closed', () => {
+        const historical = createHistorySession('historical', 0);
+        facade.history.set([historical]);
+        component['openHistory']();
+        dialogData = (requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FastingHistoryDialogData }).data;
+        const history = TestBed.createComponent(FastingHistoryDialogComponent);
+        history.detectChanges();
+        const details = new Subject<'repeat'>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => details });
+        const root = history.nativeElement as HTMLElement;
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]'), 0).click();
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
+        history.destroy();
+        details.next('repeat');
+        details.complete();
+        expect(dialogRef.close).not.toHaveBeenCalled();
     });
 });
 
@@ -599,6 +715,20 @@ describe('FastingPageComponent active session controls', () => {
 
 describe('FastingPageComponent history labels', () => {
     beforeEach(createComponentAsync);
+
+    it('displays the generic cycle name for legacy sessions and a phase name for unnumbered cycle days', () => {
+        const legacy = { ...createSession(), planType: 'Cyclic' as const };
+        expect(component['getHistorySessionTypeLabel'](legacy)).toBe('FASTING.CYCLIC_TYPE');
+        expect(component['getHistorySessionTypeLabel']({ ...legacy, occurrenceKind: 'EatDay' })).toBe('FASTING.EAT_DAY');
+        expect(
+            component['getHistorySessionTypeLabel']({
+                ...legacy,
+                occurrenceKind: 'FastDay',
+                cyclicPhaseDayNumber: 1,
+                cyclicPhaseDayTotal: CYCLIC_FAST_DAYS,
+            }),
+        ).toBe('FASTING.FAST_DAY 1/2');
+    });
 
     it('maps history status to badge key and accent color', () => {
         expect(component['getHistoryBadgeKey']('Completed')).toBe('FASTING.BADGE_COMPLETED');

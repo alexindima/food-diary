@@ -185,72 +185,72 @@ public sealed class AssistantService(ICurrentUserAccessService accounts, IUserAs
 
     private Task<Admission> ReserveAsync(UserId owner, SendAssistantMessageCommand request, string fingerprint,
         CancellationToken cancellationToken) => store.ExecuteAsync(async token => {
-        UserAssistantAccess? profile = await profiles.LockAsync(owner, token);
-        AssistantConversation? row = await store.LoadAsync(owner, token);
-        DateTime now = clock.GetUtcNow().UtcDateTime;
-        if (profile?.Eligible(now) != true || row is null) {
-            return new Admission(AssistantErrors.Denied);
-        }
-        var content = AssistantContent.Load(row.Content, profile);
-        int days = request.OnceDiaryDays > 0 ? request.OnceDiaryDays : content.Settings.DiaryDays;
-        if (!content.Accepted(profile) || (!options.DiaryEnabled && (days > 0 || content.Settings.IncludeGoals)) ||
-            (!options.MemoryEnabled && content.Settings.MemoryEnabled) || (request.ReportId.HasValue && days == 0)) {
-            return new Admission(AssistantErrors.Denied);
-        }
-        AssistantReceipt? old = await store.FindAsync(owner, request.OperationId, token);
-        if (old is not null) {
-            return old.Published && content.LastOperation == request.OperationId && string.Equals(content.LastFingerprint, fingerprint, StringComparison.Ordinal)
-                ? new Admission(Error: null, Replay: reader.Project(row, profile)) : new Admission(AssistantErrors.Conflict);
-        }
-        var quota = AssistantAllowance.Load(row.Allowance);
-        if (request.Revision != row.Revision || (quota.Pending.HasValue && quota.Expires > now)) {
-            return new Admission(AssistantErrors.Conflict);
-        }
-        if (quota.Pending is { } expired && await store.FindAsync(owner, expired, token) is { Settled: false } receipt) {
-            receipt.Settle(published: false, ambiguous: true, actual: null, input: null, output: null, promptVersion: null);
-        }
-        quota.Refresh(profile, options, now);
-        if (quota.RateCount >= 6 || quota.Daily(options) < 1) {
-            return new Admission(AssistantErrors.Limited);
-        }
-        quota.Reserve(request.OperationId, now);
-        store.Add(new AssistantReceipt(owner, request.OperationId, now, AssistantBudget.PriceVersion, AssistantBudget.ReservedMicrousd));
-        row.Reserve(JsonSerializer.Serialize(quota));
-        return new Admission(Error: null, content, days, AssistantAllowance.Zone(profile));
-    }, cancellationToken);
+            UserAssistantAccess? profile = await profiles.LockAsync(owner, token);
+            AssistantConversation? row = await store.LoadAsync(owner, token);
+            DateTime now = clock.GetUtcNow().UtcDateTime;
+            if (profile?.Eligible(now) != true || row is null) {
+                return new Admission(AssistantErrors.Denied);
+            }
+            var content = AssistantContent.Load(row.Content, profile);
+            int days = request.OnceDiaryDays > 0 ? request.OnceDiaryDays : content.Settings.DiaryDays;
+            if (!content.Accepted(profile) || (!options.DiaryEnabled && (days > 0 || content.Settings.IncludeGoals)) ||
+                (!options.MemoryEnabled && content.Settings.MemoryEnabled) || (request.ReportId.HasValue && days == 0)) {
+                return new Admission(AssistantErrors.Denied);
+            }
+            AssistantReceipt? old = await store.FindAsync(owner, request.OperationId, token);
+            if (old is not null) {
+                return old.Published && content.LastOperation == request.OperationId && string.Equals(content.LastFingerprint, fingerprint, StringComparison.Ordinal)
+                    ? new Admission(Error: null, Replay: reader.Project(row, profile)) : new Admission(AssistantErrors.Conflict);
+            }
+            var quota = AssistantAllowance.Load(row.Allowance);
+            if (request.Revision != row.Revision || (quota.Pending.HasValue && quota.Expires > now)) {
+                return new Admission(AssistantErrors.Conflict);
+            }
+            if (quota.Pending is { } expired && await store.FindAsync(owner, expired, token) is { Settled: false } receipt) {
+                receipt.Settle(published: false, ambiguous: true, actual: null, input: null, output: null, promptVersion: null);
+            }
+            quota.Refresh(profile, options, now);
+            if (quota.RateCount >= 6 || quota.Daily(options) < 1) {
+                return new Admission(AssistantErrors.Limited);
+            }
+            quota.Reserve(request.OperationId, now);
+            store.Add(new AssistantReceipt(owner, request.OperationId, now, AssistantBudget.PriceVersion, AssistantBudget.ReservedMicrousd));
+            row.Reserve(JsonSerializer.Serialize(quota));
+            return new Admission(Error: null, content, days, AssistantAllowance.Zone(profile));
+        }, cancellationToken);
 
     private Task<Completion> CompleteAsync(UserId owner, SendAssistantMessageCommand request, string fingerprint,
         int days, AssistantReply reply, CancellationToken cancellationToken) => store.ExecuteAsync(async token => {
-        UserAssistantAccess? profile = await profiles.LockAsync(owner, token);
-        AssistantConversation? row = await store.LoadAsync(owner, token);
-        AssistantReceipt? receipt = await store.FindAsync(owner, request.OperationId, token);
-        if (row is null || receipt?.Settled != false) {
-            return new Completion(State: null, AssistantErrors.Conflict);
-        }
-        DateTime now = clock.GetUtcNow().UtcDateTime;
-        var quota = AssistantAllowance.Load(row.Allowance);
-        bool current = quota.Pending == request.OperationId && quota.Expires > now && profile?.Eligible(now) == true &&
-            await AssistantFeature.IsEnabledAsync(sender, owner.Value, token);
-        AssistantContent? content = profile is null ? null : AssistantContent.Load(row.Content, profile);
-        current = current && content?.Accepted(profile!) == true;
-        bool publish = current && reply.Failure is null && !string.IsNullOrWhiteSpace(reply.Text);
-        receipt.Settle(publish, reply.AmbiguousCharge, reply.CostMicrousd, reply.InputTokens, reply.OutputTokens, reply.PromptVersion);
-        if (quota.Pending != request.OperationId || profile is null || content is null) {
-            return new Completion(State: null, AssistantErrors.Conflict);
-        }
-        quota.Settle(receipt, publish && !reply.OffTopic);
-        if (publish) {
-            StoreAnswer(content, request, reply, days, now);
-            content.LastFingerprint = fingerprint;
-            content.LastOperation = request.OperationId;
-        }
-        content.Save(row, quota);
-        if (publish) {
-            return new Completion(reader.Project(row, profile), Error: null);
-        }
-        Error failure = reply.Failure is "input_limit" ? AssistantErrors.ContextLimit : AssistantErrors.Failed;
-        return new Completion(State: null, current ? failure : AssistantErrors.Conflict);
-    }, cancellationToken);
+            UserAssistantAccess? profile = await profiles.LockAsync(owner, token);
+            AssistantConversation? row = await store.LoadAsync(owner, token);
+            AssistantReceipt? receipt = await store.FindAsync(owner, request.OperationId, token);
+            if (row is null || receipt?.Settled != false) {
+                return new Completion(State: null, AssistantErrors.Conflict);
+            }
+            DateTime now = clock.GetUtcNow().UtcDateTime;
+            var quota = AssistantAllowance.Load(row.Allowance);
+            bool current = quota.Pending == request.OperationId && quota.Expires > now && profile?.Eligible(now) == true &&
+                await AssistantFeature.IsEnabledAsync(sender, owner.Value, token);
+            AssistantContent? content = profile is null ? null : AssistantContent.Load(row.Content, profile);
+            current = current && content?.Accepted(profile!) == true;
+            bool publish = current && reply.Failure is null && !string.IsNullOrWhiteSpace(reply.Text);
+            receipt.Settle(publish, reply.AmbiguousCharge, reply.CostMicrousd, reply.InputTokens, reply.OutputTokens, reply.PromptVersion);
+            if (quota.Pending != request.OperationId || profile is null || content is null) {
+                return new Completion(State: null, AssistantErrors.Conflict);
+            }
+            quota.Settle(receipt, publish && !reply.OffTopic);
+            if (publish) {
+                StoreAnswer(content, request, reply, days, now);
+                content.LastFingerprint = fingerprint;
+                content.LastOperation = request.OperationId;
+            }
+            content.Save(row, quota);
+            if (publish) {
+                return new Completion(reader.Project(row, profile), Error: null);
+            }
+            Error failure = reply.Failure is "input_limit" ? AssistantErrors.ContextLimit : AssistantErrors.Failed;
+            return new Completion(State: null, current ? failure : AssistantErrors.Conflict);
+        }, cancellationToken);
 
     private void StoreAnswer(AssistantContent content, SendAssistantMessageCommand request, AssistantReply reply, int days, DateTime now) {
         bool isolated = request.OnceDiaryDays > 0 || request.ReportId.HasValue;

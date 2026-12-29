@@ -1,3 +1,5 @@
+import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
+
 // Physical ownership is independent of a file's role and ranking aliases.
 export function contextPathOwnership(value) {
   const path = String(value ?? '').replaceAll('\\', '/');
@@ -156,6 +158,22 @@ export function completeFileIdentityMatches(value, terms) {
   let matched = 0;
   for (const term of terms) if (matched < words.length && words[matched] === term) matched++;
   return words.length >= 2 && matched === words.length;
+}
+
+// Get and QueryHandler describe the operation. Every qualifier in the
+// subject must still be named, including a specific lookup when requested.
+export function completeReadSubject(value, subjects) {
+  const words = fileIdentityWords(value);
+  if (words[0] !== 'get' || words.at(-2) !== 'query' || words.at(-1) !== 'handler') return false;
+  const subject = words.slice(1, -2);
+  const lookup = subjects.has('id') || subjects.has('detail');
+  if (subject.at(-2) === 'by' && subject.at(-1) === 'id') {
+    if (!lookup) return false;
+    subject.length -= 2;
+  }
+  // A singular detail lookup does not name the plural collection.
+  return subject.length >= 2 && subject.every(word => subjects.has(word) ||
+    (!lookup && word.endsWith('s') && englishMorphologicalVariants(word).some(term => subjects.has(term))));
 }
 
 // CQRS handlers now own use cases formerly implemented by application services.

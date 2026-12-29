@@ -75,7 +75,9 @@ public sealed partial class RecipePostgresApiFlowTests {
         JsonElement ownCard = Assert.Single((await ownSearch.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").EnumerateArray());
         Assert.Equal(JsonValueKind.Null, ownCard["steps"][0]["ingredients"][0].GetProperty("productId").ValueKind);
         AssertLoggedPortion(await PostMeasuredMealAsync(publisher, new {
-            recipeId, amount, expectedRecipeRevision = ownCard.GetProperty("servingRevision").GetString(),
+            recipeId,
+            amount,
+            expectedRecipeRevision = ownCard.GetProperty("servingRevision").GetString(),
         }));
 
         // Once logged, the recipe cannot be changed underneath an existing meal.

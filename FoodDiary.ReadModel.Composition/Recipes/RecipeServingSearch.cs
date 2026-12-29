@@ -94,8 +94,12 @@ internal static class RecipeServingSearch {
             })
             .Select(RecipeServingNutrition.RoundTotals)
             .Select(x => new {
-                x.Id, x.Incomplete, Calories = (double?)x.Calories, Protein = (double?)x.Protein,
-                Fat = (double?)x.Fat, Carbs = (double?)x.Carbs,
+                x.Id,
+                x.Incomplete,
+                Calories = (double?)x.Calories,
+                Protein = (double?)x.Protein,
+                Fat = (double?)x.Fat,
+                Carbs = (double?)x.Carbs,
             });
         // Manual nutrition overrides stored totals. For automatic recipes with no
         // ingredients the public projection falls back to the saved totals.

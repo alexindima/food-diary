@@ -29,7 +29,9 @@ public sealed class HealthConsentMiddlewareTests {
         context.Request.Method = method;
         context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString())], "test"));
         context.SetEndpoint(new Endpoint(_ => Task.CompletedTask, new EndpointMetadataCollection(new ControllerActionDescriptor {
-            ControllerName = "NutritionAssistant", ActionName = action, ControllerTypeInfo = typeof(NutritionAssistantController).GetTypeInfo(),
+            ControllerName = "NutritionAssistant",
+            ActionName = action,
+            ControllerTypeInfo = typeof(NutritionAssistantController).GetTypeInfo(),
         }), "assistant-privacy"));
         bool continued = false;
         var middleware = new HealthConsentMiddleware(_ => { continued = true; return Task.CompletedTask; }, MsOptions.Create(new PrivacyOptions()));

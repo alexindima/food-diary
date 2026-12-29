@@ -102,7 +102,7 @@ export class NutritionAssistantFacade {
     public readonly draft = linkedSignal({
         source: () => ({ owner: this.owner(), report: this.report() }),
         computation: (current, previous): Composer => ({
-            text: current.owner === previous?.source.owner ? (previous?.value.text ?? '') : '',
+            text: previous !== undefined && current.owner === previous.source.owner ? previous.value.text : '',
             onceDiaryDays: 0,
             attachReport: false,
         }),

@@ -21,6 +21,7 @@ import { PublicCatalogFavoritesFacade } from '../../lib/public-catalog-favorites
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
 import type { PublicRecipe } from '../../models/public-recipe.data';
+import { CatalogResultsComponent } from './catalog-results';
 import { PublicRecipeCatalogComponent } from './public-catalog';
 
 const facade = { query: vi.fn<PublicRecipesFacade['query']>(), getCategories: vi.fn().mockReturnValue(of([])) };
@@ -718,3 +719,64 @@ function catalogButton(harness: RouterTestingHarness, selector: string): HTMLBut
     }
     return button;
 }
+
+describe('Catalog updates', () => {
+    it('shows the save error and refreshes the saved page only after a confirmed removal', async () => {
+        signedIn.set(true);
+        const harness = await openCatalogAsync('/explore?saved=1');
+        const injector = harness.fixture.debugElement.query(By.directive(PublicRecipeCatalogComponent)).injector;
+        const component = injector.get(PublicRecipeCatalogComponent);
+        const favorites = injector.get(PublicCatalogFavoritesFacade);
+        favorites.message.set('PUBLIC_RECIPES.ACTION_ERROR');
+        harness.detectChanges();
+        const count = facade.query.mock.calls.length;
+        await component['toggleFavoriteAsync'](publicRecipeFixture());
+        expect(facade.query).toHaveBeenCalledTimes(count);
+        favorites.message.set('PUBLIC_RECIPES.REMOVED');
+        harness.detectChanges();
+        await component['toggleFavoriteAsync'](publicRecipeFixture());
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+        expect(facade.query).toHaveBeenCalledTimes(count + 1);
+    });
+    it('clears a nullable search and opens the normal diary picker without meal constraints', async () => {
+        vi.spyOn(TestBed.inject(BrowserWindowService), 'isAvailable').mockReturnValue(false);
+        const harness = await openCatalogAsync('/explore?match=0');
+        const component = harness.fixture.debugElement
+            .query(By.directive(PublicRecipeCatalogComponent))
+            .injector.get(PublicRecipeCatalogComponent);
+        component['removeFilter']('missing-filter');
+        component['updateSearch'](null);
+        const recipe = publicRecipeFixture();
+        await component['addAsync'](recipe, 1);
+        expect(chooseAsync).toHaveBeenCalledWith(recipe, null, 1, undefined);
+    });
+    it('has no sections before a response and handles exhausted goals without nutrient totals', () => {
+        TestBed.configureTestingModule({
+            providers: [{ provide: PublicCatalogFavoritesFacade, useValue: { savedIds: signal(new Set()), busyIds: signal(new Set()) } }],
+        });
+        const fixture = TestBed.createComponent(CatalogResultsComponent);
+        fixture.componentRef.setInput('results', null);
+        expect(fixture.componentInstance['sections']()).toEqual([]);
+        fixture.componentRef.setInput('results', { limitedByGoals: true, remaining: null });
+        expect(fixture.componentInstance['empty']().title).toBe('GOAL_REACHED');
+    });
+});
+
+it('keeps the previous page only while a replacement is loading for the same visitor', async () => {
+    const harness = await openCatalogAsync('/explore');
+    const component = harness.fixture.debugElement
+        .query(By.directive(PublicRecipeCatalogComponent))
+        .injector.get(PublicRecipeCatalogComponent);
+    const previous = component['results']();
+    expect(previous?.page.totalItems).toBe(CATALOG_ITEMS);
+    const pending = new Subject<PageOf<PublicRecipe>>();
+    facade.query.mockReturnValueOnce(pending);
+    await harness.navigateByUrl('/explore?page=2');
+    harness.detectChanges();
+    expect(component['results']()).toBe(previous);
+    pending.error(new Error('unavailable'));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(component['results']()).toBeNull();
+});

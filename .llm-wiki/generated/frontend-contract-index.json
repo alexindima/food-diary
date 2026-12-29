@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "summary": {
     "components": 687,
-    "componentsWithoutDirectSpecs": 251,
+    "componentsWithoutDirectSpecs": 247,
     "inputs": 2435,
     "outputs": 788,
     "apiCalls": 379,
@@ -4804,7 +4804,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.spec.ts"
     },
     {
       "class": "DashboardSetupGoalsComponent",
@@ -7146,7 +7146,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.spec.ts"
     },
     {
       "class": "FastingRedesignHistoryComponent",
@@ -7669,7 +7669,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.spec.ts"
     },
     {
       "class": "FastingStripComponent",
@@ -13410,7 +13410,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.spec.ts"
     },
     {
       "class": "PlanTotalsComponent",

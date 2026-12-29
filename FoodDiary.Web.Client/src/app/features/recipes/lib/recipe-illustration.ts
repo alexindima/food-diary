@@ -23,9 +23,10 @@ export function recipeIllustration(category: RecipeCategory | null | undefined, 
     const choices = illustrations[category ?? 'other'];
     let index = 0;
     for (const character of id) {
-        index = (Math.imul(index, HASH_FACTOR) + (character.codePointAt(0) ?? 0)) >>> 0;
+        index = (Math.imul(index, HASH_FACTOR) + Number(character.codePointAt(0))) >>> 0;
     }
-    const plate = choices[index % choices.length] ?? choices[0];
-    const folder = plate.length === 1 ? 'meal-plans' : 'recipes';
+    // Every category has at least one illustration and the hash is unsigned.
+    const plate = choices[index % choices.length];
+    const folder = plate?.length === 1 ? 'meal-plans' : 'recipes';
     return `url('/assets/images/${folder}/plate-${plate}.svg')`;
 }

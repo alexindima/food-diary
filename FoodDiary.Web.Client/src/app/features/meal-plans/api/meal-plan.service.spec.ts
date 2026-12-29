@@ -37,6 +37,33 @@ afterEach(() => {
 });
 
 describe('MealPlanService revision handling', () => {
+    it('preserves errors from the preview and confirmation steps', async () => {
+        const draft = { name: 'Soup', meals: [{ day: 1, mealType: 'Lunch', recipeId: 'soup', servings: 1 }] };
+        const preview = firstValueFrom(service.previewPersonal(draft));
+        httpMock.expectOne(`${environment.apiUrls.mealPlans}/preview`).flush('Invalid plan', {
+            status: HttpStatusCode.BadRequest,
+            statusText: 'Bad Request',
+        });
+        await expect(preview).rejects.toMatchObject({ status: HttpStatusCode.BadRequest });
+        const saving = firstValueFrom(service.createPersonal(draft, 'stale', 'request-key'));
+        httpMock.expectOne({ method: 'POST', url: environment.apiUrls.mealPlans }).flush('Outdated plan', {
+            status: HttpStatusCode.Conflict,
+            statusText: 'Conflict',
+        });
+        await expect(saving).rejects.toMatchObject({ status: HttpStatusCode.Conflict });
+    });
+
+    it('previews only the requested shopping days and rejects an unnamed ingredient', async () => {
+        const url = `${PLAN_URL}/shopping-list${RANGE_QUERY}`;
+        const preview = firstValueFrom(service.previewShoppingList(PLAN_ID, RANGE));
+        const ingredient = { name: 'Garlic', amount: 1, unit: 'g' };
+        httpMock.expectOne({ method: 'GET', url }).flush([ingredient]);
+        await expect(preview).resolves.toEqual([ingredient]);
+        const invalid = firstValueFrom(service.previewShoppingList(PLAN_ID, RANGE));
+        httpMock.expectOne({ method: 'GET', url }).flush([{ amount: 1 }]);
+        await expect(invalid).rejects.toThrow();
+    });
+
     it('preserves the schedule revision from the read and sends it for both date edits and ending the plan', async () => {
         const expectedScheduleRevision = 'a'.repeat(REVISION_LENGTH);
         const active = { ...createMealPlan(), id: PLAN_ID, isCurated: false, isActive: true, scheduleRevision: expectedScheduleRevision };

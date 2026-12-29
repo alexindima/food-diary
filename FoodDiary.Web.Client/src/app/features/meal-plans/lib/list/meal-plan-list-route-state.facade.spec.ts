@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TestBed } from '@angular/core/testing';
 import { convertToParamMap, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import { readMealPlanListQuery } from './meal-plan-list-query';
@@ -36,6 +37,14 @@ function setupRoute(): void {
 }
 
 describe('Meal plan list route query ownership', () => {
+    it('uses the committed URL until the component inputs are bound', async () => {
+        TestBed.configureTestingModule({ providers: [provideRouter([]), MealPlanListRouteStateFacade] });
+        const state = TestBed.inject(MealPlanListRouteStateFacade);
+        const initial = firstValueFrom(state.changes);
+        TestBed.tick();
+        await expect(initial).resolves.toEqual({ page: 1, dietType: null, source: 'all' });
+    });
+
     it('restores saved plans from the URL and preserves source when changing diet', async () => {
         setupRoute();
         const harness = await RouterTestingHarness.create();

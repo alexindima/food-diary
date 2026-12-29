@@ -1,6 +1,8 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
@@ -12,6 +14,7 @@ import { ShoppingListAddFacade } from '../../shopping-lists/contracts/shopping-l
 import { type AssistantAction, personalRecipeDraft, validAction } from './assistant-action';
 import { AssistantActionsComponent } from './assistant-actions';
 import { AssistantPlanComponent, personalDraft, selectPlanRecipe } from './assistant-plan';
+import { AssistantPlanReviewComponent } from './assistant-plan-review';
 import { AssistantRecipePicker } from './assistant-recipe-picker';
 import { AssistantShoppingComponent } from './assistant-shopping';
 
@@ -58,6 +61,16 @@ function setup(kind: string): {
     fixture.detectChanges();
     return { fixture, owner, quick, picker, navigate, component: fixture.componentInstance };
 }
+
+describe('Assistant proposal boundaries', () => {
+    it('rejects blank titles and an empty week and keeps an optional amount out of the recipe', () => {
+        expect(validAction({ ...proposal, title: ' ' })).toBe(false);
+        expect(validAction({ ...proposal, kind: 'plan', meals: [] })).toBe(false);
+        const draft = personalRecipeDraft({ ...proposal, description: ' Warm ', ingredients: [{ name: 'Salt', amount: '  ' }] });
+        expect(draft.description).toBe('Warm');
+        expect(draft.ingredients).toEqual([{ name: 'Salt', amount: null, stepIndex: 0 }]);
+    });
+});
 
 describe('Assistant actions', () => {
     it('keeps nutrition, author links, visibility and model IDs out of a draft', () => {
@@ -223,6 +236,13 @@ describe('Assistant plan review', () => {
         const component = fixture.componentInstance;
         component['preview']();
         expect(plan.review).not.toHaveBeenCalled();
+        plan.busy.set(true);
+        await component['chooseAsync'](0);
+        expect(picker.pickAsync).not.toHaveBeenCalled();
+        plan.busy.set(false);
+        picker.pickAsync.mockResolvedValueOnce(null);
+        await component['chooseAsync'](0);
+        expect(component['draft']()).toBeNull();
         await component['chooseAsync'](0);
         fixture.detectChanges();
         component['preview']();
@@ -255,6 +275,8 @@ describe('Assistant shopping review', () => {
         fixture.componentRef.setInput('ingredients', proposal.ingredients);
         fixture.detectChanges();
         const component = fixture.componentInstance;
+        component['fields'][0]?.amount().value.set(' ');
+        expect(component['chosen']()[0]).toEqual({ name: 'Beans', amountText: null });
         component['fields'][0]?.amount().value.set('1 jar');
         component['fields'][1]?.selected().value.set(false);
         fixture.detectChanges();
@@ -262,5 +284,45 @@ describe('Assistant shopping review', () => {
         expect(shopping.confirmAsync).not.toHaveBeenCalled();
         await component['confirmAsync']();
         expect(shopping.confirmAsync).toHaveBeenCalledWith([{ name: 'Beans', amountText: '1 jar' }], 'operation');
+    });
+});
+
+describe('Assistant recipe selection', () => {
+    it('accepts only a recipe from the picker and returns null after cancellation', async () => {
+        const recipe = { id: 'chosen', name: 'Beans' };
+        const afterClosed = vi
+            .fn()
+            .mockReturnValueOnce(of({ type: 'Recipe', recipe }))
+            .mockReturnValueOnce(of({ type: 'Product' }))
+            .mockReturnValueOnce(of(null));
+        const open = vi.fn().mockReturnValue({ afterClosed, close: vi.fn() });
+        TestBed.configureTestingModule({ providers: [AssistantRecipePicker, { provide: FdUiDialogService, useValue: { open } }] });
+        const picker = TestBed.inject(AssistantRecipePicker);
+        expect(await picker.pickAsync()).toEqual(recipe);
+        expect(await picker.pickAsync()).toBeNull();
+        expect(await picker.pickAsync()).toBeNull();
+        expect(open.mock.calls[0]?.[1]).toMatchObject({ data: { initialTab: 'Recipe', lockInitialTab: true } });
+    });
+    it('closes an outstanding picker when its owner is destroyed', async () => {
+        const closed = new Subject<unknown>();
+        const close = vi.fn();
+        const open = vi.fn().mockReturnValue({ afterClosed: vi.fn().mockReturnValue(closed), close });
+        TestBed.configureTestingModule({ providers: [AssistantRecipePicker, { provide: FdUiDialogService, useValue: { open } }] });
+        const pending = TestBed.inject(AssistantRecipePicker).pickAsync();
+        TestBed.resetTestingModule();
+        expect(await pending).toBeNull();
+        expect(close).toHaveBeenCalledOnce();
+    });
+    it('previews measured ingredients and keeps free text for unmeasured groceries', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting(), { provide: PersonalPlanFacade, useValue: {} }] });
+        const fixture = TestBed.createComponent(AssistantPlanReviewComponent);
+        fixture.componentRef.setInput('preview', {
+            ingredients: [{ name: 'Rice', amount: 200, unit: 'g' }, { name: 'Salt', amount: null, note: 'To taste' }, { name: 'Pepper' }],
+        });
+        expect(fixture.componentInstance['groceries']()).toEqual([
+            { name: 'Rice', amount: '200 g' },
+            { name: 'Salt', amount: 'To taste' },
+            { name: 'Pepper', amount: '' },
+        ]);
     });
 });

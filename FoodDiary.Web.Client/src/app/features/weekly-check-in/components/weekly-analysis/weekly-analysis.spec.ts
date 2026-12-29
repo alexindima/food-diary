@@ -17,6 +17,7 @@ import { WeeklyAnalysisService } from '../../api/weekly-analysis.service';
 import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
 import { WeeklyCheckInFacade } from '../../lib/weekly-check-in.facade';
 import type { AnalysisHistory, AnalysisReport } from '../../models/weekly-analysis.data';
+import { AnalysisReportComponent } from './analysis-report';
 import { AnalysisTrialComponent } from './analysis-trial';
 import { WeeklyAnalysisComponent } from './weekly-analysis';
 
@@ -285,22 +286,60 @@ describe('Weekly diet quality', () => {
     });
 });
 
+const sampleWeight = {
+    latestValue: 74,
+    latestDate: '2026-03-22',
+    samples: 5,
+    firstWeekStart: '2026-02-24',
+    lastWeekStart: '2026-03-17',
+    firstWeekAverage: 75,
+    lastWeekAverage: 74.25,
+    firstWeekSamples: 2,
+    lastWeekSamples: 3,
+    change: -0.75,
+    target: 70,
+};
+const sampleTrend = { localStart: '2026-02-24', localEnd: '2026-03-23', weight: sampleWeight, waist: null };
+
+describe('Weekly measurement feedback', () => {
+    it.each([
+        { changes: { latestDate: '2026-03-04' }, note: 'BODY_EARLIER' },
+        { changes: { target: 80 }, note: 'BODY_FARTHER' },
+        { changes: { target: null }, note: null },
+        { changes: { lastWeekAverage: 75, change: 0 }, note: null },
+    ])('uses a meaningful note only for a current, measurable change ($changes)', async ({ changes, note }) => {
+        const { fixture, api, host } = setup();
+        const bodyTrend = { ...sampleTrend, weight: { ...sampleWeight, ...changes } };
+        api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, bodyTrend })));
+        await fixture.whenStable();
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        const weight = renderedElement(document, '[data-measurement="WEIGHT"]');
+        if (note === null) {
+            expect(weight.textContent).not.toMatch(/BODY_(?:NEARER|FARTHER|EARLIER|SPARSE)/u);
+        } else {
+            expect(weight.textContent).toContain(note);
+        }
+    });
+
+    it('omits an empty body section and suppresses dates and rows for invalid calendar values', async () => {
+        expect(analysisReportFromSdk({ ...report, bodyTrend: { ...sampleTrend, weight: null } }).bodyTrend).toBeNull();
+        const { fixture, api, host } = setup();
+        const bodyTrend = { ...sampleTrend, localEnd: 'not-a-date' };
+        api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, bodyTrend })));
+        await fixture.whenStable();
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        const body = renderedElement(document, 'fd-analysis-body-trend');
+        expect(body.querySelector('header > span')?.textContent).toBe('');
+        expect(body.querySelector('[data-measurement]')).toBeNull();
+    });
+});
+
 it('shows the diary meal first and compares local measurements in profile units', async () => {
     const { api, host, fixture } = setup();
-    const weight = {
-        latestValue: 74,
-        latestDate: '2026-03-22',
-        samples: 5,
-        firstWeekStart: '2026-02-24',
-        lastWeekStart: '2026-03-17',
-        firstWeekAverage: 75,
-        lastWeekAverage: 74.25,
-        firstWeekSamples: 2,
-        lastWeekSamples: 3,
-        change: -0.75,
-        target: 70,
-    };
-    const bodyTrend = { localStart: '2026-02-24', localEnd: '2026-03-23', weight, waist: null };
+    const weight = sampleWeight;
+    const bodyTrend = sampleTrend;
     api.report.mockReturnValue(
         of(
             analysisReportFromSdk({
@@ -408,6 +447,28 @@ describe('Weekly analysis', () => {
     });
 });
 describe('Weekly analysis freshness and coverage', () => {
+    it('polls a linked pending report until it becomes readable and records a single view', async () => {
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        try {
+            const { fixture, api, route } = setup(analysisHistoryFromSdk({ weeks: [] }));
+            route.next(convertToParamMap({ analysisId: linkedId }));
+            const requested = { ...period, id: linkedId };
+            api.report
+                .mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: { ...requested, status: 'pending' } })))
+                .mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: requested })));
+            await fixture.whenStable();
+            expect(api.markViewed).not.toHaveBeenCalled();
+            const minute = 60_000;
+            vi.advanceTimersByTime(minute);
+            await fixture.whenStable();
+            expect(api.report).toHaveBeenCalledTimes(2);
+            expect(api.report).toHaveBeenLastCalledWith(linkedId);
+            expect(api.markViewed).toHaveBeenCalledExactlyOnceWith(linkedId);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('polls before the scheduler creates the row and stops once a report arrives', async () => {
         vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
         try {
@@ -463,6 +524,65 @@ describe('Weekly analysis freshness and coverage', () => {
         expect(vm.reading()).toBeNull();
         expect(vm.readingError()).toBe(false);
         expect(vm.report()).toBe(report);
+    });
+});
+
+describe('Weekly status actions', () => {
+    it.each([
+        ['premium_required', '/premium'],
+        ['consent_required', '/privacy-settings'],
+    ])('takes a reader with %s to the relevant page', async (availability, destination) => {
+        const { fixture, host } = setup(analysisHistoryFromSdk({ availability, weeks: [] }));
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+        await fixture.whenStable();
+        clickButton(host, 'fd-analysis-status button');
+        expect(navigate).toHaveBeenCalledExactlyOnceWith(destination);
+    });
+
+    it.each([true, false])('opens the previous week when the current one is incomplete, previous report ready=%s', async ready => {
+        const selected = ready ? { ...period, localStart: '2026-03-09' } : null;
+        const { past, fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        const choose = vi.fn();
+        past.set(false);
+        fixture.componentInstance.chooseWeek.subscribe(choose);
+        await fixture.whenStable();
+        expect(host.textContent).toContain(ready ? 'ANALYSIS.PREVIOUS' : 'ANALYSIS.LAST_WEEK');
+        clickButton(host, 'fd-analysis-status button');
+        expect(choose).toHaveBeenCalledExactlyOnceWith('2026-03-09');
+    });
+
+    it('reloads after a pending result and never borrows another week’s report when the selected ID differs', async () => {
+        const { fixture, api, host } = setup(analysisHistoryFromSdk({ selected: { ...period, status: 'pending' }, weeks: [] }));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('ANALYSIS.REFRESH');
+        expect(fixture.componentInstance['preview']()).toBeUndefined();
+        api.history.mockReturnValueOnce(of(analysisHistoryFromSdk({ selected: period, weeks: [] })));
+        api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: { ...period, id: 'wrong-week' } })));
+        clickButton(host, 'fd-analysis-status button');
+        await fixture.whenStable();
+        expect(api.history).toHaveBeenCalledTimes(2);
+        expect(host.textContent).toContain('STATUS.unavailable');
+        expect(host.querySelector('.insight__read')).toBeNull();
+        expect(api.markViewed).not.toHaveBeenCalled();
+        clickButton(host, 'fd-analysis-status button');
+        await fixture.whenStable();
+        expect(document.querySelector('fd-analysis-history')).toBeInstanceOf(HTMLElement);
+    });
+
+    it('does not reuse diary counts for a trial with no sample counts', async () => {
+        const selected = { ...period, trial: true, status: 'insufficient' };
+        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('STATUS.insufficient');
+        expect(host.querySelector('[role="progressbar"]')).toBeNull();
+    });
+
+    it('shows insufficient days before making a comparison with the previous week', async () => {
+        const selected = { ...period, status: 'insufficient', loggedDays: 2, comparableDays: 2 };
+        const { fixture, host } = setup(analysisHistoryFromSdk({ selected, weeks: [] }));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('MISSING_DAYS');
+        expect(host.textContent).not.toContain('MISSING_COMPARISONS');
     });
 });
 
@@ -672,6 +792,200 @@ describe('Weekly history navigation', () => {
             [],
             expect.objectContaining({ queryParams: { analysisId: null, weekStart: period.localStart } }),
         );
+    });
+});
+
+function selectHistoryAction(action: string): void {
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('fd-analysis-history button')];
+    const match = buttons.find(button => button.textContent.trim().endsWith(`ANALYSIS.${action}`));
+    if (match === undefined || match.disabled) {
+        throw new Error(`Expected enabled history action ${action}`);
+    }
+    match.click();
+}
+
+describe('Weekly report history context', () => {
+    it('loads the selected week without a deep link outside the router', () => {
+        const history = vi.fn(() => of(analysisHistoryFromSdk({ weeks: [] })));
+        TestBed.configureTestingModule({
+            providers: [
+                WeeklyAnalysisFacade,
+                { provide: WeeklyAnalysisService, useValue: { history } },
+                {
+                    provide: WeeklyCheckInFacade,
+                    useValue: {
+                        selectedWeekStartIso: signal(calendarDate(period.localStart)),
+                        isSelectedWeekPast: signal(true),
+                        currentWeekStart: signal(new Date('2026-03-23T00:00:00')),
+                    },
+                },
+            ],
+        });
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        TestBed.tick();
+        expect(vm.linked()).toBe(false);
+        expect(vm.linkProblem()).toBe(false);
+        expect(history).toHaveBeenCalledExactlyOnceWith(period.localStart);
+    });
+
+    it('does not fetch an older page when a refresh removed the cursor before the click was delivered', async () => {
+        const { fixture, api } = setup(analysisHistoryFromSdk({ weeks: [], nextBefore: '2026-02-23' }));
+        await fixture.whenStable();
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        vm.openHistory();
+        await fixture.whenStable();
+        vm.history.set(analysisHistoryFromSdk({ weeks: [] }));
+        selectHistoryAction('OLDER');
+        await fixture.whenStable();
+        expect(vm.before()).toBeUndefined();
+        expect(api.history).toHaveBeenCalledOnce();
+        expect(document.querySelector('fd-analysis-history')?.textContent).not.toContain('ANALYSIS.OLDER');
+    });
+});
+
+describe('Weekly report history pagination', () => {
+    it('retries each page in place, then returns to the original weeks without losing the selection', async () => {
+        const cursor = '2026-02-23';
+        const older = { ...period, id: 'old', localStart: '2026-02-16', localEnd: '2026-02-22' };
+        const { fixture, api, week } = setup(analysisHistoryFromSdk({ weeks: [], nextBefore: cursor }));
+        const pending = new Subject<AnalysisHistory>();
+        api.history.mockReturnValueOnce(throwError(() => new Error('first page unavailable')));
+        await fixture.whenStable();
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        vm.openHistory();
+        await fixture.whenStable();
+        selectHistoryAction('RETRY');
+        await fixture.whenStable();
+        api.history.mockReturnValueOnce(pending);
+        selectHistoryAction('OLDER');
+        TestBed.tick();
+        expect(document.querySelector('fd-analysis-history fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(api.history).toHaveBeenLastCalledWith(period.localStart, cursor);
+        pending.error(new Error('older page unavailable'));
+        await fixture.whenStable();
+        api.history.mockReturnValueOnce(of(analysisHistoryFromSdk({ weeks: [older] })));
+        selectHistoryAction('RETRY');
+        await fixture.whenStable();
+        expect(api.history).toHaveBeenLastCalledWith(period.localStart, cursor);
+        expect(document.querySelectorAll('fd-analysis-history .row')).toHaveLength(1);
+        selectHistoryAction('RECENT');
+        await fixture.whenStable();
+        expect(vm.before()).toBeUndefined();
+        expect(document.querySelectorAll('fd-analysis-history .row')).toHaveLength(RECENT_WEEKS);
+        expect(week()).toBe(period.localStart);
+        expect(api.markViewed).not.toHaveBeenCalled();
+    });
+
+    it('opens the archive, filters unfinished reports and reopens the selected report without a second fetch', async () => {
+        const pending = { ...period, status: 'pending', id: 'pending', localStart: '2026-03-09' };
+        const { fixture, host, api } = setup(analysisHistoryFromSdk({ selected: period, weeks: [period, pending] }));
+        await fixture.whenStable();
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        clickButton(document, 'fd-analysis-dialog .archive button');
+        await fixture.whenStable();
+        expect(document.querySelector('fd-analysis-report')).toBeNull();
+        expect(document.querySelector('fd-analysis-dialog')?.textContent).toContain('ANALYSIS.ARCHIVE');
+        expect(document.querySelectorAll('fd-analysis-history .row')).toHaveLength(1);
+        clickButton(document, 'fd-analysis-history button');
+        await fixture.whenStable();
+        expect(document.querySelector('fd-analysis-report')?.textContent).toContain('One focus');
+        expect(api.report).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Weekly report removal', () => {
+    it('blocks refresh during confirmed deletion and closes the reader when removal completes', async () => {
+        const { fixture, api, host } = setup();
+        const pending = new Subject<undefined>();
+        api.remove.mockReturnValueOnce(pending);
+        await fixture.whenStable();
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        clickButton(document, 'fd-analysis-removal button');
+        await fixture.whenStable();
+        clickButton(document, 'fd-analysis-removal fd-ui-button:last-child button');
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        expect(vm.deleting()).toBe(true);
+        vm.refresh();
+        TestBed.tick();
+        expect(api.history).toHaveBeenCalledOnce();
+        expect(api.report).toHaveBeenCalledOnce();
+        api.history.mockReturnValueOnce(of(analysisHistoryFromSdk({ weeks: [] })));
+        pending.next(undefined);
+        pending.complete();
+        await fixture.whenStable();
+        expect(vm.erased()).toBe(period.id);
+        expect(document.querySelector('fd-analysis-dialog')).toBeNull();
+        expect(host.querySelector('.insight__read')).toBeNull();
+    });
+});
+
+describe('Weekly report recovery in an open reader', () => {
+    it('uses the first recommendation with suggested foods when the report has no focus item', async () => {
+        const { fixture, api, host } = setup();
+        api.report.mockReturnValueOnce(
+            of({ ...report, focus: null, recommendations: [{ title: 'General habit' }, ...report.recommendations] }),
+        );
+        await fixture.whenStable();
+        expect(host.querySelector('.insight__idea')?.textContent).toContain('Try');
+        expect(host.querySelector('.insight__idea')?.textContent).not.toContain('General habit');
+    });
+
+    it.each([false, true])('retries the failing report only, browsing archive=%s', async archived => {
+        const older = { ...period, id: 'other', localStart: '2026-03-09', localEnd: '2026-03-15' };
+        const { fixture, host, api } = setup(analysisHistoryFromSdk({ selected: period, weeks: [period, older] }));
+        await fixture.whenStable();
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        api.report.mockReturnValueOnce(throwError(() => new Error('offline')));
+        if (archived) {
+            clickButton(document, 'fd-analysis-history fd-ui-button:nth-child(2) button');
+        } else {
+            TestBed.inject(WeeklyAnalysisFacade).refresh();
+        }
+        await fixture.whenStable();
+        expect(document.querySelector('fd-analysis-report')?.textContent).toContain('ANALYSIS.RETRY');
+        expect(document.querySelector('fd-analysis-report article')).toBeNull();
+        const requested = archived ? older : period;
+        api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: requested, summary: 'Recovered report' })));
+        clickButton(document, 'fd-analysis-report button');
+        await fixture.whenStable();
+        expect(api.report).toHaveBeenLastCalledWith(requested.id);
+        expect(document.querySelector('fd-analysis-report')?.textContent).toContain('Recovered report');
+    });
+
+    it('reuses the existing dialog when a trial report opens and prevents printing a stale selection', async () => {
+        const trial = { ...period, id: 'trial', trial: true };
+        const { fixture, api, host } = setup(analysisHistoryFromSdk({ selected: period, trial, weeks: [period] }));
+        const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+        try {
+            await fixture.whenStable();
+            clickButton(host, '.insight__read button');
+            await fixture.whenStable();
+            const button = renderedElement(document, 'button[aria-label="WEEKLY_CHECK_IN.ANALYSIS.PRINT"]');
+            button.click();
+            expect(print).toHaveBeenCalledOnce();
+            api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: trial, summary: 'Trial report' })));
+            clickButton(host, 'fd-analysis-trial button');
+            button.click();
+            await fixture.whenStable();
+            expect(print).toHaveBeenCalledOnce();
+            expect(document.querySelectorAll('fd-analysis-dialog')).toHaveLength(1);
+            expect(document.querySelector('fd-analysis-report')?.textContent).toContain('Trial report');
+        } finally {
+            print.mockRestore();
+        }
+    });
+
+    it('leaves an unavailable report undated and never sends its read receipt', async () => {
+        const { fixture, api } = setup(analysisHistoryFromSdk({ weeks: [] }));
+        await fixture.whenStable();
+        const reader = TestBed.createComponent(AnalysisReportComponent);
+        reader.detectChanges();
+        expect(reader.componentInstance['dates']()).toBe('');
+        expect((reader.nativeElement as HTMLElement).textContent).toContain('ANALYSIS.UNAVAILABLE_LINK');
+        expect(api.markViewed).not.toHaveBeenCalled();
     });
 });
 

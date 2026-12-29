@@ -55,9 +55,13 @@ internal static partial class WeeklyDiaryContent {
             facts = diary.Facts,
             strengthFactIds = diary.Facts.Where(fact => IsStrength(diary, fact)).Select(fact => fact.Id),
             mealPatterns = patterns.Length == 0 ? null : patterns.Select(p => new {
-                factId = p.Fact.Id, p.Meal, p.BelowDays, p.NearDays,
+                factId = p.Fact.Id,
+                p.Meal,
+                p.BelowDays,
+                p.NearDays,
                 belowGrams = Math.Round(p.BelowAverage, 1, MidpointRounding.AwayFromZero),
-                nearGrams = Math.Round(p.NearAverage, 1, MidpointRounding.AwayFromZero), p.ExampleDay,
+                nearGrams = Math.Round(p.NearAverage, 1, MidpointRounding.AwayFromZero),
+                p.ExampleDay,
             }),
         }, Options);
 

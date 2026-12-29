@@ -63,6 +63,18 @@ const smartCriteria = {
     favoritesOnly: true,
 };
 
+it('preserves the selected category in the portion search', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(PublicRecipeService)
+        .query({ ...smartCriteria, category: 'soups' })
+        .subscribe();
+    const request = http.expectOne({ method: 'POST', url: `${environment.apiUrls.recipes}/public/search` });
+    expect(request.request.body).toMatchObject({ category: 'soups', limit: 20 });
+    request.flush({ data: [], totalItems: 0, totalPages: 0, page: 1, limit: 20 });
+    http.verify();
+});
+
 describe('PublicRecipeService', () => {
     let service: PublicRecipeService;
     let http: HttpTestingController;
@@ -84,6 +96,7 @@ describe('PublicRecipeService', () => {
         expect(request.request.params.has('includePublic')).toBe(false);
         request.flush({ data: [], totalItems: 0, totalPages: 0, page: 2, limit: 20 });
     });
+
     it('posts daily targets privately and preserves a missing snack alternative and the original revision', async () => {
         const result = firstValueFrom(service.query(smartCriteria));
         const request = http.expectOne({ method: 'POST', url: `${environment.apiUrls.recipes}/public/search` });

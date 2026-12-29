@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -632,3 +633,94 @@ function recipeListButton(fixture: ComponentFixture<RecipeListComponent>, select
     }
     return button;
 }
+
+describe('Recipe collection transitions', () => {
+    it('changes ordering once, then clears both search and filters', () => {
+        const { component } = setupComponent({ filterResult: { sortBy: 'fastest' } });
+        component['openFilters']();
+        expect(component['searchModel']().sortBy).toBe('fastest');
+        const count = facade.requestView.mock.calls.length;
+        component['setSort']('fastest');
+        expect(facade.requestView).toHaveBeenCalledTimes(count);
+        component['searchForm'].search().value.set('Soup');
+        component['resetSearchAndFilters']();
+        expect(component['searchModel']().search).toBe('');
+        expect(facade.requestView).toHaveBeenCalledTimes(count + 1);
+    });
+    it.each([true, false])('changes layout without adding browser history, compact=%s', compact => {
+        const { component } = setupComponent();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        component['setLayout'](compact);
+        expect(navigate).toHaveBeenCalledWith([], {
+            queryParams: { layout: compact ? 'list' : null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+            scroll: 'manual',
+        });
+    });
+    it('only opens an unused, owned recipe for editing', async () => {
+        const { component } = setupComponent();
+        vi.mocked(facade.navigateToEditRecipeAsync).mockResolvedValue(undefined);
+        await component['editAsync'](createRecipe({ isOwnedByCurrentUser: false }));
+        await component['editAsync'](createRecipe({ isOwnedByCurrentUser: true, usageCount: 1 }));
+        expect(facade.navigateToEditRecipeAsync).not.toHaveBeenCalled();
+        await component['editAsync'](createRecipe({ isOwnedByCurrentUser: true }));
+        expect(facade.navigateToEditRecipeAsync).toHaveBeenCalledExactlyOnceWith('recipe-1');
+    });
+    it('refreshes after a changed favorite count when the picker closes', () => {
+        const { component } = setupComponent();
+        const closed = new Subject<void>();
+        dialogService.open.mockReturnValue({ afterClosed: () => closed });
+        component['toggleFavorites']();
+        closed.next();
+        expect(facade.requestView).toHaveBeenCalledTimes(1);
+        facade.favoriteTotalCount.set(1);
+        closed.next();
+        expect(facade.requestView).toHaveBeenCalledTimes(2);
+    });
+    it('refreshes a favorite change reported before detail dismissal', async () => {
+        const { component } = setupComponent();
+        const closed = new Subject<null>();
+        dialogService.open.mockReturnValue({ afterClosed: () => closed });
+        await component['openRecipeAsync'](createRecipe());
+        const config = requiredItem(dialogService.open.mock.calls, 0)[1] as { data: { onFavoriteChange: (changed: boolean) => void } };
+        config.data.onFavoriteChange(true);
+        closed.next(null);
+        expect(facade.requestView).toHaveBeenCalledTimes(2);
+    });
+    it('restores scroll only after the first successful load', () => {
+        TestBed.configureTestingModule({ providers: [provideRouter([])] });
+        TestBed.inject(Location).replaceState('/recipes', '', { recipeScroll: 355 });
+        facade.recipeData.begin();
+        const fixture = TestBed.createComponent(RecipeListComponent);
+        const viewport = document.createElement('div');
+        viewport.className = 'fd-root__viewport';
+        const scroll = vi.fn();
+        viewport.scrollTo = scroll;
+        viewport.append(fixture.nativeElement as HTMLElement);
+        fixture.detectChanges();
+        TestBed.tick();
+        expect(scroll).not.toHaveBeenCalled();
+        facade.recipeData.setData({ data: [createRecipe()], page: 1, limit: PAGE_SIZE, totalPages: 1, totalItems: 1 });
+        fixture.detectChanges();
+        TestBed.tick();
+        expect(scroll).toHaveBeenCalledWith({ top: 355, behavior: 'instant' });
+    });
+});
+
+it('keeps a pending detail alive when the current filters are re-applied', async () => {
+    const { fixture, component } = setupComponent();
+    const pending = new Subject<Recipe>();
+    facade.getRecipeDetailAsync.mockReturnValueOnce(firstValueFrom(pending));
+    const recipe = createRecipe();
+    const opening = component['openRecipeAsync'](recipe);
+    component['searchModel'].update(query => ({ ...query }));
+    fixture.detectChanges();
+    const request = facade.getRecipeDetailAsync.mock.calls[0]?.[1] as AbortSignal;
+    expect(request.aborted).toBe(false);
+    pending.next(recipe);
+    await opening;
+    expect(dialogService.open).toHaveBeenCalledOnce();
+    component['onAddToMeal'](recipe);
+    expect(facade.addToMeal).toHaveBeenCalledWith(recipe);
+});

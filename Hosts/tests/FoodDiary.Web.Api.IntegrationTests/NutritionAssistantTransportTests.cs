@@ -100,7 +100,10 @@ public sealed class NutritionAssistantTransportTests(TransportApiWebApplicationF
         using var initial = JsonDocument.Parse(await read.Content.ReadAsStringAsync());
         Assert.Equal(latest.SuggestedReply, initial.RootElement["messages"][0]["suggestedReply"].GetString());
         using HttpResponseMessage send = await client.PostAsJsonAsync(BasePath + "/messages", new {
-            operationId, revision = 6, text = "Lunch?", onceDiaryDays = 7,
+            operationId,
+            revision = 6,
+            text = "Lunch?",
+            onceDiaryDays = 7,
         });
         Assert.Equal(HttpStatusCode.OK, send.StatusCode);
         Assert.True(send.Headers.CacheControl?.NoStore);

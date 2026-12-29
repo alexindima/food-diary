@@ -412,3 +412,22 @@ describe('PublicCatalogFavoritesFacade', () => {
         });
     });
 });
+
+describe('Removing an item across an account switch', () => {
+    it('does not apply an old removal to a new favorite with a different id', async () => {
+        api.getLookupPage
+            .mockReturnValueOnce(of([{ id: 'first', recipeId: 'recipe' }]))
+            .mockReturnValueOnce(of([{ id: 'second', recipeId: 'recipe' }]));
+        authenticated.set(true);
+        TestBed.tick();
+        await waitForAsyncTasksAsync();
+        expect(favorites.savedIds().has('recipe')).toBe(true);
+        account.set('bob');
+        const toggled = favorites.toggleAsync(publicRecipeFixture());
+        TestBed.tick();
+        await toggled;
+        expect(api.remove).not.toHaveBeenCalled();
+        expect(api.add).not.toHaveBeenCalled();
+        expect(favorites.savedIds().has('recipe')).toBe(true);
+    });
+});

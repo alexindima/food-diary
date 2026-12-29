@@ -516,6 +516,17 @@ describe('Meal plan catalogue bookmarks', () => {
 });
 
 describe('Meal plan catalogue recovery', () => {
+    it('keeps the catalogue available if checking the active schedule fails', async () => {
+        const api = setupMealPlans();
+        api.getActive.mockReturnValue(throwError(() => new Error('Schedule unavailable')));
+        const harness = await RouterTestingHarness.create(CATALOGUE_URL);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(pageHost(harness).querySelector(CARD)?.textContent).toContain(CURATED_PLAN.name);
+        });
+        expect(TestBed.inject(Router).url).toBe(CATALOGUE_URL);
+    });
+
     it('retries the selected catalogue page and lets the user clear a filter after the page becomes empty', async () => {
         const api = setupMealPlans();
         const firstPage = new Subject<PageOf<MealPlanSummary>>();

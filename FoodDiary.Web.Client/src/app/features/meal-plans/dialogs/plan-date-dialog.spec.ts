@@ -1,9 +1,10 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
@@ -11,6 +12,7 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import { MealPlanService } from '../api/meal-plan.service';
 import type { MealPlan } from '../models/meal-plan.data';
 import { planDurationDaysFromStored } from '../models/meal-plan-values';
+import { injectPlanAction } from './plan-action';
 import { PlanDateDialogComponent } from './plan-date-dialog';
 
 const today = '2026-12-29';
@@ -41,6 +43,8 @@ type ScheduleHarness = {
     close: Mock;
     click: (key: string) => void;
     renderAsync: () => Promise<void>;
+    selectDate: (date: Date | null) => void;
+    submit: () => void;
 };
 
 function openSchedule(plan: MealPlan, finish = false): ScheduleHarness {
@@ -74,10 +78,86 @@ function openSchedule(plan: MealPlan, finish = false): ScheduleHarness {
         await fixture.whenStable();
         fixture.detectChanges();
     };
-    return { api, host, close, toast, click, renderAsync };
+    return {
+        api,
+        host,
+        close,
+        toast,
+        click,
+        renderAsync,
+        selectDate: (date: Date | null): void => {
+            fixture.debugElement.query(By.css('fd-ui-date-input')).triggerEventHandler('valueChange', date);
+            fixture.detectChanges();
+        },
+        submit: (): void => {
+            fixture.debugElement.query(By.css('[fdUiDialogFooter] fd-ui-button:last-child')).triggerEventHandler('click');
+        },
+    };
 }
 
 describe('Meal plan schedule confirmation', () => {
+    it('does not start a plan until the current schedule is known', async () => {
+        const dialog = openSchedule(preview);
+        const snapshot = new Subject<MealPlan | null>();
+        dialog.api.getActive.mockReturnValue(snapshot);
+        const rendered = dialog.renderAsync();
+        dialog.submit();
+        expect(dialog.api.start).not.toHaveBeenCalled();
+        snapshot.next(null);
+        snapshot.complete();
+        await rendered;
+        dialog.submit();
+        expect(dialog.api.start).toHaveBeenCalledOnce();
+    });
+
+    it('blocks a duplicate submission until the first operation releases the dialog', () => {
+        const dialog = openSchedule(preview);
+        const action = TestBed.runInInjectionContext(() => injectPlanAction(TestBed.inject(FdUiDialogRef)));
+        const pending = new Subject<string>();
+        action.submit(pending, 'failure', 'done');
+        action.submit(of('second'), 'failure', 'done');
+        expect(dialog.close).not.toHaveBeenCalled();
+        pending.next('first');
+        pending.complete();
+        expect(dialog.close).toHaveBeenCalledExactlyOnceWith('first');
+        expect(action.busy()).toBe(false);
+    });
+
+    it('offers a retry when the active plan has no usable revision', async () => {
+        const dialog = openSchedule(preview);
+        dialog.api.getActive.mockReturnValueOnce(of({ ...active, scheduleRevision: ' ' }));
+        await dialog.renderAsync();
+        expect(dialog.host.querySelector('[role=alert]')?.textContent).toContain('MEAL_PLANS.UI.CHECK_ERROR');
+        dialog.click('RETRY');
+        await dialog.renderAsync();
+        expect(dialog.host.textContent).toContain('MEAL_PLANS.UI.REPLACE');
+    });
+
+    it('starts tomorrow and keeps the dialog open after an ordinary server error', async () => {
+        const dialog = openSchedule(preview);
+        dialog.api.start.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        await dialog.renderAsync();
+        dialog.click('UI.TOMORROW');
+        await dialog.renderAsync();
+        dialog.click('UI.START');
+        expect(dialog.api.start).toHaveBeenCalledExactlyOnceWith(preview.id, '2026-12-30', active.scheduleRevision);
+        expect(dialog.close).not.toHaveBeenCalled();
+        expect(dialog.toast.error).toHaveBeenCalledWith('MEAL_PLANS.UI.DATE_ERROR');
+    });
+
+    it('prevents saving an empty date and preserves a date selected in the local calendar', async () => {
+        const dialog = openSchedule(active);
+        await dialog.renderAsync();
+        dialog.selectDate(null);
+        dialog.submit();
+        expect(dialog.api.start).not.toHaveBeenCalled();
+        dialog.selectDate(new Date('2027-01-04T12:00:00'));
+        dialog.click('UI.SAVE');
+        expect(dialog.api.start).toHaveBeenCalledExactlyOnceWith(active.id, '2027-01-04', active.scheduleRevision);
+    });
+});
+
+describe('Meal plan schedule revisions', () => {
     it.each([
         { kind: 'saved plan', plan: { ...preview, id: active.id, isCurated: false, isActive: false } },
         { kind: 'catalog template', plan: preview },

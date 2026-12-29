@@ -89,6 +89,9 @@ describe('MealPlanListContentComponent', () => {
         photo.dispatchEvent(new Event('error'));
         fixture.detectChanges();
         expect(photo.getAttribute('src')).toBe('/assets/images/meal-plans/plate-1.svg');
+        photo.dispatchEvent(new Event('error'));
+        fixture.detectChanges();
+        expect(photo.getAttribute('src')).toBe('/assets/images/meal-plans/plate-1.svg');
         expect(host.textContent).toContain('MEAL_PLANS.CATALOG_UI.MEALS_ONE');
         expect(host.textContent).not.toContain('MEAL_PLANS.RECIPES');
     });

@@ -68,7 +68,8 @@
             --cycle-calendar-height: 26rem;
         }
         &__side-column {
-            grid-template-rows: repeat(2, minmax(12rem, auto));
+            // Reserve space for the empty observations view and the three-row history preview.
+            grid-template-rows: minmax(12.5rem, auto) minmax(15rem, auto);
         }
     }
     &__month-tiles {

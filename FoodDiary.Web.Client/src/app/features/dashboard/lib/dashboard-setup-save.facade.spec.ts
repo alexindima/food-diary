@@ -218,6 +218,29 @@ describe('DashboardSetupSaveFacade retries', () => {
 });
 
 describe('DashboardSetupSaveFacade session ownership', () => {
+    it('does not notify the new account when the previous goals request fails', async () => {
+        const { writer, user, draft, updateGoals, saveWeight, toast } = new SetupWriterHarness();
+        const pending = new Subject<GoalsResponse>();
+        updateGoals.mockReturnValueOnce(pending);
+        const saving = writer.applyAsync(draft, CALORIES);
+        user.set(OTHER_ACCOUNT);
+        pending.error(new Error('offline'));
+        await expect(saving).resolves.toBe(false);
+        expect(writer.busy()).toBe(false);
+        expect(toast.error).not.toHaveBeenCalled();
+        expect(saveWeight).not.toHaveBeenCalled();
+    });
+
+    it('keeps the confirmed goal but blocks a missing measurement before updating the profile', async () => {
+        const { writer, draft, saveWeight, updateProfile, toast } = new SetupWriterHarness();
+        draft.values.update(values => ({ ...values, weightKg: null }));
+        await expect(writer.applyAsync(draft, CALORIES)).resolves.toBe(false);
+        expect(draft.appliedCalories()).toBe(CALORIES);
+        expect(saveWeight).not.toHaveBeenCalled();
+        expect(updateProfile).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledWith('DASHBOARD.GUIDE.WEIGHT_ERROR');
+    });
+
     it('refuses a draft from a previous account before making requests', async () => {
         const { writer, draft, user, updateGoals } = new SetupWriterHarness();
         user.set(OTHER_ACCOUNT);

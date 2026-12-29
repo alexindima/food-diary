@@ -14,6 +14,7 @@ import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { FastingService } from '../api/fasting.service';
 import { FastingFacade } from './fasting.facade';
+import { DEFAULT_FASTING_PLAN } from './fasting-plan';
 
 const FRACTIONAL_DRAFT_DURATION = 1.5;
 const OUT_OF_RANGE_DURATION = 100;
@@ -89,6 +90,14 @@ describe('FastingFacade request failures', () => {
 describe('FastingFacade start conflicts', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
+
+    it('reports an invalid backdated time separately from an overlap', () => {
+        fastingService.start.mockReturnValueOnce(throwError(() => ({ error: { error: 'Fasting.InvalidStartTime' } })));
+        facade.startFasting(new Date('2026-04-12T09:00:00Z'));
+        expect(facade.requestError()).toBe('FASTING.PLAN.INVALID_TIME');
+        expect(facade.currentSession()).toBeNull();
+        expect(facade.isStarting()).toBe(false);
+    });
     it('reloads an active fast after another tab started it', () => {
         fastingService.start.mockReturnValueOnce(throwError(() => ({ error: { error: 'Fasting.AlreadyActive' } })));
         fastingService.getOverview.mockReturnValueOnce(of({ ...baseOverview, currentSession: activeSession }));
@@ -708,6 +717,86 @@ describe('FastingFacade receipt ownership', () => {
     });
 });
 
+describe('FastingFacade plan ownership', () => {
+    beforeEach(setupFacade);
+    afterEach(teardownFacade);
+
+    it('prefers the current user’s saved plan and persists a new plan only while idle', () => {
+        const key = 'fd_fasting_plan_selected';
+        const saved = { ...DEFAULT_FASTING_PLAN, mode: 'extended', extendedHours: CUSTOM_EXTENDED_HOURS };
+        userService.user.mockReturnValue({ id: 'selected' });
+        localStorage.setItem(key, JSON.stringify(saved));
+        fastingService.getOverview.mockReturnValueOnce(
+            of({ ...baseOverview, history: { ...baseOverview.history, data: [activeSession] } }),
+        );
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.plan()).toEqual(saved);
+        expect(facade.customHours()).toBe(CUSTOM_EXTENDED_HOURS);
+
+        const next = { ...DEFAULT_FASTING_PLAN, mode: 'cyclic' as const, eatDays: EATING_DAYS };
+        facade.applyPlan(next);
+        expect(localStorage.getItem(key)).toBe(JSON.stringify(next));
+        facade.currentSession.set(activeSession);
+        facade.applyPlan(DEFAULT_FASTING_PLAN);
+        expect(facade.plan()).toEqual(next);
+        expect(localStorage.getItem(key)).toBe(JSON.stringify(next));
+    });
+
+    it('falls back to a valid daily plan when neither storage nor history supplies a valid duration', () => {
+        userService.user.mockReturnValue({ id: 'selected' });
+        localStorage.setItem('fd_fasting_plan_selected', JSON.stringify({ mode: 'extended' }));
+        const recent = { ...activeSession, initialPlannedDurationHours: 0 };
+        fastingService.getOverview.mockReturnValueOnce(of({ ...baseOverview, history: { ...baseOverview.history, data: [recent] } }));
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.plan()).toEqual(DEFAULT_FASTING_PLAN);
+        facade.applyPlan({ ...DEFAULT_FASTING_PLAN, intermittentHours: 0 });
+        expect(facade.plan()).toEqual(DEFAULT_FASTING_PLAN);
+    });
+
+    it('slows down the live timer when the eating window ends without starting another session', () => {
+        const last: FastingSession = {
+            ...activeSession,
+            planType: 'Intermittent',
+            occurrenceKind: 'FastingWindow',
+            plannedDurationHours: DEFAULT_FASTING_HOURS,
+            endedAtUtc: utcInstant('2026-04-13T01:45:02Z'),
+            status: 'Completed',
+        };
+        fastingService.getOverview.mockReturnValueOnce(of({ ...baseOverview, history: { ...baseOverview.history, data: [last] } }));
+        facade.initialize();
+        TestBed.tick();
+        vi.advanceTimersByTime(TIMER_TICK_MS);
+        expect(facade.now()).toEqual(new Date('2026-04-13T09:45:01Z'));
+        vi.advanceTimersByTime(TIMER_TICK_MS);
+        const end = new Date('2026-04-13T09:45:02Z');
+        expect(facade.now()).toEqual(end);
+        vi.advanceTimersByTime(TIMER_TICK_MS);
+        expect(facade.now()).toEqual(end);
+        vi.advanceTimersByTime(MINUTES_PER_HOUR * TIMER_TICK_MS);
+        expect(facade.now()).toEqual(new Date('2026-04-13T09:46:02Z'));
+        expect(fastingService.start).not.toHaveBeenCalled();
+    });
+
+    it('ignores Retry from a superseded overview before the toast is removed', async () => {
+        const toast = new FdUiToastRef(vi.fn());
+        toastService.error.mockReturnValueOnce(toast);
+        fastingService.start.mockReturnValueOnce(of(activeSession));
+        fastingService.getOverviewStrict.mockReturnValueOnce(throwError(() => new Error('offline')));
+        facade.startFasting();
+        TestBed.tick();
+        await waitForAsyncTasksAsync();
+        TestBed.tick();
+        expect(toastService.error).toHaveBeenCalledOnce();
+        facade.initialize();
+        toast.notifyAction();
+        TestBed.tick();
+        expect(fastingService.getOverviewStrict).toHaveBeenCalledOnce();
+        expect(fastingService.getOverview).toHaveBeenCalledOnce();
+    });
+});
+
 describe('FastingFacade setup modes and target changes', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
@@ -793,6 +882,8 @@ describe('FastingFacade lifecycle regression (1)', () => {
     beforeEach(setupFacade);
     afterEach(teardownFacade);
     it('normalizes custom durations and cyclic days to the whole numbers accepted by the API', () => {
+        facade.setCustomHours(Number.NaN);
+        expect(facade.customHours()).toBe(1);
         facade.setCustomHours(FRACTIONAL_DRAFT_DURATION);
         facade.setCustomIntermittentFastHours(FRACTIONAL_DRAFT_DURATION);
         facade.setCyclicFastDays(FRACTIONAL_DRAFT_DURATION);

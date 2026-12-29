@@ -89,7 +89,10 @@ public sealed class GenerateAssistantReplyCommandHandler(ISender sender, IAssist
         AssistantReply answer = response.Failure is null
             ? AssistantOutput.Parse(response.Output, language) : new AssistantReply(response.Failure);
         return answer with {
-            InputTokens = input, OutputTokens = output, CostMicrousd = cost, PromptVersion = AiPromptCatalog.Assistant,
+            InputTokens = input,
+            OutputTokens = output,
+            CostMicrousd = cost,
+            PromptVersion = AiPromptCatalog.Assistant,
         };
     }
 }

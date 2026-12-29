@@ -9,7 +9,7 @@ import { searchContextBatch } from './code-graph-batch.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
-import { contextPathOwnership, exactFileIdentity } from './code-graph-path-layout.mjs';
+import { completeReadSubject, contextPathOwnership, exactFileIdentity } from './code-graph-path-layout.mjs';
 import { createProjectOwnershipResolver, discoverProjectOwnership, projectOwnership, inspectProjectionOwnership, repairWikiReferences } from './code-graph-maintenance.mjs';
 
 test('pass-local root lookup preserves first-match order, path normalization and unknown results', () => {
@@ -266,6 +266,23 @@ test('exact file identity preserves paths and test suffixes without substring gu
     assert.equal(exactFileIdentity('Modules/Identity/Application/RefreshTokenCommandHandler.cs', query), false);
   }
   assert.equal(exactFileIdentity(path, 'where is RefreshTokenCommandHandlerTests'), false);
+});
+
+test('compound read subjects require every qualifier and preserve lookup shape', () => {
+  const terms = new Set(['read', 'stock', 'entry']);
+  const matches = name => completeReadSubject(`Modules/Stock/Application/Queries/${name}QueryHandler.cs`, terms);
+  assert.equal(matches('GetStockEntries'), true);
+  assert.equal(matches('GetArchivedStockEntries'), false);
+  assert.equal(matches('GetStockEntryById'), false);
+  assert.equal(matches('GetStockEntryByOwner'), false);
+  assert.equal(matches('GetStock'), false);
+  assert.equal(matches('PreviewStockEntry'), false);
+  terms.add('detail');
+  assert.equal(matches('GetStockEntryById'), true);
+  assert.equal(matches('GetStockEntries'), false);
+  terms.delete('detail');
+  terms.add('archived');
+  assert.equal(matches('GetArchivedStockEntries'), true);
 });
 
 test('English plural recall preserves previous alternatives and recognizes es plurals', () => {

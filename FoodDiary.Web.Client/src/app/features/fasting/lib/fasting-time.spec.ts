@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { fastingDateTime, fastingDayKey, resolveFastingStart } from './fasting-time';
 
 describe('Fasting start in the profile time zone', () => {
+    it.each([null, '', '24:00', '02:60'])('rejects an incomplete or impossible local time %s', time => {
+        expect(resolveFastingStart(new Date('2026-12-27T21:10:00Z'), false, time, 'UTC')).toBeNull();
+    });
+
     it('uses yesterday across a profile midnight while UTC still has the same date', () => {
         const now = new Date('2026-12-27T21:10:00Z');
         const zone = 'Europe/Moscow';

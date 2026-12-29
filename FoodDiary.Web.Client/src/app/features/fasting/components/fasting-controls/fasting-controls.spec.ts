@@ -521,6 +521,21 @@ describe('Fasting safety approval after the extension target changes', () => {
     });
 });
 
+it('ignores stale cycle actions after the active session disappears', () => {
+    const session = createCyclicSession();
+    facade.currentSession.set(session);
+    facade.isActive.set(true);
+    fixture.detectChanges();
+    facade.currentSession.set(null);
+    facade.isActive.set(false);
+    expect(component['endActionLabel']()).toBe('');
+    component['skipCyclicDay'](session.id);
+    component['postponeCyclicDay'](session.id);
+    expect(dialogService.open).not.toHaveBeenCalled();
+    expect(facade.skipCyclicDay).not.toHaveBeenCalled();
+    expect(facade.postponeCyclicDay).not.toHaveBeenCalled();
+});
+
 describe('FastingControlsComponent target reductions', () => {
     it('does not request unavailable target reductions', () => {
         const session = createExtendedSession();

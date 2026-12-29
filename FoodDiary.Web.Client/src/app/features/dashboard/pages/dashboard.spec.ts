@@ -501,6 +501,16 @@ describe('Dashboard passkey offer placement', () => {
 });
 
 describe('Dashboard initial setup card', () => {
+    it('ignores a late start action after the account has already dismissed setup', async () => {
+        const { fixture, child, setup, user } = await setupAsync();
+        user.set(setupUser());
+        fixture.detectChanges();
+        const card = child('fd-dashboard-setup-card');
+        user.set({ ...setupUser(), dashboardLayout: { setupHintDismissed: true } });
+        card.triggerEventHandler('primaryAction');
+        expect(setup.openAsync).not.toHaveBeenCalled();
+    });
+
     it('offers profile setup and hides after an account-persisted dismissal', async () => {
         const { fixture, host, child, setup, user } = await setupAsync();
         user.set(setupUser());

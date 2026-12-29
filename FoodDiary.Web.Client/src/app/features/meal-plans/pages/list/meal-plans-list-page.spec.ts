@@ -1,6 +1,8 @@
 import { type Signal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { type Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 const TEST_PLAN_DURATION_DAYS = 7;
@@ -47,6 +49,26 @@ describe('MealPlansListPageComponent', () => {
         });
     });
 
+    it('clears the active plan when the server reports it as inactive', () => {
+        const active = createSummary({ isCurated: false, isActive: true });
+        const facade = createFacadeStub([active]);
+        const component = createComponent(facade);
+        expect(component['activeId']()).toBe(active.id);
+        facade.plans.set([{ ...active, isActive: false }]);
+        expect(component['activeId']()).toBeNull();
+    });
+
+    it('confirms removing the active plan with the schedule warning and clears the selection', () => {
+        const active = createSummary({ isCurated: false, isActive: true });
+        const component = createComponent(createFacadeStub([active]));
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        expect(component['activeId']()).toBe(active.id);
+        component['toggleBookmark'](active);
+        expect(open).toHaveBeenCalledOnce();
+        expect(requiredItem(open.mock.calls, 0)[1]).toMatchObject({ data: { message: 'MEAL_PLANS.CATALOG_UI.REMOVE_ACTIVE' } });
+        expect(component['activeId']()).toBeNull();
+    });
+
     it('filters plans by selected diet type', () => {
         const facade = createFacadeStub();
         const component = createComponent(facade);
@@ -81,7 +103,19 @@ function createComponent(facade: FacadeStub, router = createRouterStub()): MealP
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
-            { provide: MealPlanBookmarksFacade, useValue: {} },
+            {
+                provide: FdUiDialogService,
+                useValue: { open: vi.fn().mockReturnValue({ afterClosed: (): Observable<boolean> => of(true), close: vi.fn() }) },
+            },
+            {
+                provide: MealPlanBookmarksFacade,
+                useValue: {
+                    pendingId: signal(null),
+                    remove: (plan: MealPlanSummary, done: (id: MealPlanSummary['id']) => void): void => {
+                        done(plan.id);
+                    },
+                },
+            },
             { provide: MealPlanListFacade, useValue: facade },
             { provide: MealPlanListRouteStateFacade, useValue: { bind: vi.fn() } },
             { provide: Router, useValue: router },

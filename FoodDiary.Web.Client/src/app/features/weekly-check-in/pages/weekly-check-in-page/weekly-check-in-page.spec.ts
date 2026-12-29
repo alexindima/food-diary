@@ -105,6 +105,21 @@ describe('WeeklyCheckInPageComponent loading and recovery', () => {
 });
 
 describe('WeeklyCheckInPageComponent review', () => {
+    it.each([
+        { logged: 3, last: 5, key: 'LESS_FEW' },
+        { logged: 1, last: 6, key: 'LESS_MANY' },
+        { logged: 2, last: 1, key: 'MORE_ONE' },
+        { logged: 2, last: 0, key: 'NO_COMPARISON' },
+        { logged: 2, last: undefined, key: 'NO_COMPARISON' },
+    ])('uses $key for a completed week with $logged days after $last logged days', ({ logged, last, key }) => {
+        context.facade.isSelectedWeekPast.set(true);
+        context.facade.thisWeek.set({ ...WEEK, daysLogged: logged });
+        context.facade.lastWeek.set(last === undefined ? undefined : { ...WEEK, daysLogged: last });
+        TestBed.inject(TranslateService).use('ru');
+        const element = getElement(renderWeeklyPage());
+        expect(element.querySelector('fd-weekly-overview')?.textContent).toContain(`WEEKLY_CHECK_IN.PAGE.${key}`);
+    });
+
     it('shows real coverage, five averages and no unearned goal progress', () => {
         const element = getElement(renderWeeklyPage());
         expect(element.querySelector('[data-days-logged]')?.getAttribute('data-days-logged')).toBe(String(WEEK.daysLogged));
@@ -112,6 +127,30 @@ describe('WeeklyCheckInPageComponent review', () => {
         expect(element.querySelector('.status .goal')).toBeNull();
         expect(element.querySelector(NEXT_GOAL)?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.PROMPT');
         expect(element.querySelector(NEXT_GOAL)?.textContent).not.toContain('5 / 7');
+    });
+});
+
+describe('Weekly nutrition calendar', () => {
+    it('leaves a malformed date unlabelled and suppresses the detail instead of showing it under a different day', () => {
+        const invalid = {
+            date: calendarDate('not-a-day'),
+            mealCount: 0,
+            calories: 0,
+            breakfastCalories: 0,
+            lunchCalories: 0,
+            dinnerCalories: 0,
+            snackCalories: 0,
+            otherCalories: 0,
+        };
+        const valid = { ...invalid, date: calendarDate('2026-03-17'), mealCount: 1, calories: 425, lunchCalories: 425 };
+        context.facade.thisWeek.set({ ...WEEK, days: [invalid, valid] });
+        const fixture = renderWeeklyPage();
+        const root = getElement(fixture);
+        expect(root.querySelector('fd-weekly-days .day')?.textContent).toContain('425');
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('fd-ui-trend-chart button'), 0).click();
+        fixture.detectChanges();
+        expect(root.querySelector('fd-weekly-days .day')).toBeNull();
+        expect(root.querySelector('fd-weekly-days')?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.NO_CHART');
     });
 });
 

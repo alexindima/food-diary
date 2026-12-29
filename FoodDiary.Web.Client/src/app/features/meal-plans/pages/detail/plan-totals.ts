@@ -29,5 +29,11 @@ export class PlanTotalsComponent {
         const day = this.day();
         return day.hasUnavailableMeals ? [] : MACROS.map(macro => ({ ...macro, value: totalOf(day.meals, macro.key) }));
     });
-    protected readonly complete = computed(() => this.macros().every(m => m.value !== null) && this.macros().some(m => (m.value ?? 0) > 0));
+    protected readonly complete = computed(() => {
+        const macros = this.macros();
+        return (
+            macros.every((macro): macro is typeof macro & { value: number } => macro.value !== null) &&
+            macros.some(macro => macro.value > 0)
+        );
+    });
 }

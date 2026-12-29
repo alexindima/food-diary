@@ -43,6 +43,11 @@ describe('Nutrition assistant rollout', () => {
         http.verify();
     });
 
+    it('loads a private assistant page for the feature path', async () => {
+        const entry = routes.find(item => item.path === ASSISTANT_FEATURE);
+        const children = await entry?.loadChildren?.();
+        expect(children).toMatchObject({ default: [{ path: '', data: { seo: { noIndex: true } } }] });
+    });
     it('checks the rollout before loading the assistant route from a direct link', async () => {
         const route = routes.find(item => item.path === ASSISTANT_FEATURE);
         if (route === undefined) {

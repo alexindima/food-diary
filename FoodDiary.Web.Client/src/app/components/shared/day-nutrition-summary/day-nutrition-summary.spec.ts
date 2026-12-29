@@ -364,3 +364,12 @@ it('animates the demo only when it first enters the viewport', () => {
     fixture.detectChanges();
     expect(get('.day-summary__calorie-value').textContent).toBe(total);
 });
+
+describe('Summary selection', () => {
+    it('ignores an unknown metric without opening a panel', () => {
+        const { fixture } = render();
+        const summary = fixture.componentInstance;
+        summary['select']('unknown');
+        expect(summary['panel']()).toBeNull();
+    });
+});

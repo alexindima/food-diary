@@ -111,7 +111,9 @@ internal static partial class AssistantOutput {
     }
 
     private static bool ValidPlan(IReadOnlyList<AssistantPlanMeal> meals) =>
-        meals.Count > 0 && meals.All(m => m is { Day: >= 1 and <= 7, Servings: >= 1 and <= Format.MaxServings,
-            MealType: "Breakfast" or "Lunch" or "Dinner" or "Snack", } && AssistantSafety.Safe(m.Title, Format.MaxTitle)) &&
+        meals.Count > 0 && meals.All(m => m is {
+            Day: >= 1 and <= 7, Servings: >= 1 and <= Format.MaxServings,
+            MealType: "Breakfast" or "Lunch" or "Dinner" or "Snack",
+        } && AssistantSafety.Safe(m.Title, Format.MaxTitle)) &&
         meals.DistinctBy(m => (m.Day, m.MealType)).Count() == meals.Count;
 }

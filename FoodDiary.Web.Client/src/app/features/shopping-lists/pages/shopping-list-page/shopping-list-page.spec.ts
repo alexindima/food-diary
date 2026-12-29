@@ -12,7 +12,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import type { ShoppingList, ShoppingListItem, ShoppingListSummary } from '../../../../shared/models/shopping-list.data';
+import type { ShoppingList, ShoppingListItem, ShoppingListPage, ShoppingListSummary } from '../../../../shared/models/shopping-list.data';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { type ShoppingListDraftItem, ShoppingListFacade } from '../../lib/shopping-list.facade';
 import { ShoppingListPageComponent } from './shopping-list-page';
@@ -80,7 +80,7 @@ type ShoppingListFacadeMock = {
     items: ReturnType<typeof signal<ShoppingListItem[]>>;
     list: ReturnType<typeof signal<ShoppingList | null>>;
     listName: ReturnType<typeof signal<string>>;
-    initialPage: ReturnType<typeof signal<null>>;
+    initialPage: ReturnType<typeof signal<ShoppingListPage | null>>;
     navigationLists: ReturnType<typeof signal<ShoppingListSummary[]>>;
     applyConsolidation: ReturnType<typeof vi.fn>;
     lists: ReturnType<typeof signal<ShoppingListSummary[]>>;
@@ -122,7 +122,7 @@ async function setupShoppingListPageAsync(initialUnsaved = false): Promise<Shopp
         isCreating: signal(false),
         isChangingList: signal(false),
         lists: signal(SHOPPING_LISTS),
-        initialPage: signal(null),
+        initialPage: signal<ShoppingListPage | null>(null),
         navigationLists: signal(SHOPPING_LISTS),
         applyConsolidation: vi.fn(),
         selectedListId: signal(FIRST_LIST_ID),
@@ -346,6 +346,27 @@ function enterInlineAmount(fixture: ComponentFixture<ShoppingListPageComponent>,
 }
 
 describe('ShoppingListPageComponent inline quantity before leaving a list', () => {
+    it('keeps invalid quantities on the original list when opening a link', async () => {
+        const { fixture, facade, component } = await setupShoppingListPageAsync();
+        facade.initialPage.set({ items: SHOPPING_LISTS, hasMore: false, nextPage: null });
+        enterInlineAmount(fixture, 0);
+        component['linkedListId'].set(entityId<'shopping-list'>(SECOND_LIST_ID));
+        component['loadLinkedList']();
+        expect(facade.selectList).not.toHaveBeenCalled();
+        expect(facade.editItem).not.toHaveBeenCalled();
+    });
+
+    it('blocks item edits only while a different linked list is loading', async () => {
+        const { component, facade } = await setupShoppingListPageAsync();
+        facade.isChangingList.set(true);
+        component['linkedListId'].set(SHOPPING_LIST.id);
+        expect(component['isItemWorkspaceBusy']()).toBe(false);
+        const target = entityId<'shopping-list'>(SECOND_LIST_ID);
+        component['linkedListId'].set(target);
+        expect(component['isItemWorkspaceBusy']()).toBe(true);
+        facade.list.set({ ...SHOPPING_LIST, id: target });
+        expect(component['isItemWorkspaceBusy']()).toBe(false);
+    });
     it.each([false, true])('commits the amount before switching lists on mobile=%s', async mobile => {
         const { fixture, facade, dialogService, isMobile } = await setupShoppingListPageAsync();
         isMobile.set(mobile);

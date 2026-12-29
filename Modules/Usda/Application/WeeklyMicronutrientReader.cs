@@ -11,8 +11,13 @@ public sealed class WeeklyMicronutrientReader(
     // The weekly snapshot admits 400 food items plus at most 100 meals without saved items.
     private const int MaxRows = 500;
     private static readonly Dictionary<int, string> Metrics = new() {
-        [1162] = "vitamin_c_mg", [1087] = "calcium_mg", [1089] = "iron_mg", [1093] = "sodium_mg",
-        [1092] = "potassium_mg", [1090] = "magnesium_mg", [1178] = "vitamin_b12_ug",
+        [1162] = "vitamin_c_mg",
+        [1087] = "calcium_mg",
+        [1089] = "iron_mg",
+        [1093] = "sodium_mg",
+        [1092] = "potassium_mg",
+        [1090] = "magnesium_mg",
+        [1178] = "vitamin_b12_ug",
     };
 
     public async Task<IReadOnlyList<WeeklyMicronutrientDay>> ReadAsync(UserId owner, DateTime startUtc, DateTime endUtc,

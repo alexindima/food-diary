@@ -237,7 +237,7 @@
         }
 
         &__today {
-            min-block-size: 5.25rem;
+            // Keep the space reserved by the container queries for a two-line first entry.
             gap: var(--fd-space-card-heading-gap);
         }
 

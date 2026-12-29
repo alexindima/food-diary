@@ -46,6 +46,16 @@ describe('PlannedMealService', () => {
         await expect(pending).resolves.toEqual([entry]);
     });
 
+    it('preserves unavailable nutrients independently of explicitly recorded zero values', async () => {
+        const pending = firstValueFrom(service.list(entry.date));
+        http.expectOne(req => req.url === url).flush([
+            { ...entry, caloriesPerServing: null, proteinsPerServing: null, fatsPerServing: 0, carbsPerServing: null },
+        ]);
+        await expect(pending).resolves.toEqual([
+            { ...entry, caloriesPerServing: null, proteinsPerServing: null, fatsPerServing: 0, carbsPerServing: null },
+        ]);
+    });
+
     it('does not accept incomplete entries as editable', async () => {
         const pending = firstValueFrom(service.list(entry.date));
         http.expectOne(req => req.url === url).flush([{ ...entry, revision: undefined }]);

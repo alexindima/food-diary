@@ -1,3 +1,4 @@
+import { ViewEncapsulation } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
@@ -32,6 +33,23 @@ function setupButton(): ButtonTestContext {
 }
 
 describe('FdUiButtonComponent', () => {
+    it('restores focus to the native control inside a shadow root', async () => {
+        await TestBed.configureTestingModule({ imports: [FdUiButtonComponent] })
+            .overrideComponent(FdUiButtonComponent, { set: { encapsulation: ViewEncapsulation.ShadowDom } })
+            .compileComponents();
+        const fixture = TestBed.createComponent(FdUiButtonComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const control = host.shadowRoot?.querySelector('button');
+        expect(control).toBeInstanceOf(HTMLButtonElement);
+        expect(fixture.componentInstance.nativeControl()).toBe(control);
+
+        fixture.componentInstance.focus();
+
+        expect(host.ownerDocument.activeElement).toBe(host);
+        expect(host.shadowRoot?.activeElement).toBe(control);
+    });
+
     it('updates local palette references and clears them when switching back to primary', () => {
         const { button, fixture } = setupButton();
         const token = (name: string): string => button().style.getPropertyValue(name);
@@ -111,6 +129,18 @@ describe('FdUiButtonComponent classes', () => {
         expect(button().classList).not.toContain(`fd-ui-button--${removed}`);
     });
 
+    it('should add full-width class when fullWidth is true', () => {
+        const { button, fixture } = setupButton();
+
+        fixture.componentRef.setInput('fullWidth', true);
+        fixture.detectChanges();
+
+        const classes = button().classList;
+        expect(classes).toContain('fd-ui-button--full-width');
+    });
+});
+
+describe('FdUiButtonComponent content feedback', () => {
     it('limits content feedback to opted-in secondary buttons and keeps the compact surface', () => {
         const { button, fixture } = setupButton();
         const control = button();
@@ -128,6 +158,23 @@ describe('FdUiButtonComponent classes', () => {
         fixture.componentRef.setInput('variant', 'primary');
         fixture.detectChanges();
         expect(control.classList.contains(feedback)).toBe(false);
+    });
+
+    it.each([
+        { pointerType: 'mouse', isPrimary: true },
+        { pointerType: 'touch', isPrimary: false },
+    ])('ignores $pointerType presses with isPrimary=$isPrimary for touch feedback', pointer => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('variant', 'secondary');
+        fixture.componentRef.setInput('contentFeedback', true);
+        fixture.detectChanges();
+        const control = button();
+        expect(control.classList).toContain('fd-ui-button--content-feedback');
+
+        control.dispatchEvent(new PointerEvent('pointerdown', pointer));
+        fixture.detectChanges();
+
+        expect(control.classList).not.toContain('fd-ui-button--touch-pressed');
     });
 
     it('releases touch feedback on scroll cancellation, pointer up and disabling the control', () => {
@@ -149,16 +196,6 @@ describe('FdUiButtonComponent classes', () => {
         fixture.componentRef.setInput('disabled', true);
         fixture.detectChanges();
         expect(touch('pointerdown')).toBe(false);
-    });
-
-    it('should add full-width class when fullWidth is true', () => {
-        const { button, fixture } = setupButton();
-
-        fixture.componentRef.setInput('fullWidth', true);
-        fixture.detectChanges();
-
-        const classes = button().classList;
-        expect(classes).toContain('fd-ui-button--full-width');
     });
 });
 

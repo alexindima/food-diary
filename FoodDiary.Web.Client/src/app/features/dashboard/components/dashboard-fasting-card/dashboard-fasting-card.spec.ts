@@ -359,6 +359,27 @@ function createRenderedCard(): ComponentFixture<DashboardFastingCardComponent> {
     return fixture;
 }
 
+it('marks an expired cyclic break as ready with its actual end date in the profile time zone', () => {
+    const fixture = createRenderedCard();
+    onTestFinished(() => {
+        fixture.destroy();
+        vi.useRealTimers();
+    });
+    fixture.componentRef.setInput('timeZone', 'UTC');
+    fixture.componentRef.setInput('session', {
+        ...createSession(),
+        planType: 'Cyclic',
+        occurrenceKind: 'EatDay',
+        startedAtUtc: utcInstant('2026-04-10T13:00:00Z'),
+        plannedDurationHours: 8,
+    });
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.dashboard-fasting-card__timer')?.textContent).toContain('FASTING.PHASES.DAY_READY');
+    expect(host.querySelector('.dashboard-fasting-card__mark')?.textContent).toContain('DASHBOARD.FASTING_CARD.YESTERDAY');
+    expect(host.querySelector('.dashboard-fasting-card__clock')?.textContent).toContain('00:00:00');
+});
+
 function createSession(): FastingSession {
     return {
         id: entityId<'fasting-session'>('session-1'),

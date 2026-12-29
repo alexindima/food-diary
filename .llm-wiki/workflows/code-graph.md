@@ -503,6 +503,11 @@ adapter retain their corresponding layer selectors after extraction. Application
 query handlers participate in reader/service role matching; command handlers
 participate in service role matching. These roles do not replace literal file
 identities or grant implementation affinity to contracts, validators, or tests.
+For backend read requests both readers can award the same file-name weight
+once for a complete compound subject in a `Get…QueryHandler`. Every qualifier
+must match. A `ById` lookup requires an explicit detail or ID term.
+Tests, guidance, documentation, frontend intent and role exclusions disable
+this read-specific match.
 When a conversational query matches a ranking policy and names a role explicitly,
 both readers also apply the role weight if the query directly names every
 non-stop word in the file stem, in any order. This requires at least three

@@ -872,3 +872,15 @@ describe('RecipeListFacade recovery and navigation', () => {
         expect(navigationService.navigateToRecipeAddAsync).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('Filtered collection after unpinning', () => {
+    it('requests the same filtered page when removing a favorite', async () => {
+        const { routedFacade, current } = createRoutedList();
+        current.set(createRecipeListQuery(2, { search: 'soup' }, 'favorites'));
+        const item = { ...recipe, isFavorite: true, favoriteRecipeId: entityId<'favorite-recipe'>('favorite-1') };
+        routedFacade.recipeData.setData({ data: [item], page: 2, limit: PAGE_LIMIT, totalPages: 2, totalItems: PAGE_LIMIT + 1 });
+        const request = vi.spyOn(routedFacade, 'requestView');
+        await firstValueFrom(routedFacade.toggleRecipeFavorite(item));
+        expect(request.mock.calls.at(-1)?.[0]).toMatchObject({ scope: 'favorites', page: 2, filters: { search: 'soup' } });
+    });
+});

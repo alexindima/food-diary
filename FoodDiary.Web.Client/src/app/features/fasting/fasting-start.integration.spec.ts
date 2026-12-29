@@ -207,6 +207,17 @@ describe('Fasting setup and start', () => {
 });
 
 describe('Fasting check-in links', () => {
+    it('keeps the reminder pending when navigation fails to clear the one-time intent', async () => {
+        const { loadAsync, toast } = await openRouteAsync(CHECK_IN_URL);
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValueOnce(false);
+        await loadAsync(session({ status: 'Active', endedAtUtc: null, isCompleted: false, startedAtUtc: utcInstant(BEFORE_MIDNIGHT) }));
+        expect(navigate).toHaveBeenCalledOnce();
+        expect(router.url).toBe(CHECK_IN_URL);
+        expect(document.querySelector(CHECK_IN)).toBeNull();
+        expect(toast.info).not.toHaveBeenCalled();
+    });
+
     it('waits for the active session and consumes only the check-in intent once', async () => {
         const { loadAsync } = await openRouteAsync(CHECK_IN_URL);
         expect(document.querySelector(CHECK_IN)).toBeNull();

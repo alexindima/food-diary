@@ -1824,6 +1824,130 @@ describe('Dashboard water history and quick-add undo', () => {
     });
 });
 
+describe('Dashboard water writes across history sessions', () => {
+    afterEach(() => {
+        TestBed.resetTestingModule();
+        vi.useRealTimers();
+    });
+
+    it('keeps a missing daily total unknown and suppresses a late delete error on another day', () => {
+        const { facade, hydrationService, dashboardService, snapshot, first } = setupWaterHistory();
+        const pending = new Subject<void>();
+        const toast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        dashboardService.getSnapshot.mockReturnValueOnce(of({ ...snapshot, hydration: null }));
+        facade.reload();
+        TestBed.tick();
+        hydrationService.deleteEntry.mockReturnValueOnce(pending);
+        facade.changeHydrationEntry({ type: 'delete', id: first.id });
+        expect(pending.observed).toBe(true);
+        expect(facade.hydration()).toBeNull();
+        facade.setSelectedDate(new Date('2026-03-14T12:00:00'));
+        TestBed.tick();
+        pending.error(new Error('offline'));
+        expect(toast).not.toHaveBeenCalled();
+        expect(facade.isHydrationLoading()).toBe(false);
+    });
+
+    it.each(['success', 'error'])('ignores a restore %s after selecting another day', response => {
+        const { facade, hydrationService, dashboardService, first } = setupWaterHistory();
+        const pending = new Subject<HydrationEntry>();
+        const toast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        dashboardService.getSnapshotSilentlyStrict.mockReturnValueOnce(throwError(() => new Error('offline')));
+        hydrationService.addEntry.mockReturnValueOnce(pending);
+        facade.changeHydrationEntry({ type: 'delete', id: first.id });
+        TestBed.tick();
+        facade.changeHydrationEntry({ type: 'restore', id: first.id });
+        expect(pending.observed).toBe(true);
+        const selected = createSnapshot();
+        dashboardService.getSnapshot.mockReturnValueOnce(of(selected));
+        facade.setSelectedDate(new Date('2026-03-14T12:00:00'));
+        TestBed.tick();
+        if (response === 'success') {
+            pending.next({ ...first, id: entityId<'hydration-entry'>('restored') });
+            pending.complete();
+        } else {
+            pending.error(new Error('offline'));
+        }
+        TestBed.tick();
+        expect(facade.snapshot()).toBe(selected);
+        expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledOnce();
+        expect(toast).not.toHaveBeenCalled();
+        expect(facade.isHydrationLoading()).toBe(false);
+    });
+
+    it('starts a fresh restore request after a definitive rejection', () => {
+        const { facade, hydrationService, dashboardService, first } = setupWaterHistory();
+        const rejected = new HttpErrorResponse({ status: HttpStatusCode.BadRequest });
+        dashboardService.getSnapshotSilentlyStrict.mockReturnValue(throwError(() => new Error('offline')));
+        hydrationService.addEntry.mockReturnValueOnce(throwError(() => rejected)).mockReturnValueOnce(of(first));
+        facade.changeHydrationEntry({ type: 'delete', id: first.id });
+        TestBed.tick();
+        facade.changeHydrationEntry({ type: 'restore', id: first.id });
+        expect(facade.hydrationHistory()?.entries).toContainEqual({ ...first, removed: true });
+        facade.changeHydrationEntry({ type: 'restore', id: first.id });
+        TestBed.tick();
+        expect(hydrationService.addEntry).toHaveBeenCalledTimes(2);
+        expect(facade.hydrationHistory()?.entries).toContainEqual(first);
+    });
+});
+
+describe('Dashboard hydration reads overlapping a replacement snapshot', () => {
+    afterEach(() => {
+        TestBed.resetTestingModule();
+        vi.useRealTimers();
+    });
+
+    it('keeps the new snapshot when an open history request completes later', () => {
+        const { facade, hydrationService, dashboardService, snapshot, first, second } = setupWaterHistory();
+        const pending = new Subject<HydrationEntry[]>();
+        hydrationService.getEntriesUtc.mockReturnValue(pending);
+        facade.changeHydrationEntry({ type: 'open' });
+        TestBed.tick();
+        expect(pending.observed).toBe(true);
+        const replacement = { ...snapshot, hydrationHistory: { entries: [second], hasMore: false } };
+        dashboardService.getSnapshot.mockReturnValueOnce(of(replacement));
+        facade.reload();
+        TestBed.tick();
+        pending.next([first, second]);
+        pending.complete();
+        TestBed.tick();
+        expect(facade.snapshot()).toBe(replacement);
+        expect(facade.hydrationHistory()?.entries).toEqual([second]);
+        expect(facade.isHydrationLoading()).toBe(false);
+    });
+
+    it('does not publish a stale hydration refresh or an error after closing history and reloading', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-03-15T12:00:00Z'));
+        const { facade, hydrationService, dashboardService, snapshot, layout } = setupFacade(() => ({ timeZoneId: 'UTC' }));
+        const pending = new Subject<HydrationEntry[]>();
+        const toast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        const truncated = { ...snapshot, hydrationHistory: { entries: [CREATED_WATER_ENTRY], hasMore: true } };
+        dashboardService.getSnapshotSilentlyStrict.mockReturnValueOnce(of(truncated));
+        hydrationService.getEntriesUtc.mockReturnValueOnce(pending);
+        facade.initialize();
+        TestBed.tick();
+        facade.changeHydrationEntry({ type: 'open' });
+        TestBed.tick();
+        facade.addHydration(HYDRATION_AMOUNT_ML);
+        TestBed.tick();
+        expect(pending.observed).toBe(true);
+
+        facade.changeHydrationEntry({ type: 'close' });
+        const fresh = createSnapshot(UPDATED_SNAPSHOT_CALORIES);
+        dashboardService.getSnapshot.mockReturnValueOnce(of(fresh));
+        facade.reload();
+        TestBed.tick();
+        layout.initializeLayout.mockClear();
+        pending.error(new Error('offline'));
+        TestBed.tick();
+        expect(toast).not.toHaveBeenCalled();
+        expect(layout.initializeLayout).not.toHaveBeenCalled();
+        expect(facade.snapshot()).toBe(fresh);
+        expect(facade.isHydrationLoading()).toBe(false);
+    });
+});
+
 function setupWaterHistory(): ReturnType<typeof setupFacade> & { first: HydrationEntry; second: HydrationEntry } {
     vi.useFakeTimers();
     const now = new Date('2026-03-15T12:00:00');

@@ -84,6 +84,20 @@ describe('Meal plan bookmarks', () => {
         expect(removed).not.toHaveBeenCalled();
     });
 
+    it('keeps a saved plan and releases the action after a failed removal', () => {
+        const { bookmarks, api, plans, retryPlans, toast } = setupBookmarks();
+        const saved = { ...plan, savedPlanId: personalId };
+        plans.set([saved]);
+        api.deletePlan.mockReturnValue(throwError(() => new Error('Offline')));
+        const removed = vi.fn();
+        bookmarks.remove(saved, removed);
+        expect(api.deletePlan).toHaveBeenCalledExactlyOnceWith(personalId, 'none');
+        expect(toast.error).toHaveBeenCalledWith('MEAL_PLANS.ERROR_DELETE');
+        expect(bookmarks.pendingId()).toBeNull();
+        expect(removed).not.toHaveBeenCalled();
+        expect(retryPlans).not.toHaveBeenCalled();
+    });
+
     it('does not silently treat an active plan with a missing revision as inactive', () => {
         const { bookmarks, api, plans, retryPlans } = setupBookmarks();
         const saved = { ...plan, savedPlanId: personalId, isActive: true };

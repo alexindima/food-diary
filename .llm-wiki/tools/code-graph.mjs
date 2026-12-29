@@ -17,7 +17,7 @@ import { buildStableSnapshot, collectGraphInputs, csharpExtractionRequest, front
 import { discoverProjectOwnership, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
-import { applicationRoleIdentity, completeFileIdentityMatches, compoundModuleMention, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
+import { applicationRoleIdentity, completeFileIdentityMatches, completeReadSubject, compoundModuleMention, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const defaultDatabasePath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
@@ -2956,6 +2956,9 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const routeTest = explicitlyRequestsTest && boostTerms.some(term => ['app', 'angular', 'frontend'].includes(term)) &&
     boostTerms.some(term => ['route', 'routes', 'routing'].includes(term));
   const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
+  const readIntent = ['backend', 'any'].includes(changeType) && !explicitlyRequestsTest &&
+    !requestsDocumentation && !requestsGuidance && !frontendIntent && !wikiIntent && !negativeRoleGroups.length &&
+    ['read', 'get', 'load', 'fetch', 'retrieve'].some(term => subjectTerms.has(term));
   // Expand only compact module roles here. FTS and the leading ranks keep the original query.
   const navigationRoleTerms = new Set(boostTerms);
   if (navigationRoleTerms.has('calculation')) navigationRoleTerms.add('calculator');
@@ -3106,7 +3109,8 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         }
       }
     }
-    const searchableFileRoleIdentity = `${searchableFileIdentity} ${applicationRoleIdentity(path)}`;
+    const applicationRole = applicationRoleIdentity(path);
+    const searchableFileRoleIdentity = `${searchableFileIdentity} ${applicationRole}`;
     const topLevelModuleIdentity = rankingModuleIdentity(path);
     const moduleIdentityMinimumLength = Number(contextSearchRanking.moduleIdentityMinimumLength ?? 8);
     const moduleIdentityLeadingTermCount = Number(contextSearchRanking.moduleIdentityLeadingTermCount ?? 1);
@@ -3339,7 +3343,10 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       score += conversation.roleScore;
       reasons.push('fully named conversational role');
     }
-    if (!matchedRankingPolicy && completeFileIdentityMatches(path, boostTerms)) {
+    if (readIntent && !isTest && applicationRole && completeReadSubject(path, subjectTerms)) {
+      score += Number(directFileNameAffinity.scorePerMatch ?? 0);
+      reasons.push('complete query subject');
+    } else if (!matchedRankingPolicy && completeFileIdentityMatches(path, boostTerms)) {
       score += Number(directFileNameAffinity.scorePerMatch ?? 0);
       reasons.push('complete compound file identity');
     }

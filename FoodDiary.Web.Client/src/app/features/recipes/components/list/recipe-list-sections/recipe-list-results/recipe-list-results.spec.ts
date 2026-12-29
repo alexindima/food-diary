@@ -10,6 +10,7 @@ import { provideTranslateTesting } from '../../../../../../../testing/translate-
 import { type Recipe, RecipeVisibility } from '../../../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../../shared/models/semantics/entity-id';
+import { RecipeLibraryCardComponent } from './recipe-library-card';
 import { RecipeListResultsComponent } from './recipe-list-results';
 
 describe('RecipeListResultsComponent', () => {
@@ -210,3 +211,37 @@ function createRecipe(id: string): Recipe {
         steps: [],
     };
 }
+
+describe('Library publication and manual nutrition', () => {
+    it('keeps workflow status private to the owner and uses manual nutrition when available', () => {
+        TestBed.configureTestingModule({ providers: [provideRouter([]), provideTranslateTesting()] });
+        const fixture = TestBed.createComponent(RecipeLibraryCardComponent);
+        const recipe = {
+            ...createRecipe('own'),
+            isNutritionAutoCalculated: false,
+            manualCalories: 500,
+            publicationStatus: 'Pending' as const,
+        };
+        fixture.componentRef.setInput('recipe', recipe);
+        expect(fixture.componentInstance['status']()).toBe('RECIPE_PUBLICATION.Pending');
+        const expectedPerServing = recipe.manualCalories / recipe.servings;
+        expect(fixture.componentInstance['facts']().calories).toBe(expectedPerServing);
+        fixture.componentRef.setInput('recipe', { ...recipe, isOwnedByCurrentUser: false });
+        expect(fixture.componentInstance['status']()).toBeNull();
+    });
+    it('keeps recent recipe calories per serving with manual values and stored fallbacks', async () => {
+        const { fixture } = setupComponent({ recentCount: 0, allCount: 0 });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { RECIPE_LIST: { RECENT_SERVING: '{{calories}} kcal' } }, true);
+        await firstValueFrom(translate.use('en'));
+        const recipe = { ...createRecipe('fallback'), isNutritionAutoCalculated: false };
+        fixture.componentRef.setInput(
+            'recentRecipeItems',
+            [recipe, { ...recipe, id: 'manual', manualCalories: 440 }].map(item => ({ recipe: item, imageUrl: undefined })),
+        );
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const labels = Array.from(host.querySelectorAll('.recent-recipes__copy .fd-ui-meta-text'), element => element.textContent);
+        expect(labels).toEqual([expect.stringContaining('300'), expect.stringContaining('220')]);
+    });
+});

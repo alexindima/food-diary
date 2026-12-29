@@ -16,7 +16,7 @@ type WeekValue = {
     label: string;
     value: number;
     count: number;
-}
+};
 
 type MeasurementRow = {
     name: string;
@@ -27,7 +27,7 @@ type MeasurementRow = {
     change: number | null;
     weeks: WeekValue[];
     note: string | null;
-}
+};
 
 function insight(metric: BodyTrendMetric, current: boolean): string | null {
     if (!current) {

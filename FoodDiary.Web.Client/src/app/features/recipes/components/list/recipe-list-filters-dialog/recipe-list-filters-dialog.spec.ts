@@ -258,3 +258,17 @@ function changeNumberField(root: HTMLElement, label: string, value: number): HTM
     fixture.detectChanges();
     return field;
 }
+
+describe('Library sort options', () => {
+    it.each(['recent', 'mine'])('returns the chosen order for the %s collection', scope => {
+        const data = { ...DEFAULT_DIALOG_DATA, scope, sortBy: 'fastest' };
+        createComponent(data);
+        fixture.detectChanges();
+        expect(component['sortOptions']()).toContainEqual({
+            value: 'newest',
+            label: scope === 'recent' ? 'RECIPE_LIST.LAST_USED' : 'RECIPE_LIST.NEWEST',
+        });
+        filterButton(fixture.nativeElement as HTMLElement, 'RECIPE_LIST.FILTER_APPLY_BUTTON').click();
+        expect(dialogRefSpy.close).toHaveBeenCalledWith(expect.objectContaining({ sortBy: 'fastest' }));
+    });
+});

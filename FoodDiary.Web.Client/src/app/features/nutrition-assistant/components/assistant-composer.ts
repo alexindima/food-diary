@@ -19,7 +19,7 @@ export class AssistantComposerComponent {
     protected readonly mobile = inject(ViewportService).isMobile;
     protected readonly vm = inject(NutritionAssistantFacade);
     private readonly editor = viewChild(FdUiTextareaComponent);
-    private readonly dismissed = signal<string | null>(null);
+    private readonly dismissed = signal<string | undefined>(undefined);
     public readonly sending = output();
     protected readonly fields = form(this.vm.draft);
     protected readonly limit = MESSAGE_LENGTH;
@@ -44,7 +44,7 @@ export class AssistantComposerComponent {
             return;
         }
         if (event.key === 'Escape') {
-            this.dismissed.set(this.vm.state()?.messages.at(-1)?.id ?? null);
+            this.dismissed.set(this.vm.state()?.messages.at(-1)?.id);
         } else if (event.key === 'Tab') {
             event.preventDefault();
             this.insertHint();

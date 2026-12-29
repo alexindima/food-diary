@@ -166,12 +166,15 @@ describe('FdUiHintDirective', () => {
     afterEach(() => {
         overlayContainer?.ngOnDestroy();
         vi.restoreAllMocks();
+        vi.unstubAllGlobals();
         vi.runOnlyPendingTimers();
         vi.useRealTimers();
     });
 
     registerDisplayTests();
     registerPositionTests();
+    registerPositionFallbackTests();
+    registerResizeTests();
     registerDescriptionTests();
     registerNestedFocusTests();
     registerContentTests();
@@ -295,6 +298,113 @@ function registerPositionTests(): void {
         const tooltip = queryTooltip(hint);
         expect(tooltip?.id).toBeTruthy();
         expect(trigger.getAttribute('aria-describedby')).toBe(tooltip?.id);
+    });
+}
+
+async function showBottomHintAsync<TComponent>(
+    context: HintTestContext<TComponent>,
+    anchor: Element = context.trigger,
+): Promise<PositionContext<TComponent> & { anchorBounds: DOMRect }> {
+    const viewportWidth = 800;
+    const viewportHeight = 600;
+    const anchorLeft = 100;
+    const anchorTop = 120;
+    const anchorSize = 40;
+    const panelLeft = 50;
+    const panelTop = 170;
+    const panelWidth = 140;
+    const panelHeight = 40;
+    const anchorBounds = new DOMRect(anchorLeft, anchorTop, anchorSize, anchorSize);
+    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(anchorBounds);
+    const position = showPositionContext(context, viewportWidth, viewportHeight);
+    vi.spyOn(position.overlay.overlayElement, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(panelLeft, panelTop, panelWidth, panelHeight),
+    );
+    await expectPositionAsync(position.overlay, position.hint, 'top', '70px');
+    return { ...position, anchorBounds };
+}
+
+function registerPositionFallbackTests(): void {
+    it('positions and dismisses the hint without ResizeObserver support', async () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        const { trigger, overlayRoot } = await showBottomHintAsync(await createContextAsync(TestHostComponent));
+        expect(tooltipText(overlayRoot)).toBe('Notifications');
+
+        trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(queryTooltip(overlayRoot)).toBeNull();
+        expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('anchors to the button host if the content wrapper is unavailable', async () => {
+        const context = await createContextAsync(ContentAnchorHostComponent);
+        const host = context.trigger.closest('fd-ui-button');
+        const content = context.trigger.querySelector('.fd-ui-button__content');
+        if (host === null || content === null) {
+            throw new Error('Expected a button with visible content.');
+        }
+        content.classList.remove('fd-ui-button__content');
+        const { hint, trigger } = await showBottomHintAsync(context, host);
+        expect(tooltipText(hint)).toBe('Details');
+        expect(trigger.getAttribute('aria-describedby')).toBe(queryTooltip(hint)?.id);
+    });
+
+    it('keeps the hint accessible when the overlay belongs to a different window', async ({ onTestFinished }) => {
+        const frame = document.createElement('iframe');
+        document.body.append(frame);
+        onTestFinished(() => {
+            frame.remove();
+        });
+        const frameDocument = frame.contentDocument;
+        if (frameDocument === null || frameDocument.defaultView === null) {
+            throw new Error('Expected an iframe window for the hint trigger.');
+        }
+        TestBed.overrideComponent(TestHostComponent, { add: { providers: [{ provide: DOCUMENT, useValue: frameDocument }] } });
+        const { trigger, fixture, overlayRoot } = await createContextAsync(TestHostComponent, component => {
+            component.toggleOnClick = true;
+        });
+        trigger.click();
+        fixture.detectChanges();
+
+        const tooltip = queryTooltip(overlayRoot);
+        expect(tooltip).toBeInstanceOf(HTMLElement);
+        expect(tooltip).not.toBeInstanceOf(frameDocument.defaultView.HTMLElement);
+        expect(tooltipText(overlayRoot)).toBe('Notifications');
+        expect(trigger.getAttribute('aria-describedby')).toBe(tooltip?.id);
+        trigger.click();
+        expect(queryTooltip(overlayRoot)).toBeNull();
+        expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+    });
+}
+
+function registerResizeTests(): void {
+    it('repositions the arrow on resize and stops observing both elements after dismissal', async () => {
+        const callbacks = new Map<Element, () => void>();
+        class SizeObserver {
+            private readonly targets = new Set<Element>();
+            public constructor(private readonly resize: () => void) {}
+            public observe(element: Element): void {
+                this.targets.add(element);
+                callbacks.set(element, this.resize);
+            }
+            public disconnect(): void {
+                this.targets.forEach(element => callbacks.delete(element));
+            }
+        }
+        vi.stubGlobal('ResizeObserver', SizeObserver);
+        const { trigger, overlay, hint, anchorBounds } = await showBottomHintAsync(await createContextAsync(TestHostComponent));
+        expect(callbacks.has(trigger)).toBe(true);
+        expect(callbacks.has(overlay.overlayElement)).toBe(true);
+
+        const expandedWidth = 80;
+        anchorBounds.width = expandedWidth;
+        callbacks.get(trigger)?.();
+        await vi.waitFor(() => {
+            expect(hint.style.getPropertyValue('--fd-hint-arrow-offset')).toBe('90px');
+        });
+
+        trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(callbacks.has(trigger)).toBe(false);
+        expect(callbacks.has(overlay.overlayElement)).toBe(false);
     });
 }
 
