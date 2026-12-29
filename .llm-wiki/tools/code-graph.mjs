@@ -17,7 +17,7 @@ import { buildStableSnapshot, collectGraphInputs, csharpExtractionRequest, front
 import { discoverProjectOwnership, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
-import { applicationRoleIdentity, completeFileIdentityMatches, completeReadSubject, compoundModuleMention, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
+import { applicationRoleIdentity, completeFileIdentityMatches, completeReadSubject, compoundModuleMention, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, relatedComponentStyle, testIdentityWeights } from './code-graph-path-layout.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const defaultDatabasePath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
@@ -2955,7 +2955,8 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   }
   const workflow = directTerms.includes('github') &&
     directTerms.some(term => ['actions', 'workflow', 'workflows', 'yml', 'yaml'].includes(term));
-  const styles = directTerms.some(term => ['scss', 'css', 'style', 'styles', 'stylesheet'].includes(term) || term.startsWith('стил'));
+  const styles = directTerms.some(term => ['scss', 'css', 'style', 'styles', 'stylesheet', 'padding', 'margin'].includes(term) ||
+    term.startsWith('стил') || term.startsWith('отступ'));
   const sourceNames = new Set(trimmedQuery.toLowerCase().split(/[\s,]+/));
   const frontendFiles = ['any', 'tests', 'frontend'].includes(changeType) &&
     !backendIntent && !requestsGuidance && !wikiIntent;
@@ -2982,6 +2983,8 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const routeTest = explicitlyRequestsTest && boostTerms.some(term => ['app', 'angular', 'frontend'].includes(term)) &&
     boostTerms.some(term => ['route', 'routes', 'routing'].includes(term));
   const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
+  const styleSubjects = styles && !explicitlyRequestsTest && !browserSpec && !requestsDocumentation
+    ? new Set([...boostTerms, ...subjectTerms]) : null;
   const readIntent = ['backend', 'any'].includes(changeType) && !explicitlyRequestsTest &&
     !requestsDocumentation && !requestsGuidance && !frontendIntent && !wikiIntent && !negativeRoleGroups.length &&
     ['read', 'get', 'load', 'fetch', 'retrieve'].some(term => subjectTerms.has(term));
@@ -3079,9 +3082,10 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       // Match the complete feature name before choosing a component's source, template, styles or tests.
       if (frontendFiles && normalizedPath.startsWith('fooddiary.web.client/') && /\.(?:ts|html|scss|css)$/.test(normalizedPath)) {
         const stem = fileName.toLowerCase().replace(/(?:\.spec)?\.(?:ts|html|scss|css)$/, '');
-        const words = stem.split(/[-.]/);
         const spec = normalizedPath.endsWith('.spec.ts');
         const stylesheet = normalizedPath.endsWith('.scss') || normalizedPath.endsWith('.css');
+        const partialStyle = stylesheet && stem.startsWith('_');
+        const words = (partialStyle ? stem.slice(1) : stem).split(/[-.]/);
         const view = ['card', 'page', 'form', 'component'].includes(words.at(-1));
         const control = controlTemplate && normalizedPath.endsWith('.html') && words.length >= 3 &&
           ['bar', 'button', 'input'].includes(words.at(-1));
@@ -3098,6 +3102,10 @@ function searchContext(database, query, limit, filters = {}, batchState) {
                    ((styles && complete && words.length > 1) || (namedComponents.has(source) && (styles || !template)))) {
           score += styles ? 1200 : 160;
           reasons.push('named component styles');
+        } else if (stylesheet && !isTest && !partialStyle && styleSubjects &&
+                   relatedComponentStyle(normalizedPath, words, view, styleSubjects, namedComponents)) {
+          score += view ? 550 : 500;
+          reasons.push('related component styles');
         } else if (pairComponents && !isTest && normalizedPath.endsWith('.html') &&
                    (namedComponents.has(source) || relatedDialog)) {
           score += template ? 1200 : 250;

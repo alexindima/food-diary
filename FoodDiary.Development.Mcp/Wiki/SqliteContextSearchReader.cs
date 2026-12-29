@@ -949,8 +949,8 @@ public sealed class SqliteContextSearchReader {
             if (found.Count >= 2) { declaringType = null; }
         }
         bool workflow = directTerms.Contains("github") && directTerms.Overlaps(["actions", "workflow", "workflows", "yml", "yaml"]);
-        bool styles = directTerms.Overlaps(["scss", "css", "style", "styles", "stylesheet"]) ||
-            directTerms.Any(term => term.StartsWith("стил", StringComparison.Ordinal));
+        bool styles = directTerms.Overlaps(["scss", "css", "style", "styles", "stylesheet", "padding", "margin"]) ||
+            directTerms.Any(term => term.StartsWith("стил", StringComparison.Ordinal) || term.StartsWith("отступ", StringComparison.Ordinal));
         string[] sourceWords = trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
         HashSet<string> sourceNames = [with(sourceWords, StringComparer.OrdinalIgnoreCase)];
         bool frontendFiles = (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
@@ -985,6 +985,8 @@ public sealed class SqliteContextSearchReader {
         foreach (string term in directTerms.Where(term => term is [.., 's'])) {
             subjectTerms.UnionWith(directTermVariants[term]);
         }
+        HashSet<string>? styleSubjects = styles && !explicitlyRequestsTest && !browserSpec && !requestsDocumentation
+            ? [with(StringComparer.Ordinal), .. terms, .. subjectTerms] : null;
         bool readIntent = changeType.ToLowerInvariant() is "backend" or "any" && !explicitlyRequestsTest &&
             !requestsDocumentation && !requestsGuidance && !frontendIntent && !wikiIntent && negativeRoleGroups.Count == 0 &&
             subjectTerms.Overlaps(["read", "get", "load", "fetch", "retrieve"]);
@@ -1099,6 +1101,8 @@ public sealed class SqliteContextSearchReader {
                     bool stylesheet = Path.GetExtension(normalizedPath) is ".scss" or ".css";
                     string stemName = Path.GetFileNameWithoutExtension(normalizedPath);
                     if (spec) { stemName = stemName[..^5]; }
+                    bool partialStyle = stylesheet && stemName is ['_', ..];
+                    if (partialStyle) { stemName = stemName[1..]; }
                     string[] stemWords = stemName.Split('-', '.');
                     bool view = stemWords[^1] is "card" or "page" or "form" or "component";
                     bool control = controlTemplate && normalizedPath.EndsWith(".html", StringComparison.Ordinal) && stemWords.Length >= 3 &&
@@ -1117,6 +1121,10 @@ public sealed class SqliteContextSearchReader {
                         ((styles && complete && stemWords.Length > 1) || (namedComponents.Contains(source) && (styles || !template)))) {
                         score += styles ? 1200 : 160;
                         reasons.Add("named component styles");
+                    } else if (stylesheet && !isTest && !partialStyle && styleSubjects is not null &&
+                        IsRelatedComponentStyle(normalizedPath, stemWords, view, styleSubjects, namedComponents)) {
+                        score += view ? 550 : 500;
+                        reasons.Add("related component styles");
                     } else if (pairComponents && !isTest && normalizedPath.EndsWith(".html", StringComparison.Ordinal) &&
                         (namedComponents.Contains(source) || relatedDialog)) {
                         score += template ? 1200 : 250;
@@ -1729,6 +1737,23 @@ public sealed class SqliteContextSearchReader {
             }
         }
         return [.. selected.Select((candidate, index) => candidate with { Rank = index + 1 })];
+    }
+
+    // Mirror relatedComponentStyle in code-graph-path-layout.mjs. An optional
+    // view qualifier cannot replace either of the two shared subject words.
+    private static bool IsRelatedComponentStyle(
+        string path, string[] words, bool view, HashSet<string> subjects, HashSet<string> namedComponents) {
+        if (words.Length < 3 || !subjects.Contains(words[0])) { return false; }
+        string? parent = Path.GetDirectoryName(path);
+        if (namedComponents.Count > 0 && !namedComponents.Any(source =>
+            string.Equals(Path.GetDirectoryName(source), parent, StringComparison.Ordinal))) { return false; }
+        string[] directory = (Path.GetFileName(parent) ?? string.Empty).Split('-', '.');
+        if (!string.Equals(directory[0], words[0], StringComparison.Ordinal)) { return false; }
+        if (!view && words.SequenceEqual(directory, StringComparer.Ordinal)) { return false; }
+        string[] subject = words[..^1];
+        return subject.Count(word => !subjects.Contains(word)) <= (view ? 1 : 0) &&
+            directory.Take(directory.Length - 1).Count(word => !subjects.Contains(word)) <= 1 &&
+            directory.Intersect(subject, StringComparer.Ordinal).Count(subjects.Contains) >= 2;
     }
 
     // Keep this rule aligned with completeReadSubject in code-graph-path-layout.mjs.

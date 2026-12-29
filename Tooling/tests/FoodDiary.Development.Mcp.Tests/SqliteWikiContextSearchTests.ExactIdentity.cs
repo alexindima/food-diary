@@ -45,6 +45,8 @@ public sealed partial class SqliteWikiContextSearchTests {
     [InlineData("Invite form HTML template", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.html", "named frontend view")]
     [InlineData("Invite form styles", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.scss", "named component styles")]
     [InlineData("Где стили InviteFormComponent?", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.scss", "named component styles")]
+    [InlineData("Где стили скелетона карточки питания?", "FoodDiary.Web.Client/nutrition-card/nutrition-card-skeleton.scss", "named component styles")]
+    [InlineData("stock chart layout scss", "FoodDiary.Web.Client/stock-chart/_stock-chart-layout.scss", "named component styles")]
     [InlineData("Invite form Angular", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts", "named frontend view")]
     [InlineData("dashboard invite input bar", "FoodDiary.Web.Client/components/invite/invite-input-bar.html", "named frontend view")]
     [InlineData("панель ввода invite", "FoodDiary.Web.Client/components/invite/invite-input-bar.html", "named frontend view")]
@@ -65,6 +67,38 @@ public sealed partial class SqliteWikiContextSearchTests {
             string.Equals(candidate.Path, path, StringComparison.Ordinal));
         Assert.Contains(reason, item.Reasons, StringComparer.Ordinal);
         Assert.Contains(item, found.Candidates.Take(2));
+    }
+
+    [Theory]
+    [InlineData("invite monthly trend card styles")]
+    [InlineData("invite trends styles")]
+    [InlineData("отступы invite monthly trend card")]
+    [InlineData("InviteMonthlyTrendCardComponent padding")]
+    public async Task SearchAsync_StylesKeepTheNamedComponentAheadOfCloselyRelatedChildren(string query) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search VALUES
+                ('code','parent','FoodDiary.Web.Client/invite-monthly-trend-card/invite-monthly-trend-card.scss','','scss','',''),
+                ('code','child','FoodDiary.Web.Client/invite-monthly-trend-card/invite-trend-details.scss','','scss','',''),
+                ('code','remote','FoodDiary.Web.Client/other-card/invite-trend-details.scss','','scss','',''),
+                ('code','unrelated','FoodDiary.Web.Client/invite-monthly-trend-card/invite-trend-details-editor.scss','','scss','',''),
+                ('code','view','FoodDiary.Web.Client/invite-monthly-trend-card/invite-monthly-trend-card.html','','html','','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        WikiContextSearchResult result = await reader.SearchAsync(
+            query, 5, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+
+        Assert.EndsWith("/invite-monthly-trend-card.scss", result.Candidates[0].Path, StringComparison.Ordinal);
+        WikiContextSearchCandidate related = Assert.Single(result.Candidates.Skip(1),
+            item => item.Reasons.Contains("related component styles", StringComparer.Ordinal));
+        Assert.Equal("FoodDiary.Web.Client/invite-monthly-trend-card/invite-trend-details.scss", related.Path);
+        Assert.Equal(related, result.Candidates[1]);
+
+        WikiContextSearchResult templates = await reader.SearchAsync(
+            "invite monthly trend card template", 5, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        Assert.DoesNotContain(templates.Candidates, item => item.Reasons.Contains("related component styles", StringComparer.Ordinal));
     }
 
     [Theory]
@@ -220,6 +254,8 @@ public sealed partial class SqliteWikiContextSearchTests {
             ('code','form-tests','FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts','','typescript','',''),
             ('code','form-template','FoodDiary.Web.Client/components/invite/invite-form/invite-form.html','','html','',''),
             ('code','form-style','FoodDiary.Web.Client/components/invite/invite-form/invite-form.scss','','scss','',''),
+            ('code','skeleton','FoodDiary.Web.Client/nutrition-card/nutrition-card-skeleton.scss','','scss','',''),
+            ('code','partial','FoodDiary.Web.Client/stock-chart/_stock-chart-layout.scss','','scss','',''),
             ('code','input-template','FoodDiary.Web.Client/components/invite/invite-input-bar.html','','html','',''),
             ('code','input','FoodDiary.Web.Client/components/invite/invite-input-bar.ts','','typescript','InviteInputBarComponent',''),
             ('code','quota','Modules/Invites/Application/InviteQuotaOptions.cs','','csharp','InviteQuotaOptions',''),

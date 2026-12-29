@@ -160,6 +160,22 @@ export function completeFileIdentityMatches(value, terms) {
   return words.length >= 2 && matched === words.length;
 }
 
+// A component can split its styles across child views. Require the same leading
+// subject and two distinct non-role words in the file and immediate directory.
+// A view can add one qualifier to a shorter query, e.g. a weekly trend card.
+export function relatedComponentStyle(path, words, view, subjects, namedComponents) {
+  if (words.length < 3 || !subjects.has(words[0])) return false;
+  const parent = path.slice(0, path.lastIndexOf('/'));
+  if (namedComponents.size && ![...namedComponents].some(source => source.slice(0, source.lastIndexOf('/')) === parent)) return false;
+  const directory = parent.slice(parent.lastIndexOf('/') + 1).split(/[-.]/);
+  if (directory[0] !== words[0]) return false;
+  if (!view && words.length === directory.length && words.every((word, i) => word === directory[i])) return false;
+  const subject = words.slice(0, -1);
+  if (subject.filter(word => !subjects.has(word)).length > (view ? 1 : 0) ||
+      directory.slice(0, -1).filter(word => !subjects.has(word)).length > 1) return false;
+  return new Set(subject.filter(word => subjects.has(word) && directory.includes(word))).size >= 2;
+}
+
 // Get and QueryHandler describe the operation. Every qualifier in the
 // subject must still be named, including a specific lookup when requested.
 export function completeReadSubject(value, subjects) {

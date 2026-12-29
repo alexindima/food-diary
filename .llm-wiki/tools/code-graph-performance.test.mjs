@@ -9,7 +9,7 @@ import { searchContextBatch } from './code-graph-batch.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
-import { completeReadSubject, contextPathOwnership, exactFileIdentity } from './code-graph-path-layout.mjs';
+import { completeReadSubject, contextPathOwnership, exactFileIdentity, relatedComponentStyle } from './code-graph-path-layout.mjs';
 import { createProjectOwnershipResolver, discoverProjectOwnership, projectOwnership, inspectProjectionOwnership, repairWikiReferences } from './code-graph-maintenance.mjs';
 
 test('pass-local root lookup preserves first-match order, path normalization and unknown results', () => {
@@ -266,6 +266,28 @@ test('exact file identity preserves paths and test suffixes without substring gu
     assert.equal(exactFileIdentity('Modules/Identity/Application/RefreshTokenCommandHandler.cs', query), false);
   }
   assert.equal(exactFileIdentity(path, 'where is RefreshTokenCommandHandlerTests'), false);
+});
+
+test('component style siblings need two distinct local subjects and at most one extra word', () => {
+  const subjects = new Set(['invite', 'monthly', 'trend', 'card']);
+  const named = new Set();
+  const matches = (directory, stem) => relatedComponentStyle(
+    `FoodDiary.Web.Client/components/${directory}/${stem}.scss`, stem.split('-'), stem.endsWith('-card'), subjects, named);
+  assert.equal(matches('invite-monthly-trend-card', 'invite-trend-details'), true);
+  assert.equal(matches('invite-monthly-trend-card', 'invite-monthly-trend-card'), true);
+  assert.equal(matches('invite-trend-summary', 'invite-trend-summary'), false);
+  assert.equal(matches('invite-monthly-trend-card', 'invite-trend-details-editor'), false);
+  assert.equal(matches('other-trend-card', 'other-trend-card'), false);
+  assert.equal(matches('other-invite-trend-card', 'invite-trend-details'), false);
+  assert.equal(matches('invite-monthly-trend-card', 'invite-invite-count'), false);
+  assert.equal(matches('invite-only', 'invite-trend-details'), false);
+  assert.equal(matches('other-card', 'invite-trend-details'), false);
+  subjects.delete('monthly');
+  assert.equal(matches('invite-monthly-trend-card', 'invite-monthly-trend-card'), true);
+  assert.equal(matches('invite-monthly-trend-card', 'invite-trend-details'), true);
+  named.add('FoodDiary.Web.Client/components/invite-monthly-trend-card/invite-monthly-trend-card.ts');
+  assert.equal(matches('invite-monthly-trend-card', 'invite-trend-details'), true);
+  assert.equal(matches('invite-daily-trend-card', 'invite-trend-details'), false);
 });
 
 test('compound read subjects require every qualifier and preserve lookup shape', () => {
