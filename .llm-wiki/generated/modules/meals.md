@@ -36,8 +36,8 @@ sources:
 | Meals | `RecentItems.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:7` |
 | Meals | `Recipes.Contracts` | `Modules/Meals/Application/Mappings/MealMappings.cs:4` |
 | Meals | `Recipes.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:15` |
-| Meals | `Users.Contracts` | `Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs:22` |
-| Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
+| Meals | `Users.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
+| Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:18` |
 | Cycles | `Meals.Contracts` | `Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs:1` |
 | Dashboard | `Meals.Contracts` | `Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs:3` |
 | Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:3` |
@@ -83,27 +83,37 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `POST /api/v{version:apiVersion}/meals/{id:guid}/repeat`
 - `DELETE /api/v{version:apiVersion}/meals/{id:guid}`
 
+### PlannedMealsController
+
+Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
+
+- `GET /api/v{version:apiVersion}/meals/planned`
+- `POST /api/v{version:apiVersion}/meals/planned`
+- `PATCH /api/v{version:apiVersion}/meals/planned/{id:guid}`
+- `DELETE /api/v{version:apiVersion}/meals/planned/{id:guid}`
+
 ## Boundary Health
 
 - Role: aggregate-owner
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 55
+- Public contract files: 58
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 55
-- Interfaces: 15
+- Public contract types: 58
+- Interfaces: 16
 - DTO/read-model/projection types: 12
 - Enums: 5
 - Exported repository-shaped contracts: 6
-- Contracts referencing domain entities: 3
+- Contracts referencing domain entities: 4
 - `IMealReadRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealReadRepository.cs`
 - `IMealRecognitionReceiptRepository` references `Meal`, `MealRecognitionReceipt` in `Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs`
 - `IMealWriteRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealWriteRepository.cs`
+- `PlannedMealEntry` references `Meal`, `MealItem` in `Modules/Meals/Application.Abstractions/Models/PlannedMealEntry.cs`
 - `class MealErrors`
 - `class MealModelFactory`
 - `class MealRecognitionOperationKey`
@@ -127,20 +137,20 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `interface IMealRepository`
 - `interface IMealSourceSnapshotQuery`
 - `interface IMealWriteRepository`
+- `interface IPlannedMealReader`
 - `record AnalysisFood`
 - `record AnalysisMeal`
 - `record AnalysisNutrients`
 - `record GetMealsQuery`
 - `record IsMealRecognitionReservedQuery`
 - `record MealAiItemModel`
-- `record MealAiItemProjectionReadModel`
-- ... 25 more type(s)
+- ... 28 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 42 matching test files across 5 layers.
+Showing 30 of 43 matching test files across 5 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MealSnapshotConcurrencyTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/CreateMealCommandValidatorTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/CopiedMealNutritionTests.cs`
@@ -168,9 +178,9 @@ Showing 30 of 42 matching test files across 5 layers.
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealInvariantTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.MappingTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealRecognitionReceiptTests.cs`
-- [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.ReadQueryTests.cs`
+- [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.PlannedMeals.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/RecipeSnapshotCompatibilityTests.cs`
-- [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.RepeatAndDeleteCommandTests.cs`
+- [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.ReadQueryTests.cs`
 
 ## Working Rule
 

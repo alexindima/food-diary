@@ -29,7 +29,7 @@ sources:
 | Users | `Images.Contracts` | `Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs:3` |
 | Admin | `Users.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:12` |
 | Admin | `Users.Domain.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:18` |
-| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/GenerateWeeklyReport/GenerateWeeklyReportCommandHandler.cs:11` |
+| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/GenerateAssistantReply/GenerateAssistantReplyCommandHandler.cs:9` |
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | AiPromptTemplates | `Users.Domain.Contracts` | `Modules/AiPromptTemplates/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs:6` |
 | Billing | `Users.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:11` |
@@ -64,8 +64,8 @@ sources:
 | Marketing | `Users.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommandHandler.cs:9` |
 | Marketing | `Users.Domain.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommand.cs:1` |
 | MealPlanning | `Users.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:10` |
-| Meals | `Users.Contracts` | `Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs:22` |
-| Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
+| Meals | `Users.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
+| Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:18` |
 | Notifications | `Users.Contracts` | `Modules/Notifications/Application/Commands/ScheduleAdminTestNotification/ScheduleAdminTestNotificationCommandHandler.cs:6` |
 | Notifications | `Users.Domain.Contracts` | `Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs:6` |
 | Products | `Users.Domain.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValuePreparer.cs:9` |
@@ -164,14 +164,14 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 154
+- Public contract files: 159
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 154
-- Interfaces: 61
+- Public contract types: 159
+- Interfaces: 64
 - DTO/read-model/projection types: 49
 - Enums: 3
 - Exported repository-shaped contracts: 9
@@ -204,15 +204,15 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserAdminReadModelRepository`
 - `interface IUserAiProfileReadService`
 - `interface IUserAnalysisAccess`
+- `interface IUserAnalysisCoverageReader`
+- `interface IUserAssistantAccess`
 - `interface IUserAuthenticationIdentityService`
 - `interface IUserAuthenticationRegistrationService`
 - `interface IUserBillingProfileReadModelRepository`
+- `interface IUserBodyMetricGoalReader`
 - `interface IUserBodyMetricHistoryReadService`
 - `interface IUserCalendarAchievementEvaluationRequest`
-- `interface IUserCalendarProfileReadService`
-- `interface IUserCleanupService`
-- `interface IUserClientGoalsReadService`
-- ... 124 more type(s)
+- ... 129 more type(s)
 
 ## Extraction Readiness
 
@@ -232,7 +232,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 122 matching test files across 6 layers.
+Showing 30 of 123 matching test files across 6 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`

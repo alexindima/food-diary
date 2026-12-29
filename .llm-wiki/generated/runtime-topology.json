@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "ce7dd236f4cc137ef58d7e1a535685bba0410c7e683d6f41c78ec5a947ac6827",
-    "sourceFileCount": 5619
+    "sourceFingerprint": "ebe3b46bc68109bf0c68330368f445469056a251007ea602127e59c28ab75748",
+    "sourceFileCount": 5773
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 30,
     "webhooks": 22,
     "recurringJobRegistrations": 26,
-    "networkPolicies": 62
+    "networkPolicies": 64
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -872,7 +872,7 @@
       "behaviorSignalScope": "class-window"
     },
     {
-      "contract": "IOpenAiFoodClient",
+      "contract": "IAssistantClient",
       "implementation": "OpenAiFoodClient",
       "registrationPath": "Modules/Ai/Infrastructure/AiProviderRegistration.cs",
       "behaviorSignals": [
@@ -1514,6 +1514,25 @@
       ]
     },
     {
+      "name": "AssistantService",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantService.cs",
+      "securitySignals": [
+        "ip-address-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "duplicate-or-replay-control",
+        "timeout-or-delay"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
       "name": "BotDiaryClient",
       "path": "FoodDiary.Telegram.Bot/Operations/BotDiaryClient.cs",
       "securitySignals": [
@@ -1913,6 +1932,28 @@
       ],
       "behaviorSignals": [
         "cancellation-propagation-candidate",
+        "retry-or-resilience",
+        "timeout-or-delay"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "OpenAiFoodClient.Assistant",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Assistant.cs",
+      "securitySignals": [
+        "ip-address-policy",
+        "response-size-policy",
+        "timeout-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "duplicate-or-replay-control",
         "retry-or-resilience",
         "timeout-or-delay"
       ],

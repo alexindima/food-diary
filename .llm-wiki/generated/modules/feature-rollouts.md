@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/FeatureRollouts/Application/FoodDiary.Modules.FeatureRollouts.Application.csproj`
 - Business-module dependencies: Users
 - Abstraction-contract dependencies: Users
-- Business-module consumers: none observed
+- Business-module consumers: WeeklyCheckIn
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -28,6 +28,7 @@ sources:
 | --- | --- | --- |
 | FeatureRollouts | `Users.Contracts` | `Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs:5` |
 | FeatureRollouts | `Users.Domain.Contracts` | `Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs:7` |
+| WeeklyCheckIn | `FeatureRollouts.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:7` |
 
 ## Source Areas
 
@@ -63,7 +64,7 @@ Source: `Modules/FeatureRollouts/Presentation/Controllers/FeaturesController.cs`
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: FeatureRollout, FeatureTester
 - Public contract files: 6
-- Observed external consumer groups: 3
+- Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

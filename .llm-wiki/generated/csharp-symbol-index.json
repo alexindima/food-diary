@@ -8,43 +8,43 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5618,
-    "symbols": 5604,
-    "interfaceImplementationLinks": 262,
-    "dependencyInjectionRegistrations": 90,
+    "sourceFiles": 5772,
+    "symbols": 5759,
+    "interfaceImplementationLinks": 268,
+    "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2854,
-      "enum": 89,
-      "interface": 523,
-      "record": 1967,
+      "class": 2916,
+      "enum": 90,
+      "interface": 531,
+      "record": 2049,
       "record class": 5,
-      "record struct": 156,
+      "record struct": 158,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 289,
-      "CommandHandler": 279,
-      "Configuration": 118,
-      "Controller": 127,
-      "Entity": 128,
+      "Command": 298,
+      "CommandHandler": 288,
+      "Configuration": 120,
+      "Controller": 131,
+      "Entity": 130,
       "Event": 20,
       "Factory": 16,
       "Handler": 12,
       "LookupRepository": 3,
       "Mapper": 9,
       "Mapping": 4,
-      "Options": 84,
-      "Other": 2514,
-      "Query": 354,
-      "QueryHandler": 263,
+      "Options": 85,
+      "Other": 2590,
+      "Query": 362,
+      "QueryHandler": 270,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 209,
-      "Response": 316,
-      "Service": 202,
-      "Validator": 242,
+      "Request": 222,
+      "Response": 333,
+      "Service": 204,
+      "Validator": 247,
       "ValueObject": 186,
       "WriteRepository": 47
     }
@@ -2197,7 +2197,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "MealItemDisplayProjection",
@@ -2218,7 +2218,7 @@
       "kind": "class",
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealProductNutritionQuery.cs",
-      "line": 10
+      "line": 12
     },
     {
       "name": "MealSourceSnapshotQuery",
@@ -2226,6 +2226,13 @@
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs",
       "line": 11
+    },
+    {
+      "name": "PlannedMealReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Meals/PlannedMealReader.cs",
+      "line": 10
     },
     {
       "name": "PersonalReminderReader",
@@ -2275,6 +2282,13 @@
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
       "line": 18
+    },
+    {
+      "name": "RecipeServingSearch",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
+      "line": 13
     },
     {
       "name": "RecipeUsageQuery",
@@ -3058,7 +3072,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 110
+      "line": 111
     },
     {
       "name": "ApiTaskConfigurationExtensions",
@@ -3107,7 +3121,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/HealthConsentMiddleware.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "ImpersonationAccessGuardMiddleware",
@@ -7044,6 +7058,20 @@
       "line": 3
     },
     {
+      "name": "AssistantProviderRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Ai/Application.Abstractions/Common/AssistantProviderRequest.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantProviderResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Ai/Application.Abstractions/Common/AssistantProviderResponse.cs",
+      "line": 5
+    },
+    {
       "name": "FoodRecognitionClaim",
       "kind": "class",
       "role": "Other",
@@ -7135,6 +7163,13 @@
       "line": 6
     },
     {
+      "name": "IAssistantClient",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Common/IAssistantClient.cs",
+      "line": 3
+    },
+    {
       "name": "IFoodRecognitionJobReader",
       "kind": "interface",
       "role": "Other",
@@ -7205,11 +7240,25 @@
       "line": 6
     },
     {
+      "name": "AssistantReplyFormat",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Prompts/AssistantReplyFormat.cs",
+      "line": 5
+    },
+    {
+      "name": "WeeklyQualityFormat",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Prompts/WeeklyQualityFormat.cs",
+      "line": 3
+    },
+    {
       "name": "WeeklyReportFormat",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application.Abstractions/Prompts/WeeklyReportFormat.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "IRecipeSourceReader",
@@ -7301,6 +7350,34 @@
       "role": "CommandHandler",
       "path": "Modules/Ai/Application/Commands/DeleteFoodRecognition/DeleteFoodRecognitionCommandHandler.cs",
       "line": 9
+    },
+    {
+      "name": "AssistantContext",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Commands/GenerateAssistantReply/AssistantContext.cs",
+      "line": 9
+    },
+    {
+      "name": "AssistantOutput",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Commands/GenerateAssistantReply/AssistantOutput.cs",
+      "line": 9
+    },
+    {
+      "name": "AssistantSafety",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Commands/GenerateAssistantReply/AssistantSafety.cs",
+      "line": 9
+    },
+    {
+      "name": "GenerateAssistantReplyCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Ai/Application/Commands/GenerateAssistantReply/GenerateAssistantReplyCommandHandler.cs",
+      "line": 16
     },
     {
       "name": "GenerateWeeklyReportCommandHandler",
@@ -7569,11 +7646,39 @@
       "line": 11
     },
     {
+      "name": "WeeklyFoodAddition",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyFoodAddition.cs",
+      "line": 9
+    },
+    {
+      "name": "WeeklyMealPattern",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyMealPattern.cs",
+      "line": 8
+    },
+    {
       "name": "WeeklyPromptResolver",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyPromptResolver.cs",
       "line": 14
+    },
+    {
+      "name": "WeeklyQualityAdvice",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyQualityAdvice.cs",
+      "line": 6
+    },
+    {
+      "name": "WeeklyQualityText",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyQualityText.cs",
+      "line": 6
     },
     {
       "name": "WeeklyReportIdentity",
@@ -7587,13 +7692,62 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportRenderer.cs",
-      "line": 7
+      "line": 6
+    },
+    {
+      "name": "WeeklyReportText",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportText.cs",
+      "line": 8
     },
     {
       "name": "WeeklyReportValidation",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportValidation.cs",
+      "line": 7
+    },
+    {
+      "name": "AssistantAction",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Assistant/AssistantAction.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantBudget",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Assistant/AssistantBudget.cs",
+      "line": 5
+    },
+    {
+      "name": "AssistantIngredient",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Assistant/AssistantIngredient.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantPlanMeal",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Assistant/AssistantPlanMeal.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantReply",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Assistant/AssistantReply.cs",
+      "line": 3
+    },
+    {
+      "name": "GenerateAssistantReplyCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Ai/Contracts/Commands/GenerateAssistantReply/GenerateAssistantReplyCommand.cs",
       "line": 7
     },
     {
@@ -7756,6 +7910,13 @@
       "role": "Other",
       "path": "Modules/Ai/Contracts/Models/RecipeImportNutritionModel.cs",
       "line": 3
+    },
+    {
+      "name": "CanDispatchAssistantQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Ai/Contracts/Queries/CanDispatchAssistant/CanDispatchAssistantQuery.cs",
+      "line": 5
     },
     {
       "name": "GetAiPromptScenariosQuery",
@@ -8015,6 +8176,13 @@
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiErrorMetadata.cs",
       "line": 7
+    },
+    {
+      "name": "OpenAiFoodClient",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Assistant.cs",
+      "line": 15
     },
     {
       "name": "OpenAiFoodClient",
@@ -8531,8 +8699,22 @@
       "name": "AiPromptCatalog",
       "kind": "class",
       "role": "Other",
+      "path": "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.Assistant.cs",
+      "line": 3
+    },
+    {
+      "name": "AiPromptCatalog",
+      "kind": "class",
+      "role": "Other",
       "path": "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.cs",
       "line": 5
+    },
+    {
+      "name": "AiPromptCatalog",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.Quality.cs",
+      "line": 3
     },
     {
       "name": "AiPromptCatalog",
@@ -23277,6 +23459,20 @@
       "line": 6
     },
     {
+      "name": "MealPlanScheduleRevision",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/MealPlanScheduleRevision.cs",
+      "line": 7
+    },
+    {
+      "name": "PersonalPlanDeleteResult",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/PersonalPlanDeleteResult.cs",
+      "line": 3
+    },
+    {
       "name": "CatalogRecipeReadModel",
       "kind": "record",
       "role": "Other",
@@ -23400,7 +23596,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/Common/Validation/RequiredIdParser.cs",
-      "line": 6
+      "line": 8
     },
     {
       "name": "DependencyInjection",
@@ -23431,6 +23627,27 @@
       "line": 5
     },
     {
+      "name": "CreatePersonalMealPlanCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/CreatePersonalMealPlan/CreatePersonalMealPlanCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "CreatePersonalMealPlanCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/CreatePersonalMealPlan/CreatePersonalMealPlanCommandHandler.cs",
+      "line": 14
+    },
+    {
+      "name": "CreatePersonalMealPlanCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/CreatePersonalMealPlan/CreatePersonalMealPlanCommandValidator.cs",
+      "line": 6
+    },
+    {
       "name": "DeleteMealPlanCommand",
       "kind": "record",
       "role": "Command",
@@ -23449,7 +23666,28 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/DeleteMealPlan/DeleteMealPlanCommandValidator.cs",
-      "line": 5
+      "line": 6
+    },
+    {
+      "name": "FinishMealPlanCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/FinishMealPlan/FinishMealPlanCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "FinishMealPlanCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/FinishMealPlan/FinishMealPlanCommandHandler.cs",
+      "line": 12
+    },
+    {
+      "name": "FinishMealPlanCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/FinishMealPlan/FinishMealPlanCommandValidator.cs",
+      "line": 6
     },
     {
       "name": "GenerateShoppingListCommand",
@@ -23463,7 +23701,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "GenerateShoppingListCommandValidator",
@@ -23508,11 +23746,32 @@
       "line": 9
     },
     {
+      "name": "StartMealPlanCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/StartMealPlan/StartMealPlanCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "StartMealPlanCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/StartMealPlan/StartMealPlanCommandHandler.cs",
+      "line": 14
+    },
+    {
+      "name": "StartMealPlanCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Commands/StartMealPlan/StartMealPlanCommandValidator.cs",
+      "line": 6
+    },
+    {
       "name": "MealPlanMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/MealPlans/Mappings/MealPlanMappings.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "MealPlanDayModel",
@@ -23541,6 +23800,69 @@
       "role": "Other",
       "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanSummaryModel.cs",
       "line": 3
+    },
+    {
+      "name": "PersonalPlanMealInput",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/PersonalPlanMealInput.cs",
+      "line": 3
+    },
+    {
+      "name": "PersonalPlanPreviewModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/PersonalPlanPreviewModel.cs",
+      "line": 5
+    },
+    {
+      "name": "PlannedIngredientModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/PlannedIngredientModel.cs",
+      "line": 3
+    },
+    {
+      "name": "ShoppingPlanRange",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/ShoppingPlanRange.cs",
+      "line": 7
+    },
+    {
+      "name": "PersonalMealPlans",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/PersonalMealPlans.cs",
+      "line": 9
+    },
+    {
+      "name": "PersonalPlanDraft",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Application/MealPlans/PersonalPlanDraft.cs",
+      "line": 19
+    },
+    {
+      "name": "GetActiveMealPlanQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetActiveMealPlan/GetActiveMealPlanQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetActiveMealPlanQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetActiveMealPlan/GetActiveMealPlanQueryHandler.cs",
+      "line": 13
+    },
+    {
+      "name": "GetActiveMealPlanQueryValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetActiveMealPlan/GetActiveMealPlanQueryValidator.cs",
+      "line": 5
     },
     {
       "name": "GetCatalogMealPlanQuery",
@@ -23582,7 +23904,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlanById/GetMealPlanByIdQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetMealPlanByIdQueryValidator",
@@ -23613,6 +23935,41 @@
       "line": 7
     },
     {
+      "name": "PreviewPersonalMealPlanQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewPersonalMealPlan/PreviewPersonalMealPlanQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "PreviewPersonalMealPlanQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewPersonalMealPlan/PreviewPersonalMealPlanQueryHandler.cs",
+      "line": 10
+    },
+    {
+      "name": "PreviewPersonalMealPlanQueryValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewPersonalMealPlan/PreviewPersonalMealPlanQueryValidator.cs",
+      "line": 5
+    },
+    {
+      "name": "PreviewShoppingListQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewShoppingList/PreviewShoppingListQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "PreviewShoppingListQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewShoppingList/PreviewShoppingListQueryHandler.cs",
+      "line": 15
+    },
+    {
       "name": "SearchCatalogRecipesQuery",
       "kind": "record",
       "role": "Query",
@@ -23631,7 +23988,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommand.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ChangeShoppingListItemsCommandHandler",
@@ -23771,7 +24128,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientAggregation.cs",
-      "line": 10
+      "line": 13
     },
     {
       "name": "ShoppingListIngredientKey",
@@ -24264,11 +24621,25 @@
       "line": 20
     },
     {
+      "name": "MealPlanScheduleController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanScheduleController.cs",
+      "line": 15
+    },
+    {
       "name": "MealPlansController",
       "kind": "class",
       "role": "Controller",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs",
-      "line": 19
+      "line": 23
+    },
+    {
+      "name": "MealPlansController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.Shopping.cs",
+      "line": 12
     },
     {
       "name": "CatalogMealPlanHttpMappings",
@@ -24282,7 +24653,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Mappings/MealPlanHttpMappings.cs",
-      "line": 11
+      "line": 17
+    },
+    {
+      "name": "PlannedIngredientHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Mappings/PlannedIngredientHttpMappings.cs",
+      "line": 7
     },
     {
       "name": "CatalogDayHttpRequest",
@@ -24299,10 +24677,38 @@
       "line": 5
     },
     {
+      "name": "CreatePersonalMealPlanHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/CreatePersonalMealPlanHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "FinishMealPlanHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/FinishMealPlanHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "PersonalPlanMealHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/PersonalPlanMealHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "SaveCatalogMealPlanHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/SaveCatalogMealPlanHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "StartMealPlanHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Requests/StartMealPlanHttpRequest.cs",
       "line": 5
     },
     {
@@ -24341,6 +24747,27 @@
       "line": 3
     },
     {
+      "name": "PersonalPlanIngredientHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/PersonalPlanIngredientHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "PersonalPlanPreviewHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/PersonalPlanPreviewHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "PlannedIngredientHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/PlannedIngredientHttpResponse.cs",
+      "line": 3
+    },
+    {
       "name": "ShoppingListsController",
       "kind": "class",
       "role": "Controller",
@@ -24352,7 +24779,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Mappings/ShoppingListHttpMappings.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "ShoppingListHttpResponseMappings",
@@ -24376,10 +24803,24 @@
       "line": 149
     },
     {
+      "name": "AppendShoppingListItemsHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/ShoppingLists/Requests/AppendShoppingListItemsHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "CreateShoppingListHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Requests/CreateShoppingListHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "NewShoppingListItemHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/MealPlanning/Presentation/ShoppingLists/Requests/NewShoppingListItemHttpRequest.cs",
       "line": 5
     },
     {
@@ -24509,6 +24950,13 @@
       "line": 6
     },
     {
+      "name": "IPlannedMealReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Common/IPlannedMealReader.cs",
+      "line": 6
+    },
+    {
       "name": "MealErrors",
       "kind": "class",
       "role": "Other",
@@ -24537,6 +24985,20 @@
       "line": 5
     },
     {
+      "name": "PlannedMealEntry",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Models/PlannedMealEntry.cs",
+      "line": 5
+    },
+    {
+      "name": "PlannedMealSource",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Models/PlannedMealSource.cs",
+      "line": 6
+    },
+    {
       "name": "CorrectMealCommand",
       "kind": "record",
       "role": "Command",
@@ -24548,7 +25010,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "MealAmountCorrection",
@@ -24605,6 +25067,20 @@
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs",
       "line": 20
+    },
+    {
+      "name": "CreatePlannedMealCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/CreatePlannedMeal/CreatePlannedMealCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "CreatePlannedMealCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/CreatePlannedMeal/CreatePlannedMealCommandHandler.cs",
+      "line": 18
     },
     {
       "name": "DeleteMealCommand",
@@ -24674,7 +25150,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealCommandHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "UpdateMealCommandValidator",
@@ -24703,6 +25179,20 @@
       "role": "Other",
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealValues.cs",
       "line": 10
+    },
+    {
+      "name": "UpdatePlannedMealCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/UpdatePlannedMeal/UpdatePlannedMealCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "UpdatePlannedMealCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/UpdatePlannedMeal/UpdatePlannedMealCommandHandler.cs",
+      "line": 16
     },
     {
       "name": "ManualNutritionInput",
@@ -24880,6 +25370,20 @@
       "line": 6
     },
     {
+      "name": "GetPlannedMealsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Meals/Application/Queries/GetPlannedMeals/GetPlannedMealsQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetPlannedMealsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Meals/Application/Queries/GetPlannedMeals/GetPlannedMealsQueryHandler.cs",
+      "line": 11
+    },
+    {
       "name": "IsMealRecognitionReservedQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -24961,7 +25465,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Services/MealDateChange.cs",
-      "line": 7
+      "line": 9
     },
     {
       "name": "MealItemValidator",
@@ -25423,7 +25927,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Infrastructure/Persistence/MealsDbContext.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "MealsDiaryContentTransfer",
@@ -25531,6 +26035,13 @@
       "line": 20
     },
     {
+      "name": "PlannedMealsController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/Meals/Presentation/Controllers/PlannedMealsController.cs",
+      "line": 16
+    },
+    {
       "name": "MealsPresentationServiceCollectionExtensions",
       "kind": "class",
       "role": "Other",
@@ -25557,6 +26068,13 @@
       "role": "Other",
       "path": "Modules/Meals/Presentation/Mappings/MealHttpResponseMappings.cs",
       "line": 13
+    },
+    {
+      "name": "PlannedMealHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Presentation/Mappings/PlannedMealHttpMappings.cs",
+      "line": 11
     },
     {
       "name": "RecognizedMealCreationHttpMappings",
@@ -25615,6 +26133,13 @@
       "line": 6
     },
     {
+      "name": "CreatePlannedMealHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/CreatePlannedMealHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "GetMealsHttpQuery",
       "kind": "record",
       "role": "Query",
@@ -25626,6 +26151,13 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Meals/Presentation/Requests/GetMealsOverviewHttpQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetPlannedMealsHttpQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Meals/Presentation/Requests/GetPlannedMealsHttpQuery.cs",
       "line": 6
     },
     {
@@ -25664,6 +26196,13 @@
       "line": 6
     },
     {
+      "name": "UpdatePlannedMealHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/UpdatePlannedMealHttpRequest.cs",
+      "line": 3
+    },
+    {
       "name": "MealDaySummaryHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -25676,6 +26215,13 @@
       "role": "Response",
       "path": "Modules/Meals/Presentation/Responses/MealOverviewHttpResponse.cs",
       "line": 7
+    },
+    {
+      "name": "PlannedMealHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Meals/Presentation/Responses/PlannedMealHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "RecognizedMealCreationHttpResponse",
@@ -25913,7 +26459,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Application.Abstractions/Common/NotificationTargetUrlResolver.cs",
-      "line": 4
+      "line": 6
     },
     {
       "name": "NotificationText",
@@ -26621,6 +27167,13 @@
       "role": "Other",
       "path": "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs",
       "line": 3
+    },
+    {
+      "name": "WeeklyGoalReminderTarget",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/WeeklyGoalReminderTarget.cs",
+      "line": 6
     },
     {
       "name": "Notification",
@@ -28902,7 +29455,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs",
-      "line": 22
+      "line": 21
     },
     {
       "name": "DuplicateRecipeCommandValidator",
@@ -29029,6 +29582,13 @@
       "role": "Other",
       "path": "Modules/Recipes/Application/Mappings/PublicRecipeMappings.cs",
       "line": 7
+    },
+    {
+      "name": "PublishedIngredientText",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Application/Mappings/PublishedIngredientText.cs",
+      "line": 6
     },
     {
       "name": "RecipeEditRevision",
@@ -29196,7 +29756,7 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQuery.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "GetPublicRecipesQueryHandler",
@@ -29210,7 +29770,7 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryValidator.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "GetRecentRecipesQuery",
@@ -29224,7 +29784,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetRecentRecipes/GetRecentRecipesQueryHandler.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "GetRecentRecipesQueryValidator",
@@ -29294,14 +29854,14 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQueryValidator.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "RecentRecipeLoader",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Services/RecentRecipeLoader.cs",
-      "line": 11
+      "line": 9
     },
     {
       "name": "RecipeImageReferences",
@@ -29476,6 +30036,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Contracts/Models/RecipeQueryFilters.cs",
+      "line": 6
+    },
+    {
+      "name": "RecipeServingFilters",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Contracts/Models/RecipeServingFilters.cs",
       "line": 3
     },
     {
@@ -29687,6 +30254,13 @@
       "role": "Other",
       "path": "Modules/Recipes/Domain/Nutrition/RecipeNutritionValues.cs",
       "line": 3
+    },
+    {
+      "name": "RecipeServingNutrition",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingNutrition.cs",
+      "line": 8
     },
     {
       "name": "RecipeDetailsState",
@@ -29973,7 +30547,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Recipes/Presentation/Controllers/PublicRecipesController.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "RecipeExploreController",
@@ -30015,7 +30589,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Mappings/PublicRecipeHttpQueryMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "RecipeHttpMappings",
@@ -30120,6 +30694,13 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "PublicRecipeSearchHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Recipes/Presentation/Requests/PublicRecipeSearchHttpRequest.cs",
       "line": 6
     },
     {
@@ -30690,6 +31271,13 @@
       "line": 6
     },
     {
+      "name": "UsdaWeeklyNutrient",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Usda/Application.Abstractions/Common/UsdaWeeklyNutrient.cs",
+      "line": 3
+    },
+    {
       "name": "UsdaCatalogReadService",
       "kind": "class",
       "role": "Service",
@@ -30788,6 +31376,13 @@
       "line": 6
     },
     {
+      "name": "WeeklyMicronutrientReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Usda/Application/WeeklyMicronutrientReader.cs",
+      "line": 9
+    },
+    {
       "name": "IUsdaCatalogReadService",
       "kind": "interface",
       "role": "Service",
@@ -30814,6 +31409,13 @@
       "role": "Service",
       "path": "Modules/Usda/Contracts/Common/IUsdaProductLinkService.cs",
       "line": 7
+    },
+    {
+      "name": "IWeeklyMicronutrientReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Usda/Contracts/Common/IWeeklyMicronutrientReader.cs",
+      "line": 6
     },
     {
       "name": "DailyMicronutrientModel",
@@ -30905,6 +31507,20 @@
       "role": "Other",
       "path": "Modules/Usda/Contracts/Models/UsdaNutrientReadModel.cs",
       "line": 3
+    },
+    {
+      "name": "UsdaWeeklyPortion",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Usda/Contracts/Models/UsdaWeeklyPortion.cs",
+      "line": 4
+    },
+    {
+      "name": "WeeklyMicronutrientDay",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Usda/Contracts/Models/WeeklyMicronutrientDay.cs",
+      "line": 4
     },
     {
       "name": "SearchUsdaFoodsQuery",
@@ -32146,6 +32762,13 @@
       "line": 3
     },
     {
+      "name": "BodyMetricGoals",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/BodyMetricGoals.cs",
+      "line": 3
+    },
+    {
       "name": "IDietologistRoleGrant",
       "kind": "interface",
       "role": "Other",
@@ -32223,6 +32846,20 @@
       "line": 7
     },
     {
+      "name": "IUserAnalysisCoverageReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserAnalysisCoverageReader.cs",
+      "line": 6
+    },
+    {
+      "name": "IUserAssistantAccess",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserAssistantAccess.cs",
+      "line": 5
+    },
+    {
       "name": "IUserAuthenticationIdentityService",
       "kind": "interface",
       "role": "Service",
@@ -32235,6 +32872,13 @@
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserAuthenticationRegistrationService.cs",
       "line": 6
+    },
+    {
+      "name": "IUserBodyMetricGoalReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserBodyMetricGoalReader.cs",
+      "line": 5
     },
     {
       "name": "IUserBodyMetricHistoryReadService",
@@ -32570,6 +33214,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/UserAnalysisAccess.cs",
+      "line": 3
+    },
+    {
+      "name": "UserAssistantAccess",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/UserAssistantAccess.cs",
       "line": 3
     },
     {
@@ -33620,14 +34271,21 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserAnalysisAccessService.cs",
-      "line": 9
+      "line": 11
+    },
+    {
+      "name": "UserAssistantAccessService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/UserAssistantAccessService.cs",
+      "line": 10
     },
     {
       "name": "UserBodyMetricHistoryReadService",
       "kind": "class",
       "role": "Service",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserBodyMetricHistoryReadService.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "UserCleanupService",
@@ -34645,6 +35303,27 @@
       "line": 5
     },
     {
+      "name": "AssistantReadRow",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/AssistantReadRow.cs",
+      "line": 3
+    },
+    {
+      "name": "IAssistantReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/IAssistantReader.cs",
+      "line": 5
+    },
+    {
+      "name": "IAssistantStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/IAssistantStore.cs",
+      "line": 7
+    },
+    {
       "name": "IWeeklyAnalysisReader",
       "kind": "interface",
       "role": "Other",
@@ -34659,6 +35338,20 @@
       "line": 7
     },
     {
+      "name": "ChangeAssistantSettingsCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/ChangeAssistantSettings/ChangeAssistantSettingsCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "ChangeAssistantSettingsCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/ChangeAssistantSettings/ChangeAssistantSettingsCommandHandler.cs",
+      "line": 8
+    },
+    {
       "name": "DeleteWeeklyAnalysisCommand",
       "kind": "record",
       "role": "Command",
@@ -34671,6 +35364,20 @@
       "role": "CommandHandler",
       "path": "Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommandHandler.cs",
       "line": 12
+    },
+    {
+      "name": "ManageAssistantCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/ManageAssistant/ManageAssistantCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "ManageAssistantCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/ManageAssistant/ManageAssistantCommandHandler.cs",
+      "line": 8
     },
     {
       "name": "MarkWeeklyAnalysisViewedCommand",
@@ -34701,11 +35408,25 @@
       "line": 10
     },
     {
+      "name": "SendAssistantMessageCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/SendAssistantMessage/SendAssistantMessageCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "SendAssistantMessageCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/SendAssistantMessage/SendAssistantMessageCommandHandler.cs",
+      "line": 8
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "AnalysisAdvice",
@@ -34713,6 +35434,20 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisAdvice.cs",
       "line": 3
+    },
+    {
+      "name": "AnalysisBodyMetric",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisBodyMetric.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisBodyTrend",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisBodyTrend.cs",
+      "line": 4
     },
     {
       "name": "AnalysisComparison",
@@ -34778,6 +35513,20 @@
       "line": 3
     },
     {
+      "name": "AnalysisNutrient",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisNutrient.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisQuality",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisQuality.cs",
+      "line": 3
+    },
+    {
       "name": "AnalysisReport",
       "kind": "record",
       "role": "Other",
@@ -34789,14 +35538,77 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisSnapshot.cs",
-      "line": 4
+      "line": 6
     },
     {
       "name": "AnalysisSummary",
       "kind": "record",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisSummary.cs",
-      "line": 8
+      "line": 9
+    },
+    {
+      "name": "AssistantAction",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantAction.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantAvailability",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantAvailability.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantExperiment",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantExperiment.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantIngredient",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantIngredient.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantMemory",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantMemory.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantMessage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantMessage.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantPlanMeal",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantPlanMeal.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantSettings",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantSettings.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantState",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/Assistant/AssistantState.cs",
+      "line": 3
     },
     {
       "name": "PreparedAnalysis",
@@ -34834,6 +35646,41 @@
       "line": 3
     },
     {
+      "name": "CanDispatchAssistantQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/CanDispatchAssistant/CanDispatchAssistantQueryHandler.cs",
+      "line": 10
+    },
+    {
+      "name": "GetAssistantQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetAssistant/GetAssistantQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetAssistantQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetAssistant/GetAssistantQueryHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "GetAssistantAvailabilityQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetAssistantAvailability/GetAssistantAvailabilityQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetAssistantAvailabilityQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetAssistantAvailability/GetAssistantAvailabilityQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "GetWeeklyAnalysesQuery",
       "kind": "record",
       "role": "Query",
@@ -34848,6 +35695,13 @@
       "line": 18
     },
     {
+      "name": "BodyTrendProjection",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/BodyTrendProjection.cs",
+      "line": 13
+    },
+    {
       "name": "GetWeeklyAnalysisQuery",
       "kind": "record",
       "role": "Query",
@@ -34859,7 +35713,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/GetWeeklyAnalysisQueryHandler.cs",
-      "line": 13
+      "line": 15
     },
     {
       "name": "GetWeeklyCheckInQuery",
@@ -34908,7 +35762,77 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisSnapshotBuilder.cs",
+      "line": 13
+    },
+    {
+      "name": "AssistantAllowance",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantAllowance.cs",
+      "line": 9
+    },
+    {
+      "name": "AssistantContent",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantContent.cs",
+      "line": 8
+    },
+    {
+      "name": "AssistantContextBuilder",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantContextBuilder.cs",
+      "line": 17
+    },
+    {
+      "name": "AssistantErrors",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantErrors.cs",
+      "line": 5
+    },
+    {
+      "name": "AssistantFeature",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantFeature.cs",
+      "line": 7
+    },
+    {
+      "name": "AssistantMealContrast",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantMealContrast.cs",
+      "line": 6
+    },
+    {
+      "name": "Sample",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantMealContrast.cs",
+      "line": 7
+    },
+    {
+      "name": "AssistantOptions",
+      "kind": "class",
+      "role": "Options",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantOptions.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantReader.cs",
       "line": 12
+    },
+    {
+      "name": "AssistantService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantService.cs",
+      "line": 24
     },
     {
       "name": "WeeklyAnalysisDelivery",
@@ -34950,14 +35874,14 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPeriod.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "WeeklyAnalysisPreparation",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPreparation.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "WeeklyAnalysisProcessor",
@@ -34986,6 +35910,13 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
       "line": 9
+    },
+    {
+      "name": "WeeklyNutrientEvidence",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyNutrientEvidence.cs",
+      "line": 6
     },
     {
       "name": "AnalysisAuthorization",
@@ -35023,6 +35954,20 @@
       "line": 3
     },
     {
+      "name": "AssistantConversation",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantConversation.cs",
+      "line": 6
+    },
+    {
+      "name": "AssistantReceipt",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantReceipt.cs",
+      "line": 5
+    },
+    {
       "name": "WeeklyNutritionAnalysis",
       "kind": "class",
       "role": "Entity",
@@ -35035,6 +35980,13 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs",
       "line": 11
+    },
+    {
+      "name": "AssistantStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/AssistantStore.cs",
+      "line": 10
     },
     {
       "name": "WeeklyAnalysisStore",
@@ -35051,6 +36003,20 @@
       "line": 7
     },
     {
+      "name": "AssistantConversationConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/Configurations/AssistantConversationConfiguration.cs",
+      "line": 8
+    },
+    {
+      "name": "AssistantReceiptConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/Configurations/AssistantReceiptConfiguration.cs",
+      "line": 8
+    },
+    {
       "name": "WeeklyNutritionAnalysisConfiguration",
       "kind": "class",
       "role": "Configuration",
@@ -35063,6 +36029,13 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/PersistenceModel/WeeklyCheckInPersistenceModelRegistration.cs",
       "line": 5
+    },
+    {
+      "name": "NutritionAssistantController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/WeeklyCheckIn/Presentation/Controllers/NutritionAssistantController.cs",
+      "line": 18
     },
     {
       "name": "WeeklyCheckInController",
@@ -35079,6 +36052,13 @@
       "line": 6
     },
     {
+      "name": "AssistantHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Presentation/Mappings/AssistantHttpMappings.cs",
+      "line": 13
+    },
+    {
       "name": "WeeklyAnalysisHttpMappings",
       "kind": "class",
       "role": "Other",
@@ -35093,6 +36073,20 @@
       "line": 8
     },
     {
+      "name": "AssistantMessageHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/WeeklyCheckIn/Presentation/Requests/AssistantMessageHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "AssistantSettingsHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/WeeklyCheckIn/Presentation/Requests/AssistantSettingsHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "GetWeeklyAnalysesHttpQuery",
       "kind": "record",
       "role": "Query",
@@ -35104,6 +36098,69 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/WeeklyCheckIn/Presentation/Requests/GetWeeklyCheckInHttpQuery.cs",
+      "line": 5
+    },
+    {
+      "name": "ManageAssistantHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/WeeklyCheckIn/Presentation/Requests/ManageAssistantHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "AssistantActionHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantActionHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantAvailabilityHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantAvailabilityHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantExperimentHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantExperimentHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantIngredientHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantIngredientHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantMemoryHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantMemoryHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantMessageHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantMessageHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantPlanMealHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantPlanMealHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "AssistantStateHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/AssistantStateHttpResponse.cs",
       "line": 5
     },
     {
@@ -35121,6 +36178,20 @@
       "line": 3
     },
     {
+      "name": "WeeklyAnalysisBodyMetricHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisBodyMetricHttpResponse.cs",
+      "line": 4
+    },
+    {
+      "name": "WeeklyAnalysisBodyTrendHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisBodyTrendHttpResponse.cs",
+      "line": 4
+    },
+    {
       "name": "WeeklyAnalysisComparisonHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -35132,6 +36203,20 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisHistoryHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisNutrientHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisNutrientHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisQualityHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisQualityHttpResponse.cs",
       "line": 3
     },
     {
@@ -39491,6 +40576,20 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IAssistantReader",
+      "interfacePath": "Modules/WeeklyCheckIn/Application.Abstractions/IAssistantReader.cs",
+      "implementation": "AssistantReader",
+      "implementationPath": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantReader.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAssistantStore",
+      "interfacePath": "Modules/WeeklyCheckIn/Application.Abstractions/IAssistantStore.cs",
+      "implementation": "AssistantStore",
+      "implementationPath": "Modules/WeeklyCheckIn/Infrastructure/Persistence/AssistantStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IAtomicCommandReceiptMaintenance",
       "interfacePath": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IAtomicCommandReceiptMaintenance.cs",
       "implementation": "AtomicCommandReceiptMaintenance",
@@ -40369,6 +41468,13 @@
       "interface": "IOpenAiFoodClient",
       "interfacePath": "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodClient.cs",
       "implementation": "OpenAiFoodClient",
+      "implementationPath": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Assistant.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IOpenAiFoodClient",
+      "interfacePath": "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodClient.cs",
+      "implementation": "OpenAiFoodClient",
       "implementationPath": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
       "confidence": "naming-convention"
     },
@@ -40489,6 +41595,13 @@
       "interfacePath": "Modules/Notifications/Application.Abstractions/Common/IPersonalReminderReader.cs",
       "implementation": "PersonalReminderReader",
       "implementationPath": "FoodDiary.ReadModel.Composition/Notifications/PersonalReminderReader.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IPlannedMealReader",
+      "interfacePath": "Modules/Meals/Application.Abstractions/Common/IPlannedMealReader.cs",
+      "implementation": "PlannedMealReader",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Meals/PlannedMealReader.cs",
       "confidence": "naming-convention"
     },
     {
@@ -40849,6 +41962,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IUserAssistantAccess",
+      "interfacePath": "Modules/Users/Contracts/Common/IUserAssistantAccess.cs",
+      "implementation": "UserAssistantAccess",
+      "implementationPath": "Modules/Users/Contracts/Common/UserAssistantAccess.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IUserAuthenticationIdentityService",
       "interfacePath": "Modules/Users/Contracts/Common/IUserAuthenticationIdentityService.cs",
       "implementation": "UserAuthenticationIdentityService",
@@ -41113,6 +42233,13 @@
       "implementation": "WeeklyGoalRepository",
       "implementationPath": "Modules/WeeklyGoals/Infrastructure/Persistence/WeeklyGoalRepository.cs",
       "confidence": "naming-convention"
+    },
+    {
+      "interface": "IWeeklyMicronutrientReader",
+      "interfacePath": "Modules/Usda/Contracts/Common/IWeeklyMicronutrientReader.cs",
+      "implementation": "WeeklyMicronutrientReader",
+      "implementationPath": "Modules/Usda/Application/WeeklyMicronutrientReader.cs",
+      "confidence": "naming-convention"
     }
   ],
   "dependencyInjectionRegistrations": [
@@ -41212,7 +42339,7 @@
       "implementation": "UserIdProvider",
       "lifetime": "Singleton",
       "path": "FoodDiary.Presentation.Api/Extensions/PresentationServiceCollectionExtensions.cs",
-      "line": 51
+      "line": 54
     },
     {
       "service": "IAuthorizationMiddlewareResultHandler",
@@ -41226,7 +42353,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 249
+      "line": 254
     },
     {
       "service": "IPluginImageImporter",
@@ -41600,6 +42727,13 @@
       "line": 14
     },
     {
+      "service": "IWeeklyMicronutrientReader",
+      "implementation": "WeeklyMicronutrientReader",
+      "lifetime": "Scoped",
+      "path": "Modules/Usda/Application/DependencyInjection.cs",
+      "line": 19
+    },
+    {
       "service": "IUserPremiumActivationService",
       "implementation": "UserPremiumActivationService",
       "lifetime": "Scoped",
@@ -41639,7 +42773,7 @@
       "implementation": "WeeklyAnalysisOfferPolicy",
       "lifetime": "Scoped",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 18
+      "line": 20
     },
     {
       "service": "IWeeklyGoalPushEligibility",

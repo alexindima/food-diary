@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "optionTypes": 76,
+    "optionTypes": 77,
     "configurationFiles": 8,
     "configurationKeys": 321,
     "environmentVariables": 188
@@ -143,6 +143,23 @@
         "YooKassaWebhook"
       ],
       "path": "FoodDiary.Web.Api/Options/ApiRateLimitingOptions.cs"
+    },
+    {
+      "type": "AssistantOptions",
+      "section": null,
+      "properties": [
+        "ActionsEnabled",
+        "DailyReplies",
+        "DiaryEnabled",
+        "InitiativesEnabled",
+        "MemoryEnabled",
+        "MonthlyChatMicrousd",
+        "TrialChatMicrousd",
+        "TrialDailyReplies",
+        "TrialReplies",
+        "WeeklyReplies"
+      ],
+      "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantOptions.cs"
     },
     {
       "type": "BillingOptions",

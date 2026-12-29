@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2067,
+    "candidateFields": 2101,
     "credential": 199,
     "identity": 241,
-    "health": 989,
-    "financial": 211,
-    "privateContent": 427,
-    "boundaryFiles": 278,
+    "health": 1010,
+    "financial": 213,
+    "privateContent": 438,
+    "boundaryFiles": 281,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
   },
@@ -1993,6 +1993,13 @@
     },
     {
       "category": "financial",
+      "name": "CostMicrousd",
+      "type": "long?",
+      "path": "Modules/Ai/Contracts/Assistant/AssistantReply.cs",
+      "line": 9
+    },
+    {
+      "category": "financial",
       "name": "ExternalPaymentId",
       "type": "string",
       "path": "Modules/Billing/Application.Abstractions/Common/BillingPaymentAlreadyExistsException.cs",
@@ -2888,6 +2895,13 @@
       "line": 10
     },
     {
+      "category": "financial",
+      "name": "PriceVersion",
+      "type": "string",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantReceipt.cs",
+      "line": 9
+    },
+    {
       "category": "health",
       "name": "FastingOccurrences",
       "type": "IQueryable<FastingOccurrence>",
@@ -3116,21 +3130,28 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 398
+      "line": 438
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 404
+      "line": 444
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 405
+      "line": 445
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs",
+      "line": 124
     },
     {
       "category": "health",
@@ -5682,6 +5703,13 @@
     },
     {
       "category": "health",
+      "name": "AverageCaloriesPerDay",
+      "type": "double?",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Models/MealPlanSummaryReadModel.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
       "name": "TargetCaloriesPerDay",
       "type": "double?",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommand.cs",
@@ -5703,10 +5731,24 @@
     },
     {
       "category": "health",
+      "name": "AverageCaloriesPerDay",
+      "type": "double?",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanModel.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
       "name": "TargetCaloriesPerDay",
       "type": "double?",
       "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanSummaryModel.cs",
       "line": 9
+    },
+    {
+      "category": "health",
+      "name": "AverageCaloriesPerDay",
+      "type": "double?",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanSummaryModel.cs",
+      "line": 17
     },
     {
       "category": "health",
@@ -5752,6 +5794,13 @@
     },
     {
       "category": "health",
+      "name": "AverageCaloriesPerDay",
+      "type": "double?",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanHttpResponse.cs",
+      "line": 18
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "double?",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanMealHttpResponse.cs",
@@ -5763,6 +5812,13 @@
       "type": "double?",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanSummaryHttpResponse.cs",
       "line": 9
+    },
+    {
+      "category": "health",
+      "name": "AverageCaloriesPerDay",
+      "type": "double?",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanSummaryHttpResponse.cs",
+      "line": 17
     },
     {
       "category": "health",
@@ -5784,6 +5840,13 @@
       "type": "double",
       "path": "Modules/Meals/Application.Abstractions/Models/MealSummaryReadModel.cs",
       "line": 8
+    },
+    {
+      "category": "health",
+      "name": "CaloriesPerServing",
+      "type": "double?",
+      "path": "Modules/Meals/Application.Abstractions/Models/PlannedMealEntry.cs",
+      "line": 7
     },
     {
       "category": "health",
@@ -6035,35 +6098,35 @@
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 27
+      "line": 30
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 33
+      "line": 36
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 34
+      "line": 37
     },
     {
       "category": "health",
       "name": "PreMealSatietyLevel",
       "type": "int",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 40
+      "line": 43
     },
     {
       "category": "health",
       "name": "PostMealSatietyLevel",
       "type": "int",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 41
+      "line": 44
     },
     {
       "category": "health",
@@ -6085,6 +6148,13 @@
       "type": "double?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
       "line": 36
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "double?",
+      "path": "Modules/Meals/Domain/Entities/MealItem.cs",
+      "line": 163
     },
     {
       "category": "health",
@@ -6316,6 +6386,13 @@
       "type": "double",
       "path": "Modules/Meals/Presentation/Responses/MealDaySummaryHttpResponse.cs",
       "line": 4
+    },
+    {
+      "category": "health",
+      "name": "CaloriesPerServing",
+      "type": "double?",
+      "path": "Modules/Meals/Presentation/Responses/PlannedMealHttpResponse.cs",
+      "line": 5
     },
     {
       "category": "health",
@@ -6980,14 +7057,35 @@
       "name": "CaloriesFrom",
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeQueryFilters.cs",
-      "line": 7
+      "line": 10
     },
     {
       "category": "health",
       "name": "CaloriesTo",
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeQueryFilters.cs",
-      "line": 8
+      "line": 11
+    },
+    {
+      "category": "health",
+      "name": "MaxCaloriesPerServing",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeServingFilters.cs",
+      "line": 4
+    },
+    {
+      "category": "health",
+      "name": "RemainingCalories",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeServingFilters.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "MinCaloriesPerServing",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeServingFilters.cs",
+      "line": 10
     },
     {
       "category": "health",
@@ -7030,6 +7128,13 @@
       "type": "double?",
       "path": "Modules/Recipes/Domain/Nutrition/RecipeNutritionValues.cs",
       "line": 4
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingNutrition.cs",
+      "line": 13
     },
     {
       "category": "health",
@@ -7106,13 +7211,27 @@
       "name": "CaloriesFrom",
       "type": "double?",
       "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "health",
       "name": "CaloriesTo",
       "type": "double?",
       "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
+      "line": 17
+    },
+    {
+      "category": "health",
+      "name": "MaxCaloriesPerServing",
+      "type": "double?",
+      "path": "Modules/Recipes/Presentation/Requests/PublicRecipeSearchHttpRequest.cs",
+      "line": 14
+    },
+    {
+      "category": "health",
+      "name": "RemainingCalories",
+      "type": "double?",
+      "path": "Modules/Recipes/Presentation/Requests/PublicRecipeSearchHttpRequest.cs",
       "line": 16
     },
     {
@@ -7688,6 +7807,20 @@
       "type": "MeasuredWaistCm?",
       "path": "Modules/Users/Contracts/Commands/InitializePendingBodyGoals/InitializePendingBodyGoalsCommand.cs",
       "line": 14
+    },
+    {
+      "category": "health",
+      "name": "TargetWaistCm",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Common/BodyMetricGoals.cs",
+      "line": 3
+    },
+    {
+      "category": "health",
+      "name": "TargetWeightKg",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Common/BodyMetricGoals.cs",
+      "line": 3
     },
     {
       "category": "health",
@@ -9532,6 +9665,20 @@
     },
     {
       "category": "health",
+      "name": "Waist",
+      "type": "AnalysisBodyMetric?",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisBodyTrend.cs",
+      "line": 4
+    },
+    {
+      "category": "health",
+      "name": "Weight",
+      "type": "AnalysisBodyMetric?",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisBodyTrend.cs",
+      "line": 4
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "double",
       "path": "Modules/WeeklyCheckIn/Application/Models/WeekDayModel.cs",
@@ -9711,6 +9858,20 @@
       "type": "double",
       "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekDayHttpResponse.cs",
       "line": 11
+    },
+    {
+      "category": "health",
+      "name": "Waist",
+      "type": "WeeklyAnalysisBodyMetricHttpResponse?",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisBodyTrendHttpResponse.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
+      "name": "Weight",
+      "type": "WeeklyAnalysisBodyMetricHttpResponse?",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisBodyTrendHttpResponse.cs",
+      "line": 5
     },
     {
       "category": "health",
@@ -11635,21 +11796,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 391
+      "line": 431
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 393
+      "line": 433
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 394
+      "line": 434
     },
     {
       "category": "privateContent",
@@ -11895,6 +12056,13 @@
       "type": "Guid",
       "path": "Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommand.cs",
       "line": 7
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptVersion",
+      "type": "string?",
+      "path": "Modules/Ai/Contracts/Assistant/AssistantReply.cs",
+      "line": 12
     },
     {
       "category": "privateContent",
@@ -12885,6 +13053,69 @@
     },
     {
       "category": "privateContent",
+      "name": "RecipeImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Models/MealPlanMealReadModel.cs",
+      "line": 15
+    },
+    {
+      "category": "privateContent",
+      "name": "CoverImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Models/MealPlanSummaryReadModel.cs",
+      "line": 16
+    },
+    {
+      "category": "privateContent",
+      "name": "RecipeImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanMealModel.cs",
+      "line": 13
+    },
+    {
+      "category": "privateContent",
+      "name": "CoverImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanModel.cs",
+      "line": 16
+    },
+    {
+      "category": "privateContent",
+      "name": "CoverImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Application/MealPlans/Models/MealPlanSummaryModel.cs",
+      "line": 16
+    },
+    {
+      "category": "privateContent",
+      "name": "ImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeSnapshot.cs",
+      "line": 17
+    },
+    {
+      "category": "privateContent",
+      "name": "CoverImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanHttpResponse.cs",
+      "line": 17
+    },
+    {
+      "category": "privateContent",
+      "name": "RecipeImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanMealHttpResponse.cs",
+      "line": 13
+    },
+    {
+      "category": "privateContent",
+      "name": "CoverImageUrl",
+      "type": "string?",
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanSummaryHttpResponse.cs",
+      "line": 16
+    },
+    {
+      "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
@@ -13056,21 +13287,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 24
+      "line": 27
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 25
+      "line": 28
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 26
+      "line": 29
     },
     {
       "category": "privateContent",
@@ -14483,6 +14714,13 @@
       "category": "privateContent",
       "name": "PromptVersion",
       "type": "string?",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantReceipt.cs",
+      "line": 13
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptVersion",
+      "type": "string?",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
       "line": 25
     }
@@ -15747,23 +15985,26 @@
     {
       "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanHttpResponse.cs",
       "categories": [
-        "health"
+        "health",
+        "privateContent"
       ],
-      "fieldCount": 1
+      "fieldCount": 3
     },
     {
       "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanMealHttpResponse.cs",
       "categories": [
-        "health"
+        "health",
+        "privateContent"
       ],
-      "fieldCount": 1
+      "fieldCount": 2
     },
     {
       "path": "Modules/MealPlanning/Presentation/MealPlans/Responses/MealPlanSummaryHttpResponse.cs",
       "categories": [
-        "health"
+        "health",
+        "privateContent"
       ],
-      "fieldCount": 1
+      "fieldCount": 3
     },
     {
       "path": "Modules/Meals/Presentation.Contracts/Responses/MealAiItemHttpResponse.cs",
@@ -15848,6 +16089,13 @@
     },
     {
       "path": "Modules/Meals/Presentation/Responses/MealDaySummaryHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Meals/Presentation/Responses/PlannedMealHttpResponse.cs",
       "categories": [
         "health"
       ],
@@ -16005,6 +16253,13 @@
     },
     {
       "path": "Modules/Recipes/Presentation/Requests/GetRecipesOverviewHttpQuery.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "path": "Modules/Recipes/Presentation/Requests/PublicRecipeSearchHttpRequest.cs",
       "categories": [
         "health"
       ],
@@ -16276,6 +16531,13 @@
         "health"
       ],
       "fieldCount": 6
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisBodyTrendHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 2
     },
     {
       "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeekSummaryHttpResponse.cs",

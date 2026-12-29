@@ -19,10 +19,10 @@
     "applicationModules": 0,
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
-    "controllers": 124,
-    "endpoints": 423,
+    "controllers": 127,
+    "endpoints": 439,
     "agentGuides": 304,
-    "documentationPages": 265
+    "documentationPages": 268
   },
   "dotnet": {
     "projects": [
@@ -830,6 +830,7 @@
           "Modules/RecipeCommunity/Application/FoodDiary.Modules.RecipeCommunity.Application.csproj",
           "Modules/Recipes/Infrastructure/FoodDiary.Modules.Recipes.Infrastructure.csproj",
           "Modules/Tdee/Application/FoodDiary.Modules.Tdee.Application.csproj",
+          "Modules/Usda/Contracts/FoodDiary.Modules.Usda.Contracts.csproj",
           "Modules/Usda/Infrastructure/FoodDiary.Modules.Usda.Infrastructure.csproj",
           "Modules/Users/Application.Abstractions/FoodDiary.Modules.Users.Application.Abstractions.csproj",
           "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
@@ -12984,9 +12985,11 @@
         "projectReferences": [
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/BodyMetrics/Contracts/FoodDiary.Modules.BodyMetrics.Contracts.csproj",
+          "Modules/FeatureRollouts/Contracts/FoodDiary.Modules.FeatureRollouts.Contracts.csproj",
           "Modules/Hydration/Contracts/FoodDiary.Modules.Hydration.Contracts.csproj",
           "Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj",
           "Modules/Notifications/Contracts/FoodDiary.Modules.Notifications.Contracts.csproj",
+          "Modules/Usda/Contracts/FoodDiary.Modules.Usda.Contracts.csproj",
           "Modules/Users/Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj",
           "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
@@ -13110,7 +13113,9 @@
         "projectReferences": [
           "Modules/BodyMetrics/Application.Abstractions/FoodDiary.Modules.BodyMetrics.Application.Abstractions.csproj",
           "Modules/BodyMetrics/Contracts/FoodDiary.Modules.BodyMetrics.Contracts.csproj",
+          "Modules/FeatureRollouts/Contracts/FoodDiary.Modules.FeatureRollouts.Contracts.csproj",
           "Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj",
+          "Modules/Usda/Contracts/FoodDiary.Modules.Usda.Contracts.csproj",
           "Modules/Users/Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj",
           "Modules/Users/Application/FoodDiary.Modules.Users.Application.csproj",
           "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
@@ -18416,34 +18421,66 @@
         ]
       },
       {
+        "name": "MealPlanScheduleController",
+        "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanScheduleController.cs",
+        "routePrefix": "api/v{version:apiVersion}/meal-plans",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/meal-plans/active",
+            "line": 16
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/start",
+            "line": 22
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/finish",
+            "line": 31
+          }
+        ]
+      },
+      {
         "name": "MealPlansController",
         "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs",
         "routePrefix": "api/v{version:apiVersion}/meal-plans",
         "endpoints": [
           {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meal-plans/preview",
+            "line": 26
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meal-plans",
+            "line": 33
+          },
+          {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 22
+            "line": 43
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans",
-            "line": 29
+            "line": 52
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 40
+            "line": 63
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/adopt",
-            "line": 47
+            "line": 70
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list",
-            "line": 57
+            "line": 81
           }
         ]
       },
@@ -18478,14 +18515,19 @@
             "line": 46
           },
           {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/shopping-lists/{id:guid}/append",
+            "line": 61
+          },
+          {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/shopping-lists/{id:guid}",
-            "line": 61
+            "line": 75
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/shopping-lists/{id:guid}",
-            "line": 72
+            "line": 86
           }
         ]
       },
@@ -18545,6 +18587,33 @@
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
             "line": 80
+          }
+        ]
+      },
+      {
+        "name": "PlannedMealsController",
+        "path": "Modules/Meals/Presentation/Controllers/PlannedMealsController.cs",
+        "routePrefix": "api/v{version:apiVersion}/meals/planned",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/meals/planned",
+            "line": 17
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/planned",
+            "line": 23
+          },
+          {
+            "verb": "PATCH",
+            "route": "/api/v{version:apiVersion}/meals/planned/{id:guid}",
+            "line": 32
+          },
+          {
+            "verb": "DELETE",
+            "route": "/api/v{version:apiVersion}/meals/planned/{id:guid}",
+            "line": 44
           }
         ]
       },
@@ -18830,17 +18899,22 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public",
-            "line": 18
+            "line": 19
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/recipes/public/search",
+            "line": 26
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public/categories",
-            "line": 25
+            "line": 33
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public/{id:guid}",
-            "line": 31
+            "line": 39
           }
         ]
       },
@@ -19166,6 +19240,38 @@
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/wearables/daily-summary",
             "line": 78
+          }
+        ]
+      },
+      {
+        "name": "NutritionAssistantController",
+        "path": "Modules/WeeklyCheckIn/Presentation/Controllers/NutritionAssistantController.cs",
+        "routePrefix": "api/v{version:apiVersion}/nutrition-assistant",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/nutrition-assistant/availability",
+            "line": 19
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/nutrition-assistant",
+            "line": 24
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/nutrition-assistant/settings",
+            "line": 30
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/nutrition-assistant/manage",
+            "line": 39
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/nutrition-assistant/messages",
+            "line": 48
           }
         ]
       },
@@ -19842,6 +19948,8 @@
       "docs/adr/0067-durable-ownership-and-message-lifecycle.md",
       "docs/adr/0068-production-mailrelay-diagnostics.md",
       "docs/adr/0069-weekly-ai-nutrition-analysis.md",
+      "docs/adr/0070-personal-nutrition-assistant-and-memory.md",
+      "docs/adr/0071-assistant-budgets-and-proactive-delivery.md",
       "docs/adr/README.md",
       "docs/adr/template.md",
       "docs/ai/AGENT_GUIDE_CATALOG.md",
@@ -20009,6 +20117,7 @@
       "docs/plans/TELEGRAM_CLIENT_IMPLEMENTATION_PLAN.md",
       "docs/plans/accessibility-hardening-plan.md",
       "docs/plans/dietologist-collaboration-completion-plan.md",
+      "docs/plans/personal-nutrition-assistant-plan.md",
       "docs/plans/public-recipe-moderation-plan.md",
       "docs/plans/weekly-nutrition-ai-analysis-plan.md",
       "docs/plans/wiki-git-precedents-improvement-plan.md",

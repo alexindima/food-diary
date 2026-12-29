@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 331,
-    "entities": 117,
+    "domainTypes": 334,
+    "entities": 119,
     "valueObjects": 145,
-    "invariants": 895,
-    "persistenceMappings": 114,
-    "indexes": 214,
-    "relationships": 47
+    "invariants": 904,
+    "persistenceMappings": 116,
+    "indexes": 219,
+    "relationships": 48
   },
   "domainTypes": [
     {
@@ -128,6 +128,13 @@
       "role": "domain-type",
       "path": "Modules/Recipes/Domain/Nutrition/RecipeNutritionValues.cs",
       "line": 3
+    },
+    {
+      "area": "FoodDiary",
+      "name": "RecipeServingNutrition",
+      "role": "domain-type",
+      "path": "Modules/Recipes/Domain/Nutrition/RecipeServingNutrition.cs",
+      "line": 8
     },
     {
       "area": "FoodDiary",
@@ -261,6 +268,20 @@
       "role": "entity",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisStatus.cs",
       "line": 3
+    },
+    {
+      "area": "FoodDiary",
+      "name": "AssistantConversation",
+      "role": "entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantConversation.cs",
+      "line": 6
+    },
+    {
+      "area": "FoodDiary",
+      "name": "AssistantReceipt",
+      "role": "entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantReceipt.cs",
+      "line": 5
     },
     {
       "area": "FoodDiary",
@@ -5036,133 +5057,140 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(duration)",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 31
+      "line": 34
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(duration)",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 37
+      "line": 40
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(day)",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 42
+      "line": 45
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(duration)",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 48
+      "line": 51
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(dietType, nameof(dietType))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 58
+      "line": 61
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.PositiveFinite",
       "message": "DomainGuard.PositiveFinite(targetCaloriesPerDay, nameof(targetCaloriesPerDay)),",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 65
+      "line": 68
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 81
+      "line": 84
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(dietType, nameof(dietType))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 84
+      "line": 87
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.PositiveFinite",
       "message": "DomainGuard.PositiveFinite(targetCaloriesPerDay, nameof(targetCaloriesPerDay)),",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 92
+      "line": 95
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(nameof(date), \"A personal plan must fit in the calendar.\")",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
+      "line": 110
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"User-owned plans cannot be edited as catalog templates.\")",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 106
+      "line": 129
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(dietType, nameof(dietType))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 112
+      "line": 135
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.PositiveFinite",
       "message": "DomainGuard.PositiveFinite(targetCaloriesPerDay, nameof(targetCaloriesPerDay))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 113
+      "line": 136
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 126
+      "line": 149
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $\"Day {dayNumber} already exists in this plan.\"))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 132
+      "line": 155
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 146
+      "line": 169
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Name is required.\", nameof(value))",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 177
+      "line": 201
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Name must be at most {NameMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 182
+      "line": 206
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Description must be at most {DescriptionMaxLength} characters.\")",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 193
+      "line": 217
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Duration must be between 1 and {MaxDurationDays} days.\")",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlan.cs",
-      "line": 199
+      "line": 223
     },
     {
       "area": "FoodDiary",
@@ -5533,77 +5561,84 @@
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(mealType.Value, nameof(mealType))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 62
+      "line": 65
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"A plan entry requires one recipe and a specific plan day.\")",
+      "path": "Modules/Meals/Domain/Entities/Meal.cs",
+      "line": 88
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(mealType.Value, nameof(mealType))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 142
+      "line": 163
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(item)",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 169
+      "line": 193
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(items)",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 191
+      "line": 217
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"AI session item cannot be null.\", nameof(items))).ToState()))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 196
+      "line": 222
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(level), \"Satiety level must be in range [1, 5].\")",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 343
+      "line": 370
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be a finite number.\")",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 353
+      "line": 380
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be non-negative.\") : value",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 356
+      "line": 383
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 384
+      "line": 411
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 390
+      "line": 417
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException($\"{valueParamName} cannot be provided when {clearParamName} is true.\", clearParamName)",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 396
+      "line": 423
     },
     {
       "area": "FoodDiary",
@@ -5701,112 +5736,112 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(amount)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 164
+      "line": 178
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Product quantity can be applied only to a product meal item.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 166
+      "line": 180
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(servings)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 172
+      "line": 186
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Recipe servings can be applied only to a recipe meal item.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 174
+      "line": 188
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"AI source item cannot be attached to a manual meal item.\", nameof(origin))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 192
+      "line": 206
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(source)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 205
+      "line": 219
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Amount must be a finite number.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 270
+      "line": 284
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Amount must be in range (0, {MaxAmount}].\"))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 274
+      "line": 288
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(origin), \"Unknown meal item origin.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 283
+      "line": 297
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Source AI item id must not be empty.\", nameof(sourceAiItemId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 288
+      "line": 302
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be a finite number.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 294
+      "line": 308
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be non-negative.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 298
+      "line": 312
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 309
+      "line": 323
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"MealId is required.\", nameof(mealId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 315
+      "line": 329
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"ProductId is required.\", nameof(productId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 321
+      "line": 335
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"RecipeId is required.\", nameof(recipeId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 327
+      "line": 341
     },
     {
       "area": "FoodDiary",
@@ -8085,6 +8120,55 @@
     },
     {
       "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"An owner is required.\", nameof(owner))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantConversation.cs",
+      "line": 16
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
+      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(allowance)",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantConversation.cs",
+      "line": 23
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
+      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(content)",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantConversation.cs",
+      "line": 28
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
+      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(allowance)",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantConversation.cs",
+      "line": 29
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException.ThrowIfNegative",
+      "message": "ArgumentOutOfRangeException.ThrowIfNegative(reserved)",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantReceipt.cs",
+      "line": 21
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"An owner and operation are required.\", nameof(operationId))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantReceipt.cs",
+      "line": 23
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"This operation was already settled.\")",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AssistantReceipt.cs",
+      "line": 34
+    },
+    {
+      "area": "FoodDiary",
       "type": "DomainGuard.RequiredUtc",
       "message": "DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc))",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
@@ -8703,6 +8787,30 @@
     },
     {
       "area": "FoodDiary",
+      "entity": "AssistantConversation",
+      "table": "NutritionAssistantConversations",
+      "indexes": [],
+      "relationships": [],
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/Configurations/AssistantConversationConfiguration.cs"
+    },
+    {
+      "area": "FoodDiary",
+      "entity": "AssistantReceipt",
+      "table": "NutritionAssistantReceipts",
+      "indexes": [
+        "row => new { row.UserId, row.ReservedAtUtc })"
+      ],
+      "relationships": [
+        {
+          "kind": "HasOne",
+          "target": "AssistantConversation",
+          "expression": ").WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Cascade)"
+        }
+      ],
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/Configurations/AssistantReceiptConfiguration.cs"
+    },
+    {
+      "area": "FoodDiary",
       "entity": "AtomicCommandReceipt",
       "table": "AtomicCommandReceipts",
       "indexes": [
@@ -9224,7 +9332,8 @@
       "entity": "Meal",
       "table": null,
       "indexes": [
-        "e => new { e.UserId, e.Date, e.CreatedOnUtc })"
+        "e => new { e.UserId, e.Date, e.CreatedOnUtc })",
+        "e => new { e.UserId, e.SourcePlanDate, e.SourcePlanMealId })"
       ],
       "relationships": [
         {
@@ -9277,7 +9386,10 @@
       "table": null,
       "indexes": [
         "e => e.DietType)",
-        "e => e.IsCurated)"
+        "e => e.IsCurated)",
+        "e => e.UserId, \"IX_MealPlans_ActiveOwner\").IsUnique()",
+        "e => e.UserId)",
+        "e => new { e.UserId, e.SourcePlanId }).IsUnique()"
       ],
       "relationships": [
         {

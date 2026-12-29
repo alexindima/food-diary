@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Usda/Application/FoodDiary.Modules.Usda.Application.csproj`
 - Business-module dependencies: Users
 - Abstraction-contract dependencies: Products, Users
-- Business-module consumers: Products
+- Business-module consumers: Products, WeeklyCheckIn
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -29,6 +29,7 @@ sources:
 | Usda | `Products.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:1` |
 | Usda | `Users.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:8` |
 | Products | `Usda.Contracts` | `Modules/Products/Application/DependencyInjection.cs:1` |
+| WeeklyCheckIn | `Usda.Contracts` | `Modules/WeeklyCheckIn/Application/Models/AnalysisSnapshot.cs:1` |
 
 ## Source Areas
 
@@ -58,14 +59,14 @@ Source: `Modules/Usda/Presentation/Controllers/UsdaController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: DailyReferenceValue, UsdaFood, UsdaFoodNutrient, UsdaFoodPortion, UsdaNutrient
-- Public contract files: 22
-- Observed external consumer groups: 4
+- Public contract files: 26
+- Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 22
-- Interfaces: 7
+- Public contract types: 26
+- Interfaces: 8
 - DTO/read-model/projection types: 13
 - Enums: 0
 - Exported repository-shaped contracts: 3
@@ -79,6 +80,7 @@ Source: `Modules/Usda/Presentation/Controllers/UsdaController.cs`
 - `interface IUsdaFoodSearchService`
 - `interface IUsdaMealNutritionReadService`
 - `interface IUsdaProductLinkService`
+- `interface IWeeklyMicronutrientReader`
 - `record DailyMicronutrientModel`
 - `record DailyMicronutrientSummaryModel`
 - `record HealthAreaScoreModel`
@@ -93,12 +95,15 @@ Source: `Modules/Usda/Presentation/Controllers/UsdaController.cs`
 - `record UsdaFoodReadModel`
 - `record UsdaMealProductNutritionReadModel`
 - `record UsdaNutrientReadModel`
+- `record UsdaWeeklyNutrient`
+- `record UsdaWeeklyPortion`
+- `record WeeklyMicronutrientDay`
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 26 of 26 matching test files across 6 layers.
+Showing 27 of 27 matching test files across 6 layers.
 - [application] `Modules/Usda/tests/FoodDiary.Modules.Usda.Application.Tests/FeatureErrorContractTests.cs`
 - [domain] `Modules/Usda/tests/FoodDiary.Modules.Usda.Domain.Tests/HealthAreaScoreBoundaryTests.cs`
 - [infrastructure] `Modules/Usda/tests/FoodDiary.Modules.Usda.Infrastructure.Tests/Integrations/ProviderOptionsTests.cs`
@@ -125,6 +130,7 @@ Showing 26 of 26 matching test files across 6 layers.
 - [application] `Modules/Usda/tests/FoodDiary.Modules.Usda.Application.Tests/UsdaProviderReferenceTests.cs`
 - [application] `Modules/Usda/tests/FoodDiary.Modules.Usda.Application.Tests/UsdaQueryHandlerTests.cs`
 - [application] `Modules/Usda/tests/FoodDiary.Modules.Usda.Application.Tests/UsdaValidatorTests.cs`
+- [application] `Modules/Usda/tests/FoodDiary.Modules.Usda.Application.Tests/WeeklyMicronutrientReaderTests.cs`
 
 ## Working Rule
 

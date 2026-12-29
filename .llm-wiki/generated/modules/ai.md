@@ -26,10 +26,10 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Ai | `AiPromptTemplates.Contracts` | `Modules/Ai/Application/Queries/GetAiPromptScenarios/GetAiPromptScenariosQueryHandler.cs:3` |
+| Ai | `AiPromptTemplates.Contracts` | `Modules/Ai/Application/Commands/GenerateAssistantReply/GenerateAssistantReplyCommandHandler.cs:7` |
 | Ai | `Images.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:3` |
 | Ai | `Images.Service.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:11` |
-| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/GenerateWeeklyReport/GenerateWeeklyReportCommandHandler.cs:11` |
+| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/GenerateAssistantReply/GenerateAssistantReplyCommandHandler.cs:9` |
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | Admin | `Ai.Contracts` | `Modules/Admin/Application/Commands/TestAdminAiPrompt/TestAdminAiPromptCommandHandler.cs:3` |
 | Meals | `Ai.Contracts` | `Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs:3` |
@@ -84,21 +84,22 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AiUsage, AiQuotaPeriod, AiQuotaReservation
-- Public contract files: 34
+- Public contract files: 39
 - Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 37
-- Interfaces: 12
-- DTO/read-model/projection types: 4
+- Public contract types: 42
+- Interfaces: 13
+- DTO/read-model/projection types: 6
 - Enums: 1
 - Exported repository-shaped contracts: 2
 - Contracts referencing domain entities: 0
 - `class AiErrors`
 - `class AiOperationContext`
 - `class AiPromptDraftValidation`
+- `class AssistantReplyFormat`
 - `class FoodRecognitionClaim`
 - `class FoodRecognitionPolicy`
 - `class FoodRecognitionResult`
@@ -106,6 +107,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `class Ready`
 - `class RecipeSourceUrlPolicy`
 - `class Unusable`
+- `class WeeklyQualityFormat`
 - `class WeeklyReportFormat`
 - `enum AiQuotaReservationStatus`
 - `interface IAiPromptPreviewRenderer`
@@ -113,6 +115,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `interface IAiQuotaReleaseReader`
 - `interface IAiQuotaRepository`
 - `interface IAiUsageQuery`
+- `interface IAssistantClient`
 - `interface IFoodRecognitionJobReader`
 - `interface IFoodRecognitionJobStore`
 - `interface IOpenAiFoodClient`
@@ -123,16 +126,13 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `record AiPromptOverride`
 - `record AiProviderTokenBudget`
 - `record AiQuotaReservationRequest`
-- `record AiQuotaUsage`
-- `record AiUsageTotals`
-- `record FoodRecognitionJobUpdate`
-- ... 7 more type(s)
+- ... 12 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 61 matching test files across 7 layers.
+Showing 30 of 67 matching test files across 7 layers.
 - [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptWorkbenchTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/AiIdConversionTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Diagnostics/AiQuotaTelemetryTests.cs`
@@ -146,23 +146,23 @@ Showing 30 of 61 matching test files across 7 layers.
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/AiHttpMappingsTests.cs`
 - [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiQuotaRepositoryIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AiNamespaceTests.cs`
-- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/FoodRecognitionCompletionTests.cs`
+- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AssistantOutputTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/Domain/AiUsageInvariantTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs`
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/FoodRecognitionListControllerTests.cs`
 - [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiUsageReportIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AiProjectLayoutTests.cs`
-- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/FoodRecognitionResultReaderTests.cs`
+- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AssistantReplyTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/FoodRecognitionLifecycleTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Persistence/AiDbContextTests.cs`
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/FoodRecognitionNotifierTests.cs`
 - [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/AiUsageRepositoryIntegrationTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/AiPromptTemplatesOwnershipTests.cs`
-- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/OpenAiFoodServiceTests.cs`
+- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/FoodRecognitionCompletionTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/IdentifierCopyContractTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Persistence/AiQuotaRepositoryTests.cs`
 - [presentation] `Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/RecipeImportHttpMappingsTests.cs`
-- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/ParseFoodTextValidatorTests.cs`
+- [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/FoodRecognitionResultReaderTests.cs`
 
 ## Working Rule
 
