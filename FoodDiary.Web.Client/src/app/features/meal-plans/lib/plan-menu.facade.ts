@@ -59,14 +59,14 @@ export class PlanMenuFacade {
     });
     public readonly day = computed(() => this.days().find(d => d.number === this.selected()) ?? null);
     public readonly shortPlan = computed(() => this.days().length < DAYS_IN_WEEK);
-    public readonly hasUnavailableMeals = computed(() => this.days().some(day => day.hasUnavailableMeals));
     public readonly visibleDay = computed(() => (this.view() === 'day' ? this.day() : null));
     public readonly current = computed(() => this.days().find(d => d.today)?.number ?? null);
     public readonly first = computed(() => Math.floor((this.selected() - 1) / DAYS_IN_WEEK) * DAYS_IN_WEEK);
     public readonly visible = computed(() => this.days().slice(this.first(), this.first() + DAYS_IN_WEEK));
     public readonly last = computed(() => this.first() + this.visible().length);
-    public readonly count = computed(() => this.days().reduce((n, d) => n + d.count, 0));
-    public readonly total = computed(() => this.days().reduce((n, d) => n + d.meals.length, 0));
+    public readonly hasUnavailableMeals = computed(() => this.visible().some(day => day.hasUnavailableMeals || day.meals.length === 0));
+    public readonly count = computed(() => this.visible().reduce((n, d) => n + d.count, 0));
+    public readonly total = computed(() => this.visible().reduce((n, d) => n + d.meals.length, 0));
     public readonly status = computed(() => {
         const plan = this.plan();
         if (!this.active() || typeof plan?.startDate !== 'string') {

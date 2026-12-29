@@ -11,7 +11,7 @@ import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { catchError, EMPTY, type Observable, throwError } from 'rxjs';
+import { catchError, EMPTY, type Observable, tap, throwError } from 'rxjs';
 
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import type { MealPlanId } from '../../../shared/models/semantics/entity-id';
@@ -41,7 +41,16 @@ export class PlanDateDialogComponent {
     private readonly plans = inject(PlanWorkflowService);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
-    protected readonly schedule = rxResource({ stream: () => this.plans.scheduleFor(this.data.plan) });
+    protected readonly schedule = rxResource({
+        stream: () =>
+            this.plans.scheduleFor(this.data.plan).pipe(
+                tap(snapshot => {
+                    if (snapshot === null) {
+                        this.refreshAfterConflict();
+                    }
+                }),
+            ),
+    });
     protected readonly original = computed(() => (this.schedule.hasValue() ? this.schedule.value() : null));
     protected readonly titleKey = this.data.finish
         ? 'MEAL_PLANS.UI.CONFIRM_END'
@@ -98,8 +107,7 @@ export class PlanDateDialogComponent {
             request.pipe(
                 catchError((error: unknown) => {
                     if (error instanceof HttpErrorResponse && error.status === HTTP_STATUS.Conflict) {
-                        this.toast.error(this.translate.instant('MEAL_PLANS.UI.SCHEDULE_CONFLICT'));
-                        this.ref.close(id);
+                        this.refreshAfterConflict();
                         return EMPTY;
                     }
                     return throwError(() => error);
@@ -108,5 +116,9 @@ export class PlanDateDialogComponent {
             'MEAL_PLANS.UI.DATE_ERROR',
             this.data.finish ? 'MEAL_PLANS.UI.FINISHED' : 'MEAL_PLANS.UI.STARTED',
         );
+    }
+    private refreshAfterConflict(): void {
+        this.toast.error(this.translate.instant('MEAL_PLANS.UI.SCHEDULE_CONFLICT'));
+        this.ref.close(this.data.plan.id);
     }
 }

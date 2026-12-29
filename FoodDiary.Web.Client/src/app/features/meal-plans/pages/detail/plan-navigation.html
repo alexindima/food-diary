@@ -40,6 +40,14 @@
         <span class="count fd-ui-caption" [hidden]="!menu.active() || menu.busy() || menu.diaryError() || menu.hasUnavailableMeals()">{{
             'MEAL_PLANS.UI.LOGGED' | translate: { count: menu.count(), total: menu.total() }
         }}</span>
+        <div class="diary-retry" [hidden]="!menu.diaryError()">
+            <div class="fd-row fd-gap-xs fd-wrap">
+                <span class="fd-ui-caption" role="status">{{ 'MEAL_PLANS.UI.DIARY_ERROR' | translate }}</span>
+                <fd-ui-button size="sm" icon="refresh" variant="secondary" fill="text" [loading]="menu.busy()" (click)="menu.reloadDiary()">
+                    {{ 'MEAL_PLANS.RETRY' | translate }}
+                </fd-ui-button>
+            </div>
+        </div>
     }
 </div>
 @if (more()) {

@@ -10053,6 +10053,7 @@
             "SAVED": "Diary entry saved",
             "REMOVED": "Diary entry removed",
             "WRITE_ERROR": "Could not update the diary. Refresh your plan and try again.",
+            "ADD_CONFLICT": "The plan dates or diary entries have changed. Check the menu before adding this meal.",
             "ENTRY_CONFLICT": "This entry has changed. Check your diary before trying again.",
             "RECIPE_CONFLICT": "The recipe serving has changed. Check the quantity before trying again.",
             "SHOPPING": "Shopping",

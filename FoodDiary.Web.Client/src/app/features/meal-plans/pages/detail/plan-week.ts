@@ -16,9 +16,17 @@ import { PlanMenuFacade } from '../../lib/plan-menu.facade';
 export class PlanWeekComponent {
     protected readonly menu = inject(PlanMenuFacade);
     protected readonly language = injectCurrentLanguage();
-    protected readonly average = computed(() =>
-        this.menu.hasUnavailableMeals() ? null : (this.menu.plan()?.averageCaloriesPerDay ?? null),
-    );
+    protected readonly average = computed(() => {
+        const days = this.menu.visible();
+        let calories = 0;
+        for (const day of days) {
+            if (day.calories === null) {
+                return null;
+            }
+            calories += day.calories;
+        }
+        return days.length > 0 ? calories / days.length : null;
+    });
     protected readonly columns = computed(() => {
         const types = new Set(this.menu.visible().flatMap(d => d.meals.map(meal => meal.mealTypeKey)));
         return ['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER', 'OTHER'].map(key => `MEAL_PLANS.MEAL_TYPE.${key}`).filter(key => types.has(key));

@@ -111,7 +111,7 @@ describe('PlanEntryDialogComponent', () => {
 
     it.each([
         { action: 'SAVE', entry: saved, code: 'Meal.Changed', message: 'ENTRY_CONFLICT', result: 'reloadDiary' },
-        { action: 'ADD', entry: null, code: 'Meal.Changed', message: 'ENTRY_CONFLICT', result: 'reloadDiary' },
+        { action: 'ADD', entry: null, code: 'Meal.Changed', message: 'ADD_CONFLICT', result: 'reloadPlan' },
         { action: 'ADD', entry: null, code: 'Recipe.ServingConflict', message: 'RECIPE_CONFLICT', result: 'reloadPlan' },
     ])('refreshes the source of $code on $action without retrying', ({ entry, action, code, message, result }) => {
         const dialog = openDialog(entry);

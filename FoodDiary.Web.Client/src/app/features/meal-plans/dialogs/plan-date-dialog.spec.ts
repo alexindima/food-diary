@@ -78,6 +78,30 @@ function openSchedule(plan: MealPlan, finish = false): ScheduleHarness {
 }
 
 describe('Meal plan schedule confirmation', () => {
+    it.each([
+        { kind: 'saved plan', plan: { ...preview, id: active.id, isCurated: false, isActive: false } },
+        { kind: 'catalog template', plan: preview },
+    ])('reloads a $kind started in another tab before opening the start prompt', async ({ plan }) => {
+        const dialog = openSchedule(plan);
+        dialog.api.getActive.mockReturnValue(of({ ...active, sourcePlanId: preview.id, startDate: '2027-01-04' }));
+        await dialog.renderAsync();
+        dialog.click('UI.START');
+        expect(dialog.api.getActive).toHaveBeenCalledOnce();
+        expect(dialog.api.start).not.toHaveBeenCalled();
+        expect(dialog.toast.error).toHaveBeenCalledExactlyOnceWith('MEAL_PLANS.UI.SCHEDULE_CONFLICT');
+        expect(dialog.close).toHaveBeenCalledExactlyOnceWith(plan.id);
+    });
+
+    it('preserves the displayed date and revision when editing an existing schedule', async () => {
+        const startDate = '2027-01-04';
+        const dialog = openSchedule({ ...active, startDate });
+        await dialog.renderAsync();
+        dialog.click('UI.SAVE');
+        expect(dialog.api.getActive).not.toHaveBeenCalled();
+        expect(dialog.api.start).toHaveBeenCalledExactlyOnceWith(active.id, startDate, active.scheduleRevision);
+        expect(dialog.toast.error).not.toHaveBeenCalled();
+    });
+
     it('ends only the schedule displayed on the page after explicit confirmation', async () => {
         const dialog = openSchedule(active, true);
         await dialog.renderAsync();
@@ -114,6 +138,8 @@ describe('Meal plan schedule confirmation', () => {
         dialog.api.getActive.mockReturnValueOnce(throwError(() => new Error('Offline'))).mockReturnValueOnce(of(null));
         await dialog.renderAsync();
         expect(dialog.host.querySelector('[role=alert]')?.textContent).toContain('MEAL_PLANS.UI.CHECK_ERROR');
+        expect(dialog.api.getActive).toHaveBeenCalledOnce();
+        expect(dialog.close).not.toHaveBeenCalled();
         expect(dialog.api.start).not.toHaveBeenCalled();
         dialog.click('RETRY');
         await dialog.renderAsync();

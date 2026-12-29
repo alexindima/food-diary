@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
@@ -13,7 +13,7 @@ import { MealPlanFacade } from '../../lib/meal-plan.facade';
 import { type MealPlanDiaryEntry, MealPlanDiaryFacade } from '../../lib/meal-plan-diary.facade';
 import { DAYS_IN_WEEK } from '../../lib/plan-calendar';
 import { PlanMenuFacade } from '../../lib/plan-menu.facade';
-import type { MealPlan, MealPlanMeal } from '../../models/meal-plan.data';
+import type { MealPlan, MealPlanDay, MealPlanMeal } from '../../models/meal-plan.data';
 import { planDayNumber, planDurationDays, plannedMealTypeFromStored, plannedServings } from '../../models/meal-plan-values';
 import { PlanNavigationComponent } from './plan-navigation';
 import { PlanTotalsComponent } from './plan-totals';
@@ -41,10 +41,32 @@ const logged: MealPlanDiaryEntry = {
     carbsPerServing: 30,
 };
 const secondDay = 2;
+const fourMeals: MealPlanDay = {
+    id: entityId<'meal-plan-day'>('day'),
+    dayNumber: planDayNumber(secondDay),
+    meals: ['meal', 'lunch', 'snack', 'dinner'].map(id => ({ ...meal, id: entityId<'meal-plan-meal'>(id) })),
+};
+
+function singleMealDay(day: number, calories: number | null): MealPlanDay {
+    return {
+        id: entityId<'meal-plan-day'>(`day-${day}`),
+        dayNumber: planDayNumber(day),
+        meals: [{ ...meal, id: day === secondDay ? logged.planMealId : entityId<'meal-plan-meal'>(`meal-${day}`), calories }],
+    };
+}
+
+const firstWeekCalories = 420;
+const firstWeek = Array.from({ length: DAYS_IN_WEEK }, (_, index) => singleMealDay(index + 1, firstWeekCalories));
+const nextDay = DAYS_IN_WEEK + 1;
+const lastDay = DAYS_IN_WEEK + 2;
+const eighthDayCalories = 600;
+const ninthDayCalories = 800;
+const eighthDay = singleMealDay(nextDay, eighthDayCalories);
+const ninthDay = singleMealDay(lastDay, ninthDayCalories);
 
 function render(
     days: number,
-    hasUnavailableMeals = false,
+    menuDays: MealPlanDay[] = [fourMeals],
 ): {
     menu: PlanMenuFacade;
     host: HTMLElement;
@@ -60,14 +82,8 @@ function render(
         name: 'Menu',
         dietType: 'Balanced',
         durationDays: planDurationDays(days),
-        days: [
-            {
-                id: entityId<'meal-plan-day'>('day'),
-                dayNumber: planDayNumber(secondDay),
-                hasUnavailableMeals,
-                meals: ['meal', 'lunch', 'snack', 'dinner'].map(id => ({ ...meal, id: entityId<'meal-plan-meal'>(id) })),
-            },
-        ],
+        averageCaloriesPerDay: 500,
+        days: menuDays,
     };
     const list = vi.fn<MealPlanDiaryFacade['list']>().mockReturnValue(of([logged]));
     const selectedPlan = signal(plan);
@@ -81,7 +97,9 @@ function render(
         ],
     });
     const translations = TestBed.inject(TranslateService);
-    translations.setTranslation('ru', { MEAL_PLANS: { UI: { PROGRESS: '{{count}} из {{total}}' } } });
+    translations.setTranslation('ru', {
+        MEAL_PLANS: { UI: { PROGRESS: '{{count}} из {{total}}', LOGGED: 'В дневнике {{count}} из {{total}}', AVERAGE: '{{kcal}} ккал' } },
+    });
     translations.use('ru');
     const fixture = TestBed.createComponent(PlanNavigationComponent);
     const host = fixture.nativeElement as HTMLElement;
@@ -105,6 +123,29 @@ function render(
 }
 
 describe('Meal plan overview', () => {
+    it('retries a failed diary read without leaving the visible week', async () => {
+        const { menu, host, list, updateAsync } = render(nextDay, [...firstWeek, eighthDay]);
+        await updateAsync();
+        menu.flip(1);
+        list.mockReturnValueOnce(throwError(() => new Error('Diary unavailable')));
+        menu.reloadDiary();
+        await updateAsync();
+        const retry = host.querySelector('.diary-retry:not([hidden]) button');
+        expect(retry).toBeInstanceOf(HTMLButtonElement);
+        expect(host.querySelector('.count:not([hidden])')).toBeNull();
+        if (!(retry instanceof HTMLButtonElement)) {
+            throw new Error('Missing retry action');
+        }
+        list.mockClear();
+        retry.click();
+        await updateAsync();
+        expect(list).toHaveBeenCalledOnce();
+        expect(menu.view()).toBe('week');
+        expect(menu.selected()).toBe(nextDay);
+        expect(host.querySelector('.diary-retry:not([hidden])')).toBeNull();
+        expect(host.querySelector('.count:not([hidden])')?.textContent).toContain('0 из 1');
+    });
+
     it('keeps the selected day and refreshes the diary after the recipe version changes', async () => {
         const { menu, list, refreshPlan, updateAsync } = render(DAYS_IN_WEEK);
         await updateAsync();
@@ -135,7 +176,10 @@ describe('Meal plan overview', () => {
     });
 
     it('shows all days for short plans and explains why incomplete days cannot have totals', async () => {
-        const { menu, host, updateAsync } = render(secondDay, true);
+        const { menu, host, updateAsync } = render(secondDay, [
+            singleMealDay(1, firstWeekCalories),
+            { ...fourMeals, hasUnavailableMeals: true },
+        ]);
         await updateAsync();
         expect(host.textContent).toContain('MEAL_PLANS.UI.ALL_DAYS');
         expect(host.querySelector('h3')?.textContent).toContain('MEAL_PLANS.UI.PLAN_MENU');
@@ -150,5 +194,47 @@ describe('Meal plan overview', () => {
         const panel = totals.nativeElement as HTMLElement;
         expect(panel.textContent).toContain('MEAL_PLANS.UI.INCOMPLETE_TOTALS');
         expect(panel.querySelector('.bar, .macros .pair')).toBeNull();
+    });
+});
+
+describe('Meal plan weekly summary', () => {
+    const average = '.summary .fd-ui-caption:not([hidden])';
+    const progress = '.count:not([hidden])';
+
+    it('uses only the visible days for the first week and short last week in both directions', async () => {
+        const { menu, host, updateAsync } = render(lastDay, [...firstWeek, eighthDay, ninthDay]);
+        await updateAsync();
+        expect(host.querySelector(average)?.textContent).toContain('420 ккал');
+        expect(host.querySelector(progress)?.textContent).toContain('В дневнике 1 из 7');
+        menu.flip(1);
+        await updateAsync();
+        expect(host.querySelector(average)?.textContent).toContain('700 ккал');
+        expect(host.querySelector(progress)?.textContent).toContain('В дневнике 0 из 2');
+        menu.flip(-1);
+        await updateAsync();
+        expect(host.querySelector(average)?.textContent).toContain('420 ккал');
+        expect(host.querySelector(progress)?.textContent).toContain('В дневнике 1 из 7');
+    });
+
+    it.each([
+        { reason: 'missing day', finalDays: [] },
+        { reason: 'hidden meal', finalDays: [{ ...ninthDay, hasUnavailableMeals: true }] },
+    ])('suppresses both totals only in the week with a $reason', async ({ finalDays }) => {
+        const { menu, host, updateAsync } = render(lastDay, [...firstWeek, eighthDay, ...finalDays]);
+        await updateAsync();
+        expect(host.querySelector(average)?.textContent).toContain('420 ккал');
+        expect(host.querySelector(progress)?.textContent).toContain('В дневнике 1 из 7');
+        menu.flip(1);
+        await updateAsync();
+        expect(host.querySelector(average)).toBeNull();
+        expect(host.querySelector(progress)).toBeNull();
+    });
+
+    it('keeps progress when only calories are unknown', async () => {
+        const { menu, host, updateAsync } = render(nextDay, [...firstWeek, singleMealDay(nextDay, null)]);
+        menu.flip(1);
+        await updateAsync();
+        expect(host.querySelector(average)).toBeNull();
+        expect(host.querySelector(progress)?.textContent).toContain('В дневнике 0 из 1');
     });
 });

@@ -109,10 +109,15 @@ export class PlanEntryDialogComponent {
         }
         const body = getRecordProperty(error, 'error');
         const code = getStringProperty(body, 'error') ?? getStringProperty(body, 'code');
-        const recipeChanged = code === 'Recipe.ServingConflict';
-        this.toast.error(this.translate.instant(recipeChanged ? 'MEAL_PLANS.UI.RECIPE_CONFLICT' : 'MEAL_PLANS.UI.ENTRY_CONFLICT'));
-        // The recipe revision comes from the menu, while recorded servings come from the diary.
-        this.ref.close(recipeChanged ? 'reloadPlan' : 'reloadDiary');
+        if (code === 'Recipe.ServingConflict') {
+            this.toast.error(this.translate.instant('MEAL_PLANS.UI.RECIPE_CONFLICT'));
+            this.ref.close('reloadPlan');
+            return EMPTY;
+        }
+        // A new meal can conflict with either a previous log or a changed schedule.
+        const adding = this.meal.entry === null;
+        this.toast.error(this.translate.instant(adding ? 'MEAL_PLANS.UI.ADD_CONFLICT' : 'MEAL_PLANS.UI.ENTRY_CONFLICT'));
+        this.ref.close(adding ? 'reloadPlan' : 'reloadDiary');
         return EMPTY;
     }
 }
