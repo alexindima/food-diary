@@ -157,6 +157,7 @@
     "WeeklyCheckIn": [
       "Ai",
       "BodyMetrics",
+      "FeatureRollouts",
       "Hydration",
       "Meals",
       "Notifications",
@@ -325,6 +326,7 @@
     "WeeklyCheckIn": [
       "Ai",
       "BodyMetrics",
+      "FeatureRollouts",
       "Hydration",
       "Meals",
       "Notifications",

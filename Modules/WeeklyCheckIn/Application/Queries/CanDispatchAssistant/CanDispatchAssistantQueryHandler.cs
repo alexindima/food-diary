@@ -8,9 +8,9 @@ using FoodDiary.Modules.WeeklyCheckIn.Application.Services.Assistant;
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Queries.CanDispatchAssistant;
 
 public sealed class CanDispatchAssistantQueryHandler(IAssistantReader reader, IUserAssistantAccess profiles,
-    AssistantOptions options, TimeProvider clock) : IRequestHandler<CanDispatchAssistantQuery, bool> {
+    ISender sender, TimeProvider clock) : IRequestHandler<CanDispatchAssistantQuery, bool> {
     public async Task<bool> Handle(CanDispatchAssistantQuery request, CancellationToken cancellationToken) {
-        if (!options.Includes(request.Owner) || request.OperationId == Guid.Empty) {
+        if (request.OperationId == Guid.Empty || !await AssistantFeature.IsEnabledAsync(sender, request.Owner, cancellationToken)) {
             return false;
         }
         var owner = (UserId)request.Owner;

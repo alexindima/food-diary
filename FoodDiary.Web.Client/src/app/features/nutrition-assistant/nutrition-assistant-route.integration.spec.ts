@@ -12,10 +12,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../environments/environment';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AuthService } from '../../services/auth.service';
+import { FeatureAccessService } from '../../shared/api/feature-access.service';
 import type { AssistantStateHttpResponse } from '../../shared/api/sdk/generated/model/assistant-state-http-response';
 import { BrowserStorageService } from '../../shared/platform/browser-storage.service';
 import { ViewportService } from '../../shared/platform/viewport.service';
-import { NutritionAssistantService } from './api/nutrition-assistant.service';
+import { ASSISTANT_AVAILABLE } from './contracts/assistant-availability';
 import { NutritionAssistantFacade } from './lib/nutrition-assistant.facade';
 import routes from './nutrition-assistant.routes';
 
@@ -70,6 +71,9 @@ function button(page: HTMLElement, key: string): HTMLButtonElement {
 }
 
 type AssistantFixture = {
+    session: WritableSignal<string>;
+    available: WritableSignal<boolean>;
+    pending: WritableSignal<boolean>;
     mobile: WritableSignal<boolean>;
     owner: WritableSignal<string>;
     http: HttpTestingController;
@@ -89,6 +93,13 @@ function operationId(request: TestRequest): string {
 
 async function openAsync(initial: AssistantStateHttpResponse = RESPONSE, url = PAGE): Promise<AssistantFixture> {
     const owner = signal('owner');
+    const session = signal('session');
+    const available = signal(true);
+    const pending = signal(false);
+    const refresh = (): void => {
+        pending.set(true);
+        available.set(false);
+    };
     const mobile = signal(false);
     TestBed.configureTestingModule({
         providers: [
@@ -96,7 +107,9 @@ async function openAsync(initial: AssistantStateHttpResponse = RESPONSE, url = P
             provideHttpClient(),
             provideHttpClientTesting(),
             provideTranslateTesting(),
-            { provide: AuthService, useValue: { getUserId: owner, isPremium: signal(true) } },
+            { provide: AuthService, useValue: { getUserId: owner, getSessionKey: session, isPremium: signal(true) } },
+            { provide: ASSISTANT_AVAILABLE, useValue: available },
+            { provide: FeatureAccessService, useValue: { pending, refresh } },
             { provide: ViewportService, useValue: { isMobile: mobile } },
         ],
     });
@@ -116,23 +129,88 @@ async function openAsync(initial: AssistantStateHttpResponse = RESPONSE, url = P
     http.expectOne({ method: 'GET', url: API }).flush(initial);
     await harness.fixture.whenStable();
     draw();
-    return { http, owner, page, vm, draw, harness, mobile };
+    return { http, owner, page, vm, draw, harness, mobile, session, available, pending };
 }
 
 afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
 });
 
-describe('Nutrition assistant route', () => {
-    it('reads availability without loading the conversation', async () => {
-        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-        const result = firstValueFrom(TestBed.inject(NutritionAssistantService).availability());
-        TestBed.inject(HttpTestingController)
-            .expectOne({ method: 'GET', url: `${API}/availability` })
-            .flush({ enabled: false });
-        await expect(result).resolves.toBe(false);
+describe('Assistant rollout and session changes', () => {
+    it('hides the chat while rechecking access and discards the draft only after revocation', async () => {
+        const { vm, http, page, draw, available, pending } = await openAsync({ ...RESPONSE, messages: [ANSWER] });
+        vm.draft.set({ text: 'Private', onceDiaryDays: 7, attachReport: false });
+        TestBed.inject(FeatureAccessService).refresh();
+        draw();
+        expect(vm.state()).toBeNull();
+        expect(page.querySelector('fd-assistant-chat')).toBeNull();
+        available.set(true);
+        pending.set(false);
+        draw();
+        expect(vm.draft().text).toBe('Private');
+        expect(vm.state()?.messages).toHaveLength(1);
+        available.set(false);
+        draw();
+        expect(vm.state()).toBeNull();
+        expect(vm.draft().text).toBe('');
+        expect(page.textContent).toContain('NUTRITION_ASSISTANT.DISABLED');
+        vm.send();
+        http.expectNone(API);
+        http.expectNone(`${API}/messages`);
     });
 
+    it('refreshes the rollout on a forbidden write without requesting the chat again before access is granted', async () => {
+        const { vm, http, draw, pending, available } = await openAsync();
+        vm.draft.set({ text: 'Private', onceDiaryDays: 0, attachReport: false });
+        vm.send();
+        post('messages').flush(null, { status: HTTP_STATUS.Forbidden, statusText: 'Forbidden' });
+        draw();
+        expect(pending()).toBe(true);
+        expect(vm.state()).toBeNull();
+        expect(vm.draft().text).toBe('');
+        http.expectNone(API);
+        available.set(true);
+        pending.set(false);
+        draw();
+        http.expectOne(API).flush(RESPONSE);
+        http.expectNone(`${API}/messages`);
+    });
+
+    it('refreshes the rollout once after a forbidden read and never retries a denied request', async () => {
+        const { vm, http, draw, pending, page } = await openAsync();
+        vm.refresh();
+        draw();
+        http.expectOne(API).flush(null, { status: HTTP_STATUS.Forbidden, statusText: 'Forbidden' });
+        draw();
+        expect(pending()).toBe(true);
+        pending.set(false);
+        draw();
+        expect(page.textContent).toContain('NUTRITION_ASSISTANT.DISABLED');
+        http.expectNone(API);
+    });
+
+    it('waits for the new session even when the same account signs in again and rejects late responses', async () => {
+        const { vm, http, draw, session, available, pending, harness } = await openAsync();
+        vm.draft.set({ text: 'Private', onceDiaryDays: 7, attachReport: false });
+        vm.send();
+        const previous = post('messages');
+        session.set('another');
+        TestBed.inject(FeatureAccessService).refresh();
+        draw();
+        expect(vm.draft().text).toBe('');
+        http.expectNone(API);
+        available.set(true);
+        pending.set(false);
+        draw();
+        http.expectOne(API).flush(RESPONSE);
+        previous.flush({ ...RESPONSE, messages: [ANSWER] });
+        await harness.fixture.whenStable();
+        draw();
+        expect(vm.state()?.messages).toEqual([]);
+    });
+});
+
+describe('Nutrition assistant route', () => {
     it('requires explicit consent to the displayed notice and keeps chat-only defaults', async () => {
         const settings = { ...SETTINGS, accepted: false, noticeVersion: 'nutrition-assistant-v3' };
         const { page, draw, http } = await openAsync({ ...RESPONSE, settings });

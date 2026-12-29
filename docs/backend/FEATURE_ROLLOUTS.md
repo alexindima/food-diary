@@ -97,8 +97,7 @@ Keep a tester signed in when removing membership. Verify denial on the next
 request and that refreshing hides the entry. Never toggle a live setting as a
 test without authorization.
 
-To exercise the complete cycle without adding a production flag, run the
-existing [host scenario](../../Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FeatureRolloutApiTests.cs)
+To verify the rollout cycle, run the [host scenario](../../Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FeatureRolloutApiTests.cs)
 and [admin smoke scenarios](../../FoodDiary.Web.Client/e2e/admin-smoke/admin-smoke.spec.ts) from the repository root.
 
 ```powershell
@@ -107,5 +106,6 @@ dotnet test Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FoodDiary.Web.Api.Int
 npm --prefix FoodDiary.Web.Client run test:e2e:admin:smoke -- --grep "feature rollout"
 ```
 
-The host fixture supplies its own definition and protected endpoint. The browser
-uses local fixtures. Neither creates a registry entry in a deployed environment.
+The host tests cover a test-only endpoint and the registered nutrition assistant.
+They change tester membership and feature modes in an isolated database. The
+browser uses local fixtures. Neither suite changes a deployed environment.

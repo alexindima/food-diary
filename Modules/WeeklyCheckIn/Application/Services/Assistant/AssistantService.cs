@@ -28,7 +28,8 @@ public sealed class AssistantService(ICurrentUserAccessService accounts, IUserAs
 
     private async Task<Result<UserId>> OwnerAsync(Guid? id, CancellationToken token) {
         Result<UserId> user = await CurrentUserAccessResolver.ResolveAsync(id, accounts, token);
-        return user.IsSuccess && !options.Includes(user.Value.Value) ? Result.Failure<UserId>(AssistantErrors.Denied) : user;
+        return user.IsSuccess && !await AssistantFeature.IsEnabledAsync(sender, user.Value.Value, token)
+            ? Result.Failure<UserId>(AssistantErrors.Denied) : user;
     }
 
     public Task<Result<AssistantState>> ConfigureAsync(ChangeAssistantSettingsCommand request, CancellationToken cancellationToken) =>
@@ -229,7 +230,7 @@ public sealed class AssistantService(ICurrentUserAccessService accounts, IUserAs
         DateTime now = clock.GetUtcNow().UtcDateTime;
         var quota = AssistantAllowance.Load(row.Allowance);
         bool current = quota.Pending == request.OperationId && quota.Expires > now && profile?.Eligible(now) == true &&
-            options.Includes(owner.Value);
+            await AssistantFeature.IsEnabledAsync(sender, owner.Value, token);
         AssistantContent? content = profile is null ? null : AssistantContent.Load(row.Content, profile);
         current = current && content?.Accepted(profile!) == true;
         bool publish = current && reply.Failure is null && !string.IsNullOrWhiteSpace(reply.Text);

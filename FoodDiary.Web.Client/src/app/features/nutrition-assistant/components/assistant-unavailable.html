@@ -1,6 +1,6 @@
 @if (vm.loadError()) {
     <fd-error-state (retry)="vm.refresh()" />
-} @else if (vm.state()) {
+} @else if (vm.accessDenied() || vm.state()) {
     <fd-ui-card>
         <div class="fd-stack fd-gap-md">
             <strong>{{ 'NUTRITION_ASSISTANT.DISABLED' | translate }}</strong>

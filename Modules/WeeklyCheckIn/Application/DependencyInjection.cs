@@ -4,6 +4,7 @@ using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Contracts.Commands.PrepareWeeklyReport;
 using FoodDiary.Modules.Ai.Contracts.Commands.RenewWeeklyReportLease;
 using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
+using FoodDiary.Modules.FeatureRollouts.Contracts.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.PrepareWeeklyReport;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.RenewWeeklyReportLease;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -31,6 +32,10 @@ public static class DependencyInjection {
     }
 
     public static IServiceCollection AddWeeklyCheckInModule(this IServiceCollection services) {
+        services.AddSingleton(new FeatureDefinition(
+            AssistantFeature.Key, "AI nutrition assistant", "ИИ-помощник по питанию",
+            "Chat about meals and get personalized suggestions. Requires Premium or an active trial and consent.",
+            "Чат о питании с персональными рекомендациями. Нужны Premium или активный пробный период и согласие пользователя."));
         services.TryAddSingleton<AssistantOptions>();
         services.AddScoped<AssistantReader>();
         services.AddScoped<AssistantService>();

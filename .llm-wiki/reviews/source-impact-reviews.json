@@ -177,8 +177,8 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "34e7cb5f21006345523d4a07fd995a4ef5a7b216c0e0310d96ec23ae7a6153eb",
-          "reviewReason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries."
+          "sha256": "88352c59932ca1835b04235738467f3d468dd0f13954cf82b1f21998e3063947",
+          "reviewReason": "WeeklyCheckIn requests enabled feature keys via the existing mediator contract. The owning feature contributes its own definition. FeatureRollouts retains its membership and mode storage, and the assistant has no access to foreign writes."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "462cddcba0b13b2265df3d4de31dcf25e8e18bbd0967f2d15dda4b283a76adaf",
-          "reviewReason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries."
+          "sha256": "8310da3f6d1e72657bcc134aff721274cd5d40094b61465754fa5a8875ac692d",
+          "reviewReason": "WeeklyCheckIn requests enabled feature keys via the existing mediator contract. The owning feature contributes its own definition. FeatureRollouts retains its membership and mode storage, and the assistant has no access to foreign writes."
         }
       ],
-      "reason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries.",
-      "baseRef": "b2dd7603b4",
-      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
-      "reviewedAtUtc": "2026-12-27T21:31:55.7283849Z"
+      "reason": "WeeklyCheckIn requests enabled feature keys via the existing mediator contract. The owning feature contributes its own definition. FeatureRollouts retains its membership and mode storage, and the assistant has no access to foreign writes.",
+      "baseRef": "HEAD",
+      "gitHead": "b491f2cb3fba0dfd1ae753232b5fd4b470dffa11",
+      "reviewedAtUtc": "2026-12-29T09:59:58.8993377Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -207,25 +207,20 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "46169f2f06619f1fde565127c8a14ac7641ac07f6d143eab3ed11d75c3719f6a",
-          "reviewReason": "Reviewed the updated selector counts and Fasting component paths after rebuilding frontend contracts. The checks remain static navigation signals and dynamically opened dialogs still need source verification."
-        },
-        {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "34e7cb5f21006345523d4a07fd995a4ef5a7b216c0e0310d96ec23ae7a6153eb",
-          "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
+          "sha256": "88352c59932ca1835b04235738467f3d468dd0f13954cf82b1f21998e3063947",
+          "reviewReason": "The project matrix and both module graphs now declare a read of FeatureRollouts.Contracts by WeeklyCheckIn. Project and module graph tests pass without new cycles. Dependency metrics and how they are calculated are unchanged."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "462cddcba0b13b2265df3d4de31dcf25e8e18bbd0967f2d15dda4b283a76adaf",
-          "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
+          "sha256": "8310da3f6d1e72657bcc134aff721274cd5d40094b61465754fa5a8875ac692d",
+          "reviewReason": "The project matrix and both module graphs now declare a read of FeatureRollouts.Contracts by WeeklyCheckIn. Project and module graph tests pass without new cycles. Dependency metrics and how they are calculated are unchanged."
         }
       ],
-      "reason": "Reviewed the updated selector counts and Fasting component paths after rebuilding frontend contracts. The checks remain static navigation signals and dynamically opened dialogs still need source verification.",
-      "baseRef": "c8106d0993",
-      "gitHead": "acdcc5623f895dc1d1b9e4688de45209a00ce355",
-      "reviewedAtUtc": "2026-12-28T04:01:12.8078969Z"
+      "reason": "The project matrix and both module graphs now declare a read of FeatureRollouts.Contracts by WeeklyCheckIn. Project and module graph tests pass without new cycles. Dependency metrics and how they are calculated are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "b491f2cb3fba0dfd1ae753232b5fd4b470dffa11",
+      "reviewedAtUtc": "2026-12-29T09:59:58.5198721Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -432,19 +427,14 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "34e7cb5f21006345523d4a07fd995a4ef5a7b216c0e0310d96ec23ae7a6153eb",
-          "reviewReason": "The merged weekly manifest and graph were processed by the catalog and reviewed against project references. Existing catalog navigation still applies."
-        },
-        {
-          "path": "FoodDiary.Web.Client/angular.json",
-          "sha256": "636f3df6287d33bf954667b9d4c1c12ea671b4167eeada0603c3ac6bd0a021f3",
-          "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
+          "sha256": "88352c59932ca1835b04235738467f3d468dd0f13954cf82b1f21998e3063947",
+          "reviewReason": "Adding the WeeklyCheckIn to FeatureRollouts dependency changes an edge on two existing modules. No project paths or discovery rules change."
         }
       ],
-      "reason": "The merged weekly manifest and graph were processed by the catalog and reviewed against project references. Existing catalog navigation still applies.",
-      "baseRef": "4de60d86b0",
-      "gitHead": "ae14417a506f0d524a5719672e1ac92921b093d7",
-      "reviewedAtUtc": "2026-12-27T19:53:25.7278217Z"
+      "reason": "Adding the WeeklyCheckIn to FeatureRollouts dependency changes an edge on two existing modules. No project paths or discovery rules change.",
+      "baseRef": "HEAD",
+      "gitHead": "b491f2cb3fba0dfd1ae753232b5fd4b470dffa11",
+      "reviewedAtUtc": "2026-12-29T09:59:59.3230890Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -602,25 +592,20 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "46169f2f06619f1fde565127c8a14ac7641ac07f6d143eab3ed11d75c3719f6a",
-          "reviewReason": "Reviewed the additional selector candidates and updated file locations. The review workflow still distinguishes static findings from dynamically referenced components and preserves the same verification steps."
-        },
-        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
           "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "462cddcba0b13b2265df3d4de31dcf25e8e18bbd0967f2d15dda4b283a76adaf",
-          "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
+          "sha256": "8310da3f6d1e72657bcc134aff721274cd5d40094b61465754fa5a8875ac692d",
+          "reviewReason": "The assistant and its tests reference the narrow FeatureRollouts.Contracts project to evaluate current access. ProjectDependencyMatrixTests confirms these exact references and the module cycle checks passed. No guard or exception rule changed."
         }
       ],
-      "reason": "Reviewed the additional selector candidates and updated file locations. The review workflow still distinguishes static findings from dynamically referenced components and preserves the same verification steps.",
-      "baseRef": "c8106d0993",
-      "gitHead": "acdcc5623f895dc1d1b9e4688de45209a00ce355",
-      "reviewedAtUtc": "2026-12-28T04:01:14.0275760Z"
+      "reason": "The assistant and its tests reference the narrow FeatureRollouts.Contracts project to evaluate current access. ProjectDependencyMatrixTests confirms these exact references and the module cycle checks passed. No guard or exception rule changed.",
+      "baseRef": "HEAD",
+      "gitHead": "b491f2cb3fba0dfd1ae753232b5fd4b470dffa11",
+      "reviewedAtUtc": "2026-12-29T09:59:58.0030627Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1430,14 +1415,14 @@
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "34e7cb5f21006345523d4a07fd995a4ef5a7b216c0e0310d96ec23ae7a6153eb",
-          "reviewReason": "The merged dependency graph keeps the historical report and consent responsibilities in WeeklyCheckIn and Users. The ownership traversal still uses the current graph and scoped guides."
+          "sha256": "88352c59932ca1835b04235738467f3d468dd0f13954cf82b1f21998e3063947",
+          "reviewReason": "The nutrition assistant consumes enabled feature keys. Tester membership and mode updates remain owned by FeatureRollouts. Existing module and contract graph impact tracing still applies."
         }
       ],
-      "reason": "The merged dependency graph keeps the historical report and consent responsibilities in WeeklyCheckIn and Users. The ownership traversal still uses the current graph and scoped guides.",
-      "baseRef": "4de60d86b0",
-      "gitHead": "ae14417a506f0d524a5719672e1ac92921b093d7",
-      "reviewedAtUtc": "2026-12-27T19:53:30.3646283Z"
+      "reason": "The nutrition assistant consumes enabled feature keys. Tester membership and mode updates remain owned by FeatureRollouts. Existing module and contract graph impact tracing still applies.",
+      "baseRef": "HEAD",
+      "gitHead": "b491f2cb3fba0dfd1ae753232b5fd4b470dffa11",
+      "reviewedAtUtc": "2026-12-29T10:00:00.2687768Z"
     },
     {
       "pageId": "workflow-performance-observability-review",

@@ -55,6 +55,7 @@ export class FeatureAccessService {
         return result?.owner === this.request() ? result : undefined;
     });
     private readonly changes = toObservable(computed(() => ({ owner: this.request(), result: this.current() })));
+    public readonly pending = computed(() => this.request() !== undefined && this.current() === undefined);
 
     public constructor() {
         if (this.browser) {

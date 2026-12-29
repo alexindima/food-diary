@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.FeatureRollouts.Contracts.Queries.GetEnabledFeatures;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -35,19 +36,19 @@ public sealed class NutritionAssistantTransportTests(TransportApiWebApplicationF
     }
 
     [Fact]
-    public async Task NonPilotReadsReturnDisabledWithoutUserDataAsync() {
-        using HttpClient client = Authenticated(factory, Guid.NewGuid());
-        foreach (string path in new[] { "/availability", "" }) {
-            using HttpResponseMessage response = await client.GetAsync(BasePath + path);
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.True(response.Headers.CacheControl?.NoStore);
-            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-            Assert.False(body.RootElement["enabled"].GetBoolean());
-            if (path.Length == 0) {
-                Assert.Equal(0, body.RootElement["messages"].GetArrayLength());
-                Assert.Equal(0, body.RootElement["memories"].GetArrayLength());
-            }
+    public async Task OutsideAudience_DeniesChatAndAllWritesBeforeAssistantDispatchAsync() {
+        var owner = Guid.NewGuid();
+        ISender sender = Substitute.For<ISender>();
+        await using WebApplicationFactory<Program> host = TestHost(owner, sender, accepted: true, enabled: false);
+        using HttpClient client = Authenticated(host, owner);
+        using HttpResponseMessage read = await client.GetAsync(BasePath);
+        Assert.Equal(HttpStatusCode.Forbidden, read.StatusCode);
+        foreach (string path in new[] { "/settings", "/manage", "/messages" }) {
+            using HttpResponseMessage response = await client.PostAsJsonAsync(BasePath + path, new { revision = 0 });
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         }
+        await sender.Received(4).Send(new GetEnabledFeaturesQuery(owner), Arg.Any<CancellationToken>());
+        AssertNoAssistantDispatch(sender);
     }
 
     [Fact]
@@ -63,7 +64,7 @@ public sealed class NutritionAssistantTransportTests(TransportApiWebApplicationF
                 new { text = "Lunch?", kind = "clearHistory", accepted = false, operationId = Guid.NewGuid(), language = "en", initiativeMode = "off" });
             Assert.Equal(HttpStatusCode.BadRequest, missingRevision.StatusCode);
         }
-        Assert.Empty(sender.ReceivedCalls());
+        AssertNoAssistantDispatch(sender);
     }
 
     [Fact]
@@ -74,7 +75,7 @@ public sealed class NutritionAssistantTransportTests(TransportApiWebApplicationF
         using HttpClient client = Authenticated(host, owner);
         using HttpResponseMessage send = await client.PostAsJsonAsync(BasePath + "/messages", new { text = "Lunch?" });
         Assert.Equal(HttpStatusCode.Forbidden, send.StatusCode);
-        Assert.Empty(sender.ReceivedCalls());
+        AssertNoAssistantDispatch(sender);
     }
 
     [Fact]
@@ -114,8 +115,16 @@ public sealed class NutritionAssistantTransportTests(TransportApiWebApplicationF
             Arg.Any<CancellationToken>());
     }
 
-    private WebApplicationFactory<Program> TestHost(Guid owner, ISender sender, bool accepted) =>
+    private static void AssertNoAssistantDispatch(ISender sender) =>
+        Assert.All(sender.ReceivedCalls(), call => Assert.IsType<GetEnabledFeaturesQuery>(call.GetArguments()[0]));
+
+    private WebApplicationFactory<Program> TestHost(Guid owner, ISender sender, bool accepted, bool enabled = true) =>
         factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            if (enabled) {
+                keys.Add("nutrition-assistant");
+            }
+            sender.Send(new GetEnabledFeaturesQuery(owner), Arg.Any<CancellationToken>()).Returns(Result.Success<IReadOnlySet<string>>(keys));
             IUserPrivacyStateReader privacy = Substitute.For<IUserPrivacyStateReader>();
             privacy.GetAsync((UserId)owner, Arg.Any<CancellationToken>()).Returns(new UserPrivacyStateModel(
                 "test", accepted ? DateTime.UnixEpoch : null, AiAcceptedAtUtc: null, MarketingAcceptedAtUtc: null));

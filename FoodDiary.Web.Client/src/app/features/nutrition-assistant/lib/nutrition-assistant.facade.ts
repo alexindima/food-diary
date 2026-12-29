@@ -3,13 +3,15 @@ import { computed, DestroyRef, DOCUMENT, inject, Injectable, linkedSignal } from
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { finalize, map, type Observable } from 'rxjs';
+import { finalize, map, type Observable, tap } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
+import { FeatureAccessService } from '../../../shared/api/feature-access.service';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
 import { NutritionAssistantService } from '../api/nutrition-assistant.service';
+import { ASSISTANT_AVAILABLE } from '../contracts/assistant-availability';
 import {
     ANALYSIS_DAYS,
     type AssistantChange,
@@ -23,6 +25,7 @@ import {
 
 type Panel = 'chat' | 'settings' | 'memory';
 type Composer = { text: string; onceDiaryDays: DiaryDays; attachReport: boolean };
+type ChatOwner = { id: string; session: string | null };
 
 function contextLimitMessage(days: DiaryDays): string {
     if (days === ANALYSIS_DAYS) {
@@ -47,15 +50,45 @@ export class NutritionAssistantFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly storage = inject(BrowserStorageService);
 
-    private readonly owner = computed(() => this.auth.getUserId() ?? undefined);
-    private readonly hintKey = computed(() => `fd.assistant.replyHints.${this.owner()}`);
+    private readonly access = inject(FeatureAccessService);
+    private readonly available = inject(ASSISTANT_AVAILABLE);
+    public readonly accessDenied = computed(() => !this.available() && !this.access.pending());
+    // Keep the draft during a same-session recheck, but never carry it over to another session or a new grant.
+    private readonly owner = linkedSignal({
+        source: () => ({
+            id: this.auth.getUserId(),
+            session: this.auth.getSessionKey(),
+            allowed: this.available(),
+            denied: this.accessDenied(),
+        }),
+        computation: ({ id, session, allowed, denied }, previous): ChatOwner | undefined => {
+            if (denied || id === null || id.length === 0) {
+                return undefined;
+            }
+            const existing = previous?.value;
+            if (existing?.id === id && existing.session === session) {
+                return existing;
+            }
+            return allowed ? { id, session } : undefined;
+        },
+    });
+    private readonly hintKey = computed(() => `fd.assistant.replyHints.${this.owner()?.id}`);
     private readonly hints = linkedSignal(() => this.storage.getItem('local', this.hintKey()) !== 'off');
     public readonly replyHints = this.hints.asReadonly();
     private readonly conversation = rxResource({
         params: this.owner,
-        stream: () => this.api.load(),
+        stream: ({ params }) =>
+            this.api.load().pipe(
+                tap({
+                    error: (error: unknown) => {
+                        if (params === this.owner() && error instanceof HttpErrorResponse && error.status === HTTP_STATUS.Forbidden) {
+                            this.access.refresh();
+                        }
+                    },
+                }),
+            ),
     });
-    public readonly state = computed(() => (this.conversation.hasValue() ? this.conversation.value() : null));
+    public readonly state = computed(() => (this.available() && this.conversation.hasValue() ? this.conversation.value() : null));
     public readonly loadError = computed(() => this.conversation.error() !== undefined);
     private readonly operation = linkedSignal({ source: this.owner, computation: (): AssistantSendRequest | null => null });
     private readonly working = linkedSignal({ source: this.owner, computation: (): 'sending' | 'saving' | null => null });
@@ -279,7 +312,12 @@ export class NutritionAssistantFacade {
             this.conversation.reload();
             return;
         }
-        if (status === HTTP_STATUS.Conflict || status === HTTP_STATUS.Forbidden || status === HTTP_STATUS.TooManyRequests) {
+        if (status === HTTP_STATUS.Forbidden) {
+            this.owner.set(undefined);
+            this.access.refresh();
+            return;
+        }
+        if (status === HTTP_STATUS.Conflict || status === HTTP_STATUS.TooManyRequests) {
             this.problem.set(status === HTTP_STATUS.Conflict ? 'NUTRITION_ASSISTANT.CONFLICT' : 'NUTRITION_ASSISTANT.ACCESS_CHANGED');
             this.resetAttachment();
             this.conversation.reload();

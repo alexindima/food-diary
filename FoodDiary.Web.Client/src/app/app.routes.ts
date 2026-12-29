@@ -11,9 +11,11 @@ import {
 } from './config/public-site-paths';
 import { requireSessionForGuardedRoutes } from './config/session-route-policy';
 import { authRoutes } from './features/auth/auth.routes';
+import { ASSISTANT_FEATURE } from './features/nutrition-assistant/contracts/assistant-availability';
 import { authGuard } from './guards/auth.guard';
 import { dietologistGuard } from './guards/dietologist.guard';
 import { loggedInGuard } from './guards/logged-in.guard';
+import { featureGuard } from './shared/auth/feature.guard';
 import { publicSiteLocaleGuard } from './shared/i18n/public-site-locale.guard';
 import { mobileShellStartGuard } from './shared/platform/mobile-shell-start.guard';
 import { healthConsentGuard } from './shared/privacy/health-consent.guard';
@@ -168,6 +170,7 @@ const configuredRoutes: Routes = [
     },
     {
         path: 'nutrition-assistant',
+        canMatch: [featureGuard(ASSISTANT_FEATURE)],
         canActivate: [authGuard],
         loadChildren: async () => import('./features/nutrition-assistant/nutrition-assistant.routes'),
     },

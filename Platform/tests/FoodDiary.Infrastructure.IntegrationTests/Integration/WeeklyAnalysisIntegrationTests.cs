@@ -10,6 +10,9 @@ using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Modules.Ai.Infrastructure;
 using FoodDiary.Modules.AiPromptTemplates.Infrastructure;
+using FoodDiary.Modules.FeatureRollouts.Domain.Entities;
+using FoodDiary.Modules.FeatureRollouts.Infrastructure;
+using FoodDiary.Modules.FeatureRollouts.Infrastructure.Persistence;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Infrastructure;
@@ -42,6 +45,7 @@ using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalysis;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 using FoodDiary.Modules.WeeklyCheckIn.Infrastructure;
+using FoodDiary.ReadModel.Composition;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -66,12 +70,16 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         IAssistantClient client = Substitute.For<IAssistantClient>();
         client.AssistantModel.Returns(AssistantBudget.Model);
         await using ServiceProvider provider = CreateServices(db, clock,
-            pilot: new AssistantOptions { Enabled = true, PilotUsers = [user.Id.Value], DiaryEnabled = true },
+            pilot: new AssistantOptions { DiaryEnabled = true },
             assistantClient: client);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(40));
         CancellationToken token = timeout.Token;
         var settings = new AssistantSettings(0, Accepted: true, 7, IncludeGoals: false, MemoryEnabled: false, "off", "en");
         await using AsyncServiceScope first = provider.CreateAsyncScope();
+        FeatureRolloutsDbContext rollout = first.ServiceProvider.GetRequiredService<FeatureRolloutsDbContext>();
+        rollout.FeatureRollouts.Add(new FeatureRollout(AssistantFeature.Key, "Testers"));
+        rollout.FeatureTesters.Add(new FeatureTester(user.Id));
+        await rollout.SaveChangesAsync(token);
         ISender owner = first.ServiceProvider.GetRequiredService<ISender>();
         AssistantState state = (await owner.Send(new ChangeAssistantSettingsCommand(user.Id.Value, settings, "nutrition-assistant-v2"), token)).Value;
         var question = new SendAssistantMessageCommand(user.Id.Value, Guid.NewGuid(), state.Revision,
@@ -1047,6 +1055,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             EnabledFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
         });
         if (pilot is not null && assistantClient is not null) {
+            services.AddReadModelComposition();
+            services.AddFeatureRolloutsModule();
             services.AddSingleton(pilot).AddWeeklyCheckInModule();
             services.Replace(ServiceDescriptor.Singleton(assistantClient));
         }

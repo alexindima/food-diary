@@ -1,8 +1,10 @@
+using System.Collections.Frozen;
 using System.Text.Json;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Contracts.Assistant;
 using FoodDiary.Modules.Ai.Contracts.Commands.GenerateAssistantReply;
 using FoodDiary.Modules.Ai.Contracts.Queries.CanDispatchAssistant;
+using FoodDiary.Modules.FeatureRollouts.Contracts.Queries.GetEnabledFeatures;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
@@ -34,6 +36,8 @@ public sealed class AssistantTests {
     private readonly IWeeklyAnalysisReader _reports = Substitute.For<IWeeklyAnalysisReader>();
     private readonly Store _store = new();
     private readonly List<GenerateAssistantReplyCommand> _calls = [];
+    private readonly ISender _sender = Substitute.For<ISender>();
+    private readonly HashSet<string> _features = [with(StringComparer.Ordinal), AssistantFeature.Key];
     private readonly AssistantOptions _options;
     private readonly AssistantReader _reader;
     private readonly AnalysisSnapshotBuilder _reportSnapshots;
@@ -44,22 +48,24 @@ public sealed class AssistantTests {
     public AssistantTests() {
         _clock.GetUtcNow().Returns(new DateTimeOffset(Monday));
         _options = new AssistantOptions {
-            Enabled = true, PilotUsers = [_owner.Value], DiaryEnabled = true,
+            DiaryEnabled = true,
             MemoryEnabled = true, ActionsEnabled = true, InitiativesEnabled = true,
         };
         _profiles.LockAsync(_owner, Arg.Any<CancellationToken>()).Returns(_ => _profile);
         _profiles.ReadAsync(_owner, Arg.Any<CancellationToken>()).Returns(_ => _profile);
         ICurrentUserAccessService users = Substitute.For<ICurrentUserAccessService>();
-        ISender sender = Substitute.For<ISender>();
-        sender.Send(Arg.Any<GenerateAssistantReplyCommand>(), Arg.Any<CancellationToken>())
+        _sender.Send(Arg.Any<GetEnabledFeaturesQuery>(), Arg.Any<CancellationToken>())
+            .Returns(call => Result.Success<IReadOnlySet<string>>(
+                call.Arg<GetEnabledFeaturesQuery>().UserId == _owner.Value ? _features : FrozenSet<string>.Empty));
+        _sender.Send(Arg.Any<GenerateAssistantReplyCommand>(), Arg.Any<CancellationToken>())
             .Returns(call => {
                 _calls.Add(call.Arg<GenerateAssistantReplyCommand>());
                 return _respond();
             });
-        _reader = new AssistantReader(users, _profiles, _store, _options, _clock);
+        _reader = new AssistantReader(users, _profiles, _store, _options, _clock, _sender);
         _reportSnapshots = new AnalysisSnapshotBuilder(_diary, _goals, new TestReadSnapshot(), _clock);
         _service = new AssistantService(users, _profiles, _store, _reader,
-            new AssistantContextBuilder(_diary, _goals, _reports, new TestReadSnapshot(), _reportSnapshots), sender, _options, _clock);
+            new AssistantContextBuilder(_diary, _goals, _reports, new TestReadSnapshot(), _reportSnapshots), _sender, _options, _clock);
     }
 
     private long Revision => _store.Row?.Revision ?? 0;
@@ -73,14 +79,61 @@ public sealed class AssistantTests {
     private async Task<AssistantState> StateAsync() => ResultAssert.Success(await _reader.ReadAsync(_owner.Value, Token));
 
     [Fact]
-    public async Task ClosedPilotAndMissingConsentHaveNoSideEffects() {
-        Assert.False(new AssistantOptions().Includes(_owner.Value));
+    public async Task RolloutDoesNotReplaceConsentOrGrantOtherAccountsAccess() {
+        Assert.True(ResultAssert.Success(await _reader.AvailabilityAsync(_owner.Value, Token)).Enabled);
         Assert.False(ResultAssert.Success(await _reader.AvailabilityAsync(Guid.NewGuid(), Token)).Enabled);
         ResultAssert.Failure(await _service.SendAsync(Ask(), Token), "Assistant.Access");
         _profile = _profile with { HealthAcceptedAt = null };
         ResultAssert.Failure(await ConfigureAsync(), "Assistant.Access");
         Assert.Null(_store.Row);
         Assert.Empty(_calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AccessLossStopsReadsAndWritesWithoutReservingAReply(bool failedLookup) {
+        ResultAssert.Success(await ConfigureAsync());
+        long revision = Revision;
+        _features.Clear();
+        _features.Add("unrelated");
+        if (failedLookup) {
+            _sender.Send(Arg.Any<GetEnabledFeaturesQuery>(), Arg.Any<CancellationToken>())
+                .Returns(Result.Failure<IReadOnlySet<string>>(new Error("Feature.Unavailable", "Unavailable", ErrorKind.Forbidden)));
+        }
+        Assert.False(ResultAssert.Success(await _reader.AvailabilityAsync(_owner.Value, Token)).Enabled);
+        ResultAssert.Failure(await _reader.ReadAsync(_owner.Value, Token), "Assistant.Access");
+        ResultAssert.Failure(await ConfigureAsync(), "Assistant.Access");
+        ResultAssert.Failure(await ManageAsync("eraseAll"), "Assistant.Access");
+        ResultAssert.Failure(await _service.SendAsync(Ask(), Token), "Assistant.Access");
+        Assert.Equal(revision, Revision);
+        Assert.Empty(_store.Receipts);
+        Assert.Empty(_calls);
+    }
+
+    [Fact]
+    public async Task RemovingTesterDuringAReplyStopsTransfersAndSettlesWithoutPublishing() {
+        ResultAssert.Success(await ConfigureAsync(memory: true));
+        var guard = new CanDispatchAssistantQueryHandler(_store, _profiles, _sender, _clock);
+        SendAssistantMessageCommand message = Ask();
+        var check = new CanDispatchAssistantQuery(_owner.Value, message.OperationId);
+        int before = (await StateAsync()).Remaining;
+        _respond = async () => {
+            Assert.True(await guard.Handle(check, Token));
+            _features.Clear();
+            Assert.False(await guard.Handle(check, Token));
+            return new AssistantReply(Failure: null, Text: "late", SuggestedMemory: "secret", CostMicrousd: 555);
+        };
+        ResultAssert.Failure(await _service.SendAsync(message, Token), "Assistant.Changed");
+        AssistantReceipt receipt = Assert.Single(_store.Receipts.Values);
+        Assert.True(receipt.Settled);
+        Assert.False(receipt.Published);
+        Assert.Equal(555, receipt.Microusd);
+        _features.Add(AssistantFeature.Key);
+        AssistantState state = await StateAsync();
+        Assert.Empty(state.Messages);
+        Assert.Empty(state.Memories);
+        Assert.Equal(before, state.Remaining);
     }
 
     [Fact]
@@ -293,7 +346,7 @@ public sealed class AssistantTests {
     [Fact]
     public async Task RevocationBetweenTransfersFencesDispatchAndPublicationButSettlesCost() {
         ResultAssert.Success(await ConfigureAsync(memory: true));
-        var guard = new CanDispatchAssistantQueryHandler(_store, _profiles, _options, _clock);
+        var guard = new CanDispatchAssistantQueryHandler(_store, _profiles, _sender, _clock);
         SendAssistantMessageCommand original = Ask();
         var query = new CanDispatchAssistantQuery(_owner.Value, original.OperationId);
         _respond = async () => {

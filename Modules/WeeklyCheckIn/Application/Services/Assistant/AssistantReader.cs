@@ -1,3 +1,4 @@
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -9,25 +10,21 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services.Assistant;
 
 public sealed class AssistantReader(ICurrentUserAccessService accounts, IUserAssistantAccess profiles, IAssistantReader store,
-    AssistantOptions options, TimeProvider clock) {
+    AssistantOptions options, TimeProvider clock, ISender sender) {
     public async Task<Result<AssistantAvailability>> AvailabilityAsync(Guid? userId, CancellationToken cancellationToken) {
-        if (userId is { } id && id != Guid.Empty && !options.Includes(id)) {
-            return Result.Success(new AssistantAvailability(Enabled: false));
-        }
         Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(userId, accounts, cancellationToken);
         return owner.IsFailure ? Result.Failure<AssistantAvailability>(owner.Error)
-            : Result.Success(new AssistantAvailability(options.Includes(owner.Value.Value)));
+            : Result.Success(new AssistantAvailability(
+                await AssistantFeature.IsEnabledAsync(sender, owner.Value.Value, cancellationToken)));
     }
 
     public async Task<Result<AssistantState>> ReadAsync(Guid? userId, CancellationToken cancellationToken) {
-        if (userId is { } id && id != Guid.Empty && !options.Includes(id)) {
-            return Result.Success(new AssistantState(Enabled: false, CanChat: false, 0, new AssistantSettings(0, Accepted: false, 0, IncludeGoals: false, MemoryEnabled: false, "off", "en"),
-                0, 0, clock.GetUtcNow().UtcDateTime, [], [], Experiment: null, Initiative: null,
-                DiaryEnabled: false, MemoryEnabled: false, InitiativesEnabled: false, ActionsEnabled: false));
-        }
         Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(userId, accounts, cancellationToken);
         if (owner.IsFailure) {
             return Result.Failure<AssistantState>(owner.Error);
+        }
+        if (!await AssistantFeature.IsEnabledAsync(sender, owner.Value.Value, cancellationToken)) {
+            return Result.Failure<AssistantState>(AssistantErrors.Denied);
         }
         UserAssistantAccess? profile = await profiles.ReadAsync(owner.Value, cancellationToken);
         if (profile is null) {

@@ -19,6 +19,45 @@ public sealed class FeatureRolloutApiTests(FeatureRolloutApiTests.Factory factor
     private const string Mode = Catalog + "/" + Key;
     private const string Visibility = "/api/v1/features";
     private const string Probe = "/api/v1/test-feature";
+    private const string AssistantKey = "nutrition-assistant";
+    private const string Assistant = "/api/v1/" + AssistantKey;
+
+    [RequiresDockerFact]
+    public async Task NutritionAssistant_UsesTheRegisteredAudienceAndRevokesAnOpenSession() {
+        using HttpClient administrator = CookieAuthenticationScenario.CreateBrowser(factory);
+        using HttpClient participant = CookieAuthenticationScenario.CreateBrowser(factory);
+        using HttpClient ordinary = CookieAuthenticationScenario.CreateBrowser(factory);
+        await CookieAuthenticationScenario.CreateAdministratorAsync(factory, administrator);
+        CookieIdentity target = await CookieAuthenticationScenario.RegisterAsync(factory, participant);
+        await CookieAuthenticationScenario.RegisterAsync(factory, ordinary);
+        JsonElement originalSession = await RestoreAsync(participant);
+        JsonElement registry = await administrator.GetFromJsonAsync<JsonElement>(Catalog);
+        JsonElement feature = Assert.Single(registry.EnumerateArray(), entry => entry["key"].ValueEquals(AssistantKey));
+        Assert.Multiple(
+            () => Assert.Equal("Off", feature["mode"].GetString()),
+            () => Assert.Equal("AI nutrition assistant", feature["nameEn"].GetString()),
+            () => Assert.Equal("ИИ-помощник по питанию", feature["nameRu"].GetString()));
+
+        string membership = TesterPath(target.Id);
+        await SetTesterAsync(administrator, membership, isTester: true);
+        await AssertAssistantAccessAsync(participant, allowed: false);
+        await SetAssistantModeAsync(administrator, "Testers");
+        await AssertAssistantAccessAsync(participant, allowed: true);
+        await AssertAssistantAccessAsync(ordinary, allowed: false);
+        await AssertAssistantAccessAsync(administrator, allowed: false);
+
+        await SetTesterAsync(administrator, membership, isTester: false);
+        await AssertAssistantAccessAsync(participant, allowed: false);
+        using HttpResponseMessage send = await participant.PostAsJsonAsync(Assistant + "/messages",
+            new { operationId = Guid.NewGuid(), revision = 0, text = "Lunch?" });
+        Assert.Equal(HttpStatusCode.Forbidden, send.StatusCode);
+        await AssertUnchangedSessionAsync(participant, originalSession);
+
+        await SetAssistantModeAsync(administrator, "Everyone");
+        await AssertAssistantAccessAsync(ordinary, allowed: true);
+        await SetAssistantModeAsync(administrator, "Off");
+        await AssertAssistantAccessAsync(ordinary, allowed: false);
+    }
 
     [RequiresDockerFact]
     [WriteGuarantee("FoodDiary.Modules.FeatureRollouts.Application.Commands.SetAdminTester.SetAdminTesterCommand")]
@@ -147,6 +186,35 @@ public sealed class FeatureRolloutApiTests(FeatureRolloutApiTests.Factory factor
     }
 
     private static string TesterPath(Guid userId) => $"/api/v1/admin/users/{userId}/tester";
+
+    private static async Task SetAssistantModeAsync(HttpClient administrator, string mode) {
+        using HttpResponseMessage response = await administrator.PutAsJsonAsync(Catalog + "/" + AssistantKey, new { mode });
+        response.EnsureSuccessStatusCode();
+        JsonElement saved = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Multiple(
+            () => Assert.Equal(AssistantKey, saved["key"].GetString()),
+            () => Assert.Equal(mode, saved["mode"].GetString()));
+    }
+
+    private static async Task AssertAssistantAccessAsync(HttpClient client, bool allowed) {
+        JsonElement keys = await client.GetFromJsonAsync<JsonElement>(Visibility);
+        using HttpResponseMessage availability = await client.GetAsync(Assistant + "/availability");
+        availability.EnsureSuccessStatusCode();
+        JsonElement status = await availability.Content.ReadFromJsonAsync<JsonElement>();
+        using HttpResponseMessage chat = await client.GetAsync(Assistant);
+        Assert.Multiple(
+            () => Assert.Equal(allowed, keys["enabledFeatures"].EnumerateArray().Any(item => item.ValueEquals(AssistantKey))),
+            () => Assert.True(availability.Headers.CacheControl?.NoStore),
+            () => Assert.Single(status.EnumerateObject()),
+            () => Assert.Equal(allowed, status["enabled"].GetBoolean()),
+            () => Assert.Equal(allowed ? HttpStatusCode.OK : HttpStatusCode.Forbidden, chat.StatusCode));
+        if (allowed) {
+            JsonElement state = await chat.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Multiple(
+                () => Assert.True(state["enabled"].GetBoolean()),
+                () => Assert.False(state["canChat"].GetBoolean()));
+        }
+    }
 
     private static async Task<bool> IsTesterAsync(HttpClient administrator, string path) =>
         (await administrator.GetFromJsonAsync<JsonElement>(path)).GetProperty("isTester").GetBoolean();

@@ -12,12 +12,6 @@ import { assistantFromSdk } from './nutrition-assistant.mapper';
 export class NutritionAssistantService {
     private readonly sdk = createSdkConnection(NutritionAssistantSdk, environment.apiUrls.nutritionAssistant, inject(HttpClient));
 
-    public availability(): Observable<boolean> {
-        return this.sdk.client
-            .getNutritionAssistantAvailability({ version: this.sdk.version })
-            .pipe(map(response => response.enabled === true));
-    }
-
     public load(): Observable<AssistantState> {
         return this.sdk.client.getNutritionAssistant({ version: this.sdk.version }).pipe(map(assistantFromSdk));
     }
