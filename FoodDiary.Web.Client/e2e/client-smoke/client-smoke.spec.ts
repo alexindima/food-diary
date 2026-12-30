@@ -1922,6 +1922,9 @@ const DASHBOARD_WEEK_DAYS = 7;
 const DASHBOARD_SHORT_TREND_DAYS = 3;
 const DASHBOARD_TABLET_WIDTH = 1024;
 const DASHBOARD_TREND_SIDEBAR_BREAKPOINT = 720;
+const DASHBOARD_TREND_PHONE_HEIGHT = 221;
+const DASHBOARD_TREND_DIVIDER_GAP = 12;
+const DASHBOARD_TREND_DATE_INSET = 8;
 const DASHBOARD_TREND_MAX_COLUMN_WIDTH = 56;
 const DASHBOARD_WEEK_START_DAY = 13;
 const DASHBOARD_RECORDED_DAY = { calories: 1800, proteins: 100, fats: 60, carbs: 190, fiber: 20 };
@@ -2182,6 +2185,17 @@ async function expectMobileTrendGoalsAsync(page: Page, style: 'modern' | 'classi
     await expectTrendGoalPositionAsync(card, DASHBOARD_WEEK_DAYS, 'summary');
     await expectTrendGoalPositionAsync(card, DASHBOARD_SHORT_TREND_DAYS, 'line');
     await expectTrendGoalPositionAsync(card, DASHBOARD_WEEK_DAYS, 'summary');
+
+    const boundary = DASHBOARD_TREND_SIDEBAR_BREAKPOINT + 2 * DASHBOARD_PHONE_GUTTER;
+    for (const width of [boundary, boundary + 1, DASHBOARD_DESKTOP_START - 1, DASHBOARD_DESKTOP_WIDTH]) {
+        await page.setViewportSize({ width, height: 1000 });
+        if (width < DASHBOARD_DESKTOP_START) {
+            const plot = await dashboardBoundsAsync(card.locator('fd-ui-trend-chart'));
+            expect(Math.round(plot.height), `Logged trend height at ${width}px`).toBe(DASHBOARD_TREND_PHONE_HEIGHT);
+        }
+        await expectResponsiveDaySummaryAsync(card);
+        await expectNoHorizontalOverflowAsync(page);
+    }
 }
 
 async function expectCompactEmptyPulseAsync(page: Page): Promise<void> {
@@ -3364,6 +3378,13 @@ test.describe('dashboard nutrition trend geometry', () => {
                 const bars = chart.locator('.trend__column');
                 const labels = chart.locator('.trend__date strong');
                 await expect(bars).toHaveCount(days);
+                const selected = chart.locator('.trend__column[aria-pressed="true"]');
+                const column = await dashboardBoundsAsync(selected);
+                const date = await dashboardBoundsAsync(selected.locator('.trend__date strong'));
+                expect(column.y + column.height - date.y - date.height, 'Space below the selected date').toBeCloseTo(
+                    DASHBOARD_TREND_DATE_INSET,
+                    0,
+                );
                 for (let index = 0; index < days; index++) {
                     const bar = await dashboardBoundsAsync(bars.nth(index));
                     const label = await dashboardBoundsAsync(labels.nth(index));
@@ -5231,7 +5252,8 @@ async function expectResponsiveDaySummaryAsync(chart: Locator): Promise<void> {
     const container = await dashboardBoundsAsync(chart);
     const phone = (chart.page().viewportSize()?.width ?? DASHBOARD_DESKTOP_WIDTH) < DASHBOARD_DESKTOP_START;
     if (!phone && container.width > DASHBOARD_TREND_SIDEBAR_BREAKPOINT) {
-        expect(detail.x, 'wide cards place the day summary beside the chart').toBeGreaterThanOrEqual(bars.x + bars.width);
+        expect(detail.x - bars.x - bars.width, 'Space before the day divider').toBeCloseTo(DASHBOARD_TREND_DIVIDER_GAP, 0);
+        await expect(chart.locator('.nutrition-trend__details')).toHaveCSS('padding-inline-start', `${DASHBOARD_TREND_DIVIDER_GAP}px`);
         expect(detail.y).toBeLessThan(bars.y + bars.height);
     } else {
         expect(detail.y).toBeGreaterThanOrEqual(bars.y + bars.height);

@@ -2,14 +2,16 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { FIXTURE_USER_ID } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
-import { createClientApiResponse } from '../support/client-api-fixtures';
+import { createClientApiResponse, createDashboardSnapshot } from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 import { shoppingOverview } from '../support/shopping-list-fixtures';
 
 const contract = new OpenApiFixtures();
-const horizontalTolerance = 20;
+const defaultHorizontalTolerance = 20;
 const mobileViewport = { width: 390, height: 844 };
 const viewports = [{ width: 1440, height: 950 }, mobileViewport];
+const dashboardViewports = [...viewports, { width: 1024, height: 950 }];
+const dashboardWeekStart = 13;
 const lessonId = fixtureUuid('skeleton-lesson');
 const planId = '6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3';
 
@@ -17,6 +19,7 @@ type Section = {
     selector: string;
     placeholderSelector?: string;
     tolerance: number;
+    horizontalTolerance?: number;
     heightTolerance?: number;
     variableHeight?: boolean;
     desktopOnly?: boolean;
@@ -114,6 +117,18 @@ const scenarios: Scenario[] = [
     },
     {
         path: '/dashboard',
+        response: {
+            ...createDashboardSnapshot(),
+            // A real empty week still has selectable dates and the day's four nutrient controls.
+            weeklyCalories: Array.from({ length: 7 }, (_, index) => ({
+                date: `2026-04-${dashboardWeekStart + index}T00:00:00.000Z`,
+                calories: 0,
+                proteins: 0,
+                fats: 0,
+                carbs: 0,
+                fiber: 0,
+            })),
+        },
         sections: [
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
             { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 12 },
@@ -123,6 +138,20 @@ const scenarios: Scenario[] = [
                 placeholderSelector: '[data-skeleton="hydration"]',
                 tolerance: 48,
                 heightTolerance: 2,
+            },
+            {
+                selector: '.nutrition-trend',
+                placeholderSelector: '[data-skeleton="nutrition"] .nutrition',
+                tolerance: 48,
+                horizontalTolerance: 2,
+                heightTolerance: 2,
+            },
+            {
+                selector: '.nutrition-trend__range',
+                placeholderSelector: '[data-skeleton="nutrition"] .nutrition-heading > fd-skeleton',
+                tolerance: 48,
+                horizontalTolerance: 2,
+                variableHeight: true,
             },
         ],
     },
@@ -319,6 +348,7 @@ async function checkSectionAsync(body: Locator, section: Section, placeholder: B
         return;
     }
     const box = await measureAsync(body, section.selector);
+    const horizontalTolerance = section.horizontalTolerance ?? defaultHorizontalTolerance;
     for (const axis of ['x', 'y', 'width', 'height'] as const) {
         if (axis === 'height' && section.variableHeight === true) {
             continue;
@@ -360,6 +390,9 @@ async function checkMealDraftAsync(body: Locator, initial: Bounds): Promise<void
 }
 
 async function prepareSessionAsync(page: Page, path: string, uiStyle: string | null): Promise<void> {
+    if (path === '/dashboard') {
+        await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+    }
     const session = await installClientAuthApiAsync(page);
     session.authenticated = true;
     if (uiStyle !== null) {
@@ -405,7 +438,7 @@ const layouts = scenarios.flatMap(scenario => {
 });
 
 for (const { scenario, uiStyle } of layouts) {
-    for (const viewport of viewports) {
+    for (const viewport of scenario.path === '/dashboard' ? dashboardViewports : viewports) {
         const suffix = uiStyle === null ? '' : ` (${uiStyle})`;
         test(`loading layout matches ${scenario.path} at ${viewport.width}px${suffix}`, async ({ page }) => {
             await page.setViewportSize(viewport);

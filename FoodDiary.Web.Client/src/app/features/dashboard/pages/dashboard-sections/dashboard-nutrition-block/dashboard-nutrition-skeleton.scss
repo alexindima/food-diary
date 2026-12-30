@@ -4,68 +4,134 @@
 
 :host {
     display: block;
+    min-width: 0;
+    container-type: inline-size;
 }
 
 .nutrition {
     @include skeleton.panel;
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    gap: var(--fd-space-lg);
-    height: 27.25rem;
 }
 
 .nutrition-heading {
-    --range-width: 6.375rem;
-    grid-column: 1 / -1;
+    --range-width: #{trend.$range-width};
+    margin-bottom: var(--fd-space-card-content-gap);
+}
+
+.nutrition-period {
+    display: none;
+}
+
+.nutrition-content {
+    @include trend.content;
+}
+
+// Reserve the two text lines above the plot, including the line height around the glyphs.
+.nutrition-summary {
+    --period-height: calc(var(--fd-text-helper-size) * var(--fd-line-height-base));
+    --average-height: calc(var(--fd-text-metric-md-size) * var(--fd-text-metric-md-line-height));
+    min-height: calc(var(--period-height) + var(--fd-space-card-tight-gap) + var(--average-height));
+    justify-content: space-around;
+    margin-bottom: var(--fd-space-card-section-gap);
+}
+
+.nutrition-chart {
+    @include trend.chart;
+    display: block;
+}
+
+.nutrition-day {
+    @include trend.desktop-day;
+    display: flex;
+    flex-direction: column;
 }
 
 .nutrition-date {
     grid-template-columns: 45% 30%;
-    height: var(--fd-size-control-touch);
+    min-height: calc(var(--fd-text-body-xs-size) * var(--fd-line-height-base));
+}
+
+.nutrition-values {
+    @include trend.day-values;
+    display: grid;
+    align-items: center;
 }
 
 .nutrition-metrics {
+    @include trend.metrics;
     --metric-height: var(--fd-size-control-xxs);
-    padding-top: var(--fd-space-xxs);
-    border-top: var(--fd-border-subtle);
     grid-auto-rows: var(--fd-size-control-md);
     align-items: center;
+
+    @media (pointer: coarse) {
+        grid-auto-rows: var(--fd-size-control-touch);
+    }
+}
+
+@container (max-width: #{trend.$stacked-width}) {
+    .nutrition-day {
+        @include trend.stacked-day;
+    }
+
+    .nutrition-date {
+        min-height: var(--fd-size-control-sm);
+
+        @media (pointer: coarse) {
+            min-height: var(--fd-size-control-touch);
+        }
+    }
+
+    .nutrition-metrics {
+        @include trend.stacked-metrics;
+    }
 }
 
 @media #{variables.$media-phone} {
     .nutrition {
         @include trend.phone-card;
-        display: block;
-        height: auto;
     }
 
     .nutrition-heading {
-        --range-width: #{trend.$range-width};
         --title-height: calc(var(--fd-text-card-title-size) * var(--fd-text-card-title-line-height));
         --period-height: calc(var(--fd-text-helper-size) * var(--fd-text-body-sm-line-height));
-        height: calc(var(--title-height) + var(--fd-space-micro) + var(--period-height));
-        margin-bottom: var(--fd-space-xxs);
+        height: calc(var(--title-height) + var(--fd-space-card-tight-gap) + var(--period-height));
+        margin-bottom: var(--fd-space-card-inline-gap);
 
         > fd-skeleton {
             align-self: start;
-            margin-top: var(--range-offset);
+            margin-top: var(--fd-space-card-action-sm-bottom);
         }
     }
 
-    .nutrition-chart {
+    .nutrition-title {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
+    .nutrition-period {
         display: block;
-        height: trend.$empty-phone-chart-height;
+    }
+
+    .nutrition-summary,
+    .nutrition-values {
+        display: none;
+    }
+
+    .nutrition-chart {
+        --fd-trend-chart-height: #{trend.$empty-phone-chart-height};
     }
 
     .nutrition-day {
-        margin-top: var(--fd-space-card-inset-x);
-        border-top: var(--fd-border-default);
+        @include trend.stacked-day;
+        padding-top: 0;
+        gap: 0;
+    }
+
+    .nutrition-date {
+        min-height: var(--fd-size-control-touch);
     }
 
     .nutrition-metrics {
+        @include trend.stacked-metrics;
         @include trend.phone-metrics;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-auto-rows: var(--metric-height);
         padding-top: var(--metric-edge);
         row-gap: var(--metric-gap);

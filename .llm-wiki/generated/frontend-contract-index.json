@@ -64011,7 +64011,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-skeleton.html",
-      "occurrences": 7,
+      "occurrences": 10,
       "inputsUsed": [
         "height",
         "variant",

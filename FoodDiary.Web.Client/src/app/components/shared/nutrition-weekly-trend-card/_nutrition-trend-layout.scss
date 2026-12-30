@@ -1,26 +1,76 @@
-// The loading slot follows the empty period, including the date labels.
+@use 'variables' as variables;
+
+$stacked-width: 720px;
 $empty-phone-chart-height: 165px;
-$stacked-chart-height: 225px;
 $range-width: clamp(6.375rem, 33cqi, 8.5rem);
+
+@mixin content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-card-content-gap);
+
+    @media #{variables.$media-phone-up} {
+        @container (width > #{$stacked-width}) {
+            grid-template-columns: minmax(0, 1fr) clamp(224px, 33%, 280px);
+            column-gap: var(--fd-space-card-section-gap);
+        }
+    }
+}
+
+// A phone always stacks the day below the plot, even when its container exceeds 720px.
+@mixin chart {
+    --fd-trend-chart-height: 280px;
+
+    @container (max-width: #{$stacked-width}) {
+        --fd-trend-chart-height: 225px;
+    }
+
+    @media #{variables.$media-phone} {
+        --fd-trend-chart-height: 221px;
+    }
+}
+
+@mixin desktop-day {
+    padding-inline-start: var(--fd-space-card-section-gap);
+    border-inline-start: var(--fd-border-default);
+    gap: var(--fd-space-card-item-gap);
+}
+
+@mixin stacked-day {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-top: var(--fd-border-default);
+    padding-top: var(--fd-space-card-section-gap);
+}
+
+@mixin metrics {
+    display: grid;
+    gap: var(--fd-space-card-inline-gap);
+    padding-top: var(--fd-space-card-item-gap);
+    border-top: var(--fd-border-subtle);
+}
+
+@mixin stacked-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fd-space-card-item-gap);
+}
 
 @mixin phone-card {
     // The toggle paints a 32px track inside a 44px target. Keep the title in place.
     --range-inset: calc((var(--fd-size-control-touch) - var(--fd-size-control-sm)) / 2);
-    --range-offset: calc(var(--fd-space-card-inset-y) - var(--range-inset));
     padding: var(--range-inset) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);
 }
 
 @mixin phone-metrics {
     // Each row contributes half the gap. Keep the remaining touch area at the outer edge.
     --metric-height: var(--fd-size-control-sm);
-    --metric-gap: var(--fd-space-xxs);
+    --metric-gap: var(--fd-space-card-inline-gap);
     --metric-edge: calc(var(--fd-size-control-md) - var(--metric-height) - var(--metric-gap) / 2);
 }
 
-@mixin phone-chart {
-    --fd-trend-chart-height: 280px;
-
-    @container (max-width: 720px) {
-        --fd-trend-chart-height: calc(#{$stacked-chart-height} - var(--fd-space-xxs));
+@mixin day-values {
+    min-height: calc(var(--fd-text-metric-lg-size) * var(--fd-text-metric-lg-line-height) + var(--fd-space-card-inline-gap) + 1.25rem);
+    @container (max-width: #{$stacked-width}) {
+        min-height: var(--fd-size-control-xxs);
     }
 }

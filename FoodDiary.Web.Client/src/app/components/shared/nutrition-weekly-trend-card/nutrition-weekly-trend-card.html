@@ -5,7 +5,7 @@
     [class.nutrition-trend--interactive]="interactive()"
     [attr.aria-label]="'NUTRITION_TREND.TITLE' | translate"
 >
-    <div class="nutrition-trend__header fd-row fd-align-center fd-gap-xs" [class.fd-card-stacked-heading]="interactive()">
+    <div class="nutrition-trend__header fd-row fd-align-center" [class.fd-card-stacked-heading]="interactive()">
         <div class="nutrition-trend__back" [hidden]="!activeNutrient()">
             <fd-ui-button
                 class="nutrition-trend__reset"
@@ -51,11 +51,11 @@
         <div class="nutrition-trend__content nutrition-trend__content--interactive">
             <div class="nutrition-trend__chart">
                 <div
-                    class="nutrition-trend__summary fd-row fd-justify-between fd-gap-xs"
+                    class="nutrition-trend__summary fd-row fd-justify-between"
                     [class.nutrition-trend__summary--empty]="!mean.count"
                     [class.nutrition-trend__summary--on-line]="onLine"
                 >
-                    <div class="fd-stack fd-gap-micro">
+                    <div class="nutrition-trend__period-summary fd-stack">
                         <div class="nutrition-trend__period-detail fd-ui-text-muted">{{ periodLabel }}</div>
                         <div class="nutrition-trend__average">
                             <strong class="nutrition-trend__average-value">{{ mean.label ?? '—' }}</strong>
@@ -138,7 +138,7 @@
                 [class.nutrition-trend__insight--positive]="insight.tone === 'positive'"
                 [class.nutrition-trend__insight--neutral]="insight.tone === 'neutral'"
             >
-                <div class="nutrition-trend__insight-heading fd-row fd-gap-sm">
+                <div class="nutrition-trend__insight-heading fd-row">
                     <span class="nutrition-trend__insight-icon fd-place-center"><fd-ui-icon [name]="insight.icon" /></span>
                     <h3 class="fd-ui-action-text">{{ insight.title }}</h3>
                 </div>

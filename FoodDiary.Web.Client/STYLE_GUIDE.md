@@ -216,7 +216,7 @@ Use the existing card tokens before defining a new role. Cards share the same sp
 - Use `--fd-space-card-section-gap` where a stable interval separates groups. Use `--fd-space-card-compact-gap` for intervals that shrink on phones. Compose two gaps with addition or subtraction when an adjacent control already contributes part of an inset.
 - Use the matching `--fd-space-card-action-*-bottom` for a centered surface inside a larger touch target. Keep calculations in `fd-card-action-insets` alongside the variables they depend on.
 - Keep geometry specific to an illustration, plot or timer with the component. Share the layout with its loading placeholder. Reserve global theme tokens for reusable roles.
-- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, fasting and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
+- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, nutrition trend, fasting and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
 
 ### Meal entry spacing
 
@@ -238,6 +238,10 @@ Use compact card padding and the compact gap above the desktop action. Keep the 
 The chart and skeleton share `stacked-chart.spacing` and `stacked-chart.layout`. Resolve container units and percentages against the consuming grid. Keep the plot inset at half the slider thumb width. The summary owns the body height shared by data, details and placeholders. The pulse owns its trace height. Hints use shared spacing because the overlay renders outside the card.
 
 Compare both styles on phones and desktop with zero, one and several meals. Include the nutrient details, the loading state and the transition at 768px.
+
+### Dashboard nutrition trend
+
+Share the plot, column layout and period switch width with the empty-week placeholder through `_nutrition-trend-layout.scss`. Use the same card section gap on both sides of the vertical divider. Place the day below the plot on phones and in desktop cards up to 720 px wide. The 720 px container boundary must not change the height of a phone plot. Check both styles at 736, 737 and 767 px and compare loading with the empty week on narrow and wide desktop cards.
 
 ### Dashboard fasting card spacing
 

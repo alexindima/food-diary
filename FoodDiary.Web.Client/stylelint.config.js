@@ -139,12 +139,32 @@ export default {
         {
             files: [
                 'src/app/components/shared/day-nutrition-summary/**/*.scss',
+                'src/app/components/shared/nutrition-weekly-trend-card/**/*.scss',
                 'src/app/features/dashboard/components/hydration-card/**/*.scss',
                 'src/app/features/dashboard/components/meal-timeline/**/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/*.scss',
             ],
             rules: cardSpacing(),
+        },
+        {
+            // Center the period switch inside its phone touch target.
+            files: ['src/app/components/shared/nutrition-weekly-trend-card/_nutrition-trend-layout.scss'],
+            rules: cardSpacing(['--range-inset']),
+        },
+        {
+            files: ['src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.scss'],
+            rules: cardSpacing(['--range-inset', '--back-offset', '--legend-inset']),
+        },
+        {
+            // Keep nutrient surfaces compact within their larger touch targets.
+            files: ['src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.scss'],
+            rules: cardSpacing(['--metric-offset', '--surface-top', '--surface-bottom'], true),
+        },
+        {
+            files: ['src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-skeleton.scss'],
+            rules: cardSpacing(['--metric-edge', '--metric-gap']),
         },
         {
             // The shared layout accounts for the space around a centered meal marker.

@@ -71,10 +71,12 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
 
 for (const { directory, recursive } of [
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
+    { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
     { directory: 'features/dashboard/components/hydration-card', recursive: true },
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-nutrition-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-summary-block', recursive: false },
 ]) {
     const root = join(app, directory);
@@ -93,6 +95,7 @@ for (const { directory, recursive } of [
                     'margin: calc(var(--fd-space-card-header-gap) - 4px);',
                     'padding: calc(var(--fd-space-card-item-gap) + var(--fd-space-xxs));',
                     'gap: var(--fd-space-meal-entry-content-gap);',
+                    'gap: var(--fd-space-nutrition-trend-chart-gap);',
                     'gap: var(--fd-space-fasting-section-gap);',
                     'gap: var(--fd-space-day-summary-inline-gap);',
                     'padding-block: var(--fd-space-sm);',
@@ -148,6 +151,32 @@ test('only the owning card can use chart and progress geometry for spacing', asy
     await checkSpacingCases(pulse, [], [plot, track]);
 });
 
+test('nutrition trend geometry is limited to the range control, day and placeholder that consume it', async () => {
+    const trend = join(app, 'components/shared/nutrition-weekly-trend-card');
+    const skeleton = join(app, 'features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-skeleton.scss');
+    const range = 'padding: var(--range-inset) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);';
+    const back = 'margin-block: var(--back-offset);';
+    const legend = 'padding-inline-start: var(--legend-inset);';
+    const surface = 'padding-block: calc(var(--surface-top) + var(--fd-space-card-inline-gap));';
+    const metrics = ['padding-top: var(--metric-edge);', 'row-gap: var(--metric-gap);'];
+    await checkSpacingCases(
+        join(trend, '_nutrition-trend-layout.scss'),
+        [range, '--metric-gap: var(--fd-space-card-inline-gap);'],
+        ['--metric-gap: var(--fd-space-xxs);', back, legend, surface],
+    );
+    await checkSpacingCases(
+        join(trend, 'nutrition-weekly-trend-card.scss'),
+        [back, legend, 'margin-block-start: calc(var(--fd-space-card-action-sm-bottom) - var(--range-inset));'],
+        [surface, ...metrics],
+    );
+    await checkSpacingCases(
+        join(trend, 'nutrition-trend-day.scss'),
+        [surface, 'inset-block: var(--surface-top) var(--surface-bottom);', 'margin-bottom: var(--metric-offset);'],
+        ['inset-block: var(--surface-top) 2px;', range, back, legend],
+    );
+    await checkSpacingCases(skeleton, metrics, [range, back, legend, surface]);
+});
+
 test('meal rows and their placeholder share the rail gap while geometry stays scoped to its owner', async () => {
     const timeline = join(app, 'features/dashboard/components/meal-timeline');
     const skeleton = join(app, 'features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.scss');
@@ -185,7 +214,7 @@ test('card spacing is defined once without widget-specific theme aliases', async
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
     assert.doesNotMatch(
         tokens,
-        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting)|hydration)-[\w-]+:/,
+        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting|nutrition)|nutrition-(?:weekly-)?trend|hydration)-[\w-]+:/,
     );
 });
 
