@@ -10,7 +10,7 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 131,
+    "selectorUnreferencedComponents": 132,
     "routedStandaloneComponents": 80,
     "componentsWithoutDirectSpecs": 261,
     "criticalSymbolsWithoutTestReferences": 69,
@@ -1687,6 +1687,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-publication-dialog/recipe-publication-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-publication-dialog/recipe-publication-dialog.html",
       "specPath": null
+    },
+    {
+      "class": "RecipeWeightDialogComponent",
+      "selector": "fd-recipe-weight-dialog",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.spec.ts"
     },
     {
       "class": "AiConsentDialogComponent",
@@ -8723,6 +8731,10 @@
           "type": ""
         },
         {
+          "name": "addToPlan",
+          "type": ""
+        },
+        {
           "name": "favorite",
           "type": ""
         },
@@ -8732,6 +8744,10 @@
         },
         {
           "name": "edit",
+          "type": ""
+        },
+        {
+          "name": "weigh",
           "type": ""
         },
         {

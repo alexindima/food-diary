@@ -13,6 +13,12 @@ export class RecipeServingWeightService {
     private observationRevision = 0;
 
     public loadServingMass(recipe: Recipe): Observable<ServingMassResult> {
+        // A saved entry must never inherit a later yield, including a cached one.
+        if (recipe.snapshotTotalGrams !== undefined) {
+            const grams = recipe.snapshotTotalGrams;
+            return of(servingMassFromObservation(grams !== null && recipe.servings > 0 ? grams / recipe.servings : null));
+        }
+
         if (recipe.id.length === 0) {
             return of(UNKNOWN_SERVING_MASS);
         }

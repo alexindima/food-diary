@@ -3102,21 +3102,21 @@
       "name": "SnapshotCaloriesPerBase",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "health",
       "name": "ProductCaloriesPerBase",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 28
+      "line": 29
     },
     {
       "category": "health",
       "name": "RecipeTotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 39
+      "line": 40
     },
     {
       "category": "health",
@@ -3130,7 +3130,7 @@
       "name": "CookedWeightGrams",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
-      "line": 77
+      "line": 84
     },
     {
       "category": "health",
@@ -6196,14 +6196,14 @@
       "name": "SnapshotCaloriesPerBase",
       "type": "double?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 36
+      "line": 37
     },
     {
       "category": "health",
       "name": "Calories",
       "type": "double?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 163
+      "line": 171
     },
     {
       "category": "health",
@@ -11950,14 +11950,14 @@
       "name": "ProductImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 25
+      "line": 26
     },
     {
       "category": "privateContent",
       "name": "RecipeImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
-      "line": 37
+      "line": 38
     },
     {
       "category": "privateContent",
@@ -11985,7 +11985,7 @@
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
-      "line": 77
+      "line": 84
     },
     {
       "category": "privateContent",

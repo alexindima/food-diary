@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5803,
-    "symbols": 5791,
+    "sourceFiles": 5804,
+    "symbols": 5792,
     "interfaceImplementationLinks": 268,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2926,
+      "class": 2927,
       "enum": 90,
       "interface": 531,
       "record": 2070,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2602,
+      "Other": 2603,
       "Query": 363,
       "QueryHandler": 271,
       "ReadModelRepository": 33,
@@ -30137,6 +30137,13 @@
       "line": 15
     },
     {
+      "name": "RecipePublicationPreviewReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Application/Services/RecipePublicationPreviewReader.cs",
+      "line": 18
+    },
+    {
       "name": "RecipeStepAppender",
       "kind": "class",
       "role": "Other",
@@ -42941,7 +42948,7 @@
       "implementation": "RecipePublicationApplier",
       "lifetime": "Scoped",
       "path": "Modules/Recipes/Application/DependencyInjection.cs",
-      "line": 22
+      "line": 23
     },
     {
       "service": "IUsdaCatalogReadService",

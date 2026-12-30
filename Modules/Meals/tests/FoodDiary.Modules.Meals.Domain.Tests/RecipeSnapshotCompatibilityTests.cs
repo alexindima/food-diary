@@ -11,6 +11,28 @@ namespace FoodDiary.Modules.Meals.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class RecipeSnapshotCompatibilityTests {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void RecipeWeight_IsCopiedWithTheServingAndInvalidReplacementsAreAtomic(double invalidWeight) {
+        var meal = Meal.Create(UserId.New(), DateTime.UtcNow);
+        var recipe = Recipe.Create(meal.UserId, "Recipe", servings: 2);
+        MealItem original = meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        original.ApplyRecipeSnapshot("Soup", imageUrl: null, 2, 250, 0, 0, 0, 0, 0, totalGrams: 413.5);
+        MealItem copy = meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(0.5));
+        copy.CopySourceAndSnapshotFrom(original);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            copy.ApplyRecipeSnapshot("Other", imageUrl: null, 2, 300, 0, 0, 0, 0, 0, totalGrams: invalidWeight));
+
+        Assert.Equal(206.75, copy.SnapshotRecipeGramsPerServing);
+        Assert.Equal("Soup", copy.SnapshotName);
+        Assert.Equal(125, copy.SnapshotCaloriesPerBase);
+        Assert.Equal(0.5, copy.Amount);
+    }
+
     [Fact]
     public void ApplyRecipeSnapshot_ReplacesCopiedAiNutritionWithPerServingTotalsAndClearsSourceOnBarcodeScan() {
         DateTime recognizedAt = new(2026, 5, 1, 12, 30, 0, DateTimeKind.Utc);

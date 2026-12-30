@@ -19,6 +19,8 @@ export type Recipe = {
     unknownNutrients?: string[] | null;
     revision?: string | null;
     servingRevision?: string | null;
+    /** Present only on diary snapshots. Null means the original weight was unknown. */
+    snapshotTotalGrams?: number | null;
     language?: string;
     languageConfirmed?: boolean;
     id: RecipeId;

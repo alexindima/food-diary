@@ -33,18 +33,32 @@ internal static class MealManualItemAppender {
 
         // The HTTP input has no row ID. Match unchanged manual lines once each, including duplicates.
         // Only rows loaded from this meal are eligible, never data supplied by the client.
-        var retained = meal.Items
+        MealItem[] manual = [.. meal.Items
             .Where(item => item.Origin == MealItemOrigin.Manual && item.SourceAiItemId is null && item.HasNutritionSnapshot)
-            .OrderBy(item => item.Id.Value)
+            .OrderBy(item => item.Id.Value)];
+        var retained = manual
             .GroupBy(item => (item.ProductId?.Value, item.RecipeId?.Value, item.Amount))
             .ToDictionary(group => group.Key, group => new Queue<MealItem>(group));
+        // Two servings of the same recipe can belong to different yields, even at the same quantity.
+        (MealItem Item, string Revision)[] recipes = [.. manual
+            .Where(item => item.RecipeId.HasValue && item.ProductId is null)
+            .Select(item => (Item: item, Revision: RecipeServingRevision.Create(item.RecipeId!.Value.Value, 1,
+                item.SnapshotCaloriesPerBase, item.SnapshotProteinsPerBase, item.SnapshotFatsPerBase,
+                item.SnapshotCarbsPerBase, item.SnapshotFiberPerBase, item.SnapshotAlcoholPerBase,
+                item.SnapshotUnknownNutrients, item.SnapshotRecipeGramsPerServing)))];
+        var byRevision = recipes.GroupBy(row => (row.Item.RecipeId!.Value.Value, row.Item.Amount, row.Revision))
+            .ToDictionary(group => group.Key, group => new Queue<MealItem>(group.Select(row => row.Item)));
         HashSet<MealItem> removed = [.. meal.Items];
         bool Retain(MealItemInput input, double amount) {
-            if (!retained.TryGetValue((input.ProductId, input.RecipeId, amount), out Queue<MealItem>? matches) ||
-                !matches.TryDequeue(out MealItem? existing)) {
-                return false;
+            Queue<MealItem>? matches = input is { RecipeId: { } id, ProductId: null, ExpectedRecipeRevision: { } revision }
+                ? byRevision.GetValueOrDefault((id, amount, revision))
+                : retained.GetValueOrDefault((input.ProductId, input.RecipeId, amount));
+            while (matches is not null && matches.TryDequeue(out MealItem? existing)) {
+                if (removed.Remove(existing)) {
+                    return true;
+                }
             }
-            return removed.Remove(existing);
+            return false;
         }
 
         // Give exact matches first choice, independent of input order. Older clients convert
@@ -67,14 +81,9 @@ internal static class MealManualItemAppender {
 
         // A historical serving is stored per portion. A quantity edit can reuse that exact
         // snapshot only within this meal, once per unmatched original line.
-        var snapshots = removed
-            .Where(item => item.Origin == MealItemOrigin.Manual && item.SourceAiItemId is null &&
-                item.RecipeId.HasValue && item.HasNutritionSnapshot)
-            .OrderBy(item => item.Id.Value)
-            .GroupBy(item => RecipeServingRevision.Create(item.RecipeId!.Value.Value, 1, item.SnapshotCaloriesPerBase,
-                item.SnapshotProteinsPerBase, item.SnapshotFatsPerBase, item.SnapshotCarbsPerBase, item.SnapshotFiberPerBase,
-                item.SnapshotAlcoholPerBase, item.SnapshotUnknownNutrients, totalGrams: null), StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => new Queue<MealItem>(group), StringComparer.Ordinal);
+        var snapshots = recipes.Where(row => removed.Contains(row.Item))
+            .GroupBy(row => row.Revision, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => new Queue<MealItem>(group.Select(row => row.Item)), StringComparer.Ordinal);
         List<MealItemInput> newLines = [];
         foreach (MealItemInput input in added) {
             if (IsManual(input) && input.RecipeId.HasValue && input.ProductId is null &&

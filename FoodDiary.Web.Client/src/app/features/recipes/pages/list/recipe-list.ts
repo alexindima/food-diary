@@ -61,6 +61,8 @@ import { RECIPE_LIST_QUERY_STATE } from '../../lib/list/recipe-list-query-state'
 import { RecipeListRouteStateFacade } from '../../lib/list/recipe-list-route-state.facade';
 import { RecipeListFacade } from '../../lib/recipe-list.facade';
 import type { RecipeCardViewModel } from '../../lib/recipe-list.types';
+import { injectRecipePlan } from '../../lib/recipe-plan';
+import { injectRecipeWeight } from '../../lib/recipe-weight';
 import { RECIPE_LIST_TOUR } from './recipe-list-tour';
 
 function firstQueryValue(value: string | string[] | undefined): string | undefined {
@@ -111,6 +113,12 @@ export class RecipeListComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly searchDebounceMs = inject(APP_SEARCH_DEBOUNCE_MS);
+    protected readonly openPlan = injectRecipePlan(() => {
+        this.reloadCurrentPage();
+    });
+    protected readonly openWeight = injectRecipeWeight(() => {
+        this.reloadCurrentPage();
+    });
 
     public readonly page = input(undefined, { transform: firstQueryValue });
     public readonly search = input(undefined, { transform: firstQueryValue });
@@ -360,7 +368,13 @@ export class RecipeListComponent {
     private onDetailClosed(result: RecipeDetailActionResult, recipe: Recipe, favoriteChanged: boolean): void {
         if (result.action === 'Duplicate' || result.action === 'Edit') {
             this.rememberScroll();
-        } else if (favoriteChanged || result.favoriteChanged || result.action === 'FavoriteChanged') {
+        } else if (
+            favoriteChanged ||
+            result.favoriteChanged ||
+            result.action === 'FavoriteChanged' ||
+            result.action === 'PlanChanged' ||
+            result.action === 'WeightChanged'
+        ) {
             this.reloadCurrentPage();
         }
         const { search, scope } = this.searchModel();

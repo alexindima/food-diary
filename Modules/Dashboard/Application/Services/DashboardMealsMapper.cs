@@ -70,6 +70,7 @@ internal static class DashboardMealsMapper {
             item.ProductQualityGrade,
             item.SourceAiItemId,
             item.Origin) {
+            RecipeTotalGrams = item.RecipeTotalGrams,
             ProductMeasurementRevision = item.ProductMeasurementRevision,
             UnknownNutrients = item.UnknownNutrients,
         };

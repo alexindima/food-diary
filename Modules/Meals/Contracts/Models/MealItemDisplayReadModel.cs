@@ -29,6 +29,7 @@ public sealed record MealItemDisplayReadModel(
     double? RecipeTotalAlcohol,
     Guid? SourceAiItemId,
     string Origin) {
+    public double? RecipeTotalGrams { get; init; }
     public int? ProductMeasurementRevision { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
 }

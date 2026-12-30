@@ -46,7 +46,9 @@ public partial class MealsFeatureTests {
     public async Task PlannedMeal_UsesLocalDayAndHistoricalServingAfterRecipeChangeAsync(
         string timeZone, int day, int utcDay, int utcHour, int utcMinute) {
         var user = User.Create("diary@example.com", "hash");
-        var recipe = new RecipeNutritionSnapshot(RecipeId.New(), "Lunch", ImageUrl: null, 2, 400, 22, 20, 10, 4, 0, ProductNutrient.None, "v1");
+        var recipe = new RecipeNutritionSnapshot(RecipeId.New(), "Lunch", ImageUrl: null, 2, 400, 22, 20, 10, 4, 0, ProductNutrient.None, "v1") {
+            TotalGrams = 481.5,
+        };
         var date = new DateOnly(2026, 3, day);
         var planMealId = Guid.NewGuid();
         IPlannedMealReader planned = Substitute.For<IPlannedMealReader>();
@@ -75,10 +77,11 @@ public partial class MealsFeatureTests {
             () => Assert.Equal(new DateTime(2026, 3, utcDay, utcHour, utcMinute, 0, DateTimeKind.Utc), saved.Date),
             () => Assert.Equal(date, saved.SourcePlanDate),
             () => Assert.Equal(planMealId, saved.SourcePlanMealId),
+            () => Assert.Equal(240.75, Assert.Single(saved.Items).SnapshotRecipeGramsPerServing),
             () => Assert.Equal(200, result.Value.CaloriesPerServing),
             () => Assert.Equal(300, saved.TotalCalories));
 
-        recipe = recipe with { ServingRevision = "v2", TotalCalories = 800, TotalProteins = 50, TotalFats = 35, TotalCarbs = 75 };
+        recipe = recipe with { ServingRevision = "v2", TotalGrams = 600, TotalCalories = 800, TotalProteins = 50, TotalFats = 35, TotalCarbs = 75 };
         repository.GetByIdAsync(saved.Id, user.Id, includeItems: true, asTracking: true, CancellationToken.None).Returns(saved);
         var edit = new UpdatePlannedMealCommandHandler(CreateCurrentUserAccessService(user), repository, repository, nutrition);
         var update = new UpdatePlannedMealCommand(user.Id.Value, saved.Id.Value, result.Value.Revision, 0.5);
@@ -86,6 +89,7 @@ public partial class MealsFeatureTests {
         ResultAssert.Success(changed);
         Assert.Multiple(
             () => Assert.Equal(100, saved.TotalCalories),
+            () => Assert.Equal(240.75, Assert.Single(saved.Items).SnapshotRecipeGramsPerServing),
             () => Assert.Equal(200, changed.Value.CaloriesPerServing),
             () => Assert.Equal(11, changed.Value.ProteinsPerServing),
             () => Assert.Equal(10, changed.Value.FatsPerServing),

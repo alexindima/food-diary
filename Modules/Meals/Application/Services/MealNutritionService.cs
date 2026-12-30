@@ -98,7 +98,8 @@ public sealed class MealNutritionService(
                     recipe.TotalCarbs,
                     recipe.TotalFiber,
                     recipe.TotalAlcohol,
-                    recipe.UnknownNutrients);
+                    recipe.UnknownNutrients,
+                    recipe.TotalGrams);
             }
         }
     }

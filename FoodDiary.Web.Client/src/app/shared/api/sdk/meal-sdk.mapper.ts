@@ -213,6 +213,7 @@ class MealResponseNormalizer {
             ...base,
             id: entityId<'recipe'>(this.withDefault(response.recipeId, '')),
             servingRevision: response.recipeServingRevision,
+            snapshotTotalGrams: response.recipeTotalGrams ?? null,
             unknownNutrients: response.unknownNutrients,
             name: this.withDefault(response.recipeName, ''),
             imageUrl: this.toNullable(response.recipeImageUrl),

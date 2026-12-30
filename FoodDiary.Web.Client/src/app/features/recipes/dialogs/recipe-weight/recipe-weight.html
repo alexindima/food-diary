@@ -1,0 +1,74 @@
+<fd-ui-dialog size="sm" bodyScrollInset="edge" [title]="'RECIPE_MANAGE.EDITOR.WEIGHT' | translate" [disableClose]="editor.saving()">
+    @if (editor.source.isLoading()) {
+        <div class="fd-stack fd-gap-md" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
+            <fd-skeleton width="60%" />
+            <fd-skeleton variant="rect" height="var(--fd-size-control-lg)" />
+            <fd-skeleton width="40%" />
+        </div>
+    } @else if (editor.unavailable(); as error) {
+        <p role="alert">{{ error | translate }}</p>
+    } @else if (editor.recipe(); as dish) {
+        <div class="fd-stack fd-gap-md">
+            <div class="fd-stack fd-gap-xs">
+                <strong class="fd-ui-card-title">{{ dish.name }}</strong>
+                <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'RECIPE_MANAGE.EDITOR.WEIGH' | translate }}</span>
+            </div>
+            <fd-ui-input
+                type="number"
+                step="any"
+                [localizedNumber]="true"
+                [formField]="editor.weight"
+                [label]="'RECIPE_MANAGE.EDITOR.WEIGHT' | translate"
+                [suffixText]="'GENERAL.UNITS.G' | translate"
+                [error]="
+                    editor.invalid() && (editor.weight().dirty() || editor.weight().touched())
+                        ? ('RECIPE_MANAGE.QUICK_WEIGHT.ERROR' | translate)
+                        : null
+                "
+                (keydown.enter)="$event.preventDefault(); editor.save()"
+            />
+            <div class="fd-row fd-wrap fd-gap-xs fd-justify-between fd-ui-body-sm" aria-live="polite">
+                <span>{{ 'RECIPE_MANAGE.QUICK_WEIGHT.COUNT' | translate }} · {{ dish.servings }}</span>
+                @if (editor.perServing(); as portion) {
+                    <strong
+                        >{{ 'RECIPE_MANAGE.EDITOR.PER' | translate }} · {{ portion | localizedNumber: editor.locale() : 0 : 2 }}
+                        {{ 'GENERAL.UNITS.G' | translate }}</strong
+                    >
+                }
+            </div>
+            @if (editor.stale()) {
+                <span role="alert">{{ 'RECIPE_DETAIL.VERSION_CHANGED' | translate }}</span>
+            } @else if (editor.moderated()) {
+                <span class="fd-ui-caption fd-ui-text-muted">{{ 'RECIPE_MANAGE.QUICK_WEIGHT.MODERATION' | translate }}</span>
+            }
+        </div>
+    }
+    <div fdUiDialogFooter class="fd-row fd-justify-end fd-gap-xs">
+        <fd-ui-button
+            type="button"
+            variant="secondary"
+            fill="ghost"
+            [disabled]="editor.saving()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="editor.dialog.close()"
+        >
+            {{ 'COMMON.CANCEL' | translate }}
+        </fd-ui-button>
+        @if (editor.source.error() || editor.stale()) {
+            <fd-ui-button type="button" variant="primary" (click)="editor.stale.set(false); editor.source.reload()">{{
+                'RECIPE_MANAGE.QUICK_WEIGHT.RELOAD' | translate
+            }}</fd-ui-button>
+        } @else if (!editor.unavailable()) {
+            <fd-ui-button
+                type="button"
+                appearance="brand-action"
+                [loading]="editor.saving()"
+                [disabled]="editor.invalid() || editor.unchanged()"
+                [disabledReason]="(editor.invalid() ? 'DISABLED_HINTS.FORM_INVALID' : 'RECIPE_MANAGE.EDITOR.WEIGH') | translate"
+                (click)="editor.save()"
+            >
+                {{ 'COMMON.SAVE' | translate }}
+            </fd-ui-button>
+        }
+    </div>
+</fd-ui-dialog>

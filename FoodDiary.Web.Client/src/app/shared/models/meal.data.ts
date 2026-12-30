@@ -199,6 +199,7 @@ export type MealItemResponseDto = {
     recipeName?: string | null;
     recipeImageUrl?: string | null;
     recipeServings?: number | null;
+    recipeTotalGrams?: number | null;
     recipeTotalCalories?: number | null;
     recipeTotalProteins?: number | null;
     recipeTotalFats?: number | null;

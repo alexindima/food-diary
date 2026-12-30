@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
@@ -18,6 +18,7 @@ import type { RecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-n
 export class RecipeDetailSummaryComponent {
     protected readonly locale = injectCurrentLanguage();
     public readonly recipe = input.required<Recipe>();
+    public readonly weigh = output();
     public readonly detail = input.required<RecipeDetailViewModel>();
     protected readonly gramsPerServing = computed(() => {
         const { cookedWeightGrams, servings } = this.recipe();

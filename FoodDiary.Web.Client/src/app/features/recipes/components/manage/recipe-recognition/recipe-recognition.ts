@@ -35,7 +35,7 @@ export class RecipeRecognitionComponent {
     public readonly draftRecognized = output<RecipeImportResult>();
     public readonly sourceUrlSuggested = output<string>();
     public readonly busyChanged = output<boolean>();
-    protected readonly reviewKeys = signal<string[]>([]);
+    public readonly reviewKeys = input<readonly string[]>([]);
     protected readonly videoFile = signal<File | null>(null);
     private readonly pasteRequest = linkedSignal<string, symbol | null>({
         source: () => this.sourceUrl()(),
@@ -78,7 +78,6 @@ export class RecipeRecognitionComponent {
         if (this.stepPhotosUploading()()) {
             return;
         }
-        this.reviewKeys.set([]);
         const recognition = this.facade.recognizeAsync(this.sourceUrl()(), this.text(), this.videoMode(), this.videoFile());
         // An admitted recognition holds the source through the first asynchronous access check.
         if (this.facade.busy()) {
@@ -86,14 +85,6 @@ export class RecipeRecognitionComponent {
         }
         const draft = await recognition;
         if (draft !== null) {
-            const keys = ['RECIPE_MANAGE.IMPORT.REVIEW_HINT'];
-            if (draft.servings === null) {
-                keys.push('RECIPE_MANAGE.IMPORT.SERVINGS_HINT');
-            }
-            if (draft.steps.length === 0) {
-                keys.push('RECIPE_MANAGE.IMPORT.STEPS_HINT');
-            }
-            this.reviewKeys.set(keys);
             this.draftRecognized.emit(draft);
         }
     }

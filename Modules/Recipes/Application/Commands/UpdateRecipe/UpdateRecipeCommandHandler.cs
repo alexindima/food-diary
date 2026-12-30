@@ -30,7 +30,8 @@ public sealed class UpdateRecipeCommandHandler(
     IProductMeasurementReadService productLookupService,
     IRecipeLookupService recipeLookupService,
     IRecipeMutationTransactionRunner transactionRunner,
-    IRecipePublicationQueue? publicationQueue = null)
+    IRecipePublicationQueue? publicationQueue = null,
+    RecipePublicationPreviewReader? previewReader = null)
     : ICommandHandler<UpdateRecipeCommand, Result<RecipeModel>> {
     public Task<Result<RecipeModel>> Handle(UpdateRecipeCommand command, CancellationToken cancellationToken) =>
         transactionRunner.ExecuteAsync(
@@ -122,6 +123,12 @@ public sealed class UpdateRecipeCommandHandler(
         if (command.Steps is null) {
             // A proposed recipe starts as a fresh aggregate. Keep the exact draft the author saw.
             IReadOnlyList<RecipeStepInput> retained = (existing ?? RecipePublicationDraft.Capture(values.Recipe)).Change.Steps ?? [];
+            // A partial patch did not supply steps for the request's normal access and revision checks.
+            Result access = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
+                retained, values.RecipeId, values.UserId, productLookupService, recipeLookupService, cancellationToken);
+            if (access.IsFailure) {
+                return Result.Failure<RecipeModel>(access.Error);
+            }
             command = command with { Steps = retained };
             IImageAssetAccessService retainedImages = await RecipeImageAssetResolver.PrepareAsync(
                 imageAssetAccessService, values.UserId, cover: null, gallery: null, retained, cancellationToken);
@@ -162,8 +169,8 @@ public sealed class UpdateRecipeCommandHandler(
             state = await queue.StageAsync(recipe.Id, recipe.UserId, changeJson, content, cancellationToken);
             state = state with { ChangeJson = changeJson };
         }
-        return Result.Success(RecipePublicationDraft.WithPublication(
-            recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state));
+        return Result.Success(await RecipePublicationDraft.WithOwnerPreviewAsync(
+            recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state, values.UserId, previewReader, cancellationToken));
     }
 
     private static async Task<Result> ApplyChangesAsync(

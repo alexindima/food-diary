@@ -14,6 +14,28 @@ import { RecipeLibraryCardComponent } from './recipe-library-card';
 import { RecipeListResultsComponent } from './recipe-list-results';
 
 describe('RecipeListResultsComponent', () => {
+    it('hides both time labels until a duration is known, including in compact view', () => {
+        const { fixture } = setupComponent({ recentCount: 0, allCount: 1 });
+        const host = fixture.nativeElement as HTMLElement;
+        const hiddenTimes = (): HTMLElement[] => Array.from(host.querySelectorAll<HTMLElement>('.time[hidden], .inline-time[hidden]'));
+        expect(hiddenTimes()).toHaveLength(2);
+        const view = TestBed.inject(DOCUMENT).defaultView;
+        for (const label of hiddenTimes()) {
+            expect(view?.getComputedStyle(label).display).toBe('none');
+        }
+
+        const recipe = { ...createRecipe('recipe-0'), prepTime: 5, cookTime: 10 };
+        fixture.componentRef.setInput('allRecipeItems', [{ recipe }]);
+        fixture.detectChanges();
+        expect(host.querySelector('.time:not([hidden])')?.textContent).toContain('15');
+        fixture.componentRef.setInput('compact', true);
+        fixture.detectChanges();
+        expect(host.querySelector('.inline-time:not([hidden])')?.textContent).toContain('15');
+        fixture.componentRef.setInput('allRecipeItems', [{ recipe: { ...recipe, prepTime: 0, cookTime: null } }]);
+        fixture.detectChanges();
+        expect(hiddenTimes()).toHaveLength(2);
+    });
+
     it('derives visible recipes from recent and all recipe items', () => {
         const { component } = setupComponent({ recentCount: 1, allCount: 0 });
 

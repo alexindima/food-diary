@@ -34,7 +34,7 @@
             (refreshRequested)="refreshPublication()"
         />
         <span class="fd-ui-caption" aria-live="polite" [hidden]="!versionChanged()">{{ 'RECIPE_DETAIL.VERSION_CHANGED' | translate }}</span>
-        <fd-recipe-detail-summary [recipe]="recipe" [detail]="viewModel()">
+        <fd-recipe-detail-summary [recipe]="recipe" [detail]="viewModel()" (weigh)="openWeight(recipe.id)">
             @if (coverImages().length > 0) {
                 <fd-public-recipe-gallery [images]="coverImages()" [name]="recipe.name" />
             } @else {

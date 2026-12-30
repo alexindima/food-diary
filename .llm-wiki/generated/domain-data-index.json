@@ -4,7 +4,7 @@
     "domainTypes": 340,
     "entities": 121,
     "valueObjects": 146,
-    "invariants": 917,
+    "invariants": 918,
     "persistenceMappings": 117,
     "indexes": 220,
     "relationships": 49
@@ -5813,147 +5813,154 @@
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(amount)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 50
+      "line": 51
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(servings)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 67
+      "line": 68
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only a new recipe line accepts a serving expectation.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 87
+      "line": 88
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only a new product line accepts a measurement expectation.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 94
+      "line": 95
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(servings), \"Servings must be positive.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 140
+      "line": 143
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(nameof(totalGrams), \"Serving weight must be finite and positive.\")",
+      "path": "Modules/Meals/Domain/Entities/MealItem.cs",
+      "line": 147
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(amount)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 180
+      "line": 188
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Product quantity can be applied only to a product meal item.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 182
+      "line": 190
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(servings)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 188
+      "line": 196
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Recipe servings can be applied only to a recipe meal item.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 190
+      "line": 198
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"AI source item cannot be attached to a manual meal item.\", nameof(origin))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 208
+      "line": 216
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(source)",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 221
+      "line": 229
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Amount must be a finite number.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 286
+      "line": 295
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Amount must be in range (0, {MaxAmount}].\"))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 290
+      "line": 299
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(origin), \"Unknown meal item origin.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 299
+      "line": 308
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Source AI item id must not be empty.\", nameof(sourceAiItemId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 304
+      "line": 313
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be a finite number.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 310
+      "line": 319
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be non-negative.\")",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 314
+      "line": 323
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 325
+      "line": 334
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"MealId is required.\", nameof(mealId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 331
+      "line": 340
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"ProductId is required.\", nameof(productId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 337
+      "line": 346
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"RecipeId is required.\", nameof(recipeId))",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 343
+      "line": 352
     },
     {
       "area": "FoodDiary",

@@ -159,6 +159,65 @@ describe('RecipeListFacade favorites', () => {
     });
 });
 
+describe('RecipeListFacade favorite markers during sorting', () => {
+    it.each([
+        { saved: false, overviewFirst: false },
+        { saved: false, overviewFirst: true },
+        { saved: true, overviewFirst: false },
+        { saved: true, overviewFirst: true },
+    ])('keeps the confirmed change and sorted rows for $saved with overviewFirst=$overviewFirst', ({ saved, overviewFirst }) => {
+        const favorite = createFavoriteRecipe();
+        const item = { ...recipe, isFavorite: saved, favoriteRecipeId: saved ? favorite.id : null };
+        const other = { ...recipe, id: entityId<'recipe'>('recipe-2'), name: 'Apple' };
+        const mutation = new Subject<FavoriteRecipe | null>();
+        const overview = new Subject<RecipeOverview>();
+        (saved ? favoriteRecipeService.remove : favoriteRecipeService.add).mockReturnValueOnce(mutation);
+        favoriteRecipeService.getPage.mockReturnValueOnce(of({ totalItems: saved ? 0 : 1 }));
+        recipeService.queryOverview.mockReturnValueOnce(overview);
+        facade.recipeData.setData({ data: [item, other], page: 1, limit: PAGE_LIMIT, totalPages: 1, totalItems: 2 });
+        facade.toggleRecipeFavorite(item).subscribe();
+        facade.loadRecipes(1, PAGE_LIMIT, { sortBy: 'name' }, 'mine').subscribe();
+
+        const respond = (): void => {
+            overview.next({
+                allRecipes: { data: [other, item], page: 1, limit: PAGE_LIMIT, totalPages: 1, totalItems: 2 },
+                recentItems: [item],
+                favoriteItems: [],
+                favoriteTotalCount: saved ? 1 : 0,
+            });
+            overview.complete();
+        };
+        if (overviewFirst) {
+            respond();
+        }
+        mutation.next(saved ? null : favorite);
+        mutation.complete();
+        if (!overviewFirst) {
+            respond();
+        }
+
+        const updated = { ...item, isFavorite: !saved, favoriteRecipeId: saved ? null : favorite.id };
+        expect(facade.recipeData.items()).toEqual([other, updated]);
+        expect(facade.recentRecipes()).toEqual([updated]);
+        expect(facade.favoriteTotalCount()).toBe(saved ? 0 : 1);
+        expect(recipeService.queryOverview).toHaveBeenCalledOnce();
+    });
+
+    it('accepts the next independent overview after an overlapping mutation', () => {
+        const overview = new Subject<RecipeOverview>();
+        recipeService.queryOverview.mockReturnValueOnce(overview);
+        facade.loadInitialOverview(1, PAGE_LIMIT, {}, 'mine').subscribe();
+        facade.toggleRecipeFavorite(recipe).subscribe();
+        overview.next(recipeOverviewWithFavoriteCount(0));
+        overview.complete();
+        expect(facade.recipeData.items()[0]).toMatchObject({ isFavorite: true, favoriteRecipeId: 'favorite-1' });
+
+        facade.loadRecipes(1, PAGE_LIMIT, {}, 'mine').subscribe();
+        expect(facade.recipeData.items()).toEqual([recipe]);
+        expect(facade.favoriteTotalCount()).toBe(0);
+    });
+});
+
 describe('RecipeListFacade favorite count freshness', () => {
     it('keeps the refreshed favorite total when the older catalog request fails', () => {
         const overview = new Subject<RecipeOverview>();
@@ -215,7 +274,7 @@ describe('RecipeListFacade favorite count freshness', () => {
         overview.next(recipeOverviewWithFavoriteCount(1));
         overview.complete();
 
-        expect(facade.recipeData.items()).toEqual([recipe]);
+        expect(facade.recipeData.items()).toEqual([{ ...recipe, isFavorite: true, favoriteRecipeId: 'favorite-1' }]);
         expect(facade.favoriteTotalCount()).toBe(2);
     });
 

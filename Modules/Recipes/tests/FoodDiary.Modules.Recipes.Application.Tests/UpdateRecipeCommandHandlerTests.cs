@@ -17,6 +17,7 @@ using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Commands.UpdateRecipe;
 using FoodDiary.Modules.Recipes.Application.Common;
+using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -32,7 +33,8 @@ public partial class UpdateRecipeCommandHandlerTests {
         IImageAssetAccessService imageAssetAccessService,
         IProductMeasurementReadService productLookupService,
         IRecipeLookupService recipeLookupService,
-        IRecipePublicationQueue? publicationQueue = null) =>
+        IRecipePublicationQueue? publicationQueue = null,
+        RecipePublicationPreviewReader? previewReader = null) =>
         new(
             repository,
             repository,
@@ -43,7 +45,9 @@ public partial class UpdateRecipeCommandHandlerTests {
             productLookupService,
             recipeLookupService,
             new ImmediateRecipeMutationTransactionRunner(),
-            publicationQueue);
+            publicationQueue,
+            previewReader ?? new RecipePublicationPreviewReader(Substitute.For<IProductNutritionReadService>(),
+                Substitute.For<IRecipeNutritionReadService>()));
 
     [ExcludeFromCodeCoverage]
     private sealed class ImmediateRecipeMutationTransactionRunner : IRecipeMutationTransactionRunner {

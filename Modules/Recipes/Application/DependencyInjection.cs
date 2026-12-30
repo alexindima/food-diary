@@ -18,6 +18,7 @@ public static class DependencyInjection {
     }
 
     public static IServiceCollection AddRecipePublicationApplication(this IServiceCollection services) {
+        services.TryAddScoped<RecipePublicationPreviewReader>();
         services.TryAddScoped<UpdateRecipeCommandHandler>();
         services.TryAddScoped<IRecipePublicationApplier, RecipePublicationApplier>();
         return services;

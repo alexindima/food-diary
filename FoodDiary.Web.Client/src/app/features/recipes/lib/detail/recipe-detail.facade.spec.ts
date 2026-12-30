@@ -102,6 +102,25 @@ describe('RecipeDetailFacade initialization and close', () => {
         expect(dialogRef.close).toHaveBeenCalledWith();
     });
 
+    it('reports a saved plan even if the favorite flag has not changed', () => {
+        facade.initialize(createRecipe({ isFavorite: false }));
+        TestBed.tick();
+
+        facade.planSaved(createRecipe());
+
+        expect(dialogRef.close).toHaveBeenCalledWith(new RecipeDetailActionResult(RECIPE_ID, 'PlanChanged'));
+    });
+
+    it('signals a new cooked weight and keeps any favorite change when closing', () => {
+        facade.initialize(createRecipe({ isFavorite: false }));
+        TestBed.tick();
+        facade.toggleFavorite(createRecipe());
+
+        facade.weightSaved(createRecipe());
+
+        expect(dialogRef.close).toHaveBeenCalledWith(new RecipeDetailActionResult(RECIPE_ID, 'WeightChanged', true));
+    });
+
     it('closes with FavoriteChanged action when favorite state changed', () => {
         facade.initialize(createRecipe({ isFavorite: false }));
         TestBed.tick();

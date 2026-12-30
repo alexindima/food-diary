@@ -33,6 +33,7 @@ public sealed class MealItem : Entity<MealItemId> {
     public string? SnapshotImageUrl { get; private set; }
     public string? SnapshotUnit { get; private set; }
     public double? SnapshotBaseAmount { get; private set; }
+    public double? SnapshotRecipeGramsPerServing { get; private set; }
     public double? SnapshotCaloriesPerBase { get; private set; }
     public double? SnapshotProteinsPerBase { get; private set; }
     public double? SnapshotFatsPerBase { get; private set; }
@@ -123,6 +124,7 @@ public sealed class MealItem : Entity<MealItemId> {
             alcoholPerBase);
         SnapshotUnknownNutrients = unknownNutrients;
         SnapshotProductRevision = measurementRevision;
+        SnapshotRecipeGramsPerServing = null;
     }
 
     public void ApplyRecipeSnapshot(
@@ -135,9 +137,14 @@ public sealed class MealItem : Entity<MealItemId> {
         double? totalCarbs,
         double? totalFiber,
         double? totalAlcohol,
-        ProductNutrient unknownNutrients = ProductNutrient.None) {
+        ProductNutrient unknownNutrients = ProductNutrient.None,
+        double? totalGrams = null) {
         if (servings <= 0) {
             throw new ArgumentOutOfRangeException(nameof(servings), "Servings must be positive.");
+        }
+        double? gramsPerServing = totalGrams / servings;
+        if (gramsPerServing is { } grams && (!double.IsFinite(grams) || grams <= 0)) {
+            throw new ArgumentOutOfRangeException(nameof(totalGrams), "Serving weight must be finite and positive.");
         }
 
         ApplySnapshot(
@@ -151,6 +158,7 @@ public sealed class MealItem : Entity<MealItemId> {
             (totalCarbs ?? 0) / servings,
             (totalFiber ?? 0) / servings,
             (totalAlcohol ?? 0) / servings);
+        SnapshotRecipeGramsPerServing = gramsPerServing;
         SnapshotUnknownNutrients = unknownNutrients |
             (totalCalories.HasValue ? ProductNutrient.None : ProductNutrient.Calories) |
             (totalProteins.HasValue ? ProductNutrient.None : ProductNutrient.Proteins) |
@@ -228,6 +236,7 @@ public sealed class MealItem : Entity<MealItemId> {
         SnapshotImageUrl = source.SnapshotImageUrl;
         SnapshotUnit = source.SnapshotUnit;
         SnapshotBaseAmount = source.SnapshotBaseAmount;
+        SnapshotRecipeGramsPerServing = source.SnapshotRecipeGramsPerServing;
         SnapshotCaloriesPerBase = source.SnapshotCaloriesPerBase;
         SnapshotProteinsPerBase = source.SnapshotProteinsPerBase;
         SnapshotFatsPerBase = source.SnapshotFatsPerBase;

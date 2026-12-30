@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261229235959_AddRecipeCookedWeight";
+        public override string LastMigrationId => "20261230013500_AddMealRecipeServingWeight";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -3958,6 +3958,9 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.Property<double?>("SnapshotProteinsPerBase")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("SnapshotRecipeGramsPerServing")
                         .HasColumnType("double precision");
 
                     b.Property<string>("SnapshotUnit")

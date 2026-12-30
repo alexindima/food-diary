@@ -304,6 +304,36 @@ describe('RecipeService mutations', () => {
         await pending;
     });
 
+    it('updates cooked weight against the opened revision without replacing any recipe content', async () => {
+        const grams = 515.5;
+        const pending = firstValueFrom(service.updateCookedWeight(MOCK_RECIPE, grams, 'original'));
+        const request = httpMock.expectOne(`${BASE_URL}/r1?expectedRevision=original`);
+        expect(request.request.method).toBe('PATCH');
+        expect(request.request.body).toEqual({ cookedWeightGrams: 515.5, calculateNutritionAutomatically: true });
+        request.flush({ ...MOCK_RECIPE, cookedWeightGrams: 515.5 });
+        const updated = await pending;
+        expect(updated.cookedWeightGrams).toBe(grams);
+    });
+
+    it('keeps whole recipe totals and explicit zeroes on a manual weight change', async () => {
+        const manual = { ...MOCK_RECIPE, isNutritionAutoCalculated: false, manualFiber: 0 };
+        const grams = 500;
+        const pending = firstValueFrom(service.updateCookedWeight(manual, grams, 'manual'));
+        const request = httpMock.expectOne(`${BASE_URL}/r1?expectedRevision=manual`);
+        expect(request.request.body).toEqual({
+            cookedWeightGrams: 500,
+            calculateNutritionAutomatically: false,
+            manualCalories: manual.totalCalories,
+            manualProteins: manual.totalProteins,
+            manualFats: manual.totalFats,
+            manualCarbs: manual.totalCarbs,
+            manualFiber: 0,
+            manualAlcohol: 0,
+        });
+        request.flush(manual);
+        await pending;
+    });
+
     it('should delete recipe by id', () => {
         service.deleteById(entityId<'recipe'>('r1')).subscribe();
 

@@ -6,6 +6,7 @@ using FoodDiary.Modules.Meals.Application.Commands.CreateMeal;
 using FoodDiary.Modules.Meals.Application.Commands.RepeatMeal;
 using FoodDiary.Modules.Meals.Application.Commands.UpdateMeal;
 using FoodDiary.Modules.Meals.Application.Common;
+using FoodDiary.Modules.Meals.Application.Mappings;
 using FoodDiary.Modules.Meals.Application.Queries.GetMealById;
 using FoodDiary.Modules.Meals.Application.Services;
 using FoodDiary.Modules.Meals.Contracts.Common;
@@ -24,6 +25,39 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Meals.Application.Tests;
 
 public partial class MealsFeatureTests {
+    [Fact]
+    public async Task EditingRecipeGrams_UsesTheSavedPortionEvenWhenSourceIsUnavailableAsync() {
+        var user = User.Create("portion@example.test", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        var recipe = RecipeId.New();
+        MealItem original = meal.AddRecipe(recipe, RecipeServingQuantity.FromServings(0.5));
+        original.ApplyRecipeSnapshot("Original", imageUrl: null, 2, 600, 20, 0, 0, 0, 0, totalGrams: 401.5);
+        // The other line is removed. Its amount coincides with the new quantity of the original line.
+        meal.AddRecipe(recipe, RecipeServingQuantity.FromServings(1.25))
+            .ApplyRecipeSnapshot("Original", imageUrl: null, 2, 600, 20, 0, 0, 0, 0, totalGrams: 520);
+        MealItemModel saved = Assert.Single(ToMealProjectionReadModel(meal).ToModel().Items, item => item.Id == original.Id.Value);
+        Assert.Equal(1, saved.RecipeServings);
+        Assert.Equal(200.75, saved.RecipeTotalGrams);
+        Assert.NotNull(saved.RecipeServingRevision);
+        var repository = new SingleMealRepository(meal);
+        UpdateMealCommandHandler handler = UpdateMealHandler(repository,
+            new MealNutritionService(new NoopProductLookupService(), new NoopRecipeLookupService()),
+            new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
+            new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal,
+            items: [new(ProductId: null, recipe.Value, 1.25) { ExpectedRecipeRevision = saved.RecipeServingRevision }]) with { Date = meal.Date, };
+
+        MealModel result = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+
+        MealItemModel edited = Assert.Single(result.Items);
+        Assert.Multiple(
+            () => Assert.Equal(original.Id.Value, edited.Id),
+            () => Assert.Equal(1.25, edited.Amount),
+            () => Assert.Equal(200.75, edited.RecipeTotalGrams),
+            () => Assert.Equal(saved.RecipeServingRevision, edited.RecipeServingRevision),
+            () => Assert.Equal(375, result.TotalCalories));
+    }
+
     [Fact]
     public async Task EditingComment_AfterRecipeGramRoundTrip_RetainsSavedServingAndSnapshotAsync() {
         var user = User.Create("serving@example.test", "hash");

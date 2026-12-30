@@ -19,7 +19,8 @@ public sealed class GetRecipeByIdQueryHandler(
     IRecipeOverviewReadService recipeOverviewReadService,
     ICurrentUserAccessService currentUserAccessService,
     IReadSnapshotExecutor snapshots,
-    IRecipePublicationQueue? publicationQueue = null)
+    IRecipePublicationQueue? publicationQueue = null,
+    RecipePublicationPreviewReader? previewReader = null)
     : IQueryHandler<GetRecipeByIdQuery, Result<RecipeModel>> {
     private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
 
@@ -60,7 +61,7 @@ public sealed class GetRecipeByIdQueryHandler(
         RecipeModel model = recipe.ToModel();
         if (model.IsOwnedByCurrentUser && publicationQueue is not null) {
             RecipePublicationState? state = await publicationQueue.GetCurrentAsync(recipeId, cancellationToken);
-            model = RecipePublicationDraft.WithPublication(model, state);
+            model = await RecipePublicationDraft.WithOwnerPreviewAsync(model, state, userId, previewReader, cancellationToken);
         }
         return Result.Success(model);
     }

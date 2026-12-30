@@ -15,4 +15,7 @@ public sealed record RecipeNutritionSnapshot(
     double? TotalFiber,
     double? TotalAlcohol,
     ProductNutrient UnknownNutrients,
-    string ServingRevision);
+    string ServingRevision) {
+    public double? TotalGrams { get; init; }
+    public int MissingIngredientCount { get; init; }
+}

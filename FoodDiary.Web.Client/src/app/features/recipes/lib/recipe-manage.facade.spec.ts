@@ -18,6 +18,7 @@ import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RecipeService } from '../api/recipe.service';
 import type { IngredientFormValues } from '../components/manage/recipe-manage-lib/recipe-manage.types';
+import { createRecipeIngredientValue } from '../components/manage/recipe-manage-lib/recipe-manage-form.mapper';
 import { type RecipeIngredientSelectionTarget, RecipeManageFacade, type RecipeStepsNutritionState } from './recipe-manage.facade';
 import { RecipeNavigationService } from './recipe-navigation.service';
 import { RecipePublicationService } from './recipe-publication.service';
@@ -60,9 +61,32 @@ describe('text ingredient selection', () => {
         ['1 cup', null],
     ])('keeps compatible grams and requests input when replacing %s with a weighed product', (amount, expected) => {
         const target = createIngredientSelectionTarget();
-        facade.applyItemSelection(target, { type: 'Product', product: createNutritionProduct() }, amount);
+        facade.applyItemSelection(
+            target,
+            { type: 'Product', product: createNutritionProduct() },
+            createRecipeIngredientValue({ amountText: amount }),
+        );
         expect(target.value.amount).toBe(expected);
     });
+    it.each([
+        [MeasurementUnit.G, INGREDIENT_AMOUNT],
+        [MeasurementUnit.ML, null],
+        [MeasurementUnit.PCS, null],
+    ] as const)('preserves a numeric quantity only for a compatible replacement unit (%s)', (baseUnit, expected) => {
+        const target = createIngredientSelectionTarget();
+        const previous = createRecipeIngredientValue({ food: createNutritionProduct(), amount: INGREDIENT_AMOUNT });
+        const product = { ...createNutritionProduct(), id: entityId<'product'>('replacement'), baseUnit };
+        facade.applyItemSelection(target, { type: 'Product', product }, previous);
+        expect(target.value).toMatchObject({ productId: product.id, amount: expected });
+    });
+
+    it('keeps the number of portions when replacing another recipe', () => {
+        const target = createIngredientSelectionTarget();
+        const previous = createRecipeIngredientValue({ nestedRecipeId: 'previous', amount: 2 });
+        facade.applyItemSelection(target, { type: 'Recipe', recipe: createRecipe() }, previous);
+        expect(target.value.amount).toBe(2);
+    });
+
     it('clears structured references when using text', () => {
         const patchValue = vi.fn();
         facade.applyItemSelection({ patchValue }, { type: 'Text', name: 'Tomatoes' });

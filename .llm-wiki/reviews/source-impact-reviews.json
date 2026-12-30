@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "4241f82d580e9b0256b7fa540e97adc0ff57e0b89efd3eb814629a5a39982394",
-          "reviewReason": "The existing recipe editor and detail flow consume the optional cookedWeightGrams property. Both user and admin SDKs were regenerated from the API and checked against the export. The existing SDK generation and Angular integration instructions still apply."
+          "sha256": "d11eadb85048ce98157ad9fff263871e24e3692d25f3d14d042881fec7fc8e35",
+          "reviewReason": "The user OpenAPI export adds optional recipeTotalGrams to meal items. The regenerated Angular response model and the meal mapper use the existing SDK pipeline and older diary items can omit the field. The documented client boundaries and generation procedure still apply."
         }
       ],
-      "reason": "The existing recipe editor and detail flow consume the optional cookedWeightGrams property. Both user and admin SDKs were regenerated from the API and checked against the export. The existing SDK generation and Angular integration instructions still apply.",
+      "reason": "The user OpenAPI export adds optional recipeTotalGrams to meal items. The regenerated Angular response model and the meal mapper use the existing SDK pipeline and older diary items can omit the field. The documented client boundaries and generation procedure still apply.",
       "baseRef": "HEAD",
-      "gitHead": "e3e3721fbc3831b99322e1c6b12e4f379ec04488",
-      "reviewedAtUtc": "2026-12-30T01:22:26.5617000Z"
+      "gitHead": "a1fe3c9f18c34d51c354287ee57c91307fd91c77",
+      "reviewedAtUtc": "2026-12-30T02:19:31.9067442Z"
     },
     {
       "pageId": "module.mail-services",
@@ -597,14 +597,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "5674505ef64f793206ce9f5ee4a927332c0b48b406bcdd08659ffe4822cf4ed5",
-          "reviewReason": "The full snapshot adds optional cookedWeightGrams to six existing recipe models and clearCookedWeightGrams to the update request. Existing requests preserve the previous weight when both are omitted. No route or status changed. PostgreSQL round-trip tests and snapshot comparison passed. The comparison procedure is unchanged."
+          "sha256": "6a94d503675905654b1a2b87d209af1e79cbd15356efaeb100b07ce154cbf213",
+          "reviewReason": "The full API snapshot adds only optional nullable recipeTotalGrams to MealItemHttpResponse. Routes, request preconditions, response status codes and required fields are unchanged. The existing compatibility workflow covers this additive response property."
         }
       ],
-      "reason": "The full snapshot adds optional cookedWeightGrams to six existing recipe models and clearCookedWeightGrams to the update request. Existing requests preserve the previous weight when both are omitted. No route or status changed. PostgreSQL round-trip tests and snapshot comparison passed. The comparison procedure is unchanged.",
+      "reason": "The full API snapshot adds only optional nullable recipeTotalGrams to MealItemHttpResponse. Routes, request preconditions, response status codes and required fields are unchanged. The existing compatibility workflow covers this additive response property.",
       "baseRef": "HEAD",
-      "gitHead": "e3e3721fbc3831b99322e1c6b12e4f379ec04488",
-      "reviewedAtUtc": "2026-12-30T01:22:31.7686264Z"
+      "gitHead": "a1fe3c9f18c34d51c354287ee57c91307fd91c77",
+      "reviewedAtUtc": "2026-12-30T02:19:33.2715614Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

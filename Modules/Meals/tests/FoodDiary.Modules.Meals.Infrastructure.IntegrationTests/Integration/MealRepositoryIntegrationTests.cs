@@ -65,7 +65,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create($"projection-{Guid.NewGuid():N}@example.com", "hash");
         var image = ImageAsset.Create(user.Id, "images/meal.jpg", "https://cdn.example.com/meal.jpg");
-        var recipe = Recipe.Create(user.Id, "Legacy recipe", 2);
+        var recipe = Recipe.Create(user.Id, "Legacy recipe", 2, cookedWeightGrams: 800);
         recipe.SetManualNutrition(600, 20, 30, 50, fiber: null, alcohol: null);
         var meal = Meal.Create(user.Id, DateTime.UtcNow);
         meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
@@ -81,6 +81,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         MealItemProjectionReadModel item = Assert.Single(result.Items);
         Assert.Multiple(
             () => Assert.Equal("Legacy recipe", item.RecipeName),
+            () => Assert.Null(item.RecipeTotalGrams),
             () => Assert.Equal(2, item.RecipeServings),
             () => Assert.Equal(600, item.RecipeTotalCalories),
             () => Assert.Null(item.RecipeTotalFiber));
@@ -91,10 +92,11 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
     public async Task Projection_PreservesRecipeSnapshotOverCurrentSourceNutrition() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create($"snapshot-{Guid.NewGuid():N}@example.com", "hash");
-        var recipe = Recipe.Create(user.Id, "Current recipe", 4);
+        var recipe = Recipe.Create(user.Id, "Current recipe", 4, cookedWeightGrams: 1600);
         recipe.SetManualNutrition(1000, 40, 20, 160, 5, 0);
         var meal = Meal.Create(user.Id, DateTime.UtcNow);
-        meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(0.75)).ApplyRecipeSnapshot("Saved recipe", imageUrl: null, 2, 600, 20, 30, 50, 0, 0);
+        meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(0.75))
+            .ApplyRecipeSnapshot("Saved recipe", imageUrl: null, 2, 600, 20, 30, 50, 0, 0, totalGrams: 501.5);
         context.AddRange(user, recipe, meal);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
@@ -107,9 +109,13 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         Assert.Multiple(
             () => Assert.Equal("Saved recipe", item.RecipeName),
             () => Assert.Equal(0.75, item.Amount),
+            () => Assert.Equal(250.75, item.RecipeTotalGrams),
             () => Assert.Equal(1, item.RecipeServings),
             () => Assert.Equal(300, item.RecipeTotalCalories),
             () => Assert.Equal(10, item.RecipeTotalProteins));
+        var display = new MealItemDisplayReadService(context);
+        MealItemDisplayReadModel displayed = Assert.Single(await display.GetByMealIdsAsync(user.Id, [meal.Id]));
+        Assert.Equal(250.75, displayed.RecipeTotalGrams);
         Assert.Empty(context.ChangeTracker.Entries());
     }
 

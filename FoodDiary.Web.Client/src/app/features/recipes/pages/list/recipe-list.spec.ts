@@ -156,10 +156,26 @@ describe('RecipeListComponent detail actions', () => {
             expect.objectContaining({ data: expect.objectContaining(currentRecipe) as unknown }),
         );
     });
+});
 
-    it('reloads the overview including favorite state after a detail change', async () => {
+describe('RecipeListComponent refresh after recipe actions', () => {
+    it('reloads usage after saving from the card and leaves the current page untouched on cancellation', async () => {
+        const { component } = setupComponent();
+        const recipe = createRecipe();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(undefined) });
+        await component['openPlan'](recipe.id);
+        expect(facade.requestView).toHaveBeenCalledOnce();
+
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of({ id: 'plan-1', day: 3 }) });
+        await component['openPlan'](recipe.id);
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
+        expect(facade.requestView).toHaveBeenCalledTimes(2);
+        expect(facade.requestView).toHaveBeenLastCalledWith({ page: 1, limit: PAGE_SIZE, filters: emptyRecipeFilters(), scope: 'mine' });
+    });
+
+    it.each(['FavoriteChanged', 'PlanChanged', 'WeightChanged'] as const)('reloads the overview after %s in details', async action => {
         const { component } = setupComponent({
-            detailResult: new RecipeDetailActionResult('recipe-1', 'FavoriteChanged'),
+            detailResult: new RecipeDetailActionResult('recipe-1', action),
         });
 
         await component['openRecipeAsync'](createRecipe());

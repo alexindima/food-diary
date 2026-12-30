@@ -541,6 +541,7 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
             item.SnapshotAlcoholPerBase ?? legacyRecipe?.TotalAlcohol,
             item.SourceAiItemId?.Value,
             item.Origin) {
+            RecipeTotalGrams = item.SnapshotRecipeGramsPerServing,
             ProductMeasurementRevision = item.ProductId.HasValue ? item.SnapshotProductRevision : null,
             UnknownNutrients = item.HasNutritionSnapshot ? item.SnapshotUnknownNutrients
                 : legacyProduct?.UnknownNutrients ?? item.SnapshotUnknownNutrients,

@@ -11,6 +11,7 @@ import { recipeFromSdk } from '../../../../../shared/api/sdk/recipe-sdk.mapper';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../../shared/development/development-tools';
 import type { ItemSelection } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { ImageUploadFacade } from '../../../../../shared/lib/image-upload.facade';
+import { MANUAL_NUTRITION_MAX_CALORIES, MANUAL_NUTRITION_MAX_NUTRIENT } from '../../../../../shared/lib/nutrition.constants';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
 import { type Recipe, type RecipeDto, RecipeVisibility } from '../../../../../shared/models/recipe.data';
@@ -273,7 +274,7 @@ describe('RecipeManageComponent text validation', () => {
     });
 });
 
-describe('RecipeManageComponent cooked weight and preview validation', () => {
+describe('RecipeManageComponent cooked weight', () => {
     it('accepts a private ingredient-only recipe and stores the measured yield without changing the ingredient amount', async () => {
         const { component, facade, fixture } = await setupComponentAsync();
         patchValidRecipeBase(component);
@@ -311,7 +312,9 @@ describe('RecipeManageComponent cooked weight and preview validation', () => {
             expect(facade.addRecipe).not.toHaveBeenCalled();
         },
     );
+});
 
+describe('RecipeManageComponent preview validation', () => {
     it('blocks missing manual calories even if the other nutrients are present', async () => {
         const { component, facade } = await setupComponentAsync();
         patchValidManualRecipe(component);
@@ -319,6 +322,55 @@ describe('RecipeManageComponent cooked weight and preview validation', () => {
         component['onSubmit']();
         expect(component['recipeSignalForm'].manualCalories().invalid()).toBe(true);
         expect(component['prepareRecipeDto']().manualCalories).toBeNull();
+        expect(facade.addRecipe).not.toHaveBeenCalled();
+    });
+
+    it('validates the submitted nutrition totals again when the number of servings changes', async () => {
+        const { component, facade, fixture } = await setupComponentAsync();
+        patchValidManualRecipe(component);
+        component['onNutritionScaleModeChange']('portion');
+        patchRecipeNutritionValues(component, {
+            manualCalories: MANUAL_NUTRITION_MAX_CALORIES / DEFAULT_SERVINGS,
+            manualProteins: MANUAL_NUTRITION_MAX_NUTRIENT / DEFAULT_SERVINGS,
+            manualFiber: MANUAL_NUTRITION_MAX_NUTRIENT / DEFAULT_SERVINGS,
+        });
+        expect(component['recipeSignalForm']().valid()).toBe(true);
+        patchRecipeBasicValues(component, { servings: DEFAULT_SERVINGS + 1 });
+        component['onSubmit']();
+        fixture.detectChanges();
+        expect(component['recipeSignalForm'].manualCalories().invalid()).toBe(true);
+        expect(component['recipeSignalForm'].manualProteins().invalid()).toBe(true);
+        expect(component['recipeSignalForm'].manualFiber().invalid()).toBe(true);
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('RECIPE_MANAGE.MANUAL_TOTAL_MAX');
+        expect(facade.addRecipe).not.toHaveBeenCalled();
+        patchRecipeBasicValues(component, { servings: DEFAULT_SERVINGS });
+        expect(component['recipeSignalForm']().valid()).toBe(true);
+    });
+
+    it('ignores large calculated values until the user enables manual nutrition', async () => {
+        const { component } = await setupComponentAsync({
+            calculateAutoSummary: vi.fn().mockReturnValue({ ...FILLED_SUMMARY, calories: MANUAL_NUTRITION_MAX_CALORIES + 1 }),
+        });
+        patchValidRecipeBase(component);
+        component['updateSummaryFromCurrentForm']();
+        expect(component['recipeFormModel']().manualCalories).toBeGreaterThan(MANUAL_NUTRITION_MAX_CALORIES);
+        expect(component['recipeSignalForm']().valid()).toBe(true);
+        expect(component['prepareRecipeDto']().manualCalories).toBeNull();
+        component['onNutritionModeChange']('manual');
+        expect(component['recipeSignalForm'].manualCalories().invalid()).toBe(true);
+        component['onNutritionModeChange']('auto');
+        expect(component['recipeSignalForm']().valid()).toBe(true);
+    });
+
+    it('identifies an overlong imported ingredient name in the ingredient editor', async () => {
+        const { component, facade } = await setupComponentAsync();
+        await component['applyRecognizedDraftAsync']({
+            ...recognizedChicken,
+            ingredients: [{ name: 'x'.repeat(RECIPE_NAME_LIMIT + 1), amount: '1 tsp' }],
+        });
+        component['onSubmit']();
+        expect(component['section']()).toBe('ingredients');
+        expect(component['stepListItems']()[0]?.state.ingredients[0]?.foodName.error).toBe('FORM_ERRORS.MAX_LENGTH');
         expect(facade.addRecipe).not.toHaveBeenCalled();
     });
 
@@ -840,7 +892,7 @@ describe('RecipeManageComponent pending save', () => {
     });
 });
 
-describe('RecipeManageComponent import draft shell', () => {
+describe('RecipeManageComponent recognition preview', () => {
     it('resets a previous serving display and saves imported nutrition once through a basis round trip', async () => {
         const { component, fixture, facade } = await setupComponentAsync();
         component['onNutritionScaleModeChange']('portion');
@@ -872,17 +924,46 @@ describe('RecipeManageComponent import draft shell', () => {
         });
     });
 
-    it('switches a previous manual draft back to automatic when the next import has no usable nutrition', async () => {
+    it('keeps manual values and their scale when a new import omits nutrition and servings', async () => {
         const { component, fixture } = await setupComponentAsync();
-        await component['applyRecognizedDraftAsync'](recognizedChicken);
+        patchValidManualRecipe(component);
+        component['onNutritionScaleModeChange']('portion');
         fixture.detectChanges();
-        await component['applyRecognizedDraftAsync']({ ...recognizedChicken, nutrition: null });
+        await component['applyRecognizedDraftAsync']({ ...recognizedChicken, servings: null, nutrition: null });
         fixture.detectChanges();
-        expect(component['nutritionMode']()).toBe('auto');
-        expect(component['recipeFormModel']().manualCalories).toBeNull();
+        expect(component['nutritionMode']()).toBe('manual');
+        expect(component['nutritionScaleMode']()).toBe('portion');
+        expect(component['recipeFormModel']().manualCalories).toBe(MANUAL_CALORIES / DEFAULT_SERVINGS);
+        expect(component['prepareRecipeDto']()).toMatchObject({
+            servings: DEFAULT_SERVINGS,
+            manualCalories: MANUAL_CALORIES,
+            manualProteins: MANUAL_PROTEINS,
+        });
         expect(component['recipeFormModel']().comment).toContain('505 kcal');
+        expect(component['recognitionReviewKeys']()).toContain('RECIPE_MANAGE.IMPORT.SERVINGS_HINT');
     });
 
+    it('keeps the stored manual draft when importing ingredients in automatic mode', async () => {
+        const { component } = await setupComponentAsync();
+        patchValidManualRecipe(component);
+        component['onNutritionModeChange']('auto');
+        await component['applyRecognizedDraftAsync']({ ...recognizedChicken, nutrition: null });
+        expect(component['nutritionMode']()).toBe('auto');
+        component['onNutritionModeChange']('manual');
+        expect(component['recipeFormModel']().manualCalories).toBe(MANUAL_CALORIES);
+    });
+
+    it('discards obsolete recognition hints if the next preview is cancelled', async () => {
+        const { component } = await setupComponentAsync();
+        await component['applyRecognizedDraftAsync']({ ...recognizedChicken, steps: [] });
+        expect(component['recognitionReviewKeys']()).toContain('RECIPE_MANAGE.IMPORT.STEPS_HINT');
+        previewImport.mockResolvedValueOnce(null);
+        await component['applyRecognizedDraftAsync']({ ...recognizedChicken, servings: null });
+        expect(component['recognitionReviewKeys']()).toEqual([]);
+    });
+});
+
+describe('RecipeManageComponent pasted recipe draft', () => {
     it('applies pasted recipe text to draft fields', async () => {
         const { component } = await setupComponentAsync();
 
@@ -1081,6 +1162,18 @@ describe('RecipeManageComponent steps and ingredients', () => {
         component['removeIngredientFromStep']({ stepIndex: 0, ingredientIndex: 0 });
 
         expect(component['steps'][0]?.ingredients.length).toBe(0);
+    });
+
+    it('passes the original quantity and product to the replacement operation', async () => {
+        const selection: ItemSelection = { type: 'Product', product: createProduct() };
+        const { component, facade } = await setupComponentAsync({
+            openItemSelectionDialog: vi.fn().mockReturnValue(of(selection)),
+        });
+        patchValidRecipeBase(component);
+        component['onIngredientAmountChange']({ stepIndex: 0, ingredientIndex: 0, amount: SELECTED_PRODUCT_DEFAULT_AMOUNT });
+        const previous = requiredItem(requiredItem(component['steps'], 0).ingredients, 0);
+        component['onProductSelectClick']({ stepIndex: 0, ingredientIndex: 0, itemType: 'Product' });
+        expect(facade.applyItemSelection).toHaveBeenCalledWith(expect.anything(), selection, previous);
     });
 
     it('should apply selected product to an ingredient and recalculate automatic summary', async () => {

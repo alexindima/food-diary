@@ -665,7 +665,7 @@
         "SAVE_BUTTON": "Save changes",
         "ADD_BUTTON": "Create recipe",
         "IMPORT": {
-            "TITLE": "Start from a recipe",
+            "TITLE": "Import recipe",
             "SUBTITLE": "Paste a public recipe URL or its caption. AI will fill a draft for you to review before saving. If the post cannot be read, paste its text.",
             "URL_LABEL": "Source URL",
             "URL_PLACEHOLDER": "https://example.com/recipe",
@@ -683,7 +683,7 @@
             "USE_LINK": "Use this link",
             "DISMISS": "Dismiss",
             "REVIEW_HINT": "Draft ready. Check the ingredients and their cooking steps. If the source includes complete nutrition per recipe or serving, those values are filled in manual mode and kept as an unverified note. Otherwise, enter nutrition manually or link text ingredients to products.",
-            "SERVINGS_HINT": "The source does not specify servings. The form starts at 1; set the actual number before saving.",
+            "SERVINGS_HINT": "The serving count was not recognized. Check the value in the recipe.",
             "STEPS_HINT": "You can add cooking steps in the editor.",
             "AUTHOR_NUTRITION": "Nutrition stated by the author (unverified; basis as stated)",
             "PREMIUM_REQUIRED": "Recipe recognition uses Premium AI. You can still use pasted text without AI.",
@@ -769,7 +769,23 @@
                 "ingredients": "Add ingredients",
                 "steps": "Preparation",
                 "review": "Review recipe"
-            }
+            },
+            "PREVIOUS": "Back",
+            "TYPE_INGREDIENT": "Enter as text",
+            "FIRST_INGREDIENT": "Add first ingredient",
+            "START_COMPOSITION": "Choose a product or recipe to calculate calories and macros."
+        },
+        "MANUAL_TOTAL_MAX": "The total for the whole recipe must not exceed {{max}}.",
+        "QUICK_WEIGHT": {
+            "COUNT": "Servings",
+            "RELOAD": "Reload recipe",
+            "ADD": "Set cooked weight",
+            "EDIT": "Edit cooked weight",
+            "ERROR": "Enter a weight between 0.1 and 1,000,000 g.",
+            "SAVED": "Cooked weight saved",
+            "PENDING": "Weight change submitted for review",
+            "FAILED": "Could not save the weight. Please try again.",
+            "MODERATION": "Changes to published recipes go through review."
         }
     },
     "RECIPE_DETAIL": {

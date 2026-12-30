@@ -71,6 +71,7 @@ public static class MealSharedHttpResponseMappings {
                 model.Origin
             ) {
                 RecipeServingRevision = model.RecipeServingRevision,
+                RecipeTotalGrams = model.RecipeTotalGrams,
                 ProductMeasurementRevision = model.ProductMeasurementRevision,
                 UnknownNutrients = model.UnknownNutrients,
             };

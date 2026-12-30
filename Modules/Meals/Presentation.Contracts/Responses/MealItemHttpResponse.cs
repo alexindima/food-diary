@@ -30,6 +30,7 @@ public sealed record MealItemHttpResponse(
     Guid? SourceAiItemId,
     string Origin) {
     public string? RecipeServingRevision { get; init; }
+    public double? RecipeTotalGrams { get; init; }
     public int? ProductMeasurementRevision { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
 }

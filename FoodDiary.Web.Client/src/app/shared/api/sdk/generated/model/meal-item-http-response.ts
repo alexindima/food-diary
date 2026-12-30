@@ -37,6 +37,7 @@ export interface MealItemHttpResponse {
     recipeTotalCarbs?: number | null;
     recipeTotalFats?: number | null;
     recipeTotalFiber?: number | null;
+    recipeTotalGrams?: number | null;
     recipeTotalProteins?: number | null;
     sourceAiItemId?: string | null;
     unknownNutrients?: Array<string> | null;

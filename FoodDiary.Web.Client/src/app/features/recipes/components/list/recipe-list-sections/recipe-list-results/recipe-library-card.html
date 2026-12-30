@@ -114,10 +114,15 @@
             ><fd-ui-icon name="restaurant_menu" />{{ 'RECIPE_LIST.COOK' | translate }}</fd-ui-menu-item
         >
         <fd-ui-menu-item (itemClick)="open.emit()"><fd-ui-icon name="shopping_cart" />{{ 'RECIPE_LIST.SHOP' | translate }}</fd-ui-menu-item>
-        <fd-ui-menu-item (itemClick)="openPlan(r.id)">
+        <fd-ui-menu-item (itemClick)="addToPlan.emit()">
             <fd-ui-icon name="calendar_today" />{{ 'MEAL_PLANS.RECIPE.ADD' | translate }}
         </fd-ui-menu-item>
         @if (r.isOwnedByCurrentUser && !r.usageCount) {
+            <fd-ui-menu-item (itemClick)="weigh.emit()">
+                <fd-ui-icon name="scale" />{{
+                    (r.cookedWeightGrams ? 'RECIPE_MANAGE.QUICK_WEIGHT.EDIT' : 'RECIPE_MANAGE.QUICK_WEIGHT.ADD') | translate
+                }}
+            </fd-ui-menu-item>
             <fd-ui-menu-item (itemClick)="edit.emit()"><fd-ui-icon name="edit" />{{ 'RECIPE_LIST.EDIT' | translate }}</fd-ui-menu-item>
         }
         <fd-ui-menu-item (itemClick)="createFrom.emit()"

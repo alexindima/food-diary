@@ -29,6 +29,7 @@ public sealed class MealItemDisplayReadService(ICompositionReadContext context) 
                 item.SnapshotImageUrl,
                 item.SnapshotUnit,
                 item.SnapshotBaseAmount,
+                item.SnapshotRecipeGramsPerServing,
                 item.SnapshotCaloriesPerBase,
                 item.SnapshotProteinsPerBase,
                 item.SnapshotFatsPerBase,
@@ -108,6 +109,7 @@ public sealed class MealItemDisplayReadService(ICompositionReadContext context) 
             item.SnapshotAlcoholPerBase ?? item.RecipeTotalAlcohol,
             item.SourceAiItemId,
             item.Origin) {
+            RecipeTotalGrams = item.SnapshotRecipeGramsPerServing,
             ProductMeasurementRevision = item.ProductId.HasValue ? item.SnapshotProductRevision : null,
             UnknownNutrients = ProductNutrientFields.Format(item.SnapshotUnknownNutrients),
         };

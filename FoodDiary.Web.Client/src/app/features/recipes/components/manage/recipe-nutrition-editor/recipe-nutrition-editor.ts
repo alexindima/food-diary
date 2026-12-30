@@ -50,7 +50,10 @@ import { RecipeNutritionBreakdownComponent } from './recipe-nutrition-breakdown'
 })
 export class RecipeNutritionEditorComponent {
     private readonly translateService = inject(TranslateService);
-    private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
+    private readonly validationErrors: FdValidationErrors = {
+        ...inject(FD_VALIDATION_ERRORS),
+        recipeTotalMax: () => 'RECIPE_MANAGE.MANUAL_TOTAL_MAX',
+    };
 
     private readonly language = toSignal(this.translateService.onLangChange, {
         initialValue: null,
@@ -112,6 +115,7 @@ export class RecipeNutritionEditorComponent {
         };
     });
     protected readonly nutritionFieldErrors = computed<NutritionEditorFieldErrors>(() => {
+        this.language();
         if (this.nutritionMode() === 'auto') {
             return {};
         }

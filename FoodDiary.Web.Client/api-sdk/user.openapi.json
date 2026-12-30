@@ -5630,6 +5630,11 @@
                         "nullable": true,
                         "type": "number"
                     },
+                    "recipeTotalGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "recipeTotalProteins": {
                         "format": "double",
                         "nullable": true,

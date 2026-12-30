@@ -27,6 +27,23 @@ let recipeLookupService: { getById: ReturnType<typeof vi.fn> };
 
 describe('RecipeServingWeightService', () => {
     registerIncompleteMassTests();
+    it('keeps the historical yield or unknown weight even after the same recipe has changed', async () => {
+        setupService(createRecipeLookup());
+        const recipe = createRecipe({ steps: [], cookedWeightGrams: UPDATED_WEIGHT });
+        await expect(firstValueFrom(service.loadServingMass(recipe))).resolves.toEqual(
+            servingMassFromObservation(UPDATED_WEIGHT / SERVINGS),
+        );
+
+        const saved = { ...recipe, snapshotTotalGrams: COOKED_WEIGHT };
+        const mass = await firstValueFrom(service.loadServingMass(saved));
+        expect(mass).toEqual(servingMassFromObservation(COOKED_WEIGHT / SERVINGS));
+        expect(recipeServingsFromInput(COOKED_WEIGHT, mass)).toBe(SERVINGS);
+        await expect(firstValueFrom(service.loadServingMass({ ...saved, snapshotTotalGrams: null }))).resolves.toEqual(
+            UNKNOWN_SERVING_MASS,
+        );
+        expect(recipeLookupService.getById).not.toHaveBeenCalled();
+    });
+
     it('provides a round-trip quantity basis from complete gram ingredient snapshots', async () => {
         setupService();
         const recipe = createRecipe();

@@ -59,6 +59,22 @@ const UPDATED_SOUP: Recipe = {
 };
 
 describe('Saved meal recipe quantities in the editor and its registered development screen', () => {
+    it('reopens recorded grams and keeps unmeasured meals in servings without asking the catalogue', async () => {
+        const lookup = vi.fn<RecipeLookupService['getById']>().mockReturnValue(of(MEASURED_SOUP));
+        await setupEditorAsync(lookup, { attach: (): (() => void) => (): void => undefined });
+        const fixture = TestBed.createComponent(MealManageFormComponent);
+        const host = fixture.nativeElement as HTMLElement;
+        const measured = { ...SOUP, servings: 1, snapshotTotalGrams: CHANGED_DISPLAY_GRAMS };
+        fixture.componentRef.setInput('meal', savedMeal([measured, { ...TEA, snapshotTotalGrams: null }]));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const amounts = host.querySelectorAll('.meal-manage__manual-summary .meal-manage__ai-summary-amount');
+        expect(Array.from(amounts, amount => amount.textContent.trim())).toEqual(['300 g', '1 serving']);
+        expect(lookup).not.toHaveBeenCalled();
+    });
+
     it('submits the original fractional serving after a comment-only edit with a different serving mass', async () => {
         const gramsPerServing = 100;
         const savedGrams = 50;

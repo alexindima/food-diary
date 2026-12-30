@@ -254,7 +254,10 @@ public partial class MealsFeatureTests {
             item.SnapshotFiberPerBase,
             item.SnapshotAlcoholPerBase,
             item.SourceAiItemId?.Value,
-            item.Origin);
+            item.Origin) {
+            RecipeTotalGrams = item.SnapshotRecipeGramsPerServing,
+            UnknownNutrients = item.SnapshotUnknownNutrients,
+        };
     }
 
     private static MealAiSessionProjectionReadModel ToMealAiSessionProjectionReadModel(MealAiSession session) =>

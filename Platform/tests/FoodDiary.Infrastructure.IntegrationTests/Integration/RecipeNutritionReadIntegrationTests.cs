@@ -93,7 +93,11 @@ public sealed class RecipeNutritionReadIntegrationTests(PostgresDatabaseFixture 
             foreach (RecipeOverviewReadItem item in expected.Values) {
                 Assert.Equal(new RecipeNutritionSnapshot(item.Id, item.Name, item.ImageUrl, item.Servings,
                     item.TotalCalories, item.TotalProteins, item.TotalFats, item.TotalCarbs, item.TotalFiber,
-                    item.TotalAlcohol, item.UnknownNutrients, item.ServingRevision), actual[item.Id]);
+                    item.TotalAlcohol, item.UnknownNutrients, item.ServingRevision) {
+                    TotalGrams = item.CookedWeightGrams ?? RecipeServingRevision.TotalGrams(
+                        item.Steps.SelectMany(step => step.Ingredients).Select(ingredient => (ingredient.Amount, ingredient.ProductBaseUnit))),
+                    MissingIngredientCount = item.MissingIngredientCount,
+                }, actual[item.Id]);
             }
             return actual;
         }

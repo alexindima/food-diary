@@ -252,17 +252,26 @@ describe('RecipeRecognitionComponent manual paste and review', () => {
         expect(host.textContent).not.toContain('RECIPE_MANAGE.IMPORT.CLIPBOARD_UNAVAILABLE');
     });
 
-    it('shows serving and cooking-step review prompts only for incomplete results', async () => {
+    it('only shows review prompts once the editor confirms the recognized result', async () => {
         const incomplete: RecipeImportResult = { ...draft, servings: null, steps: [] };
         ai.importRecipe.mockReturnValueOnce(of(incomplete));
         setInputs('', caption);
         const host = fixture.nativeElement as HTMLElement;
         await recognizeAsync();
 
+        expect(host.textContent).not.toContain('RECIPE_MANAGE.IMPORT.REVIEW_HINT');
+        expect(host.textContent).not.toContain('RECIPE_MANAGE.IMPORT.SERVINGS_HINT');
+        fixture.componentRef.setInput('reviewKeys', [
+            'RECIPE_MANAGE.IMPORT.REVIEW_HINT',
+            'RECIPE_MANAGE.IMPORT.SERVINGS_HINT',
+            'RECIPE_MANAGE.IMPORT.STEPS_HINT',
+        ]);
+        fixture.detectChanges();
         expect(host.textContent).toContain('RECIPE_MANAGE.IMPORT.REVIEW_HINT');
         expect(host.textContent).toContain('RECIPE_MANAGE.IMPORT.SERVINGS_HINT');
         expect(host.textContent).toContain('RECIPE_MANAGE.IMPORT.STEPS_HINT');
-        await recognizeAsync();
+        fixture.componentRef.setInput('reviewKeys', ['RECIPE_MANAGE.IMPORT.REVIEW_HINT']);
+        fixture.detectChanges();
         expect(host.textContent).toContain('RECIPE_MANAGE.IMPORT.REVIEW_HINT');
         expect(host.textContent).not.toContain('RECIPE_MANAGE.IMPORT.SERVINGS_HINT');
         expect(host.textContent).not.toContain('RECIPE_MANAGE.IMPORT.STEPS_HINT');

@@ -13,6 +13,7 @@ internal sealed record MealItemDisplayProjection(
     string? SnapshotImageUrl,
     string? SnapshotUnit,
     double? SnapshotBaseAmount,
+    double? SnapshotRecipeGramsPerServing,
     double? SnapshotCaloriesPerBase,
     double? SnapshotProteinsPerBase,
     double? SnapshotFatsPerBase,

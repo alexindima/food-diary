@@ -80,9 +80,10 @@ public static class MealMappings {
             quality?.Grade.ToString().ToLowerInvariant(),
             item.SourceAiItemId,
             item.Origin.ToString()) {
+            RecipeTotalGrams = item.RecipeTotalGrams,
             RecipeServingRevision = item.RecipeId is { } recipeId && item.RecipeServings is { } servings
                 ? RecipeServingRevision.Create(recipeId, servings, item.RecipeTotalCalories, item.RecipeTotalProteins,
-                    item.RecipeTotalFats, item.RecipeTotalCarbs, item.RecipeTotalFiber, item.RecipeTotalAlcohol, item.UnknownNutrients, totalGrams: null)
+                    item.RecipeTotalFats, item.RecipeTotalCarbs, item.RecipeTotalFiber, item.RecipeTotalAlcohol, item.UnknownNutrients, item.RecipeTotalGrams)
                 : null,
             ProductMeasurementRevision = item.ProductMeasurementRevision,
             UnknownNutrients = ProductNutrientFields.Format(item.UnknownNutrients),

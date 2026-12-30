@@ -135,7 +135,7 @@
 .star.saved {
     --fd-button-secondary-text-text-default: var(--fd-color-amber-600);
 }
-.time,
+.time:not([hidden]),
 .status {
     display: flex;
     align-items: center;
@@ -335,7 +335,7 @@
         .meta {
             margin-top: var(--fd-space-xxs);
         }
-        .inline-time,
+        .inline-time:where(:not([hidden])),
         .category {
             display: inline;
         }
@@ -409,7 +409,7 @@
         .add-caption {
             display: none;
         }
-        .inline-time {
+        .inline-time:where(:not([hidden])) {
             display: inline;
         }
         .meta {

@@ -39641,6 +39641,13 @@
           "Nullable": true
         },
         {
+          "Name": "recipeTotalGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "recipeTotalProteins",
           "Required": false,
           "Type": "number",

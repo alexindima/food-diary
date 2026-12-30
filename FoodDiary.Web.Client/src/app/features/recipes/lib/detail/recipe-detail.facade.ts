@@ -103,6 +103,14 @@ export class RecipeDetailFacade {
         this.requestedPublication.set({ recipe });
     }
 
+    public planSaved(recipe: Recipe): void {
+        this.dialogRef.close(new RecipeDetailActionResult(recipe.id, 'PlanChanged', this.hasFavoriteChanged()));
+    }
+
+    public weightSaved(recipe: Recipe): void {
+        this.dialogRef.close(new RecipeDetailActionResult(recipe.id, 'WeightChanged', this.hasFavoriteChanged()));
+    }
+
     public close(recipe: Recipe): void {
         if (this.hasFavoriteChanged()) {
             this.dialogRef.close(new RecipeDetailActionResult(recipe.id, 'FavoriteChanged', true));
@@ -225,6 +233,7 @@ function recipeContent(recipe: Recipe): string {
         recipe.prepTime,
         recipe.cookTime,
         recipe.servings,
+        recipe.cookedWeightGrams,
         recipe.servingRevision,
         recipe.totalCalories,
         recipe.totalProteins,

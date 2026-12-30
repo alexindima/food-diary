@@ -67,14 +67,15 @@ describe('recognized recipe mapping', () => {
         expect(draft.steps?.slice(1).every(step => step.ingredients.length === 0)).toBe(true);
         expect(draft.prepTime).toBeNull();
         expect(draft.cookTime).toBeNull();
-        expect(draft.servings).toBe(1);
+        expect(draft).not.toHaveProperty('servings');
+        expect({ ...createRecipeFormValue(), ...draft }).toMatchObject({ servings: 1, calculateNutritionAutomatically: true });
     });
-    it('keeps author nutrition as a note and clears previous manual totals', () => {
+    it('keeps author nutrition as a note without overriding previous manual totals', () => {
         const draft = mapRecognizedRecipe(salad, 'Источник', 'Со слов автора');
         expect(draft.comment).toContain(salad.sourceUrl);
         expect(draft.comment).toContain(salad.authorNutrition);
-        expect(draft.manualCalories).toBeNull();
-        expect(draft.manualProteins).toBeNull();
+        expect(draft).not.toHaveProperty('manualCalories');
+        expect(draft).not.toHaveProperty('manualProteins');
     });
 
     it('assigns source rows to their cooking steps without merging the same ingredient used separately', () => {
@@ -165,21 +166,22 @@ describe('stated recipe nutrition mapping', () => {
         { ...statedNutrition, proteins: 10001 },
     ])('leaves unusable nutrition $basis/$calories/$proteins as a note', nutrition => {
         const draft = mapRecognizedRecipe({ ...salad, servings: 1, nutrition }, 'Source', 'Author');
-        expect(draft.calculateNutritionAutomatically).toBe(true);
-        expect(draft.manualCalories).toBeNull();
+        expect(draft).not.toHaveProperty('calculateNutritionAutomatically');
+        expect(draft).not.toHaveProperty('manualCalories');
         expect(draft.comment).toContain(salad.authorNutrition);
     });
 
     it.each([null, 0, FRACTIONAL_SERVINGS])('does not treat missing or invalid servings %s as a known nutrition basis', servings => {
         const draft = mapRecognizedRecipe({ ...salad, servings, nutrition: statedNutrition }, 'Source', 'Author');
-        expect(draft.calculateNutritionAutomatically).toBe(true);
-        expect(draft.manualCalories).toBeNull();
+        expect(draft).not.toHaveProperty('servings');
+        expect(draft).not.toHaveProperty('calculateNutritionAutomatically');
+        expect(draft).not.toHaveProperty('manualCalories');
     });
 
     it('checks the manual limits after converting per-serving nutrition to recipe totals', () => {
         const draft = mapRecognizedRecipe({ ...salad, servings: 1000, nutrition: statedNutrition }, 'Source', 'Author');
-        expect(draft.manualCalories).toBeNull();
-        expect(draft.calculateNutritionAutomatically).toBe(true);
+        expect(draft).not.toHaveProperty('manualCalories');
+        expect(draft).not.toHaveProperty('calculateNutritionAutomatically');
     });
 });
 

@@ -99,7 +99,11 @@
 
                         @if (isImportPanelVisible()) {
                             <details class="recipe-manage__import-card">
-                                <summary class="fd-ui-card-title">{{ 'RECIPE_MANAGE.IMPORT.TITLE' | translate }}</summary>
+                                <summary class="fd-row fd-gap-sm fd-ui-action-text">
+                                    <fd-ui-icon name="description" />
+                                    {{ 'RECIPE_MANAGE.IMPORT.TITLE' | translate }}
+                                    <fd-ui-icon name="expand_more" class="chevron" />
+                                </summary>
                                 <div class="recipe-manage__import fd-stack fd-gap-md">
                                     <div class="recipe-manage__import-header fd-stack fd-gap-xxs">
                                         <p class="recipe-manage__import-subtitle fd-ui-body-sm">
@@ -126,6 +130,7 @@
                                     </div>
 
                                     <fd-recipe-recognition
+                                        [reviewKeys]="recognitionReviewKeys()"
                                         [sourceUrl]="importUrl"
                                         [text]="importText()"
                                         [stepPhotosUploading]="stepPhotosUploading"
@@ -211,6 +216,18 @@
                     <fd-recipe-notes [form]="recipeSignalForm" [privateOnly]="suggestion() !== null" [hidden]="review()" />
                 </div>
                 <div class="phone-footer fd-ui-actions fd-ui-actions--end">
+                    @let previous = previousSection();
+                    <fd-ui-button
+                        type="button"
+                        variant="secondary"
+                        fill="outline"
+                        icon="arrow_back"
+                        [hidden]="!previous"
+                        [disabled]="anyPhotosUploading()"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        (click)="changeSection(previous ?? 'main')"
+                        >{{ 'RECIPE_MANAGE.EDITOR.PREVIOUS' | translate }}</fd-ui-button
+                    >
                     <fd-ui-button
                         type="button"
                         appearance="brand-action"

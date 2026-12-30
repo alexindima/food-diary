@@ -8,17 +8,17 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3569,
-    "symbols": 1135,
+    "typescriptFiles": 3573,
+    "symbols": 1137,
     "routes": 124,
     "features": 48,
-    "specs": 1107,
+    "specs": 1108,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 695,
+      "Component": 696,
       "Directive": 24,
-      "Facade": 110,
+      "Facade": 111,
       "Other": 53,
       "Pipe": 8,
       "Service": 244
@@ -1655,6 +1655,8 @@
         "RecipeStepsListComponent",
         "RecipeSuggestion",
         "RecipeVideoInputComponent",
+        "RecipeWeightDialogComponent",
+        "RecipeWeightFacade",
         "RecipeYieldComponent"
       ],
       "routes": [
@@ -1712,6 +1714,7 @@
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-diary.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-goals.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-nutrition.spec.ts",
@@ -7759,7 +7762,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 32
+      "line": 33
     },
     {
       "name": "RecipeCookModeComponent",
@@ -7801,7 +7804,7 @@
       "role": "Component",
       "selector": "fd-recipe-detail",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.ts",
-      "line": 53
+      "line": 54
     },
     {
       "name": "RecipePublicationNoticeComponent",
@@ -7836,7 +7839,7 @@
       "role": "Component",
       "selector": "fd-recipe-library-card",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.ts",
-      "line": 37
+      "line": 36
     },
     {
       "name": "RecipeListRecentComponent",
@@ -7899,7 +7902,7 @@
       "role": "Component",
       "selector": "fd-recipe-manage",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.ts",
-      "line": 109
+      "line": 110
     },
     {
       "name": "RecipeNutritionBreakdownComponent",
@@ -8077,6 +8080,13 @@
       "line": 56
     },
     {
+      "name": "RecipeWeightDialogComponent",
+      "role": "Component",
+      "selector": "fd-recipe-weight-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.ts",
+      "line": 28
+    },
+    {
       "name": "CatalogDiaryFacade",
       "role": "Facade",
       "selector": null,
@@ -8144,14 +8154,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-list.facade.ts",
-      "line": 73
+      "line": 85
     },
     {
       "name": "RecipeManageFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.ts",
-      "line": 54
+      "line": 72
     },
     {
       "name": "RecipeNavigationService",
@@ -8175,6 +8185,13 @@
       "line": 12
     },
     {
+      "name": "RecipeWeightFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-weight.facade.ts",
+      "line": 19
+    },
+    {
       "name": "RecipeContainerComponent",
       "role": "Component",
       "selector": "fd-recipe-container",
@@ -8186,7 +8203,7 @@
       "role": "Component",
       "selector": "fd-recipe-list",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.ts",
-      "line": 102
+      "line": 104
     },
     {
       "name": "RecipeAddComponent",
@@ -10601,8 +10618,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5750,
-      "russianProperties": 5750,
+      "englishProperties": 5765,
+      "russianProperties": 5765,
       "countsMatch": true
     },
     {

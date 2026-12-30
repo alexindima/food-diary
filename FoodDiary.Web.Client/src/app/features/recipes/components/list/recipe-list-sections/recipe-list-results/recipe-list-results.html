@@ -31,8 +31,10 @@
                     [busy]="favoriteLoadingIds().has(item.recipe.id)"
                     (open)="recipeOpen.emit(item.recipe)"
                     (add)="recipeAddToMeal.emit(item.recipe)"
+                    (addToPlan)="recipeAddToPlan.emit(item.recipe)"
                     (favorite)="recipeFavoriteToggle.emit(item.recipe)"
                     (edit)="edit.emit(item.recipe)"
+                    (weigh)="weigh.emit(item.recipe)"
                     (createFrom)="createFrom.emit(item.recipe)"
                     (cook)="cook.emit(item.recipe)"
                 />

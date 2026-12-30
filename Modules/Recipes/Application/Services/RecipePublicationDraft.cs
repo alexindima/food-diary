@@ -146,6 +146,24 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
     public static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state) =>
         WithPublication(current, state, Read(state?.ChangeJson)?.Preview);
 
+    public static async Task<RecipeModel> WithOwnerPreviewAsync(
+        RecipeModel current,
+        RecipePublicationState? state,
+        UserId owner,
+        RecipePublicationPreviewReader? reader,
+        CancellationToken cancellationToken) {
+        if (!current.IsOwnedByCurrentUser || state is null) {
+            return current;
+        }
+        RecipePublicationDraft? draft = Read(state.ChangeJson);
+        if (draft is null || draft.Change.UserId != owner.Value || draft.Change.RecipeId != current.Id || draft.Preview.Id != current.Id) {
+            return WithPublication(current, state, preview: null);
+        }
+        ArgumentNullException.ThrowIfNull(reader);
+        RecipeModel preview = await reader.ReadAsync(draft.Preview, owner, cancellationToken);
+        return WithPublication(current, state, preview);
+    }
+
     private static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state, RecipeModel? preview) {
         if (state is null || !current.IsOwnedByCurrentUser) {
             return current;

@@ -1,7 +1,22 @@
 import { MANUAL_NUTRITION_MAX_CALORIES, MANUAL_NUTRITION_MAX_NUTRIENT } from '../../../../../shared/lib/nutrition.constants';
 import type { RecipeImportResult } from '../../../../../shared/models/recipe-import.data';
 import type { RecipeFormValues } from './recipe-manage.types';
-import { createRecipeIngredientValue, createRecipeStepValue } from './recipe-manage-form.mapper';
+import { createRecipeIngredientValue, createRecipeStepValue, RECIPE_MAX_INTEGER_VALUE } from './recipe-manage-form.mapper';
+
+function hasServingCount(servings: number | null): servings is number {
+    return servings !== null && Number.isInteger(servings) && servings > 0 && servings <= RECIPE_MAX_INTEGER_VALUE;
+}
+
+export function recognizedRecipeHints(result: RecipeImportResult): string[] {
+    const keys = ['RECIPE_MANAGE.IMPORT.REVIEW_HINT'];
+    if (!hasServingCount(result.servings)) {
+        keys.push('RECIPE_MANAGE.IMPORT.SERVINGS_HINT');
+    }
+    if (result.steps.length === 0) {
+        keys.push('RECIPE_MANAGE.IMPORT.STEPS_HINT');
+    }
+    return keys;
+}
 
 export function mapRecognizedRecipe(result: RecipeImportResult, sourceLabel: string, nutritionLabel: string): Partial<RecipeFormValues> {
     const notes = [
@@ -14,7 +29,7 @@ export function mapRecognizedRecipe(result: RecipeImportResult, sourceLabel: str
         comment: notes.length > 0 ? notes.join('\n\n') : null,
         prepTime: result.prepMinutes,
         cookTime: result.cookMinutes === 0 ? null : result.cookMinutes,
-        servings: result.servings ?? 1,
+        ...(hasServingCount(result.servings) ? { servings: result.servings } : {}),
         steps: recognizedSteps(result),
         ...manualNutritionFields(result),
     };
@@ -34,15 +49,7 @@ function recognizedSteps(result: RecipeImportResult): RecipeFormValues['steps'] 
 function manualNutritionFields(result: RecipeImportResult): Partial<RecipeFormValues> {
     const nutrition = statedRecipeNutrition(result);
     if (nutrition === null) {
-        return {
-            calculateNutritionAutomatically: true,
-            manualCalories: null,
-            manualProteins: null,
-            manualFats: null,
-            manualCarbs: null,
-            manualFiber: null,
-            manualAlcohol: null,
-        };
+        return {};
     }
     return {
         calculateNutritionAutomatically: false,
@@ -87,7 +94,7 @@ function recipeNutritionMultiplier(basis: NonNullable<RecipeImportResult['nutrit
     if (basis === 'recipe') {
         return 1;
     }
-    return basis === 'serving' && servings !== null && Number.isInteger(servings) && servings > 0 ? servings : null;
+    return basis === 'serving' && hasServingCount(servings) ? servings : null;
 }
 
 function scaleStatedNutrient(value: number | null, multiplier: number): number | null {

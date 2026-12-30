@@ -17,6 +17,7 @@ import { RecipeDetailFacade } from '../../../lib/detail/recipe-detail.facade';
 import { buildRecipeShoppingItems } from '../../../lib/detail/recipe-shopping-items';
 import { recipeIllustration } from '../../../lib/recipe-illustration';
 import { injectRecipePlan } from '../../../lib/recipe-plan';
+import { injectRecipeWeight } from '../../../lib/recipe-weight';
 import { PublicRecipeGalleryComponent } from '../../public-gallery/public-gallery';
 import { RecipeCookingChecklistComponent } from '../recipe-cooking-checklist/recipe-cooking-checklist';
 import { RecipeDetailIngredientPreviewComponent } from '../recipe-detail-ingredient-preview/recipe-detail-ingredient-preview';
@@ -57,7 +58,10 @@ export class RecipeDetailComponent {
     private readonly recipeDetailFacade = inject(RecipeDetailFacade);
     protected readonly shopping = inject(ShoppingListAddFacade);
     protected readonly openPlan = injectRecipePlan(() => {
-        this.close();
+        this.recipeDetailFacade.planSaved(this.recipe);
+    });
+    protected readonly openWeight = injectRecipeWeight(() => {
+        this.recipeDetailFacade.weightSaved(this.recipe);
     });
     protected readonly illustration = recipeIllustration(this.recipe.category, this.recipe.id);
     protected readonly servings = signal(Math.max(1, this.recipe.servings));

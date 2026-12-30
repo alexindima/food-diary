@@ -6,6 +6,7 @@ import { catchError, map, type Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { favoriteRecipeFromSdk } from '../../../shared/api/sdk/favorite-sdk.mapper';
 import { type GetRecipesRequestParams, RecipesSdk } from '../../../shared/api/sdk/generated/api/recipes.service';
+import type { UpdateRecipeHttpRequest } from '../../../shared/api/sdk/generated/model/update-recipe-http-request';
 import { recipeFromSdk } from '../../../shared/api/sdk/recipe-sdk.mapper';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import { sdkQueryString, sdkQueryValue } from '../../../shared/api/sdk/sdk-query';
@@ -148,6 +149,33 @@ export class RecipeService {
             clearCookTime: data.cookTime === null,
             clearCookedWeightGrams: data.cookedWeightGrams === null,
         };
+        return this.patch(id, request, expectedRevision);
+    }
+
+    public updateCookedWeight(recipe: Recipe, grams: number, expectedRevision: string): Observable<Recipe> {
+        // PATCH requires the original nutrition mode and totals. Omit the steps and media entirely.
+        const manual = recipe.isNutritionAutoCalculated
+            ? {}
+            : {
+                  manualCalories: recipe.manualCalories ?? recipe.totalCalories,
+                  manualProteins: recipe.manualProteins ?? recipe.totalProteins,
+                  manualFats: recipe.manualFats ?? recipe.totalFats,
+                  manualCarbs: recipe.manualCarbs ?? recipe.totalCarbs,
+                  manualFiber: recipe.manualFiber ?? recipe.totalFiber,
+                  manualAlcohol: recipe.manualAlcohol ?? recipe.totalAlcohol,
+              };
+        return this.patch(
+            recipe.id,
+            {
+                cookedWeightGrams: grams,
+                calculateNutritionAutomatically: recipe.isNutritionAutoCalculated,
+                ...manual,
+            },
+            expectedRevision,
+        );
+    }
+
+    private patch(id: RecipeId, request: UpdateRecipeHttpRequest, expectedRevision: string): Observable<Recipe> {
         return this.sdk.client.patchRecipesById({ version: this.sdk.version, id, expectedRevision, updateRecipeHttpRequest: request }).pipe(
             map(recipeFromSdk),
             catchError((error: unknown) => rethrowApiError('Update recipe error', error)),

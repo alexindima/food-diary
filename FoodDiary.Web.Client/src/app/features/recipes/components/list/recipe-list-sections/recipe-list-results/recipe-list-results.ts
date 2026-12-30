@@ -29,6 +29,7 @@ export class RecipeListResultsComponent {
     protected readonly collapsed = signal(false);
     public readonly cook = output<Recipe>();
     public readonly edit = output<Recipe>();
+    public readonly weigh = output<Recipe>();
     public readonly createFrom = output<Recipe>();
     public readonly resetSearch = output();
     public readonly showMine = output();
@@ -40,6 +41,7 @@ export class RecipeListResultsComponent {
 
     public readonly recipeOpen = output<Recipe>();
     public readonly recipeAddToMeal = output<Recipe>();
+    public readonly recipeAddToPlan = output<Recipe>();
     public readonly recipeFavoriteToggle = output<Recipe>();
     public readonly recipeAdd = output();
 

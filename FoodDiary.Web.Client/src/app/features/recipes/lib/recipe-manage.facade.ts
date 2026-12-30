@@ -50,6 +50,24 @@ export type RecipeIngredientSelectionTarget = {
 
 export type RecipeStepsNutritionState = readonly StepFormValues[];
 
+function productSelectionAmount(product: NonNullable<IngredientFormValues['food']>, previous?: IngredientFormValues): number | null {
+    if (previous === undefined) {
+        return product.defaultPortionAmount;
+    }
+    if (previous.food !== null) {
+        return previous.food.baseUnit === product.baseUnit ? previous.amount : null;
+    }
+    if (previous.nestedRecipeId !== null) {
+        return null;
+    }
+    const text = previous.amountText?.trim() ?? '';
+    if (text === '') {
+        return product.defaultPortionAmount;
+    }
+    const parsed = parseRecipeAmount(text);
+    return parsed?.unit === product.baseUnit ? parsed.amount : null;
+}
+
 @Injectable()
 export class RecipeManageFacade {
     private readonly publication = inject(RecipePublicationService);
@@ -105,7 +123,7 @@ export class RecipeManageFacade {
         );
     }
 
-    public applyItemSelection(foodGroup: RecipeIngredientSelectionTarget, selection: ItemSelection, amountText?: string | null): void {
+    public applyItemSelection(foodGroup: RecipeIngredientSelectionTarget, selection: ItemSelection, previous?: IngredientFormValues): void {
         if (selection.type === 'Text') {
             foodGroup.patchValue({
                 textName: selection.name,
@@ -122,9 +140,6 @@ export class RecipeManageFacade {
         }
         if (selection.type === 'Product') {
             const food = selection.product;
-            const proposed = parseRecipeAmount(amountText ?? '');
-            const defaultAmount =
-                (amountText?.trim() ?? '') !== '' ? (proposed?.unit === food.baseUnit ? proposed.amount : null) : food.defaultPortionAmount;
             foodGroup.patchValue({
                 textName: null,
                 amountText: null,
@@ -134,7 +149,7 @@ export class RecipeManageFacade {
                 nestedRecipe: null,
                 nestedRecipeId: null,
                 nestedRecipeName: null,
-                amount: defaultAmount,
+                amount: productSelectionAmount(food, previous),
             });
             return;
         }
@@ -149,7 +164,7 @@ export class RecipeManageFacade {
             nestedRecipe: recipe,
             nestedRecipeId: recipe.id,
             nestedRecipeName: recipe.name,
-            amount: 1,
+            amount: previous !== undefined && previous.nestedRecipeId !== null ? previous.amount : 1,
         });
     }
 

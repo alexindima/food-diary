@@ -69,6 +69,18 @@ type RecipeOverviewRequest = {
     requestId: number;
 };
 
+type FavoriteChanges = Map<RecipeId, FavoriteRecipeId | null>;
+
+function applyFavoriteChanges(recipes: Recipe[], changes: FavoriteChanges): Recipe[] {
+    if (changes.size === 0) {
+        return recipes;
+    }
+    return recipes.map(recipe => {
+        const favoriteRecipeId = changes.get(recipe.id);
+        return favoriteRecipeId === undefined ? recipe : { ...recipe, isFavorite: favoriteRecipeId !== null, favoriteRecipeId };
+    });
+}
+
 @Injectable()
 export class RecipeListFacade {
     private readonly destroyRef = inject(DestroyRef);
@@ -86,7 +98,7 @@ export class RecipeListFacade {
     private readonly navigationError = signal<string | null>(null);
     private navigationVersion = 0;
     private favoriteCountRevision = 0;
-    private favoriteOverviewReadId: number | null = null;
+    private pendingOverviewChanges: FavoriteChanges | null = null;
     private readonly requestedView = signal<RecipeOverviewRequest | undefined>(undefined);
     private readonly viewResource = rxResource({
         params: this.requestedView,
@@ -213,7 +225,9 @@ export class RecipeListFacade {
 
         let recovering = false;
         const favoriteCountRevision = this.favoriteCountRevision;
-        this.favoriteOverviewReadId = requestId;
+        // Only writes confirmed while this particular overview is in flight can supersede its favorite markers.
+        const favoriteChanges: FavoriteChanges = new Map();
+        this.pendingOverviewChanges = favoriteChanges;
         return this.recipeService
             .queryOverview(
                 {
@@ -238,7 +252,7 @@ export class RecipeListFacade {
                         this.isFavoritesLoadingMoreState.set(false);
                         this.favoriteTotalCount.set(data.favoriteTotalCount);
                     }
-                    if (initial) {
+                    if (initial && favoriteChanges.size === 0) {
                         this.favoriteRecipes.set(data.favoriteItems);
                     }
                     const page = resolvePaginationPage(data.allRecipes.page, data.allRecipes.totalPages);
@@ -250,11 +264,12 @@ export class RecipeListFacade {
                     if (this.queryState !== null) {
                         this.writeRouteQuery(query, true);
                     }
-                    this.recipeData.succeed(requestId, data.allRecipes);
+                    const rows = applyFavoriteChanges(data.allRecipes.data, favoriteChanges);
+                    this.recipeData.succeed(requestId, { ...data.allRecipes, data: rows });
                     this.mineTotalCount.set(
                         data.mineTotalCount ?? (query.scope === 'mine' ? data.allRecipes.totalItems : this.mineTotalCount()),
                     );
-                    this.recentRecipes.set(initial ? data.recentItems : []);
+                    this.recentRecipes.set(initial ? applyFavoriteChanges(data.recentItems, favoriteChanges) : []);
                     this.currentPageIndexState.set(data.allRecipes.page - 1);
                 }),
                 map(() => void 0),
@@ -275,8 +290,8 @@ export class RecipeListFacade {
                 takeUntil(this.cancelLoad),
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
-                    if (this.favoriteOverviewReadId === requestId) {
-                        this.favoriteOverviewReadId = null;
+                    if (this.pendingOverviewChanges === favoriteChanges) {
+                        this.pendingOverviewChanges = null;
                     }
                     if (!recovering) {
                         this.recipeData.cancelPending(requestId);
@@ -429,7 +444,7 @@ export class RecipeListFacade {
 
         return this.favoriteRecipeService.add(recipe.id, recipe.name).pipe(
             tap(favorite => {
-                this.syncRecipeFavoriteState(recipe.id, true, favorite.id);
+                this.syncRecipeFavoriteState(recipe.id, favorite.id);
             }),
             switchMap(() => this.loadFavorites()),
             catchError(() => {
@@ -468,7 +483,7 @@ export class RecipeListFacade {
         return this.favoriteRecipeService.remove(favorite.id).pipe(
             tap(() => {
                 this.favoriteRecipes.update(favorites => favorites.filter(item => item.id !== favorite.id));
-                this.syncRecipeFavoriteState(favorite.recipeId, false, null);
+                this.syncRecipeFavoriteState(favorite.recipeId, null);
                 this.applyFavoriteCountDelta(-1);
             }),
             map(() => void 0),
@@ -499,7 +514,7 @@ export class RecipeListFacade {
         return this.favoriteRecipeService.add(favorite.recipeId, favorite.name ?? undefined).pipe(
             tap(restored => {
                 favorite.id = restored.id;
-                this.syncRecipeFavoriteState(favorite.recipeId, true, restored.id);
+                this.syncRecipeFavoriteState(favorite.recipeId, restored.id);
                 this.applyFavoriteCountDelta(1);
             }),
             map(() => true),
@@ -517,18 +532,16 @@ export class RecipeListFacade {
 
     private applyFavoriteCountDelta(delta: 1 | -1): void {
         this.favoriteTotalCount.update(count => Math.max(0, count + delta));
-        if (this.isFavoritesLoadingMore() || this.favoriteOverviewReadId !== null) {
+        if (this.isFavoritesLoadingMore() || this.pendingOverviewChanges !== null) {
             this.loadFavorites().subscribe();
         }
     }
 
-    private syncRecipeFavoriteState(recipeId: string, isFavorite: boolean, favoriteRecipeId: FavoriteRecipeId | null): void {
-        this.recipeData.updateItems(items =>
-            items.map(recipe => (recipe.id === recipeId ? { ...recipe, isFavorite, favoriteRecipeId } : recipe)),
-        );
-        this.recentRecipes.update(recipes =>
-            recipes.map(recipe => (recipe.id === recipeId ? { ...recipe, isFavorite, favoriteRecipeId } : recipe)),
-        );
+    private syncRecipeFavoriteState(recipeId: RecipeId, favoriteRecipeId: FavoriteRecipeId | null): void {
+        const changes = this.pendingOverviewChanges ?? new Map<RecipeId, FavoriteRecipeId | null>();
+        changes.set(recipeId, favoriteRecipeId);
+        this.recipeData.updateItems(items => applyFavoriteChanges(items, changes));
+        this.recentRecipes.update(recipes => applyFavoriteChanges(recipes, changes));
     }
 
     private removeRecipeFavorite(recipe: Recipe): Observable<void> {
@@ -545,7 +558,7 @@ export class RecipeListFacade {
 
         return request$.pipe(
             tap(() => {
-                this.syncRecipeFavoriteState(recipe.id, false, null);
+                this.syncRecipeFavoriteState(recipe.id, null);
                 const query = this.queryState?.current();
                 if (query?.scope === 'favorites') {
                     this.requestView({ page: query.page, limit: this.pageSize, filters: recipeQueryFilters(query), scope: query.scope });

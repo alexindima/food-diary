@@ -26,12 +26,23 @@
             />
         }
     </div>
-    <div class="add-actions fd-row fd-wrap fd-gap-xs">
-        <fd-ui-button type="button" icon="add" variant="primary" fill="text" (click)="pickIngredient.emit()">{{
-            'RECIPE_MANAGE.ADD_INGREDIENT' | translate
-        }}</fd-ui-button>
+    @if (!hasIngredients()) {
+        <div class="first-ingredient fd-row fd-gap-sm">
+            <img src="assets/images/recipes/plate-avocado.svg" width="64" height="64" alt="" />
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'RECIPE_MANAGE.EDITOR.START_COMPOSITION' | translate }}</span>
+        </div>
+    }
+    <div class="add-actions fd-row fd-wrap fd-gap-xs" [class.is-empty]="!hasIngredients()">
+        <fd-ui-button
+            type="button"
+            icon="add"
+            variant="primary"
+            [fill]="hasIngredients() ? 'text' : 'outline'"
+            (click)="pickIngredient.emit()"
+            >{{ (hasIngredients() ? 'RECIPE_MANAGE.ADD_INGREDIENT' : 'RECIPE_MANAGE.EDITOR.FIRST_INGREDIENT') | translate }}</fd-ui-button
+        >
         <fd-ui-button type="button" icon="edit_note" variant="secondary" fill="text" (click)="onAddIngredient(0)">{{
-            'RECIPE_MANAGE.TEXT_INGREDIENT' | translate
+            (hasIngredients() ? 'RECIPE_MANAGE.TEXT_INGREDIENT' : 'RECIPE_MANAGE.EDITOR.TYPE_INGREDIENT') | translate
         }}</fd-ui-button>
     </div>
 </fd-ui-card>

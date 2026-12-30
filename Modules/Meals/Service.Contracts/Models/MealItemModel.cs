@@ -33,6 +33,7 @@ public sealed record MealItemModel(
     Guid? SourceAiItemId = null,
     string Origin = "Manual") {
     public string? RecipeServingRevision { get; init; }
+    public double? RecipeTotalGrams { get; init; }
     public int? ProductMeasurementRevision { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
 }

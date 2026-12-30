@@ -1,4 +1,4 @@
-export type RecipeDetailAction = 'Edit' | 'Delete' | 'Duplicate' | 'FavoriteChanged' | 'AddToMeal';
+export type RecipeDetailAction = 'Edit' | 'Delete' | 'Duplicate' | 'FavoriteChanged' | 'PlanChanged' | 'WeightChanged' | 'AddToMeal';
 
 export type MacroBlock = {
     labelKey: string;

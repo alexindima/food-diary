@@ -47,7 +47,7 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
                             (product != null ? product.UnknownNutrients : ProductNutrient.None)
                                 | (item.NestedRecipe != null ? item.NestedRecipe.UnknownNutrients : ProductNutrient.None)
                                 | (item.TextName != null ? ProductNutrientFields.All : ProductNutrient.None),
-                            item.NestedRecipe != null && item.NestedRecipe.MissingIngredientCount > 0))
+                            item.NestedRecipe != null ? item.NestedRecipe.MissingIngredientCount : 0))
                         .ToList()).ToList()))
             .ToListAsync(cancellationToken);
 
@@ -59,10 +59,14 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
         ProductNutrient unknown = row.AutoCalculate
             ? ingredients.Aggregate(ProductNutrient.None, (mask, item) => mask | item.UnknownNutrients)
             : ProductNutrient.None;
+        int missing = row.AutoCalculate
+            ? (int)Math.Min(int.MaxValue, ingredients.Sum(item => (long)Math.Max(item.NestedMissingCount,
+                item.UnknownNutrients == ProductNutrient.None ? 0 : 1)))
+            : 0;
         RecipeNutritionValues values = row.AutoCalculate
             ? RecipeNutritionPolicy.Calculate(ingredients.Select(item => RecipeNutritionIngredient.FromStoredSources(
                 item.Amount, item.BaseAmount, item.Product, item.Servings, item.Recipe)), row.Stored,
-                unknown != ProductNutrient.None || ingredients.Any(item => item.HasMissingIngredients))
+                missing > 0)
             : RecipeNutritionPolicy.SelectManual(row.Manual, row.Stored);
 
         // Hidden ingredients still contribute to nutrition, but do not reveal a measurable mass.
@@ -70,7 +74,10 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
         string revision = RecipeServingRevision.Create(row.Id.Value, row.Servings, values.TotalCalories,
             values.TotalProteins, values.TotalFats, values.TotalCarbs, values.TotalFiber, values.TotalAlcohol, unknown, grams);
         return new RecipeNutritionSnapshot(row.Id, row.Name, row.ImageUrl, row.Servings, values.TotalCalories,
-            values.TotalProteins, values.TotalFats, values.TotalCarbs, values.TotalFiber, values.TotalAlcohol, unknown, revision);
+            values.TotalProteins, values.TotalFats, values.TotalCarbs, values.TotalFiber, values.TotalAlcohol, unknown, revision) {
+            TotalGrams = grams,
+            MissingIngredientCount = missing,
+        };
     }
 
     private sealed record RecipeRow(
@@ -79,5 +86,5 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
 
     private sealed record IngredientRow(
         double Amount, string? VisibleUnit, double? BaseAmount, RecipeNutritionValues? Product,
-        int? Servings, RecipeNutritionValues? Recipe, ProductNutrient UnknownNutrients, bool HasMissingIngredients);
+        int? Servings, RecipeNutritionValues? Recipe, ProductNutrient UnknownNutrients, int NestedMissingCount);
 }
