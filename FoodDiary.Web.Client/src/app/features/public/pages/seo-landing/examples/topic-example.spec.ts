@@ -28,6 +28,10 @@ function render(topic: string, lang: 'ru' | 'en' = 'ru'): Demo {
     return { root, click };
 }
 
+function readTotals(root: HTMLElement): string[] {
+    return Array.from(root.querySelectorAll('.total dd'), el => el.firstChild?.textContent?.trim() ?? '');
+}
+
 describe('Public topic examples', () => {
     it.each(['ru', 'en'] as const)('provides all page headings, steps, metadata and FAQs in %s', lang => {
         const copy = lang === 'ru' ? ru : en;
@@ -42,13 +46,12 @@ describe('Public topic examples', () => {
         }
     });
 
-    it('swaps only the chosen meal and updates both totals', () => {
+    it('updates calories and all three macros when swapping lunch in the diary', () => {
         const { root, click } = render('NUTRITION_DIARY_PAGE');
-        expect(root.querySelector('.total')?.textContent).toContain('1144');
+        expect(readTotals(root)).toEqual(['1144 ккал', '76 г', '52 г', '93 г']);
         click('li:nth-child(2) button');
         expect(root.querySelector('li:nth-child(2) strong')?.textContent).toContain('Куриный суп');
-        expect(root.querySelector('.total')?.textContent).toContain('940');
-        expect(root.querySelector('.total')?.textContent).toContain('70');
+        expect(readTotals(root)).toEqual(['940 ккал', '70 г', '40 г', '75 г']);
     });
 
     it('checks nutrient amounts and the lower limit for half a serving', () => {
@@ -102,6 +105,7 @@ describe('Daily entries and history', () => {
         const { root, click } = render('MEAL_TRACKER_PAGE');
         expect(root.querySelectorAll('li')).toHaveLength(originalMealCount);
         click('[role=radio]');
+        expect(readTotals(root)).toEqual(['1144 ккал', '76 г']);
         click('fd-day-example > fd-ui-button button');
         expect(root.querySelectorAll('li')).toHaveLength(addedMealCount);
         expect(root.querySelector('li:nth-child(2)')?.textContent).toContain('11:00');
@@ -111,18 +115,17 @@ describe('Daily entries and history', () => {
     });
     it('preserves complete daily macros when swapping lunch', () => {
         const { root, click } = render('NUTRITION_TRACKER_PAGE', 'en');
-        const totals = (): string[] => Array.from(root.querySelectorAll('.total dd'), el => el.firstChild?.textContent?.trim() ?? '');
-        expect(totals()).toEqual(['1356 kcal', '81 g', '60 g', '123 g']);
+        expect(readTotals(root)).toEqual(['1356 kcal', '81 g', '60 g', '123 g']);
         click('li:nth-child(2) button');
-        expect(totals()).toEqual(['1152 kcal', '75 g', '48 g', '105 g']);
+        expect(readTotals(root)).toEqual(['1152 kcal', '75 g', '48 g', '105 g']);
         expect(Array.from(root.querySelectorAll('.total small'), el => el.textContent)).toEqual(['-204', '-6', '-12', '-18']);
     });
     it('selects tomorrow’s lunch without changing dinner', () => {
         const { root, click } = render('NUTRITION_PLANNER_PAGE');
-        expect(root.querySelector('.total')?.textContent).toContain('1084');
+        expect(readTotals(root)).toEqual(['1084 ккал', '70 г', '44 г', '102 г']);
         click('[role=radio]:last-child');
         expect(root.querySelector('li:nth-child(2)')?.textContent).toContain('Салат');
-        expect(root.querySelector('.total')?.textContent).toContain('1144');
+        expect(readTotals(root)).toEqual(['1144 ккал', '76 г', '52 г', '93 г']);
     });
     it('finds dinner and the corresponding note by date', () => {
         const { root, click } = render('FOOD_LOG_PAGE');

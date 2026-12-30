@@ -149,7 +149,7 @@ export function buildHeroSummaryCard(translate: TranslateFn): PreviewDay {
             {
                 id: 'protein',
                 label: 'Protein',
-                labelKey: 'GENERAL.NUTRIENTS.PROTEIN',
+                labelKey: 'LANDING_HERO.SAMPLE.PROTEIN',
                 current: totals.protein,
                 target: 150,
                 unit: 'g',
@@ -170,8 +170,8 @@ export function buildHeroSummaryCard(translate: TranslateFn): PreviewDay {
             },
             {
                 id: 'fats',
-                label: 'Fats',
-                labelKey: 'GENERAL.NUTRIENTS.FAT',
+                label: 'Fat',
+                labelKey: 'LANDING_HERO.SAMPLE.FAT',
                 current: totals.fats,
                 target: 70,
                 unit: 'g',

@@ -3,7 +3,7 @@
         "EYEBROW": "Online food diary",
         "TITLE": "What did you",
         "ACCENT": "eat today?",
-        "SUBTITLE": "Log breakfast, lunch and dinner. Swap the salmon bowl for soup to see how it changes your daily totals.",
+        "SUBTITLE": "Track calories, protein, fat and carbs in your food diary. Swap the salmon bowl for soup to see how your daily totals change.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Swap lunch",
         "EXAMPLE": {
@@ -160,7 +160,7 @@
         }
     },
     "MEAL_PLANNER_PAGE": {
-        "EYEBROW": "Weekly meal planner",
+        "EYEBROW": "Dinner planning",
         "TITLE": "Weekly meal planner",
         "TITLE_ACCENT": "with a shopping list",
         "SUBTITLE": "Choose meals and set your servings. Food Diary adds up the ingredients you’ll need for the week.",
@@ -426,7 +426,7 @@
         "EYEBROW": "Meal tracker",
         "TITLE": "Forgot to log",
         "ACCENT": "a snack?",
-        "SUBTITLE": "Choose when you had your snack. It’ll appear in the right place and update your daily total.",
+        "SUBTITLE": "Choose a time and add 50 g of granola. See where the snack fits in your diary and how it changes your daily totals.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Add a snack",
         "EXAMPLE": {
@@ -666,12 +666,12 @@
         "EYEBROW": "Nutrition planner",
         "TITLE": "What’s on the menu",
         "ACCENT": "tomorrow?",
-        "SUBTITLE": "What changes if you swap tomorrow’s soup for a salad? Compare two lunches without changing breakfast or dinner.",
+        "SUBTITLE": "Soup or salad for lunch tomorrow? Compare the two to see how your daily calories and macros change.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Pick lunch",
         "EXAMPLE": {
             "TITLE": "Tomorrow’s meal plan",
-            "TEXT": "Choose soup or salad and compare the totals for all three planned meals."
+            "TEXT": "Breakfast and dinner stay the same. Pick the salad to see how your totals compare with the soup option."
         },
         "FEATURES": {
             "ITEMS": {
@@ -698,7 +698,7 @@
         "STEPS": {
             "EYEBROW": "How it works",
             "TITLE": "Two options for lunch",
-            "SUBTITLE": "You’ve settled on breakfast and dinner. Try one lunch, then swap in the other. Compare the totals for the whole day.",
+            "SUBTITLE": "Plan your meals for the day. If you’re deciding between two dishes, swap one for the other and compare your totals.",
             "ITEMS": {
                 "DEFINE": {
                     "TITLE": "Set your targets",
@@ -906,7 +906,7 @@
         "EYEBROW": "Shopping for a meal plan",
         "TITLE": "One shopping list",
         "ACCENT": "for three recipes",
-        "SUBTITLE": "Soup and salad each need 200 g of chicken. Your list combines them into one 400 g item. Change the servings to see the new total.",
+        "SUBTITLE": "You need 400 g of chicken for two servings each of soup and salad. Change the number of servings to update the list.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Try the example",
         "FEATURES": {
@@ -934,7 +934,7 @@
         "STEPS": {
             "EYEBROW": "How it works",
             "TITLE": "What’s left to buy?",
-            "SUBTITLE": "If you already have 400 g of chicken, check it off. You can still see which other ingredients you need.",
+            "SUBTITLE": "Check off an ingredient if you have enough for all the planned meals. If you’re short, leave it on the list.",
             "ITEMS": {
                 "BUILD": {
                     "TITLE": "Menu",
@@ -1407,13 +1407,13 @@
             "HINT": "Premium lets you log food by photo, text or voice.",
             "PREVIEW": {
                 "LABEL": "Paid plans haven’t launched yet",
-                "TITLE": "Available today",
+                "TITLE": "Free diary and Premium",
                 "FREE": "Food diary",
                 "FREE_AMOUNT": "Free",
                 "MONTHLY": "Monthly Premium",
                 "YEARLY": "Annual Premium",
                 "AVAILABILITY": "When subscriptions launch, you’ll see the full price and renewal terms before paying.",
-                "LAUNCH": "Launch prices · USD"
+                "LAUNCH": "Premium prices at launch · USD"
             },
             "COMPARISON": {
                 "TITLE": "Compare plans",
@@ -1478,7 +1478,7 @@
             "TITLE": "AI calorie tracker for photos, text and voice",
             "HEADLINE": "Estimate calories",
             "ACCENT": "from a photo",
-            "DESCRIPTION": "AI suggests ingredients and portion sizes. Compare a photo, a typed note and a voice entry to see how dressing changes the calorie estimate.",
+            "DESCRIPTION": "AI suggests ingredients and serving sizes. Compare three examples of the same salad to see how portion size and dressing change the calorie estimate.",
             "ACTION": "Create a food diary",
             "HINT": "AI recognition for your meals requires Premium. Manual logging is free.",
             "PREVIEW": {
@@ -1582,7 +1582,7 @@
             "TITLE": "Contact Food Diary support for sign-in, billing and data requests",
             "HEADLINE": "Food Diary",
             "ACCENT": "support",
-            "DESCRIPTION": "What do you need help with? Choose an email topic for help with sign-in, billing, the app or your personal data.",
+            "DESCRIPTION": "Choose a topic. Your email app will open a draft addressed to Food Diary support.",
             "HINT": "Leave out passwords, sign-in codes and card details.",
             "PREVIEW": {
                 "LABEL": "Useful links",
@@ -1665,7 +1665,7 @@
                 },
                 "SECOND": {
                     "TITLE": "2. Check the label’s units",
-                    "TEXT": "A label may list calories per 100 g or per serving. If you ate half of a 400 g tub, enter 200 g. That’s twice the amount on a per-100 g label."
+                    "TEXT": "Check whether the label lists calories per 100 g or per serving. If the yogurt has 140 kcal per 100 g, your 200 g serving has 280 kcal."
                 },
                 "THIRD": {
                     "TITLE": "3. Save and check the entry",
@@ -1684,9 +1684,9 @@
         "RECIPE_GUIDE": {
             "EYEBROW": "Guide · Homemade meals",
             "TITLE": "How to calculate calories in a homemade meal",
-            "HEADLINE": "Calories",
-            "ACCENT": "per serving",
-            "DESCRIPTION": "Calculate the calories in one serving of a homemade meal. Enter the total calories, cooked weight and serving size.",
+            "HEADLINE": "Calories per serving",
+            "ACCENT": "in a homemade meal",
+            "DESCRIPTION": "Enter the total calories for the recipe, the weight of the cooked dish and the weight of your serving.",
             "ACTION": "Create a food diary",
             "HINT": "No account needed for the calculator.",
             "SECTION_TITLE": "How to calculate your own recipe",

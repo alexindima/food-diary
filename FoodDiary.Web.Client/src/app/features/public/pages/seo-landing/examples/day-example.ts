@@ -112,7 +112,7 @@ export class DayExampleComponent {
             { label: 'SEO_PAGE.CARBS', value: current.carbs, difference: difference(current.carbs - previous.carbs), unit: 'SEO_PAGE.G' },
         ];
         const compactCount = 2;
-        return this.breakdown() ? items : items.slice(0, compactCount);
+        return this.tracker() ? items.slice(0, compactCount) : items;
     });
     protected readonly comparison = computed(() => {
         this.translate.currentLang();

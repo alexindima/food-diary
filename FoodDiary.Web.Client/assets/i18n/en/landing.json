@@ -150,7 +150,7 @@
     "LANDING_PREVIEW_TOUR": {
         "PREVIEW": {
             "TITLE": "See a sample day",
-            "SUBTITLE": "Explore the chart and five meals.",
+            "SUBTITLE": "Open the chart to compare totals after each meal.",
             "BLOCKS": {
                 "SUMMARY": {
                     "SUBTITLE": "Select a meal to see your totals at that point in the day."
@@ -214,8 +214,8 @@
                 "SUN": "Sun"
             },
             "NUTRIENTS": {
-                "PROTEINS": "Proteins",
-                "FATS": "Fats",
+                "PROTEINS": "Protein",
+                "FATS": "Fat",
                 "CARBS": "Carbs",
                 "FIBER": "Fiber"
             },
