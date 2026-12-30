@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 2063,
     "ambiguousContracts": 36,
-    "consumerEdges": 21335,
-    "productionConsumerEdges": 11973,
-    "testConsumerEdges": 9362,
+    "consumerEdges": 21337,
+    "productionConsumerEdges": 11974,
+    "testConsumerEdges": 9363,
     "consumedContracts": 2063,
     "unconsumedContracts": 0
   },
@@ -48213,6 +48213,20 @@
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/TelegramBotSecretAuthorizationFilterTests.cs",
       "isTest": true,
       "referenceCount": 4
+    },
+    {
+      "contract": "ApiErrorHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Presentation.Api/Responses/ApiErrorHttpResponse.cs",
+        "FoodDiary.Telegram.Bot/Api/Generated/Model/ApiErrorHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Presentation.Tests/OpenFoodFactsControllerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "ApiErrorHttpResponse",
@@ -156631,7 +156645,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Application.Tests/OpenFoodFactsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 12
     },
     {
       "contract": "IOpenFoodFactsService",
@@ -185998,7 +186012,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Presentation.Tests/OpenFoodFactsControllerTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "ISender",
@@ -229691,7 +229705,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/Application.Abstractions/Common/IOpenFoodFactsService.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
+    },
+    {
+      "contract": "OpenFoodFactsProductModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/OpenFoodFacts/Contracts/Models/OpenFoodFactsProductModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/OpenFoodFacts/Application.Abstractions/Common/OpenFoodFactsBarcodeLookup.cs",
+      "isTest": false,
+      "referenceCount": 3
     },
     {
       "contract": "OpenFoodFactsProductModel",
@@ -229769,7 +229796,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/Infrastructure/Providers/Services/OpenFoodFactsService.cs",
       "isTest": false,
-      "referenceCount": 25
+      "referenceCount": 24
     },
     {
       "contract": "OpenFoodFactsProductModel",
@@ -229808,7 +229835,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Application.Tests/OpenFoodFactsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 22
+      "referenceCount": 23
     },
     {
       "contract": "OpenFoodFactsProductModel",
@@ -229821,7 +229848,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Infrastructure.Tests/Integrations/OpenFoodFactsExternalFoodServiceTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 7
     },
     {
       "contract": "OpenFoodFactsProductModel",
@@ -229834,7 +229861,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Infrastructure.Tests/Services/OpenFoodFactsServiceTests.cs",
       "isTest": true,
-      "referenceCount": 45
+      "referenceCount": 40
     },
     {
       "contract": "OpenFoodFactsProductModel",
@@ -229847,7 +229874,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Presentation.Tests/OpenFoodFactsControllerTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "OpenFoodFactsProductModel",
@@ -229873,7 +229900,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductSearchSuggestionTests.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 11
     },
     {
       "contract": "OpenFoodFactsProductModel",
@@ -260687,7 +260714,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Application.Tests/OpenFoodFactsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "SearchByBarcodeQuery",

@@ -11,7 +11,12 @@ public sealed class SearchByBarcodeQueryHandler(
     public async Task<Result<OpenFoodFactsProductModel?>> Handle(
         SearchByBarcodeQuery query,
         CancellationToken cancellationToken) {
-        OpenFoodFactsProductModel? product = await openFoodFactsService.GetByBarcodeAsync(query.Barcode, cancellationToken);
-        return Result.Success(product);
+        OpenFoodFactsBarcodeLookup lookup = await openFoodFactsService.GetByBarcodeAsync(query.Barcode, cancellationToken);
+        return lookup.IsAvailable
+            ? Result.Success(lookup.Product)
+            : Result.Failure<OpenFoodFactsProductModel?>(new Error(
+                "OpenFoodFacts.BarcodeLookupFailed",
+                "The barcode lookup service is unavailable.",
+                Kind: ErrorKind.ExternalFailure));
     }
 }

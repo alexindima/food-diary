@@ -13770,14 +13770,14 @@
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/OpenFoodFacts/Infrastructure/Providers/Services/OpenFoodFactsService.cs",
-      "line": 412
+      "line": 421
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/OpenFoodFacts/Infrastructure/Providers/Services/OpenFoodFactsService.cs",
-      "line": 429
+      "line": 438
     },
     {
       "category": "privateContent",

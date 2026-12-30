@@ -224,11 +224,11 @@ describe('product nutrition prefill mapping', () => {
             imageUrl: image,
             baseAmount: 1,
             baseUnit: MeasurementUnit.PCS,
-            caloriesPerBase: 123.4,
-            proteinsPerBase: 10,
-            fatsPerBase: 2,
-            carbsPerBase: 11.1,
-            fiberPerBase: 1,
+            caloriesPerBase: 123.44,
+            proteinsPerBase: 9.96,
+            fatsPerBase: 2.04,
+            carbsPerBase: 11.05,
+            fiberPerBase: 1.01,
             alcoholPerBase: 0,
             defaultPortionAmount: 30,
         });
@@ -244,14 +244,7 @@ describe('product nutrition prefill mapping', () => {
             alcoholPerBase: 0,
         };
 
-        expect(normalizeProductNutritionValues(values, 0, DEFAULT_BASE_AMOUNT)).toEqual({
-            caloriesPerBase: DEFAULT_BASE_AMOUNT,
-            proteinsPerBase: 10,
-            fatsPerBase: null,
-            carbsPerBase: 20.1,
-            fiberPerBase: null,
-            alcoholPerBase: 0,
-        });
+        expect(normalizeProductNutritionValues(values, 0, DEFAULT_BASE_AMOUNT)).toEqual(values);
     });
 });
 

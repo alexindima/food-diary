@@ -287,13 +287,17 @@ export class ProductListFacade {
     }
 
     public onAddProductClick(): void {
-        const { initialName, initialBarcode } = productSearchSeed(this.searchValue());
-        if (initialName === undefined && initialBarcode === undefined) {
+        const search = normalizeProductListSearch(this.searchValue());
+        const { initialName, initialBarcode } = productSearchSeed(search);
+        // The user can open the editor before the search debounce commits the new query.
+        const pendingSearch = this.activeRouteQuery !== null && this.activeRouteQuery.search !== search;
+        if (!pendingSearch && initialName === undefined && initialBarcode === undefined) {
             void this.navigationService.navigateToProductAddAsync();
             return;
         }
         void this.navigationService.navigateToProductAddAsync({
             state: initialBarcode !== undefined ? { barcode: initialBarcode } : { initialName },
+            ...(pendingSearch && { queryParams: { search, page: null } }),
         });
     }
 

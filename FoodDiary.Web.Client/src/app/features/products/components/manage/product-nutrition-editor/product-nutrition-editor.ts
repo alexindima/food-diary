@@ -26,6 +26,7 @@ import {
     getProductMaxCaloriesPerBaseForUnit,
     getProductMaxNutrientPerBaseForUnit,
     getProductMaxNutritionDisplayForUnit,
+    productPortionLimit,
 } from '../../../lib/product-manage.constants';
 import type { NutritionMode, ProductFormValues } from '../product-manage-lib/product-manage-form.types';
 import { productPortionPreview } from './product-portion-preview';
@@ -164,9 +165,7 @@ export class ProductNutritionEditorComponent {
     private getCurrentPortionNutritionMax(maxPerBase: number): number {
         const form = this.form();
         const baseUnit = form.baseUnit().value();
-        const baseAmount = this.getDefaultBaseAmount(baseUnit);
-        const portionAmount = this.getNumberValue(form.defaultPortionAmount().value());
-        return portionAmount > 0 ? maxPerBase * (portionAmount / baseAmount) : maxPerBase;
+        return productPortionLimit(maxPerBase, baseUnit, form.defaultPortionAmount().value());
     }
 
     private calculateCalorieWarning(): NutritionEditorWarning | null {
@@ -175,12 +174,10 @@ export class ProductNutritionEditorComponent {
         const proteins = this.getNumberValue(form.proteinsPerBase().value());
         const fats = this.getNumberValue(form.fatsPerBase().value());
         const carbs = this.getNumberValue(form.carbsPerBase().value());
-        const fiber = this.getNumberValue(form.fiberPerBase().value());
         const alcohol = this.getNumberValue(form.alcoholPerBase().value());
-        if (this.hasCurrentPortionNutritionWarning({ calories, proteins, fats, carbs, fiber, alcohol })) {
-            return { kind: 'text', messageKey: 'PRODUCT_MANAGE.NUTRITION_WARNINGS.PORTION_LIMIT' };
+        if (Object.values(this.nutritionFieldErrors()).some(Boolean) || form.caloriesPerBase().value() === null) {
+            return null;
         }
-
         if (form.proteinsPerBase().value() === null || form.carbsPerBase().value() === null || form.fatsPerBase().value() === null) {
             return null;
         }
@@ -193,24 +190,6 @@ export class ProductNutritionEditorComponent {
             threshold: DEFAULT_CALORIE_MISMATCH_THRESHOLD,
         });
         return warning === null ? null : { kind: 'caloriesMismatch', ...warning };
-    }
-
-    private hasCurrentPortionNutritionWarning(values: ProductNutritionValues): boolean {
-        if (this.nutritionMode() !== 'portion') {
-            return false;
-        }
-
-        const baseUnit = this.form().baseUnit().value();
-        const maxCalories = this.getCurrentPortionNutritionMax(getProductMaxCaloriesPerBaseForUnit(baseUnit));
-        const maxNutrient = this.getCurrentPortionNutritionMax(getProductMaxNutrientPerBaseForUnit(baseUnit));
-        return (
-            values.calories > maxCalories ||
-            values.proteins > maxNutrient ||
-            values.fats > maxNutrient ||
-            values.carbs > maxNutrient ||
-            values.fiber > maxNutrient ||
-            values.alcohol > maxNutrient
-        );
     }
 
     private calculateMacroDistribution(): NutritionMacroState {
@@ -250,12 +229,3 @@ export class ProductNutritionEditorComponent {
         return resolveSignalFormFieldError(field, this.validationErrors, this.translateService);
     }
 }
-
-type ProductNutritionValues = {
-    alcohol: number;
-    calories: number;
-    carbs: number;
-    fats: number;
-    fiber: number;
-    proteins: number;
-};

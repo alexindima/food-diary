@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 739,
-    "componentsWithoutDirectSpecs": 286,
-    "inputs": 2528,
-    "outputs": 807,
+    "components": 740,
+    "componentsWithoutDirectSpecs": 287,
+    "inputs": 2530,
+    "outputs": 808,
     "apiCalls": 384,
-    "templatesWithTranslations": 557,
-    "translationKeys": 3016,
-    "consumerEdges": 2084,
-    "consumedComponents": 523,
+    "templatesWithTranslations": 558,
+    "translationKeys": 3018,
+    "consumerEdges": 2088,
+    "consumedComponents": 524,
     "unconsumedComponents": 215
   },
   "components": [
@@ -16348,6 +16348,35 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-pagination/product-list-pagination.spec.ts"
+    },
+    {
+      "class": "ProductLockedSummaryComponent",
+      "selector": "fd-product-locked-summary",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "product",
+          "type": "Product",
+          "required": true
+        },
+        {
+          "name": "allowCopy",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "copyProduct",
+          "type": ""
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "ProductManageFormComponent",
@@ -34906,6 +34935,15 @@
     },
     {
       "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.html",
+      "keys": [
+        "PRODUCT_MANAGE.COPY_ACTION",
+        "PRODUCT_MANAGE.NUTRITION_MODE.BASE",
+        "PRODUCT_MANAGE.VISIBILITY_ONLY"
+      ]
+    },
+    {
+      "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.html",
       "keys": [
         "DISABLED_HINTS.OPERATION_BUSY",
@@ -34916,8 +34954,7 @@
         "PRODUCT_MANAGE.MIXED_LEGACY_GALLERY",
         "PRODUCT_MANAGE.PHOTO_IMPORT_LIMIT",
         "PRODUCT_MANAGE.SCAN_BARCODE",
-        "PRODUCT_MANAGE.START_TOUR",
-        "PRODUCT_MANAGE.VISIBILITY_ONLY"
+        "PRODUCT_MANAGE.START_TOUR"
       ]
     },
     {
@@ -47250,8 +47287,23 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.html",
-      "occurrences": 6,
+      "occurrences": 7,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -55408,6 +55460,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-visibility/product-visibility.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -66224,6 +66289,21 @@
       ]
     },
     {
+      "component": "ProductLockedSummaryComponent",
+      "selector": "fd-product-locked-summary",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "allowCopy",
+        "product"
+      ],
+      "outputsHandled": [
+        "copyProduct"
+      ]
+    },
+    {
       "component": "ProductManageFormComponent",
       "selector": "fd-product-manage-form",
       "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.ts",
@@ -66339,6 +66419,18 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-thumbnail.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-groups/product-list-groups.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "item"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ProductThumbnailComponent",
+      "selector": "fd-product-thumbnail",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-thumbnail.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.html",
       "occurrences": 1,
       "inputsUsed": [
         "item"

@@ -44,6 +44,17 @@
             [fdUiHint]="'PRODUCT_MANAGE.START_TOUR' | translate"
             (click)="startProductManageTour()"
         />
+        <fd-ui-button
+            type="button"
+            icon="delete"
+            variant="danger"
+            fill="text"
+            [hidden]="!mobile() || !canShowDeleteButton()"
+            [disabled]="photosUploading()"
+            [ariaLabel]="'PRODUCT_MANAGE.DELETE_BUTTON' | translate"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="onDeleteProductAsync()"
+        />
     </fd-page-header>
 
     <fd-page-body>
@@ -61,10 +72,13 @@
                 [attr.aria-label]="manageHeaderState().titleKey | translate"
             >
                 @if (visibilityOnly()) {
-                    <div class="product-manage__locked fd-stack fd-gap-sm">
-                        <strong>{{ product()?.name }}</strong>
-                        <span>{{ 'PRODUCT_MANAGE.VISIBILITY_ONLY' | translate }}</span>
-                    </div>
+                    @if (product(); as currentProduct) {
+                        <fd-product-locked-summary
+                            [product]="currentProduct"
+                            [allowCopy]="mode() === 'page'"
+                            (copyProduct)="copyProductAsync()"
+                        />
+                    }
                 } @else {
                     <div class="product-manage__grid fd-grid fd-gap-lg">
                         <fd-product-basic-info
@@ -103,7 +117,7 @@
                     @let mixedGalleryError = 'PRODUCT_MANAGE.MIXED_LEGACY_GALLERY' | translate;
                     <div class="product-manage__footer-actions fd-row fd-gap-sm">
                         <fd-product-visibility [form]="productForm" />
-                        @if (canShowDeleteButton()) {
+                        @if (canShowDeleteButton() && !mobile()) {
                             <fd-ui-button
                                 type="button"
                                 class="product-manage__delete-button product-manage__delete-button--icon"
@@ -135,7 +149,7 @@
                             [disabledReason]="mixedGalleryError"
                             [loading]="isSubmitting() || isDeleting() || photosUploading() || barcodeLookupLoading()"
                         >
-                            {{ manageHeaderState().submitLabelKey | translate }}
+                            {{ (mobile() && !product() ? 'PRODUCT_MANAGE.CREATE_SHORT' : manageHeaderState().submitLabelKey) | translate }}
                         </fd-ui-button>
                     </div>
                     @if (hasMixedLegacyGallery() ? mixedGalleryError : globalError(); as error) {

@@ -6019,7 +6019,10 @@
         "EXTRA_MOBILE": "Brand, type, barcode and description",
         "EXTRA": "Description and note",
         "LABEL_ACTION": "Recognize",
-        "VISIBILITY_ONLY": "This product is in use. You can change its visibility here. To edit its nutrition, make a copy from the product details.",
+        "PUBLIC_SHORT": "Public",
+        "CREATE_SHORT": "Create",
+        "VISIBILITY_ONLY": "This product is in use. You can change its visibility here. To edit the ingredients or nutrition, make a copy.",
+        "COPY_ACTION": "Make a copy",
         "PREVIEW_PORTION": "Per {{amount}} {{unit}} serving",
         "PREVIEW_EMPTY": "Per serving",
         "LESS": "Decrease serving",
@@ -6105,9 +6108,6 @@
         "NUTRITION_ERRORS": {
             "CALORIES_REQUIRED": "Enter calories (0 or greater).",
             "MACROS_REQUIRED": "Set at least one macro (proteins, fats, carbs, or alcohol)."
-        },
-        "NUTRITION_WARNINGS": {
-            "PORTION_LIMIT": "For the current serving, these values look unusually high. Increase the serving size or double-check nutrients."
         },
         "VISIBILITY": "Visibility",
         "VISIBILITY_GROUP_TITLE": "Visibility",

@@ -8,8 +8,8 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5805,
-    "symbols": 5793,
+    "sourceFiles": 5806,
+    "symbols": 5794,
     "interfaceImplementationLinks": 268,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
@@ -18,7 +18,7 @@
       "interface": 531,
       "record": 2070,
       "record class": 5,
-      "record struct": 159,
+      "record struct": 160,
       "struct": 1,
       "union": 9
     },
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2604,
+      "Other": 2605,
       "Query": 363,
       "QueryHandler": 271,
       "ReadModelRepository": 33,
@@ -27785,6 +27785,13 @@
       "line": 5
     },
     {
+      "name": "OpenFoodFactsBarcodeLookup",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/OpenFoodFacts/Application.Abstractions/Common/OpenFoodFactsBarcodeLookup.cs",
+      "line": 5
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
@@ -27894,7 +27901,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/OpenFoodFacts/Infrastructure/Providers/Services/OpenFoodFactsService.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "OpenFoodFactsProductConfiguration",

@@ -3,6 +3,7 @@ using FoodDiary.Modules.OpenFoodFacts.Infrastructure.Providers.Options;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -42,7 +43,7 @@ internal sealed class OpenFoodFactsService(
         MaxDepth = BoundedHttpContentReader.DefaultJsonMaxDepth,
     };
 
-    public async Task<OpenFoodFactsProductModel?> GetByBarcodeAsync(
+    public async Task<OpenFoodFactsBarcodeLookup> GetByBarcodeAsync(
         string barcode,
         CancellationToken cancellationToken = default) {
         var stopwatch = Stopwatch.StartNew();
@@ -58,6 +59,10 @@ internal sealed class OpenFoodFactsService(
                 request,
                 HttpCompletionOption.ResponseHeadersRead,
                 cancellationToken);
+            if (response.StatusCode == HttpStatusCode.NotFound) {
+                outcome = "not_found";
+                return OpenFoodFactsBarcodeLookup.NotFound;
+            }
             response.EnsureSuccessStatusCode();
 
             OffApiResponse? result = await BoundedHttpContentReader.ReadFromJsonAsync<OffApiResponse>(
@@ -66,15 +71,19 @@ internal sealed class OpenFoodFactsService(
                 BoundedHttpContentReader.DefaultMaxResponseBodyBytes,
                 BoundedHttpContentReader.DefaultReadTimeout,
                 cancellationToken);
-            if (result?.Status != 1 || result.Product is null) {
+            if (result?.Status == 0) {
                 outcome = "not_found";
-                return null;
+                return OpenFoodFactsBarcodeLookup.NotFound;
+            }
+            if (result?.Status != 1 || result.Product is null) {
+                outcome = "invalid_response";
+                return OpenFoodFactsBarcodeLookup.Unavailable;
             }
 
             OffProduct p = result.Product;
             string? name = p.ProductName;
             if (!string.IsNullOrWhiteSpace(name)) {
-                return new OpenFoodFactsProductModel(
+                return OpenFoodFactsBarcodeLookup.Found(new OpenFoodFactsProductModel(
                     barcode,
                     name,
                     NullIfEmpty(p.Brands),
@@ -84,21 +93,21 @@ internal sealed class OpenFoodFactsService(
                     p.Nutriments?.Proteins100G,
                     p.Nutriments?.Fat100G,
                     p.Nutriments?.Carbohydrates100G,
-                    p.Nutriments?.Fiber100G);
+                    p.Nutriments?.Fiber100G));
             }
 
             outcome = "empty";
-            return null;
+            return OpenFoodFactsBarcodeLookup.NotFound;
 
         } catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested) {
             outcome = "canceled";
             errorType = ex.GetType().Name;
             throw;
-        } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or InvalidDataException or TimeoutException) {
+        } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or InvalidDataException or TimeoutException or IOException) {
             outcome = ResolveFailureOutcome(ex, cancellationToken);
             errorType = ex.GetType().Name;
             logger.LogWarning(ex, "Open Food Facts lookup failed. BarcodeLength={BarcodeLength}", barcode.Length);
-            return null;
+            return OpenFoodFactsBarcodeLookup.Unavailable;
         } finally {
             RecordRequestTelemetry(BarcodeLookupOperation, outcome, stopwatch, errorType);
         }
@@ -384,7 +393,7 @@ internal sealed class OpenFoodFactsService(
 
     private sealed class OffApiResponse {
         [JsonPropertyName("status")]
-        public int Status { get; init; }
+        public int? Status { get; init; }
 
         [JsonPropertyName("product")]
         public OffProduct? Product { get; init; }

@@ -1509,6 +1509,20 @@ it('ignores a deletion failure delivered while the router leaves the catalog', a
 });
 
 describe('Creating a product from the catalog', () => {
+    it('carries a pending search into the editor when create is pressed before the debounce', async () => {
+        const { navigateToAdd } = configureCatalog();
+        const harness = await RouterTestingHarness.create('/products?onlyMine=true&search=olive');
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
+        const input = searchInput(harness);
+        input.value = '  Oat drink  ';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        button(catalogRoot(harness), '[data-tour-id="product-list-actions"] button').click();
+        expect(navigateToAdd).toHaveBeenCalledExactlyOnceWith({
+            state: { initialName: 'Oat drink' },
+            queryParams: { search: 'Oat drink', page: null },
+        });
+    });
+
     it.each([
         {
             empty: false,

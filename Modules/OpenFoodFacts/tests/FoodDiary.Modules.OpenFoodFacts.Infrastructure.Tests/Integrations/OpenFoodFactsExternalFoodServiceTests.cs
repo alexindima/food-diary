@@ -1,4 +1,5 @@
 using System.Reflection;
+using FoodDiary.Modules.OpenFoodFacts.Application.Abstractions.Common;
 using FoodDiary.Modules.OpenFoodFacts.Contracts.Models;
 using FoodDiary.Modules.OpenFoodFacts.Infrastructure.Providers.Options;
 using FoodDiary.Modules.OpenFoodFacts.Infrastructure.Providers.Services;
@@ -39,8 +40,10 @@ public sealed class OpenFoodFactsExternalFoodServiceTests {
         });
         OpenFoodFactsService service = CreateOpenFoodFactsService(handler);
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync(" 12345 ", CancellationToken.None);
+        OpenFoodFactsBarcodeLookup lookup = await service.GetByBarcodeAsync(" 12345 ", CancellationToken.None);
 
+        Assert.True(lookup.IsAvailable);
+        OpenFoodFactsProductModel? result = lookup.Product;
         Assert.NotNull(result);
         Assert.Equal(" 12345 ", result.Barcode);
         Assert.Equal(" Milk ", result.Name);
@@ -49,15 +52,15 @@ public sealed class OpenFoodFactsExternalFoodServiceTests {
     }
 
     [Fact]
-    public async Task OpenFoodFactsGetByBarcodeAsync_WhenProductMissingOrUnnamed_ReturnsNull() {
+    public async Task OpenFoodFactsGetByBarcodeAsync_WhenProductUnnamed_ReturnsNotFound() {
         var handler = new RecordingHttpMessageHandler(_ => JsonResponse("""
             { "status": 1, "product": { "product_name": "   " } }
             """));
         OpenFoodFactsService service = CreateOpenFoodFactsService(handler);
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("12345", CancellationToken.None);
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("12345", CancellationToken.None);
 
-        Assert.Null(result);
+        Assert.Equal(OpenFoodFactsBarcodeLookup.NotFound, result);
     }
 
     [Fact]

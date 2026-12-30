@@ -41,15 +41,18 @@ export class NavigationService {
     }
 
     public async navigateToProductListAsync(): Promise<void> {
-        await this.router.navigate(['/products']);
+        await this.router.navigate(['/products'], { queryParamsHandling: 'preserve', replaceUrl: true });
     }
 
-    public async navigateToProductAddAsync(extras?: { state?: Record<string, unknown> }): Promise<void> {
-        await this.router.navigate(['/products/add'], extras);
+    public async navigateToProductAddAsync(extras?: {
+        state?: Record<string, unknown>;
+        queryParams?: Record<string, string | null>;
+    }): Promise<void> {
+        await this.router.navigate(['/products/add'], { ...extras, queryParamsHandling: 'merge' });
     }
 
     public async navigateToProductEditAsync(id: string): Promise<void> {
-        await this.router.navigate([`/products/${id}/edit`]);
+        await this.router.navigate(['/products', id, 'edit'], { queryParamsHandling: 'preserve' });
     }
 
     public async navigateToMealListAsync(day?: Date): Promise<void> {

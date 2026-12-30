@@ -53,13 +53,13 @@ Source: `Modules/OpenFoodFacts/Presentation/Controllers/OpenFoodFactsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: OpenFoodFactsProduct
-- Public contract files: 4
+- Public contract files: 5
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 4
+- Public contract types: 5
 - Interfaces: 4
 - DTO/read-model/projection types: 0
 - Enums: 0
@@ -69,6 +69,7 @@ Source: `Modules/OpenFoodFacts/Presentation/Controllers/OpenFoodFactsController.
 - `interface IOpenFoodFactsProductCacheRepository`
 - `interface IOpenFoodFactsProductCacheWriteRepository`
 - `interface IOpenFoodFactsService`
+- `record struct OpenFoodFactsBarcodeLookup`
 
 ## Focused Tests
 

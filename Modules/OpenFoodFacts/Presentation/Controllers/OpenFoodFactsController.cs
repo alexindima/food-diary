@@ -18,6 +18,7 @@ public sealed class OpenFoodFactsController(ISender mediator) : AuthorizedContro
     [HttpGet("products/{barcode}")]
     [ProducesResponseType<OpenFoodFactsProductHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status502BadGateway)]
     public Task<IActionResult> SearchByBarcode(
         [Required, MaxLength(OpenFoodFactsRequestLimits.MaximumBarcodeLength)] string barcode) =>
         HandleOk(OpenFoodFactsHttpMappings.ToQuery(barcode), static value => value.ToHttpResponse());

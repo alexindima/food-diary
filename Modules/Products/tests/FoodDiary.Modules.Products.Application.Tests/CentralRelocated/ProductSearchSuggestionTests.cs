@@ -117,9 +117,6 @@ public sealed class ProductSearchSuggestionTests {
         int searchCallCount = 0;
         IOpenFoodFactsService service = Substitute.For<IOpenFoodFactsService>();
         service
-            .GetByBarcodeAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<OpenFoodFactsProductModel?>(null));
-        service
             .SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns(call => {
                 searchCallCount++;

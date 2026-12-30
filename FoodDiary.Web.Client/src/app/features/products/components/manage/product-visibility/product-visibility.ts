@@ -1,19 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective } from 'fd-ui-kit/menu';
 
 import { ProductVisibility } from '../../../../../shared/models/product.data';
+import { ViewportService } from '../../../../../shared/platform/viewport.service';
 import type { ProductFormValues } from '../product-manage-lib/product-manage-form.types';
 
 @Component({
     selector: 'fd-product-visibility',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective],
+    imports: [TranslatePipe, FdUiIconComponent, FdUiButtonComponent, FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective],
     templateUrl: './product-visibility.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductVisibilityComponent {
+    protected readonly mobile = inject(ViewportService).isMobile;
     public readonly form = input.required<FieldTree<ProductFormValues>>();
     protected readonly choices = Object.values(ProductVisibility).map(value => ({
         value,

@@ -45,6 +45,25 @@ public class OpenFoodFactsFeatureTests {
     }
 
     [Fact]
+    public async Task SearchByBarcode_WhenProviderIsUnavailable_ReturnsExternalFailure() {
+        IOpenFoodFactsService service = Substitute.For<IOpenFoodFactsService>();
+        using var cancellation = new CancellationTokenSource();
+        service.GetByBarcodeAsync("4600000000001", cancellation.Token)
+            .Returns(Task.FromResult(OpenFoodFactsBarcodeLookup.Unavailable));
+        var handler = new SearchByBarcodeQueryHandler(service);
+
+        Result<OpenFoodFactsProductModel?> result = await handler.Handle(
+            new SearchByBarcodeQuery("4600000000001"),
+            cancellation.Token);
+
+        Assert.True(result.IsFailure);
+        Assert.Multiple(
+            () => Assert.Equal("OpenFoodFacts.BarcodeLookupFailed", result.Error.Code),
+            () => Assert.Equal(ErrorKind.ExternalFailure, result.Error.Kind));
+        await service.Received(1).GetByBarcodeAsync("4600000000001", cancellation.Token);
+    }
+
+    [Fact]
     public async Task SearchProducts_WhenResultsFound_ReturnsList() {
         var products = new List<OpenFoodFactsProductModel> {
             CreateProduct("111"),
@@ -116,7 +135,9 @@ public class OpenFoodFactsFeatureTests {
         IOpenFoodFactsService service = Substitute.For<IOpenFoodFactsService>();
         service
             .GetByBarcodeAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(barcodeResult));
+            .Returns(Task.FromResult(barcodeResult is null
+                ? OpenFoodFactsBarcodeLookup.NotFound
+                : OpenFoodFactsBarcodeLookup.Found(barcodeResult)));
         service
             .SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns(call => {

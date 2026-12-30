@@ -123,7 +123,7 @@ const SECOND_USDA_SUGGESTION: ProductSearchSuggestion = {
     usdaFdcId: SECOND_USDA_FDC_ID,
 };
 const USDA_PROTEIN_PER_100G = 12.345;
-const EXPECTED_ROUNDED_USDA_PROTEIN = 12.3;
+
 const PORTION_AMOUNT = 50;
 const BASE_CALORIES = 100;
 const PORTION_CALORIES = 50;
@@ -222,6 +222,7 @@ type ProductManageFormSetup = {
     productManageFacade: ProductManageFacadeMock;
     uploadImage: ReturnType<typeof vi.fn<ImageUploadFacade['upload']>>;
     navigationService: {
+        navigateToProductAddAsync: ReturnType<typeof vi.fn<NavigationService['navigateToProductAddAsync']>>;
         navigateToProductListAsync: ReturnType<typeof vi.fn<NavigationService['navigateToProductListAsync']>>;
     };
     tourService: {
@@ -473,7 +474,7 @@ describe('ProductManageFormComponent USDA behavior', () => {
 
         expect(productValues(component).name).toBe('USDA detail');
         expect(productValues(component).caloriesPerBase).toBeNull();
-        expect(productValues(component).proteinsPerBase).toBe(EXPECTED_ROUNDED_USDA_PROTEIN);
+        expect(productValues(component).proteinsPerBase).toBe(USDA_PROTEIN_PER_100G);
         expect(productValues(component).fatsPerBase).toBeNull();
         expect(productValues(component).carbsPerBase).toBeNull();
         expect(productValues(component).fiberPerBase).toBeNull();
@@ -1378,6 +1379,17 @@ describe('Product editor draft creation and restricted edits', () => {
         expect(request.imageAssetIds).toEqual(owned ? [photo.imageAssetId] : undefined);
     });
 
+    it('opens the copy editor directly from a locked product without saving the original', async () => {
+        const { fixture, el, navigationService, productManageFacade } = await setupComponentAsync();
+        const original = { ...PRODUCT, usageCount: 1 };
+        fixture.componentRef.setInput('product', original);
+        fixture.detectChanges();
+        requiredFormButton(el, 'fd-product-locked-summary button').click();
+        await fixture.whenStable();
+        expect(navigationService.navigateToProductAddAsync).toHaveBeenCalledExactlyOnceWith({ state: { copyFrom: original } });
+        expect(productManageFacade.submitProductAsync).not.toHaveBeenCalled();
+    });
+
     it('allows visibility alone for an in-use product even with invalid historical data and skips USDA sync', async () => {
         const { fixture, component, productManageFacade } = await setupComponentAsync();
         const original = { ...PRODUCT, usageCount: 1, brand: 'L'.repeat(PRODUCT_BRAND_MAX_LENGTH + 1), usdaFdcId: USDA_FDC_ID };
@@ -1550,9 +1562,7 @@ describe('Product editor rendered suggestion ownership', () => {
         editor.fixture.detectChanges();
 
         expect(name.value).toBe(ownName);
-        expect(requiredProductInput(editor.el, '.nutrition-editor__input--proteins input').value).toBe(
-            String(EXPECTED_ROUNDED_USDA_PROTEIN),
-        );
+        expect(requiredProductInput(editor.el, '.nutrition-editor__input--proteins input').value).toBe(String(USDA_PROTEIN_PER_100G));
         expect(editor.productManageFacade.submitProductAsync).not.toHaveBeenCalled();
     });
 
@@ -1614,7 +1624,7 @@ describe('Product editor USDA details and manual entry', () => {
 
         expect(name.value).toBe(ownName);
         expect(calories.value).toBe(String(BASE_CALORIES));
-        expect(proteins.value).toBe(String(EXPECTED_ROUNDED_USDA_PROTEIN));
+        expect(proteins.value).toBe(String(USDA_PROTEIN_PER_100G));
         expect(editor.el.querySelector('fd-error-state')).toBeNull();
     });
 
@@ -1692,7 +1702,7 @@ describe('Product editor external source handoff', () => {
         editor.fixture.detectChanges();
 
         expect(name.value).toBe(accepted ? recognizedName : providerName);
-        expect(proteins.value).toBe(String(accepted ? recognizedProteins : EXPECTED_ROUNDED_USDA_PROTEIN));
+        expect(proteins.value).toBe(String(accepted ? recognizedProteins : USDA_PROTEIN_PER_100G));
     });
 
     it('keeps the chosen Open Food Facts details when a previous USDA response arrives', async () => {
@@ -1918,7 +1928,7 @@ describe('Product editor USDA lookup from a piece product', () => {
         expect(requiredProductInput(editor.el, 'input[aria-label="PRODUCT_MANAGE.MY_PORTION"]').value).toBe(edited ? '1' : '100');
         expect(calories.value).toBe(String(edited ? pieceEnergy : BASE_CALORIES));
         expect(requiredProductInput(editor.el, '.nutrition-editor__input--proteins input').value).toBe(
-            edited ? '' : String(EXPECTED_ROUNDED_USDA_PROTEIN),
+            edited ? '' : String(USDA_PROTEIN_PER_100G),
         );
     });
 });
@@ -2201,6 +2211,7 @@ describe('Product editor nutrition input', () => {
 
         expect(amount.getAttribute('aria-invalid')).toBe('true');
         expect(proteins.getAttribute('aria-invalid')).toBe('true');
+        expect(el.textContent).toContain('FORM_ERRORS.INVALID_NUMBER');
         expect(productManageFacade.submitProductAsync).not.toHaveBeenCalled();
 
         enterProductValue(amount, '100,5');
@@ -2214,9 +2225,15 @@ describe('Product editor nutrition input', () => {
 
         expect(productManageFacade.submitProductAsync).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ id: PRODUCT.id }),
-            expect.objectContaining({ defaultPortionAmount: 100.5, proteinsPerBase: 9.5 }),
+            expect.objectContaining({ defaultPortionAmount: 100.5 }),
             expect.any(Boolean),
             expect.any(Function),
+        );
+        const normalizedProtein = 9.4527363184;
+        const precision = 9;
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1].proteinsPerBase).toBeCloseTo(
+            normalizedProtein,
+            precision,
         );
     });
 });
@@ -2298,7 +2315,7 @@ describe('Product editor zero serving recovery', () => {
 });
 
 describe('Product editor portion nutrition warning', () => {
-    it('shows the serving-limit warning and saves the corrected protein on its per-base basis', async () => {
+    it('shows one inline serving-limit error and saves the corrected protein on its per-base basis', async () => {
         const editor = await setupComponentAsync();
         const { el, fixture, productManageFacade } = editor;
         const portionGrams = 250;
@@ -2329,7 +2346,8 @@ describe('Product editor portion nutrition warning', () => {
         enterProductValue(proteins, String(overflowProtein));
         fixture.detectChanges();
         expect(proteins.value).toBe(String(overflowProtein));
-        expect(warning()?.textContent.trim()).toBe('PRODUCT_MANAGE.NUTRITION_WARNINGS.PORTION_LIMIT');
+        expect(warning()).toBeNull();
+        expect(el.textContent.split('PRODUCT_MANAGE.LIMIT')).toHaveLength(2);
 
         save.click();
         await fixture.whenStable();
@@ -2495,7 +2513,7 @@ describe('Product editor rendered nutrition precision', () => {
         expect(proteins.value).toBe('12,34');
         requiredFormButton(el, 'button[type="submit"]').click();
         await fixture.whenStable();
-        const expectedProtein = 12.3;
+        const expectedProtein = 12.34;
         expect(productManageFacade.submitProductAsync).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ id: PRODUCT.id }),
             expect.objectContaining({ proteinsPerBase: expectedProtein }),
@@ -2976,7 +2994,7 @@ describe('Product editor first recognized photos', () => {
             expect.objectContaining({ id: PRODUCT.id }),
             expect.objectContaining({
                 name: recognized.name,
-                defaultPortionAmount: PORTION_AMOUNT,
+                defaultPortionAmount: PRODUCT.defaultPortionAmount,
                 caloriesPerBase: BASE_CALORIES,
                 imageUrl: cover.url,
                 imageAssetId: cover.assetId,
@@ -3068,6 +3086,7 @@ async function setupComponentAsync(
     const externalFoodFacade = createProductExternalFoodFacadeMock();
     const uploadImage = vi.fn<ImageUploadFacade['upload']>();
     const navigationService = {
+        navigateToProductAddAsync: vi.fn<NavigationService['navigateToProductAddAsync']>().mockResolvedValue(void 0),
         navigateToProductListAsync: vi.fn<NavigationService['navigateToProductListAsync']>().mockResolvedValue(void 0),
     };
     const dialogService = {
@@ -3202,3 +3221,84 @@ function createUsdaNutritionDetail(proteins: number): UsdaFoodDetail {
         ],
     };
 }
+
+describe('Product editor nutrition and lookup regressions', () => {
+    const cases = [
+        { grams: 29, kcal: 261 },
+        { grams: 57, kcal: 513 },
+        { grams: 58, kcal: 522 },
+    ];
+    it.each(cases)('accepts the exact fat limit of $grams grams on the serving basis', async ({ grams, kcal }) => {
+        const { component, fixture, productManageFacade } = await setupComponentAsync();
+        fixture.detectChanges();
+        component['applyPreset'](grams);
+        component['onNutritionModeChange']('portion');
+        patchProductForm(component, { name: 'Oil', caloriesPerBase: kcal, fatsPerBase: grams });
+        fixture.detectChanges();
+        await component['onSubmitAsync']();
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1]).toMatchObject({
+            fatsPerBase: 100,
+            caloriesPerBase: 900,
+        });
+    });
+
+    it('keeps a small nonzero amount through conversion to the server basis', async () => {
+        const { component, fixture, productManageFacade } = await setupComponentAsync();
+        fixture.detectChanges();
+        const bottleAmount = 500;
+        component['applyPreset'](bottleAmount);
+        component['onNutritionModeChange']('portion');
+        patchProductForm(component, { name: 'Drink', caloriesPerBase: 1, proteinsPerBase: 0.2 });
+        await component['onSubmitAsync']();
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1]).toMatchObject({ proteinsPerBase: 0.04 });
+    });
+
+    it('applies a 25 g label at full precision to a custom 75 g serving', async () => {
+        const { component, fixture, productManageFacade } = await setupComponentAsync();
+        fixture.detectChanges();
+        const barAmount = 75;
+        component['applyPreset'](barAmount);
+        component['applyAiResult']({
+            name: 'Label',
+            image: null,
+            baseAmount: 25,
+            baseUnit: MeasurementUnit.G,
+            caloriesPerBase: 105,
+            proteinsPerBase: 1.25,
+            fatsPerBase: null,
+            carbsPerBase: null,
+            fiberPerBase: 0,
+            alcoholPerBase: null,
+        });
+        fixture.detectChanges();
+        expect(productValues(component)).toMatchObject({ defaultPortionAmount: 75, proteinsPerBase: 3.75, caloriesPerBase: 315 });
+        component['onNutritionModeChange']('base');
+        await component['onSubmitAsync']();
+        expect(requiredItem(productManageFacade.submitProductAsync.mock.calls, 0)[1]).toMatchObject({
+            defaultPortionAmount: 75,
+            caloriesPerBase: 420,
+            proteinsPerBase: 5,
+            fiberPerBase: 0,
+        });
+    });
+
+    it.each(['missing', 'offline'])('leaves a copy intact during and after a %s barcode lookup', async outcome => {
+        const { component, fixture, externalFoodFacade } = await setupComponentAsync();
+        fixture.componentRef.setInput('prefill', { copyFrom: PRODUCT });
+        fixture.detectChanges();
+        const lookup = new Subject<null>();
+        externalFoodFacade.searchByBarcode.mockReturnValueOnce(lookup);
+        const before = { ...productValues(component), barcode: OFF_PRODUCT.barcode };
+        component['lookupBarcode'](OFF_PRODUCT.barcode);
+        fixture.detectChanges();
+        expect(productValues(component)).toEqual(before);
+        if (outcome === 'missing') {
+            lookup.next(null);
+            lookup.complete();
+        } else {
+            lookup.error(new Error('offline'));
+        }
+        await fixture.whenStable();
+        expect(productValues(component)).toEqual(before);
+    });
+});

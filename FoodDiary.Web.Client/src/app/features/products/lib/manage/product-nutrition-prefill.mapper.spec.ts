@@ -61,16 +61,21 @@ describe('Open Food Facts nutrition prefill mapper', () => {
         });
     });
 
+    it('keeps an explicitly cleared gallery empty on lookup', () => {
+        const patch = buildOpenFoodFactsLookupPatch({ ...EMPTY_FORM_VALUES, images: [] }, OFF_PRODUCT);
+        expect(patch).not.toHaveProperty('imageUrl');
+    });
+
     it('should build Open Food Facts lookup patch for empty add form', () => {
         expect(buildOpenFoodFactsLookupPatch(EMPTY_FORM_VALUES, OFF_PRODUCT)).toEqual({
             name: OFF_PRODUCT.name,
             brand: OFF_PRODUCT.brand,
             imageUrl: imageSelection(OFF_PRODUCT.imageUrl, null),
-            caloriesPerBase: 310,
-            proteinsPerBase: 9.9,
-            fatsPerBase: 7.2,
-            carbsPerBase: 42.2,
-            fiberPerBase: 3,
+            caloriesPerBase: 310.49,
+            proteinsPerBase: 9.94,
+            fatsPerBase: 7.15,
+            carbsPerBase: 42.24,
+            fiberPerBase: 3.04,
         });
     });
 
@@ -116,11 +121,11 @@ describe('Open Food Facts nutrition prefill mapper', () => {
             name: OFF_PRODUCT.name,
             brand: OFF_PRODUCT.brand,
             imageUrl: imageSelection(OFF_PRODUCT.imageUrl, null),
-            caloriesPerBase: 310,
-            proteinsPerBase: 9.9,
-            fatsPerBase: 7.2,
-            carbsPerBase: 42.2,
-            fiberPerBase: 3,
+            caloriesPerBase: 310.49,
+            proteinsPerBase: 9.94,
+            fatsPerBase: 7.15,
+            carbsPerBase: 42.24,
+            fiberPerBase: 3.04,
         });
     });
 });
@@ -207,10 +212,10 @@ describe('USDA nutrition prefill mapper', () => {
             usdaFdcId: detail.fdcId,
             baseUnit: MeasurementUnit.G,
             baseAmount: DEFAULT_BASE_AMOUNT,
-            caloriesPerBase: Math.round(energyKj * KJ_TO_KCAL_FACTOR),
-            proteinsPerBase: 12.3,
-            fatsPerBase: 4.6,
-            carbsPerBase: 20.1,
+            caloriesPerBase: energyKj * KJ_TO_KCAL_FACTOR,
+            proteinsPerBase: 12.34,
+            fatsPerBase: 4.56,
+            carbsPerBase: 20.05,
         });
     });
 });
@@ -258,8 +263,8 @@ describe('USDA sparse nutrient fields', () => {
             usdaFdcId: detail.fdcId,
             baseUnit: MeasurementUnit.G,
             baseAmount: DEFAULT_BASE_AMOUNT,
-            caloriesPerBase: 100,
-            fiberPerBase: 2.5,
+            caloriesPerBase: energyKj * KJ_TO_KCAL_FACTOR,
+            fiberPerBase: 2.46,
             alcoholPerBase: 0,
         });
     });

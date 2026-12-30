@@ -8,6 +8,7 @@ using FoodDiary.Modules.OpenFoodFacts.Infrastructure.Providers.Services;
 using System.Diagnostics.Metrics;
 using System.Globalization;
 using System.Net;
+using FoodDiary.Modules.OpenFoodFacts.Application.Abstractions.Common;
 using FoodDiary.Modules.OpenFoodFacts.Contracts.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -74,8 +75,10 @@ public sealed class OpenFoodFactsServiceTests {
             """;
         OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler(json));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("4600000000001");
+        OpenFoodFactsBarcodeLookup lookup = await service.GetByBarcodeAsync("4600000000001");
 
+        Assert.True(lookup.IsAvailable);
+        OpenFoodFactsProductModel? result = lookup.Product;
         Assert.NotNull(result);
         Assert.Equal("4600000000001", result.Barcode);
         Assert.Equal("Молоко 3.2%", result.Name);
@@ -124,17 +127,26 @@ public sealed class OpenFoodFactsServiceTests {
     }
 
     [Fact]
-    public async Task GetByBarcodeAsync_WhenProductNotFound_ReturnsNull() {
+    public async Task GetByBarcodeAsync_WhenStatusIsZero_ReturnsNotFound() {
         const string json = """{"status": 0, "product": null}""";
         OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler(json));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("0000000000000");
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("0000000000000");
 
-        Assert.Null(result);
+        Assert.Equal(OpenFoodFactsBarcodeLookup.NotFound, result);
     }
 
     [Fact]
-    public async Task GetByBarcodeAsync_WhenProductNameEmpty_ReturnsNull() {
+    public async Task GetByBarcodeAsync_WhenServerReturns404_ReturnsNotFound() {
+        OpenFoodFactsService service = CreateService(new ErrorHttpMessageHandler(HttpStatusCode.NotFound));
+
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("0000000000000");
+
+        Assert.Equal(OpenFoodFactsBarcodeLookup.NotFound, result);
+    }
+
+    [Fact]
+    public async Task GetByBarcodeAsync_WhenProductNameEmpty_ReturnsNotFound() {
         const string json = """
             {
               "status": 1,
@@ -147,18 +159,27 @@ public sealed class OpenFoodFactsServiceTests {
             """;
         OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler(json));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("1234567890123");
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("1234567890123");
 
-        Assert.Null(result);
+        Assert.Equal(OpenFoodFactsBarcodeLookup.NotFound, result);
     }
 
     [Fact]
-    public async Task GetByBarcodeAsync_WhenTransportFails_ReturnsNull() {
+    public async Task GetByBarcodeAsync_WhenTransportFails_ReturnsUnavailable() {
         OpenFoodFactsService service = CreateService(new ThrowingHttpMessageHandler(new HttpRequestException("network error")));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("4600000000001");
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("4600000000001");
 
-        Assert.Null(result);
+        Assert.Equal(OpenFoodFactsBarcodeLookup.Unavailable, result);
+    }
+
+    [Fact]
+    public async Task GetByBarcodeAsync_WhenProviderTimesOut_ReturnsUnavailable() {
+        OpenFoodFactsService service = CreateService(new ThrowingHttpMessageHandler(new TaskCanceledException("timeout")));
+
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("4600000000001");
+
+        Assert.Equal(OpenFoodFactsBarcodeLookup.Unavailable, result);
     }
 
     [Fact]
@@ -182,22 +203,30 @@ public sealed class OpenFoodFactsServiceTests {
         Assert.Contains("/api/v2/product/123%2F456", handler.LastRequestUri!.ToString(), StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task GetByBarcodeAsync_WhenJsonInvalid_ReturnsNull() {
-        OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler("not json"));
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"status":1,"product":null}""")]
+    [InlineData("""{"status":-1}""")]
+    public async Task GetByBarcodeAsync_WhenResponseInvalid_ReturnsUnavailable(string json) {
+        OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler(json));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("4600000000001");
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("4600000000001");
 
-        Assert.Null(result);
+        Assert.Equal(OpenFoodFactsBarcodeLookup.Unavailable, result);
     }
 
-    [Fact]
-    public async Task GetByBarcodeAsync_WhenServerReturns500_ReturnsNull() {
-        OpenFoodFactsService service = CreateService(new ErrorHttpMessageHandler(HttpStatusCode.InternalServerError));
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task GetByBarcodeAsync_WhenServerFails_ReturnsUnavailable(HttpStatusCode status) {
+        OpenFoodFactsService service = CreateService(new ErrorHttpMessageHandler(status));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("4600000000001");
+        OpenFoodFactsBarcodeLookup result = await service.GetByBarcodeAsync("4600000000001");
 
-        Assert.Null(result);
+        Assert.Equal(OpenFoodFactsBarcodeLookup.Unavailable, result);
     }
 
     [Fact]
@@ -213,7 +242,7 @@ public sealed class OpenFoodFactsServiceTests {
             """;
         OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler(json));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("1111111111111");
+        OpenFoodFactsProductModel? result = (await service.GetByBarcodeAsync("1111111111111")).Product;
 
         Assert.NotNull(result);
         Assert.Equal("Mystery Product", result.Name);
@@ -236,7 +265,7 @@ public sealed class OpenFoodFactsServiceTests {
             """;
         OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler(json));
 
-        OpenFoodFactsProductModel? result = await service.GetByBarcodeAsync("1234567890123");
+        OpenFoodFactsProductModel? result = (await service.GetByBarcodeAsync("1234567890123")).Product;
 
         Assert.NotNull(result);
         Assert.Equal("Brand", result.Brand);

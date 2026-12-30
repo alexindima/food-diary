@@ -1,0 +1,39 @@
+.locked {
+    background: var(--fd-bg-surface-raised);
+    padding: var(--fd-space-lg);
+    border-radius: var(--fd-radius-lg);
+    box-shadow: var(--fd-shadow-sm);
+    overflow-wrap: anywhere;
+    h2 {
+        margin: 0;
+        font-size: var(--fd-text-section-title-size);
+    }
+    fd-product-thumbnail {
+        flex: none;
+        width: var(--fd-size-control-lg);
+        height: var(--fd-size-control-lg);
+        border-radius: var(--fd-radius-md);
+    }
+    &__values {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        span:not(strong span) {
+            color: var(--fd-color-text-muted);
+            font-size: var(--fd-text-body-sm-size);
+        }
+    }
+    &__actions {
+        padding-top: var(--fd-space-md);
+        border-top: var(--fd-border-muted);
+        color: var(--fd-color-text-muted);
+        justify-content: space-between;
+        flex-wrap: wrap;
+        span {
+            flex: 1 1 24rem;
+        }
+    }
+    @container (max-width: 32rem) {
+        &__values {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}

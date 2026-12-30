@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "62aca57d06916af71ff7d2ad20bc169e1071cc95fd70773b1cf4fe4bb9fc21ac",
-          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
+          "sha256": "acad9b42b7006e69d21f60941e52bf3767d75b43b6032bc4a38ec07840252873",
+          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
+      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:34.7063781Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:27.9196101Z"
     },
     {
       "pageId": "module.mail-services",
@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "b5876d8e41f16c0f226beae25878cc468cc5fb5a3023068d0b8fba5397df2829",
-          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
+          "sha256": "801d433c51ada7e0206cf57409a1082d4c1c31ed9489fcaac9a4d36e3651440f",
+          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
+      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:35.0708724Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:28.4701914Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "b91225a9dd72bd1f4dacf29ab4a9ca0f2141a8f7494507fdd1adcadf22d7060f",
-          "reviewReason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged."
+          "sha256": "6ce77ccc5ce2d7bfe5f2ebbd93b458974557380ece3796da07c202d45e36ee48",
+          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "2b149bded65ebfd8fd54d72e028e753922688410194b684872186103588803c2",
-          "reviewReason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate."
+          "sha256": "efaba9deeff0ac76ef056715a41292497e693432d6a7fdd88a0007b73310b22d",
+          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
         }
       ],
-      "reason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged.",
+      "reason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:36.5102525Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:30.7083528Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "64eee5cbad15b0b66136685d43bf606ab604bff3268906275cbaed5f0d3a1f2f",
-          "reviewReason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged."
+          "sha256": "d35ca7862604e4a7a9d4f5d03895e34946e5b4634e530fdf2fb8b2300bc586c1",
+          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged.",
+      "reason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:36.9391685Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:31.4269757Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "2b149bded65ebfd8fd54d72e028e753922688410194b684872186103588803c2",
-          "reviewReason": "Reviewed changed line counts, risk scores and the additional health marker in the aggregate and HTTP response. No quality thresholds or path-selection rules changed. The existing change policy still selects the affected API, tests and nutrition checks."
+          "sha256": "efaba9deeff0ac76ef056715a41292497e693432d6a7fdd88a0007b73310b22d",
+          "reviewReason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a28fd39196bc93416d9200d46403bfca83250984a90cd5e19bd9529c0637e964",
-          "reviewReason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged."
+          "sha256": "2939d10cb0ee3d9f215a7afcccf595bfe23ff938e40ef9d00e5de70eb82f3913",
+          "reviewReason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy."
         }
       ],
-      "reason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged.",
+      "reason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:37.6699315Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:32.3916100Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "9405df9ddf2a9c3494a24c47e57f3bc3bda23816508ffe5deeb9ebae1a89e37f",
-          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
+          "sha256": "1d1288e7741e5772abacf7f18dd5057b05075ae3a506a23882abc2c383a00dc5",
+          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
+      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:37.9472453Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:32.6189471Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -509,8 +509,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "792a2168fbd35be24bf15c0e9eac6705e8253a41217e8db940da10e51a474445",
-          "reviewReason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply."
+          "sha256": "21bd4b3db12a13540e905ddcad64f1d381b2b2c7dd61ec3fbac24e5eac8f8853",
+          "reviewReason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -518,10 +518,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply.",
+      "reason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:45.8337576Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:32.8632050Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -607,14 +607,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "723dd36bc5b740867926829199e4de83646c0005708ecdbd0dcf76426433a8ef",
-          "reviewReason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged."
+          "sha256": "7a2a8512dfdfcbefea414b7374ee5b5367759841117d2bdb6850af5164e1cfa6",
+          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
         }
       ],
-      "reason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged.",
+      "reason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:38.2833050Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:33.2454537Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -623,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "b5876d8e41f16c0f226beae25878cc468cc5fb5a3023068d0b8fba5397df2829",
-          "reviewReason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged."
+          "sha256": "801d433c51ada7e0206cf57409a1082d4c1c31ed9489fcaac9a4d36e3651440f",
+          "reviewReason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +637,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged.",
+      "reason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:38.5217391Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:33.5586106Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1549,8 +1549,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "792a2168fbd35be24bf15c0e9eac6705e8253a41217e8db940da10e51a474445",
-          "reviewReason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply."
+          "sha256": "21bd4b3db12a13540e905ddcad64f1d381b2b2c7dd61ec3fbac24e5eac8f8853",
+          "reviewReason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1573,10 +1573,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply.",
+      "reason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:46.3110971Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:34.6643585Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1782,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "9405df9ddf2a9c3494a24c47e57f3bc3bda23816508ffe5deeb9ebae1a89e37f",
-          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
+          "sha256": "1d1288e7741e5772abacf7f18dd5057b05075ae3a506a23882abc2c383a00dc5",
+          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1796,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
+      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
       "baseRef": "HEAD",
-      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
-      "reviewedAtUtc": "2026-12-30T07:21:38.9260229Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:35.9781467Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2080,8 +2080,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "792a2168fbd35be24bf15c0e9eac6705e8253a41217e8db940da10e51a474445",
-          "reviewReason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries."
+          "sha256": "21bd4b3db12a13540e905ddcad64f1d381b2b2c7dd61ec3fbac24e5eac8f8853",
+          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
         },
         {
           "path": "AGENTS.md",
@@ -2089,10 +2089,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries.",
+      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:46.0404118Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:34.0017756Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2184,14 +2184,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "e17ba7f7216b8856dc25526db6f56ded5af25af943fcd236db81850e9f47f6cb",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "d2063abbbb93e3de937accc2d6a2e5990e40e4055fb5994978c3415e44facdae",
+          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:12.7593188Z"
+      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
+      "reviewedAtUtc": "2026-12-30T10:18:35.3761970Z"
     },
     {
       "pageId": "workflow.review-diff",

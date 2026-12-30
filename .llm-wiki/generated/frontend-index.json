@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3637,
-    "symbols": 1172,
+    "typescriptFiles": 3638,
+    "symbols": 1173,
     "routes": 124,
     "features": 48,
     "specs": 1122,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 727,
+      "Component": 728,
       "Directive": 25,
       "Facade": 112,
       "Other": 55,
@@ -1385,6 +1385,7 @@
         "ProductListPageComponent",
         "ProductListPaginationComponent",
         "ProductListRouteStateFacade",
+        "ProductLockedSummaryComponent",
         "ProductManageFacade",
         "ProductManageFormComponent",
         "ProductNameSearchFacade",
@@ -7187,25 +7188,32 @@
       "line": 69
     },
     {
+      "name": "ProductLockedSummaryComponent",
+      "role": "Component",
+      "selector": "fd-product-locked-summary",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.ts",
+      "line": 25
+    },
+    {
       "name": "ProductManageFormComponent",
       "role": "Component",
       "selector": "fd-product-manage-form",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.ts",
-      "line": 118
+      "line": 122
     },
     {
       "name": "ProductNutritionEditorComponent",
       "role": "Component",
       "selector": "fd-product-nutrition-editor",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-nutrition-editor/product-nutrition-editor.ts",
-      "line": 52
+      "line": 53
     },
     {
       "name": "ProductVisibilityComponent",
       "role": "Component",
       "selector": "fd-product-visibility",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-visibility/product-visibility.ts",
-      "line": 16
+      "line": 18
     },
     {
       "name": "PublicProductGalleryComponent",
@@ -10908,8 +10916,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5835,
-      "russianProperties": 5835,
+      "englishProperties": 5836,
+      "russianProperties": 5836,
       "countsMatch": true
     },
     {

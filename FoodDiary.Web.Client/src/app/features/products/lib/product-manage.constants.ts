@@ -1,3 +1,4 @@
+import { scaleNutrientInput } from '../../../shared/lib/nutrition-form.utils';
 import { MeasurementUnit } from '../../../shared/models/product.data';
 
 export const PRODUCT_NAME_SEARCH_MIN_LENGTH = 3;
@@ -16,7 +17,6 @@ export const PRODUCT_MAX_WEIGHT_OR_VOLUME_CALORIES_PER_BASE = 1000;
 export const PRODUCT_MAX_WEIGHT_OR_VOLUME_NUTRIENT_PER_BASE = 100;
 export const PRODUCT_MAX_PIECE_CALORIES_PER_BASE = 5000;
 export const PRODUCT_MAX_PIECE_NUTRIENT_PER_BASE = 1000;
-export const PRODUCT_NUTRIENT_ROUNDING_FACTOR = 10;
 
 export function getProductMaxAmountForUnit(unit: MeasurementUnit | null | undefined): number {
     return unit === MeasurementUnit.PCS ? PRODUCT_MAX_PIECE_AMOUNT : PRODUCT_MAX_WEIGHT_OR_VOLUME_AMOUNT;
@@ -33,4 +33,9 @@ export function getProductMaxNutrientPerBaseForUnit(unit: MeasurementUnit | null
 export function getProductMaxNutritionDisplayForUnit(maxPerBase: number, unit: MeasurementUnit | null | undefined): number {
     const baseAmount = unit === MeasurementUnit.PCS ? 1 : PRODUCT_WEIGHT_OR_VOLUME_BASE_AMOUNT;
     return maxPerBase * (getProductMaxAmountForUnit(unit) / baseAmount);
+}
+
+export function productPortionLimit(maxPerBase: number, unit: MeasurementUnit, portion: number): number {
+    const baseAmount = unit === MeasurementUnit.PCS ? 1 : PRODUCT_WEIGHT_OR_VOLUME_BASE_AMOUNT;
+    return portion > 0 ? scaleNutrientInput(portion, maxPerBase / baseAmount) : maxPerBase;
 }

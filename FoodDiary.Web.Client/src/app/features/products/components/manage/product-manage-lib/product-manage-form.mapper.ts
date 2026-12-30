@@ -13,7 +13,7 @@ import {
     readProductNutrient,
 } from '../../../../../shared/models/product.data';
 import type { ProductAiRecognitionResult } from '../../../dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.types';
-import { PRODUCT_MAX_PHOTOS, PRODUCT_NUTRIENT_ROUNDING_FACTOR } from '../../../lib/product-manage.constants';
+import { PRODUCT_MAX_PHOTOS } from '../../../lib/product-manage.constants';
 import type { NutritionMode, ProductFormValues } from './product-manage-form.types';
 
 export type NutritionValues = {
@@ -160,9 +160,22 @@ export function buildProductFormPatch(product: Product): Partial<ProductFormValu
     };
 }
 
-export function buildAiResultPatch(values: ProductFormValues, result: ProductAiRecognitionResult): Partial<ProductFormValues> {
+function recognizedPortion(values: ProductFormValues, unit: MeasurementUnit, labelAmount: number, preservePortion: boolean): number {
+    const previous = values.defaultPortionAmount;
+    if (unit !== values.baseUnit || !Number.isFinite(previous) || previous <= 0) {
+        return labelAmount;
+    }
+    return preservePortion || previous !== getDefaultProductBaseAmount(unit) ? previous : labelAmount;
+}
+
+export function buildAiResultPatch(
+    values: ProductFormValues,
+    result: ProductAiRecognitionResult,
+    preservePortion = false,
+): Partial<ProductFormValues> {
     const targetBaseAmount = getDefaultProductBaseAmount(result.baseUnit);
-    const portionAmount = result.baseAmount > 0 ? result.baseAmount : targetBaseAmount;
+    const labelAmount = result.baseAmount > 0 ? result.baseAmount : targetBaseAmount;
+    const portionAmount = recognizedPortion(values, result.baseUnit, labelAmount, preservePortion);
     const images = mergeProductPhotos(values, result);
 
     return {
@@ -175,17 +188,12 @@ export function buildAiResultPatch(values: ProductFormValues, result: ProductAiR
         images,
         baseAmount: targetBaseAmount,
         baseUnit: result.baseUnit,
-        caloriesPerBase: roundNullableProductNutrientValue(result.caloriesPerBase),
-        proteinsPerBase: roundNullableProductNutrientValue(result.proteinsPerBase),
-        fatsPerBase: roundNullableProductNutrientValue(result.fatsPerBase),
-        carbsPerBase: roundNullableProductNutrientValue(result.carbsPerBase),
-        fiberPerBase: roundNullableProductNutrientValue(result.fiberPerBase),
-        alcoholPerBase: roundNullableProductNutrientValue(result.alcoholPerBase),
+        ...normalizeProductNutritionValues(result, labelAmount, portionAmount),
         defaultPortionAmount: portionAmount,
     };
 }
 
-export function buildResetNutritionPatch(): Partial<ProductFormValues> {
+export function buildResetNutritionPatch(): NutritionValues {
     return {
         caloriesPerBase: null,
         proteinsPerBase: null,
@@ -201,28 +209,15 @@ export function normalizeProductNutritionValues(
     sourceAmount: number | null,
     targetAmount: number,
 ): NutritionValues {
-    if (sourceAmount === null || sourceAmount <= 0) {
-        return roundProductNutritionValues(values, 1);
-    }
-    if (sourceAmount === targetAmount) {
-        return { ...values };
-    }
-    const normalized = { ...values };
+    const factor = sourceAmount !== null && sourceAmount > 0 ? targetAmount / sourceAmount : 1;
+    const normalized: NutritionValues = buildResetNutritionPatch();
     for (const field of PRODUCT_NUTRITION_FIELDS) {
         const value = values[field];
         if (value !== null) {
-            normalized[field] = scaleNutrientInput(value, targetAmount / sourceAmount);
+            normalized[field] = factor === 1 ? value : scaleNutrientInput(value, factor);
         }
     }
     return normalized;
-}
-
-export function roundNullableProductNutrientValue(value: number | null): number | null {
-    return value === null ? null : roundProductNutrientValue(value);
-}
-
-export function roundProductNutrientValue(value: number): number {
-    return Math.round(value * PRODUCT_NUTRIENT_ROUNDING_FACTOR) / PRODUCT_NUTRIENT_ROUNDING_FACTOR;
 }
 
 function getNormalizedNutritionValues(
@@ -244,13 +239,10 @@ function getNormalizedNutritionValues(
         if (amount === null) {
             continue;
         }
-        const value = amount * normalizeFactor;
+        const value = normalizeFactor === 1 ? amount : scaleNutrientInput(amount, normalizeFactor);
         const previous = saved?.[field];
         // Repeated basis switches add floating-point noise. Preserve the exact server value on unrelated edits.
-        normalized[field] =
-            previous !== undefined && previous !== null && sameNutrientAmount(value, previous)
-                ? previous
-                : roundProductNutrientValue(value);
+        normalized[field] = previous !== undefined && previous !== null && sameNutrientAmount(value, previous) ? previous : value;
     }
     return normalized;
 }
@@ -259,21 +251,6 @@ const NUTRIENT_COMPARISON_ULPS = 32;
 
 export function sameNutrientAmount(value: number, expected: number): boolean {
     return Math.abs(value - expected) <= Number.EPSILON * Math.max(1, Math.abs(expected)) * NUTRIENT_COMPARISON_ULPS;
-}
-
-function roundProductNutritionValues(values: NutritionValues, factor: number): NutritionValues {
-    return {
-        caloriesPerBase: roundOptionalProductNutrientValue(values.caloriesPerBase, factor),
-        proteinsPerBase: roundOptionalProductNutrientValue(values.proteinsPerBase, factor),
-        fatsPerBase: roundOptionalProductNutrientValue(values.fatsPerBase, factor),
-        carbsPerBase: roundOptionalProductNutrientValue(values.carbsPerBase, factor),
-        fiberPerBase: roundOptionalProductNutrientValue(values.fiberPerBase, factor),
-        alcoholPerBase: roundOptionalProductNutrientValue(values.alcoholPerBase, factor),
-    };
-}
-
-function roundOptionalProductNutrientValue(value: number | null, factor: number): number | null {
-    return value === null ? null : roundProductNutrientValue(value * factor);
 }
 
 function getProductImageSelection(product: Product): ImageSelection {

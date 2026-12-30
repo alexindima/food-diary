@@ -1,12 +1,13 @@
 <fd-ui-button
     type="button"
-    fill="text"
+    fill="solid"
     variant="secondary"
     [icon]="isPrivate() ? 'lock' : 'public'"
     [fdUiMenuTrigger]="options"
     [ariaLabel]="`${('PRODUCT_MANAGE.VISIBILITY' | translate)} · ${(label() | translate)}`"
 >
-    {{ label() | translate }}
+    {{ (mobile() && !isPrivate() ? 'PRODUCT_MANAGE.PUBLIC_SHORT' : label()) | translate }}
+    <fd-ui-icon name="expand_more" size="sm" />
 </fd-ui-button>
 <fd-ui-menu #options>
     @for (choice of choices; track choice.value) {

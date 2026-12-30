@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { convertToParamMap, Router } from '@angular/router';
+import { convertToParamMap } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -176,7 +176,7 @@ export class ProductListPageComponent extends ProductListBaseComponent {
                 if (this.productData.isLoading() || !this.productData.items().some(product => product.id === id)) {
                     throw new DevelopmentToolError('ID is not in the current product list.');
                 }
-                await injector.get(Router).navigate(['/products', id, 'edit']);
+                await this.navigationService.navigateToProductEditAsync(id);
             },
         });
     }

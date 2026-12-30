@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthMode } from '../shared/auth/auth.data';
@@ -118,11 +119,6 @@ describe('NavigationService', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/verify-pending'], { queryParams: { autoResend: 'true' } });
     });
 
-    it('should navigate to product edit with id', async () => {
-        await service.navigateToProductEditAsync('abc-123');
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/products/abc-123/edit']);
-    });
-
     it('should navigate to meal add with mealType', async () => {
         await service.navigateToMealAddAsync('breakfast');
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/meals/add'], {
@@ -149,6 +145,52 @@ describe('NavigationService', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/profile'], {
             queryParams: { googleLink: 'success' },
         });
+    });
+});
+
+describe('Product catalog return navigation', () => {
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                NavigationService,
+                provideRouter([{ path: '**', children: [] }]),
+                { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
+            ],
+        });
+    });
+
+    it.each(['edit', 'add', 'copy'])('preserves the filtered page through %s', async action => {
+        await RouterTestingHarness.create(
+            '/products?search=сыр%20%26%20мёд&onlyMine=true&page=4&types=Dairy&types=Other&caloriesFrom=0&caloriesTo=550&hasImage=false',
+        );
+        const router = TestBed.inject(Router);
+        const navigation = TestBed.inject(NavigationService);
+        const list = router.url;
+        if (action !== 'add') {
+            await navigation.navigateToProductEditAsync('abc-123');
+            expect(router.url).toBe(list.replace('/products?', '/products/abc-123/edit?'));
+        }
+        if (action !== 'edit') {
+            const state = action === 'copy' ? { copyFrom: { id: 'abc-123' } } : { initialName: 'сыр & мёд' };
+            await navigation.navigateToProductAddAsync({ state });
+            expect(router.url).toBe(list.replace('/products?', '/products/add?'));
+            expect(router.lastSuccessfulNavigation()?.extras.state).toEqual(state);
+        }
+
+        await navigation.navigateToProductListAsync();
+        expect(router.url).toBe(list);
+        expect(router.lastSuccessfulNavigation()?.extras.state).toBeUndefined();
+    });
+
+    it('replaces the old search before opening the editor and returns to the first page of favorites', async () => {
+        await RouterTestingHarness.create('/products?favoritesOnly=true&search=old&page=3');
+        const navigation = TestBed.inject(NavigationService);
+        await navigation.navigateToProductAddAsync({
+            state: { barcode: '0123456789012' },
+            queryParams: { search: '0123456789012', page: null },
+        });
+        await navigation.navigateToProductListAsync();
+        expect(TestBed.inject(Router).url).toBe('/products?favoritesOnly=true&search=0123456789012');
     });
 });
 

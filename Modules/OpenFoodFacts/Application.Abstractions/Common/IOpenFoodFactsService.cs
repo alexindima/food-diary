@@ -3,7 +3,7 @@ using FoodDiary.Modules.OpenFoodFacts.Contracts.Models;
 namespace FoodDiary.Modules.OpenFoodFacts.Application.Abstractions.Common;
 
 public interface IOpenFoodFactsService {
-    Task<OpenFoodFactsProductModel?> GetByBarcodeAsync(
+    Task<OpenFoodFactsBarcodeLookup> GetByBarcodeAsync(
         string barcode,
         CancellationToken cancellationToken = default);
 

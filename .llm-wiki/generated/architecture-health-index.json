@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 286,
+    "componentsWithoutDirectSpecs": 287,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -7866,6 +7866,35 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ProductLockedSummaryComponent",
+      "selector": "fd-product-locked-summary",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "product",
+          "type": "Product",
+          "required": true
+        },
+        {
+          "name": "allowCopy",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "copyProduct",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

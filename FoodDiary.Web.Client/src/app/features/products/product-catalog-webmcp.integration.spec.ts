@@ -13,6 +13,7 @@ import { APP_SEARCH_DEBOUNCE_MS } from '../../config/runtime-ui.tokens';
 import { AuthService } from '../../services/auth.service';
 import { NavigationService } from '../../services/navigation.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../shared/development/development-tools';
+import { LocalizationService } from '../../shared/i18n/localization.service';
 import type { PageOf } from '../../shared/models/page-of.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../shared/models/product.data';
 import { entityId } from '../../shared/models/semantics/entity-id';
@@ -80,7 +81,8 @@ function configureCatalog(): {
             { provide: APP_SEARCH_DEBOUNCE_MS, useValue: 0 },
             { provide: ProductService, useValue: { queryOverview, query, getById } },
             { provide: OpenFoodFactsService, useValue: { search: vi.fn().mockReturnValue(of([])) } },
-            { provide: NavigationService, useValue: {} },
+            NavigationService,
+            { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
             { provide: FavoriteProductService, useValue: { getLookupPage: vi.fn().mockReturnValue(of([])) } },
             { provide: AuthService, useValue: { isAuthenticated: signal(true) } },
             { provide: ViewportService, useValue: { isMobile: signal(false) } },
@@ -148,8 +150,10 @@ describe('Product catalog WebMCP route', () => {
             loading: false,
         });
     });
+});
 
-    it('opens the current rendered product after filtering and refuses the previous product while results refresh', async () => {
+describe('Product catalog WebMCP editor navigation', () => {
+    it('refuses stale results and restores the filtered catalog after editing the current result', async () => {
         const { registry, query, getById } = configureCatalog();
         const filtered = new Subject<PageOf<Product>>();
         query.mockReturnValueOnce(filtered);
@@ -178,12 +182,16 @@ describe('Product catalog WebMCP route', () => {
         await screen.openEntityAsync(currentProduct.id);
         harness.detectChanges();
 
-        expect(router.url).toBe(`/products/${currentProduct.id}/edit`);
+        expect(router.url).toBe(`/products/${currentProduct.id}/edit?campaign=manual&search=Pear`);
         expect(getById).toHaveBeenCalledExactlyOnceWith(currentProduct.id);
         expect(harness.routeNativeElement?.querySelector('fd-product-edit')).toBeInstanceOf(Element);
         expect(registry.read()).toMatchObject({
             kind: 'product-editor',
             data: { isNew: false, id: currentProduct.id, values: { name: currentProduct.name } },
         });
+        await TestBed.inject(NavigationService).navigateToProductListAsync();
+        harness.detectChanges();
+        expect(router.url).toBe(`${CATALOG_URL}&search=Pear`);
+        expect(registry.read()).toMatchObject({ kind: 'product-list', data: { filters: { search: 'Pear' } } });
     });
 });

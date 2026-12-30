@@ -232,7 +232,7 @@ describe('ProductNutritionEditorComponent validation messages', () => {
         expect(component['maxNutrient']()).toBe(MAX_PORTION_NUTRIENT);
     });
 
-    it('shows warning when portion-mode nutrition exceeds the current portion range', () => {
+    it('shows only a field error when nutrition exceeds the current portion range', () => {
         const productForm = createProductSignalForm({
             ...createProductForm(),
             defaultPortionAmount: PORTION_AMOUNT,
@@ -242,10 +242,8 @@ describe('ProductNutritionEditorComponent validation messages', () => {
         setRequiredInputs(productForm, 'portion');
         fixture.detectChanges();
 
-        expect(component['nutritionWarning']()).toEqual({
-            kind: 'text',
-            messageKey: 'PRODUCT_MANAGE.NUTRITION_WARNINGS.PORTION_LIMIT',
-        });
+        expect(component['nutritionWarning']()).toBeNull();
+        expect(component['nutritionFieldErrors']().calories).toContain('PRODUCT_MANAGE.LIMIT');
     });
 
     it('uses wider per-piece nutrition limits', () => {

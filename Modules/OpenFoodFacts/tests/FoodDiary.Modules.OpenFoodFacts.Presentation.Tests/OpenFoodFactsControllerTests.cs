@@ -6,6 +6,7 @@ using FoodDiary.Modules.OpenFoodFacts.Application.Queries.SearchByBarcode;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.OpenFoodFacts.Presentation.Controllers;
 using FoodDiary.Modules.OpenFoodFacts.Presentation.Responses;
+using FoodDiary.Presentation.Api.Responses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,6 +28,32 @@ public sealed class OpenFoodFactsControllerTests {
         Assert.Equal("4600000000001", response.Barcode);
         SearchByBarcodeQuery query = Assert.IsType<SearchByBarcodeQuery>(sentRequest);
         Assert.Equal("4600000000001", query.Barcode);
+    }
+
+    [Fact]
+    public async Task SearchByBarcode_WhenProductMissing_PreservesEmptySuccess() {
+        ISender sender = SubstituteSender.Create(Result.Success<OpenFoodFactsProductModel?>(value: null));
+        OpenFoodFactsController controller = CreateController(sender);
+
+        IActionResult result = await controller.SearchByBarcode("0000000000000");
+
+        Assert.Null(Assert.IsType<OkObjectResult>(result).Value);
+    }
+
+    [Fact]
+    public async Task SearchByBarcode_WhenProviderUnavailable_ReturnsBadGateway() {
+        var error = new Error("OpenFoodFacts.BarcodeLookupFailed", "Upstream failure", Kind: ErrorKind.ExternalFailure);
+        ISender sender = SubstituteSender.Create(Result.Failure<OpenFoodFactsProductModel?>(error));
+        OpenFoodFactsController controller = CreateController(sender);
+
+        IActionResult result = await controller.SearchByBarcode("4600000000001");
+
+        ObjectResult failure = Assert.IsType<ObjectResult>(result);
+        ApiErrorHttpResponse response = Assert.IsType<ApiErrorHttpResponse>(failure.Value);
+        Assert.Multiple(
+            () => Assert.Equal(StatusCodes.Status502BadGateway, failure.StatusCode),
+            () => Assert.Equal(error.Code, response.Error),
+            () => Assert.NotEqual(error.Message, response.Message, StringComparer.Ordinal));
     }
 
     [Fact]

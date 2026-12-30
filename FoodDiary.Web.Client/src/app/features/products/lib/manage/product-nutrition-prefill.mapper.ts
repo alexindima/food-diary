@@ -8,7 +8,6 @@ import {
     buildResetNutritionPatch,
     getDefaultProductBaseAmount,
     PRODUCT_NUTRITION_FIELDS,
-    roundProductNutrientValue,
     sameNutrientAmount,
 } from '../../components/manage/product-manage-lib/product-manage-form.mapper';
 import type { ProductFormValues } from '../../components/manage/product-manage-lib/product-manage-form.types';
@@ -31,7 +30,7 @@ export function buildOpenFoodFactsLookupPatch(values: ProductFormValues, offProd
     if (isEmpty(values.brand) && hasText(offProduct.brand)) {
         patch.brand = offProduct.brand;
     }
-    if (values.imageUrl === null && hasText(offProduct.imageUrl)) {
+    if (values.images === undefined && values.imageUrl === null && hasText(offProduct.imageUrl)) {
         patch.imageUrl = imageSelection(offProduct.imageUrl, null);
     }
 
@@ -76,12 +75,12 @@ export function buildUsdaFoodDetailPrefillPatch(detail: UsdaFoodDetail): UsdaFoo
         usdaFdcId: detail.fdcId,
         baseUnit: MeasurementUnit.G,
         baseAmount: DEFAULT_NUTRITION_BASE_AMOUNT,
-        ...(!(calories === null) && { caloriesPerBase: Math.round(calories) }),
-        ...(!(proteins === null) && { proteinsPerBase: roundProductNutrientValue(proteins) }),
-        ...(!(fats === null) && { fatsPerBase: roundProductNutrientValue(fats) }),
-        ...(!(carbs === null) && { carbsPerBase: roundProductNutrientValue(carbs) }),
-        ...(!(fiber === null) && { fiberPerBase: roundProductNutrientValue(fiber) }),
-        ...(!(alcohol === null) && { alcoholPerBase: roundProductNutrientValue(alcohol) }),
+        ...(!(calories === null) && { caloriesPerBase: calories }),
+        ...(!(proteins === null) && { proteinsPerBase: proteins }),
+        ...(!(fats === null) && { fatsPerBase: fats }),
+        ...(!(carbs === null) && { carbsPerBase: carbs }),
+        ...(!(fiber === null) && { fiberPerBase: fiber }),
+        ...(!(alcohol === null) && { alcoholPerBase: alcohol }),
     };
 }
 
@@ -144,7 +143,7 @@ function applyNutritionSourcePatch(
     overwrite: boolean,
 ): void {
     const context = { patch, values, overwrite };
-    setNutritionPatchValue(context, 'caloriesPerBase', product.caloriesPer100G, true);
+    setNutritionPatchValue(context, 'caloriesPerBase', product.caloriesPer100G);
     setNutritionPatchValue(context, 'proteinsPerBase', product.proteinsPer100G);
     setNutritionPatchValue(context, 'fatsPerBase', product.fatsPer100G);
     setNutritionPatchValue(context, 'carbsPerBase', product.carbsPer100G);
@@ -159,7 +158,6 @@ function setNutritionPatchValue(
     },
     field: ProductNutritionPatchField,
     value: number | null | undefined,
-    whole = false,
 ): void {
     if (value === null || value === undefined) {
         return;
@@ -169,7 +167,7 @@ function setNutritionPatchValue(
         return;
     }
 
-    context.patch[field] = whole ? Math.round(value) : roundProductNutrientValue(value);
+    context.patch[field] = value;
 }
 
 function getUsdaNutrientAmount(nutrients: Micronutrient[], nutrientIds: number[], namePatterns: RegExp[]): number | null {

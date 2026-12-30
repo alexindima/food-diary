@@ -1,0 +1,36 @@
+@let current = product();
+<section class="locked fd-stack fd-gap-md">
+    <div class="fd-row fd-align-center fd-gap-md">
+        <fd-product-thumbnail [item]="thumbnail()" />
+        <div class="fd-stack fd-gap-xs">
+            <h2>{{ current.name }}</h2>
+            <span>{{
+                'PRODUCT_MANAGE.NUTRITION_MODE.BASE'
+                    | translate
+                        : {
+                              amount: current.baseAmount | localizedNumber: language() : 0 : 3,
+                              unit: `GENERAL.UNITS.${current.baseUnit}` | translate,
+                          }
+            }}</span>
+        </div>
+    </div>
+    <div class="locked__values fd-grid fd-gap-sm">
+        @for (item of values(); track item.key) {
+            <div class="fd-stack fd-gap-xs">
+                <span>{{ `NUTRITION_EDITOR.FIELD_LABELS.${item.label}` | translate }}</span>
+                <strong
+                    >{{ (item.value | localizedNumber: language() : 0 : 2) || '—'
+                    }}<span [hidden]="item.value === null"> {{ `GENERAL.UNITS.${item.unit}` | translate }}</span></strong
+                >
+            </div>
+        }
+    </div>
+    <div class="locked__actions fd-row fd-align-center fd-gap-md">
+        <span>{{ 'PRODUCT_MANAGE.VISIBILITY_ONLY' | translate }}</span>
+        @if (allowCopy()) {
+            <fd-ui-button type="button" variant="secondary" fill="outline" icon="content_copy" (click)="copyProduct.emit()">
+                {{ 'PRODUCT_MANAGE.COPY_ACTION' | translate }}
+            </fd-ui-button>
+        }
+    </div>
+</section>

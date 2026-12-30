@@ -27,18 +27,15 @@
     fd-product-nutrition-editor {
         flex: 1;
     }
-    &__locked {
-        background: var(--fd-bg-surface-raised);
-        padding: var(--fd-space-lg);
-        border-radius: var(--fd-radius-lg);
-        overflow-wrap: anywhere;
-    }
     &__footer-actions {
         align-items: center;
         flex-wrap: wrap;
     }
     fd-product-visibility {
+        --fd-button-secondary-background-default: var(--fd-bg-text-muted-tint);
+        --fd-button-secondary-border-default: transparent;
         margin-inline-end: auto;
+        min-width: 0;
     }
     &__footer-error {
         display: block;
@@ -54,7 +51,7 @@
             display: none;
         }
         &__footer-actions {
-            row-gap: var(--fd-space-md);
+            gap: var(--fd-space-xs);
             justify-content: flex-end;
         }
     }

@@ -38,6 +38,7 @@ import { getRecordProperty, getStringProperty } from '../../../../../shared/lib/
 import { MeasurementUnit, type Product, ProductVisibility } from '../../../../../shared/models/product.data';
 import { type UsdaFoodId, usdaFoodId } from '../../../../../shared/models/semantics/usda-food-id';
 import type { UsdaFoodDetail } from '../../../../../shared/models/usda.data';
+import { ViewportService } from '../../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../../shared/ui/layout/page-container.directive';
 import { ProductAiRecognitionDialogComponent } from '../../../dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog';
@@ -67,10 +68,12 @@ import {
     PRODUCT_MAX_PHOTOS,
     PRODUCT_MIN_AMOUNT,
     PRODUCT_NAME_MAX_LENGTH,
+    productPortionLimit,
 } from '../../../lib/product-manage.constants';
 import { ProductManageFacade } from '../../../lib/product-manage.facade';
 import type { OpenFoodFactsProduct } from '../../../models/open-food-facts.data';
 import { ProductBasicInfoComponent } from '../product-basic-info/product-basic-info';
+import { ProductLockedSummaryComponent } from '../product-locked-summary/product-locked-summary';
 import { PRODUCT_DEVELOPMENT_SCHEMA, readProductDevelopmentDraft } from '../product-manage-lib/product-development-draft';
 import {
     buildAiResultPatch,
@@ -108,6 +111,7 @@ import { ProductVisibilityComponent } from '../product-visibility/product-visibi
         ProductBasicInfoComponent,
         ProductNutritionEditorComponent,
         ProductVisibilityComponent,
+        ProductLockedSummaryComponent,
         ErrorStateComponent,
     ],
     templateUrl: './product-manage-form.html',
@@ -116,6 +120,7 @@ import { ProductVisibilityComponent } from '../product-visibility/product-visibi
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductManageFormComponent implements UnsavedEditor {
+    protected readonly mobile = inject(ViewportService).isMobile;
     protected readonly translateService = inject(TranslateService);
     protected readonly navigationService = inject(NavigationService);
     protected readonly fdDialogService = inject(FdUiDialogService);
@@ -440,7 +445,6 @@ export class ProductManageFormComponent implements UnsavedEditor {
 
     private lookupOpenFoodFacts(barcode: string): void {
         if (this.product() === null) {
-            this.clearSource();
             this.externalPrefill.set({ source: 'barcode', barcode });
         }
     }
@@ -463,7 +467,14 @@ export class ProductManageFormComponent implements UnsavedEditor {
                         this.productFormModel().barcode === request.barcode
                     ) {
                         this.synchronizePortionNutrition();
-                        this.applyImportedFields(buildOpenFoodFactsLookupPatch(this.productFormModel(), offProduct));
+                        // Only replace an earlier source once a different product is actually available.
+                        if (this.importedFields.barcode !== request.barcode) {
+                            this.clearImportedValues();
+                        }
+                        this.applyImportedFields({
+                            ...buildOpenFoodFactsLookupPatch(this.productFormModel(), offProduct),
+                            barcode: request.barcode,
+                        });
                     }
                     return offProduct !== null;
                 }),
@@ -500,6 +511,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
         this.synchronizePortionNutrition();
         this.externalPrefill.set(undefined);
         this.externalPrefillResource.set(undefined);
+        this.clearImportedValues();
+    }
+
+    private clearImportedValues(): void {
         this.patchProductForm(clearImportedFields(this.productFormModel(), this.importedFields, this.nutritionPortionBasis));
         this.importedFields = {};
     }
@@ -587,6 +602,14 @@ export class ProductManageFormComponent implements UnsavedEditor {
         } finally {
             this.confirmedNavigation = false;
         }
+    }
+
+    protected async copyProductAsync(): Promise<void> {
+        const product = this.product();
+        if (product === null || !this.visibilityOnly() || this.mode() !== 'page') {
+            return;
+        }
+        await this.navigationService.navigateToProductAddAsync({ state: { copyFrom: product } });
     }
 
     protected async onDeleteProductAsync(): Promise<void> {
@@ -826,6 +849,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
         this.productForm().markAsDirty();
     }
 
+    private hasSelectedPortion(): boolean {
+        return this.productForm.defaultPortionAmount().dirty() || this.product() !== null || this.prefill()?.copyFrom !== undefined;
+    }
+
     private applyAiResult(result: ProductAiRecognitionResult): void {
         this.externalPrefill.set(undefined);
         this.externalPrefillResource.set(undefined);
@@ -837,7 +864,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
             ),
         );
         const fits = ids.size <= PRODUCT_MAX_PHOTOS;
-        const patch = buildAiResultPatch(values, fits ? result : { ...result, image: null, images: undefined });
+        const patch = buildAiResultPatch(values, fits ? result : { ...result, image: null, images: undefined }, this.hasSelectedPortion());
         this.patchProductForm(patch);
         this.importedFields = {
             ...patch,
@@ -971,11 +998,9 @@ export class ProductManageFormComponent implements UnsavedEditor {
         }
 
         const values = this.productFormModel();
-        const baseAmount = getDefaultProductBaseAmount(values.baseUnit);
-        const portionAmount = getProductControlNumberValue(values.defaultPortionAmount);
-        const factor = portionAmount / baseAmount;
-        const maxCalories = getProductMaxCaloriesPerBaseForUnit(values.baseUnit) * factor;
-        const maxNutrient = getProductMaxNutrientPerBaseForUnit(values.baseUnit) * factor;
+        const { baseUnit, defaultPortionAmount } = values;
+        const maxCalories = productPortionLimit(getProductMaxCaloriesPerBaseForUnit(baseUnit), baseUnit, defaultPortionAmount);
+        const maxNutrient = productPortionLimit(getProductMaxNutrientPerBaseForUnit(baseUnit), baseUnit, defaultPortionAmount);
         return (
             getProductControlNumberValue(values.caloriesPerBase) > maxCalories ||
             getProductControlNumberValue(values.proteinsPerBase) > maxNutrient ||
@@ -1017,9 +1042,9 @@ function validateNullableMaxLength(value: string | null, maximumLength: number):
 function validateProductNumericMaximum(
     value: number | null,
     maximumAmount: number,
-): { kind: 'max'; max: number } | { kind: 'invalid' } | undefined {
+): { kind: 'max'; max: number } | { kind: 'invalidNumber' } | undefined {
     if (value !== null && !Number.isFinite(value)) {
-        return { kind: 'invalid' };
+        return { kind: 'invalidNumber' };
     }
     return value !== null && value > maximumAmount ? { kind: 'max', max: maximumAmount } : undefined;
 }
