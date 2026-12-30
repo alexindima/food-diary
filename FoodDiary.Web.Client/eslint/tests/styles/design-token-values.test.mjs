@@ -243,6 +243,37 @@ test('the recipe catalog separates page, card, action and guest spacing', async 
     assert.match(await readFile(join(catalog, 'public-catalog.html'), 'utf8'), /\bfd-compact-cards\b/);
 });
 
+test('only the recipe detail page owns the page gap and container padding', async () => {
+    const recipes = join(app, 'features/recipes');
+    const detail = join(recipes, 'pages/public-detail');
+    const page = ['gap: var(--fd-space-page-card-gap);', 'padding: var(--fd-page-container-padding);'];
+    const card = ['padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);', 'gap: var(--fd-space-card-item-gap);'];
+    const landing = 'padding-block: var(--fd-landing-section-space-compact);';
+    const rejected = [
+        'gap: var(--fd-space-lg);',
+        'margin-bottom: var(--fd-space-xs);',
+        'padding: 12px;',
+        'column-gap: clamp(var(--fd-space-xl), 5vw, var(--fd-space-xxl));',
+        'inset-inline-start: var(--fd-space-md);',
+        'padding: var(--recipe-inset);',
+        landing,
+    ];
+    await checkSpacingCases(join(detail, '_detail-guest.scss'), [landing], ['padding: 12px;']);
+    for (const name of ['public-detail', 'public-gallery', 'public-ingredients', 'public-nutrition', 'public-steps']) {
+        const isPage = name === 'public-detail';
+        const folder = isPage ? detail : join(recipes, 'components', name);
+        const file = join(folder, name + '.scss');
+        if (isPage) {
+            await checkSpacingCases(file, [...card, ...page], rejected);
+        } else {
+            await checkSpacingCases(file, card, [...page, ...rejected]);
+        }
+        await checkTemplateSpacing(file);
+        await checkTemplateSpacing(join(folder, name + '.html'));
+        await checkTemplateSpacing(join(folder, name + '.ts'));
+    }
+});
+
 test('cycle tracking keeps page gaps, calendar spacing, cover offsets and dialog padding with their owners', async () => {
     const cycle = join(app, 'features/cycle-tracking');
     const outer = 'gap: var(--fd-space-page-card-gap);';

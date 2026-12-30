@@ -35,9 +35,9 @@ img {
 }
 .gallery-thumbs {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: var(--fd-space-sm);
-    margin-top: var(--fd-space-sm);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--fd-space-card-item-gap);
+    margin-top: var(--fd-space-card-item-gap);
 }
 .gallery-thumbs button {
     aspect-ratio: 1;

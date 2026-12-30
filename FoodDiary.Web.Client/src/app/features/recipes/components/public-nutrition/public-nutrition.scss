@@ -1,32 +1,27 @@
 .nutrition {
+    container: nutrition / inline-size;
     background: var(--fd-bg-surface);
     border: var(--fd-border-muted);
-    border-radius: var(--fd-radius-lg);
-    padding: var(--fd-space-md) var(--fd-space-lg);
+    border-radius: var(--fd-radius-card);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 }
 .nutrition header {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--fd-space-xs) var(--fd-space-md);
-    margin-bottom: var(--fd-space-md);
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
+    margin-bottom: var(--fd-space-card-section-gap);
 }
 .nutrition h2 {
     margin: 0;
     font-size: var(--fd-text-section-title-size);
 }
-.nutrition--empty {
-    padding: var(--fd-space-sm) var(--fd-space-md);
-}
-.nutrition--empty header {
-    margin-bottom: var(--fd-space-xs);
-}
 .nutrition-heading {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--fd-space-xs) var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     min-width: 0;
 }
 .nutrition header p {
@@ -45,7 +40,7 @@
 .nutrition-grid > div {
     min-width: 0;
     box-sizing: border-box;
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap);
     border-bottom: var(--fd-border-muted);
 }
 .nutrition-grid .primary-nutrient dt {
@@ -65,7 +60,7 @@
 .nutrition-grid dt {
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-sm-size);
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
 }
 .nutrition-grid dd {
     margin: 0;
@@ -74,8 +69,8 @@
 }
 .nutrition-grid .primary-nutrient dd {
     color: var(--fd-color-primary);
-    font-size: var(--fd-text-display-xs-size);
-    line-height: var(--fd-text-display-xs-line-height);
+    font-size: var(--fd-text-title-sm-size);
+    line-height: var(--fd-text-body-line-height);
 }
 .nutrition-warning {
     --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
@@ -85,7 +80,7 @@
 .nutrition-empty {
     display: flex;
     align-items: flex-start;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     margin: 0;
 }
 .nutrition-empty-icon {
@@ -96,20 +91,25 @@
     flex-shrink: 0;
 }
 .nutrition-empty-detail {
-    margin: var(--fd-space-xs) 0 0;
+    margin: var(--fd-space-card-item-gap) 0 0;
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-sm-size);
 }
-@media (max-width: 560px) {
-    .nutrition {
-        padding-inline: var(--fd-space-md);
-    }
+@container nutrition (width < 26rem) {
     .nutrition-grid > div {
-        padding-inline: var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
+    }
+    .nutrition-grid dt {
+        margin-top: var(--fd-space-card-inline-gap);
     }
     .nutrition-grid dd,
     .nutrition-grid .primary-nutrient dd {
         font-size: var(--fd-text-body-size);
-        line-height: var(--fd-text-body-line-height);
+    }
+}
+@container nutrition (width < 21rem) {
+    .nutrition-grid dd,
+    .nutrition-grid .primary-nutrient dd {
+        font-size: var(--fd-text-body-sm-size);
     }
 }

@@ -289,7 +289,7 @@ export default {
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
                 'src/app/features/recipes/{pages,components}/list/**/*.scss',
-                'src/app/features/recipes/components/public-card/**/*.scss',
+                'src/app/features/recipes/components/public-{card,gallery,ingredients,nutrition,steps}/**/*.scss',
                 'src/app/features/recipes/pages/public-catalog/{public-catalog,catalog-balance}.scss',
                 'src/app/features/shopping-lists/**/*.scss',
                 'src/app/features/statistics/**/*.scss',
@@ -330,6 +330,11 @@ export default {
             // The guest empty state uses landing section spacing. Both grids share the results template.
             files: ['src/app/features/recipes/pages/public-catalog/catalog-results.scss'],
             rules: cardSpacing(['--fd-space-page-card-gap', '--fd-landing-section-space-compact'], true),
+        },
+        {
+            // The recipe detail page owns the container padding and the gap below the back link.
+            files: ['src/app/features/recipes/pages/public-detail/public-detail.scss'],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--fd-page-container-padding'], true),
         },
         {
             // The journal lays out peer cards and mirrors the calendar grid in its loading state.

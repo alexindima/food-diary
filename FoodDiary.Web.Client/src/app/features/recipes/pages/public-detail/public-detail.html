@@ -1,5 +1,5 @@
 <fd-public-recipe-navigation />
-<div class="recipe-page fd-page-container" [class.recipe-page--guest]="guest()">
+<div class="recipe-page fd-page-container" [class.recipe-page--guest]="guest()" [class.fd-compact-cards]="!guest()">
     <div class="recipe-back">
         <fd-ui-button
             class="recipe-page-header"
@@ -22,11 +22,13 @@
                         [name]="item.name"
                     />
                     <div class="recipe-summary">
-                        <p class="recipe-category">{{ detail.categoryKey | translate }}</p>
-                        <h1 [attr.lang]="item.language">{{ item.name }}</h1>
-                        @if (item.authorName) {
-                            <p class="recipe-author">{{ 'PUBLIC_RECIPES.AUTHOR' | translate: { name: item.authorName } }}</p>
-                        }
+                        <div class="recipe-heading">
+                            <p class="recipe-category">{{ detail.categoryKey | translate }}</p>
+                            <h1 [attr.lang]="item.language">{{ item.name }}</h1>
+                            @if (item.authorName) {
+                                <p class="recipe-author">{{ 'PUBLIC_RECIPES.AUTHOR' | translate: { name: item.authorName } }}</p>
+                            }
+                        </div>
                         <p class="recipe-description" [attr.lang]="item.language" [hidden]="!item.description">{{ item.description }}</p>
                         <div class="recipe-facts">
                             <div class="recipe-fact" [hidden]="totalTime() === null">
@@ -54,7 +56,7 @@
                                 'PUBLIC_RECIPES.COOK_DETAIL' | translate: { minutes: item.cookTime }
                             }}</span>
                         </p>
-                        <div class="recipe-shortcuts fd-row fd-align-center fd-wrap fd-gap-md" [hidden]="!guest()">
+                        <div class="recipe-shortcuts fd-row fd-align-center fd-wrap" [hidden]="!guest()">
                             <a [href]="`${detail.path}#recipe-ingredients`">{{
                                 'PUBLIC_RECIPES.CATALOG_UI.JUMP_INGREDIENTS' | translate
                             }}</a>
