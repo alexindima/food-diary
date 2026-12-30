@@ -17794,6 +17794,13 @@
               "Default": "false"
             },
             {
+              "Name": "DiaryDate",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "date"
+            },
+            {
               "Name": "FavoriteLimit",
               "Location": "query",
               "Required": false,
@@ -17802,6 +17809,13 @@
               "Default": "10",
               "Minimum": 0,
               "Maximum": 50
+            },
+            {
+              "Name": "GroupByDay",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             },
             {
               "Name": "HasAiSession",
@@ -17848,6 +17862,20 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "Search",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 128
+            },
+            {
+              "Name": "StripStart",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "date"
             },
             {
               "Name": "TimeZoneId",
@@ -18504,10 +18532,20 @@
           "HasRequestBody": false,
           "ResponseCodes": [
             "204",
+            "400",
             "401",
             "403",
             "404",
+            "409",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "expectedRevision",
+              "Location": "query",
+              "Required": true,
+              "Type": "string"
+            }
           ],
           "PathParameters": [
             {
@@ -39181,6 +39219,13 @@
           "Type": "number",
           "Format": "double",
           "Nullable": false
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -39712,6 +39757,13 @@
           "Required": false,
           "Reference": "#/components/schemas/MealHttpResponsePagedHttpResponse",
           "Nullable": false
+        },
+        {
+          "Name": "datesWithMeals",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         },
         {
           "Name": "daySummaries",
@@ -43715,10 +43767,23 @@
       "Name": "RepeatMealHttpRequest",
       "Properties": [
         {
+          "Name": "expectedRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "mealType",
           "Required": false,
           "Type": "string",
           "Nullable": true
+        },
+        {
+          "Name": "servings",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
         },
         {
           "Name": "targetDate",

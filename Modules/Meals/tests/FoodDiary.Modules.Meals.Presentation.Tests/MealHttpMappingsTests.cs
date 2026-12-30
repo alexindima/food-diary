@@ -28,10 +28,12 @@ public sealed class MealHttpMappingsTests {
         var userId = Guid.NewGuid();
         var mealId = Guid.NewGuid();
 
-        DeleteMealCommand command = mealId.ToDeleteCommand(userId);
+        DeleteMealCommand command = mealId.ToDeleteCommand(userId, "seen");
 
-        Assert.Equal(userId, command.UserId);
-        Assert.Equal(mealId, command.MealId);
+        Assert.Multiple(
+            () => Assert.Equal(userId, command.UserId),
+            () => Assert.Equal(mealId, command.MealId),
+            () => Assert.Equal("seen", command.ExpectedRevision));
     }
 
     [Fact]
@@ -204,7 +206,7 @@ public sealed class MealHttpMappingsTests {
         var userId = Guid.NewGuid();
         var mealId = Guid.NewGuid();
         DateTime targetDate = DateTime.UtcNow.AddDays(1);
-        var request = new RepeatMealHttpRequest(targetDate, "Dinner");
+        var request = new RepeatMealHttpRequest(targetDate, "Dinner", 1.25, "seen");
 
         RepeatMealCommand command = request.ToRepeatCommand(userId, mealId);
 
@@ -212,6 +214,8 @@ public sealed class MealHttpMappingsTests {
             () => Assert.Equal(userId, command.UserId),
             () => Assert.Equal(mealId, command.MealId),
             () => Assert.Equal(targetDate, command.TargetDate),
+            () => Assert.Equal(1.25, command.Servings),
+            () => Assert.Equal("seen", command.ExpectedRevision),
             () => Assert.Equal("Dinner", command.MealType));
     }
 
@@ -268,7 +272,11 @@ public sealed class MealHttpMappingsTests {
             Limit: 500,
             DateFrom: from,
             DateTo: to,
-            FavoriteLimit: 0);
+            FavoriteLimit: 0,
+            GroupByDay: true,
+            Search: "Soup",
+            DiaryDate: new DateOnly(2026, 2, 7),
+            StripStart: new DateOnly(2026, 2, 2));
 
         GetMealsOverviewQuery query = httpQuery.ToQuery(userId);
 
@@ -278,7 +286,11 @@ public sealed class MealHttpMappingsTests {
             () => Assert.Equal(100, query.Limit),
             () => Assert.Equal(from, query.DateFrom),
             () => Assert.Equal(to, query.DateTo),
-            () => Assert.Equal(0, query.FavoriteLimit));
+            () => Assert.Equal(0, query.FavoriteLimit),
+            () => Assert.True(query.GroupByDay),
+            () => Assert.Equal("Soup", query.Search),
+            () => Assert.Equal(httpQuery.DiaryDate, query.DiaryDate),
+            () => Assert.Equal(httpQuery.StripStart, query.StripStart));
     }
 
     [Fact]
@@ -488,12 +500,17 @@ public sealed class MealHttpMappingsTests {
         var overview = new MealOverviewModel(
             new PagedResponse<MealModel>([meal], 1, 10, 1, 1),
             [favorite],
-            1);
+            1) {
+            DaySummaries = [new(new DateOnly(2026, 2, 7), 350, 1, 20, 12, 30, 4) { UnknownNutrients = ["fiberPerBase"] }],
+            DatesWithMeals = [new DateOnly(2026, 2, 7)],
+        };
 
         MealOverviewHttpResponse response = overview.ToHttpResponse();
 
         Assert.Single(response.AllMeals.Data);
         Assert.Single(response.FavoriteItems);
+        Assert.Equal(overview.DatesWithMeals, response.DatesWithMeals);
+        Assert.Equal(["fiberPerBase"], Assert.Single(response.DaySummaries).UnknownNutrients);
         Assert.Multiple(
             () => Assert.Equal(1, response.FavoriteTotalCount),
             () => Assert.Equal(meal.Id, response.AllMeals.Data[0].Id),

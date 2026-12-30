@@ -24,6 +24,7 @@ export class AiInputActionBarComponent {
     public readonly showManualPrefix = input(false);
     public readonly historyLabelKey = input<string | null>('MEALS_PREVIEW.HISTORY_ACTION');
     public readonly mode = input<AiInputBarMode>('emit');
+    public readonly initialMealInstant = input<Date | null>(null);
     public readonly mealType = input<string | null>(null);
     public readonly inlineMeal = input<string | null>(null);
     public readonly manualPrefixLabelKey = input('MEAL_LIST.MANUAL_ADD_OR');

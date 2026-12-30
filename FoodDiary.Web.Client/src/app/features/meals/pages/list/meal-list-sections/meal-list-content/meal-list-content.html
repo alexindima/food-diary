@@ -1,70 +1,40 @@
 @if (errorKey(); as currentErrorKey) {
     <fd-error-state [titleKey]="currentErrorKey" (retry)="retry.emit()" />
-} @else if (isLoading()) {
-    <div class="meal-list__grid fd-grid fd-gap-page-card">
-        <fd-skeleton-card />
-        <fd-skeleton-card />
-        <fd-skeleton-card />
-    </div>
-} @else {
-    @if (emptyState() === 'empty') {
-        <div class="meal-list__empty-state fd-stack fd-align-center fd-gap-xs">
-            <fd-ui-icon class="meal-list__no-results-icon" name="restaurant_menu" size="xl" />
-            <div class="meal-list__empty-title">{{ 'MEAL_LIST.EMPTY_TITLE' | translate }}</div>
-            <div class="meal-list__empty-copy">{{ 'MEAL_LIST.EMPTY_COPY' | translate }}</div>
-            <fd-ui-button icon="add" variant="primary" fill="solid" (click)="mealAdd.emit()">
-                {{ 'MEAL_LIST.ADD_FIRST_MEAL_BUTTON' | translate }}
-            </fd-ui-button>
-        </div>
-    } @else if (emptyState() === 'no-results') {
-        <div class="meal-list__no-results fd-stack fd-align-center fd-gap-xs">
-            <fd-ui-icon class="meal-list__no-results-icon" name="search_off" size="xl" />
-            <div class="meal-list__empty-title">{{ 'MEAL_LIST.NO_RESULTS_TITLE' | translate }}</div>
-            <div class="meal-list__empty-copy">{{ 'MEAL_LIST.NO_RESULTS_COPY' | translate }}</div>
-        </div>
-    }
-
-    <fd-meal-list-planned
-        [groups]="plannedGroups()"
-        [isOpen]="isPlannedOpen()"
+} @else if (history()) {
+    <fd-meal-list-history
+        [groups]="allGroups()"
+        [dateRange]="dateRange()"
+        [timeZoneId]="timeZoneId()"
+        [isLoading]="isLoading()"
+        [emptyState]="emptyState()"
         [favoriteLoadingIds]="favoriteLoadingIds()"
-        (toggleRequested)="plannedToggle.emit()"
+        (mealAdd)="mealAdd.emit()"
+        (daySelected)="daySelected.emit($event)"
+        (dayAdd)="dayAdd.emit($event)"
+        (mealRepeated)="mealRepeated.emit($event)"
         (mealOpened)="mealOpened.emit($event)"
         (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
     />
-
-    <div class="meal-list__groups fd-stack fd-gap-page-card">
-        @for (group of groups(); track group.date) {
-            <div class="meal-list__day fd-stack fd-gap-sm">
-                <div class="meal-list__day-header fd-row fd-gap-sm">
-                    <span class="meal-list__day-label"> {{ group.dateLabel }} </span>
-                    <span class="meal-list__day-line"></span>
-                    <fd-meal-day-macros [summary]="group.summary" />
-                    <span class="meal-list__day-total" [hidden]="group.totalCalories === undefined"
-                        >{{ group.totalCalories }} {{ 'MEAL_LIST.KCAL' | translate }}</span
-                    >
-                </div>
-                <div class="meal-list__grid fd-grid fd-gap-page-card">
-                    @for (meal of group.items; track meal.id) {
-                        <fd-meal-card
-                            class="meal-card"
-                            [meal]="meal"
-                            [favoriteLoading]="favoriteLoadingIds().has(meal.id)"
-                            (open)="mealOpened.emit(meal)"
-                            (favoriteToggle)="mealFavoriteToggle.emit(meal)"
-                        />
-                    }
-                </div>
-            </div>
-        }
-    </div>
-}
-@if (totalPages() > 1) {
-    <fd-ui-pagination
-        class="meal-list__pagination"
-        [length]="totalItems()"
-        [pageSize]="10"
-        [pageIndex]="currentPageIndex()"
-        (pageIndexChange)="pageIndexChange.emit($event)"
+    @if (totalPages() > 1) {
+        <fd-ui-pagination
+            class="meal-list__pagination"
+            [length]="totalItems()"
+            [pageSize]="10"
+            [pageIndex]="currentPageIndex()"
+            (pageIndexChange)="pageIndexChange.emit($event)"
+        />
+    }
+} @else {
+    <fd-meal-list-day
+        [entries]="entries()"
+        [descending]="descending()"
+        [timeZoneId]="timeZoneId()"
+        [isLoading]="isLoading()"
+        [favoriteLoadingIds]="favoriteLoadingIds()"
+        (sortToggle)="sortToggle.emit()"
+        (mealTypeAdd)="mealTypeAdd.emit($event)"
+        (mealRepeated)="mealRepeated.emit($event)"
+        (mealOpened)="mealOpened.emit($event)"
+        (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
     />
 }

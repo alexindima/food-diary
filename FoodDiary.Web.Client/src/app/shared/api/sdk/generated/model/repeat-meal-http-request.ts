@@ -9,6 +9,8 @@
  */
 
 export interface RepeatMealHttpRequest {
+    expectedRevision?: string | null;
     mealType?: string | null;
+    servings?: number;
     targetDate: string;
 }

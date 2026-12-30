@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 135,
+    "selectorUnreferencedComponents": 137,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 292,
+    "componentsWithoutDirectSpecs": 300,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -1473,6 +1473,14 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-filters-dialog/meal-list-filters-dialog.spec.ts"
     },
     {
+      "class": "MealListPlannedComponent",
+      "selector": "fd-meal-list-planned",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.spec.ts"
+    },
+    {
       "class": "MealManualItemDialogComponent",
       "selector": "fd-meal-manual-item-dialog",
       "feature": "meals",
@@ -1487,6 +1495,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.spec.ts"
+    },
+    {
+      "class": "MealRepeatDialogComponent",
+      "selector": "fd-meal-repeat-dialog",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.spec.ts"
     },
     {
       "class": "PremiumCancelDialogComponent",
@@ -7185,6 +7201,44 @@
       "specPath": null
     },
     {
+      "class": "DiaryPlanItemComponent",
+      "selector": "fd-diary-plan-item",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/components/diary-plan/diary-plan-item.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/components/diary-plan/diary-plan-item.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/components/diary-plan/diary-plan-item.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "DiaryPlanItem",
+          "required": true
+        },
+        {
+          "name": "remainingCalories",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "skip",
+          "type": ""
+        },
+        {
+          "name": "preview",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "PlanEntryFrameComponent",
       "selector": "fd-plan-entry-frame",
       "feature": "meal-plans",
@@ -7329,6 +7383,105 @@
       "specPath": null
     },
     {
+      "class": "DiarySearchComponent",
+      "selector": "fd-diary-search",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-search.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-search.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-search.scss"
+      ],
+      "inputs": [
+        {
+          "name": "query",
+          "type": "MealListStructuredFilters",
+          "required": true
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "queryChange",
+          "type": "string"
+        },
+        {
+          "name": "typeChange",
+          "type": "string"
+        },
+        {
+          "name": "period",
+          "type": "number"
+        },
+        {
+          "name": "advanced",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "DiarySummaryComponent",
+      "selector": "fd-diary-summary",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "summary",
+          "type": "MealDaySummary",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DiaryWeekComponent",
+      "selector": "fd-diary-week",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-week.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-week.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-week.scss"
+      ],
+      "inputs": [
+        {
+          "name": "selected",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "recorded",
+          "type": "readonly string[]",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choose",
+          "type": "Date"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "MealDayMacrosComponent",
       "selector": "fd-meal-day-macros",
       "feature": "meals",
@@ -7338,6 +7491,11 @@
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.scss"
       ],
       "inputs": [
+        {
+          "name": "bars",
+          "type": "",
+          "required": false
+        },
         {
           "name": "summary",
           "type": "MealDaySummary",
@@ -7382,6 +7540,232 @@
         {
           "name": "retryRequested",
           "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealListDayComponent",
+      "selector": "fd-meal-list-day",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entries",
+          "type": "readonly Meal[]",
+          "required": true
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "descending",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "favoriteLoadingIds",
+          "type": "ReadonlySet<string>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mealTypeAdd",
+          "type": "string"
+        },
+        {
+          "name": "sortToggle",
+          "type": ""
+        },
+        {
+          "name": "mealRepeated",
+          "type": "Meal"
+        },
+        {
+          "name": "mealOpened",
+          "type": "Meal"
+        },
+        {
+          "name": "mealFavoriteToggle",
+          "type": "Meal"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealListHistoryComponent",
+      "selector": "fd-meal-list-history",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.scss"
+      ],
+      "inputs": [
+        {
+          "name": "groups",
+          "type": "readonly MealDateGroupView[]",
+          "required": true
+        },
+        {
+          "name": "dateRange",
+          "type": "FdUiDateRangeValue | null",
+          "required": false
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "emptyState",
+          "type": "MealListEmptyState | null",
+          "required": true
+        },
+        {
+          "name": "favoriteLoadingIds",
+          "type": "ReadonlySet<string>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mealAdd",
+          "type": ""
+        },
+        {
+          "name": "daySelected",
+          "type": "Date"
+        },
+        {
+          "name": "dayAdd",
+          "type": "Date"
+        },
+        {
+          "name": "mealRepeated",
+          "type": "Meal"
+        },
+        {
+          "name": "mealOpened",
+          "type": "Meal"
+        },
+        {
+          "name": "mealFavoriteToggle",
+          "type": "Meal"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealListHistoryDayComponent",
+      "selector": "fd-meal-list-history-day",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.scss"
+      ],
+      "inputs": [
+        {
+          "name": "group",
+          "type": "MealDateGroupView",
+          "required": true
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "favoriteLoadingIds",
+          "type": "ReadonlySet<string>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "daySelected",
+          "type": "Date"
+        },
+        {
+          "name": "dayAdd",
+          "type": "Date"
+        },
+        {
+          "name": "mealRepeated",
+          "type": "Meal"
+        },
+        {
+          "name": "mealOpened",
+          "type": "Meal"
+        },
+        {
+          "name": "mealFavoriteToggle",
+          "type": "Meal"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealListRowsComponent",
+      "selector": "fd-meal-list-rows",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-rows.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-rows.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-rows.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entries",
+          "type": "readonly Meal[]",
+          "required": true
+        },
+        {
+          "name": "history",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "favoriteLoadingIds",
+          "type": "ReadonlySet<string>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mealRepeated",
+          "type": "Meal"
+        },
+        {
+          "name": "mealOpened",
+          "type": "Meal"
+        },
+        {
+          "name": "mealFavoriteToggle",
+          "type": "Meal"
         }
       ],
       "specPath": null
@@ -9662,6 +10046,11 @@
         {
           "name": "mode",
           "type": "AiInputBarMode",
+          "required": false
+        },
+        {
+          "name": "initialMealInstant",
+          "type": "Date | null",
           "required": false
         },
         {

@@ -99,13 +99,32 @@ test('ordinary-user login, cookie refresh and reload reach the same owned profil
     }
 });
 
+async function selectDiaryDateAsync(page: Page): Promise<Array<Record<string, unknown>>> {
+    await page.getByRole('button', { name: 'Date filter', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    for (const label of ['Date from', 'Date to']) {
+        await dialog.getByRole('combobox', { name: label, exact: true }).click();
+        const calendar = page.getByRole('dialog', { name: label, exact: true });
+        await expect(calendar).toBeVisible();
+        await calendar.getByRole('gridcell', { name: 'September 15, 2026', exact: true }).click();
+    }
+    const filtered = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/meals/overview', {
+        timeout: BROWSER_ACTION_TIMEOUT_MILLISECONDS,
+    });
+    await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+    const response = await filtered;
+    expect(response.status()).toBe(HTTP_OK);
+    const result = wireRecord(await response.json());
+    return wireRecords(wireRecord(result['allMeals'])['data']);
+}
+
 test('meal date filtering excludes the adjacent day and exports a real PDF', async ({ page, request, owned }) => {
     page.setDefaultTimeout(BROWSER_ACTION_TIMEOUT_MILLISECONDS);
-    // Keep the calendar in the fixture month as the real CI date advances.
-    await page.clock.setFixedTime(new Date('2026-09-15T12:00:00Z'));
+    // Both fixtures must be visible in the initial seven-day history before narrowing the range.
+    await page.clock.setFixedTime(new Date('2026-09-17T12:00:00Z'));
     const headers = owned.headers;
     const marker = `Owned calendar ${randomUUID()}`;
-    const ids: string[] = [];
+    const entries: Array<{ id: string; expectedRevision: string }> = [];
     const productIds: string[] = [];
     try {
         for (const day of [FILTER_DAY, ADJACENT_DAY]) {
@@ -129,39 +148,34 @@ test('meal date filtering excludes the adjacent day and exports a real PDF', asy
                 data: {
                     date: `2026-09-${day}T12:00:00Z`,
                     mealType: 'Lunch',
-                    comment: `${marker} ${day}`,
+                    comment: `Note for ${marker} ${day}`,
                     isNutritionAutoCalculated: true,
                     items: [{ productId, amount: 100, origin: 'Manual' }],
                 } satisfies CreateMealHttpRequest,
             });
             expect(response.status()).toBe(HTTP_CREATED);
-            ids.push(wireString(wireRecord(await response.json())['id']));
+            const entry = wireRecord(await response.json());
+            entries.push({ id: wireString(entry['id']), expectedRevision: wireString(entry['revision']) });
         }
         await page.goto(`${owned.frontendUrl}/meals`);
-        await page.getByRole('button', { name: 'Date filter', exact: true }).click();
-        const dialog = page.getByRole('dialog');
-        for (const label of ['Date from', 'Date to']) {
-            await dialog.getByRole('combobox', { name: label, exact: true }).click();
-            const calendar = page.getByRole('dialog', { name: label, exact: true });
-            await expect(calendar).toBeVisible();
-            await calendar.getByRole('gridcell', { name: 'September 15, 2026', exact: true }).click();
-        }
-        const filtered = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/meals/overview', {
-            timeout: 15_000,
-        });
-        await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
-        const response = await filtered;
-        expect(response.status()).toBe(HTTP_OK);
-        const result = wireRecord(await response.json());
-        const meals = wireRecords(wireRecord(result['allMeals'])['data']);
-        expect(meals.some(item => item['id'] === ids[0])).toBe(true);
-        expect(meals.some(item => item['id'] === ids[1])).toBe(false);
-        await expect(page.locator('.entity-card__comment').getByText(`${marker} 15`, { exact: true })).toBeVisible();
-        await expect(page.getByText(`${marker} 16`, { exact: true })).toHaveCount(0);
+        await page.getByRole('radio', { name: 'History', exact: true }).click();
+        const selectedMeal = page.getByRole('button', { name: `${marker} ${FILTER_DAY}` });
+        const adjacentMeal = page.getByRole('button', { name: `${marker} ${ADJACENT_DAY}` });
+        await expect(selectedMeal).toBeVisible();
+        await expect(adjacentMeal).toBeVisible();
+        const meals = await selectDiaryDateAsync(page);
+        expect(meals.some(item => item['id'] === entries[0]?.id)).toBe(true);
+        expect(meals.some(item => item['id'] === entries[1]?.id)).toBe(false);
+        await expect(adjacentMeal).toHaveCount(0);
+        await selectedMeal.click();
+        const detail = page.getByRole('dialog');
+        await expect(detail.getByText(`Note for ${marker} ${FILTER_DAY}`, { exact: true })).toBeVisible();
+        await detail.getByRole('button', { name: 'Close', exact: true }).click();
+        await expect(detail).toHaveCount(0);
         await assertPdfExportAsync(page, owned.frontendUrl);
     } finally {
-        for (const id of ids) {
-            const deleted = await request.delete(`${owned.frontendUrl}/api/v1/meals/${id}`, { headers });
+        for (const { id, expectedRevision } of entries) {
+            const deleted = await request.delete(`${owned.frontendUrl}/api/v1/meals/${id}`, { headers, params: { expectedRevision } });
             expect(deleted.status()).toBe(HTTP_NO_CONTENT);
         }
         for (const id of productIds) {

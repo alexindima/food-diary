@@ -156,6 +156,7 @@ export type MealResponseDto = {
 };
 
 export type MealDaySummary = {
+    unknownNutrients?: string[] | null;
     date: string;
     totalCalories: number;
     mealCount: number;
@@ -171,6 +172,7 @@ export type MealDaySummary = {
 };
 
 export type MealOverview = {
+    datesWithMeals?: string[];
     daySummaries?: MealDaySummary[];
     allMeals: PageOf<Meal>;
     favoriteItems: FavoriteMeal[];
@@ -256,7 +258,15 @@ export type MealFilters = {
     hasAiSession?: boolean;
 };
 
-export type MealOverviewFilters = MealFilters & { dateToExclusive?: boolean };
+export type MealOverviewFilters = MealFilters & {
+    dateToExclusive?: boolean;
+    groupByDay?: boolean;
+    diaryDate?: string;
+    stripStart?: string;
+    search?: string;
+    timeZoneId?: string;
+    timeZoneOffsetMinutes?: number;
+};
 
 export type MealManageDto = {
     date: Date;

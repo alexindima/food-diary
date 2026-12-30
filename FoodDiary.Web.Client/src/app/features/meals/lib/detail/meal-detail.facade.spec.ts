@@ -160,6 +160,11 @@ describe('MealDetailFacade favorite state', () => {
 });
 
 describe('MealDetailFacade actions', () => {
+    it('uses the diary date for the preview and deletion near midnight', () => {
+        const entry = { ...meal, date: utcInstant('2026-12-31T22:30:00.000Z'), displayZone: 'Asia/Tbilisi' };
+        expect(facade.dateLabel(entry)).toBe('01.01.2027, 02:30');
+        expect(facade.dateLabel(entry, false)).toBe('01.01.2027');
+    });
     it('should close with favorite changed result when favorite state changed', () => {
         facade.initialize(meal);
         TestBed.tick();

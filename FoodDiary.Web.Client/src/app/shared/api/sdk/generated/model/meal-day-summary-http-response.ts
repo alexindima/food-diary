@@ -21,4 +21,5 @@ export interface MealDaySummaryHttpResponse {
     totalFats?: number;
     totalFiber?: number;
     totalProteins?: number;
+    unknownNutrients?: Array<string> | null;
 }

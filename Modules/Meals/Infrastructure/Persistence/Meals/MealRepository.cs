@@ -9,6 +9,7 @@ using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Products.Contracts.Common;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using Product = FoodDiary.Modules.Products.Contracts.Models.ProductSnapshotReadModel;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,8 @@ using FoodDiary.Domain.Primitives;
 namespace FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 
 public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadService products, IMealSourceSnapshotQuery sourceSnapshots, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IMealRepository {
+    private const int MaximumDiaryChildren = 10_000;
+
     public async Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
         UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone,
         CancellationToken cancellationToken = default) {
@@ -27,11 +30,46 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
-        // Restrict the aggregate to the page's local dates, never to its meal filters or page limit.
+        // A filtered page still shows unfiltered totals and completeness for every displayed day.
+        IQueryable<Meal> meals = OnDates(records.AsNoTracking().Where(value => value.UserId == userId), dates, timeZone);
+        IReadOnlyList<MealDaySummary> summaries = await meals.GroupBy(LocalDate(timeZone))
+            .OrderByDescending(group => group.Key)
+            .Select(MealDaySummaryProjection.Totals)
+            .ToListAsync(cancellationToken);
+
+        // Never multiply meal totals by joining ingredients into the sum. Distinct masks
+        // bound this second query to at most 64 combinations per day, regardless of meal count.
+        var incomplete = meals.Where(m => m.IsNutritionAutoCalculated)
+            .SelectMany(m => m.Items, (meal, i) => new {
+                meal.Date,
+                Unknown = i.SnapshotBaseAmount == null ? ProductNutrientFields.All :
+                    i.SnapshotUnknownNutrients |
+                    (i.SnapshotCaloriesPerBase == null ? ProductNutrient.Calories : ProductNutrient.None) |
+                    (i.SnapshotProteinsPerBase == null ? ProductNutrient.Proteins : ProductNutrient.None) |
+                    (i.SnapshotFatsPerBase == null ? ProductNutrient.Fats : ProductNutrient.None) |
+                    (i.SnapshotCarbsPerBase == null ? ProductNutrient.Carbs : ProductNutrient.None) |
+                    (i.SnapshotFiberPerBase == null ? ProductNutrient.Fiber : ProductNutrient.None) |
+                    (i.SnapshotAlcoholPerBase == null ? ProductNutrient.Alcohol : ProductNutrient.None),
+            }).Where(row => row.Unknown != ProductNutrient.None);
+        var daily = timeZone.HasIanaId
+            ? incomplete.Select(row => new { Date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(row.Date, timeZone.Id)), row.Unknown })
+            : incomplete.Select(row => new { Date = DateOnly.FromDateTime(row.Date.AddMinutes(timeZone.BaseUtcOffset.TotalMinutes)), row.Unknown });
+        var flags = await daily.Distinct().ToListAsync(cancellationToken);
+        ILookup<DateOnly, ProductNutrient> byDate = flags.ToLookup(row => row.Date, row => row.Unknown);
+        return [.. summaries.Select(day => day with {
+            UnknownNutrients = ProductNutrientFields.Format(byDate[day.Date].Aggregate(ProductNutrient.None, (left, right) => left | right)),
+        })];
+    }
+
+    private static Expression<Func<Meal, DateOnly>> LocalDate(TimeZoneInfo timeZone) =>
+        timeZone.HasIanaId
+            ? meal => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(meal.Date, timeZone.Id))
+            : meal => DateOnly.FromDateTime(meal.Date.AddMinutes(timeZone.BaseUtcOffset.TotalMinutes));
+
+    private static IQueryable<Meal> OnDates(IQueryable<Meal> meals, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone) {
         ParameterExpression meal = Expression.Parameter(typeof(Meal), "meal");
         MemberExpression timestamp = Expression.Property(meal, nameof(Meal.Date));
         Expression included = Expression.Constant(false);
-        Expression day = Expression.Constant(DateOnly.MinValue);
         foreach (DateOnly date in dates.Distinct().Order()) {
             DateTime start = LocalCalendar.StartOfDayUtc(date, timeZone);
             DateTime end = LocalCalendar.StartOfDayUtc(date.AddDays(1), timeZone);
@@ -39,14 +77,8 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
                 Expression.GreaterThanOrEqual(timestamp, Expression.Constant(start)),
                 Expression.LessThan(timestamp, Expression.Constant(end)));
             included = Expression.OrElse(included, inDay);
-            day = Expression.Condition(inDay, Expression.Constant(date), day);
         }
-        return await records.AsNoTracking().Where(value => value.UserId == userId)
-            .Where(Expression.Lambda<Func<Meal, bool>>(included, meal))
-            .GroupBy(Expression.Lambda<Func<Meal, DateOnly>>(day, meal))
-            .OrderByDescending(group => group.Key)
-            .Select(MealDaySummaryProjection.Totals)
-            .ToListAsync(cancellationToken);
+        return meals.Where(Expression.Lambda<Func<Meal, bool>>(included, meal));
     }
 
     private static DateTime StartOfUtcDay(DateTime value) =>
@@ -209,6 +241,71 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
         return (projections, totalItems);
     }
 
+    public async Task<MealDiaryPage?> GetDiaryPageAsync(
+        UserId userId, int page, int limit, MealQueryFilters filters, string? search, TimeZoneInfo? groupByDayZone,
+        CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+
+        IQueryable<Meal> query = ApplyFilters(records.AsNoTracking().Where(meal => meal.UserId == userId), filters);
+        if (!string.IsNullOrWhiteSpace(search)) {
+            string pattern = "%" + search.Trim().Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+            IReadOnlyList<(ProductId? ProductId, RecipeId? RecipeId)> legacy = await sourceSnapshots.GetMatchingLegacySourcesAsync(
+                userId, pattern, PaginationPolicy.MaxCollectionSize + 1, cancellationToken);
+            if (legacy.Count > PaginationPolicy.MaxCollectionSize) {
+                return null;
+            }
+            ProductId[] productIds = [.. legacy.Where(row => row.ProductId.HasValue).Select(row => row.ProductId!.Value)];
+            RecipeId[] recipeIds = [.. legacy.Where(row => row.RecipeId.HasValue).Select(row => row.RecipeId!.Value)];
+            query = query.Where(meal =>
+                EF.Functions.ILike(meal.Comment ?? "", pattern, "\\") ||
+                meal.Items.Any(item => EF.Functions.ILike(item.SnapshotName ?? "", pattern, "\\") ||
+                    (item.SnapshotName == null &&
+                        ((item.ProductId.HasValue && Enumerable.Contains(productIds, item.ProductId.Value)) ||
+                         (item.RecipeId.HasValue && Enumerable.Contains(recipeIds, item.RecipeId.Value))))) ||
+                meal.AiSessions.Any(session => EF.Functions.ILike(session.Notes ?? "", pattern, "\\") ||
+                    session.Items.Any(item => EF.Functions.ILike(item.NameEn, pattern, "\\") ||
+                        EF.Functions.ILike(item.NameLocal ?? "", pattern, "\\"))));
+        }
+
+        int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
+        int skip = (PaginationPolicy.NormalizePage(page) - 1) * pageSize;
+        int total;
+        if (groupByDayZone is not null) {
+            IQueryable<DateOnly> days = query.Select(LocalDate(groupByDayZone));
+            total = await days.Distinct().CountAsync(cancellationToken);
+            List<DateOnly> dates = await days.Distinct().OrderByDescending(day => day)
+                .Skip(skip).Take(pageSize).ToListAsync(cancellationToken);
+            if (dates.Count == 0) {
+                return new MealDiaryPage([], total);
+            }
+            query = OnDates(query, dates, groupByDayZone);
+            skip = 0;
+            pageSize = PaginationPolicy.MaxCollectionSize + 1;
+        } else {
+            total = await query.CountAsync(cancellationToken);
+        }
+
+        // Bound both the parent rows and their children before loading any graph.
+        var rows = await query.OrderByDescending(meal => meal.Date).ThenByDescending(meal => meal.CreatedOnUtc)
+            .ThenByDescending(meal => meal.Id).Skip(skip).Take(pageSize)
+            .Select(meal => new {
+                meal.Id,
+                Children = meal.Items.Count + meal.AiSessions.Count + meal.AiSessions.Sum(session => session.Items.Count),
+            }).ToListAsync(cancellationToken);
+        if (rows.Count > PaginationPolicy.MaxCollectionSize || rows.Sum(row => row.Children) > MaximumDiaryChildren) {
+            return null;
+        }
+        MealId[] ids = [.. rows.Select(row => row.Id)];
+        List<Meal> meals = await IncludeMealGraph(records.AsNoTracking()
+                .Where(meal => meal.UserId == userId && Enumerable.Contains(ids, meal.Id)))
+            .OrderByDescending(meal => meal.Date).ThenByDescending(meal => meal.CreatedOnUtc)
+            .ThenByDescending(meal => meal.Id).ToListAsync(cancellationToken);
+        return new MealDiaryPage(await ToMealProjectionReadModelsAsync(meals, cancellationToken), total);
+    }
+
     public async Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
@@ -297,8 +394,8 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
     private static IQueryable<Meal> ApplyPresenceFilters(IQueryable<Meal> query, MealQueryFilters filters) {
         if (filters.HasImage.HasValue) {
             query = filters.HasImage.Value
-                ? query.Where(m => m.ImageUrl != null || m.ImageAssetId != null)
-                : query.Where(m => m.ImageUrl == null && m.ImageAssetId == null);
+                ? query.Where(m => m.ImageUrl != null || m.ImageAssetId != null || m.AiSessions.Any(s => s.ImageAssetId != null))
+                : query.Where(m => m.ImageUrl == null && m.ImageAssetId == null && !m.AiSessions.Any(s => s.ImageAssetId != null));
         }
 
         if (filters.HasAiSession.HasValue) {

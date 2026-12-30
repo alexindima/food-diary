@@ -111,9 +111,10 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             return MealService;
         },
         (run): MealActions => ({
+            getById: id => run(service => service.getById(id)),
             create: (data, key) => run(service => service.create(data, key)),
             repeat: (id, date, mealType) => run(service => service.repeat(id, date, mealType)),
-            deleteById: id => run(service => service.deleteById(id)),
+            deleteById: (id, expectedRevision) => run(service => service.deleteById(id, expectedRevision)),
         }),
     ),
     provideFeatureActions(

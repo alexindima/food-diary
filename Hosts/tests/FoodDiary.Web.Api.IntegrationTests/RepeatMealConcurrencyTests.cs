@@ -67,7 +67,7 @@ public sealed class RepeatMealConcurrencyTests(TestAuthApiWebApplicationFactory 
         Meal copy = await db.Meals.AsNoTracking().Include(m => m.AiSessions).ThenInclude(s => s.Items)
             .SingleAsync(m => m.UserId == user.Id && m.Date == request.TargetDate);
         Assert.Equal(created, copy.Id.Value);
-        Assert.Equal("Pasta", copy.Comment);
+        Assert.Null(copy.Comment);
         Assert.Equal(430, copy.ManualCalories);
         Assert.Equal("Pasta", Assert.Single(Assert.Single(copy.AiSessions).Items).NameEn);
     }
@@ -84,7 +84,7 @@ public sealed class RepeatMealConcurrencyTests(TestAuthApiWebApplicationFactory 
         using HttpResponseMessage response = await client.PostAsJsonAsync(route, request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("Pasta", body.GetProperty("comment").GetString());
+        Assert.Null(body.GetProperty("comment").GetString());
         Assert.Equal(430, body.GetProperty("totalCalories").GetDouble());
         Assert.Equal("Pasta", body.GetProperty("aiSessions")[0].GetProperty("items")[0].GetProperty("nameEn").GetString());
         return body.GetProperty("id").GetGuid();

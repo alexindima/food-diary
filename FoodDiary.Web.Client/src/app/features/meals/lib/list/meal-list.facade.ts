@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import type { FdUiDateRangeValue } from 'fd-ui-kit';
@@ -21,20 +21,27 @@ import {
 } from 'rxjs';
 
 import { NavigationService } from '../../../../services/navigation.service';
+import { UserService } from '../../../../shared/api/user.service';
 import { toLocalDayStartIso, toNextLocalDayStartIso } from '../../../../shared/lib/local-date.utils';
-import { resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
 import { RequestPagedData } from '../../../../shared/lib/request-paged-data';
 import type { FavoriteMeal, Meal, MealDaySummary, MealOverview, MealOverviewFilters } from '../../../../shared/models/meal.data';
-import { type UtcInstant, utcInstant } from '../../../../shared/models/semantics/date-value';
+import type { UtcInstant } from '../../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../../shared/models/semantics/entity-id';
 import { resolvePaginationPage } from '../../../../shared/navigation/pagination-query.utils';
+import { offsetMinutes, profileStartOfDay } from '../../../../shared/platform/profile-instant';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealService } from '../../api/meal.service';
 import type { MealDetailActionResult } from '../../components/detail/meal-detail-lib/meal-detail.types';
+import type { MealRepeatDialogData, MealRepeatDialogResult } from '../../dialogs/meal-repeat-dialog/meal-repeat-dialog';
 import { MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, MEAL_LIST_PAGE_SIZE } from './meal-list.config';
 
 export type MealListStructuredFilters = {
+    history?: boolean;
+    search?: string;
+    diaryDate?: string;
+    stripStart?: string;
+    timeZoneId?: string;
     dateRange: FdUiDateRangeValue | null;
     mealTypes: string[];
     caloriesFrom: number | null;
@@ -45,6 +52,7 @@ export type MealListStructuredFilters = {
 
 @Injectable()
 export class MealListFacade {
+    private readonly profiles = inject(UserService);
     private readonly mealService = inject(MealService);
     private readonly favoriteMealService = inject(FavoriteMealService);
     private readonly destroyRef = inject(DestroyRef);
@@ -54,11 +62,16 @@ export class MealListFacade {
     private readonly navigationService = inject(NavigationService);
     private readonly invalidation = inject(NutritionDataInvalidationService);
 
+    public readonly profileZone = computed(() => this.profiles.user()?.timeZoneId);
+    public readonly version = this.invalidation.mealsVersion;
     private readonly overviewRequests = new Subject<void>();
     private favoriteCountRead: Subscription | null = null;
     private favoriteCountRevision = 0;
     private favoriteOverviewPending = false;
 
+    public readonly datesWithMeals = signal<string[]>([]);
+    public readonly repeatedAt = signal<UtcInstant | null>(null);
+    public lastRequestedVersion = 0;
     public readonly daySummaries = signal<MealDaySummary[]>([]);
     public readonly pageSize = MEAL_LIST_PAGE_SIZE;
     public readonly mealData = new RequestPagedData<Meal>();
@@ -93,19 +106,20 @@ export class MealListFacade {
         return this.loadOverview(page, filtersModel, false);
     }
 
-    public async handleMealDetailsAsync(meal: Meal, filters: MealListStructuredFilters): Promise<boolean> {
+    public async handleMealDetailsAsync(meal: Meal, filters: MealListStructuredFilters, repeatDate = new Date()): Promise<boolean> {
         const { MealDetailComponent } = await import('../../components/detail/meal-detail/meal-detail');
         if (this.isDestroyed()) {
             return false;
         }
 
-        const dialog = this.dialogService.open<InstanceType<typeof MealDetailComponent>, Meal, MealDetailActionResult>(
-            MealDetailComponent,
-            {
-                preset: 'detail',
-                data: meal,
-            },
-        );
+        const dialog = this.dialogService.open<
+            InstanceType<typeof MealDetailComponent>,
+            Meal & { displayZone?: string },
+            MealDetailActionResult
+        >(MealDetailComponent, {
+            preset: 'detail',
+            data: filters.timeZoneId === undefined ? meal : { ...meal, displayZone: filters.timeZoneId },
+        });
         const unregisterClose = this.destroyRef.onDestroy(() => {
             dialog.close();
         });
@@ -122,35 +136,69 @@ export class MealListFacade {
         if (result === undefined || this.isDestroyed()) {
             return false;
         }
-        if (result.action === 'FavoriteChanged') {
-            await firstValueFrom(this.loadOverview(this.currentPageIndex() + 1, filters, true), { defaultValue: undefined });
-            return false;
-        }
-        if (result.action === 'Edit') {
-            if (result.favoriteChanged) {
-                await firstValueFrom(this.loadOverview(this.currentPageIndex() + 1, filters, true), { defaultValue: undefined });
-            }
-            if (this.isDestroyed()) {
-                return false;
-            }
-            await this.navigationService.navigateToMealEditAsync(result.id);
+        if (result.action === 'FavoriteChanged' || result.action === 'Edit') {
+            await this.handleDetailNavigationAsync(result, filters);
             return false;
         }
         if (result.action === 'Repeat') {
-            const targetDate = new Date();
-            return firstValueFrom(
-                this.repeatMealAndReload(
-                    result.id,
-                    { date: utcInstant(targetDate.toISOString()), mealType: resolveMealTypeByTime(targetDate) },
-                    filters,
-                    result.favoriteChanged,
-                ),
-                {
-                    defaultValue: false,
-                },
-            );
+            return this.openRepeatAsync(meal, repeatDate, filters, result.favoriteChanged);
         }
-        return firstValueFrom(this.deleteMeal(result.id, filters, result.favoriteChanged), { defaultValue: false });
+        return firstValueFrom(
+            this.deleteMeal(result.id, filters, [result.favoriteChanged, meal.isFavorite].includes(true), meal.revision),
+            {
+                defaultValue: false,
+            },
+        );
+    }
+
+    public async openRepeatAsync(meal: Meal, date: Date, filters: MealListStructuredFilters, favoriteChanged = false): Promise<boolean> {
+        const { MealRepeatDialogComponent } = await import('../../dialogs/meal-repeat-dialog/meal-repeat-dialog');
+        if (this.isDestroyed()) {
+            return false;
+        }
+        const dialog = this.dialogService.open<
+            InstanceType<typeof MealRepeatDialogComponent>,
+            MealRepeatDialogData,
+            MealRepeatDialogResult
+        >(MealRepeatDialogComponent, { preset: 'form', size: 'sm', data: { meal, date, timeZoneId: filters.timeZoneId } });
+        const release = this.destroyRef.onDestroy(() => {
+            dialog.close();
+        });
+        const result = await firstValueFrom(dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)), { defaultValue: undefined });
+        if (this.isDestroyed()) {
+            return false;
+        }
+        release();
+        if (result === undefined) {
+            if (favoriteChanged) {
+                this.loadFavorites();
+            }
+            return false;
+        }
+        return firstValueFrom(
+            this.mealService
+                .repeat(meal.id, result.date, result.mealType, { servings: result.servings, expectedRevision: meal.revision })
+                .pipe(
+                    tap(() => {
+                        this.repeatedAt.set(result.date);
+                        this.invalidation.reportMealMutation();
+                        this.lastRequestedVersion = this.version();
+                    }),
+                    map(() => true),
+                    catchError(() => this.handleDetailMutationError(filters, favoriteChanged)),
+                    takeUntilDestroyed(this.destroyRef),
+                ),
+            { defaultValue: false },
+        );
+    }
+
+    private async handleDetailNavigationAsync(result: MealDetailActionResult, filters: MealListStructuredFilters): Promise<void> {
+        if (result.action === 'FavoriteChanged' || result.favoriteChanged) {
+            await firstValueFrom(this.loadOverview(this.currentPageIndex() + 1, filters, true), { defaultValue: undefined });
+        }
+        if (result.action === 'Edit' && !this.isDestroyed()) {
+            await this.navigationService.navigateToMealEditAsync(result.id);
+        }
     }
 
     private isDestroyed(): boolean {
@@ -163,6 +211,7 @@ export class MealListFacade {
 
     private loadOverview(page: number, filtersModel: MealListStructuredFilters, includeFavorites: boolean): Observable<void> {
         return defer(() => {
+            this.lastRequestedVersion = this.invalidation.mealsVersion();
             const requestId = this.mealData.begin();
             this.overviewRequests.next();
             const favoriteCountRevision = includeFavorites ? this.favoriteCountRevision : null;
@@ -176,6 +225,7 @@ export class MealListFacade {
                     if (!this.mealData.succeed(requestId, data.allMeals)) {
                         return;
                     }
+                    this.datesWithMeals.set(data.datesWithMeals ?? []);
                     this.daySummaries.set(data.daySummaries ?? []);
                     this.currentPageIndexState.set(data.allMeals.page - 1);
                     if (favoriteCountRevision === this.favoriteCountRevision) {
@@ -188,6 +238,7 @@ export class MealListFacade {
                     if (!this.mealData.fail(requestId, 'ERRORS.LOAD_FAILED_TITLE')) {
                         return of(void 0);
                     }
+                    this.datesWithMeals.set([]);
                     this.daySummaries.set([]);
                     if (favoriteCountRevision === this.favoriteCountRevision) {
                         this.favoriteTotalCount.set(0);
@@ -238,8 +289,13 @@ export class MealListFacade {
         );
     }
 
-    public deleteMeal(mealId: MealId, filtersModel: MealListStructuredFilters, refreshFavorites = false): Observable<boolean> {
-        return this.mealService.deleteById(mealId).pipe(
+    public deleteMeal(
+        mealId: MealId,
+        filtersModel: MealListStructuredFilters,
+        refreshFavorites = false,
+        revision?: string | null,
+    ): Observable<boolean> {
+        return this.mealService.deleteById(mealId, revision).pipe(
             tap(() => {
                 this.invalidation.reportMealMutation();
             }),
@@ -365,6 +421,38 @@ export class MealListFacade {
             ...(end !== null ? { dateTo: toNextLocalDayStartIso(end), dateToExclusive: true } : { dateTo: undefined }),
         };
 
+        return this.applyProfileFilters(filtersModel, filters);
+    }
+    private applyProfileFilters(filtersModel: MealListStructuredFilters, filters: MealOverviewFilters): MealOverviewFilters {
+        const zone = filtersModel.timeZoneId;
+        const { start, end } = filtersModel.dateRange ?? { start: null, end: null };
+        if (zone !== undefined) {
+            filters.groupByDay = true;
+            filters.timeZoneId = zone;
+            filters.timeZoneOffsetMinutes = offsetMinutes(zone, Date.now());
+            if (filtersModel.diaryDate !== undefined) {
+                filters.diaryDate = filtersModel.diaryDate;
+                filters.stripStart = filtersModel.stripStart;
+                delete filters.dateFrom;
+                delete filters.dateTo;
+                delete filters.dateToExclusive;
+                return filters;
+            }
+            if (start !== null) {
+                filters.dateFrom = profileStartOfDay(start, zone).toISOString();
+            }
+            if (end !== null) {
+                const next = new Date(end);
+                next.setDate(next.getDate() + 1);
+                filters.dateTo = profileStartOfDay(next, zone).toISOString();
+            }
+        }
+        return this.applySearchFilters(filtersModel, filters);
+    }
+    private applySearchFilters(filtersModel: MealListStructuredFilters, filters: MealOverviewFilters): MealOverviewFilters {
+        if (filtersModel.search !== undefined && filtersModel.search.trim().length > 0) {
+            filters.search = filtersModel.search.trim();
+        }
         if (filtersModel.mealTypes.length > 0) {
             filters.mealTypes = filtersModel.mealTypes.join(',');
         }

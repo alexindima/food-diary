@@ -1,0 +1,34 @@
+@if (plan.error()) {
+    <fd-ui-card>
+        <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+            <span role="alert" class="fd-ui-body-sm">{{ 'MEAL_PLANS.DIARY.LOAD_ERROR' | translate }}</span>
+            <fd-ui-button size="sm" fill="text" (click)="plan.retry()">{{ 'MEAL_PLANS.DIARY.RETRY' | translate }}</fd-ui-button>
+        </div>
+    </fd-ui-card>
+} @else if (plan.initialLoading()) {
+    <fd-page-skeleton>
+        <fd-ui-card>
+            <fd-skeleton width="60%" />
+            <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
+            <fd-skeleton class="desktop" variant="rect" height="var(--fd-size-control-md)" />
+        </fd-ui-card>
+    </fd-page-skeleton>
+} @else {
+    @for (item of plan.pending(); track item.key) {
+        <fd-diary-plan-item
+            [item]="item"
+            [busy]="plan.loading()"
+            [remainingCalories]="remainingCalories()"
+            (skip)="plan.skip(item)"
+            (preview)="preview(item)"
+        />
+    }
+    @if (plan.skippedCount()) {
+        <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+            <span class="fd-ui-caption">{{ 'MEAL_PLANS.DIARY.SKIPPED' | translate: { count: plan.skippedCount() } }}</span>
+            <fd-ui-button size="sm" fill="text" icon="undo" (click)="plan.restore()">{{
+                'MEAL_PLANS.DIARY.RESTORE' | translate
+            }}</fd-ui-button>
+        </div>
+    }
+}

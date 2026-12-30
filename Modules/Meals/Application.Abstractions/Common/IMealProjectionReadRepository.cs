@@ -13,6 +13,11 @@ public interface IMealProjectionReadRepository {
         UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Returns null instead of a partial day if the projection exceeds the diary read budget.</summary>
+    Task<MealDiaryPage?> GetDiaryPageAsync(
+        UserId userId, int page, int limit, MealQueryFilters filters, string? search, TimeZoneInfo? groupByDayZone,
+        CancellationToken cancellationToken);
+
     Task<(IReadOnlyList<MealProjectionReadModel> Items, int TotalItems)> GetPagedMealProjectionsAsync(
         UserId userId,
         int page,

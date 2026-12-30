@@ -6,9 +6,10 @@ import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../shared/models/semantics/entity-id';
 
 export type MealActions = {
+    getById: (id: MealId) => Observable<Meal | null>;
     create: (data: MealManageDto, key: string) => Observable<Meal>;
     repeat: (id: MealId, date: UtcInstant, mealType: string) => Observable<Meal>;
-    deleteById: (id: MealId) => Observable<void>;
+    deleteById: (id: MealId, expectedRevision: Meal['revision']) => Observable<void>;
 };
 
 export type FavoriteMealActions = {

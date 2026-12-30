@@ -1,12 +1,23 @@
 @for (item of nutrients(); track item.label) {
     @let label = item.label | translate;
-    <span class="nutrient" [fdUiHint]="label">
+    <span class="nutrient" [fdUiHint]="label" [style.--macro]="item.color">
         <fd-ui-icon size="sm" [name]="item.icon" [style.color]="item.color" />
         <span class="nutrient-name">{{ label }}</span>
-        <strong>{{ item.total | localizedNumber: language() : 0 : 1 }}</strong>
+        @if (bars()) {
+            <span class="short">{{ item.short | translate }}</span>
+        }
+        <strong>
+            @if (item.partial) {
+                ≥
+            }
+            {{ item.total | localizedNumber: language() : 0 : 1 }}</strong
+        >
         @if (item.goal !== null && item.goal !== undefined) {
-            <span>/ {{ item.goal | localizedNumber: language() : 0 : 1 }}</span>
+            <span class="goal">/ {{ item.goal | localizedNumber: language() : 0 : 1 }}</span>
         }
         {{ 'GENERAL.UNITS.G' | translate }}
+        @if (bars() && item.percent !== null) {
+            <span class="track"><span [style.width.%]="item.percent"></span></span>
+        }
     </span>
 }

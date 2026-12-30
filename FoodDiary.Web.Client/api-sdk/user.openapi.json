@@ -5299,6 +5299,13 @@
                     "totalProteins": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -5671,6 +5678,13 @@
                                 "$ref": "#/components/schemas/MealHttpResponsePagedHttpResponse"
                             }
                         ]
+                    },
+                    "datesWithMeals": {
+                        "items": {
+                            "format": "date",
+                            "type": "string"
+                        },
+                        "type": "array"
                     },
                     "daySummaries": {
                         "items": {
@@ -8301,9 +8315,17 @@
             "RepeatMealHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "mealType": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "servings": {
+                        "format": "double",
+                        "type": "number"
                     },
                     "targetDate": {
                         "format": "date-time",
@@ -39723,6 +39745,38 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "GroupByDay",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "Search",
+                        "schema": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "DiaryDate",
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "StripStart",
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -41317,6 +41371,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "expectedRevision",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -41328,6 +41390,26 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -41368,6 +41450,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {
@@ -41774,6 +41876,16 @@
                     "400": {
                         "content": {
                             "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }

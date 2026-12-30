@@ -1,0 +1,91 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+.week {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.5fr) auto;
+    align-items: center;
+    gap: var(--fd-space-xs);
+}
+.date {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.title {
+    display: inline-block;
+    text-align: start;
+}
+.title::first-letter,
+.day span::first-letter {
+    text-transform: uppercase;
+}
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--fd-space-xxs);
+}
+.day {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--fd-space-xxs);
+    background: transparent;
+    color: var(--fd-color-text-muted);
+    border: 0;
+    border-radius: var(--fd-radius-lg);
+    padding: var(--fd-space-xxs) 0;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: var(--fd-text-helper-size);
+    line-height: 1.15;
+}
+.day strong {
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-size);
+}
+.day:hover {
+    background: var(--fd-bg-surface-muted);
+}
+.day.today strong {
+    color: var(--fd-color-primary);
+}
+.marker {
+    width: var(--fd-space-xxs);
+    height: var(--fd-space-xxs);
+    border-radius: 50%;
+}
+.has-meals {
+    background: var(--fd-color-nutrition-proteins);
+}
+.day[aria-pressed='true'] {
+    color: var(--fd-bg-surface);
+    background: var(--fd-color-primary);
+}
+.day[aria-pressed='true'] strong {
+    color: inherit;
+}
+.day[aria-pressed='true'] .has-meals {
+    background: currentColor;
+}
+fd-ui-calendar {
+    display: block;
+    max-width: 25rem;
+    margin: var(--fd-space-md) auto 0;
+}
+@container (width < 800px) {
+    .week {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .days {
+        grid-column: 1/-1;
+        grid-row: 2;
+    }
+    .date {
+        gap: 0;
+    }
+    .day {
+        border-radius: var(--fd-radius-md);
+    }
+}

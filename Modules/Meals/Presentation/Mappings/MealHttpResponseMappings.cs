@@ -26,7 +26,10 @@ public static class MealHttpResponseMappings {
             ) {
                 DaySummaries = [.. model.DaySummaries.Select(day => new MealDaySummaryHttpResponse(
                     day.Date, day.TotalCalories, day.MealCount, day.TotalProteins, day.TotalFats, day.TotalCarbs,
-                    day.TotalFiber, day.CalorieGoal, day.ProteinGoal, day.FatGoal, day.CarbGoal, day.FiberGoal))],
+                    day.TotalFiber, day.CalorieGoal, day.ProteinGoal, day.FatGoal, day.CarbGoal, day.FiberGoal) {
+                    UnknownNutrients = day.UnknownNutrients,
+                })],
+                DatesWithMeals = model.DatesWithMeals,
             };
         }
     }

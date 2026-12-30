@@ -80,8 +80,20 @@ export class MealDetailFacade {
         this.dialogRef.close(new MealDetailActionResult(meal.id, 'Repeat', this.hasFavoriteChanged()));
     }
 
+    public dateLabel(meal: Meal & { displayZone?: string }, withTime = true): string {
+        const instant = new Date(meal.date);
+        const zone = meal.displayZone;
+        const offset =
+            zone === undefined
+                ? undefined
+                : new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'longOffset' })
+                      .formatToParts(instant)
+                      .find(part => part.type === 'timeZoneName')?.value;
+        return formatDate(instant, withTime ? 'dd.MM.yyyy, HH:mm' : 'dd.MM.yyyy', this.locale, offset);
+    }
+
     public delete(meal: Meal): void {
-        const formattedDate = formatDate(meal.date, 'dd.MM.yyyy', this.locale);
+        const formattedDate = this.dateLabel(meal, false);
         const data: ConfirmDeleteDialogData = {
             title: this.translate.instant('CONFIRM_DELETE.TITLE', {
                 type: this.translate.instant('MEAL_DETAIL.ENTITY_NAME'),

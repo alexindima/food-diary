@@ -50,3 +50,51 @@ strong {
         flex-wrap: wrap;
     }
 }
+.short {
+    display: none;
+}
+:host(.bars) {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--fd-space-md);
+}
+:host(.bars) .nutrient {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+:host(.bars) .nutrient-name {
+    margin-inline-end: auto;
+    color: var(--fd-color-text);
+}
+.track {
+    flex-basis: 100%;
+    height: var(--fd-space-xs);
+    border-radius: var(--fd-radius-pill);
+    background: color-mix(in srgb, var(--macro) 13%, transparent);
+}
+.track span {
+    display: block;
+    border-radius: inherit;
+    height: 100%;
+    background: var(--macro);
+}
+@media (max-width: 1100px) {
+    :host(.bars.collapsed) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--fd-space-xs);
+        font-size: var(--fd-text-helper-size);
+    }
+    :host(.collapsed) .short {
+        display: inline;
+        color: var(--macro);
+        font-weight: var(--fd-text-title-compact-weight);
+    }
+    :host(.collapsed) :is(.nutrient-name, fd-ui-icon, .goal) {
+        display: none;
+    }
+    :host(.collapsed) .nutrient {
+        gap: var(--fd-space-xxs);
+        font-size: var(--fd-text-helper-size);
+    }
+}

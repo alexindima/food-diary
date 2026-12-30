@@ -2008,9 +2008,12 @@
       "module": "ReadModelComposition",
       "capabilities": [
         "entity:ImageAsset",
+        "entity:Meal",
+        "entity:MealItem",
+        "entity:Product",
         "entity:Recipe"
       ],
-      "reason": "Read-only scalar image URLs and recipe legacy fallback snapshots for IDs from already authorized meal graphs."
+      "reason": "Read-only image URLs and recipe fallback snapshots for authorized meals. Diary search projects visible product and recipe IDs only for the user's own items without a saved name."
     },
     "Modules/Meals/Infrastructure/MealsModuleRegistration.cs": {
       "module": "Meals",

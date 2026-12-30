@@ -1,0 +1,36 @@
+<div class="search">
+    <fd-ui-input
+        inputMode="search"
+        floatLabel="always"
+        autocomplete="off"
+        prefixIcon="search"
+        [suffixButtonIcon]="text().length > 0 ? 'close' : undefined"
+        [suffixButtonAriaLabel]="'MEAL_LIST.CLEAR_SEARCH' | translate"
+        [maxLength]="128"
+        [value]="text()"
+        [placeholder]="'MEAL_LIST.SEARCH' | translate"
+        [ariaLabel]="'MEAL_LIST.SEARCH' | translate"
+        (suffixButtonClicked)="search('')"
+        (valueChange)="search($event)"
+    />
+    <fd-ui-button
+        class="meal-list__filter-button"
+        variant="secondary"
+        fill="outline"
+        icon="tune"
+        [ariaLabel]="'MEAL_LIST.DATE_FILTER_BUTTON' | translate"
+        (click)="advanced.emit()"
+    />
+</div>
+<fd-ui-select
+    [options]="periods()"
+    [ariaLabel]="'MEAL_LIST.PERIOD' | translate"
+    [value]="selectedPeriod()"
+    (optionSelected)="setRange($event.value)"
+/>
+<fd-ui-select
+    [options]="types()"
+    [ariaLabel]="'MEAL_LIST.FILTER_MEAL_TYPES' | translate"
+    [value]="selectedType()"
+    (optionSelected)="setType($event.value)"
+/>

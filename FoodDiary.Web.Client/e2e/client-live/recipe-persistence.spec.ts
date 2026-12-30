@@ -12,6 +12,16 @@ const INITIAL_MEAL_CALORIES = 225;
 const EDITED_MEAL_CALORIES = 75;
 const EDITED_SERVINGS = 0.5;
 
+function portionRecipe(productId: string): CreateRecipeHttpRequest {
+    return {
+        name: `Live portion recipe ${randomUUID()}`,
+        servings: 2,
+        visibility: 'Private',
+        calculateNutritionAutomatically: true,
+        steps: [{ description: 'Mix the owned ingredient', ingredients: [{ productId, amount: 250 }] }],
+    };
+}
+
 test('recipe grams decode to servings and a used recipe preserves the saved meal snapshot', async ({ page, request, owned }) => {
     const headers = owned.headers;
     const productResponse = await request.post(`${owned.frontendUrl}/api/v1/products`, {
@@ -33,13 +43,7 @@ test('recipe grams decode to servings and a used recipe preserves the saved meal
     });
     expect(productResponse.status()).toBe(HTTP_CREATED);
     const productId = wireString(wireRecord(await productResponse.json())['id']);
-    const recipeData = {
-        name: `Live portion recipe ${randomUUID()}`,
-        servings: 2,
-        visibility: 'Private',
-        calculateNutritionAutomatically: true,
-        steps: [{ description: 'Mix the owned ingredient', ingredients: [{ productId, amount: 250 }] }],
-    } satisfies CreateRecipeHttpRequest;
+    const recipeData = portionRecipe(productId);
     const recipeResponse = await request.post(`${owned.frontendUrl}/api/v1/recipes`, { headers, data: recipeData });
     expect(recipeResponse.status()).toBe(HTTP_CREATED);
     const recipe = wireRecord(await recipeResponse.json());
@@ -57,6 +61,7 @@ test('recipe grams decode to servings and a used recipe preserves the saved meal
     expect(mealResponse.status()).toBe(HTTP_CREATED);
     const meal = wireRecord(await mealResponse.json());
     const mealId = wireString(meal['id']);
+    let expectedRevision = wireString(meal['revision']);
     expect(meal['totalCalories']).toBe(INITIAL_MEAL_CALORIES);
     try {
         await page.goto(`${owned.frontendUrl}/meals/${mealId}/edit`);
@@ -73,6 +78,7 @@ test('recipe grams decode to servings and a used recipe preserves the saved meal
         await expect(page).toHaveURL(/\/meals$/u);
         const persisted = await request.get(`${owned.frontendUrl}/api/v1/meals/${mealId}`, { headers });
         const stored = wireRecord(await persisted.json());
+        expectedRevision = wireString(stored['revision']);
         expect(stored['totalCalories']).toBe(EDITED_MEAL_CALORIES);
         expect(wireRecords(stored['items'])[0]?.['amount']).toBe(EDITED_SERVINGS);
         // The existing owner policy rejects edits to a recipe already used in a meal.
@@ -86,7 +92,7 @@ test('recipe grams decode to servings and a used recipe preserves the saved meal
         await page.reload();
         await expect(page.getByRole('textbox', { name: 'Calories, kcal', exact: true })).toHaveValue('75');
     } finally {
-        const deletedMeal = await request.delete(`${owned.frontendUrl}/api/v1/meals/${mealId}`, { headers });
+        const deletedMeal = await request.delete(`${owned.frontendUrl}/api/v1/meals/${mealId}`, { headers, params: { expectedRevision } });
         const deletedRecipe = await request.delete(`${owned.frontendUrl}/api/v1/recipes/${recipeId}`, { headers });
         const deletedProduct = await request.delete(`${owned.frontendUrl}/api/v1/products/${productId}`, { headers });
         expect(deletedMeal.status()).toBe(HTTP_NO_CONTENT);

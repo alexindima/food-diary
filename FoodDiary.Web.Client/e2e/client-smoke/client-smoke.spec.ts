@@ -10,6 +10,7 @@ import type { ProductHttpResponse } from '../../src/app/shared/api/sdk/generated
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import type { WeeklyAnalysisSummaryHttpResponse } from '../../src/app/shared/api/sdk/generated/model/weekly-analysis-summary-http-response';
 import { hydrationEntryFixture } from '../../src/testing/api-fixtures';
+import { requiredItem } from '../../src/testing/required-item';
 import { installClientAuthApiAsync, installNotificationHubAsync, installVerificationHubAsync } from '../support/auth-flow-fixtures';
 import {
     createBillingOverview,
@@ -1016,7 +1017,9 @@ async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESS
         await expect(entry.getByRole('button', { name: 'Manually', exact: true })).toBeVisible();
     }
     if (route === '/meals') {
-        const controls = page.locator('fd-meal-list .meal-list__icon-button > button:visible');
+        await expectDiaryModesAsync(page);
+        await expect(page.locator('fd-diary-week .day[aria-pressed="true"]')).toHaveCount(1);
+        const controls = page.locator('fd-diary-week button:visible, fd-meal-list-day .quick button:visible');
         for (const control of await controls.all()) {
             await expect(control).toHaveAccessibleName(/\S+/u);
         }
@@ -1243,13 +1246,22 @@ test.describe('authenticated feature smoke', () => {
         await page.goto('/meals');
 
         await expect(page).toHaveURL(/\/meals$/);
-        await expect(page.getByRole('heading', { name: 'Meals' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Food diary', exact: true })).toBeVisible();
+        await expect(page.locator('fd-meal-list-day').getByRole('heading', { name: 'Meals', exact: true })).toBeVisible();
         await expect(page.locator('.entity-card__collage')).toHaveCount(2);
 
         await expectCollageFitsMediaSlotAsync(page.locator('.entity-card__collage--count-4'));
         await expectCollageFitsMediaSlotAsync(page.locator('.entity-card__collage--count-2'));
     });
 });
+
+async function expectDiaryModesAsync(page: Page): Promise<void> {
+    const modes = page.locator('fd-meal-list fd-page-header').getByRole('radiogroup', { name: 'Food diary' });
+    const day = modes.getByRole('radio', { name: 'Day', exact: true });
+    await expect(day).toBeInViewport();
+    await expect(day).toBeChecked();
+    await expect(modes.getByRole('radio', { name: 'History', exact: true })).toBeInViewport();
+}
 
 test.describe('diary weekly goal totals', () => {
     test.use({ timezoneId: 'UTC' });
@@ -1259,6 +1271,7 @@ test.describe('diary weekly goal totals', () => {
     ]) {
         test(`shows the dated targets beside the full day totals at ${viewport.width}px`, async ({ page }, testInfo) => {
             await page.setViewportSize(viewport);
+            await page.clock.setFixedTime(new Date('2026-05-07T22:00:00Z'));
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
             const summary = {
@@ -1276,15 +1289,31 @@ test.describe('diary weekly goal totals', () => {
                 fiberGoal: 13,
             };
             await page.route('**/api/v1/meals/overview**', async route =>
-                route.fulfill({ json: { ...createMealsOverview(), daySummaries: [summary] } }),
+                route.fulfill({ json: { ...createMealsOverview(), datesWithMeals: [summary.date], daySummaries: [summary] } }),
             );
             await page.goto('/meals');
-            const header = page.locator('.meal-list__day-header').first();
-            await expect(header.locator('.meal-list__day-total')).toContainText('1,810 / 2,358');
+            await expectDiaryModesAsync(page);
+            const header = page.locator('fd-diary-summary');
+            await expect(page.locator('fd-diary-week .day[aria-pressed="true"] .has-meals')).toBeVisible();
+            await expect(header.locator('.numbers strong')).toHaveText('1,810');
+            await expect(header.locator('.numbers')).toContainText('of 2,358 kcal');
+            await expect(header.locator('.note')).toContainText('Remaining 548 kcal');
+            if (viewport.width === DASHBOARD_MOBILE_WIDTH) {
+                await header.getByRole('button', { name: 'Day summary' }).click();
+            }
+            await expect(header.locator('.nutrient .goal').first()).toBeVisible();
             await expect(header.locator('.nutrient').first()).toContainText(/116\s*\/\s*258\.5/u);
             await expect(header.locator('.nutrient').last()).toContainText(/10\s*\/\s*13/u);
             expect(await header.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
             await page.screenshot({ path: testInfo.outputPath('diary-day.png') });
+            await page.getByRole('radio', { name: 'History', exact: true }).click();
+            await expect(page).toHaveURL(url => url.searchParams.get('view') === 'history');
+            await expect(page.locator('fd-diary-search')).toBeVisible();
+            const history = page.locator('fd-meal-list-history-day');
+            await expect(history.locator('.meal-list__day-total')).toContainText('1,810 / 2,358');
+            await history.getByRole('button', { name: 'Open day' }).click();
+            await expectDiaryModesAsync(page);
+            await expect(header.locator('.numbers strong')).toHaveText('1,810');
         });
     }
 });
@@ -2995,14 +3024,13 @@ for (const scenario of [
                 ];
                 await page.route('**/api/v1/meals/overview?**', async route => {
                     const params = new URL(route.request().url()).searchParams;
-                    const included = meals.filter(
-                        meal =>
-                            String(meal['date']) >= (params.get('dateFrom') ?? '') &&
-                            String(meal['date']) < (params.get('dateTo') ?? '9999'),
-                    );
+                    const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: params.get('timeZoneId') ?? scenario.zone });
+                    const included = meals.filter(meal => calendar.format(new Date(String(meal['date']))) === params.get('diaryDate'));
                     await route.fulfill(
                         jsonResponse({
                             allMeals: { data: included, page: 1, limit: 20, totalPages: 1, totalItems: included.length },
+                            datesWithMeals: [day],
+                            daySummaries: [{ date: day, totalCalories: 1810, mealCount: included.length }],
                             favoriteItems: [],
                             favoriteTotalCount: 0,
                         }),
@@ -3015,16 +3043,24 @@ for (const scenario of [
                 const requestPromise = page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/meals/overview'));
                 await diary.press('Enter');
                 const request = await requestPromise;
-                expect(new URL(request.url()).searchParams.get('dateFrom')).toBe(start);
                 const query = new URL(request.url()).searchParams;
-                expect(query.get('dateToExclusive')).toBe('true');
-                expect(query.get('dateTo')).toBe(new Date(Date.parse(end) + 1).toISOString());
+                expect(query.get('diaryDate')).toBe(day);
+                expect(query.get('timeZoneId')).toBe(scenario.zone);
+                expect(query.get('groupByDay')).toBe('true');
+                expect(query.has('dateFrom')).toBe(false);
+                expect(query.has('dateTo')).toBe(false);
                 await expect(page).toHaveURL(`/meals?dateFrom=${day}&dateTo=${day}`);
-                await expect(page.locator('fd-active-filters .active-filters__chip')).toHaveCount(2);
-                await expect(page.locator('fd-meal-list-content fd-meal-card')).toHaveCount(2);
+                const selected = page.locator('fd-diary-week .day[aria-pressed="true"]');
+                const entries = page.locator('fd-meal-list-day fd-meal-card');
+                await expectDiaryModesAsync(page);
+                await expect(selected.locator('.has-meals')).toBeVisible();
+                await expect(entries).toHaveCount(2);
+                await expect(entries.first().locator('.title time')).toHaveText('00:00');
+                await expect(entries.last().locator('.title time')).toHaveText('23:59');
                 await page.reload();
-                await expect(page.locator('fd-active-filters .active-filters__chip')).toHaveCount(2);
-                await expect(page.locator('fd-meal-list-content fd-meal-card')).toHaveCount(2);
+                await expectDiaryModesAsync(page);
+                await expect(selected.locator('.has-meals')).toBeVisible();
+                await expect(entries).toHaveCount(2);
                 await page.goBack();
                 await expect(page).toHaveURL(dashboardPath);
                 await expect(page.locator('fd-dashboard-meals-block').getByRole('heading', { name: 'Meals', exact: true })).toBeVisible();
@@ -5221,7 +5257,7 @@ async function expectCollageFitsMediaSlotAsync(collage: ReturnType<Page['locator
     await expect(collage).toBeVisible();
 
     const dimensions = await collage.evaluate(element => {
-        const media = element.closest('.media-card__media');
+        const media = element.closest('fd-meal-thumbnail');
         const collageRect = element.getBoundingClientRect();
         const mediaRect = media?.getBoundingClientRect();
         const imageRects = Array.from(element.querySelectorAll('img')).map(image => {
@@ -5849,7 +5885,7 @@ test.describe('meal favorites regression', () => {
             await mockAuthenticatedClientApiAsync(page);
             await mockFavoritePickerJourneyAsync(page);
             await page.goto('/meals');
-            await page.getByRole('button', { name: /^From favorites\b/u }).click();
+            await page.locator('fd-meal-list').getByRole('button', { name: 'Favorites', exact: true }).click();
             const dialog = page.getByRole('dialog', { name: 'Add from favorites', exact: true });
             const rows = dialog.locator('fd-favorite-meal-row');
             await expect(rows).toHaveCount(FAVORITES_PAGE_SIZE);
@@ -5870,7 +5906,7 @@ test.describe('meal favorites regression', () => {
             await expect(rows.first()).toContainText('Favorite 1');
             expect(await dialog.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
             await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-            await page.getByRole('button', { name: /^From favorites\b/u }).click();
+            await page.locator('fd-meal-list').getByRole('button', { name: 'Favorites', exact: true }).click();
             await expect(dialog.locator('.favorite-row__undo')).toHaveCount(0);
             await expect(rows).toHaveCount(FAVORITES_PAGE_SIZE);
         });
@@ -6103,7 +6139,7 @@ async function mockEditableMealAsync(page: Page): Promise<{ writes: unknown[]; r
                 return;
             }
             await pendingSave;
-            item = { ...item, amount: body.items[0].amount };
+            item = { ...item, amount: requiredItem(body.items, 0).amount };
             meal = { ...meal, comment: body.comment, items: [item] };
         }
         await route.fulfill({ json: { ...meal, revision: MEAL_REVISION } });
@@ -6130,7 +6166,7 @@ test.describe('meal detail and gallery regression', () => {
                         `item-${i}`,
                         'e09f5f5f-a5d9-5af4-8045-2946ea17eb0d',
                         `Ingredient ${i + 1}`,
-                        TEST_IMAGE_URLS[i % TEST_IMAGE_URLS.length],
+                        requiredItem(TEST_IMAGE_URLS, i % TEST_IMAGE_URLS.length),
                     ),
                 ),
             );
@@ -6167,7 +6203,7 @@ test.describe('meal detail and gallery regression', () => {
             await page.screenshot({ path: testInfo.outputPath(`gallery-${width}.png`) });
             await page.keyboard.press('Escape');
             await expect(gallery).toHaveCount(0);
-            await card.locator('.entity-card__open-button').click();
+            await card.locator('.diary-open').click();
             const detail = page.locator('fd-meal-detail');
             await expect(detail).toBeVisible();
             await expect(detail.locator('.meal-detail__list-row')).toHaveCount(MEAL_DIALOG_PREVIEW_COUNT);

@@ -51,7 +51,7 @@ export function buildMealDetailViewModel(
         mealTypeLabel: buildMealTypeLabel(meal.mealType, translate),
         preMealSatietyMeta: buildSatietyMeta('before', meal.preMealSatietyLevel, translate),
         postMealSatietyMeta: buildSatietyMeta('after', meal.postMealSatietyLevel, translate),
-        itemPreview: buildItemPreview(meal, translate, language),
+        itemPreview: buildMealItemPreview(meal, translate, language),
         macroBlocks: buildMacroBlocks({ proteins, fats, carbs, fiber, alcohol }, datasetValues, colors),
         nutritionModel: { calories, proteins, fats, carbs, fiber, alcohol },
         macroBarState: buildMacroBarState(datasetValues),
@@ -125,7 +125,7 @@ function resolveMacroPercent(value: number, values: number[]): number {
     return Math.max(MEAL_DETAIL_MIN_MACRO_BAR_PERCENT, Math.round((value / max) * PERCENT_MULTIPLIER));
 }
 
-function buildItemPreview(meal: Meal, translate: (key: string) => string, language: string): MealDetailItemPreview[] {
+export function buildMealItemPreview(meal: Meal, translate: (key: string) => string, language: string): MealDetailItemPreview[] {
     const manualItems = meal.items.map(item => {
         const unit = item.product?.baseUnit;
         return {

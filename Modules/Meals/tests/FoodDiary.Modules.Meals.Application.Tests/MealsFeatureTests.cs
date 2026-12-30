@@ -363,6 +363,10 @@ public partial class MealsFeatureTests {
             MealQueryFilters filters,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+        public Task<MealDiaryPage?> GetDiaryPageAsync(
+            UserId userId, int page, int limit, MealQueryFilters filters, string? search, TimeZoneInfo? groupByDayZone,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
             UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<MealDaySummary>>([]);
@@ -458,6 +462,10 @@ public partial class MealsFeatureTests {
             MealQueryFilters filters,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+        public Task<MealDiaryPage?> GetDiaryPageAsync(
+            UserId userId, int page, int limit, MealQueryFilters filters, string? search, TimeZoneInfo? groupByDayZone,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
             UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<MealDaySummary>>([]);
@@ -552,6 +560,10 @@ public partial class MealsFeatureTests {
             int limit,
             MealQueryFilters filters,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<MealDiaryPage?> GetDiaryPageAsync(
+            UserId userId, int page, int limit, MealQueryFilters filters, string? search, TimeZoneInfo? groupByDayZone,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
             UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone, CancellationToken cancellationToken = default) =>
@@ -650,6 +662,10 @@ public partial class MealsFeatureTests {
             LastMealTypes = filters.MealTypes;
             return Task.FromResult((_items, totalItems));
         }
+
+        public Task<MealDiaryPage?> GetDiaryPageAsync(
+            UserId userId, int page, int limit, MealQueryFilters filters, string? search, TimeZoneInfo? groupByDayZone,
+            CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
             UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone, CancellationToken cancellationToken = default) =>

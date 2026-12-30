@@ -124,17 +124,19 @@ describe('Lazy meal and recipe actions', () => {
         const original = entityId<'meal'>('meal-source');
         const created = { id: entityId<'meal'>('meal-copy') };
         const date = utcInstant('2026-10-07T00:15:01.123Z');
-        const owner = { repeat: vi.fn(() => of(created)), deleteById: vi.fn(() => of(undefined)) };
+        const owner = { getById: vi.fn(() => of(created)), repeat: vi.fn(() => of(created)), deleteById: vi.fn(() => of(undefined)) };
         TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: MealService, useValue: owner }] });
         const actions = TestBed.inject(MEAL_ACTIONS);
         const repetition = actions.repeat(original, date, 'Breakfast');
         expect(owner.repeat).not.toHaveBeenCalled();
 
         expect(await firstValueFrom(repetition)).toBe(created);
-        await firstValueFrom(actions.deleteById(created.id));
+        expect(await firstValueFrom(actions.getById(created.id))).toBe(created);
+        expect(owner.getById).toHaveBeenCalledExactlyOnceWith(created.id);
+        await firstValueFrom(actions.deleteById(created.id, 'seen'));
 
         expect(owner.repeat).toHaveBeenCalledExactlyOnceWith(original, date, 'Breakfast');
-        expect(owner.deleteById).toHaveBeenCalledExactlyOnceWith(created.id);
+        expect(owner.deleteById).toHaveBeenCalledExactlyOnceWith(created.id, 'seen');
     });
 
     it('uses separate favorite-record and meal identifiers across lookup, add and remove', async () => {

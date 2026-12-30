@@ -101,13 +101,13 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 60
+- Public contract files: 61
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 60
+- Public contract types: 61
 - Interfaces: 16
 - DTO/read-model/projection types: 12
 - Enums: 5
@@ -148,7 +148,7 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - `record GetMealsQuery`
 - `record IsMealRecognitionReservedQuery`
 - `record MealAiItemModel`
-- ... 30 more type(s)
+- ... 31 more type(s)
 
 ## Focused Tests
 

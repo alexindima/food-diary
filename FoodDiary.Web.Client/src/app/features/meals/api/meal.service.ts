@@ -45,14 +45,19 @@ export class MealService {
                 limit,
                 favoriteLimit: favorites.limit ?? MEAL_API_DEFAULT_FAVORITE_LIMIT,
                 includeFavorites: favorites.include ?? true,
-                timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
-                timeZoneOffsetMinutes: -new Date().getTimezoneOffset(),
+                groupByDay: filters.groupByDay,
+                diaryDate: filters.diaryDate,
+                stripStart: filters.stripStart,
+                search: filters.search,
+                timeZoneId: filters.timeZoneId ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timeZoneOffsetMinutes: filters.timeZoneOffsetMinutes ?? -new Date().getTimezoneOffset(),
             })
             .pipe(
                 map(response => {
                     const value = requireSdkFields(response, ['allMeals', 'favoriteItems', 'favoriteTotalCount']);
                     return {
                         allMeals: sdkPage(value.allMeals, item => mealFromSdk(item)),
+                        datesWithMeals: value.datesWithMeals ?? [],
                         daySummaries: value.daySummaries?.map(day => requireSdkFields(day, ['date', 'totalCalories', 'mealCount'])) ?? [],
                         favoriteItems: value.favoriteItems.map(favoriteMealFromSdk),
                         favoriteTotalCount: value.favoriteTotalCount,
@@ -96,19 +101,32 @@ export class MealService {
             );
     }
 
-    public deleteById(id: MealId): Observable<void> {
+    public deleteById(id: MealId, expectedRevision: string | null | undefined): Observable<void> {
+        if (expectedRevision === undefined || expectedRevision === null || expectedRevision.trim().length === 0) {
+            return throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Meal.Changed' } }));
+        }
         return this.sdk.client
-            .deleteMealsById({ version: this.sdk.version, id })
+            .deleteMealsById({ version: this.sdk.version, id, expectedRevision })
             .pipe(catchError((error: unknown) => rethrowApiError('Delete meal error', error)));
     }
 
-    public repeat(id: MealId, targetDate: UtcInstant, mealType?: string): Observable<Meal> {
+    public repeat(
+        id: MealId,
+        targetDate: UtcInstant,
+        mealType?: string,
+        options?: { servings: number; expectedRevision?: string | null },
+    ): Observable<Meal> {
         return replayableCreate(idempotencyKey =>
             this.sdk.client.postMealsByIdRepeat({
                 version: this.sdk.version,
                 id,
                 idempotencyKey,
-                repeatMealHttpRequest: { targetDate, mealType },
+                repeatMealHttpRequest: {
+                    targetDate,
+                    mealType,
+                    servings: options?.servings ?? 1,
+                    expectedRevision: options?.expectedRevision,
+                },
             }),
         ).pipe(
             map(response => mealFromSdk(response)),

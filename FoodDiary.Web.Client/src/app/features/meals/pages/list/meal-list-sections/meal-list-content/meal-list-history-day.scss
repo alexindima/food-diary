@@ -1,0 +1,76 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.footer,
+.day-head {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-sm);
+    justify-content: space-between;
+}
+
+.day-head {
+    background: none;
+    color: var(--fd-color-text);
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: var(--fd-font-weight-semibold);
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    width: 100%;
+    min-height: var(--fd-size-control-touch);
+    text-align: start;
+}
+
+.day-head:hover {
+    color: var(--fd-color-primary);
+}
+
+.date {
+    flex: auto;
+}
+
+.day-head small {
+    display: block;
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-regular);
+    color: var(--fd-color-text-muted);
+}
+
+.meal-list__day-total {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.day-head[aria-expanded='true'] {
+    margin-bottom: var(--fd-space-sm);
+}
+
+.totals {
+    container-name: meal-day;
+    container-type: inline-size;
+    padding-bottom: var(--fd-space-sm);
+}
+
+.footer {
+    border-top: var(--fd-border-default);
+    padding-top: var(--fd-space-xs);
+}
+
+@container (width < 540px) {
+    .totals {
+        display: none;
+    }
+    .day-head {
+        font-size: var(--fd-text-body-sm-size);
+        margin-bottom: 0;
+    }
+    .footer {
+        gap: var(--fd-space-xxs);
+        --fd-button-padding-x: var(--fd-space-xs);
+    }
+}

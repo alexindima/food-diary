@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective } from 'fd-ui-kit';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -29,6 +29,7 @@ import { AiPhotoResultRowsComponent } from './ai-photo-result-rows/ai-photo-resu
 const PERCENT_SCALE = 100;
 
 type AiPhotoResultDialogState = {
+    initialMealInstant?: Date | null;
     imageUrl: () => string | null;
     submitLabelKey: () => string;
     showDetails: () => boolean;
@@ -66,6 +67,7 @@ export class AiPhotoResultComponent {
     protected readonly activeLang = injectCurrentLanguage();
     private readonly unitOptions = ['g', 'ml', 'pcs'] as const;
 
+    public readonly initialMealInstant = input<Date | null>(null);
     public readonly titleKey = input<string>('MEAL_MANAGE.PHOTO_AI_DIALOG.RESULTS_TITLE');
     public readonly imageUrl = input<string | null>(null);
     public readonly sourceText = input<string | null>(null);
@@ -108,8 +110,12 @@ export class AiPhotoResultComponent {
     private readonly useOutsideCardLayout = computed(() => this.isPortraitImage() && this.hasOutsideCardSpace());
     protected readonly annotationsVisible = signal(true);
     protected readonly selectedAnnotationId = signal<string | null>(null);
-    protected readonly detailsDate = signal(this.getDateInputValue(new Date()));
-    protected readonly detailsTime = signal(this.getTimeInputValue(new Date()));
+    private readonly defaultInstant = linkedSignal({
+        source: () => this.dialogState?.initialMealInstant ?? this.initialMealInstant(),
+        computation: instant => instant ?? new Date(),
+    });
+    protected readonly detailsDate = linkedSignal(() => this.getDateInputValue(this.defaultInstant()));
+    protected readonly detailsTime = linkedSignal(() => this.getTimeInputValue(this.defaultInstant()));
     protected readonly detailsComment = signal('');
     protected readonly preMealSatietyLevel = signal<number | null>(null);
     protected readonly postMealSatietyLevel = signal<number | null>(null);

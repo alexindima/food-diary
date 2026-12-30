@@ -1,29 +1,110 @@
-<fd-entity-card
-    [mobileMealLayout]="true"
-    [backgroundKey]="meal().id"
-    [imageUrl]="coverImage()"
-    [collageImages]="collageImages()"
-    [imageCount]="previewImageCount()"
-    [imageAlt]="mealTitle()"
-    [previewable]="hasPreviewImage()"
-    [showFavorite]="canToggleFavorite()"
-    [isFavorite]="isFavorite()"
-    [favoriteLoading]="favoriteLoading()"
-    [favoriteAriaLabel]="favoriteAriaLabelKey() | translate"
-    [ownershipIcon]="null"
-    [title]="mealTitle()"
-    [titleMuted]="mealTime()"
-    [description]="description()"
-    [comment]="meal().comment"
-    [nutrition]="nutrition()"
-    [quality]="quality()"
-    [calories]="meal().totalCalories"
-    [nutritionNote]="(meal().unknownNutrients?.length ?? 0) > 0 ? ('NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate) : null"
-    [showAction]="showAction()"
-    [actionIcon]="actionIcon()"
-    [actionAriaLabel]="actionAriaLabel()"
-    (open)="openCard()"
-    (preview)="previewCardImage()"
-    (favoriteToggle)="toggleFavorite()"
-    (action)="emitAction()"
-/>
+@if (diary()) {
+    @let value = diaryNutrition();
+    @let unit = 'GENERAL.UNITS.KCAL' | translate;
+    @let identity = `${mealTitle()} · ${mealTime()}`;
+    @let partial = value.partial ? ('NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate) : '';
+    @let repeatLabel = actionAriaLabel() || ('MEAL_REPEAT.TITLE' | translate);
+    @let favoriteLabel = favoriteAriaLabelKey() | translate;
+    <div class="diary" [class.history]="history()">
+        <!-- A full-row hit area keeps the thumbnail and both trailing buttons independent keyboard targets. -->
+        <button
+            type="button"
+            class="diary-open"
+            [attr.title]="partial || null"
+            [attr.aria-label]="`${identity}, ${description()}, ${value.calories} ${unit}. ${partial}`"
+            (click)="openCard()"
+        ></button>
+        <time class="stamp">{{ mealTime() }}</time>
+        @if (hasPreviewImage()) {
+            <fd-meal-thumbnail [meal]="meal()" [title]="mealTitle()" />
+        } @else {
+            <img class="plate" alt="" width="64" height="64" [ngSrc]="diaryPlate()" />
+        }
+        <div class="info">
+            <div class="details">
+                <div class="title">
+                    <strong>{{ mealTitle() }}</strong>
+                    <time>{{ mealTime() }}</time>
+                </div>
+                <div class="name">{{ description() }}</div>
+            </div>
+            <div class="nutrients">
+                <span
+                    ><b class="protein">{{ 'QUICK_MEAL.PROTEIN' | translate }}</b> {{ value.proteins }}</span
+                >
+                <span
+                    ><b class="fat">{{ 'QUICK_MEAL.FAT' | translate }}</b> {{ value.fats }}</span
+                >
+                <span
+                    ><b class="carb">{{ 'QUICK_MEAL.CARB' | translate }}</b> {{ value.carbs }}</span
+                >
+            </div>
+        </div>
+        <div class="energy">
+            <div class="calories">
+                <strong>{{ value.calories }}</strong> {{ unit }}
+            </div>
+            <div class="actions fd-row fd-align-center">
+                <fd-ui-button
+                    class="repeat"
+                    variant="secondary"
+                    fill="text"
+                    size="xs"
+                    iconSize="sm"
+                    [hidden]="!showAction()"
+                    [icon]="actionIcon()"
+                    [ariaLabel]="`${repeatLabel} · ${identity}`"
+                    [fdUiHint]="repeatLabel"
+                    (click)="emitAction()"
+                    >{{ history() ? ('MEAL_CARD.REPEAT' | translate) : '' }}</fd-ui-button
+                >
+                <fd-ui-button
+                    class="favorite fd-favorite-button"
+                    variant="secondary"
+                    fill="text"
+                    size="xs"
+                    iconSize="md"
+                    [hidden]="!canToggleFavorite()"
+                    [class.fd-favorite-button--active]="isFavorite()"
+                    [icon]="isFavorite() ? 'star' : 'star_border'"
+                    [ariaLabel]="`${favoriteLabel} · ${identity}`"
+                    [ariaPressed]="isFavorite()"
+                    [fdUiHint]="favoriteLabel"
+                    [disabled]="favoriteLoading()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="toggleFavorite()"
+                />
+            </div>
+        </div>
+    </div>
+} @else {
+    <fd-entity-card
+        [mobileMealLayout]="true"
+        [backgroundKey]="meal().id"
+        [imageUrl]="coverImage()"
+        [collageImages]="collageImages()"
+        [imageCount]="previewImageCount()"
+        [imageAlt]="mealTitle()"
+        [previewable]="hasPreviewImage()"
+        [showFavorite]="canToggleFavorite()"
+        [isFavorite]="isFavorite()"
+        [favoriteLoading]="favoriteLoading()"
+        [favoriteAriaLabel]="favoriteAriaLabelKey() | translate"
+        [ownershipIcon]="null"
+        [title]="mealTitle()"
+        [titleMuted]="mealTime()"
+        [description]="description()"
+        [comment]="meal().comment"
+        [nutrition]="nutrition()"
+        [quality]="quality()"
+        [calories]="meal().totalCalories"
+        [nutritionNote]="(meal().unknownNutrients?.length ?? 0) > 0 ? ('NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate) : null"
+        [showAction]="showAction()"
+        [actionIcon]="actionIcon()"
+        [actionAriaLabel]="actionAriaLabel()"
+        (open)="openCard()"
+        (preview)="previewCardImage()"
+        (favoriteToggle)="toggleFavorite()"
+        (action)="emitAction()"
+    />
+}

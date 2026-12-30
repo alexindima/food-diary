@@ -13,12 +13,20 @@ export function singleMealDiaryDay(dateFrom: string | undefined, dateTo: string 
     return dateFrom !== undefined && dateFrom === dateTo && readDay(dateFrom) !== null ? calendarDate(dateFrom) : null;
 }
 
+const MAX_SEARCH_LENGTH = 128;
+function diaryView(params: ParamMap): Pick<MealListQuery, 'history' | 'search'> {
+    return {
+        history: params.get('view') === 'history' || readPaginationPage(params.get('page')) > 1,
+        search: params.get('search')?.trim().slice(0, MAX_SEARCH_LENGTH) ?? '',
+    };
+}
 export function readMealListQuery(params: ParamMap): MealListQuery {
     const start = readDay(params.get('dateFrom'));
     const end = readDay(params.get('dateTo'));
     const caloriesFrom = readCalories(params.get('caloriesFrom'));
     const caloriesTo = readCalories(params.get('caloriesTo'));
     return {
+        ...diaryView(params),
         page: readPaginationPage(params.get('page')),
         dateRange: start === null && end === null ? null : { start: start !== null && end !== null && start > end ? null : start, end },
         mealTypes: [
@@ -38,8 +46,13 @@ export function readMealListQuery(params: ParamMap): MealListQuery {
     };
 }
 
+function writeView(query: MealListQuery): Record<string, string | null> {
+    const text = query.search?.trim() ?? '';
+    return { view: query.history === true ? 'history' : null, search: text.length > 0 ? text : null };
+}
 export function writeMealListQuery(query: MealListQuery): Record<string, string | null> {
     return {
+        ...writeView(query),
         page: query.page === 1 ? null : String(query.page),
         dateFrom: writeDay(query.dateRange?.start),
         dateTo: writeDay(query.dateRange?.end),

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5806,
-    "symbols": 5794,
+    "sourceFiles": 5807,
+    "symbols": 5795,
     "interfaceImplementationLinks": 268,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
       "class": 2928,
       "enum": 90,
       "interface": 531,
-      "record": 2070,
+      "record": 2071,
       "record class": 5,
       "record struct": 160,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2605,
+      "Other": 2606,
       "Query": 363,
       "QueryHandler": 271,
       "ReadModelRepository": 33,
@@ -2225,7 +2225,7 @@
       "kind": "class",
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs",
-      "line": 11
+      "line": 13
     },
     {
       "name": "PlannedMealReader",
@@ -25052,7 +25052,7 @@
       "kind": "interface",
       "role": "Query",
       "path": "Modules/Meals/Application.Abstractions/Common/IMealSourceSnapshotQuery.cs",
-      "line": 7
+      "line": 9
     },
     {
       "name": "IMealWriteRepository",
@@ -25081,6 +25081,13 @@
       "role": "Other",
       "path": "Modules/Meals/Application.Abstractions/Models/MealDaySummary.cs",
       "line": 3
+    },
+    {
+      "name": "MealDiaryPage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Models/MealDiaryPage.cs",
+      "line": 6
     },
     {
       "name": "MealRecipeSourceReadModel",
@@ -25248,7 +25255,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/RepeatMeal/RepeatMealCommandHandler.cs",
-      "line": 25
+      "line": 24
     },
     {
       "name": "RepeatMealCommandValidator",
@@ -26095,7 +26102,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "MealsDbContext",

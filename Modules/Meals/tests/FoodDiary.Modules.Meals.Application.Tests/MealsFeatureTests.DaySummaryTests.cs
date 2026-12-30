@@ -19,6 +19,91 @@ using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Meals.Application.Tests;
 
 public partial class MealsFeatureTests {
+    [Fact]
+    public async Task Overview_EmptyDiaryDate_ReturnsItsGoalsAndCalendarIndicatorsAcrossDaylightSaving() {
+        var user = User.Create("diary-calendar@example.com", "hash");
+        DateOnly selected = new(2026, 3, 8);
+        DateOnly stripStart = selected.AddDays(-3);
+        DateTime start = new(2026, 3, 8, 5, 0, 0, DateTimeKind.Utc);
+        IMealProjectionReadRepository repository = Substitute.For<IMealProjectionReadRepository>();
+        IUserDailyGoalsReadService goals = Substitute.For<IUserDailyGoalsReadService>();
+        using var cancellation = new CancellationTokenSource();
+        repository.GetDiaryPageAsync(user.Id, 1, 1,
+            Arg.Is<MealQueryFilters>(filter => filter.DateFrom == start && filter.DateTo == start.AddHours(23) && filter.DateToExclusive),
+            "Lunch", Arg.Is<TimeZoneInfo>(zone => zone.Id == "America/New_York"), cancellation.Token)
+            .Returns(new MealDiaryPage([], 0));
+        IReadOnlyList<MealDaySummary> strip = [
+            new(stripStart.AddDays(6), 300, 1, 20, 10, 30, 2),
+            new(stripStart, 500, 2, 25, 15, 40, 3),
+        ];
+        repository.GetDaySummariesAsync(user.Id, Arg.Is<IReadOnlyCollection<DateOnly>>(dates =>
+                dates.Count == 7 && dates.Min() == stripStart && dates.Max() == stripStart.AddDays(6)),
+            Arg.Any<TimeZoneInfo>(), cancellation.Token).Returns(strip);
+        var schedule = new UserCalorieSchedule(2100, CalorieCyclingEnabled: true, MondayCalories: null, TuesdayCalories: null,
+            WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: 1800);
+        var targets = new UserDailyGoals(schedule, 100, 40, 110, 25, WaterGoal: null, HydrationGoal: null, StepGoal: null, ScaleMacrosWithCalories: true);
+        goals.GetDailyGoalsAsync(user.Id, Arg.Is<IReadOnlyCollection<DateOnly>>(dates => dates.Single() == selected), cancellation.Token)
+            .Returns(new Dictionary<DateOnly, UserDailyGoals> { [selected] = targets.ForDate(selected) });
+        var handler = new GetMealsOverviewQueryHandler(repository, CreateFavoriteSender(), CreateCurrentUserAccessService(user), new TestReadSnapshot(), goals);
+        Result<MealOverviewModel> result = await handler.Handle(new GetMealsOverviewQuery(user.Id.Value, 3, 7, DateFrom: null, DateTo: null,
+            TimeZoneId: "America/New_York", IncludeFavorites: false, Search: " Lunch ", DiaryDate: selected, StripStart: stripStart), cancellation.Token);
+
+        ResultAssert.Success(result);
+        Assert.Equal([stripStart, stripStart.AddDays(6)], result.Value.DatesWithMeals);
+        Assert.Equal(new MealDaySummary(selected, 0, 0, 0, 0, 0, 0) {
+            CalorieGoal = 1800, ProteinGoal = 150, FatGoal = 60, CarbGoal = 165, FiberGoal = 25,
+        }, Assert.Single(result.Value.DaySummaries));
+        Assert.Empty(result.Value.AllMeals.Data);
+    }
+
+    [Fact]
+    public async Task Overview_DiaryPage_ReportsDayCountAndUnfilteredSummariesForOnlyThoseDays() {
+        var user = User.Create("diary-history@example.com", "hash");
+        DateOnly selected = new(2026, 3, 8);
+        var instant = new DateTime(2026, 3, 7, 21, 0, 0, DateTimeKind.Utc);
+        IMealProjectionReadRepository repository = Substitute.For<IMealProjectionReadRepository>();
+        MealProjectionReadModel[] matches = [
+            ToMealProjectionReadModel(Meal.Create(user.Id, instant.AddMinutes(1))),
+            ToMealProjectionReadModel(Meal.Create(user.Id, instant)),
+        ];
+        repository.GetDiaryPageAsync(user.Id, 2, 1, Arg.Any<MealQueryFilters>(), search: null, Arg.Any<TimeZoneInfo>(), CancellationToken.None)
+            .Returns(new MealDiaryPage(matches, 3));
+        var day = new MealDaySummary(selected, 1500, 6, 120, 45, 160, 14) { UnknownNutrients = ["fiberPerBase"] };
+        repository.GetDaySummariesAsync(user.Id, Arg.Any<IReadOnlyCollection<DateOnly>>(), Arg.Any<TimeZoneInfo>(), CancellationToken.None)
+            .Returns(new[] { day });
+        IUserDailyGoalsReadService goals = Substitute.For<IUserDailyGoalsReadService>();
+        goals.GetDailyGoalsAsync(user.Id, Arg.Any<IReadOnlyCollection<DateOnly>>(), CancellationToken.None)
+            .Returns(new Dictionary<DateOnly, UserDailyGoals>());
+        var handler = new GetMealsOverviewQueryHandler(repository, CreateFavoriteSender(), CreateCurrentUserAccessService(user), new TestReadSnapshot(), goals);
+        var query = new GetMealsOverviewQuery(user.Id.Value, 2, 1, DateFrom: null, DateTo: null, TimeZoneOffsetMinutes: 240, GroupByDay: true);
+        Result<MealOverviewModel> result = await handler.Handle(query, CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(2, result.Value.AllMeals.Data.Count);
+        Assert.Equal(3, result.Value.AllMeals.TotalItems);
+        Assert.Equal(3, result.Value.AllMeals.TotalPages);
+        Assert.Equal(day, Assert.Single(result.Value.DaySummaries));
+        Assert.Empty(result.Value.DatesWithMeals);
+    }
+
+    [Fact]
+    public async Task Overview_DiaryPage_RejectsInvalidRangesAndOverflowInsteadOfReturningPartialData() {
+        var user = User.Create("diary-overflow@example.com", "hash");
+        IMealProjectionReadRepository repository = Substitute.For<IMealProjectionReadRepository>();
+        var query = new GetMealsOverviewQuery(user.Id.Value, 1, 7, DateFrom: null, DateTo: null, GroupByDay: true);
+        var handler = new GetMealsOverviewQueryHandler(repository, CreateFavoriteSender(), CreateCurrentUserAccessService(user), new TestReadSnapshot(),
+            Substitute.For<IUserDailyGoalsReadService>());
+        foreach (GetMealsOverviewQuery invalid in new[] { query with { DiaryDate = DateOnly.MinValue }, query with { StripStart = DateOnly.MaxValue.AddDays(-6) } }) {
+            Assert.False((await new GetMealsOverviewQueryValidator().ValidateAsync(invalid)).IsValid);
+            ResultAssert.Failure(await handler.Handle(invalid, CancellationToken.None));
+        }
+        Assert.Empty(repository.ReceivedCalls());
+        repository.GetDiaryPageAsync(user.Id, 1, 7, Arg.Any<MealQueryFilters>(), search: null, Arg.Any<TimeZoneInfo>(), CancellationToken.None)
+            .Returns((MealDiaryPage?)null);
+        ResultAssert.Failure(await handler.Handle(query, CancellationToken.None));
+        await repository.DidNotReceiveWithAnyArgs().GetDaySummariesAsync(default, default!, default!, default);
+    }
+
     [Theory]
     [InlineData("Asia/Tbilisi", null, 22)]
     [InlineData("Pacific/Kiritimati", null, 22)]

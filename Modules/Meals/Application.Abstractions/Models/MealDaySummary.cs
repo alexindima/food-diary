@@ -8,4 +8,5 @@ public sealed record MealDaySummary(
     public double? FatGoal { get; init; }
     public double? CarbGoal { get; init; }
     public double? FiberGoal { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
 }

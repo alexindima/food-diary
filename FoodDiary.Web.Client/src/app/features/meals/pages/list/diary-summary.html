@@ -1,0 +1,50 @@
+<fd-ui-card density="compact">
+    @let kcal = 'MEAL_LIST.KCAL' | translate;
+    @let info = energy();
+    @let label = 'MEAL_LIST.SUMMARY' | translate;
+    @if (loading() && !summary()) {
+        <div class="placeholder">
+            <fd-skeleton width="60%" /><fd-skeleton variant="rect" height="var(--fd-size-control-xl)" /><fd-skeleton width="90%" />
+        </div>
+    } @else {
+        <h2><fd-ui-icon name="track_changes" />{{ label }}</h2>
+        <div class="balance">
+            @if (info.percent !== null) {
+                <fd-ui-progress-ring [value]="info.total" [max]="info.goal" [ariaLabel]="label"
+                    ><strong>{{ info.percent }}%</strong></fd-ui-progress-ring
+                >
+            }
+            <div class="numbers">
+                <span class="caption">{{ 'MEAL_LIST.LOGGED' | translate }}</span>
+                <strong>{{ info.incomplete ? '≥' : '' }}{{ info.total | localizedNumber: language() : 0 : 0 }}</strong>
+                <span>
+                    @if (info.goal > 0) {
+                        {{ 'MEAL_LIST.OF' | translate }} {{ info.goal | localizedNumber: language() : 0 : 0 }}
+                    }
+                    {{ kcal }}</span
+                >
+                @if (info.incomplete) {
+                    <span class="note">{{ 'MEAL_LIST.PARTIAL' | translate }}</span>
+                } @else if (info.goal > 0) {
+                    <span class="note"
+                        >{{ (info.over ? 'MEAL_LIST.EXCESS' : 'MEAL_LIST.LEFT') | translate }}
+                        {{ info.delta | localizedNumber: language() : 0 : 0 }} {{ kcal }}</span
+                    >
+                }
+            </div>
+            <fd-ui-button
+                fill="text"
+                variant="secondary"
+                size="sm"
+                [ariaExpanded]="expanded()"
+                [ariaLabel]="label"
+                [icon]="expanded() ? 'expand_less' : 'expand_more'"
+                (click)="expanded.set(!expanded())"
+            />
+        </div>
+        <fd-meal-day-macros [summary]="summary()" [bars]="true" [class.collapsed]="!expanded()" />
+        @if (!info.incomplete && summary()?.unknownNutrients?.length) {
+            <small>{{ 'MEAL_LIST.PARTIAL' | translate }}</small>
+        }
+    }
+</fd-ui-card>

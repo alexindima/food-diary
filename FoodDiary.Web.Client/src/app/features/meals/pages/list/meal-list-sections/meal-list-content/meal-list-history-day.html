@@ -1,0 +1,43 @@
+@let day = group();
+<fd-ui-card density="compact">
+    <!-- The disclosure spans the date, filtered count and full-day total as one target. -->
+    <button class="day-head" type="button" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+        <span class="date">
+            {{ day.dateLabel }}
+            @if (matches(); as counts) {
+                <small>{{ 'MEAL_LIST.MATCHES' | translate: counts }}</small>
+            }
+        </span>
+        @if (day.totalCalories !== undefined) {
+            <span class="meal-list__day-total">
+                <small>{{ 'MEAL_LIST.FULL_DAY' | translate }}</small>
+                {{ day.totalCalories }} {{ 'MEAL_LIST.KCAL' | translate }}
+            </span>
+        }
+        <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+    </button>
+    @if (expanded()) {
+        @if (day.summary; as summary) {
+            <div class="totals"><fd-meal-day-macros [summary]="summary" /></div>
+        }
+        <fd-meal-list-rows
+            [history]="true"
+            [entries]="day.items"
+            [timeZoneId]="timeZoneId()"
+            [favoriteLoadingIds]="favoriteLoadingIds()"
+            (mealRepeated)="mealRepeated.emit($event)"
+            (mealOpened)="mealOpened.emit($event)"
+            (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
+        />
+        <div class="footer">
+            <fd-ui-button size="sm" fill="text" (click)="daySelected.emit(day.date)">
+                <span class="fd-row fd-align-center fd-gap-xxs">
+                    {{ 'MEAL_LIST.OPEN_DAY' | translate }}<fd-ui-icon size="sm" name="chevron_right" />
+                </span>
+            </fd-ui-button>
+            <fd-ui-button size="sm" variant="secondary" fill="text" icon="add" (click)="dayAdd.emit(day.date)">{{
+                'MEAL_LIST.ADD' | translate
+            }}</fd-ui-button>
+        </div>
+    }
+</fd-ui-card>

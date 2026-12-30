@@ -147,7 +147,7 @@ public sealed class GamificationCalendarTests(TestAuthApiWebApplicationFactory f
         Assert.False(await awards.AnyAsync());
 
         if (deleteThirdDay) {
-            using HttpResponseMessage removed = await client.DeleteAsync($"/api/v1/meals/{thirdDay}");
+            using HttpResponseMessage removed = await client.DeleteAsync(await EditorRoute.ForCurrentAsync(client, $"/api/v1/meals/{thirdDay}"));
             removed.EnsureSuccessStatusCode();
         }
         clock.Now = secondBoundary.AddSeconds(-1);

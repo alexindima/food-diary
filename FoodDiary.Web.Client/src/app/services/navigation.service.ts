@@ -4,10 +4,12 @@ import { PRIMARY_OUTLET, Router, type UrlTree } from '@angular/router';
 import { localizedPublicPath } from '../config/public-site-paths';
 import type { AuthMode } from '../shared/auth/auth.data';
 import { LocalizationService } from '../shared/i18n/localization.service';
-import { formatDateInputValue } from '../shared/lib/local-date.utils';
+import { formatDateInputValue, parseLocalDateInputValue } from '../shared/lib/local-date.utils';
 
 export const MEAL_DIARY_QUERY_FIELDS: readonly string[] = [
     'page',
+    'view',
+    'search',
     'dateFrom',
     'dateTo',
     'mealTypes',
@@ -67,7 +69,7 @@ export class NavigationService {
     }
 
     public async navigateToMealListAsync(day?: Date): Promise<boolean> {
-        const queryParams = this.mealDiaryQuery(day);
+        const queryParams = this.mealDiaryQuery(day ?? this.addReturnDay());
         if (queryParams === undefined) {
             return this.router.navigate(['/meals']);
         }
@@ -84,6 +86,7 @@ export class NavigationService {
             state: hasMealType ? { mealType, ...state } : state,
             queryParams: {
                 ...this.mealDiaryQuery(instant ?? day),
+                ...this.addReturnQuery(day, instant),
                 ...(instant !== undefined ? { mealAt: instant.toISOString() } : {}),
                 ...(hasMealType ? { mealType } : {}),
                 ...(manual === true ? { manual: 1 } : {}),
@@ -128,6 +131,23 @@ export class NavigationService {
 
     public async navigateToCycleTrackingAsync(): Promise<void> {
         await this.router.navigate(['/cycle-tracking']);
+    }
+
+    private addReturnDay(): Date | undefined {
+        const route = this.requestedUrl();
+        const path = route?.root.children[PRIMARY_OUTLET]?.segments.map(segment => segment.path).join('/');
+        const date = route?.queryParamMap.get('diaryReturnDate');
+        if (path !== 'meals/add' || date === null || date === undefined) {
+            return undefined;
+        }
+        return parseLocalDateInputValue(date) ?? undefined;
+    }
+
+    private addReturnQuery(day?: Date, instant?: Date): Record<string, string> {
+        if (day === undefined || instant === undefined || formatDateInputValue(day) === formatDateInputValue(instant)) {
+            return {};
+        }
+        return { diaryReturnDate: formatDateInputValue(day) };
     }
 
     private mealDiaryQuery(day?: Date): Record<string, string | string[]> | undefined {

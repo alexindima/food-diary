@@ -35,7 +35,8 @@ public static class MealHttpQueryMappings {
                 NormalizeNonNegative(query.CaloriesFrom),
                 NormalizeNonNegative(query.CaloriesTo),
                 query.HasImage,
-                query.HasAiSession, query.TimeZoneId, query.TimeZoneOffsetMinutes, query.IncludeFavorites, query.DateToExclusive);
+                query.HasAiSession, query.TimeZoneId, query.TimeZoneOffsetMinutes, query.IncludeFavorites, query.DateToExclusive,
+                query.GroupByDay, query.Search, query.DiaryDate, query.StripStart);
         }
     }
 

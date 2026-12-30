@@ -283,7 +283,7 @@ function registerMutationTests(): void {
 
             expect(result).toBe(true);
             expect(TestBed.inject(NutritionDataInvalidationService).dashboardVersion()).toBe(1);
-            expect(mealService.deleteById).toHaveBeenCalledWith('meal-1');
+            expect(mealService.deleteById).toHaveBeenCalledWith('meal-1', undefined);
             expect(mealService.queryOverview).toHaveBeenCalledWith(
                 NEXT_PAGE,
                 MEAL_LIST_PAGE_SIZE,
@@ -583,7 +583,7 @@ function registerListRaceTests(): void {
 }
 
 function registerDetailActionTests(): void {
-    it.each(['Repeat', 'Delete', 'FavoriteChanged'] as const)('settles %s when its refresh is superseded', async action => {
+    it.each(['Delete', 'FavoriteChanged'] as const)('settles %s when its refresh is superseded', async action => {
         const dialogs = TestBed.inject(FdUiDialogService);
         vi.spyOn(dialogs, 'open').mockReturnValue({ afterClosed: () => of({ action, id: 'meal-1' }) } as unknown as ReturnType<
             typeof dialogs.open
@@ -614,16 +614,27 @@ function registerDetailActionTests(): void {
         vi.spyOn(dialogs, 'open').mockReturnValue({
             afterClosed: () => of(action === undefined ? undefined : { action, id: 'meal-1' }),
         } as unknown as ReturnType<typeof dialogs.open>);
+        if (action === 'Repeat') {
+            vi.spyOn(dialogs, 'open')
+                .mockReturnValueOnce({ afterClosed: () => of({ action, id: 'meal-1' }) } as unknown as ReturnType<typeof dialogs.open>)
+                .mockReturnValue({
+                    afterClosed: () => of({ date: '2026-05-05T08:30:00.000Z', mealType: 'LUNCH', servings: 0.5 }),
+                } as unknown as ReturnType<typeof dialogs.open>);
+        }
         const changed = await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
         expect(changed).toBe(action === 'Repeat' || action === 'Delete');
         if (action === 'Edit') {
             expect(vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync')).toHaveBeenCalledWith('meal-1');
         }
         if (action === 'Repeat') {
-            expect(mealService.repeat).toHaveBeenCalled();
+            expect(mealService.repeat).toHaveBeenCalledWith('meal-1', '2026-05-05T08:30:00.000Z', 'LUNCH', {
+                servings: 0.5,
+                expectedRevision: undefined,
+            });
+            expect(facade.repeatedAt()).toBe('2026-05-05T08:30:00.000Z');
         }
         if (action === 'Delete') {
-            expect(mealService.deleteById).toHaveBeenCalledWith('meal-1');
+            expect(mealService.deleteById).toHaveBeenCalledWith('meal-1', undefined);
         }
         if (action === 'FavoriteChanged') {
             expect(mealService.queryOverview).toHaveBeenCalledWith(
@@ -638,30 +649,27 @@ function registerDetailActionTests(): void {
 }
 
 function registerDetailFavoriteRefreshTests(): void {
-    it.each(['FavoriteChanged', 'Edit', 'Repeat', 'Delete'] as const)(
-        'refreshes favorites changed before detail action %s',
-        async action => {
-            const favorite = createFavorite();
-            const meal = createMeal({ isFavorite: true, favoriteMealId: favorite.id });
-            const dialogs = TestBed.inject(FdUiDialogService);
-            vi.spyOn(dialogs, 'open').mockReturnValue({
-                afterClosed: () => of(new MealDetailActionResult(meal.id, action, true)),
-            } as unknown as ReturnType<typeof dialogs.open>);
-            mealService.queryOverview.mockReturnValue(of(createOverview([meal], [favorite])));
+    it.each(['FavoriteChanged', 'Edit', 'Delete'] as const)('refreshes favorites changed before detail action %s', async action => {
+        const favorite = createFavorite();
+        const meal = createMeal({ isFavorite: true, favoriteMealId: favorite.id });
+        const dialogs = TestBed.inject(FdUiDialogService);
+        vi.spyOn(dialogs, 'open').mockReturnValue({
+            afterClosed: () => of(new MealDetailActionResult(meal.id, action, true)),
+        } as unknown as ReturnType<typeof dialogs.open>);
+        mealService.queryOverview.mockReturnValue(of(createOverview([meal], [favorite])));
 
-            await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
+        await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
 
-            expect(facade.favoriteTotalCount()).toBe(1);
-            expect(requiredItem(facade.mealData.items(), 0).isFavorite).toBe(true);
-            expect(mealService.queryOverview).toHaveBeenCalledExactlyOnceWith(
-                DEFAULT_PAGE,
-                MEAL_LIST_PAGE_SIZE,
-                {},
-                { limit: MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, include: true },
-            );
-            expect(favoriteMealService.getPage).not.toHaveBeenCalled();
-        },
-    );
+        expect(facade.favoriteTotalCount()).toBe(1);
+        expect(requiredItem(facade.mealData.items(), 0).isFavorite).toBe(true);
+        expect(mealService.queryOverview).toHaveBeenCalledExactlyOnceWith(
+            DEFAULT_PAGE,
+            MEAL_LIST_PAGE_SIZE,
+            {},
+            { limit: MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, include: true },
+        );
+        expect(favoriteMealService.getPage).not.toHaveBeenCalled();
+    });
 
     it.each(['Repeat', 'Delete'] as const)('reconciles saved favorites when subsequent %s fails', async action => {
         const favorite = createFavorite();

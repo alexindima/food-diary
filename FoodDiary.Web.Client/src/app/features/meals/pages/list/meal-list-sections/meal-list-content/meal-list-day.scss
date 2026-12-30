@@ -1,0 +1,58 @@
+@use 'meal-list-section';
+
+.quick {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--fd-space-xs);
+    padding-block: var(--fd-space-xxs) var(--fd-space-xs);
+}
+
+.quick fd-ui-button {
+    width: 100%;
+    min-width: 0;
+    --fd-button-width: 100%;
+    --fd-button-padding-x: var(--fd-space-xs);
+}
+
+.pending {
+    border-top: var(--fd-border-default);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-sm);
+    padding-block: var(--fd-space-md);
+    min-height: 110px;
+}
+
+.row fd-skeleton {
+    flex: 1;
+}
+
+.row fd-skeleton:first-child {
+    max-width: 5rem;
+}
+
+@container (width < 540px) {
+    .quick {
+        gap: var(--fd-space-xxs);
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr) minmax(0, 0.88fr) minmax(0, 1.12fr);
+        padding-block: var(--fd-space-xxs) var(--fd-space-xs);
+    }
+    .quick fd-ui-button {
+        --fd-button-gap: var(--fd-space-micro);
+        --fd-button-padding-x: var(--fd-space-micro);
+        --fd-button-compact-padding-x: var(--fd-space-micro);
+        --fd-button-font-size: var(--fd-text-helper-size);
+    }
+    .row {
+        min-height: 86px;
+    }
+}
+
+@container (width < 310px) {
+    .quick {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

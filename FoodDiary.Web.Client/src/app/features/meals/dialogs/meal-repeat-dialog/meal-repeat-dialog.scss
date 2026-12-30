@@ -1,0 +1,62 @@
+.repeat {
+    &__image {
+        flex: none;
+        object-fit: cover;
+        border-radius: var(--fd-radius-card);
+        background: var(--fd-bg-brand-tint);
+    }
+
+    &__composition {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        strong,
+        span {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+    }
+
+    &__fields {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+
+        fd-ui-date-input,
+        fd-ui-select {
+            min-width: 0;
+        }
+    }
+
+    &__count {
+        min-width: 5ch;
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--fd-font-weight-semibold);
+        text-align: center;
+    }
+
+    &__totals {
+        padding: var(--fd-space-sm) var(--fd-space-md);
+        background: var(--fd-bg-brand-tint);
+        border-radius: var(--fd-radius-md);
+        font-size: var(--fd-text-body-sm-size);
+        font-variant-numeric: tabular-nums;
+
+        strong {
+            color: var(--fd-color-primary);
+            font-size: var(--fd-text-body-size);
+        }
+    }
+
+    &__protein {
+        color: var(--fd-color-nutrition-proteins-text);
+    }
+
+    &__fat {
+        color: var(--fd-color-nutrition-fats-text);
+    }
+
+    &__carb {
+        color: var(--fd-color-nutrition-carbs-text);
+    }
+}

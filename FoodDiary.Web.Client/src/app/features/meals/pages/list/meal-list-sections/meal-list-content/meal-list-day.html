@@ -1,0 +1,49 @@
+<fd-ui-card density="compact">
+    <div class="head">
+        <h2>{{ 'MEAL_LIST.MEALS' | translate }}</h2>
+        <fd-ui-button fill="text" variant="secondary" size="sm" icon="swap_vert" (click)="sortToggle.emit()">{{
+            (descending() ? 'MEAL_LIST.LATE' : 'MEAL_LIST.EARLY') | translate
+        }}</fd-ui-button>
+    </div>
+    <div class="quick">
+        @for (type of types; track type) {
+            <fd-ui-button
+                size="sm"
+                appearance="compact-action"
+                fill="solid"
+                variant="secondary"
+                icon="add"
+                iconSize="xs"
+                [fullWidth]="true"
+                (click)="mealTypeAdd.emit(type)"
+                >{{ `MEAL_TYPES.${type}` | translate }}</fd-ui-button
+            >
+        }
+    </div>
+    @if (isLoading()) {
+        <fd-page-skeleton>
+            <div class="pending" aria-busy="true">
+                @for (i of [1, 2, 3]; track i) {
+                    <div class="row">
+                        <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" width="18%" /><fd-skeleton width="65%" />
+                    </div>
+                }
+            </div>
+        </fd-page-skeleton>
+    } @else if (!entries().length) {
+        <div class="meal-list__empty-state">
+            <fd-ui-icon name="restaurant_menu" size="xl" />
+            <strong>{{ 'MEAL_LIST.EMPTY_DAY' | translate }}</strong>
+            <span>{{ 'MEAL_LIST.EMPTY_HINT' | translate }}</span>
+        </div>
+    } @else {
+        <fd-meal-list-rows
+            [entries]="entries()"
+            [timeZoneId]="timeZoneId()"
+            [favoriteLoadingIds]="favoriteLoadingIds()"
+            (mealRepeated)="mealRepeated.emit($event)"
+            (mealOpened)="mealOpened.emit($event)"
+            (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
+        />
+    }
+</fd-ui-card>

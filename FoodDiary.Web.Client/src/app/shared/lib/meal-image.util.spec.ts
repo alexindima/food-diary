@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveMealImageUrl } from './meal-image.util';
+import { diaryMealPlate, resolveMealImageUrl } from './meal-image.util';
 
 describe('meal image utils', () => {
+    it('keeps the same plate for a diary row and a repeated meal, even without a slot', () => {
+        expect(diaryMealPlate(' dinner ')).toBe('assets/images/meal-plans/plate-0.svg');
+        expect(diaryMealPlate(null)).toBe('assets/images/meal-plans/plate-1.svg');
+    });
+
     it('returns explicit non-empty image url', () => {
         expect(resolveMealImageUrl('https://example.com/meal.jpg', 'breakfast')).toBe('https://example.com/meal.jpg');
     });

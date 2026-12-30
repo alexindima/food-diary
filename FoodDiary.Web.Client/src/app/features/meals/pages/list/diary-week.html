@@ -1,0 +1,62 @@
+<fd-ui-card density="compact">
+    <div class="week">
+        <div class="date">
+            <fd-ui-button
+                icon="calendar_today"
+                fill="text"
+                variant="secondary"
+                size="sm"
+                [ariaExpanded]="expanded()"
+                (click)="expanded.set(!expanded())"
+            >
+                <span class="title">
+                    @if (isToday()) {
+                        {{ 'MEAL_LIST.TODAY' | translate }},
+                    }
+                    {{ title() }}</span
+                >
+            </fd-ui-button>
+            @if (!isToday()) {
+                <fd-ui-button fill="text" size="sm" (click)="pick(today())">{{ 'MEAL_LIST.TODAY' | translate }}</fd-ui-button>
+            }
+        </div>
+        <fd-ui-button
+            fill="text"
+            variant="secondary"
+            icon="chevron_left"
+            [ariaLabel]="'MEAL_LIST.PREVIOUS_WEEK' | translate"
+            (click)="move(-1)"
+        />
+        <div class="days">
+            @for (item of days(); track item.key) {
+                <button
+                    type="button"
+                    class="day"
+                    [class.today]="item.today"
+                    [attr.aria-pressed]="item.current"
+                    [attr.aria-label]="item.label + (item.hasMeals ? `, ${('MEAL_LIST.RECORDED' | translate)}` : '')"
+                    (click)="pick(item.day)"
+                >
+                    <span>{{ item.weekday }}</span><strong>{{ item.number }}</strong>
+                    <span class="marker" [class.has-meals]="item.hasMeals"></span>
+                </button>
+            }
+        </div>
+        <fd-ui-button
+            fill="text"
+            variant="secondary"
+            icon="chevron_right"
+            [ariaLabel]="'MEAL_LIST.NEXT_WEEK' | translate"
+            (click)="move(1)"
+        />
+    </div>
+    @if (expanded()) {
+        <fd-ui-calendar
+            [locale]="locale()"
+            [allowYearSelection]="true"
+            [referenceToday]="today()"
+            [value]="selected()"
+            (dateSelected)="pick($event)"
+        />
+    }
+</fd-ui-card>

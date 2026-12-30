@@ -13,6 +13,7 @@ import { MealHttpResponsePagedHttpResponse } from './meal-http-response-paged-ht
 
 export interface MealOverviewHttpResponse {
     allMeals?: MealHttpResponsePagedHttpResponse;
+    datesWithMeals?: Array<string>;
     daySummaries?: Array<MealDaySummaryHttpResponse>;
     favoriteItems?: Array<FavoriteMealHttpResponse>;
     favoriteTotalCount?: number;

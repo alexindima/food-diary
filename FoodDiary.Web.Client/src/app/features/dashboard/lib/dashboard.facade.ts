@@ -96,14 +96,24 @@ export class DashboardFacade {
     public readonly favoriteLoadingIds = signal<ReadonlySet<string>>(new Set());
     private readonly favoriteStates = signal<Record<string, { isFavorite: boolean; favoriteMealId: FavoriteMealId | null }>>({});
     private tdeeGoalRequest: Promise<boolean> | null = null;
+    private mealDetailRequest = 0;
     public readonly isApplyingTdeeGoal = signal(false);
     public async openMealDetailsAsync(mealId: string, sourceMeal?: Meal): Promise<void> {
-        const meal = sourceMeal ?? this.meals().find(item => item.id === mealId);
-        if (meal === undefined) {
+        const preview = sourceMeal ?? this.meals().find(item => item.id === mealId);
+        if (preview === undefined) {
             return;
         }
-        const { MealDetailComponent } = await import('../../meals/contracts/meal-detail');
-        if (this.isDestroyed()) {
+        const request = ++this.mealDetailRequest;
+        const day = this.selectedDate();
+        const [{ MealDetailComponent }, meal] = await Promise.all([
+            import('../../meals/contracts/meal-detail'),
+            firstValueFrom(this.mealDetails(preview).pipe(takeUntilDestroyed(this.destroyRef)), { defaultValue: null }),
+        ]);
+        if (this.isDestroyed() || request !== this.mealDetailRequest || this.selectedDate() !== day) {
+            return;
+        }
+        if (meal === null) {
+            this.toastService.error(this.translateService.instant('ERRORS.LOAD_FAILED_TITLE'));
             return;
         }
         const dialog = this.dialogService.open<InstanceType<typeof MealDetailComponent>, Meal, MealDetailActionResult>(
@@ -115,11 +125,16 @@ export class DashboardFacade {
         );
         const result = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
         if (result !== undefined && !this.isDestroyed()) {
-            await this.applyMealDetailActionAsync(result);
+            await this.applyMealDetailActionAsync(result, meal.revision);
         }
     }
 
-    private async applyMealDetailActionAsync(result: MealDetailActionResult): Promise<void> {
+    private mealDetails(preview: Meal): Observable<Meal | null> {
+        // Dashboard previews omit the edit revision. Confirm deletion against the meal actually displayed.
+        return (preview.revision?.length ?? 0) > 0 ? of(preview) : this.mealService.getById(preview.id);
+    }
+
+    private async applyMealDetailActionAsync(result: MealDetailActionResult, expectedRevision: Meal['revision']): Promise<void> {
         if (result.favoriteChanged || result.action === 'FavoriteChanged') {
             this.favoriteStates.set({});
             this.reload(false);
@@ -136,7 +151,7 @@ export class DashboardFacade {
             await firstValueFrom<Meal | void>(
                 result.action === 'Repeat'
                     ? this.mealService.repeat(result.id, utcInstant(targetDate.toISOString()), resolveMealTypeByTime(targetDate))
-                    : this.mealService.deleteById(result.id),
+                    : this.mealService.deleteById(result.id, expectedRevision),
             );
             this.invalidation.reportMealMutation();
             if (!this.isDestroyed()) {

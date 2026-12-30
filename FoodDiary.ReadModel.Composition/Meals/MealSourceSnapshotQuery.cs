@@ -2,6 +2,8 @@ using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Application.Abstractions.Models;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using FoodDiary.Domain.Primitives;
@@ -9,6 +11,25 @@ using FoodDiary.Domain.Primitives;
 namespace FoodDiary.ReadModel.Composition.Meals;
 
 public sealed class MealSourceSnapshotQuery(ICompositionReadContext context) : IMealSourceSnapshotQuery {
+    public async Task<IReadOnlyList<(ProductId? ProductId, RecipeId? RecipeId)>> GetMatchingLegacySourcesAsync(
+        UserId userId, string escapedPattern, int limit, CancellationToken cancellationToken) {
+        var matches = await context.MealItems.AsNoTracking()
+            .Where(item => item.Meal.UserId == userId && item.SnapshotName == null)
+            .Where(item =>
+                context.Products.AsNoTracking().Any(product => product.Id == item.ProductId &&
+                    (product.UserId == userId || product.Visibility == Visibility.Public) &&
+                    EF.Functions.ILike(product.Name, escapedPattern, "\\")) ||
+                context.Recipes.AsNoTracking().Any(recipe => recipe.Id == item.RecipeId &&
+                    (recipe.UserId == userId || recipe.Visibility == Visibility.Public) &&
+                    EF.Functions.ILike(recipe.Name, escapedPattern, "\\")))
+            .Select(item => new { item.ProductId, item.RecipeId })
+            .Distinct()
+            .OrderBy(item => item.ProductId).ThenBy(item => item.RecipeId)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+        return [.. matches.Select(item => (item.ProductId, item.RecipeId))];
+    }
+
     public async Task<IReadOnlyDictionary<ImageAssetId, string>> GetImageUrlsAsync(
         IReadOnlyCollection<ImageAssetId> imageAssetIds,
         CancellationToken cancellationToken = default) {

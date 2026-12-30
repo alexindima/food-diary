@@ -3,8 +3,9 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
 import { ErrorStateComponent } from '../../../../../../components/shared/error-state/error-state';
 import { MealCardComponent } from '../../../../../../components/shared/meal-card/meal-card';
@@ -19,6 +20,65 @@ const PAGE_INDEX = 2;
 const TOTAL_ITEMS = 25;
 const TOTAL_PAGES = 3;
 const PAGE_SIZE = 10;
+
+describe('MealListContentComponent diary modes', () => {
+    it('forwards day controls and meal repeat without opening the meal', async () => {
+        const meal = createMeal();
+        const { fixture, component } = await setupComponentAsync();
+        fixture.componentRef.setInput('history', false);
+        fixture.componentRef.setInput('entries', [meal]);
+        fixture.componentRef.setInput('timeZoneId', 'UTC');
+        const add = vi.fn();
+        const sort = vi.fn();
+        const repeat = vi.fn();
+        const open = vi.fn();
+        component.mealTypeAdd.subscribe(add);
+        component.sortToggle.subscribe(sort);
+        component.mealRepeated.subscribe(repeat);
+        component.mealOpened.subscribe(open);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const quick = host.querySelectorAll<HTMLButtonElement>('.quick button');
+        const types = ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'];
+        expect(quick).toHaveLength(types.length);
+        quick.forEach(button => {
+            button.click();
+        });
+        expect(add.mock.calls).toEqual(types.map(type => [type]));
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.head button'), 0).click();
+        expect(sort).toHaveBeenCalledOnce();
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.repeat button'), 0).click();
+        expect(repeat).toHaveBeenCalledWith(meal);
+        expect(open).not.toHaveBeenCalled();
+        expect(host.querySelector('.stamp')?.textContent).toBe('12:00');
+    });
+
+    it('keeps the active date range, collapses a day and passes its calendar date to both actions', async () => {
+        const group = createGroup([createMeal()]);
+        const { fixture, component } = await setupComponentAsync({ groups: [group] });
+        const selected = vi.fn();
+        const add = vi.fn();
+        component.daySelected.subscribe(selected);
+        component.dayAdd.subscribe(add);
+        fixture.componentRef.setInput('dateRange', { start: new Date('2026-05-10T00:00:00'), end: new Date('2026-05-16T00:00:00') });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.history h2')?.textContent).toMatch(/May.*10.*16/);
+        const toggle = host.querySelector('.day-head');
+        assert.instanceOf(toggle, HTMLButtonElement);
+        toggle.click();
+        fixture.detectChanges();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(host.querySelector('fd-meal-card')).toBeNull();
+        toggle.click();
+        fixture.detectChanges();
+        const actions = host.querySelectorAll<HTMLButtonElement>('.footer button');
+        requiredItem(actions, 0).click();
+        requiredItem(actions, 1).click();
+        expect(selected).toHaveBeenCalledWith(group.date);
+        expect(add).toHaveBeenCalledWith(group.date);
+    });
+});
 
 describe('MealListContentComponent daily summary', () => {
     it('shows whole-day totals and their own dated targets even when the page contains only a subset of meals', async () => {

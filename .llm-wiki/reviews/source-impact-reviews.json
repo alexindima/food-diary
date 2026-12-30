@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "acad9b42b7006e69d21f60941e52bf3767d75b43b6032bc4a38ec07840252873",
-          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
+          "sha256": "dbadf415f2997db9bc8c778a5baea8fbb5b8c01de7374649920b690cb6bed53d",
+          "reviewReason": "The diary adds day grouping, text search, calendar markers and partial nutrient metadata. The generated Angular SDK and meal client send servings and edit revisions. Generation paths and ownership in this guide remain current."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
+      "reason": "The diary adds day grouping, text search, calendar markers and partial nutrient metadata. The generated Angular SDK and meal client send servings and edit revisions. Generation paths and ownership in this guide remain current.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:27.9196101Z"
+      "gitHead": "0a206a199a6ab5b7074def3d9ad5a60bfeaca2de",
+      "reviewedAtUtc": "2026-12-30T14:17:11.2172929Z"
     },
     {
       "pageId": "module.mail-services",
@@ -607,14 +607,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "7a2a8512dfdfcbefea414b7374ee5b5367759841117d2bdb6850af5164e1cfa6",
-          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
+          "sha256": "611f6eca86c2adf319d184605bd2ad8809d0463dbc9ad3077df5d6f086c44dc8",
+          "reviewReason": "The full snapshot documents new meal overview fields and repeat inputs. DELETE meals requires the editor revision and can reject stale requests with 409. This needs the updated client. Comparison and release review rules remain applicable."
         }
       ],
-      "reason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply.",
+      "reason": "The full snapshot documents new meal overview fields and repeat inputs. DELETE meals requires the editor revision and can reject stale requests with 409. This needs the updated client. Comparison and release review rules remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:33.2454537Z"
+      "gitHead": "0a206a199a6ab5b7074def3d9ad5a60bfeaca2de",
+      "reviewedAtUtc": "2026-12-30T14:17:11.8974332Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

@@ -423,18 +423,24 @@ describe('MealService update', () => {
 });
 
 describe('MealService delete', () => {
-    it('should delete meal by id', () => {
-        service.deleteById(entityId<'meal'>('m1')).subscribe();
+    it('deletes only the displayed revision of a meal', () => {
+        service.deleteById(entityId<'meal'>('m1'), 'seen').subscribe();
 
-        const req = httpMock.expectOne(`${BASE_URL}/m1`);
+        const req = httpMock.expectOne(`${BASE_URL}/m1?expectedRevision=seen`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
     });
 
-    it('should rethrow delete errors', async () => {
-        const pending = firstValueFrom(service.deleteById(entityId<'meal'>('m1')));
+    it.each([undefined, null, '', ' '])('blocks deletion before sending a missing revision %j', async revision => {
+        const pending = firstValueFrom(service.deleteById(entityId<'meal'>('m1'), revision));
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict, error: { error: 'Meal.Changed' } });
+        httpMock.expectNone(req => req.method === 'DELETE');
+    });
 
-        const req = httpMock.expectOne(`${BASE_URL}/m1`);
+    it('should rethrow delete errors', async () => {
+        const pending = firstValueFrom(service.deleteById(entityId<'meal'>('m1'), 'seen'));
+
+        const req = httpMock.expectOne(`${BASE_URL}/m1?expectedRevision=seen`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
@@ -686,7 +692,18 @@ describe('MealService repeat and overview transport', () => {
         const request = httpMock.expectOne(`${BASE_URL}/original/repeat`);
         expect(request.request.method).toBe('POST');
         expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
-        expect(request.request.body).toEqual({ targetDate: date, mealType: type });
+        expect(request.request.body).toEqual({ targetDate: date, mealType: type, servings: 1 });
+        request.flush(MOCK_MEAL_DTO);
+        const meal = await pending;
+        expect(meal.id).toBe('m1');
+    });
+    it('sends the portion multiplier and the previewed revision together', async () => {
+        const date = utcInstant('2026-01-01T21:00:00.000Z');
+        const pending = firstValueFrom(
+            service.repeat(entityId<'meal'>('original'), date, 'Lunch', { servings: 1.25, expectedRevision: 'previewed' }),
+        );
+        const request = httpMock.expectOne(`${BASE_URL}/original/repeat`);
+        expect(request.request.body).toEqual({ targetDate: date, mealType: 'Lunch', servings: 1.25, expectedRevision: 'previewed' });
         request.flush(MOCK_MEAL_DTO);
         const meal = await pending;
         expect(meal.id).toBe('m1');

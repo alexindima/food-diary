@@ -1,6 +1,6 @@
 import { normalizeEndOfUtcDay, normalizeStartOfLocalDay, normalizeStartOfUtcDay } from '../../../shared/lib/local-date.utils';
-import { MINUTES_PER_HOUR, MS_PER_HOUR, MS_PER_MINUTE } from '../../../shared/lib/time.constants';
 import { dateInProfileZone, profileDayFormatter } from '../../../shared/platform/profile-calendar-day';
+import { offsetMinutes, profileNoon } from '../../../shared/platform/profile-instant';
 
 const DATE_YEAR_LENGTH = 4;
 const NOON_HOUR = 12;
@@ -27,37 +27,7 @@ export function getDashboardDateUtc(date: Date): Date {
     return normalizeStartOfUtcDay(date);
 }
 
-function zoneOffsetReader(timeZone: string): (instant: number) => number {
-    const format = new Intl.DateTimeFormat('en', { timeZone, timeZoneName: 'longOffset' });
-    return (instant: number): number => {
-        const value = format.formatToParts(instant).find(part => part.type === 'timeZoneName')?.value;
-        const match = /^GMT([+-])(\d{2}):(\d{2})$/.exec(value ?? '');
-        return match === null ? 0 : (match[1] === '-' ? -1 : 1) * (Number(match[2]) * MINUTES_PER_HOUR + Number(match[3]));
-    };
-}
-
-function offsetMinutes(timeZone: string, wallTime: number): number {
-    const offsetAt = zoneOffsetReader(timeZone);
-    // A DST transition may fall between UTC midnight and the selected zone's midnight.
-    return offsetAt(wallTime - offsetAt(wallTime) * MS_PER_MINUTE);
-}
-
-function profileNoon(date: Date, timeZoneId: string): Date {
-    const noon = getDashboardDateUtc(date).getTime() + NOON_HOUR * MS_PER_HOUR;
-    return new Date(noon - offsetMinutes(timeZoneId, noon) * MS_PER_MINUTE);
-}
-
-export function dashboardMealInstant(selected: Date, timeZoneId: string, now = new Date()): Date {
-    const offsetAt = zoneOffsetReader(timeZoneId);
-    const currentOffset = offsetAt(now.getTime());
-    const clock = new Date(now.getTime() + currentOffset * MS_PER_MINUTE);
-    const wall = getDashboardDateUtc(selected).setUTCHours(clock.getUTCHours(), clock.getUTCMinutes());
-    // Start from the current offset to preserve the second occurrence of a repeated minute today.
-    const selectedOffset = offsetAt(wall - currentOffset * MS_PER_MINUTE);
-    const instant = wall - selectedOffset * MS_PER_MINUTE;
-    // A skipped wall-clock minute on a different day has no instant. Seed a valid time on that day.
-    return offsetAt(instant) === selectedOffset ? new Date(instant) : profileNoon(selected, timeZoneId);
-}
+export { profileMealInstant as dashboardMealInstant } from '../../../shared/platform/profile-instant';
 
 export function dashboardDayQuery(selected: Date, timeZoneId: string): { date: Date; timeZoneId: string; timeZoneOffsetMinutes: number } {
     const date = getDashboardDateUtc(selected);

@@ -1,0 +1,17 @@
+@use 'variables' as variables;
+
+:host {
+    display: grid;
+    gap: var(--fd-space-page-card-gap);
+    min-width: 0;
+}
+
+:host(:empty) {
+    display: none;
+}
+
+@media #{variables.$media-phone} {
+    .desktop {
+        display: none;
+    }
+}

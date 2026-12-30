@@ -43,38 +43,28 @@ public sealed class GetMealsOverviewQueryHandler(
             return CurrentUserAccessResolver.ToFailure<MealOverviewModel>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
-        int sanitizedPage = PaginationPolicy.NormalizePage(request.Page);
-        int sanitizedLimit = PaginationPolicy.NormalizePageSize(request.Limit, defaultPageSize: 1);
-        int favoriteLimit = Math.Clamp(request.FavoriteLimit, 0, 50);
-        DateTime? normalizedFrom = request.DateFrom.HasValue
-            ? UtcDateNormalizer.NormalizeInstantPreservingUnspecifiedAsUtc(request.DateFrom.Value)
-            : null;
-        DateTime? normalizedTo = request.DateTo.HasValue
-            ? UtcDateNormalizer.NormalizeInstantPreservingUnspecifiedAsUtc(request.DateTo.Value)
-            : null;
-        MealQueryFilters filters = CreateFilters(request, normalizedFrom, normalizedTo);
         if (!LocalCalendar.TryResolve(request.TimeZoneId, request.TimeZoneOffsetMinutes, out TimeZoneInfo timeZone)) {
             return Result.Failure<MealOverviewModel>(Errors.Validation.Invalid(nameof(request.TimeZoneId), "Invalid time zone."));
         }
-
-        MealOverviewModel overview = await snapshots.ExecuteAsync(SnapshotBudget,
-            token => GetOverviewAsync(
-                userId,
-                sanitizedPage,
-                sanitizedLimit,
-                favoriteLimit,
-                filters, timeZone, request.IncludeFavorites,
-                token), cancellationToken);
-
-        return Result.Success(overview);
+        if (!GetMealsOverviewQueryValidator.CanResolveRange(request.DiaryDate, 1) ||
+            !GetMealsOverviewQueryValidator.CanResolveRange(request.StripStart, GetMealsOverviewQueryValidator.StripLength)) {
+            return Result.Failure<MealOverviewModel>(Errors.Validation.Invalid(nameof(request.DiaryDate), "Invalid diary period."));
+        }
+        return await snapshots.ExecuteAsync(SnapshotBudget,
+            token => GetOverviewAsync(userIdResult.Value, request, timeZone, token), cancellationToken);
     }
 
-    private static MealQueryFilters CreateFilters(
-        GetMealsOverviewQuery request,
-        DateTime? normalizedFrom,
-        DateTime? normalizedTo) =>
-        new(
+    private static MealQueryFilters CreateFilters(GetMealsOverviewQuery request, TimeZoneInfo timeZone) {
+        DateTime? normalizedFrom;
+        DateTime? normalizedTo;
+        if (request.DiaryDate is { } date) {
+            normalizedFrom = LocalCalendar.StartOfDayUtc(date, timeZone);
+            normalizedTo = LocalCalendar.StartOfDayUtc(date.AddDays(1), timeZone);
+        } else {
+            normalizedFrom = request.DateFrom.HasValue ? UtcDateNormalizer.NormalizeInstantPreservingUnspecifiedAsUtc(request.DateFrom.Value) : null;
+            normalizedTo = request.DateTo.HasValue ? UtcDateNormalizer.NormalizeInstantPreservingUnspecifiedAsUtc(request.DateTo.Value) : null;
+        }
+        return new MealQueryFilters(
             normalizedFrom,
             normalizedTo,
             ParseMealTypes(request.MealTypes),
@@ -82,26 +72,35 @@ public sealed class GetMealsOverviewQueryHandler(
             request.CaloriesTo,
             request.HasImage,
             request.HasAiSession,
-            request.DateToExclusive);
+            request.DiaryDate.HasValue || request.DateToExclusive);
+    }
 
     private static MealType[]? ParseMealTypes(IReadOnlyCollection<string>? values) =>
         EnumFilterParser.ParseMany<MealType>(values);
-    private async Task<MealOverviewModel> GetOverviewAsync(
-        UserId userId,
-        int page,
-        int limit,
-        int favoriteLimit,
-        MealQueryFilters filters, TimeZoneInfo timeZone, bool includeFavorites,
+
+    private async Task<Result<MealOverviewModel>> GetOverviewAsync(
+        UserId userId, GetMealsOverviewQuery request, TimeZoneInfo timeZone,
         CancellationToken cancellationToken) {
-        (IReadOnlyList<MealProjectionReadModel> items, int totalItems) = await mealRepository.GetPagedMealProjectionsAsync(
-            userId,
-            page,
-            limit,
-            filters,
-            cancellationToken);
+        int page = request.DiaryDate.HasValue ? 1 : PaginationPolicy.NormalizePage(request.Page);
+        int limit = request.DiaryDate.HasValue ? 1 : PaginationPolicy.NormalizePageSize(request.Limit, defaultPageSize: 1);
+        int favoriteLimit = Math.Clamp(request.FavoriteLimit, 0, 50);
+        MealQueryFilters filters = CreateFilters(request, timeZone);
+        bool groupByDay = request.DiaryDate.HasValue || request.GroupByDay;
+        IReadOnlyList<MealProjectionReadModel> items;
+        int totalItems;
+        if (groupByDay || !string.IsNullOrWhiteSpace(request.Search)) {
+            MealDiaryPage? diaryPage = await mealRepository.GetDiaryPageAsync(
+                userId, page, limit, filters, request.Search?.Trim(), groupByDay ? timeZone : null, cancellationToken);
+            if (diaryPage is null) {
+                return Result.Failure<MealOverviewModel>(Errors.Validation.Invalid(nameof(request.Limit), "Too many entries for this diary page."));
+            }
+            (items, totalItems) = diaryPage;
+        } else {
+            (items, totalItems) = await mealRepository.GetPagedMealProjectionsAsync(userId, page, limit, filters, cancellationToken);
+        }
 
         (IReadOnlyList<MealFavoriteMealModel> favoriteItems, int favoriteCount) =
-            includeFavorites
+            request.IncludeFavorites
                 ? await sender.Send(new ReadMealFavoritesOverviewQuery(userId, favoriteLimit), cancellationToken)
                 : (Array.Empty<MealFavoriteMealModel>(), 0);
         IReadOnlyDictionary<MealId, FavoriteMealId> favoritesByMealId = await MealReadSupport.GetFavoritesByMealIdAsync(sender,
@@ -111,15 +110,27 @@ public sealed class GetMealsOverviewQueryHandler(
 
         var allMeals = MealReadSupport.ToPagedResponse(items, favoritesByMealId, page, limit, totalItems);
 
-        DateOnly[] dates = [.. items.Select(item => LocalCalendar.DateAt(item.Date, timeZone)).Distinct()];
+        DateOnly[] dates = request.DiaryDate is { } selected
+            ? [selected]
+            : [.. items.Select(item => LocalCalendar.DateAt(item.Date, timeZone)).Distinct()];
+        DateOnly[] strip = request.StripStart is { } start
+            ? [.. Enumerable.Range(0, GetMealsOverviewQueryValidator.StripLength).Select(start.AddDays)]
+            : [];
         var overview = new MealOverviewModel(allMeals, favoriteItems, favoriteCount);
-        if (dates.Length == 0) {
-            return overview;
+        if (dates.Length == 0 && strip.Length == 0) {
+            return Result.Success(overview);
         }
-        IReadOnlyList<MealDaySummary> summaries = await mealRepository.GetDaySummariesAsync(userId, dates, timeZone, cancellationToken);
+        IReadOnlyList<MealDaySummary> summaries = await mealRepository.GetDaySummariesAsync(
+            userId, [.. dates.Union(strip)], timeZone, cancellationToken);
+        var byDate = summaries.ToDictionary(day => day.Date);
+        overview = overview with { DatesWithMeals = [.. strip.Where(byDate.ContainsKey)] };
+        if (dates.Length == 0) {
+            return Result.Success(overview);
+        }
         IReadOnlyDictionary<DateOnly, UserDailyGoals> targets = await dailyGoals.GetDailyGoalsAsync(userId, dates, cancellationToken);
-        return overview with {
-            DaySummaries = [.. summaries.Select(day => targets.TryGetValue(day.Date, out UserDailyGoals? goal)
+        return Result.Success(overview with {
+            DaySummaries = [.. dates.Select(date => byDate.GetValueOrDefault(date) ?? new MealDaySummary(date, 0, 0, 0, 0, 0, 0))
+                .Select(day => targets.TryGetValue(day.Date, out UserDailyGoals? goal)
                 ? day with {
                     CalorieGoal = goal.CalorieSchedule.GetTargetForDate(day.Date.ToDateTime(TimeOnly.MinValue)),
                     ProteinGoal = goal.ProteinTarget,
@@ -128,6 +139,6 @@ public sealed class GetMealsOverviewQueryHandler(
                     FiberGoal = goal.FiberTarget,
                 }
                 : day)],
-        };
+        });
     }
 }

@@ -115,7 +115,7 @@ public sealed class AuthAndMealsFlowTests(ApiWebApplicationFactory factory)
 
         HttpResponseMessage repeatResponse = await client.PostAsJsonAsync(
             $"/api/v1/meals/{sourceMealId}/repeat",
-            new RepeatMealHttpRequest(new DateTime(2026, 3, 27, 0, 0, 0, DateTimeKind.Utc), "Dinner"));
+            new RepeatMealHttpRequest(new DateTime(2026, 3, 27, 0, 0, 0, DateTimeKind.Utc), "Dinner", Servings: 0.5));
         repeatResponse.EnsureSuccessStatusCode();
         MealPayload? repeated = await repeatResponse.Content.ReadFromJsonAsync<MealPayload>(JsonOptions);
 
@@ -126,8 +126,12 @@ public sealed class AuthAndMealsFlowTests(ApiWebApplicationFactory factory)
         getResponse.EnsureSuccessStatusCode();
         using var json = JsonDocument.Parse(await getResponse.Content.ReadAsStringAsync());
 
-        Assert.Equal("Dinner", json.RootElement.GetProperty("mealType").GetString());
-        Assert.Single(json.RootElement.GetProperty("items").EnumerateArray());
+        JsonElement item = Assert.Single(json.RootElement.GetProperty("items").EnumerateArray());
+        Assert.Multiple(
+            () => Assert.Equal("Dinner", json.RootElement.GetProperty("mealType").GetString()),
+            () => Assert.Null(json.RootElement.GetProperty("comment").GetString()),
+            () => Assert.Equal(90, item.GetProperty("amount").GetDouble()),
+            () => Assert.Equal(108, json.RootElement.GetProperty("totalCalories").GetDouble()));
     }
 
     [RequiresDockerFact]
@@ -136,7 +140,18 @@ public sealed class AuthAndMealsFlowTests(ApiWebApplicationFactory factory)
         Guid productId = await CreateProductAsync(client, "Delete Ingredient");
         Guid mealId = await CreateMealAsync(client, productId, "Lunch", "Delete meal");
 
-        HttpResponseMessage deleteResponse = await client.DeleteAsync($"/api/v1/meals/{mealId}");
+        string route = $"/api/v1/meals/{mealId}";
+        string original = await EditorRoute.ForCurrentAsync(client, route);
+        using HttpResponseMessage edit = await client.PatchAsJsonAsync(original, new UpdateMealHttpRequest(
+            new DateTime(2026, 3, 26, 12, 0, 0, DateTimeKind.Utc), "Lunch", "Delete meal",
+            ImageUrl: null, ImageAssetId: null, [new MealItemHttpRequest(productId, RecipeId: null, 90)]));
+        edit.EnsureSuccessStatusCode();
+        using HttpResponseMessage unguarded = await client.DeleteAsync(route);
+        using HttpResponseMessage stale = await client.DeleteAsync(original);
+        Assert.Equal(HttpStatusCode.BadRequest, unguarded.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+
+        HttpResponseMessage deleteResponse = await client.DeleteAsync(await EditorRoute.ForCurrentAsync(client, route));
         HttpResponseMessage getResponse = await client.GetAsync($"/api/v1/meals/{mealId}");
 
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);

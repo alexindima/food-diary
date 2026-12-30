@@ -207,6 +207,7 @@ describe('MealListComponent', () => {
         mockFavoriteMealService,
     };
 
+    registerDiaryTests(context);
     registerLoadingTests(context);
     registerNavigationTests(context);
     registerGroupingTests(context);
@@ -250,7 +251,12 @@ function registerLoadingTests(context: TestContext): void {
             expect(context.mockMealService.queryOverview).toHaveBeenCalledWith(
                 1,
                 PAGE_LIMIT,
-                { dateFrom: undefined, dateTo: undefined },
+                expect.objectContaining({
+                    groupByDay: true,
+                    diaryDate: expect.any(String) as string,
+                    stripStart: expect.any(String) as string,
+                    timeZoneId: expect.any(String) as string,
+                }),
                 { limit: 0, include: true },
             );
         });
@@ -376,7 +382,7 @@ function registerGroupingTests(context: TestContext): void {
 
 function registerPlannedGroupingTests(context: TestContext): void {
     describe('planned grouping', () => {
-        it('moves planned meals and the Today label into the new local day without reloading', () => {
+        it('refreshes the current diary day and its goals at local midnight', () => {
             vi.useFakeTimers({ toFake: ['Date'] });
             vi.setSystemTime(new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_5, MORNING_HOUR));
             document.dispatchEvent(new Event('visibilitychange'));
@@ -412,7 +418,13 @@ function registerPlannedGroupingTests(context: TestContext): void {
             expect(requiredItem(groups, 0).items).toEqual([laterFutureMeal, nearerFutureMeal]);
             expect(requiredItem(groups, 0).dateLabel).toContain('MEAL_LIST.TODAY');
             expect(requiredItem(groups, 1).dateLabel).not.toContain('MEAL_LIST.TODAY');
-            expect(context.mockMealService.queryOverview).toHaveBeenCalledOnce();
+            expect(context.mockMealService.queryOverview).toHaveBeenCalledTimes(2);
+            expect(context.mockMealService.queryOverview).toHaveBeenLastCalledWith(
+                1,
+                PAGE_LIMIT,
+                expect.objectContaining({ diaryDate: '2026-05-06' }),
+                expect.anything(),
+            );
             expect(context.mockMealService.query).not.toHaveBeenCalled();
         });
     });
@@ -433,11 +445,12 @@ function registerRangeTests(context: TestContext): void {
             expect(context.mockMealService.queryOverview).toHaveBeenCalledWith(
                 1,
                 PAGE_LIMIT,
-                {
+                expect.objectContaining({
+                    groupByDay: true,
                     dateFrom: new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_5, 0, 0, 0, 0).toISOString(),
                     dateTo: new Date(CURRENT_YEAR, MAY_MONTH_INDEX, MAY_6 + 1).toISOString(),
                     dateToExclusive: true,
-                },
+                }),
                 { limit: 0, include: false },
             );
         });
@@ -574,18 +587,19 @@ describe('Meal diary rendered detail actions', () => {
             expect(harness.routeNativeElement?.querySelector('fd-meal-card')).toBeNull();
         });
         expect(document.querySelector('fd-meal-detail')).toBeNull();
-        expect(mealService.deleteById).toHaveBeenCalledExactlyOnceWith(meal.id);
+        expect(mealService.deleteById).toHaveBeenCalledExactlyOnceWith(meal.id, meal.revision);
         expect(TestBed.inject(Router).url).toBe(url);
         expect(mealService.queryOverview).toHaveBeenLastCalledWith(
             1,
             PAGE_LIMIT,
-            {
+            expect.objectContaining({
+                groupByDay: true,
                 dateFrom: new Date('2024-03-15T00:00:00').toISOString(),
                 dateTo: new Date('2024-03-16T00:00:00').toISOString(),
                 dateToExclusive: true,
                 mealTypes: 'BREAKFAST',
                 hasImage: false,
-            },
+            }),
             expect.anything(),
         );
     });
@@ -603,12 +617,21 @@ describe('Meal diary rendered detail actions', () => {
         mealService.queryOverview.mockReturnValueOnce(of(createOverview([meal, repeated])));
 
         clickDetailAction('fd-meal-detail', 'MEAL_DETAIL.REPEAT_BUTTON');
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(document.querySelector('fd-meal-repeat-dialog')).not.toBeNull();
+        });
+        expect(mealService.repeat).not.toHaveBeenCalled();
+        clickDetailAction('fd-meal-repeat-dialog', 'MEAL_REPEAT.SAVE');
 
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(harness.routeNativeElement?.querySelectorAll('fd-meal-card')).toHaveLength(2);
         });
-        expect(mealService.repeat).toHaveBeenCalledExactlyOnceWith(meal.id, expect.any(String), expect.any(String));
+        expect(mealService.repeat).toHaveBeenCalledExactlyOnceWith(meal.id, expect.any(String), expect.any(String), {
+            servings: 1,
+            expectedRevision: meal.revision,
+        });
         expect(mealService.queryOverview).toHaveBeenCalledTimes(2);
         expect(scroll).toHaveBeenCalledTimes(1);
     });
@@ -641,11 +664,16 @@ describe('Meal diary rendered favorite update', () => {
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(
-                harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]'),
+                harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label^="MEAL_DETAIL.REMOVE_FAVORITE"]'),
             ).toBeInstanceOf(HTMLButtonElement);
         });
         expect(document.querySelector('fd-meal-detail')).toBeNull();
-        expect(mealService.queryOverview).toHaveBeenLastCalledWith(1, PAGE_LIMIT, {}, expect.objectContaining({ include: true }));
+        expect(mealService.queryOverview).toHaveBeenLastCalledWith(
+            1,
+            PAGE_LIMIT,
+            expect.objectContaining({ diaryDate: expect.any(String) as string, groupByDay: true }),
+            expect.objectContaining({ include: true }),
+        );
     });
 });
 
@@ -678,7 +706,7 @@ describe('Meal diary stale favorite recovery', () => {
         requireButton(document, 'fd-meal-detail button[aria-label="COMMON.CLOSE"]').click();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.ADD_FAVORITE"]')).toBeInstanceOf(
+            expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label^="MEAL_DETAIL.ADD_FAVORITE"]')).toBeInstanceOf(
                 HTMLButtonElement,
             );
         });
@@ -767,7 +795,8 @@ describe('Meal diary favorite undo ownership', () => {
         favoriteService.remove.mockReturnValueOnce(of(undefined));
         favoriteService.restore.mockReturnValueOnce(throwError(() => new Error('Restore unavailable'))).mockReturnValueOnce(of(favorite));
         const picker = await openRenderedFavoritesPickerAsync(diary, favorite);
-        const badge = (): Element | null | undefined => harness.routeNativeElement?.querySelector('.meal-list__favorite-count');
+        const badge = (): Element | null | undefined =>
+            harness.routeNativeElement?.querySelector('.meal-list__favorite-count:not([hidden])');
         expect(badge()?.textContent).toBe('1');
 
         requireButton(picker, 'button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]').click();
@@ -781,7 +810,7 @@ describe('Meal diary favorite undo ownership', () => {
         expect(badge()).toBeNull();
         expect(picker.querySelector('[role="status"]')?.textContent).toContain(favorite.name);
         expect(requireButton(picker, '.favorite-row__undo button').disabled).toBe(false);
-        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.ADD_FAVORITE"]')).toBeInstanceOf(
+        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label^="MEAL_DETAIL.ADD_FAVORITE"]')).toBeInstanceOf(
             HTMLButtonElement,
         );
 
@@ -792,7 +821,7 @@ describe('Meal diary favorite undo ownership', () => {
         expect(picker.querySelector('.favorite-row__heading strong')?.textContent).toBe(favorite.name);
         expect(favoriteService.remove).toHaveBeenCalledExactlyOnceWith(favorite.id);
         expect(favoriteService.restore.mock.calls).toEqual([[favorite.id], [favorite.id]]);
-        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]')).toBeInstanceOf(
+        expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label^="MEAL_DETAIL.REMOVE_FAVORITE"]')).toBeInstanceOf(
             HTMLButtonElement,
         );
     });
@@ -916,7 +945,7 @@ async function openRenderedMealDetailsAsync(overrides: Partial<Meal> = {}, url?:
         throw new Error('Meal diary was not rendered');
     }
     const opened = firstValueFrom(TestBed.inject(Dialog).afterOpened);
-    requireButton(route, 'fd-meal-card .entity-card__open-button').click();
+    requireButton(route, 'fd-meal-card .diary-open').click();
     await opened;
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -1000,7 +1029,7 @@ function registerFilterInteractionTests(context: TestContext): void {
             1,
             expect.any(Number),
             expect.objectContaining({ hasImage: true }),
-            expect.objectContaining({ include: false }),
+            expect.objectContaining({ include: true }),
         );
     });
 }
@@ -1090,4 +1119,63 @@ async function renderFavoritesButtonAsync(fixture: ComponentFixture<MealListComp
         throw new Error('Expected the rendered favorites action');
     }
     return button;
+}
+function registerDiaryTests(context: TestContext): void {
+    it('requests the selected calendar date with its Monday and seeds all entry points with that date', async () => {
+        context.fixture().detectChanges();
+        const day = new Date('2026-12-30T00:00:00');
+        context.component()['selectDay'](day);
+        TestBed.tick();
+        expect(context.mockMealService.queryOverview).toHaveBeenLastCalledWith(
+            1,
+            PAGE_LIMIT,
+            expect.objectContaining({
+                diaryDate: '2026-12-30',
+                stripStart: '2026-12-28',
+                groupByDay: true,
+            }),
+            expect.anything(),
+        );
+        expect(context.component()['selectedInstant']().getDate()).toBe(day.getDate());
+        await context.component()['goToMealAddAsync']('BREAKFAST');
+        expect(context.mockNavigationService.navigateToMealAddAsync).toHaveBeenLastCalledWith(
+            'BREAKFAST',
+            expect.objectContaining({ day }),
+        );
+    });
+
+    it('retries the failed third page of history instead of the last successful page', () => {
+        const page = 3;
+        const component = context.component();
+        context.fixture().detectChanges();
+        setPageContainerScrollMock(context.fixture());
+        component['switchView']('history');
+        TestBed.tick();
+        context.mockMealService.queryOverview.mockReturnValue(throwError(() => new Error('network')));
+        component['onPageChange'](page - 1);
+        TestBed.tick();
+        component['retryLoad']();
+        TestBed.tick();
+        expect(context.mockMealService.queryOverview).toHaveBeenLastCalledWith(
+            page,
+            PAGE_LIMIT,
+            expect.objectContaining({ groupByDay: true }),
+            expect.anything(),
+        );
+    });
+    it('suppresses remaining calories only when the energy estimate is incomplete', () => {
+        const component = context.component();
+        const day = { date: component['selectedDate'](), calorieGoal: 2000, totalCalories: 500, mealCount: 1 };
+        context.mockMealService.queryOverview.mockReturnValueOnce(
+            of({ ...createOverview([]), daySummaries: [{ ...day, unknownNutrients: ['caloriesPerBase'] }] }),
+        );
+        context.fixture().detectChanges();
+        expect(component['remainingCalories']()).toBeNull();
+        context.mockMealService.queryOverview.mockReturnValueOnce(
+            of({ ...createOverview([]), daySummaries: [{ ...day, unknownNutrients: ['fiberPerBase'] }] }),
+        );
+        component['reloadCurrentPage']();
+        TestBed.tick();
+        expect(component['remainingCalories']()).toBe(day.calorieGoal - day.totalCalories);
+    });
 }

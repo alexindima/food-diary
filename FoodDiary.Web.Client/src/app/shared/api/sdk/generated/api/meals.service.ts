@@ -50,6 +50,7 @@ import { BASE_PATH } from '../variables';
 
 export interface DeleteMealsByIdRequestParams {
     id: string;
+    expectedRevision: string;
     version: string;
 }
 
@@ -93,6 +94,10 @@ export interface GetMealsOverviewRequestParams {
     timeZoneOffsetMinutes?: number;
     includeFavorites?: boolean;
     dateToExclusive?: boolean;
+    groupByDay?: boolean;
+    search?: string;
+    diaryDate?: string;
+    stripStart?: string;
 }
 
 export interface GetMealsPlannedRequestParams {
@@ -215,10 +220,24 @@ export class MealsSdk extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling deleteMealsById.');
         }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling deleteMealsById.');
+        }
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling deleteMealsById.');
         }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -252,6 +271,7 @@ export class MealsSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -606,6 +626,10 @@ export class MealsSdk extends BaseService {
         const timeZoneOffsetMinutes = requestParameters?.timeZoneOffsetMinutes;
         const includeFavorites = requestParameters?.includeFavorites;
         const dateToExclusive = requestParameters?.dateToExclusive;
+        const groupByDay = requestParameters?.groupByDay;
+        const search = requestParameters?.search;
+        const diaryDate = requestParameters?.diaryDate;
+        const stripStart = requestParameters?.stripStart;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -672,6 +696,14 @@ export class MealsSdk extends BaseService {
             QueryParamStyle.Form,
             true,
         );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'GroupByDay', <any>groupByDay, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Search', <any>search, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'DiaryDate', <any>diaryDate, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'StripStart', <any>stripStart, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

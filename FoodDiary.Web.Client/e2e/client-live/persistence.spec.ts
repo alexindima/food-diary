@@ -84,7 +84,9 @@ test('editing a meal quantity and clearing optional ratings persist through reop
         } satisfies CreateMealHttpRequest,
     });
     expect(mealResponse.status()).toBe(HTTP_CREATED);
-    const mealId = wireString(wireRecord(await mealResponse.json())['id']);
+    const meal = wireRecord(await mealResponse.json());
+    const mealId = wireString(meal['id']);
+    let expectedRevision = wireString(meal['revision']);
     try {
         await page.goto(`${owned.frontendUrl}/meals/${mealId}/edit`);
         await page.getByRole('button', { name: /Edit manual item/u }).click();
@@ -105,6 +107,7 @@ test('editing a meal quantity and clearing optional ratings persist through reop
         const persisted = await request.get(`${owned.frontendUrl}/api/v1/meals/${mealId}`, { headers });
         expect(persisted.status()).toBe(HTTP_OK);
         const value = wireRecord(await persisted.json());
+        expectedRevision = wireString(value['revision']);
         expect(value['totalCalories']).toBeCloseTo(EXPECTED_CALORIES, 2);
         expect(wireRecords(value['items'])[0]?.['amount']).toBe(EDITED_AMOUNT_G);
         expect(value['preMealSatietyLevel']).toBe(0);
@@ -117,7 +120,7 @@ test('editing a meal quantity and clearing optional ratings persist through reop
         await page.getByRole('button', { name: /Edit manual item/u }).click();
         await expect(page.getByRole('dialog').getByRole('spinbutton', { name: /Amount/u })).toHaveValue('175.5');
     } finally {
-        const deletedMeal = await request.delete(`${owned.frontendUrl}/api/v1/meals/${mealId}`, { headers });
+        const deletedMeal = await request.delete(`${owned.frontendUrl}/api/v1/meals/${mealId}`, { headers, params: { expectedRevision } });
         const deletedProduct = await request.delete(`${owned.frontendUrl}/api/v1/products/${productId}`, { headers });
         expect(deletedMeal.status()).toBe(HTTP_NO_CONTENT);
         expect(deletedProduct.status()).toBe(HTTP_NO_CONTENT);

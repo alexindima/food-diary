@@ -9,8 +9,8 @@ namespace FoodDiary.Modules.Meals.Presentation.Mappings;
 
 public static class MealHttpMappings {
     extension(Guid mealId) {
-        public DeleteMealCommand ToDeleteCommand(Guid userId) =>
-                new(userId, mealId);
+        public DeleteMealCommand ToDeleteCommand(Guid userId, string expectedRevision) =>
+                new(userId, mealId) { ExpectedRevision = expectedRevision };
     }
 
     extension(CreateMealHttpRequest request) {
@@ -103,7 +103,7 @@ public static class MealHttpMappings {
 
     extension(RepeatMealHttpRequest request) {
         public RepeatMealCommand ToRepeatCommand(Guid userId, Guid mealId) =>
-                new(userId, mealId, request.TargetDate, request.MealType);
+                new(userId, mealId, request.TargetDate, request.MealType, request.Servings, request.ExpectedRevision);
     }
 
     private static List<MealAiSessionInput> ToAiSessionInputs(IReadOnlyList<MealAiSessionHttpRequest>? requests) =>

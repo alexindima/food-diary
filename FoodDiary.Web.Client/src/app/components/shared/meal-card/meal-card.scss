@@ -5,6 +5,247 @@
     --media-card-hover-transform: none;
 }
 
+:host(.diary-card) {
+    display: grid;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.diary {
+    --photo: var(--fd-size-control-xxl);
+    position: relative;
+    display: grid;
+    grid-template-columns: auto var(--photo) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--fd-space-sm);
+    min-height: 110px;
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-sm-size);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+}
+
+:host(:not(:first-of-type)) .diary {
+    border-top: var(--fd-border-default);
+}
+
+.diary-open {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--fd-radius-md);
+    cursor: pointer;
+}
+
+.diary-open:focus-visible {
+    outline: var(--fd-outline-focus-strong);
+}
+
+.diary-open:where(:hover, :focus-visible) ~ .info .title {
+    color: var(--fd-color-primary);
+}
+
+.stamp,
+.name,
+.title time,
+.calories {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
+}
+
+.stamp {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--fd-space-sm);
+    pointer-events: none;
+}
+
+.stamp::after {
+    content: '';
+    width: var(--fd-space-xs);
+    height: var(--fd-space-xs);
+    border-radius: var(--fd-radius-pill);
+    background: var(--fd-color-primary);
+    box-shadow: 0 0 0 var(--fd-space-xxs) var(--fd-bg-brand-soft);
+}
+
+.stamp::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--fd-space-xxs);
+    width: var(--fd-border-width);
+    background: var(--fd-color-border);
+    z-index: -1;
+}
+
+:host(:first-of-type) :where(.stamp)::before {
+    inset-block-start: 50%;
+}
+
+:host(:last-of-type) :where(.stamp)::before {
+    inset-block-end: 50%;
+}
+
+fd-meal-thumbnail,
+.plate {
+    --meal-photo-radius: var(--fd-radius-lg);
+    width: var(--photo);
+    height: var(--photo);
+}
+
+.plate {
+    border-radius: var(--meal-photo-radius);
+    background: var(--fd-bg-brand-soft);
+}
+
+.info,
+.details,
+.energy {
+    display: grid;
+    min-width: 0;
+    gap: var(--fd-space-xxs);
+}
+
+.info {
+    padding-block: var(--fd-space-sm);
+}
+
+.title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--fd-space-xxs);
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+}
+
+.title time {
+    display: none;
+}
+
+.name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--fd-text-body-micro-size);
+}
+
+.nutrients {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fd-space-micro) var(--fd-space-sm);
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-medium);
+}
+
+.nutrients span,
+.calories {
+    white-space: nowrap;
+}
+
+.protein {
+    color: var(--fd-color-nutrition-proteins-text);
+}
+
+.fat {
+    color: var(--fd-color-nutrition-fats-text);
+}
+
+.carb {
+    color: var(--fd-color-nutrition-carbs-text);
+}
+
+.energy {
+    justify-items: end;
+}
+
+.calories strong {
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-sm-size);
+}
+
+.actions {
+    position: relative;
+    --fd-button-touch-min-size: var(--fd-size-control-sm);
+    --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+}
+
+.favorite {
+    --fd-favorite-target-size: var(--fd-size-control-sm);
+    --fd-button-touch-min-size: var(--fd-size-control-sm);
+}
+
+.favorite:not(.fd-favorite-button--active) {
+    --fd-color-favorite-muted: var(--fd-color-text-muted);
+}
+
+.history {
+    --photo: var(--fd-size-control-lg);
+    min-height: 84px;
+
+    .stamp::before,
+    .stamp::after {
+        display: none;
+    }
+
+    .favorite {
+        order: -1;
+    }
+}
+
+@container (width >= 660px) {
+    .history {
+        grid-template-columns: auto var(--photo) minmax(0, 1fr) auto auto auto;
+
+        .energy,
+        .info {
+            display: contents;
+        }
+
+        .details {
+            padding-block: var(--fd-space-sm);
+        }
+    }
+}
+
+@container (width < 500px) {
+    .diary {
+        --photo: var(--fd-size-control-md);
+        grid-template-columns: var(--photo) minmax(0, 1fr) auto;
+        min-height: 86px;
+        gap: var(--fd-space-xs);
+        font-size: var(--fd-text-body-xs-size);
+    }
+
+    .stamp,
+    .history .favorite {
+        display: none;
+    }
+
+    .history .repeat {
+        --fd-button-secondary-text-text-default: var(--fd-color-primary);
+        --fd-button-secondary-text-background-default: var(--fd-bg-brand-soft);
+        --fd-button-padding-x: var(--fd-space-xs);
+    }
+
+    .title time {
+        display: inline;
+    }
+
+    .name {
+        font-size: var(--fd-text-helper-size);
+    }
+
+    .nutrients {
+        column-gap: var(--fd-space-xs);
+    }
+}
+
 @media #{variables.$media-tablet} {
     :host {
         --media-card-padding: var(--fd-space-xs) var(--fd-space-sm);

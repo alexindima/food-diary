@@ -50,7 +50,38 @@ public sealed partial class DiaryCalendarContractTests(PostgresApiWebApplication
 
         string range = $"dateFrom={Iso(start)}&dateTo={Iso(end)}&dateToExclusive=true&timeZoneId={Uri.EscapeDataString(zoneId)}";
         await AssertDiaryAndWeeklyTotalsAsync(client, zoneId, day, monday, range);
+        await AssertDiaryPagesAsync(client, zoneId, day);
         await AssertExportsAsync(client, dayText, range);
+    }
+
+    private static async Task AssertDiaryPagesAsync(HttpClient client, string zoneId, DateOnly day) {
+        string endpoint = $"/api/v1/meals/overview?timeZoneId={Uri.EscapeDataString(zoneId)}&includeFavorites=false";
+        JsonElement history = await ReadJsonAsync(client, $"{endpoint}&groupByDay=true&limit=1&page=2");
+        JsonElement page = history["allMeals"];
+        JsonElement summary = Assert.Single(history["daySummaries"].EnumerateArray());
+        Assert.Multiple(
+            () => Assert.Equal(3, page["totalItems"].GetInt32()),
+            () => Assert.Equal(3, page["totalPages"].GetInt32()),
+            () => Assert.Equal(3, page["data"].GetArrayLength()),
+            () => Assert.Equal(Calendar(day), summary["date"].GetString()),
+            () => Assert.Equal(360, summary["totalCalories"].GetDouble()));
+
+        JsonElement matches = await ReadJsonAsync(client, $"{endpoint}&diaryDate={Calendar(day)}&search=MIDNIGHT");
+        JsonElement wholeDay = Assert.Single(matches["daySummaries"].EnumerateArray());
+        Assert.Multiple(
+            () => Assert.Equal(2, matches["allMeals"]["data"].GetArrayLength()),
+            () => Assert.Equal(3, wholeDay["mealCount"].GetInt32()),
+            () => Assert.Equal(360, wholeDay["totalCalories"].GetDouble()));
+
+        string emptyDate = Calendar(day.AddDays(2));
+        JsonElement empty = await ReadJsonAsync(client, $"{endpoint}&diaryDate={emptyDate}&stripStart={Calendar(day.AddDays(-3))}");
+        JsonElement emptyDay = Assert.Single(empty["daySummaries"].EnumerateArray());
+        Assert.Multiple(
+            () => Assert.Empty(empty["allMeals"]["data"].EnumerateArray()),
+            () => Assert.Equal(emptyDate, emptyDay["date"].GetString()),
+            () => Assert.Equal(0, emptyDay["mealCount"].GetInt32()),
+            () => Assert.Equal([Calendar(day.AddDays(-1)), Calendar(day), Calendar(day.AddDays(1))],
+                empty["datesWithMeals"].EnumerateArray().Select(value => value.GetString()), StringComparer.Ordinal));
     }
 
     private async Task SeedMealsAsync(string email, DateTime start, DateTime end) {

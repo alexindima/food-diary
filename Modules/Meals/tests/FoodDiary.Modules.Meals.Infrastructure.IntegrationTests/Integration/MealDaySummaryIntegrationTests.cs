@@ -11,6 +11,13 @@ using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 using FoodDiary.Modules.Products.Infrastructure.Persistence.Products;
 using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.Images.Domain.Entities.Assets;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Products.Domain.Entities;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 
 namespace FoodDiary.Modules.Meals.Infrastructure.IntegrationTests.Integration;
 
@@ -18,7 +25,137 @@ namespace FoodDiary.Modules.Meals.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
+    public async Task DiaryPage_PagesWholeMatchingLocalDates_IncludingFallBackAndFixedOffset() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"diary-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"diary-other-{Guid.NewGuid():N}@example.com", "hash");
+        DateTime start = new(2026, 11, 1, 4, 0, 0, DateTimeKind.Utc);
+        DateTime end = start.AddHours(25);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        var first = Meal.Create(user.Id, start, comment: "Lunch");
+        var second = Meal.Create(user.Id, start.AddMinutes(90), comment: "lunch");
+        var third = Meal.Create(user.Id, start.AddMinutes(150), comment: "Lunch");
+        var fourth = Meal.Create(user.Id, end.AddTicks(-10), comment: "Lunch");
+        var tomorrow = Meal.Create(user.Id, end, comment: "Lunch");
+        var yesterday = Meal.Create(user.Id, start.AddTicks(-10), comment: "Lunch");
+        context.AddRange(user, other, yesterday, first, second, third, fourth, tomorrow,
+            Meal.Create(user.Id, start.AddHours(8), comment: "Tea"),
+            Meal.Create(user.Id, start.AddDays(-20), comment: "Tea"),
+            Meal.Create(other.Id, start.AddDays(-3), comment: "Lunch"));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        async Task<MealDiaryPage> PageAsync(int page, TimeZoneInfo? calendar) =>
+            Assert.IsType<MealDiaryPage>(await repository.GetDiaryPageAsync(user.Id, page, 1, new MealQueryFilters(DateFrom: null, DateTo: null), " LUNCH ", calendar, CancellationToken.None));
+        MealDiaryPage day = await PageAsync(2, zone);
+        Assert.Equal(3, day.TotalItems);
+        Assert.Equal([fourth.Id.Value, third.Id.Value, second.Id.Value, first.Id.Value], day.Items.Select(meal => meal.Id));
+        Assert.Equal(tomorrow.Id.Value, Assert.Single((await PageAsync(1, zone)).Items).Id);
+        Assert.Equal(yesterday.Id.Value, Assert.Single((await PageAsync(3, zone)).Items).Id);
+        Assert.Empty((await PageAsync(4, zone)).Items);
+        Assert.Equal(6, (await PageAsync(1, calendar: null)).TotalItems);
+        Assert.True(LocalCalendar.TryResolve(timeZoneId: null, -240, out TimeZoneInfo offset));
+        Assert.Equal([tomorrow.Id.Value, fourth.Id.Value], (await PageAsync(1, offset)).Items.Select(meal => meal.Id));
+        Assert.Empty(context.ChangeTracker.Entries());
+
+        context.AddRange(Enumerable.Range(0, PaginationPolicy.MaxCollectionSize + 1)
+            .Select(index => Meal.Create(user.Id, end.AddDays(2).AddSeconds(index))));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        Assert.Null(await repository.GetDiaryPageAsync(user.Id, 1, 1, new MealQueryFilters(DateFrom: null, DateTo: null),
+            search: null, zone, CancellationToken.None));
+    }
+
+    [RequiresDockerFact]
+    public async Task DiarySearch_UsesVisibleHistoricalNamesAndLiteralSearch_AndIncludesAiPhotos() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"diary-names-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"diary-private-{Guid.NewGuid():N}@example.com", "hash");
+        DateTime start = new(2026, 11, 1, 4, 0, 0, DateTimeKind.Utc);
+        var product = Product.Create(user.Id, "Updated product", MeasurementUnit.G, 100, 100, 52, 0.3, 0.2, 14, 2.4, 0);
+        var recipe = Recipe.Create(user.Id, "Updated recipe", 2);
+        var secret = Recipe.Create(other.Id, "Secret recipe", 2);
+        secret.ChangeVisibility(Visibility.Private);
+        var image = ImageAsset.Create(user.Id, "images/meal.jpg", "https://cdn.example.com/meal.jpg");
+        var saved = Meal.Create(user.Id, start);
+        saved.AddProduct(product.Id, ProductUnitQuantity.FromUnits(100)).ApplyProductSnapshot(
+            "Яблоко 50%_A", imageUrl: null, MeasurementUnit.G, 100, 52, 0.3, 0.2, 14, 2.4, 0);
+        saved.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1)).ApplyRecipeSnapshot(
+            "Saved soup", imageUrl: null, 2, 600, 20, 30, 50, 2, 0);
+        var legacy = Meal.Create(user.Id, start.AddMinutes(1));
+        legacy.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        legacy.AddRecipe(secret.Id, RecipeServingQuantity.FromServings(1));
+        legacy.AddProduct(product.Id, ProductUnitQuantity.FromUnits(100));
+        var photo = Meal.Create(user.Id, start.AddMinutes(2));
+        photo.AddAiSession(image.Id, AiRecognitionSource.Photo, start, "Dinner note",
+            [MealAiItemData.Create("Pear", "Груша", 100, "g", 52, 0.3, 0.2, 14, 2.4, 0)]);
+        context.AddRange(user, other, product, recipe, secret, image, saved, legacy, photo);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        async Task<Guid[]> SearchAsync(string? text, bool? photoOnly = null) {
+            MealDiaryPage? page = await repository.GetDiaryPageAsync(user.Id, 1, 1, new MealQueryFilters(DateFrom: null, DateTo: null, HasImage: photoOnly),
+                text, TimeZoneInfo.Utc, CancellationToken.None);
+            Assert.NotNull(page);
+            return [.. page.Items.Select(meal => meal.Id)];
+        }
+        Assert.Equal([saved.Id.Value], await SearchAsync("Яблоко"));
+        Assert.Equal([saved.Id.Value], await SearchAsync("%_"));
+        Assert.Equal([saved.Id.Value], await SearchAsync("saved SOUP"));
+        Assert.Equal([legacy.Id.Value], await SearchAsync("updated product"));
+        Assert.Equal([legacy.Id.Value], await SearchAsync("updated recipe"));
+        Assert.Empty(await SearchAsync("secret"));
+        Assert.Equal([photo.Id.Value], await SearchAsync("pear"));
+        Assert.Equal([photo.Id.Value], await SearchAsync("Груша"));
+        Assert.Equal([photo.Id.Value], await SearchAsync("note"));
+        Assert.Equal([photo.Id.Value], await SearchAsync(text: null, photoOnly: true));
+        Assert.Equal([legacy.Id.Value, saved.Id.Value], await SearchAsync(text: null, photoOnly: false));
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
+    public async Task DailyCompleteness_UnionsAutomaticSnapshotsPerNutrientWithoutMultiplyingTotals() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"diary-totals-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"diary-totals-other-{Guid.NewGuid():N}@example.com", "hash");
+        DateTime instant = new(2026, 2, 14, 21, 0, 0, DateTimeKind.Utc);
+        var product = Product.Create(user.Id, "Kiwi", MeasurementUnit.G, 100, 100, 52, 0.3, 0.2, 14, 2.4, 0);
+        var recipe = Recipe.Create(user.Id, "Kiwi salad", 2);
+        Meal WithSnapshot(User owner, DateTime time, ProductNutrient unknown, bool automatic) {
+            var meal = Meal.Create(owner.Id, time);
+            meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(100))
+                .ApplyProductSnapshot("Kiwi", imageUrl: null, MeasurementUnit.G, 100, 52, 0.3, 0.2, 14, 2.4, 0, unknown);
+            meal.ApplyNutrition(new MealNutritionUpdate(100, 10, 4, 20, 2, 0, automatic));
+            return meal;
+        }
+        Meal first = WithSnapshot(user, instant, ProductNutrient.Fiber, automatic: true);
+        first.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1))
+            .ApplyRecipeSnapshot("Kiwi salad", imageUrl: null, 2, 100, totalProteins: null, 10, 15, 4, 0);
+        context.AddRange(user, other, product, recipe, first,
+            WithSnapshot(user, instant.AddHours(1), ProductNutrient.Carbs, automatic: true),
+            WithSnapshot(user, instant.AddHours(2), ProductNutrient.Fats, automatic: false),
+            WithSnapshot(other, instant, ProductNutrient.Calories, automatic: true),
+            WithSnapshot(user, instant.AddDays(1), ProductNutrient.Calories, automatic: false));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        DateOnly day = new(2026, 2, 15);
+        Assert.True(LocalCalendar.TryResolve(timeZoneId: null, 345, out TimeZoneInfo offset));
+        foreach (TimeZoneInfo zone in new[] { TimeZoneInfo.FindSystemTimeZoneById("Asia/Kathmandu"), offset }) {
+            IReadOnlyList<MealDaySummary> summaries = await repository.GetDaySummariesAsync(user.Id, [day, day.AddDays(1)], zone);
+            MealDaySummary summary = Assert.Single(summaries, row => row.Date == day);
+            Assert.Equal(3, summary.MealCount);
+            Assert.Equal(300, summary.TotalCalories);
+            Assert.Equal(["proteinsPerBase", "carbsPerBase", "fiberPerBase"], summary.UnknownNutrients);
+            Assert.Null(Assert.Single(summaries, row => row.Date != day).UnknownNutrients);
+        }
+    }
+
+    [RequiresDockerFact]
     public async Task DailyTotals_UseLocalHalfOpenDays_AndIgnorePageFiltersAndOtherUsers() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         foreach ((string zoneId, DateOnly day) in new (string, DateOnly)[] {
             ("UTC", new(2026, 1, 1)), ("Asia/Tbilisi", new(2026, 9, 22)),
             ("Asia/Kathmandu", new(2026, 1, 1)), ("Pacific/Kiritimati", new(2026, 1, 1)),
@@ -26,7 +163,6 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
             ("America/New_York", new(2026, 11, 1)), ("Europe/Berlin", new(2026, 3, 29)),
             ("Europe/Berlin", new(2026, 10, 25)), ("Australia/Lord_Howe", new(2026, 4, 5)),
         }) {
-            await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
             var user = User.Create($"daily-{Guid.NewGuid():N}@example.com", "hash");
             var other = User.Create($"other-{Guid.NewGuid():N}@example.com", "hash");
             var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);

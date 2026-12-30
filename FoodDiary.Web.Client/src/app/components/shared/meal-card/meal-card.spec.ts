@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiImagePreviewDialogData } from 'fd-ui-kit/image-preview-dialog/fd-ui-image-preview-dialog';
 import { type Observable, of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
@@ -73,6 +73,76 @@ async function setupMealCardAsync(): Promise<MealCardTestContext> {
 
     return { component, dialogService, el, fixture, translateService };
 }
+
+describe('MealCardComponent diary row', () => {
+    it('shows profile time across midnight and marks only incomplete nutrients', async () => {
+        const { fixture, el } = await setupMealCardAsync();
+        fixture.componentRef.setInput('meal', {
+            ...MOCK_MEAL,
+            date: '2028-02-29T21:30:00Z',
+            totalProteins: 0,
+            totalCarbs: 0,
+            unknownNutrients: ['proteinsPerBase', 'Fats'],
+            items: [{ product: { name: 'Toast' } }],
+        });
+        fixture.componentRef.setInput('diary', true);
+        fixture.componentRef.setInput('timeZoneId', 'Europe/Moscow');
+        fixture.detectChanges();
+        expect(el.querySelector('.stamp')?.textContent).toBe('00:30');
+        expect(el.querySelector('.name')?.textContent).toBe('Toast');
+        expect(el.querySelector('.calories strong')?.textContent).toBe('650');
+        expect(Array.from(el.querySelectorAll('.nutrients span'), item => item.textContent.trim())).toEqual([
+            'QUICK_MEAL.PROTEIN —',
+            'QUICK_MEAL.FAT ≈20',
+            'QUICK_MEAL.CARB 0',
+        ]);
+        fixture.componentRef.setInput('timeZoneId', 'UTC');
+        fixture.componentRef.setInput('meal', { ...MOCK_MEAL, date: '2028-02-29T21:30:00Z', unknownNutrients: ['caloriesPerBase'] });
+        fixture.detectChanges();
+        expect(el.querySelector('.stamp')?.textContent).toBe('21:30');
+        expect(el.querySelector('.calories strong')?.textContent).toBe('≈650');
+        expect(el.querySelector('.name')?.textContent).toBe(MOCK_MEAL.comment);
+    });
+
+    it('keeps open, photo preview, repeat and favorite actions separate in history', async () => {
+        const { fixture, component, el, dialogService } = await setupMealCardAsync();
+        fixture.componentRef.setInput('meal', { ...MOCK_MEAL, imageUrl: '/photo.jpg', isFavorite: true });
+        fixture.componentRef.setInput('diary', true);
+        fixture.componentRef.setInput('history', true);
+        fixture.componentRef.setInput('showAction', true);
+        const preview = vi.spyOn(dialogService, 'open');
+        const opened = vi.fn();
+        const toggled = vi.fn();
+        const repeated = vi.fn();
+        component.open.subscribe(opened);
+        component.favoriteToggle.subscribe(toggled);
+        component.action.subscribe(repeated);
+        fixture.detectChanges();
+        const repeat = el.querySelector('.history .repeat button');
+        const favorite = el.querySelector('.favorite button');
+        const image = el.querySelector('fd-meal-thumbnail [role="button"]');
+        const open = el.querySelector('.diary-open');
+        assert.instanceOf(repeat, HTMLButtonElement);
+        assert.instanceOf(favorite, HTMLButtonElement);
+        assert.instanceOf(image, HTMLElement);
+        assert.instanceOf(open, HTMLButtonElement);
+        expect(repeat.textContent).toContain('MEAL_CARD.REPEAT');
+        expect(favorite.getAttribute('aria-pressed')).toBe('true');
+        repeat.click();
+        favorite.click();
+        fixture.componentRef.setInput('favoriteLoading', true);
+        fixture.detectChanges();
+        expect(favorite.disabled).toBe(true);
+        favorite.click();
+        expect(repeated).toHaveBeenCalledOnce();
+        expect(toggled).toHaveBeenCalledOnce();
+        expect(opened).not.toHaveBeenCalled();
+        open.click();
+        image.click();
+        expect(preview).toHaveBeenCalledOnce();
+        expect(opened).toHaveBeenCalledOnce();
+    });
+});
 
 describe('MealCardComponent content', () => {
     it('should display calories', async () => {

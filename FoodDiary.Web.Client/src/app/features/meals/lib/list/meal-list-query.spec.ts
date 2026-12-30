@@ -6,6 +6,8 @@ import { readMealListQuery, writeMealListQuery } from './meal-list-query';
 describe('meal diary URL query', () => {
     it('round trips every filter including explicit zero and false without shifting the selected days', () => {
         const values = {
+            view: 'history',
+            search: 'Овсянка',
             page: '2',
             dateFrom: '2024-02-29',
             dateTo: '2024-03-01',
@@ -23,6 +25,8 @@ describe('meal diary URL query', () => {
 
     it('omits default state and keeps empty inputs distinct from zero', () => {
         expect(writeMealListQuery(readMealListQuery(convertToParamMap({ caloriesFrom: ' ', hasImage: 'unknown' })))).toEqual({
+            view: null,
+            search: null,
             page: null,
             dateFrom: null,
             dateTo: null,
@@ -47,6 +51,8 @@ describe('meal diary URL query', () => {
             }),
         );
         expect(query).toEqual({
+            history: false,
+            search: '',
             page: 1,
             dateRange: null,
             mealTypes: ['BREAKFAST'],

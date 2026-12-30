@@ -6,6 +6,7 @@ using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Results;
@@ -65,11 +66,100 @@ public partial class MealsFeatureTests {
         DeleteMealCommandHandler handler = DeleteMealHandler(repository);
 
         Result result = await handler.Handle(
-            new DeleteMealCommand(user.Id.Value, meal.Id.Value),
+            new DeleteMealCommand(user.Id.Value, meal.Id.Value) { ExpectedRevision = meal.GetEditRevision() },
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(meal, repository.DeletedMeal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DeleteMealCommandHandler_WhenRevisionIsMissingOrStale_LeavesEditedMealAsync(bool missing) {
+        var user = User.Create("delete-edited@example.com", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        meal.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(120));
+        var command = new DeleteMealCommand(user.Id.Value, meal.Id.Value) {
+            ExpectedRevision = missing ? null : meal.GetEditRevision(),
+        };
+        meal.AddRecipe(RecipeId.New(), RecipeServingQuantity.FromServings(0.5));
+        var repository = new SingleMealRepository(meal);
+
+        Result result = await DeleteMealHandler(repository).Handle(command, CancellationToken.None);
+
+        Assert.Equal(MealErrors.Changed(), ResultAssert.Failure(result));
+        Assert.Null(repository.DeletedMeal);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.3)]
+    [InlineData(5.25)]
+    [InlineData(double.NaN)]
+    public async Task RepeatMealCommandHandler_WhenServingsAreInvalid_DoesNotCreateMealAsync(double servings) {
+        var user = User.Create("repeat-amount@example.com", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        meal.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(80));
+        var repository = new SingleMealRepository(meal);
+        var command = new RepeatMealCommand(user.Id.Value, meal.Id.Value, meal.Date, MealType: null, servings);
+        RepeatMealCommandHandler handler = RepeatMealHandler(repository, new NoopMealNutritionService(), CreateCurrentUserAccessService(user));
+
+        Result<MealModel> result = await handler.Handle(command, CancellationToken.None);
+
+        Assert.Equal("Validation.Invalid", ResultAssert.Failure(result).Code);
+        Assert.Null(repository.LastAddedMeal);
+    }
+
+    [Fact]
+    public async Task RepeatMealCommandHandler_WhenScalingOverflows_DoesNotAddPartialMealAsync() {
+        var user = User.Create("repeat-overflow@example.com", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        meal.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(80));
+        meal.AddAiSession(imageAssetId: null, AiRecognitionSource.Photo, meal.Date, notes: null, [
+            MealAiItemData.Create("Rice", nameLocal: null, double.MaxValue, "g", 80, 1, 0, 16, 1, 0),
+        ]);
+        var repository = new SingleMealRepository(meal);
+        RepeatMealCommandHandler handler = RepeatMealHandler(repository, new NoopMealNutritionService(), CreateCurrentUserAccessService(user));
+
+        Result<MealModel> result = await handler.Handle(
+            new RepeatMealCommand(user.Id.Value, meal.Id.Value, meal.Date, MealType: null, Servings: 2),
+            CancellationToken.None);
+
+        Assert.Equal("Validation.Invalid", ResultAssert.Failure(result).Code);
+        Assert.Null(repository.LastAddedMeal);
+    }
+
+    [Fact]
+    public async Task RepeatMealCommandHandler_UsesSnapshotAndRejectsSubsequentEditsAsync() {
+        var user = User.Create("repeat-preview@example.com", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow, MealType.Lunch, "Private", "https://example.com/cover", ImageAssetId.New(), 1, 5);
+        MealItem product = meal.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(200));
+        product.ApplyProductSnapshot("Apple", imageUrl: null, MeasurementUnit.G, 100, 52, 1, 2, 3, 4, 0);
+        MealItem recipe = meal.AddRecipe(RecipeId.New(), RecipeServingQuantity.FromServings(1.5));
+        recipe.ApplyRecipeSnapshot("Pie", imageUrl: null, 3, 600, 8, 4, 20, 2, 0);
+        var repository = new SingleMealRepository(meal);
+        var command = new RepeatMealCommand(user.Id.Value, meal.Id.Value, meal.Date.AddDays(1), MealType: null, 1.25, meal.GetEditRevision());
+        RepeatMealCommandHandler handler = RepeatMealHandler(repository,
+            new MealNutritionService(new NoopProductLookupService(), new NoopRecipeLookupService()), CreateCurrentUserAccessService(user));
+
+        ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+        Meal copy = Assert.IsType<Meal>(repository.LastAddedMeal);
+        Assert.Multiple(
+            () => Assert.Equal(250, copy.Items.Single(item => item.IsProduct).Amount),
+            () => Assert.Equal(1.875, copy.Items.Single(item => item.IsRecipe).Amount),
+            () => Assert.Equal(505, copy.TotalCalories),
+            () => Assert.Equal(MealType.Lunch, copy.MealType),
+            () => Assert.Null(copy.Comment),
+            () => Assert.Null(copy.ImageUrl),
+            () => Assert.Null(copy.ImageAssetId),
+            () => Assert.Equal(0, copy.PreMealSatietyLevel),
+            () => Assert.Equal(0, copy.PostMealSatietyLevel),
+            () => Assert.Equal(command.ExpectedRevision, meal.GetEditRevision()));
+
+        meal.UpdateComment("Changed since preview");
+        Assert.Equal(MealErrors.Changed(), ResultAssert.Failure(await handler.Handle(command, CancellationToken.None)));
+        Assert.Same(copy, repository.LastAddedMeal);
     }
 
     [Theory]
@@ -125,7 +215,7 @@ public partial class MealsFeatureTests {
     }
 
     [Fact]
-    public async Task RepeatMealCommandHandler_WithAiAndManualNutrition_CopiesFullMeal() {
+    public async Task RepeatMealCommandHandler_WithAiAndManualNutrition_ScalesFoodOnly() {
         var user = User.Create("repeat-ai-meal@example.com", "hash");
         var staleMealImageAssetId = ImageAssetId.New();
         var aiImageAssetId = ImageAssetId.New();
@@ -142,6 +232,7 @@ public partial class MealsFeatureTests {
             notes: "photo",
             items: [
                 MealAiItemData.Create("Pasta", "Паста", 250, "g", 420, 14, 8, 72, 4, 0),
+                MealAiItemData.Create("Toast", "Тост", 20, "g", 75, 4, 1, 12, 2, 0, resolution: MealAiItemResolution.Rejected),
             ]);
         sourceMeal.ApplyNutrition(new MealNutritionUpdate(
             TotalCalories: 430,
@@ -165,20 +256,31 @@ public partial class MealsFeatureTests {
             CreateCurrentUserAccessService(user));
 
         Result<MealModel> result = await handler.Handle(
-            new RepeatMealCommand(user.Id.Value, sourceMeal.Id.Value, new DateTime(2026, 3, 27, 19, 30, 0, DateTimeKind.Utc), MealType.Dinner.ToString()),
+            new RepeatMealCommand(user.Id.Value, sourceMeal.Id.Value, new DateTime(2026, 3, 27, 19, 30, 0, DateTimeKind.Utc),
+                MealType.Dinner.ToString(), Servings: 0.5),
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.NotNull(repository.LastAddedMeal);
-        Assert.Single(repository.LastAddedMeal.AiSessions);
-        Assert.Single(repository.LastAddedMeal.AiSessions.Single().Items);
-        Assert.Equal("Pasta", repository.LastAddedMeal.AiSessions.Single().Items.Single().NameEn);
-        Assert.Equal(aiImageAssetId, repository.LastAddedMeal.AiSessions.Single().ImageAssetId);
-        Assert.Null(repository.LastAddedMeal.ImageUrl);
-        Assert.Null(repository.LastAddedMeal.ImageAssetId);
-        Assert.False(repository.LastAddedMeal.IsNutritionAutoCalculated);
-        Assert.Equal(430, repository.LastAddedMeal.TotalCalories);
-        Assert.Equal(430, repository.LastAddedMeal.ManualCalories);
+        MealAiSession session = Assert.Single(repository.LastAddedMeal.AiSessions);
+        MealAiItem item = Assert.Single(session.Items);
+        Assert.Multiple(
+            () => Assert.Equal("Pasta", item.NameEn),
+            () => Assert.Equal(125, item.Amount),
+            () => Assert.Equal(210, item.Calories),
+            () => Assert.Equal(7, item.Proteins),
+            () => Assert.Equal(4, item.Fats),
+            () => Assert.Equal(36, item.Carbs),
+            () => Assert.Equal(2, item.Fiber),
+            () => Assert.Null(session.ImageAssetId),
+            () => Assert.Null(session.Notes),
+            () => Assert.Equal(repository.LastAddedMeal.Date, session.RecognizedAtUtc),
+            () => Assert.Null(repository.LastAddedMeal.ImageUrl),
+            () => Assert.Null(repository.LastAddedMeal.ImageAssetId),
+            () => Assert.False(repository.LastAddedMeal.IsNutritionAutoCalculated),
+            () => Assert.Equal(215, repository.LastAddedMeal.TotalCalories),
+            () => Assert.Equal(215, repository.LastAddedMeal.ManualCalories),
+            () => Assert.Equal(7.5, repository.LastAddedMeal.TotalProteins));
     }
 
     [Fact]

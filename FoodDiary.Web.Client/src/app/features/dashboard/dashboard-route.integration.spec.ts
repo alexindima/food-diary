@@ -127,7 +127,7 @@ async function renderDashboardAsync(
             provideTranslateTesting(),
             provideHttpClient(),
             provideHttpClientTesting(),
-            ...dashboardBoundaryProviders(options.realMealComposer),
+            ...dashboardBoundaryProviders(options.realMealComposer, initialSnapshot?.meals.items),
             ...(options.realHydration === true ? [{ provide: HYDRATION_ACTIONS, useExisting: HydrationService }] : []),
             { provide: CALORIE_GOAL_ACTIONS, useValue: { updateGoals: updateGoal } },
             {
@@ -184,9 +184,9 @@ async function renderDashboardAsync(
     };
 }
 
-function dashboardBoundaryProviders(isPremium = false): Provider[] {
+function dashboardBoundaryProviders(isPremium = false, meals: Meal[] = []): Provider[] {
     return [
-        { provide: MEAL_ACTIONS, useValue: {} },
+        { provide: MEAL_ACTIONS, useValue: { getById: (id: string) => of(meals.find(meal => meal.id === id) ?? null) } },
         { provide: FAVORITE_MEAL_ACTIONS, useValue: {} },
         { provide: HYDRATION_ACTIONS, useValue: {} },
         { provide: AuthService, useValue: { isAuthenticated: signal(true), isPremium: signal(isPremium), getUserId: (): null => null } },
@@ -2025,7 +2025,13 @@ describe('Dashboard native meal navigation', () => {
         await vi.waitFor(() => {
             const url = router.parseUrl(router.url);
             expect(url.root.children['primary']?.segments.map(segment => segment.path)).toEqual(['meals', 'add']);
-            expect(url.queryParams).toEqual({ mealType: 'BREAKFAST', manual: '1' });
+            expect(url.queryParams).toEqual({
+                mealType: 'BREAKFAST',
+                manual: '1',
+                dateFrom: DASHBOARD_DATE,
+                dateTo: DASHBOARD_DATE,
+                mealAt: new Date(`${DASHBOARD_DATE}T12:00:00`).toISOString(),
+            });
         });
     });
 });

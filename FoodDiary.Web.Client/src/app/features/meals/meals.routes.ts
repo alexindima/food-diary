@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 
+import { MEAL_PLAN_PROVIDERS } from '../../composition/meal-plan.providers';
 import { editorUnsavedChangesGuard } from '../../shared/forms/editor-unsaved-changes.guard';
 import { healthConsentGuard } from '../../shared/privacy/health-consent.guard';
 import { MealContainerComponent } from './pages/container/meal-container';
@@ -13,6 +14,7 @@ const routes: Routes = [
             {
                 path: '',
                 canActivate: [healthConsentGuard],
+                providers: [...MEAL_PLAN_PROVIDERS],
                 loadComponent: async () => import('./pages/list/meal-list').then(m => m.MealListComponent),
             },
             {

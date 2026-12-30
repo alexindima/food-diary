@@ -477,6 +477,52 @@ describe('Dashboard writes on teardown', () => {
 });
 
 describe('Dashboard meal details', () => {
+    it('shows the full record before confirming deletion of a revisionless preview', async () => {
+        const { facade } = setupFacade();
+        const current = { ...createMeal(), comment: 'Edited since preview', revision: 'shown' };
+        const service = TestBed.inject(MealService);
+        const read = vi.spyOn(service, 'getById').mockReturnValue(of(current));
+        const remove = vi.spyOn(service, 'deleteById').mockReturnValue(of(undefined));
+        mockMealDialog({ action: 'Delete', id: current.id });
+
+        await facade.openMealDetailsAsync(current.id, { ...createMeal(), revision: null });
+
+        expect(read).toHaveBeenCalledExactlyOnceWith(current.id);
+        expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).toHaveBeenCalledWith(
+            expect.any(Function),
+            expect.objectContaining({ data: current }),
+        );
+        expect(remove).toHaveBeenCalledExactlyOnceWith(current.id, 'shown');
+    });
+
+    it('does not offer stale actions when the full record is unavailable', async () => {
+        const { facade } = setupFacade();
+        const meal = { ...createMeal(), revision: undefined };
+        vi.spyOn(TestBed.inject(MealService), 'getById').mockReturnValue(of(null));
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        await facade.openMealDetailsAsync(meal.id, meal);
+        expect(open).not.toHaveBeenCalled();
+        expect(error).toHaveBeenCalledWith('ERRORS.LOAD_FAILED_TITLE');
+    });
+
+    it('ignores a detail response after switching to another day', async () => {
+        const { facade } = setupFacade();
+        const meal = createMeal();
+        const read = new Subject<Meal>();
+        vi.spyOn(TestBed.inject(MealService), 'getById').mockReturnValue(read);
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        const pending = facade.openMealDetailsAsync(meal.id, { ...meal, revision: null });
+        const next = new Date(facade.selectedDate());
+        next.setDate(next.getDate() + 1);
+        facade.setSelectedDate(next);
+        read.next(meal);
+        await pending;
+        expect(open).not.toHaveBeenCalled();
+    });
+});
+
+describe('Dashboard meal detail navigation', () => {
     it('opens a full-day source meal that is absent from the dashboard preview', async () => {
         const { facade } = setupFacade();
         const meal = createMeal();
@@ -497,6 +543,7 @@ describe('Dashboard meal details', () => {
         const { facade, snapshot } = setupFacade();
         const meal = {
             id: entityId<'meal'>('meal-details'),
+            revision: 'shown',
             date: utcInstant('2026-03-15'),
             totalCalories: 100,
             totalProteins: 0,
@@ -947,7 +994,7 @@ describe('DashboardFacade meal mutations (1)', () => {
             expect(vi.spyOn(meals, 'repeat')).toHaveBeenCalledWith('meal-1', expect.any(String), expect.any(String));
             expect(vi.spyOn(meals, 'deleteById')).not.toHaveBeenCalled();
         } else {
-            expect(vi.spyOn(meals, 'deleteById')).toHaveBeenCalledWith('meal-1');
+            expect(vi.spyOn(meals, 'deleteById')).toHaveBeenCalledWith('meal-1', 'dashboard-revision');
             expect(vi.spyOn(meals, 'repeat')).not.toHaveBeenCalled();
         }
         expect(vi.spyOn(TestBed.inject(NutritionDataInvalidationService), 'reportMealMutation')).toHaveBeenCalledTimes(1);
@@ -1168,6 +1215,7 @@ describe('DashboardFacade view data (2)', () => {
 function createMeal(): Meal {
     return {
         id: entityId<'meal'>('meal-1'),
+        revision: 'dashboard-revision',
         date: utcInstant('2026-03-15'),
         totalCalories: 100,
         totalProteins: 0,
@@ -2074,7 +2122,7 @@ function setupFacade(user: () => { timeZoneId: string } | null = () => null): {
             { provide: UserFacade, useValue: { user } },
             { provide: NavigationService, useValue: { navigateToMealEditAsync: vi.fn() } },
             NutritionDataInvalidationService,
-            { provide: MealService, useValue: { repeat: vi.fn(), deleteById: vi.fn() } },
+            { provide: MealService, useValue: { getById: vi.fn(), repeat: vi.fn(), deleteById: vi.fn() } },
             { provide: FavoriteMealService, useValue: { add: vi.fn(), remove: vi.fn(), getLookupPage: vi.fn() } },
             FdUiToastService,
             { provide: DashboardService, useValue: dashboardService },

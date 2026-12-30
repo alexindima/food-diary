@@ -9,4 +9,5 @@ public sealed record MealOverviewHttpResponse(
     IReadOnlyList<FavoriteMealHttpResponse> FavoriteItems,
     int FavoriteTotalCount) {
     public IReadOnlyList<MealDaySummaryHttpResponse> DaySummaries { get; init; } = [];
+    public IReadOnlyList<DateOnly> DatesWithMeals { get; init; } = [];
 }

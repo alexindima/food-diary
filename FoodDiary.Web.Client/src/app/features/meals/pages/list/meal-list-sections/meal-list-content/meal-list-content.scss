@@ -1,0 +1,10 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.meal-list__pagination {
+    display: block;
+    margin-top: var(--fd-space-lg);
+}

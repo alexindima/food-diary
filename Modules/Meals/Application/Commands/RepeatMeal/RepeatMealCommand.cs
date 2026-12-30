@@ -9,6 +9,8 @@ public record RepeatMealCommand(
     Guid? UserId,
     Guid MealId,
     DateTime TargetDate,
-    string? MealType) : ICommand<Result<MealModel>>, IUserRequest, IIdempotentAtomicCommand {
+    string? MealType,
+    double Servings = 1,
+    string? ExpectedRevision = null) : ICommand<Result<MealModel>>, IUserRequest, IIdempotentAtomicCommand {
     public AtomicOperation? Operation { get; init; }
 }

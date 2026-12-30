@@ -10,4 +10,5 @@ public sealed record MealOverviewModel(
     IReadOnlyList<MealFavoriteMealModel> FavoriteItems,
     int FavoriteTotalCount) {
     public IReadOnlyList<MealDaySummary> DaySummaries { get; init; } = [];
+    public IReadOnlyList<DateOnly> DatesWithMeals { get; init; } = [];
 }

@@ -1,0 +1,18 @@
+<div class="rows">
+    @for (row of rows(); track row.meal.id) {
+        @let meal = row.meal;
+        <fd-meal-card
+            class="meal-card"
+            [meal]="meal"
+            [diary]="true"
+            [history]="history()"
+            [timeZoneId]="timeZoneId()"
+            [showAction]="true"
+            [actionAriaLabel]="'MEAL_CARD.REPEAT' | translate"
+            [favoriteLoading]="row.favoriteLoading"
+            (action)="mealRepeated.emit(meal)"
+            (open)="mealOpened.emit(meal)"
+            (favoriteToggle)="mealFavoriteToggle.emit(meal)"
+        />
+    }
+</div>

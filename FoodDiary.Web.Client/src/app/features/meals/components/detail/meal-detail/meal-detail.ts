@@ -8,7 +8,6 @@ import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.
 import { FdUiDialogHeaderDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-header.directive';
 
 import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
-import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
 import type { Meal } from '../../../../../shared/models/meal.data';
 import { ChartColorsService } from '../../../../../shared/theme/chart-colors.service';
 import { MealDetailFacade } from '../../../lib/detail/meal-detail.facade';
@@ -19,7 +18,6 @@ import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-s
     selector: 'fd-meal-detail',
     imports: [
         TranslatePipe,
-        UserDateTimePipe,
         FdUiHintDirective,
         FdUiDialogComponent,
         FdUiDialogFooterDirective,
@@ -38,6 +36,7 @@ export class MealDetailComponent {
     private readonly translate = inject(TranslateService);
     private readonly mealDetailFacade = inject(MealDetailFacade);
 
+    protected readonly dateLabel = computed(() => this.mealDetailFacade.dateLabel(this.meal));
     protected readonly isFavorite = this.mealDetailFacade.isFavorite;
     protected readonly isFavoriteLoading = this.mealDetailFacade.isFavoriteLoading;
     protected readonly favoriteIcon = this.mealDetailFacade.favoriteIcon;

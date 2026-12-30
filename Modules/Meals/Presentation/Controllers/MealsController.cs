@@ -68,6 +68,7 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
     [HttpPost("{id:guid}/repeat")]
     [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<MealHttpResponse>(StatusCodes.Status201Created)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Repeat(Guid id, [FromCurrentUser] Guid userId, [FromBody] RepeatMealHttpRequest request) =>
@@ -79,8 +80,10 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> Delete(Guid id, [FromCurrentUser] Guid userId) =>
-        HandleNoContent(id.ToDeleteCommand(userId));
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Delete(Guid id, [FromCurrentUser] Guid userId, [FromQuery, BindRequired] string expectedRevision) =>
+        HandleNoContent(id.ToDeleteCommand(userId, expectedRevision));
 
 }
