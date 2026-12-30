@@ -1,26 +1,58 @@
-<article class="public-article">
-    @let baseKey = publicPageKey();
-    <header class="public-article__intro">
-        <span class="public-article__eyebrow">{{ `${baseKey}.EYEBROW` | translate }}</span>
-        <h1>{{ `${baseKey}.TITLE` | translate }}</h1>
-        <p class="public-article__lead">{{ `${baseKey}.DESCRIPTION` | translate }}</p>
-        @if (isContact()) {
-            <a class="public-article__contact" [href]="`mailto:${supportEmail}`">{{ supportEmail }}</a>
-        } @else {
-            <fd-ui-button variant="primary" size="lg" [routerLink]="home" [queryParams]="{ auth: 'register' }">
-                {{ `${baseKey}.ACTION` | translate }}
-            </fd-ui-button>
-        }
+@let key = publicPageKey();
+@let preview = article().preview;
+<article>
+    <header class="hero">
+        <div class="hero-grid">
+            <div>
+                <p class="label">{{ `${key}.EYEBROW` | translate }}</p>
+                <h1>
+                    {{ `${key}.HEADLINE` | translate }} <span>{{ `${key}.ACCENT` | translate }}</span>
+                </h1>
+                <p class="lead">{{ `${key}.DESCRIPTION` | translate }}</p>
+                @if (key === 'PUBLIC_PAGES.CONTACT') {
+                    <div class="subjects fd-row fd-wrap fd-gap-sm">
+                        @for (subject of subjects; track subject.title) {
+                            <a class="fd-inline-center fd-gap-xs" [href]="`mailto:${supportEmail}?subject=${(subject.title | translate)}`">
+                                {{ subject.label | translate }}<fd-ui-icon name="chevron_right" size="sm" />
+                            </a>
+                        }
+                    </div>
+                    <a class="email fd-inline-center fd-gap-sm" [href]="`mailto:${supportEmail}`">
+                        <fd-ui-icon name="mail" size="lg" />
+                        <span>{{ supportEmail }}</span>
+                    </a>
+                    <div class="copy-email fd-row fd-align-center fd-gap-sm fd-wrap">
+                        <fd-ui-button variant="secondary" fill="outline" icon="content_copy" (click)="copyEmailAsync()">{{
+                            'PUBLIC_PAGES.CONTACT.COPY' | translate
+                        }}</fd-ui-button>
+                        <span role="status">{{ feedback() | translate }}</span>
+                    </div>
+                } @else {
+                    <div class="start fd-row fd-align-center fd-wrap fd-gap-md">
+                        <fd-ui-button variant="primary" size="lg" fdPublicAuth="register">
+                            {{ `${key}.ACTION` | translate }}
+                        </fd-ui-button>
+                        <a
+                            class="steps-link fd-inline-center fd-gap-xs"
+                            [hidden]="key !== 'PUBLIC_PAGES.DIARY_GUIDE'"
+                            [attr.href]="key === 'PUBLIC_PAGES.DIARY_GUIDE' ? stepsLink : null"
+                        >
+                            {{ 'PUBLIC_PAGES.DIARY_GUIDE.STEPS_LINK' | translate }}
+                            <fd-ui-icon name="expand_more" size="sm" />
+                        </a>
+                    </div>
+                }
+                <p class="hint">{{ `${key}.HINT` | translate }}</p>
+            </div>
+            @if (preview.kind === 'calculator') {
+                <fd-recipe-calculator />
+            } @else {
+                <fd-public-article-preview [baseKey]="key" [preview]="preview" [prices]="publicPremiumPrices" />
+            }
+        </div>
     </header>
-
-    @if (isPricing()) {
-        <section class="public-article__next" aria-labelledby="public-pricing-title">
-            <h2 id="public-pricing-title">{{ 'PUBLIC_PAGES.PRICING.PRICE_TITLE' | translate }}</h2>
-            <p>{{ 'PUBLIC_PAGES.PRICING.MONTHLY_PRICE' | translate: { price: publicPremiumPrices.monthly } }}</p>
-            <p>{{ 'PUBLIC_PAGES.PRICING.YEARLY_PRICE' | translate: { price: publicPremiumPrices.yearly } }}</p>
-            <p>{{ 'PUBLIC_PAGES.PRICING.AVAILABILITY_TEXT' | translate }}</p>
-        </section>
-        <div class="public-article__table-wrap">
+    <div class="content">
+        @if (key === 'PUBLIC_PAGES.PRICING') {
             <table>
                 <caption>
                     {{
@@ -31,7 +63,7 @@
                     <tr>
                         <th scope="col">{{ 'PUBLIC_PAGES.PRICING.COMPARISON.FEATURE' | translate }}</th>
                         <th scope="col">{{ 'PUBLIC_PAGES.PRICING.COMPARISON.FREE' | translate }}</th>
-                        <th scope="col">Premium</th>
+                        <th scope="col">{{ 'PUBLIC_PAGES.PRICING.COMPARISON.PREMIUM' | translate }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -44,20 +76,14 @@
                     }
                 </tbody>
             </table>
-        </div>
-    }
-
-    <div class="public-article__sections">
-        @for (section of sections(); track section) {
-            <fd-ui-card>
-                <h2>{{ `${section}.TITLE` | translate }}</h2>
-                <p>{{ `${section}.TEXT` | translate }}</p>
-            </fd-ui-card>
         }
+        <fd-public-article-reading [publicPageKey]="key" />
+        <aside class="next fd-row fd-wrap fd-align-center fd-justify-between fd-gap-md">
+            <p>{{ `${key}.NEXT` | translate }}</p>
+            <a [routerLink]="nextPath()">
+                {{ `${key}.LINK` | translate }}
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </a>
+        </aside>
     </div>
-
-    <aside class="public-article__next">
-        <p>{{ `${baseKey}.NEXT` | translate }}</p>
-        <a [routerLink]="pricingPath">{{ 'PUBLIC_SITE.NAV.PRICING' | translate }}</a>
-    </aside>
 </article>

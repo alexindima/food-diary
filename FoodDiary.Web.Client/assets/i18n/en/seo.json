@@ -1,2346 +1,1845 @@
 {
     "NUTRITION_DIARY_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Online food diary and food tracker",
-        "SUBTITLE": "Record meals in your online food tracker, see calories and macros for each portion, and return to your meal history whenever you need it.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Calories and macros",
-            "PLANNING": "Meal planning",
-            "PROGRESS": "Progress tracking"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "A day in your food diary",
-            "TEXT": "Breakfast, lunch, dinner and snacks stay together, with their quantities and nutrition totals.",
-            "ITEMS": {
-                "FIRST": "Choose foods or a saved recipe for breakfast.",
-                "SECOND": "Enter the amount you ate and check the meal totals.",
-                "THIRD": "Reopen the day later to review meals, notes and daily totals.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Online food diary",
+        "TITLE": "What did you",
+        "ACCENT": "eat today?",
+        "SUBTITLE": "Log breakfast, lunch and dinner. Swap the salmon bowl for soup to see how it changes your daily totals.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Swap lunch",
+        "EXAMPLE": {
+            "TITLE": "A day in your diary",
+            "TEXT": "Use the arrows to swap meals. The plus and minus signs show the change from the original menu."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Record what you eat, see calories and macros for each meal, and return to your meal history whenever you need it.",
             "ITEMS": {
                 "MEAL_LOGGING": {
-                    "TITLE": "Log meals without rebuilding the same entries",
-                    "TEXT": "Choose foods and amounts, or add a saved recipe. Keep separate entries for meals and snacks."
+                    "TITLE": "Food and portion logging"
                 },
                 "CALORIES": {
-                    "TITLE": "See calories and macros as you log",
-                    "TEXT": "See calories, protein, fat and carbohydrates for the recorded portions and the whole day."
+                    "TITLE": "Calorie totals"
                 },
                 "PLANNING": {
-                    "TITLE": "Plan meals before hunger makes the decision",
-                    "TEXT": "Prepare future meals in a meal plan, then use the diary to record what you actually ate."
+                    "TITLE": "Meal planning"
                 },
                 "PROGRESS": {
-                    "TITLE": "Review long-term nutrition and body trends",
-                    "TEXT": "Open nutrition statistics and your weight or waist history to review changes over time."
+                    "TITLE": "Daily summaries"
                 },
                 "DIETOLOGIST": {
-                    "TITLE": "Keep nutrition professional collaboration inside the app",
-                    "TEXT": "Invite your own nutrition professional and choose which categories they can access. You can change access later."
+                    "TITLE": "Dietitian access"
                 },
                 "FASTING": {
-                    "TITLE": "Add focused routines such as fasting",
-                    "TEXT": "Record fasting sessions separately while keeping your meals in the same account."
+                    "TITLE": "Fasting history"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start using the food diary in three steps",
-            "SUBTITLE": "The core routine is simple enough for daily use but still supports more advanced planning and review.",
+            "TITLE": "Start with breakfast",
+            "SUBTITLE": "If you make the same breakfast most mornings, save the recipe once. Tomorrow, just enter how much you had.",
             "ITEMS": {
                 "ACCOUNT": {
-                    "TITLE": "Create your account",
-                    "TEXT": "Set up your profile so your diary, goals, and progress stay synchronized over time."
+                    "TITLE": "Choose a meal",
+                    "TEXT": "Open the date you want and add breakfast."
                 },
                 "LOG": {
-                    "TITLE": "Log meals and build your day",
-                    "TEXT": "Add products, recipes, and portions while keeping nutrition totals visible across the day."
+                    "TITLE": "Enter a portion",
+                    "TEXT": "Find a food or recipe and enter how much you ate."
                 },
                 "REVIEW": {
-                    "TITLE": "Review trends and adjust your routine",
-                    "TEXT": "Use weekly summaries, body metrics, and nutrition charts to see what is actually working."
+                    "TITLE": "Check your totals",
+                    "TEXT": "See the day at a glance or open an individual entry."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Food diary FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "APP_SCOPE": {
-                    "QUESTION": "Do I need an account?",
-                    "ANSWER": "Yes. An account saves your personal meal history and settings. The public examples can be viewed without signing up."
+                    "QUESTION": "What can I log for free?",
+                    "ANSWER": "You can enter foods, drinks and recipes by hand for free. Photo, text and voice recognition are part of Premium."
                 },
                 "CALORIES": {
-                    "QUESTION": "Can I use the diary without AI?",
-                    "ANSWER": "Yes. You can add foods, recipes and portions manually for free. AI recognition requires Premium."
+                    "QUESTION": "Where do the calories come from?",
+                    "ANSWER": "Food Diary uses the nutrition information for each food and the quantity you enter. Homemade meals use the ingredients and number of servings in your recipe."
                 },
                 "PLANNING": {
-                    "QUESTION": "Can I correct a meal later?",
-                    "ANSWER": "Yes. Reopen the meal to change foods, amounts or notes; then check its updated nutrition totals."
+                    "QUESTION": "Does tomorrow’s plan go into my diary automatically?",
+                    "ANSWER": "Your meal plan and diary stay separate. After you eat, log the portion you actually had."
                 },
                 "DIETOLOGIST": {
-                    "QUESTION": "Does sharing give a specialist access to everything?",
-                    "ANSWER": "You choose the categories to share. Review the permissions when inviting a specialist and change or revoke access later."
+                    "QUESTION": "Who can see my entries?",
+                    "ANSWER": "Your diary is private. You can invite your own dietitian and choose which sections to share."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who an online food diary is for",
-            "SUBTITLE": "Record what you eat, see calories and macros for each meal, and return to your meal history whenever you need it.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People starting food tracking",
-                    "TEXT": "You can begin with simple food entries, then add calories, macros, and goals over time."
-                },
-                "SECOND": {
-                    "TITLE": "People who want context",
-                    "TEXT": "Meals, recipes, weight, waist, and plans stay connected."
-                },
-                "THIRD": {
-                    "TITLE": "People who plan nutrition ahead",
-                    "TEXT": "The diary can work together with meal plans and shopping lists."
-                },
-                "FOURTH": {
-                    "TITLE": "People working with a specialist",
-                    "TEXT": "Selected data can be shared with a nutrition professional without manual reports."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "A day in your food diary",
-            "TEXT": "Breakfast, lunch, dinner and snacks stay together, with their quantities and nutrition totals.",
-            "FIRST": "Choose foods or a saved recipe for breakfast.",
-            "SECOND": "Enter the amount you ate and check the meal totals.",
-            "THIRD": "Reopen the day later to review meals, notes and daily totals."
+            "TITLE": "What was your last meal?",
+            "SUBTITLE": "Add it to your diary. Create an account to keep your entries.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "CALORIE_COUNTER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Calorie tracker for meals and daily totals",
-        "SUBTITLE": "Food Diary tracks calories and macros. Log foods and portions to see your daily calorie total and compare it with the target you set.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Daily calories",
-            "PLANNING": "Target tracking",
-            "PROGRESS": "Weekly trends"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Count the portion you actually ate",
-            "TEXT": "Food amounts matter: an entry for a whole package and an entry for half of it should describe different portions.",
-            "ITEMS": {
-                "FIRST": "Choose the food and check its nutrition basis, such as per 100 g.",
-                "SECOND": "Enter the amount eaten in the appropriate unit.",
-                "THIRD": "Check the meal total and the daily total before saving.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Calorie counter",
+        "TITLE": "How many calories",
+        "ACCENT": "in a serving?",
+        "SUBTITLE": "This salmon bowl has 168 calories per 100 g. Enter your serving weight to see the calories, protein, fat and carbs in your portion.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Adjust the weight",
+        "EXAMPLE": {
+            "TITLE": "Calories per serving",
+            "TEXT": "Enter whole grams or adjust the weight in 150 g steps. Calories are rounded to the nearest whole number."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Add foods and portions, see your daily calorie total, and compare it with the target you set. Protein, fat and carbs are shown alongside calories.",
             "ITEMS": {
                 "DAILY_LOG": {
-                    "TITLE": "Track calories as you build the day",
-                    "TEXT": "Keep calorie entries attached to breakfast, lunch, dinner or a snack so you can revisit the meal."
+                    "TITLE": "Daily calorie log"
                 },
                 "MACROS": {
-                    "TITLE": "Keep macros next to calories",
-                    "TEXT": "Review protein, fat and carbs as well as calories. A single calorie number does not describe every nutrient."
+                    "TITLE": "Protein, fat and carbs"
                 },
                 "GOALS": {
-                    "TITLE": "Measure intake against your targets",
-                    "TEXT": "Set your daily targets in Goals and compare them with logged intake. Targets can be changed."
+                    "TITLE": "Personal targets"
                 },
                 "RECIPES": {
-                    "TITLE": "Reuse products and recipes",
-                    "TEXT": "Save your regular foods and recipes to select them again on another day."
+                    "TITLE": "Recipe calculations"
                 },
                 "PROGRESS": {
-                    "TITLE": "Review calorie trends over time",
-                    "TEXT": "Choose a period in Statistics to review calorie totals across several days."
+                    "TITLE": "Nutrition history"
                 },
                 "COACHING": {
-                    "TITLE": "Share structured data with a nutrition professional",
-                    "TEXT": "Share selected meal and statistics categories with your own nutrition professional if you want their review."
+                    "TITLE": "Dietitian access"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start using the calorie counter in three steps",
-            "SUBTITLE": "The daily flow stays simple, but it scales into a more complete nutrition routine when you need it.",
+            "TITLE": "One recipe, different portions",
+            "SUBTITLE": "This bowl has 168 kcal per 100 g. If you have 150 g, the diary counts 252 kcal.",
             "ITEMS": {
                 "TARGETS": {
-                    "TITLE": "Set calorie and macro targets",
-                    "TEXT": "Define the daily range you want to follow, so your numbers have context from the start."
+                    "TITLE": "Find your food",
+                    "TEXT": "Choose an existing item or add a food from its label."
                 },
                 "LOG": {
-                    "TITLE": "Log meals throughout the day",
-                    "TEXT": "Add foods, recipes, and portions while watching totals update in real time."
+                    "TITLE": "Check the weight",
+                    "TEXT": "If the label lists values per 100 g, enter the weight of the portion you ate."
                 },
                 "REVIEW": {
-                    "TITLE": "Review trends and adjust",
-                    "TEXT": "Use daily and weekly summaries to see whether your routine actually matches your targets."
+                    "TITLE": "Compare totals",
+                    "TEXT": "Check the calories for one meal or the entire day."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Calorie counter FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "SCOPE": {
-                    "QUESTION": "Is the calorie counter free?",
-                    "ANSWER": "Manual food and recipe entry with calorie and macro totals is available on the free plan. Photo, text and voice recognition require Premium."
+                    "QUESTION": "Do I need to do the maths?",
+                    "ANSWER": "No. Enter an amount and the diary calculates the calories using the food’s nutrition information."
                 },
                 "MACROS": {
-                    "QUESTION": "Where do calorie values come from?",
-                    "ANSWER": "They come from the food or recipe selected for the entry and its nutrition data. Check the basis and quantity; AI estimates should be reviewed before applying."
+                    "QUESTION": "Where can I see macros?",
+                    "ANSWER": "Protein, fat and carbs appear alongside calories in your meal and daily summaries."
                 },
                 "WEIGHT_LOSS": {
-                    "QUESTION": "Can I change the portion?",
-                    "ANSWER": "Yes. Enter the amount you ate rather than the package amount, and check the recalculated totals."
+                    "QUESTION": "Can I use it without a weight loss goal?",
+                    "ANSWER": "Yes. You can simply record meals and review your daily totals."
                 },
                 "GOALS": {
-                    "QUESTION": "Does the app guarantee weight loss?",
-                    "ANSWER": "No. The tracker records intake and progress. It does not guarantee a particular weight change or replace professional advice."
+                    "QUESTION": "What happens if I change my goal?",
+                    "ANSWER": "The target you compare your totals with changes. The calorie count of your meals stays the same."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the calorie counter is for",
-            "SUBTITLE": "Add foods and portions, see your daily calorie total, and compare it with the target you set. Protein, fat and carbs are shown alongside calories.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People tracking daily calories",
-                    "TEXT": "Daily totals stay visible next to breakfast, lunch, dinner, and snacks."
-                },
-                "SECOND": {
-                    "TITLE": "People tracking macros",
-                    "TEXT": "Protein, fat, and carbs appear alongside calories."
-                },
-                "THIRD": {
-                    "TITLE": "People comparing intake with goals",
-                    "TEXT": "Goals show whether the day matches your chosen direction."
-                },
-                "FOURTH": {
-                    "TITLE": "People who want less manual entry",
-                    "TEXT": "Saved foods and recipes make repeat tracking faster."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Count the portion you actually ate",
-            "TEXT": "Food amounts matter: an entry for a whole package and an entry for half of it should describe different portions.",
-            "FIRST": "Choose the food and check its nutrition basis, such as per 100 g.",
-            "SECOND": "Enter the amount eaten in the appropriate unit.",
-            "THIRD": "Check the meal total and the daily total before saving."
+            "TITLE": "Add your first dish",
+            "SUBTITLE": "Manual food logging and calorie counting are free.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "MEAL_PLANNER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Weekly meal planner with recipes and shopping lists",
-        "SUBTITLE": "Choose meals for upcoming days, reuse saved recipes and prepare a shopping list from your plan.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Weekly plans",
-            "PLANNING": "Shopping lists",
-            "PROGRESS": "Routine support"
+        "EYEBROW": "Weekly meal planner",
+        "TITLE": "Weekly meal planner",
+        "TITLE_ACCENT": "with a shopping list",
+        "SUBTITLE": "Choose meals and set your servings. Food Diary adds up the ingredients you’ll need for the week.",
+        "PRIMARY_ACTION": "Create my meal plan",
+        "ACCOUNT": "Sign up to save your own menu.",
+        "DEMO": {
+            "EXAMPLE": "Try it without signing up",
+            "TITLE": "3 dinners from a weekly plan",
+            "LESS": "Decrease servings",
+            "MORE": "Increase servings",
+            "SERVINGS": {
+                "ONE": "{{count}} serving",
+                "FEW": "{{count}} servings",
+                "MANY": "{{count}} servings"
+            },
+            "SHOPPING": "Shopping list",
+            "BACK": "Back to the menu",
+            "SWAP": "Swap dinner for {{day}}",
+            "SWAP_HINT": "Try swapping a dish",
+            "CHECK_HINT": "Check off an item when you have enough for all three dinners.",
+            "DAYS": {
+                "MONDAY": "Monday",
+                "WEDNESDAY": "Wednesday",
+                "FRIDAY": "Friday"
+            },
+            "DISHES": {
+                "BOWL": "Salmon and quinoa bowl",
+                "SOUP": "Chicken soup",
+                "SALAD": "Chicken and avocado salad",
+                "YOGURT": "Greek yogurt with granola"
+            },
+            "GRAMS": "{{count}} g",
+            "FOODS": {
+                "SALMON": "Salmon",
+                "QUINOA": "Quinoa",
+                "AVOCADO": "Avocado",
+                "CUCUMBER": "Cucumbers",
+                "TOMATO": "Tomatoes",
+                "CHICKEN": "Chicken breast",
+                "POTATO": "Potatoes",
+                "CARROT": "Carrots",
+                "HERBS": "Fresh herbs",
+                "YOGURT": "Yogurt",
+                "GRANOLA": "Granola"
+            },
+            "MIN": "Choose at least one serving.",
+            "MAX": "Try up to 8 servings in this example.",
+            "REMAINING": "{{count}} of {{total}} left to buy",
+            "UPDATE_HINT": "This example updates instantly. In your account, make a new list after editing the plan."
         },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Plan a few dinners before the week starts",
-            "TEXT": "Start with the meals that usually need the most preparation. You can fill the rest of the week later.",
-            "ITEMS": {
-                "FIRST": "Choose the days and meals you want to plan.",
-                "SECOND": "Add saved recipes and check their servings and nutrition.",
-                "THIRD": "Create a shopping list, then update the plan when the week changes.",
-                "FOURTH": "Save records in your own account"
-            }
-        },
+        "DIARY_TITLE": "Your meal plan and diary stay separate",
+        "DIARY_TEXT": "Planned soup for Wednesday but made it on Friday? Change the date in your plan. In your diary, record what you actually ate and how much.",
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Choose meals for upcoming days, reuse saved recipes and prepare a shopping list from your plan.",
             "ITEMS": {
                 "WEEKLY_PLAN": {
-                    "TITLE": "Build weekly meal plans",
-                    "TEXT": "Assign meals to future days rather than recording a plan as if it had already been eaten."
+                    "TITLE": "Weekly meal plans"
                 },
                 "RECIPES": {
-                    "TITLE": "Use recipes as planning blocks",
-                    "TEXT": "Use your saved recipes when choosing meals instead of entering their ingredients again."
+                    "TITLE": "Meals from saved recipes"
                 },
                 "SHOPPING": {
-                    "TITLE": "Generate shopping lists from the plan",
-                    "TEXT": "Turn planned meals into a shopping list and review it before shopping."
+                    "TITLE": "Shopping lists from meal plans"
                 },
                 "ROUTINE": {
-                    "TITLE": "Keep planning aligned with your routine",
-                    "TEXT": "Start with selected meals; you do not need to fill every day before using a plan."
+                    "TITLE": "Planning individual meals"
                 },
                 "ADJUSTMENTS": {
-                    "TITLE": "Adapt the plan without losing structure",
-                    "TEXT": "Change a planned meal when your schedule or available ingredients change."
+                    "TITLE": "Meal and serving adjustments"
                 },
                 "COACHING": {
-                    "TITLE": "Coordinate planning with a nutrition professional",
-                    "TEXT": "Share selected planning data with a nutrition professional you already work with."
-                }
-            }
-        },
-        "STEPS": {
-            "EYEBROW": "How it works",
-            "TITLE": "Start meal planning in three steps",
-            "SUBTITLE": "The process stays lightweight enough for daily use while supporting more structured planning habits.",
-            "ITEMS": {
-                "GOALS": {
-                    "TITLE": "Define your nutrition direction",
-                    "TEXT": "Set the context for the plan, including calorie and macro expectations if you use them."
-                },
-                "BUILD": {
-                    "TITLE": "Build meals for the coming days",
-                    "TEXT": "Use saved foods and recipes to assemble a plan that is practical to repeat."
-                },
-                "FOLLOW": {
-                    "TITLE": "Follow the plan and adjust",
-                    "TEXT": "Turn planned meals into real meals, then update the schedule when the week changes."
+                    "TITLE": "Sharing plans with a nutrition professional"
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Meal planner FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Questions about meal planning",
             "ITEMS": {
                 "WEEK": {
-                    "QUESTION": "Does a plan count as food I already ate?",
-                    "ANSWER": "No. Use the plan for future meals and the diary for actual intake."
+                    "QUESTION": "Can I plan just dinners?",
+                    "ANSWER": "Yes. Choose the days you want and add dinner. Leave the other meals blank or fill them in later."
                 },
                 "SHOPPING": {
-                    "QUESTION": "Can I plan only dinners?",
-                    "ANSWER": "Yes. Start with the days and meals you need, then add more later."
+                    "QUESTION": "What goes on my shopping list?",
+                    "ANSWER": "The list combines ingredients from your planned meals and accounts for servings. If your soup needs 200 g of chicken and your salad needs another 200 g, the list shows 400 g."
                 },
                 "RECIPES": {
-                    "QUESTION": "Can I change a recipe or servings?",
-                    "ANSWER": "Check the saved recipe and quantities when building or updating a plan."
+                    "QUESTION": "Can I swap dishes or change servings?",
+                    "ANSWER": "Yes. Open the day and change the dish or the number of servings. If you’ve already made a shopping list, generate a new one from the updated plan."
                 },
                 "FLEXIBLE": {
-                    "QUESTION": "Is AI required?",
-                    "ANSWER": "No. Manual planning with foods and saved recipes does not require AI recognition."
+                    "QUESTION": "Will this sample menu be saved?",
+                    "ANSWER": "No. You can swap dishes and check off groceries here without signing up. To save your own menu, create a plan in your Food Diary account."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
+            "TITLE": "What’s for dinner this week?",
+            "SUBTITLE": "Add your favorite recipes to a plan and take your shopping list to the store."
         },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the meal planner is for",
-            "SUBTITLE": "Choose meals for upcoming days, reuse saved recipes and prepare a shopping list from your plan.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People planning weekly menus",
-                    "TEXT": "Plan meals ahead and reduce decisions during the week."
-                },
-                "SECOND": {
-                    "TITLE": "People who use recipes",
-                    "TEXT": "Saved recipes become reusable blocks for future days."
-                },
-                "THIRD": {
-                    "TITLE": "People who shop from a plan",
-                    "TEXT": "Plans are easier to follow when groceries are nearby."
-                },
-                "FOURTH": {
-                    "TITLE": "People with nutrition targets",
-                    "TEXT": "Calories and macros help review the plan before the week starts."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Plan a few dinners before the week starts",
-            "TEXT": "Start with the meals that usually need the most preparation. You can fill the rest of the week later.",
-            "FIRST": "Choose the days and meals you want to plan.",
-            "SECOND": "Add saved recipes and check their servings and nutrition.",
-            "THIRD": "Create a shopping list, then update the plan when the week changes."
-        }
+        "RELATED": "More ways to use Food Diary"
     },
     "MACRO_TRACKER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Macro tracker for protein, fat and carbs",
-        "SUBTITLE": "See the protein, fat and carbohydrates in your meals, review daily totals and compare them with your own goals.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Protein, fat, carbs",
-            "PLANNING": "Macro goals",
-            "PROGRESS": "Trend review"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Check macros meal by meal",
-            "TEXT": "A daily total becomes easier to review when you can open the meals that contributed to it.",
-            "ITEMS": {
-                "FIRST": "Set the macro goals you want to track.",
-                "SECOND": "Log foods or recipes with the amounts eaten.",
-                "THIRD": "Review meal breakdowns and the day summary together.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Macro tracker",
+        "TITLE": "Protein, fat",
+        "ACCENT": "and carbs",
+        "SUBTITLE": "Add 50 g of granola to yogurt and compare breakfast macros. Your diary shows how each food contributes to your daily totals.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Compare macros",
+        "EXAMPLE": {
+            "TITLE": "Breakfast with and without granola",
+            "TEXT": "The colored bars compare the weight of protein, fat and carbs in your breakfast."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "See the protein, fat and carbohydrates in your meals, review daily totals and compare them with your own goals.",
             "ITEMS": {
                 "BALANCE": {
-                    "TITLE": "Track macro balance, not just totals",
-                    "TEXT": "Review protein, fat and carbs in grams alongside daily calories."
+                    "TITLE": "Macro breakdown"
                 },
                 "MEALS": {
-                    "TITLE": "See macros inside real meals",
-                    "TEXT": "Open a meal to see which foods and portions contributed to its nutrient totals."
+                    "TITLE": "Meal totals"
                 },
                 "GOALS": {
-                    "TITLE": "Compare intake with macro goals",
-                    "TEXT": "Compare recorded nutrient amounts with the targets set in Goals."
+                    "TITLE": "Nutrient targets"
                 },
                 "PATTERNS": {
-                    "TITLE": "Review patterns over time",
-                    "TEXT": "Review several days in Statistics rather than drawing conclusions from one meal."
+                    "TITLE": "Daily comparisons"
                 },
                 "RECIPES": {
-                    "TITLE": "Reuse foods and recipes to stay consistent",
-                    "TEXT": "Use saved foods and recipes to keep repeat entries consistent."
+                    "TITLE": "Recipe nutrition"
                 },
                 "COACHING": {
-                    "TITLE": "Discuss macro data with a nutrition professional",
-                    "TEXT": "Choose which nutrition data to share with your own specialist; the app does not prescribe a diet."
+                    "TITLE": "Dietitian access"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start macro tracking in three steps",
-            "SUBTITLE": "The flow stays usable for everyday meals while still supporting more detailed nutrition work.",
+            "TITLE": "What did the granola add?",
+            "SUBTITLE": "Log yogurt and granola separately to see how much protein, fat and carbohydrate each brings to breakfast.",
             "ITEMS": {
                 "TARGETS": {
-                    "TITLE": "Set your macro targets",
-                    "TEXT": "Define the protein, fat, and carb range you want your routine to follow."
+                    "TITLE": "Check the label",
+                    "TEXT": "Match the values per 100 g to the package."
                 },
                 "TRACK": {
-                    "TITLE": "Track meals through the day",
-                    "TEXT": "Log meals and watch macro totals evolve as your day fills up."
+                    "TITLE": "Add both foods",
+                    "TEXT": "Enter the weight of the yogurt and granola separately."
                 },
                 "OPTIMIZE": {
-                    "TITLE": "Review patterns and optimize",
-                    "TEXT": "Use trend reviews to see where consistency breaks and which meals support your goals."
+                    "TITLE": "Compare with your targets",
+                    "TEXT": "See how breakfast changed the daily total for each nutrient."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Macro tracker FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "TRACKING": {
-                    "QUESTION": "Are macros shown in grams?",
-                    "ANSWER": "Protein, fat and carbs are available separately in meal and daily nutrition totals."
+                    "QUESTION": "What units does the tracker use?",
+                    "ANSWER": "Protein, fat and carbs are shown in grams. The bars in the example compare their weights."
                 },
                 "CALORIES": {
-                    "QUESTION": "Can I use my own targets?",
-                    "ANSWER": "Yes. Set the values you want to track in Goals; the app does not prescribe a macro ratio."
+                    "QUESTION": "Does it count calories too?",
+                    "ANSWER": "Yes. Energy appears in kilocalories alongside your macros."
                 },
                 "GOALS": {
-                    "QUESTION": "What if a food has incomplete nutrition?",
-                    "ANSWER": "Check or complete the food data before relying on a full nutrient breakdown."
+                    "QUESTION": "Can I use my own targets?",
+                    "ANSWER": "Yes. Set your own values in Goals and compare them with the totals you log."
                 },
                 "BODY_COMPOSITION": {
-                    "QUESTION": "Can I edit an entry?",
-                    "ANSWER": "Reopen the meal, correct its foods or quantities and check the updated totals."
+                    "QUESTION": "Can I review meals alongside body measurements?",
+                    "ANSWER": "Record weight and waist measurements separately. Look up meals from the same dates in your diary."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the macro tracker is for",
-            "SUBTITLE": "See the protein, fat and carbohydrates in your meals, review daily totals and compare them with your own goals.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People tracking protein",
-                    "TEXT": "Protein can be reviewed by meal and by day."
-                },
-                "SECOND": {
-                    "TITLE": "People balancing macros",
-                    "TEXT": "Fat and carbs stay visible next to protein and calories."
-                },
-                "THIRD": {
-                    "TITLE": "People using macro goals",
-                    "TEXT": "Targets help keep the routine aligned with your direction."
-                },
-                "FOURTH": {
-                    "TITLE": "People reviewing habits",
-                    "TEXT": "Weekly patterns show whether macro balance is consistent."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Check macros meal by meal",
-            "TEXT": "A daily total becomes easier to review when you can open the meals that contributed to it.",
-            "FIRST": "Set the macro goals you want to track.",
-            "SECOND": "Log foods or recipes with the amounts eaten.",
-            "THIRD": "Review meal breakdowns and the day summary together."
+            "TITLE": "Explore your usual breakfast",
+            "SUBTITLE": "Add your foods and check the macros for the whole serving.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "INTERMITTENT_FASTING_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Fasting tracker with meal history",
-        "SUBTITLE": "Record fasting sessions and review their timing alongside your food diary. Keep session history separate from meal entries.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Fasting windows",
-            "PLANNING": "Meal timing",
-            "PROGRESS": "Routine review"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Record a session from start to finish",
-            "TEXT": "The tracker records your chosen routine. It does not decide whether fasting is suitable for you.",
-            "ITEMS": {
-                "FIRST": "Choose a fasting routine in the fasting section.",
-                "SECOND": "Start a session and finish it when your fasting period ends.",
-                "THIRD": "Review the session history alongside the meals you logged.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Intermittent fasting",
+        "TITLE": "Track your",
+        "ACCENT": "fasting hours",
+        "SUBTITLE": "Mark the start and end of each fast. Food Diary saves the duration and keeps your meal entries in a separate log.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Try the example",
+        "EXAMPLE": {
+            "TITLE": "What time is 12 hours after dinner?",
+            "TEXT": "Change your dinner time to see when the fixed 12-hour interval ends. Sign in to start your own timer."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Record fasting sessions and review their timing alongside your food diary. Keep session history separate from meal entries.",
             "ITEMS": {
                 "WINDOWS": {
-                    "TITLE": "Track fasting windows",
-                    "TEXT": "Record when a fasting session starts and ends."
+                    "TITLE": "Fasting timer"
                 },
                 "MEALS": {
-                    "TITLE": "Keep meal logging in the same app",
-                    "TEXT": "Log meals in the food diary as usual rather than using session timing as a food entry."
+                    "TITLE": "Meal entries"
                 },
                 "CONSISTENCY": {
-                    "TITLE": "Review consistency across days",
-                    "TEXT": "Revisit session history to see which days were recorded."
+                    "TITLE": "Session history"
                 },
                 "PROGRESS": {
-                    "TITLE": "Compare fasting with body and nutrition trends",
-                    "TEXT": "Review weight history and meal data separately; timing alone does not establish what caused a change."
+                    "TITLE": "Weekly overview"
                 },
                 "FLEXIBILITY": {
-                    "TITLE": "Adapt fasting to real life",
-                    "TEXT": "Finish or adjust your recorded routine when your day changes."
+                    "TITLE": "Adjustable start time"
                 },
                 "COACHING": {
-                    "TITLE": "Coordinate fasting routines with a nutrition professional",
-                    "TEXT": "If a specialist helps you, choose whether to share fasting data. Suitability questions belong with that specialist."
+                    "TITLE": "Sharing with a dietitian"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start an intermittent fasting routine in three steps",
-            "SUBTITLE": "The process stays simple enough for daily use while still supporting a more structured review habit.",
+            "TITLE": "How the timer counts past midnight",
+            "SUBTITLE": "A 12-hour interval starting at 8 pm ends at 8 am the next day. This example shows how the timing works. You choose the length of your own interval.",
             "ITEMS": {
                 "SCHEDULE": {
-                    "TITLE": "Choose your fasting rhythm",
-                    "TEXT": "Set the structure you want to follow so fasting fits into your day rather than disrupting it."
+                    "TITLE": "Start",
+                    "TEXT": "Set the start time for your chosen interval."
                 },
                 "TRACK": {
-                    "TITLE": "Track meals and fasting windows",
-                    "TEXT": "Keep timing, meals, and nutrition data in one daily routine."
+                    "TITLE": "Timer",
+                    "TEXT": "Stop the timer when your session ends."
                 },
                 "REVIEW": {
-                    "TITLE": "Review consistency and outcomes",
-                    "TEXT": "Look at patterns over time to see whether the fasting routine is sustainable and useful."
+                    "TITLE": "History",
+                    "TEXT": "Check the duration and look back at sessions from other days."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Fasting FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "TRACKER": {
-                    "QUESTION": "Is this a timer or a food diary?",
-                    "ANSWER": "It includes fasting session tracking and a separate food diary in the same account."
+                    "QUESTION": "Where can I find a completed fast?",
+                    "ANSWER": "Open your history in the fasting section to see the timing and duration of past sessions."
                 },
                 "CALORIES": {
-                    "QUESTION": "Can I change my recorded routine?",
-                    "ANSWER": "Manage sessions in the fasting section; keep actual meals in the diary."
+                    "QUESTION": "Will starting the timer change my calorie total?",
+                    "ANSWER": "No. Food Diary calculates calories and macros from the foods and portions you log."
                 },
                 "SCHEDULE": {
-                    "QUESTION": "Does fasting automatically change calorie entries?",
-                    "ANSWER": "Session timing and food entries describe different things. Log the foods and amounts you eat."
+                    "QUESTION": "What if I had dinner later than usual?",
+                    "ANSWER": "Enter the actual start time for the session. Try moving the last meal in the example above to see how the end time shifts."
                 },
                 "RESULTS": {
-                    "QUESTION": "Does the app recommend fasting for everyone?",
-                    "ANSWER": "No. It records sessions; it does not determine suitability or provide medical advice."
+                    "QUESTION": "Why does the example use 12 hours?",
+                    "ANSWER": "It illustrates how to count across midnight. The example isn’t a recommendation, and the app can’t determine whether fasting is right for you."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the intermittent fasting tracker is for",
-            "SUBTITLE": "Record fasting sessions and review their timing alongside your food diary. Keep session history separate from meal entries.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People tracking eating windows",
-                    "TEXT": "Keep fasting next to your normal food diary."
-                },
-                "SECOND": {
-                    "TITLE": "People counting calories during eating windows",
-                    "TEXT": "Calories and macros stay visible inside the routine."
-                },
-                "THIRD": {
-                    "TITLE": "People reviewing consistency",
-                    "TEXT": "History helps evaluate repeatability, not just one day."
-                },
-                "FOURTH": {
-                    "TITLE": "People comparing fasting with progress",
-                    "TEXT": "Weight, waist, and weekly reviews add context."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Record a session from start to finish",
-            "TEXT": "The tracker records your chosen routine. It does not decide whether fasting is suitable for you.",
-            "FIRST": "Choose a fasting routine in the fasting section.",
-            "SECOND": "Start a session and finish it when your fasting period ends.",
-            "THIRD": "Review the session history alongside the meals you logged."
+            "TITLE": "Keep a record of your fasts",
+            "SUBTITLE": "Save your sessions to look back at the start and end times of each one.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "MEAL_TRACKER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Meal tracker for breakfast, lunch, dinner and snacks",
-        "SUBTITLE": "Keep a dated history of meals, with foods, recipes, portions and notes. Open an earlier meal when you need to check what you ate.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Daily meals",
-            "PLANNING": "Meal history",
-            "PROGRESS": "Nutrition review"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Record a meal and revisit it later",
-            "TEXT": "Keep the meal details together so the history remains useful after the day is over.",
-            "ITEMS": {
-                "FIRST": "Choose the meal date and type.",
-                "SECOND": "Add foods or a recipe, set quantities and add a note if needed.",
-                "THIRD": "Save the entry, then reopen it from meal history to review or edit.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Meal tracker",
+        "TITLE": "Forgot to log",
+        "ACCENT": "a snack?",
+        "SUBTITLE": "Choose when you had your snack. It’ll appear in the right place and update your daily total.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Add a snack",
+        "EXAMPLE": {
+            "TITLE": "A snack in your diary",
+            "TEXT": "Change the time after adding the snack to move it to a different spot in the list."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Keep a dated history of meals, with foods, recipes, portions and notes. Open an earlier meal when you need to check what you ate.",
             "ITEMS": {
                 "QUICK_LOGGING": {
-                    "TITLE": "Log meals without rebuilding the day every time",
-                    "TEXT": "Choose saved foods and recipes instead of entering the same nutrition data again."
+                    "TITLE": "Quick food entry"
                 },
                 "MEAL_HISTORY": {
-                    "TITLE": "Keep a clear meal history",
-                    "TEXT": "Filter meal history by a period to find earlier entries."
+                    "TITLE": "Meal history"
                 },
                 "RECIPES": {
-                    "TITLE": "Track recipes as real meals",
-                    "TEXT": "Record a recipe with the number of servings you ate."
+                    "TITLE": "Saved recipes"
                 },
                 "NUTRITION_TOTALS": {
-                    "TITLE": "See nutrition totals as meals are added",
-                    "TEXT": "Check the calories and macros for each meal and the day total."
+                    "TITLE": "Nutrient totals"
                 },
                 "ROUTINE": {
-                    "TITLE": "Build a repeatable routine",
-                    "TEXT": "Add notes when you want to remember details beyond nutrient amounts."
+                    "TITLE": "Meal times"
                 },
                 "PROGRESS": {
-                    "TITLE": "Review patterns across days and weeks",
-                    "TEXT": "Open Statistics when you want to review several days of meal data."
+                    "TITLE": "Daily summary"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start using the meal tracker in three steps",
-            "SUBTITLE": "The routine stays simple enough for daily use while still giving you a useful record over time.",
+            "TITLE": "How to add a snack you forgot to log",
+            "SUBTITLE": "If you had granola in the afternoon but remembered it in the evening, use the time you ate it.",
             "ITEMS": {
                 "START": {
-                    "TITLE": "Create your account",
-                    "TEXT": "Set up your diary so meals and nutrition history are stored in one place."
+                    "TITLE": "Find the day",
+                    "TEXT": "Choose a date and meal type."
                 },
                 "LOG": {
-                    "TITLE": "Log meals during the day",
-                    "TEXT": "Add foods, recipes, and portions as you go so the day does not need to be rebuilt later."
+                    "TITLE": "Add the snack",
+                    "TEXT": "Choose granola and enter the serving weight."
                 },
                 "REVIEW": {
-                    "TITLE": "Review your meal history",
-                    "TEXT": "Look back at patterns, totals, and repeated meals to understand your routine more clearly."
+                    "TITLE": "Set the time",
+                    "TEXT": "Save your entry and find it in the day’s list."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Meal tracker FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "QUICK": {
-                    "QUESTION": "Can I add a snack?",
-                    "ANSWER": "Yes. Keep snacks and other meal types in the dated meal history."
+                    "QUESTION": "How can I log a regular breakfast faster?",
+                    "ANSWER": "Save the combination of foods as a recipe. Next time, choose it and enter your portion."
                 },
                 "CALORIES": {
-                    "QUESTION": "Can I log a homemade recipe?",
-                    "ANSWER": "Save the recipe and enter the servings you ate when adding it to a meal."
+                    "QUESTION": "Can I see calories just for lunch?",
+                    "ANSWER": "Open the lunch entry to see a total for all the foods you added."
                 },
                 "HISTORY": {
-                    "QUESTION": "Can I correct the meal date?",
-                    "ANSWER": "Reopen the meal to review and edit its date and details."
+                    "QUESTION": "Can I correct yesterday’s dinner?",
+                    "ANSWER": "Yes. Go to yesterday, open dinner and save your changes."
                 },
                 "RECIPES": {
-                    "QUESTION": "Do I have to use photo recognition?",
-                    "ANSWER": "No. Manual entry is available for free; AI recognition is a Premium option."
+                    "QUESTION": "Can one meal include a recipe and a separate food?",
+                    "ANSWER": "Yes. For example, add homemade soup from your recipes and a slice of bread as a separate food."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the meal tracker is for",
-            "SUBTITLE": "Keep a dated history of meals, with foods, recipes, portions and notes. Open an earlier meal when you need to check what you ate.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People logging meals and snacks",
-                    "TEXT": "Each meal can stay as a clear separate entry."
-                },
-                "SECOND": {
-                    "TITLE": "People repeating familiar foods",
-                    "TEXT": "Foods and recipes help track common routines faster."
-                },
-                "THIRD": {
-                    "TITLE": "People who want meal history",
-                    "TEXT": "Previous days remain available for review and reuse."
-                },
-                "FOURTH": {
-                    "TITLE": "People who may add analytics later",
-                    "TEXT": "Calories, macros, goals, and progress can be added to simple logs."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Record a meal and revisit it later",
-            "TEXT": "Keep the meal details together so the history remains useful after the day is over.",
-            "FIRST": "Choose the meal date and type.",
-            "SECOND": "Add foods or a recipe, set quantities and add a note if needed.",
-            "THIRD": "Save the entry, then reopen it from meal history to review or edit."
+            "TITLE": "Log a snack",
+            "SUBTITLE": "Start with a single food or drink.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "WEIGHT_LOSS_APP_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Food and weight tracking for your weight loss routine",
-        "SUBTITLE": "Keep meal logs, your chosen nutrition goals, weight and waist measurements, and weekly reviews in one account.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Weight goals",
-            "PLANNING": "Body metrics",
-            "PROGRESS": "Weekly review"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Review the week with actual records",
-            "TEXT": "The app helps organize your records. It does not predict a guaranteed result or prescribe a calorie deficit.",
-            "ITEMS": {
-                "FIRST": "Record your starting measurements and chosen goals.",
-                "SECOND": "Log meals and add new measurements as you take them.",
-                "THIRD": "Review the week and discuss changes with your specialist when appropriate.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Weight loss journal",
+        "TITLE": "A week of dinners,",
+        "ACCENT": "notes and weigh-ins",
+        "SUBTITLE": "Compare entries for two days. Your notes can remind you what you cooked at home and what you ordered at a café.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Choose a day",
+        "EXAMPLE": {
+            "TITLE": "Your week · June 3–9",
+            "TEXT": "Choose a day. The last entry you viewed stays below for comparison. A single dinner can’t explain a change in weight."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Keep meal logs, your chosen nutrition goals, weight and waist measurements, and weekly reviews in one account.",
             "ITEMS": {
                 "GOALS": {
-                    "TITLE": "Set measurable goals",
-                    "TEXT": "Keep the goals you selected visible alongside actual records."
+                    "TITLE": "Personal goals"
                 },
                 "CALORIES": {
-                    "TITLE": "Connect calorie tracking with the bigger goal",
-                    "TEXT": "Review daily calories without treating one day as a verdict on your progress."
+                    "TITLE": "Calorie tracking"
                 },
                 "MEALS": {
-                    "TITLE": "Keep meals and routines visible",
-                    "TEXT": "Save meal details so you can revisit portions, recipes and notes."
+                    "TITLE": "Meal entries"
                 },
                 "BODY_METRICS": {
-                    "TITLE": "Track body metrics over time",
-                    "TEXT": "Record weight and waist measurements with their dates."
+                    "TITLE": "Weight and waist history"
                 },
                 "WEEKLY_REVIEW": {
-                    "TITLE": "Review the week instead of judging one day",
-                    "TEXT": "Use the weekly check-in to review your records and note what you want to change."
+                    "TITLE": "Weekly reviews"
                 },
                 "COACHING": {
-                    "TITLE": "Coordinate with a nutrition professional when needed",
-                    "TEXT": "Invite your own nutrition professional and share selected records if you want their guidance."
+                    "TITLE": "Sharing with your dietitian"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start a structured weight loss routine in three steps",
-            "SUBTITLE": "The process stays lightweight enough for everyday use while still giving you useful accountability.",
+            "TITLE": "What to discuss at your weekly check-in",
+            "SUBTITLE": "Compare June 7 and 8. On Friday you added avocado to your salad. On Saturday you ate at a café. Your notes bring back details you may want to discuss with your dietitian.",
             "ITEMS": {
                 "SETUP": {
-                    "TITLE": "Set goals and starting metrics",
-                    "TEXT": "Create the baseline for your process so daily actions have a clear direction."
+                    "TITLE": "Set your goals",
+                    "TEXT": "Enter the goals you’ve chosen for yourself."
                 },
                 "FOLLOW": {
-                    "TITLE": "Track meals and body progress",
-                    "TEXT": "Keep meals, calories, and body metrics visible in the same place."
+                    "TITLE": "Keep a record",
+                    "TEXT": "Log meals and portions, then add weight and waist measurements as you take them."
                 },
                 "ADJUST": {
-                    "TITLE": "Review and adjust the routine",
-                    "TEXT": "Use weekly summaries and trend review to improve the process over time."
+                    "TITLE": "Review your week",
+                    "TEXT": "Compare your entries with your goals and pick a topic to discuss with your dietitian."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Weight loss FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "WEIGHT_LOSS": {
-                    "QUESTION": "Does Food Diary prescribe a diet?",
-                    "ANSWER": "No. It organizes meals, measurements and your chosen targets. Dietary decisions remain yours or your specialist’s."
+                    "QUESTION": "Does Food Diary prescribe a weight loss diet?",
+                    "ANSWER": "Food Diary uses your entries to show what you ate. You and your nutrition professional decide which foods and portions fit your needs."
                 },
                 "GOALS": {
-                    "QUESTION": "Can I track waist as well as weight?",
-                    "ANSWER": "Yes. Keep the two dated histories and review the periods you need."
+                    "QUESTION": "Can I track both weight and waist size?",
+                    "ANSWER": "Yes. Open both histories for the dates you want to review and compare changes in each measurement."
                 },
                 "BODY": {
-                    "QUESTION": "Are results guaranteed?",
-                    "ANSWER": "No. Logging and charts do not guarantee a particular change in weight."
+                    "QUESTION": "Can the app predict how much weight I’ll lose?",
+                    "ANSWER": "No. The chart shows past measurements. Food Diary can’t guarantee a particular result or a date when you’ll reach it."
                 },
                 "COACHING": {
-                    "QUESTION": "Does Premium include a nutrition consultation?",
-                    "ANSWER": "No. You can invite your own specialist; consultation arrangements are separate from the app subscription."
+                    "QUESTION": "Does Premium include dietitian consultations?",
+                    "ANSWER": "No. You can invite your own dietitian to Food Diary. Arrange appointments and fees with them separately."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the weight loss app routine is for",
-            "SUBTITLE": "Keep meal logs, your chosen nutrition goals, weight and waist measurements, and weekly reviews in one account.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People connecting meals and weight",
-                    "TEXT": "Food logs can be compared with weight, waist, and weekly trends."
-                },
-                "SECOND": {
-                    "TITLE": "People tracking calories",
-                    "TEXT": "Goals and actual intake stay in one routine."
-                },
-                "THIRD": {
-                    "TITLE": "People planning nutrition ahead",
-                    "TEXT": "Meal plans reduce last-minute decisions."
-                },
-                "FOURTH": {
-                    "TITLE": "People working with a nutrition professional",
-                    "TEXT": "Selected data can be shared for more structured review."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Review the week with actual records",
-            "TEXT": "The app helps organize your records. It does not predict a guaranteed result or prescribe a calorie deficit.",
-            "FIRST": "Record your starting measurements and chosen goals.",
-            "SECOND": "Log meals and add new measurements as you take them.",
-            "THIRD": "Review the week and discuss changes with your specialist when appropriate."
+            "TITLE": "What did you eat today?",
+            "SUBTITLE": "Log one dish and its portion so you can look back on it at the end of the week.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "DIETOLOGIST_COLLABORATION_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Share your food diary with your nutrition professional",
-        "SUBTITLE": "Invite a specialist you already work with, choose what they can see and change permissions whenever you need to.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Email invites",
-            "PLANNING": "Controlled sharing",
-            "PROGRESS": "Shared review"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Share only the records you choose",
-            "TEXT": "Food Diary provides sharing tools. It does not assign a specialist or include a consultation in the subscription.",
-            "ITEMS": {
-                "FIRST": "Invite your specialist by email from your profile.",
-                "SECOND": "Choose which categories of diary data to share.",
-                "THIRD": "Review permissions later, cancel an invitation or disconnect access.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Diary sharing",
+        "TITLE": "Share with",
+        "ACCENT": "your dietitian",
+        "SUBTITLE": "Invite your dietitian by email. Before sending the invitation, review which parts of your diary they’ll see.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Review access",
+        "EXAMPLE": {
+            "TITLE": "What your dietitian can see",
+            "TEXT": "A new invitation starts with all sections selected. Review access before sending. This example sends no invitation."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Invite a specialist you already work with, choose what they can see and change permissions whenever you need to.",
             "ITEMS": {
                 "INVITES": {
-                    "TITLE": "Invite a nutrition professional directly",
-                    "TEXT": "Use the email invitation flow in your profile to connect with your own specialist."
+                    "TITLE": "Email invitations"
                 },
                 "VISIBILITY": {
-                    "TITLE": "Control what is shared",
-                    "TEXT": "Choose permissions by data category instead of giving unrestricted access."
+                    "TITLE": "Permissions by section"
                 },
                 "MEALS": {
-                    "TITLE": "Keep meals available for review",
-                    "TEXT": "Share meal history when you want the specialist to review your entries."
+                    "TITLE": "Shared meal entries"
                 },
                 "PROGRESS": {
-                    "TITLE": "Review progress together",
-                    "TEXT": "Decide whether weight, waist, goals or nutrition statistics should be visible."
+                    "TITLE": "Access to measurements"
                 },
                 "PLANS": {
-                    "TITLE": "Coordinate plans and recommendations",
-                    "TEXT": "Use the shared records to prepare for your next consultation; arrangements with the specialist stay separate."
+                    "TITLE": "Meal plans and recommendations"
                 },
                 "WORKFLOW": {
-                    "TITLE": "Keep one connected routine",
-                    "TEXT": "Change permissions or disconnect the relationship when you no longer want to share."
+                    "TITLE": "Sharing controls"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start working with a nutrition professional in three steps",
-            "SUBTITLE": "The routine is meant to stay controlled and practical, not heavy or overcomplicated.",
+            "TITLE": "How to share meals and statistics with your dietitian",
+            "SUBTITLE": "Select Meals and statistics in the example. In an invitation, choose Nutrition only to share these two sections. The other six stay private.",
             "ITEMS": {
                 "INVITE": {
-                    "TITLE": "Invite the nutrition professional",
-                    "TEXT": "Send access by email from inside the app."
+                    "TITLE": "Invite",
+                    "TEXT": "Enter your dietitian’s email address in your profile."
                 },
                 "SHARE": {
                     "TITLE": "Choose what to share",
-                    "TEXT": "Open only the categories of data that matter for your current process."
+                    "TEXT": "Select the sections they need and send the invitation."
                 },
                 "REVIEW": {
-                    "TITLE": "Review meals and progress together",
-                    "TEXT": "Use the shared routine to discuss routine, progress, and next adjustments."
+                    "TITLE": "Review access",
+                    "TEXT": "After your appointment, update the permissions or stop sharing your diary."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Nutrition professional FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "INVITE": {
-                    "QUESTION": "Does the app find a specialist for me?",
-                    "ANSWER": "No. Invite a professional you already work with by email."
+                    "QUESTION": "Can I find a dietitian in the app?",
+                    "ANSWER": "Food Diary doesn’t match you with a dietitian. You can invite someone you already work with by email."
                 },
                 "PRIVACY": {
-                    "QUESTION": "Can I revoke access?",
-                    "ANSWER": "Yes. Review permissions, cancel a pending invitation or disconnect the relationship in your profile."
+                    "QUESTION": "How can I stop sharing?",
+                    "ANSWER": "Open sharing settings in your profile. You can cancel a pending invitation, change permissions or end the connection."
                 },
                 "SHARING": {
-                    "QUESTION": "Which data can I share?",
-                    "ANSWER": "Available categories include meals, nutrition statistics, goals, weight, waist, hydration and fasting. Choose the categories you want."
+                    "QUESTION": "Which records can I share?",
+                    "ANSWER": "A new invitation starts with all eight sections selected. These include your profile, meals, statistics, weight, waist, goals, water and fasting. The nutrition-only option shares just meals and statistics. Review your selection before sending."
                 },
                 "PLANS": {
-                    "QUESTION": "Is sharing the same as a consultation?",
-                    "ANSWER": "No. These are data-sharing tools; consultation and treatment arrangements are separate."
+                    "QUESTION": "Who creates my meal plan?",
+                    "ANSWER": "You can discuss menus and recommendations with your dietitian. Arrange appointments and fees directly with them."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who nutrition professional collaboration is for",
-            "SUBTITLE": "Invite a specialist you already work with, choose what they can see and change permissions whenever you need to.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People already keeping a food diary",
-                    "TEXT": "Meal history becomes useful material for review."
-                },
-                "SECOND": {
-                    "TITLE": "People who want access control",
-                    "TEXT": "Only selected data categories need to be shared."
-                },
-                "THIRD": {
-                    "TITLE": "People tracking progress",
-                    "TEXT": "Weight, waist, goals, and statistics stay in one context."
-                },
-                "FOURTH": {
-                    "TITLE": "People tired of spreadsheets",
-                    "TEXT": "Collaboration stays inside the app without manual files."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Share only the records you choose",
-            "TEXT": "Food Diary provides sharing tools. It does not assign a specialist or include a consultation in the subscription.",
-            "FIRST": "Invite your specialist by email from your profile.",
-            "SECOND": "Choose which categories of diary data to share.",
-            "THIRD": "Review permissions later, cancel an invitation or disconnect access."
+            "TITLE": "What would you like to discuss?",
+            "SUBTITLE": "Gather the entries you want to review and decide what your dietitian can see.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "NUTRITION_PLANNER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Plan meals around your nutrition goals",
-        "SUBTITLE": "Choose calorie and macro goals, build meal plans from your foods and recipes, then review the planned nutrition.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Nutrition goals",
-            "PLANNING": "Weekly structure",
-            "PROGRESS": "Review routine"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Review the nutrition in a planned day",
-            "TEXT": "A plan lets you compare choices before recording actual intake. Your targets remain yours to set.",
-            "ITEMS": {
-                "FIRST": "Set the nutrition goals you want to use.",
-                "SECOND": "Choose meals and recipes for the planned day.",
-                "THIRD": "Review nutrition and ingredients, then adjust the meals or servings.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Nutrition planner",
+        "TITLE": "What’s on the menu",
+        "ACCENT": "tomorrow?",
+        "SUBTITLE": "What changes if you swap tomorrow’s soup for a salad? Compare two lunches without changing breakfast or dinner.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Pick lunch",
+        "EXAMPLE": {
+            "TITLE": "Tomorrow’s meal plan",
+            "TEXT": "Choose soup or salad and compare the totals for all three planned meals."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Choose calorie and macro goals, build meal plans from your foods and recipes, then review the planned nutrition.",
             "ITEMS": {
                 "GOALS": {
-                    "TITLE": "Define nutrition goals clearly",
-                    "TEXT": "Enter calorie and nutrient goals in the Goals section."
+                    "TITLE": "Calorie and macro targets"
                 },
                 "MEAL_PLANS": {
-                    "TITLE": "Build plans around real meals",
-                    "TEXT": "Build plans from foods and recipes whose nutrition data you have checked."
+                    "TITLE": "Daily meal plan"
                 },
                 "SHOPPING": {
-                    "TITLE": "Connect planning with groceries",
-                    "TEXT": "Review a shopping list before buying the ingredients for a plan."
+                    "TITLE": "Shopping list from your plan"
                 },
                 "RECIPES": {
-                    "TITLE": "Use recipes as repeatable planning units",
-                    "TEXT": "Reuse saved recipes when planning another day."
+                    "TITLE": "Saved recipes"
                 },
                 "REVIEW": {
-                    "TITLE": "Review whether the plan fits your routine",
-                    "TEXT": "Compare a plan with the meals you actually recorded; plans and logs serve different purposes."
+                    "TITLE": "Daily nutrient comparisons"
                 },
                 "COACHING": {
-                    "TITLE": "Coordinate with a nutrition professional if needed",
-                    "TEXT": "If you have a nutrition professional, choose which goals and records to share."
+                    "TITLE": "Dietitian collaboration"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start planning nutrition in three steps",
-            "SUBTITLE": "The process stays practical while still giving enough structure for consistent routines.",
+            "TITLE": "Two options for lunch",
+            "SUBTITLE": "You’ve settled on breakfast and dinner. Try one lunch, then swap in the other. Compare the totals for the whole day.",
             "ITEMS": {
                 "DEFINE": {
-                    "TITLE": "Define goals and constraints",
-                    "TEXT": "Set the direction for calories, macros, timing, and the overall nutrition pattern you want to follow."
+                    "TITLE": "Set your targets",
+                    "TEXT": "Enter your calorie and macro goals."
                 },
                 "PLAN": {
-                    "TITLE": "Build the plan from meals and recipes",
-                    "TEXT": "Use the foods and meals you can actually repeat, not abstract ideals."
+                    "TITLE": "Choose your meals",
+                    "TEXT": "Add favorite recipes and pick your portions."
                 },
                 "REFINE": {
-                    "TITLE": "Review and refine the routine",
-                    "TEXT": "Adjust the plan after looking at how your week really went."
+                    "TITLE": "Compare options",
+                    "TEXT": "Check the totals against your goals and try another lunch."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Nutrition planner FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "PLANNER": {
-                    "QUESTION": "How is this different from a weekly menu?",
-                    "ANSWER": "A nutrition plan starts with your goals and reviews meal nutrition; a weekly menu focuses on which meals go on which days."
+                    "QUESTION": "How is this different from a weekly meal plan?",
+                    "ANSWER": "Here you can compare the nutrients in different combinations of meals. A weekly plan lets you schedule those dishes across several days."
                 },
                 "GOALS": {
-                    "QUESTION": "Who sets the targets?",
-                    "ANSWER": "You choose and manage your targets in Goals. The app does not prescribe a diet."
+                    "QUESTION": "How do I change my protein goal?",
+                    "ANSWER": "Open Goals and enter your new target in grams. You can also adjust calories, fat and carbs there."
                 },
                 "SHOPPING": {
-                    "QUESTION": "Can saved recipes be used?",
-                    "ANSWER": "Yes. Check their servings and nutrition data before using them in a plan."
+                    "QUESTION": "How do I know what to buy?",
+                    "ANSWER": "Save the meals to your plan and create a shopping list. Check the servings and what you already have before you shop."
                 },
                 "ROUTINE": {
-                    "QUESTION": "Is actual intake saved separately?",
-                    "ANSWER": "Yes. Use the food diary for what you actually ate."
+                    "QUESTION": "What if I ate something else for lunch?",
+                    "ANSWER": "Log the dish and portion you actually ate in your diary. You can keep the original plan for comparison."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the nutrition planner is for",
-            "SUBTITLE": "Choose calorie and macro goals, build meal plans from your foods and recipes, then review the planned nutrition.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People planning around goals",
-                    "TEXT": "Calories and macros help review future meals in advance."
-                },
-                "SECOND": {
-                    "TITLE": "People building menus from recipes",
-                    "TEXT": "Recipes make repeat planning faster."
-                },
-                "THIRD": {
-                    "TITLE": "People preparing groceries",
-                    "TEXT": "Shopping lists connect the plan with real foods."
-                },
-                "FOURTH": {
-                    "TITLE": "People reviewing the week",
-                    "TEXT": "Weekly review helps show whether the plan was realistic."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Review the nutrition in a planned day",
-            "TEXT": "A plan lets you compare choices before recording actual intake. Your targets remain yours to set.",
-            "FIRST": "Set the nutrition goals you want to use.",
-            "SECOND": "Choose meals and recipes for the planned day.",
-            "THIRD": "Review nutrition and ingredients, then adjust the meals or servings."
+            "TITLE": "What’s for breakfast?",
+            "SUBTITLE": "Start with one recipe, then choose lunch and dinner to go with it.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "WEIGHT_TRACKER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Weight tracker with dated entries and charts",
-        "SUBTITLE": "Record weigh-ins, revisit earlier entries and review changes over a selected period alongside your goals.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Weight history",
-            "PLANNING": "Weekly review",
-            "PROGRESS": "Goal tracking"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Keep a history of weigh-ins",
-            "TEXT": "Dated measurements let you revisit the record. A chart does not determine the cause of a weight change.",
-            "ITEMS": {
-                "FIRST": "Add the date and measured weight.",
-                "SECOND": "Correct an entry if you entered the wrong value or date.",
-                "THIRD": "Choose a period to review the recorded trend.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Weight tracker",
+        "TITLE": "How did your weight",
+        "ACCENT": "change this week?",
+        "SUBTITLE": "Compare the first and last weigh-ins. Select a point on the chart to see the reading for that day.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "View chart",
+        "EXAMPLE": {
+            "TITLE": "Weight from June 3 to 9",
+            "TEXT": "Select a date or point on the chart. The weekly change stays in view."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Record weigh-ins, revisit earlier entries and review changes over a selected period alongside your goals.",
             "ITEMS": {
                 "WEIGHT_HISTORY": {
-                    "TITLE": "Keep a clear weight history",
-                    "TEXT": "Save the value and date of each weigh-in."
+                    "TITLE": "Weight history"
                 },
                 "PATTERNS": {
-                    "TITLE": "Compare weight with routine patterns",
-                    "TEXT": "Choose a period to review how recorded measurements changed."
+                    "TITLE": "Weight chart"
                 },
                 "MEALS": {
-                    "TITLE": "Keep meal data close to weight trends",
-                    "TEXT": "Return to the food diary when you want to review meals from the same dates."
+                    "TITLE": "Meals by date"
                 },
                 "GOALS": {
-                    "TITLE": "Track progress against goals",
-                    "TEXT": "Keep your chosen weight goal available while reviewing measurements."
+                    "TITLE": "Personal goals"
                 },
                 "CHECK_INS": {
-                    "TITLE": "Use weekly review instead of random interpretation",
-                    "TEXT": "Use a weekly check-in to add context to the record."
+                    "TITLE": "Weekly check-ins"
                 },
                 "COACHING": {
-                    "TITLE": "Review progress with a nutrition professional if needed",
-                    "TEXT": "Share weight history only if you choose to enable that category for a specialist."
+                    "TITLE": "Sharing with your dietitian"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start weight tracking in three steps",
-            "SUBTITLE": "The process stays simple while still giving you enough context to understand trends.",
+            "TITLE": "How to read your weight chart",
+            "SUBTITLE": "In this example, the first reading on June 3 was 73.2 kg and the last on June 9 was 72.7 kg. The difference was −0.5 kg.",
             "ITEMS": {
                 "BASELINE": {
-                    "TITLE": "Set your baseline",
-                    "TEXT": "Start with current weight and the direction you want to work toward."
+                    "TITLE": "First entry",
+                    "TEXT": "Enter the reading from your scale and choose the date."
                 },
                 "TRACK": {
-                    "TITLE": "Record weight consistently",
-                    "TEXT": "Keep regular entries instead of relying on occasional snapshots."
+                    "TITLE": "Next weigh-in",
+                    "TEXT": "Add a new entry the next time you weigh yourself."
                 },
                 "REVIEW": {
-                    "TITLE": "Review trends with your routine",
-                    "TEXT": "Compare weight history with meals, calories, and weekly review to make better adjustments."
+                    "TITLE": "Comparison",
+                    "TEXT": "Pick a date range to see how your weight changed between readings."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Weight tracker FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "TRACKER": {
-                    "QUESTION": "Can I edit an incorrect weigh-in?",
-                    "ANSWER": "Yes. Reopen the entry and correct the value or date."
+                    "QUESTION": "Can I correct a weigh-in?",
+                    "ANSWER": "Yes. Open the entry in your history, change the weight or date and save it."
                 },
                 "PROGRESS": {
-                    "QUESTION": "Is this only for weight loss?",
-                    "ANSWER": "No. You can record a weight history regardless of the direction of change you are following."
+                    "QUESTION": "Can I use this to maintain my weight?",
+                    "ANSWER": "Yes. You can track a steady weight or changes in either direction."
                 },
                 "MEALS": {
-                    "QUESTION": "Can I see meals from the same period?",
-                    "ANSWER": "Open the food diary or nutrition statistics for the dates you want to review."
+                    "QUESTION": "Where can I see what I ate on those dates?",
+                    "ANSWER": "Open the same dates in your food diary. For a summary across several days, open your nutrition statistics."
                 },
                 "GOALS": {
-                    "QUESTION": "Will a chart explain the cause of a change?",
-                    "ANSWER": "No. It shows recorded values; interpreting causes may require more information and professional advice."
+                    "QUESTION": "Will the chart explain why my weight changed?",
+                    "ANSWER": "The chart shows the readings you entered. These alone can’t explain what caused a change."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the weight tracker is for",
-            "SUBTITLE": "Record weigh-ins, revisit earlier entries and review changes over a selected period alongside your goals.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People recording weight history",
-                    "TEXT": "Regular entries make trends clearer than one weigh-in."
-                },
-                "SECOND": {
-                    "TITLE": "People comparing weight with meals",
-                    "TEXT": "Food, calories, and goals add context to weight changes."
-                },
-                "THIRD": {
-                    "TITLE": "People tracking body progress",
-                    "TEXT": "Weight can be reviewed alongside waist and weekly summaries."
-                },
-                "FOURTH": {
-                    "TITLE": "People reducing noise",
-                    "TEXT": "Trends help avoid overreacting to short-term fluctuation."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Keep a history of weigh-ins",
-            "TEXT": "Dated measurements let you revisit the record. A chart does not determine the cause of a weight change.",
-            "FIRST": "Add the date and measured weight.",
-            "SECOND": "Correct an entry if you entered the wrong value or date.",
-            "THIRD": "Choose a period to review the recorded trend."
+            "TITLE": "Ready for your first entry?",
+            "SUBTITLE": "Save a weigh-in now so you have a reading to compare with the next one.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "BODY_PROGRESS_TRACKER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Track weight and waist measurements",
-        "SUBTITLE": "Keep weight and waist histories with dates. Review both measurements rather than relying on one number.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Weight and waist",
-            "PLANNING": "Trend review",
-            "PROGRESS": "Body metrics"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Keep two measurement histories",
-            "TEXT": "Weight and waist entries have their own histories and units. Record the values you measured.",
-            "ITEMS": {
-                "FIRST": "Add a weigh-in to weight history.",
-                "SECOND": "Add a waist measurement with its date.",
-                "THIRD": "Review the same period in each history and add notes in a weekly check-in.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Body measurements",
+        "TITLE": "Weight and waist",
+        "ACCENT": "on one timeline",
+        "SUBTITLE": "Record your weight and waist circumference on different days. Each measurement has its own chart and units.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "View readings",
+        "EXAMPLE": {
+            "TITLE": "Measurements from June 3 to 9",
+            "TEXT": "Select a day to see one of four weigh-ins or three waist measurements. Gaps mark days without a reading."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Keep weight and waist histories with dates. Review both measurements rather than relying on one number.",
             "ITEMS": {
                 "METRICS": {
-                    "TITLE": "Track multiple body metrics",
-                    "TEXT": "Record weight and waist in their own sections."
+                    "TITLE": "Dated body measurements"
                 },
                 "WAIST": {
-                    "TITLE": "Keep waist history visible",
-                    "TEXT": "Keep a dated waist history and edit an incorrect measurement."
+                    "TITLE": "Waist history"
                 },
                 "WEIGHT": {
-                    "TITLE": "Keep weight in the same routine",
-                    "TEXT": "Review weight entries over the same period."
+                    "TITLE": "Weight history"
                 },
                 "TRENDS": {
-                    "TITLE": "Review progress as a trend",
-                    "TEXT": "Use each chart to review recorded changes; the app does not diagnose their cause."
+                    "TITLE": "Trend charts"
                 },
                 "CHECK_INS": {
-                    "TITLE": "Use regular check-ins",
-                    "TEXT": "Keep notes about your routine in weekly check-ins."
+                    "TITLE": "Weekly check-ins"
                 },
                 "ROUTINE": {
-                    "TITLE": "Connect body metrics with routine",
-                    "TEXT": "Review nutrition records from the dates you are interested in."
+                    "TITLE": "Meal history for comparison"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start body progress tracking in three steps",
-            "SUBTITLE": "The routine is simple, but it gives you a more useful picture than one isolated metric.",
+            "TITLE": "What if the dates don’t match?",
+            "SUBTITLE": "In the example, weigh-ins start on June 3 and waist measurements start on June 4. Each reading keeps its own date.",
             "ITEMS": {
                 "STARTING_POINT": {
-                    "TITLE": "Set your starting point",
-                    "TEXT": "Begin with current body measurements so progress has a clear baseline."
+                    "TITLE": "Choose a measurement",
+                    "TEXT": "Select weight or waist circumference."
                 },
                 "LOG": {
-                    "TITLE": "Record metrics consistently",
-                    "TEXT": "Add weight and waist entries often enough to build a real pattern."
+                    "TITLE": "Add a date",
+                    "TEXT": "Enter the reading and the date you took it."
                 },
                 "COMPARE": {
-                    "TITLE": "Compare trends with your routine",
-                    "TEXT": "Review body progress next to meals and weekly summaries for better decisions."
+                    "TITLE": "Compare both charts",
+                    "TEXT": "Open the same period in each history and compare the first and last entries."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Body progress FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "METRICS": {
-                    "QUESTION": "Which measurements are covered here?",
-                    "ANSWER": "Weight and waist histories are the focus of this page."
+                    "QUESTION": "Which measurements can I record?",
+                    "ANSWER": "Food Diary keeps separate histories for weight and waist circumference. Each entry has its own date."
                 },
                 "WAIST": {
-                    "QUESTION": "Do the entries need the same date?",
-                    "ANSWER": "Each entry has its own date. Review comparable periods when checking both histories."
+                    "QUESTION": "Do I need a waist measurement every time I weigh myself?",
+                    "ANSWER": "No. Enter just the measurement you took. Your other history stays as it was."
                 },
                 "WEIGHT": {
-                    "QUESTION": "Can I correct a measurement?",
-                    "ANSWER": "Yes. Edit an incorrect weight or waist entry in its history."
+                    "QUESTION": "How do I fix an incorrect weight?",
+                    "ANSWER": "Select the entry in your weight history, correct the value or date and save it. You can edit waist measurements the same way."
                 },
                 "TRENDS": {
-                    "QUESTION": "Does this calculate a medical assessment?",
-                    "ANSWER": "No. These are records and charts, not a diagnosis or medical assessment."
+                    "QUESTION": "How do I read the charts?",
+                    "ANSWER": "Each point represents a measurement you entered. You can compare readings over time, but the charts can’t assess your health."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the body progress tracker is for",
-            "SUBTITLE": "Keep weight and waist histories with dates. Review both measurements rather than relying on one number.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People tracking weight and waist",
-                    "TEXT": "Multiple metrics make body progress easier to understand."
-                },
-                "SECOND": {
-                    "TITLE": "People comparing progress with nutrition",
-                    "TEXT": "Meals and body metrics stay in one context."
-                },
-                "THIRD": {
-                    "TITLE": "People looking at long-term change",
-                    "TEXT": "Trends help show direction, not only one entry."
-                },
-                "FOURTH": {
-                    "TITLE": "People using weekly reviews",
-                    "TEXT": "Regular review supports calmer decisions."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Keep two measurement histories",
-            "TEXT": "Weight and waist entries have their own histories and units. Record the values you measured.",
-            "FIRST": "Add a weigh-in to weight history.",
-            "SECOND": "Add a waist measurement with its date.",
-            "THIRD": "Review the same period in each history and add notes in a weekly check-in."
+            "TITLE": "Start with one measurement",
+            "SUBTITLE": "Save your weight or waist size and add the other measurement when you have it.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "SHOPPING_LIST_MEAL_PLANNER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Shopping lists for your meal plans",
-        "SUBTITLE": "Move from planned meals to ingredients to buy. Review your list, add quantities and mark items as purchased.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Weekly groceries",
-            "PLANNING": "Meal plan flow",
-            "PROGRESS": "Recipe-based planning"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Take your meal plan to the shop",
-            "TEXT": "A useful shopping list reflects both the meals you planned and the ingredients you already have.",
-            "ITEMS": {
-                "FIRST": "Choose the meals or plan you want to shop for.",
-                "SECOND": "Review ingredient quantities and remove what you already have.",
-                "THIRD": "Add any extra items and mark purchases as you shop.",
-                "FOURTH": "Save records in your own account"
-            }
-        },
+        "EYEBROW": "Shopping for a meal plan",
+        "TITLE": "One shopping list",
+        "ACCENT": "for three recipes",
+        "SUBTITLE": "Soup and salad each need 200 g of chicken. Your list combines them into one 400 g item. Change the servings to see the new total.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Try the example",
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Move from planned meals to ingredients to buy. Review your list, add quantities and mark items as purchased.",
             "ITEMS": {
                 "PLANS": {
-                    "TITLE": "Build weekly meal plans",
-                    "TEXT": "Start from a meal plan so the list has a clear purpose."
+                    "TITLE": "Weekly menus"
                 },
                 "GROCERIES": {
-                    "TITLE": "Create grocery lists from the plan",
-                    "TEXT": "Review products, amounts and units before using the list."
+                    "TITLE": "Meal plan shopping lists"
                 },
                 "RECIPES": {
-                    "TITLE": "Use recipes to shape the list",
-                    "TEXT": "Use saved recipe ingredients as the starting point for groceries."
+                    "TITLE": "Recipe ingredients"
                 },
                 "REPEATABLE": {
-                    "TITLE": "Keep the process repeatable",
-                    "TEXT": "Keep lists available to revisit when planning another shop."
+                    "TITLE": "Combined quantities"
                 },
                 "ORGANIZED": {
-                    "TITLE": "Stay organized instead of reactive",
-                    "TEXT": "Use categories, notes and purchased status to organize items."
+                    "TITLE": "Shopping checklist"
                 },
                 "WEEKLY_FLOW": {
-                    "TITLE": "Keep one weekly planning flow",
-                    "TEXT": "Update the list when the meals or household supplies change."
+                    "TITLE": "Weekly grocery planning"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start planning meals with shopping lists in three steps",
-            "SUBTITLE": "The routine stays simple, but it helps you turn ideas into real groceries and meals.",
+            "TITLE": "What’s left to buy?",
+            "SUBTITLE": "If you already have 400 g of chicken, check it off. You can still see which other ingredients you need.",
             "ITEMS": {
                 "BUILD": {
-                    "TITLE": "Build the meal plan",
-                    "TEXT": "Choose meals and recipes for the coming days."
+                    "TITLE": "Menu",
+                    "TEXT": "Add dishes to your plan and set the number of servings."
                 },
                 "EXPORT": {
-                    "TITLE": "Turn the plan into shopping actions",
-                    "TEXT": "Use the planning flow to prepare groceries before the week begins."
+                    "TITLE": "List",
+                    "TEXT": "Make one list from your planned recipes. Compare each quantity with what you have at home."
                 },
                 "FOLLOW": {
-                    "TITLE": "Follow the week and refine the process",
-                    "TEXT": "Review what worked, then reuse the flow for the next week."
+                    "TITLE": "Store",
+                    "TEXT": "Check off each item as it goes into your cart."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Shopping list FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "SHOPPING": {
-                    "QUESTION": "Can I add items beyond a meal plan?",
-                    "ANSWER": "Yes. Add products, quantities, categories and notes to your shopping list."
+                    "QUESTION": "Can I add groceries outside the plan?",
+                    "ANSWER": "Yes. Add an item such as milk for your coffee and enter the quantity you need."
                 },
                 "RECIPES": {
-                    "QUESTION": "Can I mark purchases?",
-                    "ANSWER": "Yes. Mark items as purchased while using the list."
+                    "QUESTION": "What happens if I swap a recipe?",
+                    "ANSWER": "The example updates the list straight away. In your account, create a fresh list from the revised meal plan."
                 },
                 "WEEK": {
-                    "QUESTION": "Should I review quantities first?",
-                    "ANSWER": "Yes. Check servings, ingredient units and the products you already have before shopping."
+                    "QUESTION": "How do I check a list for the whole week?",
+                    "ANSWER": "Confirm the servings and units first. Then check which ingredients you already have in your kitchen."
                 },
                 "FLOW": {
-                    "QUESTION": "Will this order groceries for me?",
-                    "ANSWER": "No. The list organizes your purchases; grocery ordering is not part of this flow."
+                    "QUESTION": "Can I order groceries from the list?",
+                    "ANSWER": "Food Diary helps you organize groceries and check off purchases. Place any delivery order with the store separately."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who meal planning with shopping lists is for",
-            "SUBTITLE": "Move from planned meals to ingredients to buy. Review your list, add quantities and mark items as purchased.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People planning weekly menus",
-                    "TEXT": "Meals can be connected with the foods they require."
-                },
-                "SECOND": {
-                    "TITLE": "People cooking from recipes",
-                    "TEXT": "Recipes help create ingredient lists with less manual work."
-                },
-                "THIRD": {
-                    "TITLE": "People avoiding last-minute shopping",
-                    "TEXT": "A plan and list make the week more predictable."
-                },
-                "FOURTH": {
-                    "TITLE": "People repeating good weeks",
-                    "TEXT": "Saved meals make the next plan faster to build."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Take your meal plan to the shop",
-            "TEXT": "A useful shopping list reflects both the meals you planned and the ingredients you already have.",
-            "FIRST": "Choose the meals or plan you want to shop for.",
-            "SECOND": "Review ingredient quantities and remove what you already have.",
-            "THIRD": "Add any extra items and mark purchases as you shop."
+            "TITLE": "What’s on the menu this week?",
+            "SUBTITLE": "Make a list from your own menu and check it before heading to the store.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "SEO_PAGE": {
-        "RELATED_EYEBROW": "Related use cases",
-        "RELATED_TITLE": "More ways to use Food Diary",
-        "RELATED_SUBTITLE": "Choose the task you want to explore next.",
-        "RELATED_CTA": "Learn more",
-        "TRUST_EYEBROW": "Good to know",
-        "TRUST_TITLE": "Food Diary helps organize your routine, but it does not replace medical advice",
-        "TRUST_TEXT": "The app helps you log food, plan nutrition, review patterns, and prepare structured data for your own analysis or specialist collaboration. It does not diagnose, treat conditions, or promise quick results."
+        "DEMO": "Try it without signing up",
+        "EXAMPLE_NOTE": "Changes to this example won’t be saved.",
+        "RELATED_TITLE": "Explore more features",
+        "TRUST_TEXT": "Food Diary helps you keep records and does not replace medical advice.",
+        "YOGURT": "Yogurt",
+        "BOWL": "Salmon and quinoa bowl",
+        "SOUP": "Chicken soup",
+        "SALAD": "Chicken and avocado salad",
+        "GRANOLA": "Granola",
+        "BREAKFAST": "Breakfast",
+        "LUNCH": "Lunch",
+        "DINNER": "Dinner",
+        "SNACK": "Snack",
+        "PROTEIN": "Protein",
+        "FAT": "Fat",
+        "CARBS": "Carbs",
+        "G": "g",
+        "KCAL": "kcal",
+        "SWAP": "Swap dish · {{meal}}",
+        "SERVINGS": "Number of servings",
+        "TOTAL_WEIGHT": "Batch weight",
+        "ONE_PORTION": "One serving",
+        "TOTAL": "Total",
+        "LESS": "Decrease amount",
+        "MORE": "Increase amount",
+        "MIN": "Smallest amount in this example",
+        "MAX": "Largest amount in this example",
+        "ACCESS": {
+            "MEALS": "Meals",
+            "GOALS": "Goals",
+            "WEIGHT": "Weight",
+            "FASTING": "Fasting",
+            "PROFILE": "Profile",
+            "STATISTICS": "Statistics",
+            "HYDRATION": "Water",
+            "WAIST": "Waist"
+        },
+        "VISIBLE": "Shared",
+        "PRIVATE": "Only me",
+        "SECTIONS": "Sharing {{count}} of {{total}} sections",
+        "KG": "kg",
+        "CM": "cm",
+        "WEIGHT": "Weight",
+        "WAIST": "Waist",
+        "FIRST": "First entry",
+        "LAST": "Latest entry",
+        "RECORDS": "Seven measurements in order",
+        "TWELVE_HOURS": "12 hours",
+        "EVENING": "Dinner today",
+        "MORNING": "Tomorrow",
+        "EARLIER": "One hour earlier",
+        "LATER": "One hour later",
+        "TIME_LIMIT": "Choose a time between 16:00 and 23:00 in this example",
+        "ALL_DATA": "All sections",
+        "SNACK_TIME": "Snack time",
+        "ADD_SNACK": "Add granola · 50 g",
+        "REMOVE_SNACK": "Remove snack",
+        "SALAD_SHORT": "Chicken salad",
+        "MY_NOTE": "Dinner note",
+        "CHOOSE_DATE": "Choose a day in June",
+        "JUNE": "June {{day}}",
+        "DATE_AXIS": "Measurements by day in June",
+        "CHANGE": "Change",
+        "ADD_GRANOLA": "Add 50 g of granola",
+        "WEIGHT_GRAMS": "Serving weight in grams",
+        "WEIGHT_HINT": "Enter a whole number from 1 to 1,800 g to see the result.",
+        "PORTION_UNIT": "serv.",
+        "SHOPPING": "Main ingredients",
+        "PROTEIN_PORTION": "Protein per serving",
+        "PROTEIN_HUNDRED": "Protein per 100 g",
+        "JOURNAL": {
+            "DAY_6": "Thu 6",
+            "DAY_7": "Fri 7",
+            "DAY_8": "Sat 8",
+            "NOTE_3": "Made enough soup for two days and set a serving aside for tomorrow.",
+            "NOTE_4": "Baked salmon with quinoa. Add lemon next time.",
+            "NOTE_5": "Dressed the salad just before serving so it stayed crisp.",
+            "NOTE_6": "Added dill and fresh parsley at the end.",
+            "NOTE_7": "Added half an avocado and a squeeze of lemon. Make this again over the weekend.",
+            "NOTE_8": "Asked for the sauce on the side at the café.",
+            "NOTE_9": "Made soup for three lunches and froze some for later."
+        },
+        "CALORIES": "Calories",
+        "VS_ORIGINAL": "Change from original menu",
+        "SOUP_SHORT": "Soup",
+        "SALAD_OPTION": "Salad",
+        "LUNCH_OPTION": "{{name}} · {{calories}} kcal",
+        "MEALS_AND_STATS": "Meals and statistics",
+        "NO_READING": "No reading",
+        "COMPARE_DATE": "Compare with {{date}}",
+        "RESET_WEIGHT": "Reset to 300 g",
+        "WITH_GRANOLA": "With granola",
+        "WITHOUT_GRANOLA": "Without granola",
+        "CALORIES_PORTION": "Calories per serving",
+        "WHOLE_BATCH": "Whole batch",
+        "SERVING_WEIGHT": "Serving weight"
     },
     "NUTRITION_TRACKER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Nutrition tracker for daily calories and nutrients",
-        "SUBTITLE": "Review the nutrition recorded across your meals: calories, macros and other available nutrient values. Check the completeness of food data.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Calories and macros",
-            "PLANNING": "Goals and plans",
-            "PROGRESS": "Body progress"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Review the day summary",
-            "TEXT": "Nutrition totals depend on the foods, portions and values in your entries. Missing food data should not be mistaken for a complete analysis.",
-            "ITEMS": {
-                "FIRST": "Log foods and quantities for the day.",
-                "SECOND": "Review calories, macros and available nutrient values.",
-                "THIRD": "Check incomplete food data before interpreting the totals.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Nutrition tracker",
+        "TITLE": "Your daily",
+        "ACCENT": "nutrition totals",
+        "SUBTITLE": "Swap a dish and compare your daily calories and macros. The totals include all three meals and a snack.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "See daily totals",
+        "EXAMPLE": {
+            "TITLE": "Totals for four meals",
+            "TEXT": "The numbers with a plus or minus sign show the change from the original menu. Swap again to bring a dish back."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Review the nutrition recorded across your meals: calories, macros and other available nutrient values. Check the completeness of food data.",
             "ITEMS": {
                 "MEALS": {
-                    "TITLE": "Track nutrition through real meals",
-                    "TEXT": "Keep nutrition data attached to its meal and portion."
+                    "TITLE": "Meal diary"
                 },
                 "CALORIES": {
-                    "TITLE": "Monitor calories throughout the day",
-                    "TEXT": "Review daily calories in the summary and statistics."
+                    "TITLE": "Calorie totals"
                 },
                 "MACROS": {
-                    "TITLE": "Keep macros next to calories",
-                    "TEXT": "Check protein, fat and carbs together."
+                    "TITLE": "Daily macros"
                 },
                 "GOALS": {
-                    "TITLE": "Compare intake with goals",
-                    "TEXT": "Compare the nutrient values you track with your chosen goals."
+                    "TITLE": "Target comparisons"
                 },
                 "PROGRESS": {
-                    "TITLE": "Connect nutrition with body progress",
-                    "TEXT": "Review body measurements separately when looking at longer periods."
+                    "TITLE": "Nutrition statistics"
                 },
                 "PLANNING": {
-                    "TITLE": "Move from tracking to planning",
-                    "TEXT": "Use meal plans when you want to organize future choices."
+                    "TITLE": "Menu planning"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start nutrition tracking in three steps",
-            "SUBTITLE": "The basic flow stays simple while growing into a complete nutrition review system.",
+            "TITLE": "What went into that total?",
+            "SUBTITLE": "The summary adds everything up. If the number looks unexpected, review your entries and check the portion sizes.",
             "ITEMS": {
                 "START": {
-                    "TITLE": "Create your base",
-                    "TEXT": "Set up your account and goals so your logs have useful context from the start."
+                    "TITLE": "Review the list",
+                    "TEXT": "Check that you logged drinks and snacks."
                 },
                 "TRACK": {
-                    "TITLE": "Track nutrition daily",
-                    "TEXT": "Add foods, recipes, and portions while calories and macros update."
+                    "TITLE": "Check your portions",
+                    "TEXT": "Review the units and serving counts in your recipes."
                 },
                 "REVIEW": {
-                    "TITLE": "Review trends and adjust",
-                    "TEXT": "Compare nutrition with body progress and weekly summaries to make clearer decisions."
+                    "TITLE": "Open statistics",
+                    "TEXT": "Compare totals with nearby days that also have entries."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Nutrition tracker FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "TRACKER": {
-                    "QUESTION": "Does every food have complete nutrient data?",
-                    "ANSWER": "Not necessarily. Review the selected food’s nutrition data and any incomplete-data indication."
+                    "QUESTION": "What does the daily summary include?",
+                    "ANSWER": "It adds the calories, protein, fat and carbs in the foods and recipes you logged."
                 },
                 "CALORIES": {
-                    "QUESTION": "Are quantities included in totals?",
-                    "ANSWER": "Totals depend on the quantities and nutrition values in the logged entries."
+                    "QUESTION": "Why might the total be incomplete?",
+                    "ANSWER": "It only includes your entries. If you missed lunch, you can add it later."
                 },
                 "MACROS": {
-                    "QUESTION": "Can I focus on a particular nutrient?",
-                    "ANSWER": "Review the nutrient values available in your meal details, summary and statistics."
+                    "QUESTION": "Where can I check a single dish?",
+                    "ANSWER": "Open the meal and select the food or recipe."
                 },
                 "PLANNING": {
-                    "QUESTION": "Does the tracker diagnose deficiencies?",
-                    "ANSWER": "No. It records available nutrition data and does not diagnose a deficiency or replace medical assessment."
+                    "QUESTION": "Does a planned dinner count towards today’s total?",
+                    "ANSWER": "No. Log what you ate in your diary to include it."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the nutrition tracker is for",
-            "SUBTITLE": "Review the nutrition recorded across your meals: calories, macros and other available nutrient values. Check the completeness of food data.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People who want one nutrition hub",
-                    "TEXT": "Diary, goals, plans, and body metrics stay close together."
-                },
-                "SECOND": {
-                    "TITLE": "People tracking calories and macros",
-                    "TEXT": "Calories and macros remain connected to actual meals."
-                },
-                "THIRD": {
-                    "TITLE": "People planning future days",
-                    "TEXT": "Meal plans and recipes help prepare ahead."
-                },
-                "FOURTH": {
-                    "TITLE": "People reviewing trends",
-                    "TEXT": "Weekly summaries show whether the routine is consistent."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Review the day summary",
-            "TEXT": "Nutrition totals depend on the foods, portions and values in your entries. Missing food data should not be mistaken for a complete analysis.",
-            "FIRST": "Log foods and quantities for the day.",
-            "SECOND": "Review calories, macros and available nutrient values.",
-            "THIRD": "Check incomplete food data before interpreting the totals."
+            "TITLE": "Build your first daily summary",
+            "SUBTITLE": "Start with a meal. The summary updates when you log it.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "FOOD_LOG_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "A food log with meal notes and history",
-        "SUBTITLE": "Record food and add notes you want to remember. Keep a searchable history of meals with their dates and nutrition.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Daily entries",
-            "PLANNING": "Meal history",
-            "PROGRESS": "Calories and macros"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Keep the context behind an entry",
-            "TEXT": "A meal note can preserve a detail that the nutrient totals do not show.",
-            "ITEMS": {
-                "FIRST": "Add the foods or recipe you ate.",
-                "SECOND": "Enter quantities and a note, such as a change to the usual recipe.",
-                "THIRD": "Reopen the entry later to check the original details.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Food log",
+        "TITLE": "A daily food log",
+        "ACCENT": "with meal notes",
+        "SUBTITLE": "Find a past dinner by date. See what you ate, how much you had and what you wrote about the meal.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Choose a date",
+        "EXAMPLE": {
+            "TITLE": "What was for dinner on Friday?",
+            "TEXT": "Choose a date from June 6 to 8 to see the dinner and the note for that evening."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Record food and add notes you want to remember. Keep a searchable history of meals with their dates and nutrition.",
             "ITEMS": {
                 "QUICK_ENTRIES": {
-                    "TITLE": "Create quick food entries",
-                    "TEXT": "Choose saved foods to avoid re-entering their nutrition."
+                    "TITLE": "Quick logging"
                 },
                 "MEAL_HISTORY": {
-                    "TITLE": "Keep meal history",
-                    "TEXT": "Find dated meal entries when reviewing an earlier week."
+                    "TITLE": "Dated entries"
                 },
                 "NOTES": {
-                    "TITLE": "Add context to entries",
-                    "TEXT": "Use notes to remember recipe changes or other meal details."
+                    "TITLE": "Meal notes"
                 },
                 "RECIPES": {
-                    "TITLE": "Reuse foods and recipes",
-                    "TEXT": "Add a saved recipe with its serving quantity."
+                    "TITLE": "Homemade recipes"
                 },
                 "TOTALS": {
-                    "TITLE": "Review calories and macros",
-                    "TEXT": "Check the calorie and macro totals calculated from the entry."
+                    "TITLE": "Daily totals"
                 },
                 "PROGRESS": {
-                    "TITLE": "Connect logs with progress",
-                    "TEXT": "Review the food log alongside statistics when you want a longer view."
+                    "TITLE": "Entry comparisons"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start a food log in three steps",
-            "SUBTITLE": "The routine stays simple for people who do not want a heavy setup at the beginning.",
+            "TITLE": "Find last Friday’s dinner",
+            "SUBTITLE": "Open Friday’s entry and read the note about the salad to recall the details.",
             "ITEMS": {
                 "WRITE": {
-                    "TITLE": "Write down what you eat",
-                    "TEXT": "Log breakfast, lunch, dinner, and snacks throughout the day."
+                    "TITLE": "Pick a date",
+                    "TEXT": "Choose Friday in the diary calendar. Use the Today button to return to the current date."
                 },
                 "REUSE": {
-                    "TITLE": "Reuse common meals",
-                    "TEXT": "Use saved foods and recipes to track familiar routines faster."
+                    "TITLE": "Open the entry",
+                    "TEXT": "Review the foods, amounts and notes."
                 },
                 "UNDERSTAND": {
-                    "TITLE": "Add context over time",
-                    "TEXT": "Turn on calories, macros, goals, and progress review once logging becomes a habit."
+                    "TITLE": "Keep the combination",
+                    "TEXT": "If you make it often, create a recipe with the same ingredients."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Food log FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "LOG": {
-                    "QUESTION": "Can I add a note to a meal?",
-                    "ANSWER": "Yes. Use the note to preserve details you want to remember about the entry."
+                    "QUESTION": "What can I put in a note?",
+                    "ANSWER": "Anything you want to remember, like the dressing you used or how many portions you made."
                 },
                 "DIARY": {
-                    "QUESTION": "Is history saved across sessions?",
-                    "ANSWER": "Your account keeps saved entries so you can return to them later."
+                    "QUESTION": "Is the food log a separate diary?",
+                    "ANSWER": "No. These are the entries in your food diary. You can open them again by date."
                 },
                 "CALORIES": {
-                    "QUESTION": "Can I use a saved recipe?",
-                    "ANSWER": "Yes. Add the recipe and the number of servings eaten."
+                    "QUESTION": "Do I need to type calories in the note?",
+                    "ANSWER": "No. Totals come from foods, recipes and quantities. A note has no effect on the calculation."
                 },
                 "HISTORY": {
-                    "QUESTION": "Does the food log include calories?",
-                    "ANSWER": "Calorie and macro totals are available from the foods, recipes and portions you record."
+                    "QUESTION": "What if I correct an old portion?",
+                    "ANSWER": "When you edit a food or portion and save, the diary updates the total for that day."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who a food log is for",
-            "SUBTITLE": "Record food and add notes you want to remember. Keep a searchable history of meals with their dates and nutrition.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People simply writing down food",
-                    "TEXT": "You can record what you ate without a complex setup."
-                },
-                "SECOND": {
-                    "TITLE": "People who want meal history",
-                    "TEXT": "Previous meals stay available for review."
-                },
-                "THIRD": {
-                    "TITLE": "People who repeat meals",
-                    "TEXT": "Saved foods and recipes make logging faster."
-                },
-                "FOURTH": {
-                    "TITLE": "People who may add goals later",
-                    "TEXT": "Calories, macros, and progress can be added to the log."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Keep the context behind an entry",
-            "TEXT": "A meal note can preserve a detail that the nutrient totals do not show.",
-            "FIRST": "Add the foods or recipe you ate.",
-            "SECOND": "Enter quantities and a note, such as a change to the usual recipe.",
-            "THIRD": "Reopen the entry later to check the original details."
+            "TITLE": "Keep a record of dinner",
+            "SUBTITLE": "Add the foods you ate and leave yourself a short note.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "PROTEIN_TRACKER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Protein tracker for meals and daily goals",
-        "SUBTITLE": "See protein in each logged meal and in the day total. Compare it with a target you choose.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Daily protein",
-            "PLANNING": "Macros and goals",
-            "PROGRESS": "Recipes and meals"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "See where the daily protein total comes from",
-            "TEXT": "Opening individual meals helps you check foods and amounts behind the daily total.",
-            "ITEMS": {
-                "FIRST": "Set your chosen protein goal.",
-                "SECOND": "Log breakfast, lunch, dinner and snacks with quantities.",
-                "THIRD": "Review protein per meal and the day summary.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Protein tracker",
+        "TITLE": "How much protein",
+        "ACCENT": "is in your serving?",
+        "SUBTITLE": "This salad has 12 g of protein per 100 g. Adjust the serving weight to see how much protein it adds to your day.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Adjust serving",
+        "EXAMPLE": {
+            "TITLE": "Protein in your salad",
+            "TEXT": "Use the minus and plus buttons to adjust the amount by half a serving (125 g)."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "See protein in each logged meal and in the day total. Compare it with a target you choose.",
             "ITEMS": {
                 "PROTEIN_TOTALS": {
-                    "TITLE": "Review daily protein totals",
-                    "TEXT": "See recorded protein in grams in the day summary."
+                    "TITLE": "Daily protein total"
                 },
                 "MEALS": {
-                    "TITLE": "Check protein inside each meal",
-                    "TEXT": "Open meals to review their protein contributions."
+                    "TITLE": "Protein by meal"
                 },
                 "GOALS": {
-                    "TITLE": "Compare protein with goals",
-                    "TEXT": "Compare actual recorded intake with the protein goal you selected."
+                    "TITLE": "Protein target"
                 },
                 "RECIPES": {
-                    "TITLE": "Use recipes as repeatable blocks",
-                    "TEXT": "Keep saved recipes available for repeat meals."
+                    "TITLE": "Recipe nutrition"
                 },
                 "TRENDS": {
-                    "TITLE": "Review consistency over time",
-                    "TEXT": "Choose a period in Statistics to review several days."
+                    "TITLE": "Nutrition history"
                 },
                 "MACROS": {
-                    "TITLE": "Keep protein inside the full macro picture",
-                    "TEXT": "Review fat, carbs and calories alongside protein when you need the full macro breakdown."
+                    "TITLE": "Macro tracking"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start tracking protein in three steps",
-            "SUBTITLE": "Set a target, log meals, and review how the day builds up.",
+            "TITLE": "Food weight and protein content",
+            "SUBTITLE": "This sample salad weighs 250 g. It has 12 g of protein per 100 g, which adds up to 30 g in the whole serving.",
             "ITEMS": {
                 "SET_TARGET": {
-                    "TITLE": "Set a target",
-                    "TEXT": "Choose the protein range or direction you want to follow."
+                    "TITLE": "Choose a food",
+                    "TEXT": "Check the protein value on the label against the food entry."
                 },
                 "LOG_MEALS": {
-                    "TITLE": "Log meals",
-                    "TEXT": "Add foods, recipes, and portions to see protein inside each meal."
+                    "TITLE": "Weigh the portion",
+                    "TEXT": "Enter the weight of the food. The diary works out the protein."
                 },
                 "REVIEW": {
-                    "TITLE": "Review and adjust",
-                    "TEXT": "Use daily totals and weekly patterns to see where your routine can improve."
+                    "TITLE": "Review your meals",
+                    "TEXT": "Open the summary to see your protein total for the day."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Protein tracker FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "PROTEIN": {
-                    "QUESTION": "Does the app choose a protein target for me?",
-                    "ANSWER": "You can set the target you want to follow in Goals. The tracker does not prescribe an amount."
+                    "QUESTION": "How do I see protein for dinner alone?",
+                    "ANSWER": "Open dinner in the diary and check protein in the meal totals."
                 },
                 "MACROS": {
-                    "QUESTION": "Is protein shown per meal?",
-                    "ANSWER": "Yes. Review the meal nutrient breakdown as well as the day total."
+                    "QUESTION": "What happens to fat and carbs?",
+                    "ANSWER": "The diary counts both alongside protein and keeps them in the same summary."
                 },
                 "CALORIES": {
-                    "QUESTION": "Can I check a homemade meal?",
-                    "ANSWER": "Save its recipe and nutrition data, then log the servings you ate."
+                    "QUESTION": "Do I need a target?",
+                    "ANSWER": "You only need to enter foods and portions. You can set your own target separately."
                 },
                 "RECIPES": {
-                    "QUESTION": "Do missing food values matter?",
-                    "ANSWER": "Yes. Check the protein data of selected foods before interpreting the totals."
+                    "QUESTION": "How does a homemade dish count?",
+                    "ANSWER": "The recipe adds up protein from all the ingredients. The diary counts the share of the dish you log."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the protein tracker is for",
-            "SUBTITLE": "See protein in each logged meal and in the day total. Compare it with a target you choose.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People tracking daily protein",
-                    "TEXT": "Protein totals stay visible next to other macros."
-                },
-                "SECOND": {
-                    "TITLE": "People spreading protein across meals",
-                    "TEXT": "You can see where protein is higher or lower during the day."
-                },
-                "THIRD": {
-                    "TITLE": "People using recipes",
-                    "TEXT": "Repeat meals make protein tracking easier."
-                },
-                "FOURTH": {
-                    "TITLE": "People avoiding another app",
-                    "TEXT": "Protein tracking stays with calories, macros, and your food diary."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "See where the daily protein total comes from",
-            "TEXT": "Opening individual meals helps you check foods and amounts behind the daily total.",
-            "FIRST": "Set your chosen protein goal.",
-            "SECOND": "Log breakfast, lunch, dinner and snacks with quantities.",
-            "THIRD": "Review protein per meal and the day summary."
+            "TITLE": "Check your favourite dish",
+            "SUBTITLE": "Add the ingredients or choose a saved recipe.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "MEAL_PREP_PLANNER_PAGE": {
-        "EYEBROW": "Food Diary",
-        "TITLE": "Meal prep planner for repeat meals",
-        "SUBTITLE": "Choose recipes you want to prepare ahead, plan repeat meals and organize the ingredients to buy.",
-        "PRIMARY_ACTION": "Start free",
-        "SECONDARY_ACTION": "See the app",
-        "CHIPS": {
-            "FREE": "Free to start",
-            "CALORIES": "Weekly menus",
-            "PLANNING": "Recipes and shopping",
-            "PROGRESS": "Nutrition goals"
-        },
-        "PANEL": {
-            "EYEBROW": "Your next step",
-            "TITLE": "Plan a batch for several lunches",
-            "TEXT": "Saved recipes keep the batch and servings easier to reuse. Food storage and safety remain separate decisions.",
-            "ITEMS": {
-                "FIRST": "Choose a saved recipe and check the number of servings.",
-                "SECOND": "Add it to the meals you want to prepare ahead.",
-                "THIRD": "Review ingredients for shopping and record the portions you actually eat in the diary.",
-                "FOURTH": "Save records in your own account"
-            }
+        "EYEBROW": "Meal prep planner",
+        "TITLE": "Cook once",
+        "ACCENT": "for several days",
+        "SUBTITLE": "How many lunches can you get out of one pot of soup? Choose a serving count to see the total weight and how much of each ingredient you’ll need.",
+        "PRIMARY_ACTION": "Create a diary",
+        "SECONDARY_ACTION": "Choose servings",
+        "EXAMPLE": {
+            "TITLE": "Soup for several lunches",
+            "TEXT": "Each serving weighs 350 g including the broth. The ingredient list covers the whole pot."
         },
         "FEATURES": {
-            "EYEBROW": "What you can do",
-            "TITLE": "Tools for this task",
-            "SUBTITLE": "Choose recipes you want to prepare ahead, plan repeat meals and organize the ingredients to buy.",
             "ITEMS": {
                 "WEEKLY_PREP": {
-                    "TITLE": "Organize weekly prep",
-                    "TEXT": "Plan selected lunches or dinners ahead without filling an entire week."
+                    "TITLE": "Multi-day meal prep"
                 },
                 "RECIPES": {
-                    "TITLE": "Reuse recipes",
-                    "TEXT": "Use saved recipes to keep the ingredient list available."
+                    "TITLE": "Reusable recipes"
                 },
                 "SHOPPING": {
-                    "TITLE": "Connect prep with shopping",
-                    "TEXT": "Prepare a shopping list for the meals you chose."
+                    "TITLE": "Ingredients to buy"
                 },
                 "REPEAT_MEALS": {
-                    "TITLE": "Repeat meals that work",
-                    "TEXT": "Use the same saved recipe in meals on different days."
+                    "TITLE": "Repeat meals"
                 },
                 "GOALS": {
-                    "TITLE": "Keep nutrition goals nearby",
-                    "TEXT": "Check the planned nutrition against the goals you selected."
+                    "TITLE": "Nutrition goals"
                 },
                 "ADJUSTMENTS": {
-                    "TITLE": "Adjust without losing structure",
-                    "TEXT": "Update planned meals when your schedule changes; keep actual intake in the diary."
+                    "TITLE": "Serving adjustments"
                 }
             }
         },
         "STEPS": {
             "EYEBROW": "How it works",
-            "TITLE": "Start meal prep in three steps",
-            "SUBTITLE": "Move from ideas to concrete meals, groceries, and a repeatable process.",
+            "TITLE": "Three lunches from one pot",
+            "SUBTITLE": "At 350 g per lunch, three lunches take 1,050 g of soup. Save the recipe once and use it for each day.",
             "ITEMS": {
                 "CHOOSE": {
-                    "TITLE": "Choose meals and recipes",
-                    "TEXT": "Build the base from meals you can realistically prepare ahead."
+                    "TITLE": "Recipe",
+                    "TEXT": "Choose a dish you want to make ahead."
                 },
                 "PREPARE": {
-                    "TITLE": "Prepare groceries",
-                    "TEXT": "Connect meals with ingredients so the shopping step is not rebuilt manually."
+                    "TITLE": "Servings",
+                    "TEXT": "Count the portions you need and assign them to days in your plan."
                 },
                 "FOLLOW": {
-                    "TITLE": "Follow and refine",
-                    "TEXT": "Review what worked and repeat useful patterns next week."
+                    "TITLE": "Diary",
+                    "TEXT": "After lunch, log how much soup you ate."
                 }
             }
         },
         "FAQ": {
-            "EYEBROW": "Meal prep FAQ",
-            "TITLE": "Before you start",
-            "SUBTITLE": "Answers about entry, saved records and the limits of this tool.",
+            "TITLE": "Common questions",
             "ITEMS": {
                 "PREP": {
-                    "QUESTION": "How is meal prep different from a weekly menu?",
-                    "ANSWER": "Meal prep focuses on meals prepared ahead and reused; a weekly menu assigns meals to days."
+                    "QUESTION": "Can I plan a batch for more than one person?",
+                    "ANSWER": "Yes. Count the servings for everyone. Two lunches for two people come to four servings."
                 },
                 "SHOPPING": {
-                    "QUESTION": "Can I repeat a saved recipe?",
-                    "ANSWER": "Yes. Use the saved recipe in meals on different days and record the servings eaten."
+                    "QUESTION": "How do I work out what to buy?",
+                    "ANSWER": "Add your recipes to the plan and create a shopping list. Check that the serving count matches the batch you want to cook."
                 },
                 "RECIPES": {
-                    "QUESTION": "Does the app decide storage times?",
-                    "ANSWER": "No. Food storage and safety are separate from planning and nutrition tracking."
+                    "QUESTION": "Does every serving weigh 350 g?",
+                    "ANSWER": "No. That’s the portion size in this soup example. Enter the number of servings your own recipe makes."
                 },
                 "FLEXIBLE": {
-                    "QUESTION": "Can I adjust the plan later?",
-                    "ANSWER": "Yes. Update upcoming meals and keep actual intake in the diary."
+                    "QUESTION": "What if I save a portion for another day?",
+                    "ANSWER": "Adjust your upcoming meals in the plan. In your diary, log the portion on the date you eat it."
                 }
             }
         },
         "CTA": {
-            "TITLE": "Keep your records in Food Diary",
-            "SUBTITLE": "Start with manual entries for free. Add Premium AI recognition when you need it.",
-            "PRIMARY": "Start free",
-            "SECONDARY": "See the app"
-        },
-        "AUDIENCE": {
-            "EYEBROW": "Who it is for",
-            "TITLE": "Who the meal prep planner is for",
-            "SUBTITLE": "Choose recipes you want to prepare ahead, plan repeat meals and organize the ingredients to buy.",
-            "ITEMS": {
-                "FIRST": {
-                    "TITLE": "People preparing meals ahead",
-                    "TEXT": "Plan several days before the week starts."
-                },
-                "SECOND": {
-                    "TITLE": "People repeating recipes",
-                    "TEXT": "Meals that work become reusable blocks for future plans."
-                },
-                "THIRD": {
-                    "TITLE": "People shopping from a list",
-                    "TEXT": "The plan connects with groceries for easier preparation."
-                },
-                "FOURTH": {
-                    "TITLE": "People keeping nutrition goals",
-                    "TEXT": "Calories and macros help review meal prep before execution."
-                }
-            }
-        },
-        "EXAMPLE": {
-            "EYEBROW": "A practical example",
-            "TITLE": "Plan a batch for several lunches",
-            "TEXT": "Saved recipes keep the batch and servings easier to reuse. Food storage and safety remain separate decisions.",
-            "FIRST": "Choose a saved recipe and check the number of servings.",
-            "SECOND": "Add it to the meals you want to prepare ahead.",
-            "THIRD": "Review ingredients for shopping and record the portions you actually eat in the diary."
+            "TITLE": "What will you make ahead?",
+            "SUBTITLE": "Pick a recipe and plan portions for the days you want to pack a lunch.",
+            "PRIMARY": "Create a diary",
+            "SECONDARY": "Sign in"
         }
     },
     "PUBLIC_PAGES": {
         "PRICING": {
-            "EYEBROW": "Free and Premium",
-            "TITLE": "Food Diary plans: free and Premium",
-            "DESCRIPTION": "Keep your food diary manually for free. Premium adds AI recognition from photos, typed descriptions and voice, with usage allowances shown in your account.",
-            "ACTION": "Start with the free diary",
-            "NEXT": "Start tracking your meals manually with a free account.",
-            "SECTIONS": {
-                "FIRST": {
-                    "TITLE": "Free manual tracking",
-                    "TEXT": "Add foods and saved recipes to meals, enter portions and review calories and macros. You can continue using manual entry when AI is unavailable or you do not want to use it."
-                },
-                "SECOND": {
-                    "TITLE": "Premium AI recognition",
-                    "TEXT": "Use a food photo, text description or voice input to prepare a meal entry. Check the identified foods, amounts and nutrients before applying the result. AI is an estimate, not a guaranteed measurement."
-                },
-                "THIRD": {
-                    "TITLE": "Monthly or yearly subscription",
-                    "TEXT": "When paid subscriptions launch, Paddle will show the final total and renewal terms before you confirm your purchase."
-                },
-                "FOURTH": {
-                    "TITLE": "Trial and usage allowances",
-                    "TEXT": "Eligible accounts can start a 7-day Premium trial without a card from the Premium section. Trial eligibility and AI usage allowances are shown in your account. Premium does not include a consultation with a nutrition professional."
-                }
+            "EYEBROW": "Food Diary plans",
+            "TITLE": "Free food diary and Premium pricing",
+            "HEADLINE": "Free",
+            "ACCENT": "or Premium?",
+            "DESCRIPTION": "Log meals, save recipes and track macros for free. Paid plans haven’t launched yet. Check your account to see if you qualify for a 7-day Premium trial.",
+            "ACTION": "Start for free",
+            "HINT": "Premium lets you log food by photo, text or voice.",
+            "PREVIEW": {
+                "LABEL": "Paid plans haven’t launched yet",
+                "TITLE": "Available today",
+                "FREE": "Food diary",
+                "FREE_AMOUNT": "Free",
+                "MONTHLY": "Monthly Premium",
+                "YEARLY": "Annual Premium",
+                "AVAILABILITY": "When subscriptions launch, you’ll see the full price and renewal terms before paying.",
+                "LAUNCH": "Launch prices · USD"
             },
             "COMPARISON": {
-                "TITLE": "Free and Premium compared",
+                "TITLE": "Compare plans",
                 "FEATURE": "Feature",
                 "FREE": "Free",
+                "PREMIUM": "Premium",
                 "DIARY": {
-                    "TITLE": "Meals, calories and macros",
-                    "FREE": "Manual entry",
-                    "PREMIUM": "Manual entry and AI options"
+                    "TITLE": "Calories and macros",
+                    "FREE": "Yes",
+                    "PREMIUM": "Yes"
                 },
                 "RECIPES": {
-                    "TITLE": "Your saved foods and recipes",
-                    "FREE": "Available",
-                    "PREMIUM": "Available"
+                    "TITLE": "Your foods and recipes",
+                    "FREE": "Yes",
+                    "PREMIUM": "Yes"
                 },
                 "GOALS": {
-                    "TITLE": "Goals and progress records",
-                    "FREE": "Available",
-                    "PREMIUM": "Available"
+                    "TITLE": "Goals and progress history",
+                    "FREE": "Yes",
+                    "PREMIUM": "Yes"
                 },
                 "PHOTO": {
                     "TITLE": "Photo recognition",
-                    "FREE": "Not included",
-                    "PREMIUM": "Included within allowance"
+                    "FREE": "No",
+                    "PREMIUM": "Yes"
                 },
                 "VOICE": {
-                    "TITLE": "Text and voice recognition",
-                    "FREE": "Not included",
-                    "PREMIUM": "Included within allowance"
+                    "TITLE": "AI text and voice entry",
+                    "FREE": "No",
+                    "PREMIUM": "Yes"
                 },
                 "LIMITS": {
-                    "TITLE": "AI usage",
-                    "FREE": "Manual entry remains available",
-                    "PREMIUM": "Current allowance shown in account"
+                    "TITLE": "AI usage limit",
+                    "FREE": "No access",
+                    "PREMIUM": "Shown in your account"
                 }
             },
-            "PRICE_TITLE": "Premium launch pricing (USD)",
-            "MONTHLY_PRICE": "{{ price }} per month",
-            "YEARLY_PRICE": "{{ price }} per year",
-            "AVAILABILITY_TEXT": "Checkout through Paddle will be available when paid subscriptions launch."
-        },
-        "AI": {
-            "EYEBROW": "Photo, text and voice",
-            "TITLE": "AI calorie tracker from photos, text and voice",
-            "DESCRIPTION": "Prepare a meal entry from a photo or description, then check the foods, quantities and nutrition before saving. AI recognition is available with Premium.",
-            "ACTION": "Create your diary",
-            "NEXT": "Prefer manual entry? You can select foods and recipes without AI on the free plan.",
+            "SECTION_TITLE": "Questions about Premium",
             "SECTIONS": {
                 "FIRST": {
-                    "TITLE": "1. Choose an input",
-                    "TEXT": "Upload a food photo, type what you ate or use voice input. Include information you know, such as ingredients and quantities. A product label can help with nutrition data; a meal photo cannot show every ingredient or preparation detail."
+                    "TITLE": "Can I try Premium without a card?",
+                    "TEXT": "Open Premium in your account. If you’re eligible, you can start a 7-day trial there without a payment card."
                 },
                 "SECOND": {
-                    "TITLE": "2. Review the estimate",
-                    "TEXT": "Check each identified food, its amount and nutrient values. Hidden oil, sauces, cooking method and portion size can change the result. Correct anything that does not match your meal instead of saving the estimate automatically."
+                    "TITLE": "How many meals can I scan?",
+                    "TEXT": "Your account shows your AI allowance. If you reach the limit, you can keep adding foods and recipes manually."
                 },
                 "THIRD": {
-                    "TITLE": "3. Apply and save",
-                    "TEXT": "Apply the reviewed result to the meal form, check its totals and save the entry. Reopen it if you need to make a later correction. Recognition prepares the data; you stay responsible for reviewing the saved record."
+                    "TITLE": "How will billing work?",
+                    "TEXT": "When paid plans launch, you’ll be able to choose monthly or annual billing. Paddle will show the total and renewal terms before you confirm your purchase."
                 },
                 "FOURTH": {
-                    "TITLE": "Consent, limits and manual entry",
-                    "TEXT": "AI features require consent to processing by third-party services and a Premium allowance. Review the privacy policy and available usage in your account. If you decline AI, run out of allowance or cannot get a useful result, manual food and recipe entry remains available."
+                    "TITLE": "Does Premium include a dietitian?",
+                    "TEXT": "No. You can invite your own nutrition professional by email and choose which records to share."
                 }
-            }
+            },
+            "NEXT": "See how to check the foods and portions that AI suggests before you save a meal.",
+            "LINK": "Explore AI recognition"
         },
-        "ABOUT": {
-            "EYEBROW": "About Food Diary",
-            "TITLE": "A personal record of food, plans and progress",
-            "DESCRIPTION": "Food Diary is a web application for recording meals, organizing recipes and plans, and reviewing nutrition and body measurements.",
-            "ACTION": "Start your diary",
-            "NEXT": "Have a question about the service or your data? Contact the support address in the footer.",
-            "SECTIONS": {
+        "AI": {
+            "EYEBROW": "Premium · Photo, text and voice",
+            "TITLE": "AI calorie tracker for photos, text and voice",
+            "HEADLINE": "Estimate calories",
+            "ACCENT": "from a photo",
+            "DESCRIPTION": "AI suggests ingredients and portion sizes. Compare a photo, a typed note and a voice entry to see how dressing changes the calorie estimate.",
+            "ACTION": "Create a food diary",
+            "HINT": "AI recognition for your meals requires Premium. Manual logging is free.",
+            "PREVIEW": {
+                "LABEL": "Sample meal · no upload needed",
+                "TITLE": "Chicken and avocado salad",
+                "CHOICES": "Example input method",
                 "FIRST": {
-                    "TITLE": "Record your own routine",
-                    "TEXT": "Start with the foods and meals you actually eat. Save the recipes you use often, keep dated records and add plans or measurements when you need them. You do not have to use every section to keep a useful diary."
+                    "LABEL": "Photo",
+                    "TITLE": "AI spotted chicken, avocado and vegetables",
+                    "TEXT": "Dressing can be hard to see in a photo. Just 10 g of oil adds 90 calories to the salad."
                 },
                 "SECOND": {
-                    "TITLE": "Understand the numbers",
-                    "TEXT": "Nutrition totals come from the foods, recipes and quantities recorded in your account. Check product data and AI estimates before relying on them. The diary makes records available for review; it does not verify every user-entered value."
+                    "LABEL": "Text",
+                    "TITLE": "“200 g of chicken, 100 g of avocado and 200 g of cucumber and tomatoes”",
+                    "TEXT": "These amounts make twice the portion in the photo. The estimate covers the entire salad."
+                },
+                "THIRD": {
+                    "LABEL": "Voice",
+                    "TITLE": "“I had 250 grams of chicken salad with avocado, cucumber and tomatoes, plus 10 grams of oil.”",
+                    "TEXT": "The original estimate includes the oil mentioned in the voice entry."
+                }
+            },
+            "SECTION_TITLE": "From a description to a diary entry",
+            "SECTIONS": {
+                "FIRST": {
+                    "TITLE": "1. Choose how to describe your meal",
+                    "TEXT": "Take a photo of the finished dish. If you know the ingredients and quantities, type them in or describe them out loud."
+                },
+                "SECOND": {
+                    "TITLE": "2. Check the ingredients and portions",
+                    "TEXT": "AI can miss an ingredient or misjudge its weight. Review each food, the cooking method and the amount. For packaged food, compare the nutrition values with the label."
+                },
+                "THIRD": {
+                    "TITLE": "3. Save the meal",
+                    "TEXT": "Apply the reviewed suggestions to your meal. Check total calories and macros, then save. You can reopen the entry to make corrections later."
+                },
+                "FOURTH": {
+                    "TITLE": "What does recognition require?",
+                    "TEXT": "AI features require your consent to processing by third-party services. Your account shows your usage allowance. You can always enter foods and recipes manually if you prefer."
+                }
+            },
+            "NEXT": "Decide whether manual logging is enough or AI would help you record meals.",
+            "LINK": "Compare plans",
+            "CHICKEN": "Chicken",
+            "AVOCADO": "Avocado",
+            "VEGETABLES": "Cucumber and tomatoes",
+            "DRESSING": "Include 10 g of oil",
+            "WEIGHT": "Estimate",
+            "OIL": "Oil"
+        },
+        "ABOUT": {
+            "EYEBROW": "About the app",
+            "TITLE": "Who runs Food Diary and how calories are calculated",
+            "HEADLINE": "About",
+            "ACCENT": "Food Diary",
+            "DESCRIPTION": "Food Diary is run by individual entrepreneur DMITRII ALEKSIN. Learn how calories are calculated and who can see your diary entries.",
+            "ACTION": "Start for free",
+            "HINT": "Use your diary in a phone or desktop browser.",
+            "PREVIEW": {
+                "LABEL": "About the service",
+                "TITLE": "Get help with Food Diary",
+                "RECIPE": {
+                    "TITLE": "Calculate calories per serving",
+                    "TEXT": "Follow an example with a homemade dish."
+                },
+                "SUPPORT": {
+                    "TITLE": "Contact support",
+                    "TEXT": "Ask a question about the app."
+                },
+                "DATA": {
+                    "TITLE": "Manage your data",
+                    "TEXT": "How to request a copy or correct a record."
+                }
+            },
+            "SECTION_TITLE": "Calculations and access to your diary",
+            "SECTIONS": {
+                "FIRST": {
+                    "TITLE": "What if a total looks wrong?",
+                    "TEXT": "Check the serving size and unit of measurement. If the numbers still look wrong, send support the name of the dish and the portion size."
+                },
+                "SECOND": {
+                    "TITLE": "Where the numbers come from",
+                    "TEXT": "Food Diary scales the values in the food entry to your portion and adds up the ingredients in a recipe. Check the package label and review any portions estimated by AI."
                 },
                 "THIRD": {
                     "TITLE": "Choose what to share",
-                    "TEXT": "Your food diary is personal. If you work with a nutrition professional, use an email invitation and choose the categories they can access. Review permissions or disconnect access when your arrangements change."
+                    "TEXT": "Invite your nutrition professional by email and select which categories they can see. You can change permissions or end access later."
                 },
                 "FOURTH": {
-                    "TITLE": "Tools, not treatment",
-                    "TEXT": "Food Diary does not diagnose conditions, prescribe diets or promise weight loss. It does not provide a nutrition professional as part of a subscription. For service questions, account help or data requests, use the contact page."
+                    "TITLE": "What the app can’t do",
+                    "TEXT": "Food Diary does not diagnose conditions, prescribe diets or guarantee weight loss. A subscription does not include consultations with a nutrition professional."
                 }
-            }
+            },
+            "NEXT": "Have a question about the app, your subscription or your data?",
+            "LINK": "Contact support",
+            "PRIVACY": "How your data is used",
+            "TERMS": "Terms of use"
         },
         "CONTACT": {
-            "EYEBROW": "Support",
-            "TITLE": "Contact Food Diary",
-            "DESCRIPTION": "Ask about your account, subscription, a problem in the app or a request concerning your personal data.",
-            "ACTION": "Open your diary",
-            "NEXT": "Write to the support address below. Do not include your password or payment card details.",
+            "EYEBROW": "Help with the app",
+            "TITLE": "Contact Food Diary support for sign-in, billing and data requests",
+            "HEADLINE": "Food Diary",
+            "ACCENT": "support",
+            "DESCRIPTION": "What do you need help with? Choose an email topic for help with sign-in, billing, the app or your personal data.",
+            "HINT": "Leave out passwords, sign-in codes and card details.",
+            "PREVIEW": {
+                "LABEL": "Useful links",
+                "TITLE": "Find a quick answer",
+                "PLANS": {
+                    "TITLE": "Plans and Premium",
+                    "TEXT": "Prices and where to find your AI allowance."
+                },
+                "REFUNDS": {
+                    "TITLE": "Refunds",
+                    "TEXT": "When and how to request a refund."
+                },
+                "PRIVACY": {
+                    "TITLE": "Privacy",
+                    "TEXT": "How Food Diary handles your data."
+                }
+            },
+            "SECTION_TITLE": "What to include in your email",
             "SECTIONS": {
                 "FIRST": {
-                    "TITLE": "Account and access",
-                    "TEXT": "Describe what you were trying to do and the message you saw. Include the account email if it is relevant. Password reset is available from the sign-in form."
+                    "TITLE": "Trouble signing in",
+                    "TEXT": "Tell us your account email and which step you got stuck on. If an error appeared, include the message.",
+                    "LABEL": "Sign-in"
                 },
                 "SECOND": {
-                    "TITLE": "Subscriptions and billing",
-                    "TEXT": "Include the billing period and a payment or transaction reference if you have one. The Premium section shows subscription status and available management actions. Do not send full card numbers or security codes."
+                    "TITLE": "Subscription or payment questions",
+                    "TEXT": "Include the billing period and a transaction reference if you have one. Open Premium to check the status of your subscription and see your options.",
+                    "LABEL": "Billing"
                 },
                 "THIRD": {
-                    "TITLE": "Report an app problem",
-                    "TEXT": "Include the page address, the steps that led to the issue, your browser and device, and what you expected to happen. A screenshot with private details hidden can help reproduce a visual problem."
+                    "TITLE": "Something went wrong in the app",
+                    "TEXT": "Include the page address, your device and your browser. Tell us what you did and what you expected to happen. Hide personal information in any screenshots.",
+                    "LABEL": "Report a bug"
                 },
                 "FOURTH": {
-                    "TITLE": "Questions about your data",
-                    "TEXT": "Use the same support address for questions about access, correction or deletion of your data. Describe the request and the account involved. See the privacy policy for information about what the service processes."
+                    "TITLE": "Access to personal data",
+                    "TEXT": "Tell us which account your request concerns and what you’d like to do, such as receive a copy of your data, correct a record or request deletion.",
+                    "LABEL": "My data"
                 }
-            }
+            },
+            "NEXT": "Want to learn how the diary works and how to manage access?",
+            "LINK": "About Food Diary",
+            "COPY": "Copy email address",
+            "COPIED": "Address copied",
+            "COPY_FAILED": "Select the email address and copy it manually."
         },
         "DIARY_GUIDE": {
-            "EYEBROW": "Food diary guide",
-            "TITLE": "How to keep a food diary you can review",
-            "DESCRIPTION": "A practical guide to recording meals, quantities and notes, correcting entries and reviewing the week in Food Diary.",
-            "ACTION": "Start recording meals",
-            "NEXT": "Start with one ordinary day. You can add plans, goals and body measurements later.",
-            "SECTIONS": {
+            "EYEBROW": "Guide · 4 steps",
+            "TITLE": "How to start a food diary in four steps",
+            "HEADLINE": "How to start",
+            "ACCENT": "a food diary",
+            "DESCRIPTION": "Ate half a tub of yogurt? See how to log breakfast, check the portion and add a note you’ll remember.",
+            "ACTION": "Start a diary",
+            "HINT": "Manual logging is free.",
+            "PREVIEW": {
+                "LABEL": "One diary entry",
+                "TITLE": "Breakfast · Greek yogurt",
+                "CHOICES": "Breakfast entry details",
                 "FIRST": {
-                    "TITLE": "1. Record the meal and date",
-                    "TEXT": "Choose the date and meal type, then add the foods or saved recipe you ate. Include snacks and drinks when you want them in the record. For a breakfast with yogurt and granola, add both foods rather than a vague entry called “breakfast”. Separate entries preserve the quantities and nutrition behind the meal."
+                    "LABEL": "Food",
+                    "TITLE": "Plain Greek yogurt",
+                    "TEXT": "Match the fat percentage on the tub. If you added fruit, log it separately."
                 },
                 "SECOND": {
-                    "TITLE": "2. Check quantities and units",
-                    "TEXT": "Check whether the food data is given per 100 g, per serving or for another base amount. Enter the amount eaten in the matching unit. Half a package is not necessarily one serving: use the label or a measured amount when available. If AI prepared the entry, review food names, portions and nutrient values before applying it."
+                    "LABEL": "Portion",
+                    "TITLE": "200 g from a 400 g tub",
+                    "TEXT": "Log the 200 g you ate. If the label lists nutrition per 100 g, your portion is twice that amount."
                 },
                 "THIRD": {
-                    "TITLE": "3. Save useful notes and correct mistakes",
-                    "TEXT": "A note can preserve a recipe change or a detail you want to discuss later. Save the meal, then reopen it to check the record. If you find the wrong date, food or quantity, edit the entry and review the updated totals. Keep notes factual and useful for you; the diary does not need to be a judgement on the meal."
+                    "LABEL": "Note",
+                    "TITLE": "“Saved half for tomorrow.”",
+                    "TEXT": "Tomorrow you’ll know how much yogurt is left in the tub."
+                }
+            },
+            "SECTION_TITLE": "Your first entry in four steps",
+            "SECTIONS": {
+                "FIRST": {
+                    "TITLE": "1. Pick the date and meal",
+                    "TEXT": "Open the right day and select breakfast. Add foods one at a time or choose a saved recipe. Include drinks and snacks if you want them in your diary."
+                },
+                "SECOND": {
+                    "TITLE": "2. Check the label’s units",
+                    "TEXT": "A label may list calories per 100 g or per serving. If you ate half of a 400 g tub, enter 200 g. That’s twice the amount on a per-100 g label."
+                },
+                "THIRD": {
+                    "TITLE": "3. Save and check the entry",
+                    "TEXT": "Add a detail you’ll want to remember, such as an ingredient swap. Reopen the saved entry to review the totals. You can correct the date, food or quantity."
                 },
                 "FOURTH": {
-                    "TITLE": "4. Review several days",
-                    "TEXT": "Use meal history and Statistics to review a period. Check whether repeated meals have consistent quantities and whether missing food data affects totals. A weekly check-in can hold your observations and next steps. If you work with a nutrition professional, share only the categories you want them to review. Records show what was entered; they do not establish a medical conclusion."
+                    "TITLE": "4. Compare several days",
+                    "TEXT": "Look for meals you eat often. If you regularly make the same breakfast with several ingredients, save it as a recipe. Next time just select the serving size."
                 }
-            }
+            },
+            "NEXT": "Cooking for several days? Learn how to log just the portion on your plate.",
+            "LINK": "Calories in homemade meals",
+            "STEPS_LINK": "See all 4 steps",
+            "CALCULATOR_LINK": "Calculate calories per serving"
         },
         "RECIPE_GUIDE": {
-            "EYEBROW": "Homemade meal guide",
-            "TITLE": "How to record calories in a homemade meal",
-            "DESCRIPTION": "Keep ingredients, the finished recipe and the portion eaten consistent. A worked example explains why servings and cooked weight matter.",
-            "ACTION": "Save your own recipe",
-            "NEXT": "The numbers here are a calculation example, not a recommended meal or calorie target. Check the data for your own ingredients.",
+            "EYEBROW": "Guide · Homemade meals",
+            "TITLE": "How to calculate calories in a homemade meal",
+            "HEADLINE": "Calories",
+            "ACCENT": "per serving",
+            "DESCRIPTION": "Calculate the calories in one serving of a homemade meal. Enter the total calories, cooked weight and serving size.",
+            "ACTION": "Create a food diary",
+            "HINT": "No account needed for the calculator.",
+            "SECTION_TITLE": "How to calculate your own recipe",
             "SECTIONS": {
                 "FIRST": {
-                    "TITLE": "1. Record the ingredients used",
-                    "TEXT": "Use the nutrition data and quantities for the actual ingredients, including oil or sauce that goes into the dish. Check whether each value describes a raw or cooked food. Do not use dry-weight nutrition for a cooked-weight quantity without accounting for the difference. Missing ingredients or incompatible units make the recipe total less useful."
+                    "TITLE": "1. Add up the ingredients",
+                    "TEXT": "Record the amount of each ingredient, including sauces and oil. If you weighed rice before cooking it, use the nutrition values for dry rice. Say the whole batch contains 900 kcal, 60 g of protein, 20 g of fat and 120 g of carbs."
                 },
                 "SECOND": {
-                    "TITLE": "2. Check the finished recipe and servings",
-                    "TEXT": "Cooking changes the finished weight, particularly when water is absorbed or lost. Keep the recipe’s nutrition basis clear: a complete batch, a serving or a stated weight. Decide how many servings the saved recipe represents and check their nutrition. If the batch changes, review the saved recipe before reusing it."
+                    "TITLE": "2. Weigh the cooked dish",
+                    "TEXT": "Water can evaporate or soak into the ingredients, changing the final weight. Weigh the dish without its container. In this example the finished food weighs 600 g."
                 },
                 "THIRD": {
-                    "TITLE": "3. A worked portion example",
-                    "TEXT": "Suppose a finished dish weighs 600 g and its checked total is 900 kcal, 60 g protein, 20 g fat and 120 g carbs. If the dish is evenly mixed, a 150 g portion is one quarter: 225 kcal, 15 g protein, 5 g fat and 30 g carbs. Water changed the weight, but this example’s total nutrients came from the ingredients. These are illustrative values, not food database values."
+                    "TITLE": "3. Find your share of the batch",
+                    "TEXT": "Divide the portion weight by the total cooked weight. A 150 g portion of a 600 g batch is one quarter. Multiply calories and each macro by that fraction to get 225 kcal, 15 g of protein, 5 g of fat and 30 g of carbs."
                 },
                 "FOURTH": {
-                    "TITLE": "4. Save the amount you ate",
-                    "TEXT": "Select the saved recipe in a meal and enter the servings eaten. Check the resulting nutrition before saving. In the example, a recipe saved as four equal servings would be logged as one serving for 150 g. If a serving or recipe definition differs, use that definition instead. Correct a saved entry when the food or amount does not match what you ate."
+                    "TITLE": "4. Log what you ate",
+                    "TEXT": "If you saved the recipe as four equal servings, choose one serving for 150 g. Check the ingredients and final weight again next time, especially if you change the recipe."
                 }
+            },
+            "NEXT": "These figures illustrate the arithmetic. Use the values for your ingredients when logging your meal.",
+            "LINK": "How to keep a food diary",
+            "MATH": {
+                "TITLE": "Serving calculator",
+                "calories": "Total kcal",
+                "cooked": "Cooked weight, g",
+                "serving": "Serving, g",
+                "CHOICES": "Choose a serving size",
+                "PRESETS": {
+                    "150": "150 g",
+                    "300": "300 g",
+                    "450": "450 g"
+                },
+                "HINT": "Choose a serving size or enter your own values. This estimate assumes the ingredients are evenly mixed.",
+                "INVALID": {
+                    "calories": "Enter total calories above zero and up to {{limit}} kcal.",
+                    "cooked": "Enter a cooked weight above zero and up to {{limit}} g.",
+                    "serving": "Enter a serving weight above zero and up to {{limit}} g."
+                },
+                "TOO_LARGE": "The serving is heavier than the whole dish. Enter up to {{limit}} g.",
+                "CATALOG": "Find a dish in the recipe catalog"
             }
+        }
+    },
+    "PUBLIC_SHARE": {
+        "diary": {
+            "TITLE": "Your daily",
+            "ACCENT": "food diary"
+        },
+        "calories": {
+            "TITLE": "Calories",
+            "ACCENT": "and macros"
+        },
+        "planning": {
+            "TITLE": "Weekly",
+            "ACCENT": "meal plans"
+        },
+        "recognition": {
+            "TITLE": "Food photos",
+            "ACCENT": "and AI"
+        },
+        "progress": {
+            "TITLE": "Track your",
+            "ACCENT": "progress"
+        },
+        "first-entry": {
+            "TITLE": "How to start",
+            "ACCENT": "a food diary"
+        },
+        "recipe-guide": {
+            "TITLE": "Calories",
+            "ACCENT": "per serving"
+        },
+        "recipes": {
+            "TITLE": "Recipe",
+            "ACCENT": "catalog"
+        },
+        "timer": {
+            "TITLE": "Fasting",
+            "ACCENT": "timer"
+        },
+        "sharing": {
+            "TITLE": "Share with",
+            "ACCENT": "a dietitian"
+        },
+        "home": {
+            "TITLE": "Your daily",
+            "ACCENT": "food diary"
+        },
+        "day-plan": {
+            "TITLE": "Plan meals",
+            "ACCENT": "for tomorrow"
+        },
+        "batch": {
+            "TITLE": "Batch cooking",
+            "ACCENT": "made simple"
+        },
+        "shopping": {
+            "TITLE": "One list for",
+            "ACCENT": "all your recipes"
+        },
+        "pricing": {
+            "TITLE": "Free or",
+            "ACCENT": "Premium?"
+        },
+        "about": {
+            "TITLE": "About",
+            "ACCENT": "Food Diary"
+        },
+        "contact": {
+            "TITLE": "Contact",
+            "ACCENT": "support"
+        },
+        "privacy": {
+            "TITLE": "Your data in",
+            "ACCENT": "Food Diary"
+        },
+        "terms": {
+            "TITLE": "Terms",
+            "ACCENT": "of service"
+        },
+        "refund": {
+            "TITLE": "Refund",
+            "ACCENT": "policy"
+        },
+        "protein": {
+            "TITLE": "Protein",
+            "ACCENT": "per serving"
+        },
+        "macros": {
+            "TITLE": "Track your",
+            "ACCENT": "macros"
+        },
+        "journal": {
+            "TITLE": "Meal log",
+            "ACCENT": "with notes"
+        },
+        "snacks": {
+            "TITLE": "Meals",
+            "ACCENT": "and snacks"
+        },
+        "daily": {
+            "TITLE": "Daily nutrition",
+            "ACCENT": "totals"
+        },
+        "weight": {
+            "TITLE": "Weight",
+            "ACCENT": "tracker"
+        },
+        "week": {
+            "TITLE": "Meals and",
+            "ACCENT": "weigh-ins"
         }
     }
 }

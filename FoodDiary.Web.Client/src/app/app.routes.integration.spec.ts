@@ -1,6 +1,6 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal, type WritableSignal } from '@angular/core';
+import { RESPONSE_INIT, signal, type WritableSignal } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -122,14 +122,16 @@ describe('Application router access', () => {
 });
 
 const publicDeepLinks = [
-    ['/', 'en', 'fd-main', 'LANDING_HERO.HEADLINE'],
-    ['/ru', 'ru', 'fd-main', 'LANDING_HERO.HEADLINE'],
-    ['/food-diary', 'en', 'fd-seo-landing-page', 'NUTRITION_DIARY_PAGE.TITLE'],
-    ['/ru/food-diary', 'ru', 'fd-seo-landing-page', 'NUTRITION_DIARY_PAGE.TITLE'],
-    ['/about', 'en', 'fd-public-article-page', 'PUBLIC_PAGES.ABOUT.TITLE'],
-    ['/ru/contact', 'ru', 'fd-public-article-page', 'PUBLIC_PAGES.CONTACT.TITLE'],
-    ['/pricing', 'en', 'fd-public-article-page', 'PUBLIC_PAGES.PRICING.TITLE'],
-    ['/ru/pricing', 'ru', 'fd-public-article-page', 'PUBLIC_PAGES.PRICING.TITLE'],
+    ['/', 'en', 'fd-main', 'LANDING_HERO.HEADLINE LANDING_HERO.ACCENT'],
+    ['/ru', 'ru', 'fd-main', 'LANDING_HERO.HEADLINE LANDING_HERO.ACCENT'],
+    ['/meal-planner', 'en', 'fd-meal-planner-page', 'MEAL_PLANNER_PAGE.TITLE MEAL_PLANNER_PAGE.TITLE_ACCENT'],
+    ['/ru/meal-planner', 'ru', 'fd-meal-planner-page', 'MEAL_PLANNER_PAGE.TITLE MEAL_PLANNER_PAGE.TITLE_ACCENT'],
+    ['/food-diary', 'en', 'fd-seo-landing-page', 'NUTRITION_DIARY_PAGE.TITLE NUTRITION_DIARY_PAGE.ACCENT'],
+    ['/ru/food-diary', 'ru', 'fd-seo-landing-page', 'NUTRITION_DIARY_PAGE.TITLE NUTRITION_DIARY_PAGE.ACCENT'],
+    ['/about', 'en', 'fd-public-article-page', 'PUBLIC_PAGES.ABOUT.HEADLINE PUBLIC_PAGES.ABOUT.ACCENT'],
+    ['/ru/contact', 'ru', 'fd-public-article-page', 'PUBLIC_PAGES.CONTACT.HEADLINE PUBLIC_PAGES.CONTACT.ACCENT'],
+    ['/pricing', 'en', 'fd-public-article-page', 'PUBLIC_PAGES.PRICING.HEADLINE PUBLIC_PAGES.PRICING.ACCENT'],
+    ['/ru/pricing', 'ru', 'fd-public-article-page', 'PUBLIC_PAGES.PRICING.HEADLINE PUBLIC_PAGES.PRICING.ACCENT'],
     ['/privacy-policy', 'en', 'fd-privacy-policy', 'PRIVACY_POLICY.TITLE'],
     ['/ru/privacy-policy', 'ru', 'fd-privacy-policy', 'PRIVACY_POLICY.TITLE'],
     ['/terms-of-service', 'en', 'fd-terms-of-service', 'TERMS_OF_SERVICE.TITLE'],
@@ -155,9 +157,9 @@ describe('Application router public pages', () => {
     });
 
     it.each([
-        { language: 'en', diary: '/food-diary', counter: '/calorie-counter', signup: '/?auth=register' },
-        { language: 'ru', diary: '/ru/food-diary', counter: '/ru/calorie-counter', signup: '/ru?auth=register' },
-    ])('keeps $language locale through deferred related links and signup', async ({ language, diary, counter, signup }) => {
+        { language: 'en', diary: '/food-diary', counter: '/calorie-counter' },
+        { language: 'ru', diary: '/ru/food-diary', counter: '/ru/calorie-counter' },
+    ])('keeps $language locale through deferred related links and signup', async ({ language, diary, counter }) => {
         const { authDialog } = setupRouting(DeferBlockBehavior.Playthrough);
         const router = TestBed.inject(Router);
         const harness = await RouterTestingHarness.create(diary);
@@ -181,7 +183,9 @@ describe('Application router public pages', () => {
         const register = await vi.waitFor(() => {
             harness.detectChanges();
             expect(router.url).toBe(counter);
-            expect(renderedRoute(harness).querySelector('h1')?.textContent.trim()).toBe('CALORIE_COUNTER_PAGE.TITLE');
+            expect(renderedRoute(harness).querySelector('h1')?.textContent.trim()).toBe(
+                'CALORIE_COUNTER_PAGE.TITLE CALORIE_COUNTER_PAGE.ACCENT',
+            );
             const buttons = renderedRoute(harness).querySelectorAll<HTMLButtonElement>('fd-seo-landing-footer-sections button');
             const action = Array.from(buttons).find(button => button.textContent.trim() === 'CALORIE_COUNTER_PAGE.CTA.PRIMARY');
             expect(action).toBeInstanceOf(HTMLButtonElement);
@@ -191,18 +195,27 @@ describe('Application router public pages', () => {
 
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(router.url).toBe(signup);
+            expect(router.url).toBe(counter);
             expect(authDialog.openAsync).toHaveBeenCalledOnce();
         });
         expect(TestBed.inject(TranslateService).getCurrentLang()).toBe(language);
-        expect(requiredItem(authDialog.openAsync.mock.calls, 0)[0].mode).toBe('register');
+        expect(requiredItem(authDialog.openAsync.mock.calls, 0)[0]).toMatchObject({ mode: 'register', returnUrl: '/meals' });
     });
 });
 
 describe('Application router not-found recovery', () => {
+    it.each(['/missing', '/ru/missing'])('returns HTTP 404 when rendering %s on the server', async path => {
+        setupRouting();
+        const response: ResponseInit = {};
+        TestBed.overrideProvider(RESPONSE_INIT, { useValue: response });
+        await RouterTestingHarness.create(path);
+
+        expect(response.status).toBe(HttpStatusCode.NotFound);
+    });
+
     it.each([
-        ['NOT_FOUND.GO_HOME', '/', 'fd-main', 'LANDING_HERO.HEADLINE'],
-        ['NOT_FOUND.VIEW_FOOD_DIARY', '/food-diary', 'fd-seo-landing-page', 'NUTRITION_DIARY_PAGE.TITLE'],
+        ['NOT_FOUND.GO_HOME', '/', 'fd-main', 'LANDING_HERO.HEADLINE LANDING_HERO.ACCENT'],
+        ['NOT_FOUND.VIEW_FOOD_DIARY', '/food-diary', 'fd-seo-landing-page', 'NUTRITION_DIARY_PAGE.TITLE NUTRITION_DIARY_PAGE.ACCENT'],
     ] as const)('recovers an English guest from an unknown URL through %s', async (label, target, selector, heading) => {
         const { localization, navigation, authDialog } = setupRouting();
         const router = TestBed.inject(Router);
@@ -216,10 +229,11 @@ describe('Application router not-found recovery', () => {
         expect(localization.applyLanguagePreferenceAsync).toHaveBeenCalledExactlyOnceWith('en');
         expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('en');
 
-        const action = Array.from(missing.querySelectorAll<HTMLButtonElement>('fd-ui-button button')).find(
-            button => button.textContent.trim() === label,
+        const action = Array.from(missing.querySelectorAll<HTMLAnchorElement>('.not-found__actions a')).find(
+            link => link.textContent.trim() === label,
         );
-        expect(action).toBeInstanceOf(HTMLButtonElement);
+        expect(action).toBeInstanceOf(HTMLAnchorElement);
+        expect(action?.getAttribute('href')).toBe(target);
         action?.click();
 
         await vi.waitFor(() => {

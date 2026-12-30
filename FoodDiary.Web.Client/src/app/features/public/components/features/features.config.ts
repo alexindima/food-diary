@@ -2,7 +2,6 @@ export type FeatureCategory = {
     icon: string;
     key: string;
     labelKey: string;
-    eyebrowKey: string;
     titleKey: string;
     descriptionKey: string;
     tabId: string;
@@ -12,7 +11,6 @@ export type FeatureCategory = {
 
 export type FeatureItem = {
     key: string;
-    kickerKey: string;
     titleKey: string;
     descriptionKey: string;
 };
@@ -48,7 +46,6 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
     tabId: `features-tab-${category.key}`,
     panelId: `features-panel-${category.key}`,
     labelKey: `FEATURES.CATEGORIES.${category.key}.LABEL`,
-    eyebrowKey: `FEATURES.CATEGORIES.${category.key}.EYEBROW`,
     titleKey: `FEATURES.CATEGORIES.${category.key}.TITLE`,
     descriptionKey: `FEATURES.CATEGORIES.${category.key}.DESCRIPTION`,
 }));
@@ -56,7 +53,6 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
 function createItemKeys(keys: string[]): FeatureItem[] {
     return keys.map(key => ({
         key,
-        kickerKey: `FEATURES.ITEMS.${key}.KICKER`,
         titleKey: `FEATURES.ITEMS.${key}.TITLE`,
         descriptionKey: `FEATURES.ITEMS.${key}.DESCRIPTION`,
     }));

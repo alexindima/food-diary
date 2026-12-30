@@ -1,0 +1,36 @@
+@let resultView = result();
+<section class="fd-stack fd-gap-md" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">{{ 'PUBLIC_PAGES.RECIPE_GUIDE.MATH.TITLE' | translate }}</h2>
+    <div class="summary" aria-live="polite" aria-atomic="true">
+        @if (resultView.error; as error) {
+            <p>{{ error | translate: { limit: resultView.limit } }}</p>
+        } @else {
+            <output class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs">
+                <span>{{ resultView.calories }} × {{ resultView.serving }} ÷ {{ resultView.cooked }} ≈</span>
+                <b>{{ resultView.total }} {{ 'SEO_PAGE.KCAL' | translate }}</b>
+            </output>
+        }
+    </div>
+    <div class="inputs">
+        @for (key of keys; track key) {
+            <fd-ui-input
+                type="number"
+                inputMode="decimal"
+                [id]="`recipe-${key}`"
+                [localizedNumber]="true"
+                [formField]="fields[key]"
+                [label]="`PUBLIC_PAGES.RECIPE_GUIDE.MATH.${key}` | translate"
+            />
+        }
+    </div>
+    <fd-ui-segmented-toggle
+        appearance="soft"
+        [ariaLabel]="'PUBLIC_PAGES.RECIPE_GUIDE.MATH.CHOICES' | translate"
+        [options]="presets"
+        [fullWidth]="true"
+        [stackOnNarrow]="false"
+        [selectedValue]="selected()"
+        (selectedValueChange)="setServing($event)"
+    />
+    <small>{{ 'PUBLIC_PAGES.RECIPE_GUIDE.MATH.HINT' | translate }}</small>
+</section>

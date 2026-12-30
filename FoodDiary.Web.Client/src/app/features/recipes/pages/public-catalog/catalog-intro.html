@@ -1,0 +1,17 @@
+<section class="catalog-intro">
+    <div class="catalog-intro__grid">
+        <div>
+            <p class="catalog-intro__label">{{ 'PUBLIC_RECIPES.CATALOG_UI.EYEBROW' | translate }}</p>
+            <h1>{{ 'PUBLIC_RECIPES.CATALOG' | translate }}</h1>
+            <p class="catalog-intro__lead">{{ 'PUBLIC_RECIPES.SUBTITLE' | translate }}</p>
+        </div>
+        <div class="catalog-intro__finder">
+            <ng-content />
+            <div class="catalog-intro__photos" aria-hidden="true">
+                @for (image of searchImages; track image) {
+                    <div><img alt="" fill priority sizes="(max-width: 800px) 30vw, 14vw" [ngSrc]="image" /></div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

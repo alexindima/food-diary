@@ -40,7 +40,8 @@ import { MarketingConsentComponent } from '../components/shared/marketing-consen
 import { PwaInstallBannerComponent } from '../components/shared/pwa-install-banner/pwa-install-banner';
 import { stripQueryAndFragment, usesPublicSiteChrome } from '../config/public-site-paths';
 import { QuickMealDrawerComponent } from '../features/meals/contracts/quick-meal-drawer';
-import { PublicSiteFooterComponent, PublicSiteHeaderComponent } from '../features/public/contracts/public-site-chrome';
+import { PublicSiteFooterComponent } from '../features/public/contracts/public-site-chrome';
+import { PublicSiteHeaderComponent } from '../features/public/contracts/public-site-header';
 import { AuthService } from '../services/auth.service';
 import { GlobalLoadingService } from '../services/global-loading.service';
 import { RouteLoadingService } from '../services/route-loading.service';

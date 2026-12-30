@@ -30,7 +30,7 @@ for (const route of routes) {
             if (!html.includes(`<${selector} `) && !html.includes(`<${selector}>`))
                 issues.push(`${route}: public ${selector} content is missing from SSR`);
     }
-    if (/<fd-seo-landing-page(?:\s|>)/u.test(html)) {
+    if (/<fd-(?:seo-landing|meal-planner)-page(?:\s|>)/u.test(html)) {
         if (!/<details\b/u.test(html) || !/<summary\b/u.test(html)) issues.push(`${route}: native FAQ content is missing from SSR`);
         for (const content of ['seo-landing__related-card', 'seo-landing__section--cta'])
             if (!html.includes(content)) issues.push(`${route}: public ${content} content is missing from SSR`);
@@ -53,12 +53,38 @@ for (const route of routes) {
     if (headings.length !== 1) issues.push(`${route}: expected one H1, found ${headings.length}`);
     if (isRussian && !/[А-Яа-яЁё]/u.test(headings[0]?.[1] ?? '')) issues.push(`${route}: H1 is not Russian`);
     if (!isRussian && /[А-Яа-яЁё]/u.test(headings[0]?.[1] ?? '')) issues.push(`${route}: H1 is not English`);
-    if (/\b(?:PUBLIC_PAGES|PUBLIC_SITE|LANDING_HERO|SEO_PAGE|CALORIE_COUNTER_PAGE|TERMS_OF_SERVICE|REFUND_POLICY)\.[A-Z_]+/u.test(html))
+    if (
+        /\b(?:PUBLIC_PAGES|PUBLIC_SITE|LANDING_HERO|MEAL_PLANNER_PAGE|SEO_PAGE|CALORIE_COUNTER_PAGE|TERMS_OF_SERVICE|REFUND_POLICY)\.[A-Z_]+/u.test(
+            html,
+        )
+    )
         issues.push(`${route}: untranslated public copy`);
     if (html.includes(retiredHost)) issues.push(`${route}: retired Russian domain is still present`);
     if (html.includes('\uFFFD')) issues.push(`${route}: replacement character in rendered text`);
     if (!/<script\s+type="application\/ld\+json"\s+data-seo-structured-data="app">/iu.test(html))
         issues.push(`${route}: missing structured data`);
+}
+// Nginx uses these on errors. They must be localized without advertising themselves as indexable pages.
+for (const [route, locale, home] of [
+    ['/404', 'en', '/'],
+    ['/ru/404', 'ru', '/ru'],
+]) {
+    const file = path.join(browserDir, route.slice(1), 'index.html');
+    if (!fs.existsSync(file)) {
+        issues.push(`${route}: missing static error page`);
+        continue;
+    }
+    const html = fs.readFileSync(file, 'utf8');
+    if (!html.includes(`<html lang="${locale}"`) || !html.includes('id="not-found-title"') || html.includes('NOT_FOUND.'))
+        issues.push(`${route}: missing localized recovery content`);
+    if (!html.includes(`href="${home}"`) || !html.includes(`href="${home === '/' ? '' : home}/food-diary"`))
+        issues.push(`${route}: missing local recovery links`);
+    if (
+        !/<meta\s+name="robots"\s+content="noindex/iu.test(html) ||
+        html.includes('rel="canonical"') ||
+        html.includes('data-seo-structured-data')
+    )
+        issues.push(`${route}: incorrect indexing metadata for an error page`);
 }
 for (const asset of ['sitemap.xml', 'sitemap-ru.xml', 'robots.txt', 'robots-ru.txt']) {
     const file = path.join(browserDir, asset);

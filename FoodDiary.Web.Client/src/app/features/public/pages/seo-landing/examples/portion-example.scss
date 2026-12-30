@@ -1,0 +1,47 @@
+.photos {
+    margin-top: var(--fd-space-md);
+}
+.photo {
+    flex: 1;
+    position: relative;
+    height: clamp(6.5rem, 11vw, 10rem);
+    overflow: hidden;
+    border-radius: var(--fd-radius-lg);
+}
+img {
+    object-fit: cover;
+}
+.row {
+    margin-bottom: var(--fd-space-md);
+}
+strong {
+    font-size: var(--fd-text-title-xs-size);
+    line-height: 1.25;
+    flex: 1;
+    min-width: min(100%, 8rem);
+}
+.quantity {
+    border: var(--fd-border-muted);
+    border-radius: var(--fd-radius-lg);
+    font-size: var(--fd-text-body-sm-size);
+    font-weight: var(--fd-text-action-weight);
+}
+.manual {
+    border: 0;
+    align-items: flex-start;
+    width: 100%;
+}
+output {
+    min-width: 4ch;
+    text-align: center;
+}
+fd-ui-input {
+    flex: 1;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+    strong {
+        font-size: var(--fd-text-body-sm-size);
+    }
+}

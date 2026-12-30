@@ -1,33 +1,28 @@
-<section class="seo-landing__section">
-    <div class="seo-landing__container">
-        <div class="seo-landing__section-copy">
-            <span class="seo-landing__eyebrow">{{ features().eyebrowKey | translate }}</span>
-            <h2 class="seo-landing__section-title">{{ features().titleKey | translate }}</h2>
-        </div>
-        <div class="seo-landing__feature-grid">
-            @for (feature of features().items; track feature.key) {
-                <article class="seo-landing__feature-card">
-                    <h3 class="seo-landing__feature-title">{{ feature.titleKey | translate }}</h3>
-                    <p class="seo-landing__feature-text">{{ feature.textKey | translate }}</p>
-                </article>
-            }
-        </div>
+<section class="split">
+    <div>
+        <p class="label">{{ steps().eyebrowKey | translate }}</p>
+        <h2>{{ steps().titleKey | translate }}</h2>
+        <p>{{ steps().subtitleKey | translate }}</p>
     </div>
+    <ol>
+        @for (step of steps().items; track step.key) {
+            <li>
+                <h3>{{ step.titleKey | translate }}</h3>
+                <p>{{ step.textKey | translate }}</p>
+            </li>
+        }
+    </ol>
 </section>
-<section class="seo-landing__section seo-landing__section--faq">
-    <div class="seo-landing__container">
-        <div class="seo-landing__section-copy">
-            <span class="seo-landing__eyebrow">{{ faq().eyebrowKey | translate }}</span>
-            <h2 class="seo-landing__section-title">{{ faq().titleKey | translate }}</h2>
-            <p class="seo-landing__section-subtitle">{{ faq().subtitleKey | translate }}</p>
-        </div>
-        <div class="seo-landing__faq">
-            @for (item of faq().items; track item.key) {
-                <details class="seo-landing__faq-item">
-                    <summary class="seo-landing__faq-question">{{ item.questionKey | translate }}</summary>
-                    <p class="seo-landing__faq-answer">{{ item.answerKey | translate }}</p>
-                </details>
-            }
-        </div>
+<section class="split">
+    <div>
+        <h2>{{ faq().titleKey | translate }}</h2>
+    </div>
+    <div>
+        @for (item of faq().items; track item.key) {
+            <details>
+                <summary>{{ item.questionKey | translate }}</summary>
+                <p>{{ item.answerKey | translate }}</p>
+            </details>
+        }
     </div>
 </section>

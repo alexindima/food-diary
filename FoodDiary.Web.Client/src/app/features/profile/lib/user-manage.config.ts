@@ -16,16 +16,7 @@ export const TEST_NOTIFICATION_DELAY_SECONDS = 20;
 export const ACTIVITY_LEVEL_OPTIONS: ActivityLevelOption[] = ['MINIMAL', 'LIGHT', 'MODERATE', 'HIGH', 'EXTREME'];
 export const LANGUAGE_CODES = ['ru', 'en'];
 
-export const DEFAULT_DIETOLOGIST_PERMISSIONS: DietologistPermissions = {
-    shareProfile: true,
-    shareMeals: true,
-    shareStatistics: true,
-    shareWeight: true,
-    shareWaist: true,
-    shareGoals: true,
-    shareHydration: true,
-    shareFasting: true,
-};
+export { DEFAULT_DIETOLOGIST_PERMISSIONS } from '../../../shared/models/dietologist.data';
 
 export const DIETOLOGIST_PERMISSION_OPTIONS: DietologistPermissionOption[] = [
     { controlName: 'shareProfile', labelKey: 'USER_MANAGE.DIETOLOGIST_PERMISSION_PROFILE', icon: 'person', tone: 'primary' },

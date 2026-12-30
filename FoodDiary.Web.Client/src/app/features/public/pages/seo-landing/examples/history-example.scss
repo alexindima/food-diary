@@ -1,0 +1,123 @@
+.measurements {
+    display: grid;
+    gap: var(--fd-space-md);
+    margin-block: var(--fd-space-md) var(--fd-space-xs);
+}
+
+p {
+    margin: 0;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-sm-size);
+}
+
+.summary p:last-child {
+    text-align: end;
+}
+
+b {
+    display: block;
+    font-size: var(--fd-text-title-md-size);
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fd-color-text);
+}
+
+.delta {
+    text-align: center;
+}
+
+.delta b {
+    color: var(--fd-color-primary-700);
+}
+
+.series {
+    color: var(--fd-color-primary-700);
+}
+
+.waist {
+    color: var(--fd-color-teal-700);
+}
+
+.reading {
+    min-height: var(--fd-size-control-md);
+    margin-bottom: var(--fd-space-xs);
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-sm);
+}
+
+.paired :first-child > .reading {
+    padding-top: 0;
+    border: none;
+}
+
+.reading b {
+    color: var(--fd-color-primary-700);
+    font-size: var(--fd-text-metric-md-size);
+}
+
+.waist .reading b {
+    color: var(--fd-color-teal-700);
+}
+
+.series .reading .missing {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-sm-size);
+    font-weight: var(--fd-text-body-weight);
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+}
+
+.grid {
+    stroke: var(--fd-color-text-muted);
+    opacity: 0.3;
+    stroke-dasharray: 4 5;
+}
+
+polygon {
+    fill: var(--fd-bg-brand-tint);
+}
+
+polyline,
+circle {
+    stroke: currentcolor;
+    stroke-width: 3;
+}
+
+polyline {
+    fill: none;
+    stroke-linejoin: round;
+}
+
+// Keep gaps on unmeasured days instead of drawing interpolated segments.
+.paired polygon,
+.paired polyline {
+    display: none;
+}
+
+circle {
+    fill: var(--fd-bg-surface);
+}
+
+circle.active {
+    fill: currentcolor;
+    stroke-width: 5;
+}
+
+@media (max-width: 480px) {
+    b {
+        font-size: var(--fd-text-title-xs-size);
+    }
+
+    .reading b {
+        font-size: var(--fd-text-title-md-size);
+    }
+
+    .summary p {
+        font-size: var(--fd-text-caption-size);
+    }
+}

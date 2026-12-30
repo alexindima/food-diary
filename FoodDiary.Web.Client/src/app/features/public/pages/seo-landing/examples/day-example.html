@@ -1,0 +1,68 @@
+@if (tracker()) {
+    <p>{{ 'SEO_PAGE.SNACK_TIME' | translate }}</p>
+    <fd-ui-segmented-toggle
+        appearance="soft"
+        [fullWidth]="true"
+        [stackOnNarrow]="false"
+        [ariaLabel]="'SEO_PAGE.SNACK_TIME' | translate"
+        [options]="times"
+        [(selectedValue)]="snackTime"
+    />
+    <fd-ui-button
+        variant="secondary"
+        fill="outline"
+        [icon]="withSnack() ? 'remove' : 'add'"
+        (click)="actions().withSnack.set(!withSnack())"
+        >{{ (withSnack() ? 'SEO_PAGE.REMOVE_SNACK' : 'SEO_PAGE.ADD_SNACK') | translate }}</fd-ui-button
+    >
+}
+@if (planner()) {
+    <fd-ui-segmented-toggle
+        appearance="soft"
+        [fullWidth]="true"
+        [stackOnNarrow]="false"
+        [ariaLabel]="'SEO_PAGE.LUNCH' | translate"
+        [options]="lunchOptions()"
+        [(selectedValue)]="lunch"
+    />
+}
+<div aria-live="polite" aria-atomic="true">
+    <dl class="total">
+        @for (item of metrics(); track item.label) {
+            <div>
+                <dt>{{ item.label | translate }}</dt>
+                <dd>
+                    {{ item.value }} {{ item.unit | translate }}
+                    <small
+                        [hidden]="!item.difference"
+                        [attr.aria-label]="`${('SEO_PAGE.VS_ORIGINAL' | translate)} ${item.difference} ${(item.unit | translate)}`"
+                        >{{ item.difference }}</small
+                    >
+                </dd>
+            </div>
+        }
+    </dl>
+    <p class="comparison" [hidden]="!comparison()">{{ comparison() }}</p>
+</div>
+<ul [class.compact]="tracker() || breakdown()">
+    @for (row of rows(); track row.slot) {
+        <li [class.changed]="row.changed">
+            <div class="photo"><img fill priority alt="" sizes="(max-width: 800px) 16vw, 7vw" [ngSrc]="row.food.photo" /></div>
+            <div class="meal">
+                <p>{{ row.time }} · {{ row.slot | translate }}</p>
+                <strong>{{ row.food.name | translate }}</strong>
+                <p>{{ row.food.grams }} {{ 'SEO_PAGE.G' | translate }} · {{ row.food.calories }} {{ 'SEO_PAGE.KCAL' | translate }}</p>
+            </div>
+            @if (swappable()) {
+                <fd-ui-button
+                    icon="autorenew"
+                    variant="secondary"
+                    fill="outline"
+                    [attr.data-example-action]="row.slot === 'SEO_PAGE.LUNCH' ? '' : null"
+                    [ariaLabel]="'SEO_PAGE.SWAP' | translate: { meal: row.slot | translate }"
+                    (click)="actions().toggleMeal(row.slot)"
+                />
+            }
+        </li>
+    }
+</ul>

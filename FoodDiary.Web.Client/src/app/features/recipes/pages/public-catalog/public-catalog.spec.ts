@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, RouterLink, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent } from 'fd-ui-kit';
@@ -44,7 +44,13 @@ beforeEach(() => {
         .mockImplementation(filters => of({ data: [publicRecipeFixture()], page: filters.page, limit: 20, totalPages: 3, totalItems: 41 }));
     TestBed.configureTestingModule({
         providers: [
-            provideRouter([{ path: 'explore', component: PublicRecipeCatalogComponent }], withComponentInputBinding()),
+            provideRouter(
+                [
+                    { path: 'explore', component: PublicRecipeCatalogComponent },
+                    { path: 'ru/explore', component: PublicRecipeCatalogComponent },
+                ],
+                withComponentInputBinding(),
+            ),
             provideTranslateTesting(),
             { provide: AuthService, useValue: { isAuthenticated: signedIn, getUserId: (): string => 'owner' } },
         ],
@@ -73,8 +79,35 @@ beforeEach(() => {
         },
     });
 });
+it.each(['/explore', '/ru/explore'])('renders crawlable relative links for %s and retains the selected page', async path => {
+    TestBed.inject(TranslateService).use(path === '/explore' ? 'en' : 'ru');
+    const harness = await openCatalogAsync(path);
+    const pager = 'fd-catalog-pager a';
+    const root = harness.routeNativeElement;
+    if (root === null) {
+        throw new Error('Missing recipe catalog');
+    }
+    const links = root.querySelectorAll<HTMLAnchorElement>(pager);
+    expect(links[1]?.getAttribute('href')).toBe(`${path}?page=2`);
+    links[1]?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe(`${path}?page=2`);
+    expect(root.querySelector(`${pager}[aria-current="page"]`)?.textContent).toBe('2');
+    expect(root.querySelector(pager)?.getAttribute('href')).toBe(path);
+});
+it('keeps search and language filters in guest pagination', async () => {
+    const harness = await openCatalogAsync('/explore?search=Soup&language=all');
+    const href = harness.routeNativeElement?.querySelectorAll('fd-catalog-pager a')[1]?.getAttribute('href');
+    expect(href).toContain('language=all');
+    expect(href).toContain('search=Soup');
+    expect(href).toContain('page=2');
+});
 it('loads bookmarked filters and page without resetting to the first page', async () => {
     const harness = await openCatalogAsync('/explore?page=2&search=Soup&category=soups&maxTotalTime=30');
+    expect(harness.routeNativeElement?.querySelectorAll('h1')).toHaveLength(1);
+    expect(harness.routeNativeElement?.querySelectorAll('.catalog-search input')).toHaveLength(1);
+    expect(harness.routeNativeElement?.querySelector('.catalog-intro input')).toBeInstanceOf(HTMLInputElement);
     expect(facade.query).toHaveBeenLastCalledWith({
         page: 2,
         search: 'Soup',
@@ -83,8 +116,19 @@ it('loads bookmarked filters and page without resetting to the first page', asyn
         sortBy: 'newest',
         language: 'en',
     });
-    expect(harness.routeNativeElement?.querySelector('a[href^="/explore/recipe?"]')).toBeInstanceOf(HTMLAnchorElement);
+    expect(harness.routeNativeElement?.querySelector('a[href="/explore/recipe"]')).toBeInstanceOf(HTMLAnchorElement);
+    const link = (): RouterLink => harness.fixture.debugElement.query(By.css('.catalog-card-link')).injector.get(RouterLink);
+    expect(link().state).toEqual({
+        catalogLocale: 'en',
+        catalogQuery: { page: '2', search: 'Soup', category: 'soups', maxTotalTime: '30' },
+    });
     await harness.navigateByUrl('/explore?page=3&search=Soup&category=soups&maxTotalTime=30');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(link().state).toEqual({
+        catalogLocale: 'en',
+        catalogQuery: { page: '3', search: 'Soup', category: 'soups', maxTotalTime: '30' },
+    });
     expect(facade.query).toHaveBeenLastCalledWith({
         page: 3,
         search: 'Soup',
@@ -93,6 +137,13 @@ it('loads bookmarked filters and page without resetting to the first page', asyn
         sortBy: 'newest',
         language: 'en',
     });
+});
+it('preserves signed-in catalog query parameters when following the recipe link', async () => {
+    signedIn.set(true);
+    const harness = await openCatalogAsync('/explore?page=2&meal=DINNER');
+    expect(harness.routeNativeElement?.querySelector('.catalog-card-link')?.getAttribute('href')).toBe(
+        '/explore/recipe?page=2&meal=DINNER',
+    );
 });
 it('uses the first repeated query value, skips unrelated changes, and resets removed filters', async () => {
     const bookmark = '/explore?page=2&page=3&search=Soup&search=Salad&category=soups&maxTotalTime=30&sortBy=name&language=ru';
@@ -379,6 +430,7 @@ it('shows a retryable failure rather than an empty catalog', async () => {
     facade.query.mockReturnValueOnce(throwError(() => new Error('offline')));
     const harness = await openCatalogAsync('/explore');
     expect(harness.routeNativeElement?.textContent).toContain('PUBLIC_RECIPES.ERROR');
+    expect(harness.routeNativeElement?.querySelector('.catalog-state p')?.textContent).toContain('PUBLIC_RECIPES.CATALOG_UI.ERROR_HINT');
     catalogButton(harness, '[role="alert"] button').click();
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.textContent).toContain('Soup');
@@ -423,6 +475,7 @@ it('waits for the budget and refreshes stale portions without retrying the diary
     signedIn.set(true);
     loadingGoals.set(true);
     const harness = await openCatalogAsync('/explore?meal=DINNER');
+    expect(harness.routeNativeElement?.querySelector('fd-public-catalog-intro')).toBeNull();
     expect(facade.query).not.toHaveBeenCalled();
     const base = { ...publicRecipeFixture(), missingIngredientCount: 0, servings: 1, totalCalories: 400, portionGroup: 'balanced' };
     const first = { ...base, recommendedPortions: 0.75, servingRevision: 'original' };

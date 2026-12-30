@@ -1,0 +1,51 @@
+@let food = meal();
+@let lang = language();
+@let g = 'SEO_PAGE.G' | translate;
+@let kcal = 'SEO_PAGE.KCAL' | translate;
+
+@switch (recipe()) {
+    @case ('soup') {
+        <dl class="batch">
+            <div>
+                <dt>{{ 'SEO_PAGE.ONE_PORTION' | translate }}</dt>
+                <dd>
+                    {{ food.grams / portions() }} {{ g }}<small>{{ food.calories / portions() }} {{ kcal }}</small>
+                </dd>
+            </div>
+            <div class="sum">
+                <dt>{{ 'SEO_PAGE.WHOLE_BATCH' | translate }}</dt>
+                <dd>
+                    {{ food.grams | number: '1.0-0' : lang }} {{ g }}<small>{{ food.calories | number: '1.0-0' : lang }} {{ kcal }}</small>
+                </dd>
+            </div>
+        </dl>
+        <strong>{{ 'SEO_PAGE.SHOPPING' | translate }}</strong>
+        <ul>
+            @for (item of ingredients(); track item.key) {
+                <li>
+                    <span>{{ `MEAL_PLANNER_PAGE.DEMO.FOODS.${item.key}` | translate }}</span><b>{{ item.amount }} {{ g }}</b>
+                </li>
+            }
+        </ul>
+    }
+
+    @case ('salad') {
+        <dl class="comparison">
+            <div class="sum">
+                <dt>{{ 'SEO_PAGE.PROTEIN_PORTION' | translate }}</dt>
+                <dd>{{ food.protein }} {{ g }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'SEO_PAGE.PROTEIN_HUNDRED' | translate }}</dt>
+                <dd>{{ proteinPerHundred() | number: '1.0-1' : lang }} {{ g }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'SEO_PAGE.CALORIES_PORTION' | translate }}</dt>
+                <dd>{{ food.calories }} {{ kcal }}</dd>
+            </div>
+        </dl>
+    }
+    @default {
+        <fd-portion-macros [meal]="food" [recipe]="recipe()" [withGranola]="withGranola()" />
+    }
+}

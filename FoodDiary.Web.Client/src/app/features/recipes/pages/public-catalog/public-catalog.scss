@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use 'public-showcase' as showcase;
 :host {
     --fd-page-header-height: auto;
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
@@ -6,11 +7,37 @@
 .catalog {
     min-width: 0;
 }
+.catalog--guest {
+    --fd-layout-page-content-max-width: 100%;
+    --fd-page-header-gap: 0;
+    --fd-page-container-padding: 0;
+    --fd-layout-page-horizontal-padding: 0;
+    --fd-layout-page-section-spacing: var(--fd-space-lg);
+
+    fd-page-body {
+        @include showcase.container;
+        display: block;
+        padding-block: var(--fd-space-xl) var(--fd-space-xxl);
+    }
+    .chip {
+        min-height: var(--fd-size-control-md);
+    }
+
+    @media (max-width: 800px) {
+        --fd-layout-page-section-spacing: var(--fd-space-md);
+        fd-page-body {
+            padding-block-start: var(--fd-space-md);
+        }
+    }
+}
 .catalog-search,
 .catalog-quick {
     display: flex;
     align-items: center;
     gap: var(--fd-space-sm);
+}
+fd-public-catalog-intro .catalog-search {
+    width: 100%;
 }
 .catalog-search .catalog-filters {
     min-width: 0;
@@ -129,6 +156,9 @@ fd-active-filters[hidden],
     }
 }
 @media (max-width: 380px) {
+    .catalog--guest .catalog-filter-label {
+        display: none;
+    }
     .quick-time {
         padding-inline: var(--fd-space-sm);
         gap: var(--fd-space-xxs);

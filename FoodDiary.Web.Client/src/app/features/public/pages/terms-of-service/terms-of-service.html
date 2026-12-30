@@ -1,4 +1,4 @@
-<fd-legal-document [heading]="'TERMS_OF_SERVICE.TITLE' | translate">
+<fd-legal-document page="TERMS_OF_SERVICE">
     <p>{{ 'TERMS_OF_SERVICE.DESCRIPTION' | translate }}</p>
 
     <section>
@@ -12,13 +12,16 @@
     </section>
 
     @for (section of sections; track section) {
-        <section>
+        <section tabindex="-1" [id]="`terms-${section}`">
             <h2>{{ `TERMS_OF_SERVICE.SECTIONS.${section}.TITLE` | translate }}</h2>
             <p>{{ `TERMS_OF_SERVICE.SECTIONS.${section}.TEXT` | translate }}</p>
             @if (section === 'SUBSCRIPTIONS') {
                 <p>
                     <a [routerLink]="refundPath">{{ 'PUBLIC_SITE.FOOTER.REFUND_POLICY' | translate }}</a>
                 </p>
+            }
+            @if (section === 'SUBSCRIPTIONS' || section === 'CHATGPT') {
+                <a class="fd-inline-center fd-ui-body-sm" [href]="contents">{{ 'LEGAL_READER.TOP' | translate }}</a>
             }
         </section>
     }

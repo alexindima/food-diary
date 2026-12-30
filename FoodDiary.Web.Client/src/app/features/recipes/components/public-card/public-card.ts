@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { type Params, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
@@ -66,6 +66,7 @@ export class PublicRecipeCardComponent {
     protected readonly locale = injectCurrentLanguage();
 
     public readonly recipe = input.required<PublicRecipe>();
+    public readonly catalogState = input<{ catalogQuery: Params; catalogLocale: string }>();
     public readonly priority = input(false);
     public readonly saved = input(false);
     public readonly busy = input(false);
@@ -96,7 +97,7 @@ export class PublicRecipeCardComponent {
     protected readonly missingLabel = computed(() =>
         this.recipe().totalCalories === null ? 'PUBLIC_RECIPES.NO_NUTRITION' : 'PUBLIC_RECIPES.PARTIAL_SHORT',
     );
-    protected readonly placeholder = computed(() => recipeIllustration(this.recipe().category));
+    protected readonly placeholder = computed(() => recipeIllustration(this.recipe().category, this.recipe().id));
     protected readonly imageState = linkedSignal({
         source: () => this.recipe().imageUrl,
         computation: (): 'loading' | 'loaded' | 'error' => 'loading',

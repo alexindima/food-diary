@@ -45,14 +45,6 @@ export function buildSeoLandingViewModel(page: SeoLandingPageData): SeoLandingVi
     return {
         baseKey: page.baseKey,
         hero: createHeroKeys(buildKey),
-        audience: {
-            ...createSectionKeys(buildKey, 'AUDIENCE'),
-            items: ['FIRST', 'SECOND', 'THIRD', 'FOURTH'].map(key => createContentItemKeys(buildKey, 'AUDIENCE.ITEMS', key)),
-        },
-        features: {
-            ...createSectionKeys(buildKey, 'FEATURES'),
-            items: page.featureKeys.map(key => createContentItemKeys(buildKey, 'FEATURES.ITEMS', key)),
-        },
         steps: {
             ...createSectionKeys(buildKey, 'STEPS'),
             items: page.stepKeys.map(key => createContentItemKeys(buildKey, 'STEPS.ITEMS', key)),
@@ -78,13 +70,7 @@ function createHeroKeys(buildKey: (suffix: string) => string): SeoLandingHeroKey
         subtitleKey: buildKey('SUBTITLE'),
         primaryActionKey: buildKey('PRIMARY_ACTION'),
         secondaryActionKey: buildKey('SECONDARY_ACTION'),
-        chipKeys: ['FREE', 'CALORIES', 'PLANNING', 'PROGRESS'].map(key => buildKey(`CHIPS.${key}`)),
-        panel: {
-            eyebrowKey: buildKey('PANEL.EYEBROW'),
-            titleKey: buildKey('PANEL.TITLE'),
-            textKey: buildKey('PANEL.TEXT'),
-            itemKeys: ['FIRST', 'SECOND', 'THIRD', 'FOURTH'].map(key => buildKey(`PANEL.ITEMS.${key}`)),
-        },
+        accentKey: buildKey('ACCENT'),
     };
 }
 

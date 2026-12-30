@@ -1,43 +1,33 @@
-<div class="seo-landing">
-    @let page = viewModel();
-    @let hero = page.hero;
-    <section class="seo-landing__hero">
-        <div class="seo-landing__container seo-landing__container--hero">
-            <div class="seo-landing__hero-copy">
-                <span class="seo-landing__eyebrow">{{ hero.eyebrowKey | translate }}</span>
-                <h1 class="seo-landing__title">{{ hero.titleKey | translate }}</h1>
-                <p class="seo-landing__subtitle">{{ hero.subtitleKey | translate }}</p>
-                <div class="seo-landing__actions">
-                    <fd-ui-button variant="primary" size="lg" [routerLink]="home" [queryParams]="{ auth: 'register' }">
-                        {{ hero.primaryActionKey | translate }}
-                    </fd-ui-button>
-                    <fd-ui-button variant="secondary" fill="outline" size="lg" [routerLink]="home">
-                        {{ hero.secondaryActionKey | translate }}
-                    </fd-ui-button>
-                </div>
-                <div class="seo-landing__chips">
-                    @for (chipKey of hero.chipKeys; track chipKey) {
-                        <span class="seo-landing__chip">{{ chipKey | translate }}</span>
-                    }
-                </div>
+@let page = viewModel();
+@let hero = page.hero;
+<section class="hero">
+    <div class="hero-grid">
+        <div class="copy">
+            <p class="label">{{ hero.eyebrowKey | translate }}</p>
+            <h1 class="seo-landing__title">
+                {{ hero.titleKey | translate }} <span>{{ hero.accentKey | translate }}</span>
+            </h1>
+            <p class="lead">{{ hero.subtitleKey | translate }}</p>
+            <div class="seo-landing__actions fd-row fd-align-center fd-wrap fd-gap-md">
+                <fd-ui-button variant="primary" size="lg" fdPublicAuth="register">
+                    {{ hero.primaryActionKey | translate }}
+                </fd-ui-button>
+                <fd-ui-button variant="secondary" fill="text" (click)="showExample(example)">{{ action() | translate }}</fd-ui-button>
             </div>
-            <aside class="seo-landing__hero-panel">
-                <div class="seo-landing__panel-label">{{ hero.panel.eyebrowKey | translate }}</div>
-                <h2 class="seo-landing__panel-title">{{ hero.panel.titleKey | translate }}</h2>
-                <p class="seo-landing__panel-text">{{ hero.panel.textKey | translate }}</p>
-                <ul class="seo-landing__panel-list">
-                    @for (itemKey of hero.panel.itemKeys; track itemKey) {
-                        <li>{{ itemKey | translate }}</li>
-                    }
-                </ul>
-            </aside>
+            <p class="note">{{ 'SEO_PAGE.EXAMPLE_NOTE' | translate }}</p>
         </div>
-    </section>
-
-    @defer (on immediate; hydrate on viewport; hydrate on interaction) {
-        <fd-seo-landing-content-sections [audience]="page.audience" [features]="page.features" [steps]="page.steps" [faq]="page.faq" />
-    }
-    @defer (on immediate; hydrate on viewport; hydrate on interaction) {
-        <fd-seo-landing-footer-sections [relatedPages]="page.relatedPages" [cta]="page.cta" [home]="home" />
-    }
-</div>
+        <div #example class="example" tabindex="-1">
+            @if (page.baseKey === 'SHOPPING_LIST_MEAL_PLANNER_PAGE') {
+                <fd-meal-planner-demo [startWithShopping]="true" />
+            } @else {
+                <fd-topic-example [actions]="actions" [topic]="page.baseKey" />
+            }
+        </div>
+    </div>
+</section>
+@defer (on immediate; hydrate on viewport; hydrate on interaction) {
+    <fd-seo-landing-content-sections [steps]="page.steps" [faq]="page.faq" />
+}
+@defer (on immediate; hydrate on viewport; hydrate on interaction) {
+    <fd-seo-landing-footer-sections [relatedPages]="page.relatedPages" [cta]="page.cta" />
+}

@@ -181,6 +181,21 @@ describe('Public recipe actions when the route selects another recipe', () => {
 });
 
 describe('Public recipe data from the active route', () => {
+    it('returns to the catalog page and filters without putting them on the recipe URL', async () => {
+        const harness = await RouterTestingHarness.create('/explore');
+        const router = TestBed.inject(Router);
+        await router.navigate(['/explore/recipe'], { state: { catalogLocale: 'en', catalogQuery: { page: '2', search: 'Soup' } } });
+        harness.detectChanges();
+        expect(router.url).toBe('/explore/recipe');
+        const back = harness.routeNativeElement?.querySelector('.recipe-back button');
+        if (!(back instanceof HTMLButtonElement)) {
+            throw new Error('Missing catalog navigation');
+        }
+        back.click();
+        await harness.fixture.whenStable();
+        expect(router.url).toBe('/explore?page=2&search=Soup');
+    });
+
     it.each([
         { prepTime: PREP_ONLY_MINUTES, cookTime: null, minutes: PREP_ONLY_MINUTES, label: 'PUBLIC_RECIPES.PREP_DETAIL' },
         { prepTime: null, cookTime: COOK_ONLY_MINUTES, minutes: COOK_ONLY_MINUTES, label: 'PUBLIC_RECIPES.COOK_DETAIL' },
@@ -255,6 +270,7 @@ describe('Public recipe loading feedback', () => {
             throw new Error('Expected the public recipe route to render.');
         }
         expect(detail.querySelector('h1')?.textContent).toBe('PUBLIC_RECIPES.ERROR');
+        expect(detail.querySelector('.recipe-unavailable p')?.textContent).toBe('PUBLIC_RECIPES.CATALOG_UI.ERROR_HINT');
         expect(detail.querySelector('fd-public-recipe-gallery')).toBeNull();
         recipeAction(harness, 'PUBLIC_RECIPES.RETRY').click();
         await harness.fixture.whenStable();
@@ -263,11 +279,12 @@ describe('Public recipe loading feedback', () => {
         expect(getById.mock.calls).toEqual([['other-recipe'], ['other-recipe']]);
         expect(harness.routeNativeElement).toBe(detail);
         expect(detail.querySelector('h1')?.textContent).toBe('Stew');
+        expect(detail.querySelector('h1')?.lang).toBe('ru');
         const cover = detail.querySelector<HTMLImageElement>('fd-public-recipe-gallery .gallery-cover img');
         expect(cover?.getAttribute('src')).toBe('cover.jpg');
         expect(cover?.alt).toBe('Stew');
         expect(detail.querySelectorAll('fd-public-recipe-gallery .gallery-thumbs button')).toHaveLength(2);
-        expect(detail.querySelector('.recipe-facts')?.textContent).toContain('RECIPE_LANGUAGE.RU');
+        expect(detail.querySelector('.recipe-facts')?.textContent).toContain('PUBLIC_RECIPES.CATALOG_UI.ORIGINAL_RU');
         expect(detail.querySelector<HTMLElement>('.recipe-time-breakdown')?.hidden).toBe(true);
     });
 });
@@ -483,6 +500,14 @@ describe('public recipe account actions', () => {
         await waitForAsyncTasksAsync();
         await harness.fixture.whenStable();
         expect(TestBed.inject(Router).url).toBe('/explore?page=2&category=salads&language=all&sortBy=fastest');
+    });
+    it('links guests directly to ingredients and instructions without leaving the current recipe URL', async () => {
+        const path = '/explore/recipe?page=2&category=salads';
+        const harness = await RouterTestingHarness.create(path);
+        const shortcuts = harness.routeNativeElement?.querySelectorAll<HTMLAnchorElement>('.recipe-shortcuts a');
+        expect(shortcuts?.[0]?.getAttribute('href')).toBe(`${path}#recipe-ingredients`);
+        expect(shortcuts?.[1]?.getAttribute('href')).toBe(`${path}#recipe-steps`);
+        expect(harness.routeNativeElement?.querySelector('#recipe-steps')).toBeInstanceOf(HTMLElement);
     });
     it('prompts guests and retains the recipe URL without writing favorites', async () => {
         dialog.openAsync.mockResolvedValue(null);

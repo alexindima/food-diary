@@ -4,11 +4,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { localizedPublicPath, publicSiteLocale } from '../../../../../config/public-site-paths';
+import { PublicAuthDirective } from '../../../lib/public-auth.directive';
 import type { SeoLandingCtaKeys, SeoLandingRelatedPage } from '../lib/seo-landing.types';
 
 @Component({
     selector: 'fd-seo-landing-footer-sections',
-    imports: [RouterLink, TranslatePipe, FdUiButtonComponent],
+    imports: [PublicAuthDirective, RouterLink, TranslatePipe, FdUiButtonComponent],
     templateUrl: './seo-landing-footer-sections.html',
     styleUrl: './seo-landing-sections.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +19,6 @@ export class SeoLandingFooterSectionsComponent {
 
     public readonly relatedPages = input.required<readonly SeoLandingRelatedPage[]>();
     public readonly cta = input.required<SeoLandingCtaKeys>();
-    public readonly home = input('/');
     protected readonly localizedRelatedPages = computed(() => {
         this.router.lastSuccessfulNavigation();
         const locale = publicSiteLocale(this.router.url);

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 708,
-    "componentsWithoutDirectSpecs": 261,
-    "inputs": 2470,
-    "outputs": 801,
+    "components": 726,
+    "componentsWithoutDirectSpecs": 275,
+    "inputs": 2496,
+    "outputs": 802,
     "apiCalls": 383,
-    "templatesWithTranslations": 528,
-    "translationKeys": 2929,
-    "consumerEdges": 2000,
-    "consumedComponents": 495,
-    "unconsumedComponents": 212
+    "templatesWithTranslations": 547,
+    "translationKeys": 2989,
+    "consumerEdges": 2039,
+    "consumedComponents": 512,
+    "unconsumedComponents": 213
   },
   "components": [
     {
@@ -17777,6 +17777,43 @@
       "specPath": null
     },
     {
+      "class": "AccessExampleComponent",
+      "selector": "fd-access-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DayExampleComponent",
+      "selector": "fd-day-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "actions",
+          "type": "DayActions",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DietologistPromoComponent",
       "selector": "fd-dietologist-promo",
       "feature": "public",
@@ -17814,6 +17851,62 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/public/components/hero/hero.spec.ts"
+    },
+    {
+      "class": "HistoryExampleComponent",
+      "selector": "fd-history-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "JournalExampleComponent",
+      "selector": "fd-journal-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "week",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "LandingDayComponent",
+      "selector": "fd-landing-day",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.scss"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "expanded",
+          "type": ""
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "LandingFaqComponent",
@@ -17876,8 +17969,8 @@
       ],
       "inputs": [
         {
-          "name": "heading",
-          "type": "string",
+          "name": "page",
+          "type": "keyof typeof topics",
           "required": true
         }
       ],
@@ -17914,6 +18007,44 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/public/pages/landing/main.spec.ts"
     },
     {
+      "class": "MealPlannerDemoComponent",
+      "selector": "fd-meal-planner-demo",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.scss"
+      ],
+      "inputs": [
+        {
+          "name": "startWithShopping",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealPlannerPageComponent",
+      "selector": "fd-meal-planner-page",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.scss"
+      ],
+      "inputs": [
+        {
+          "name": "seoPage",
+          "type": "",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.spec.ts"
+    },
+    {
       "class": "NotFoundComponent",
       "selector": "fd-not-found",
       "feature": "public",
@@ -17923,6 +18054,88 @@
         "FoodDiary.Web.Client/src/app/features/public/pages/not-found/not-found.scss"
       ],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PortionExampleComponent",
+      "selector": "fd-portion-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.spec.ts"
+    },
+    {
+      "class": "PortionMacrosComponent",
+      "selector": "fd-portion-macros",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.scss"
+      ],
+      "inputs": [
+        {
+          "name": "recipe",
+          "type": "SampleMeal",
+          "required": true
+        },
+        {
+          "name": "meal",
+          "type": "ReturnType<typeof sampleServing>",
+          "required": true
+        },
+        {
+          "name": "withGranola",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PortionResultComponent",
+      "selector": "fd-portion-result",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.scss"
+      ],
+      "inputs": [
+        {
+          "name": "recipe",
+          "type": "SampleMeal",
+          "required": true
+        },
+        {
+          "name": "meal",
+          "type": "ReturnType<typeof sampleServing>",
+          "required": true
+        },
+        {
+          "name": "withGranola",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "portions",
+          "type": "number",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -17949,7 +18162,55 @@
       "inputs": [
         {
           "name": "publicPageKey",
-          "type": "string",
+          "type": "PublicArticleKey",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.spec.ts"
+    },
+    {
+      "class": "PublicArticlePreviewComponent",
+      "selector": "fd-public-article-preview",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.scss"
+      ],
+      "inputs": [
+        {
+          "name": "baseKey",
+          "type": "PublicArticleKey",
+          "required": true
+        },
+        {
+          "name": "preview",
+          "type": "PublicArticlePreview",
+          "required": true
+        },
+        {
+          "name": "prices",
+          "type": "{ monthly: string; yearly: string }",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PublicArticleReadingComponent",
+      "selector": "fd-public-article-reading",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.scss"
+      ],
+      "inputs": [
+        {
+          "name": "publicPageKey",
+          "type": "PublicArticleKey",
           "required": true
         }
       ],
@@ -18011,6 +18272,43 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-site-header.spec.ts"
     },
     {
+      "class": "RecipeCalculatorComponent",
+      "selector": "fd-recipe-calculator",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "RecognitionExampleComponent",
+      "selector": "fd-recognition-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "method",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "photo",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "RefundPolicyComponent",
       "selector": "fd-refund-policy",
       "feature": "public",
@@ -18031,16 +18329,6 @@
         "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-sections/seo-landing-sections.scss"
       ],
       "inputs": [
-        {
-          "name": "audience",
-          "type": "SeoLandingSectionKeys",
-          "required": true
-        },
-        {
-          "name": "features",
-          "type": "SeoLandingSectionKeys",
-          "required": true
-        },
         {
           "name": "steps",
           "type": "SeoLandingSectionKeys",
@@ -18074,11 +18362,6 @@
           "name": "cta",
           "type": "SeoLandingCtaKeys",
           "required": true
-        },
-        {
-          "name": "home",
-          "type": "",
-          "required": false
         }
       ],
       "outputs": [],
@@ -18110,6 +18393,43 @@
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.html",
       "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "TopicExampleComponent",
+      "selector": "fd-topic-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "actions",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.spec.ts"
+    },
+    {
+      "class": "WindowExampleComponent",
+      "selector": "fd-window-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.scss"
+      ],
       "inputs": [],
       "outputs": [],
       "specPath": null
@@ -18153,6 +18473,53 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.spec.ts"
     },
     {
+      "class": "CatalogIntroComponent",
+      "selector": "fd-public-catalog-intro",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CatalogPagerComponent",
+      "selector": "fd-catalog-pager",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.scss"
+      ],
+      "inputs": [
+        {
+          "name": "page",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "totalPages",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "filters",
+          "type": "CatalogFilters",
+          "required": true
+        },
+        {
+          "name": "appLanguage",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CatalogPortionComponent",
       "selector": "fd-catalog-portion",
       "feature": "recipes",
@@ -18175,6 +18542,11 @@
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.scss"
       ],
       "inputs": [
+        {
+          "name": "guest",
+          "type": "",
+          "required": false
+        },
         {
           "name": "results",
           "type": "CatalogResults | null",
@@ -18427,6 +18799,11 @@
           "required": true
         },
         {
+          "name": "catalogState",
+          "type": "{ catalogQuery: Params; catalogLocale: string }",
+          "required": false
+        },
+        {
           "name": "priority",
           "type": "",
           "required": false
@@ -18595,6 +18972,11 @@
           "name": "name",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "illustration",
+          "type": "string | null",
+          "required": false
         },
         {
           "name": "aspect",
@@ -29352,7 +29734,7 @@
       "responseType": "TranslationDictionary",
       "urlExpression": "url",
       "path": "FoodDiary.Web.Client/src/app/shared/i18n/food-diary-translation.loader.ts",
-      "line": 82,
+      "line": 89,
       "publicMethod": "loadBundle",
       "transport": "HttpClient",
       "baseUrlExpression": null,
@@ -34655,14 +35037,7 @@
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/dietologist-promo/dietologist-promo.html",
       "keys": [
-        "LANDING_DIETOLOGIST.CARD.BADGE",
-        "LANDING_DIETOLOGIST.CARD.PERMISSIONS",
-        "LANDING_DIETOLOGIST.CARD.TEXT",
-        "LANDING_DIETOLOGIST.CARD.TITLE",
-        "LANDING_DIETOLOGIST.EYEBROW",
-        "LANDING_DIETOLOGIST.LOGIN",
-        "LANDING_DIETOLOGIST.NOTE",
-        "LANDING_DIETOLOGIST.REGISTER",
+        "LANDING_DIETOLOGIST.LINK",
         "LANDING_DIETOLOGIST.SUBTITLE",
         "LANDING_DIETOLOGIST.TITLE"
       ]
@@ -34672,11 +35047,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/public/components/features/features.html",
       "keys": [
         "FEATURES.CATEGORY_ARIA",
-        "FEATURES.EYEBROW",
-        "FEATURES.SUBTITLE",
-        "FEATURES.SUMMARY.BADGE",
-        "FEATURES.SUMMARY.TEXT",
-        "FEATURES.SUMMARY.TITLE",
         "FEATURES.TITLE"
       ]
     },
@@ -34684,14 +35054,25 @@
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/hero/hero.html",
       "keys": [
+        "LANDING_HERO.ACCENT",
         "LANDING_HERO.HEADLINE",
-        "LANDING_HERO.LOGIN",
         "LANDING_HERO.OVERLINE",
-        "LANDING_HERO.PANEL.EYEBROW",
-        "LANDING_HERO.PANEL.NOTE_TEXT",
+        "LANDING_HERO.PREMIUM",
         "LANDING_HERO.REASSURANCE",
         "LANDING_HERO.RECIPES",
         "LANDING_HERO.REGISTER",
+        "LANDING_HERO.SAMPLE.CARBS",
+        "LANDING_HERO.SAMPLE.FAT",
+        "LANDING_HERO.SAMPLE.G",
+        "LANDING_HERO.SAMPLE.HINT",
+        "LANDING_HERO.SAMPLE.KCAL",
+        "LANDING_HERO.SAMPLE.LESS",
+        "LANDING_HERO.SAMPLE.MAX",
+        "LANDING_HERO.SAMPLE.MEAL",
+        "LANDING_HERO.SAMPLE.MIN",
+        "LANDING_HERO.SAMPLE.MORE",
+        "LANDING_HERO.SAMPLE.PROTEIN",
+        "LANDING_HERO.SAMPLE.TITLE",
         "LANDING_HERO.SUBTITLE"
       ]
     },
@@ -34699,32 +35080,27 @@
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-faq/landing-faq.html",
       "keys": [
-        "LANDING_FAQ.EYEBROW",
         "LANDING_FAQ.GUIDES_TITLE",
-        "LANDING_FAQ.SUBTITLE",
         "LANDING_FAQ.TITLE"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.html",
+      "keys": [
+        "LANDING_HERO.SAMPLE.G",
+        "LANDING_HERO.SAMPLE.KCAL",
+        "LANDING_PREVIEW_TOUR.PREVIEW.GOAL",
+        "LANDING_PREVIEW_TOUR.PREVIEW.SUBTITLE",
+        "LANDING_PREVIEW_TOUR.PREVIEW.TITLE"
       ]
     },
     {
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.html",
       "keys": [
-        "LANDING_PREVIEW_TOUR.PREVIEW.BLOCKS.SUMMARY.EYEBROW",
         "LANDING_PREVIEW_TOUR.PREVIEW.BLOCKS.SUMMARY.SUBTITLE",
-        "LANDING_PREVIEW_TOUR.PREVIEW.BLOCKS.SUMMARY.TITLE",
-        "LANDING_PREVIEW_TOUR.PREVIEW.EYEBROW",
-        "LANDING_PREVIEW_TOUR.PREVIEW.SUBTITLE",
-        "LANDING_PREVIEW_TOUR.PREVIEW.TITLE",
-        "LANDING_PREVIEW_TOUR.TOUR.CATALOG_SUBTITLE",
-        "LANDING_PREVIEW_TOUR.TOUR.CATALOG_TITLE",
-        "LANDING_PREVIEW_TOUR.TOUR.DRAFT_EYEBROW",
-        "LANDING_PREVIEW_TOUR.TOUR.DRAFT_NOTE",
-        "LANDING_PREVIEW_TOUR.TOUR.DRAFT_PILL_ONE",
-        "LANDING_PREVIEW_TOUR.TOUR.DRAFT_PILL_TWO",
-        "LANDING_PREVIEW_TOUR.TOUR.DRAFT_SUBTITLE",
-        "LANDING_PREVIEW_TOUR.TOUR.DRAFT_TITLE",
         "LANDING_PREVIEW_TOUR.TOUR.DRAWER_HINT",
-        "LANDING_PREVIEW_TOUR.TOUR.EYEBROW",
         "LANDING_PREVIEW_TOUR.TOUR.SUBTITLE",
         "LANDING_PREVIEW_TOUR.TOUR.TITLE"
       ]
@@ -34736,10 +35112,19 @@
         "LANDING_CTA.LOGIN",
         "LANDING_CTA.REGISTER",
         "LANDING_CTA.SUBTITLE",
-        "LANDING_CTA.TITLE",
-        "LANDING_STEPS.EYEBROW",
-        "LANDING_STEPS.SUBTITLE",
-        "LANDING_STEPS.TITLE"
+        "LANDING_CTA.TITLE"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.html",
+      "keys": [
+        "LEGAL_READER.CONTACT",
+        "LEGAL_READER.DOCUMENTS",
+        "LEGAL_READER.LABEL",
+        "LEGAL_READER.PRICING",
+        "LEGAL_READER.TOP",
+        "LEGAL_READER.TOPIC_TITLE"
       ]
     },
     {
@@ -34780,6 +35165,8 @@
       "keys": [
         "NOT_FOUND.DESCRIPTION",
         "NOT_FOUND.GO_HOME",
+        "NOT_FOUND.LABEL",
+        "NOT_FOUND.SUGGESTIONS",
         "NOT_FOUND.TITLE",
         "NOT_FOUND.VIEW_FOOD_DIARY"
       ]
@@ -34788,23 +35175,51 @@
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/privacy-policy/privacy-policy.html",
       "keys": [
-        "PRIVACY_POLICY.CONTACT",
-        "PRIVACY_POLICY.CONTENT",
-        "PRIVACY_POLICY.TITLE"
+        "LEGAL_READER.TOP",
+        "PRIVACY_POLICY.CONTACT"
       ]
     },
     {
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
       "keys": [
-        "PUBLIC_PAGES.PRICING.AVAILABILITY_TEXT",
+        "PUBLIC_PAGES.CONTACT.COPY",
+        "PUBLIC_PAGES.DIARY_GUIDE.STEPS_LINK",
         "PUBLIC_PAGES.PRICING.COMPARISON.FEATURE",
         "PUBLIC_PAGES.PRICING.COMPARISON.FREE",
-        "PUBLIC_PAGES.PRICING.COMPARISON.TITLE",
-        "PUBLIC_PAGES.PRICING.MONTHLY_PRICE",
-        "PUBLIC_PAGES.PRICING.PRICE_TITLE",
-        "PUBLIC_PAGES.PRICING.YEARLY_PRICE",
-        "PUBLIC_SITE.NAV.PRICING"
+        "PUBLIC_PAGES.PRICING.COMPARISON.PREMIUM",
+        "PUBLIC_PAGES.PRICING.COMPARISON.TITLE"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.html",
+      "keys": [
+        "PUBLIC_PAGES.ABOUT.PRIVACY",
+        "PUBLIC_PAGES.ABOUT.TERMS",
+        "PUBLIC_PAGES.DIARY_GUIDE.CALCULATOR_LINK",
+        "PUBLIC_PAGES.RECIPE_GUIDE.MATH.CATALOG"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.html",
+      "keys": [
+        "PUBLIC_PAGES.RECIPE_GUIDE.MATH.CHOICES",
+        "PUBLIC_PAGES.RECIPE_GUIDE.MATH.HINT",
+        "PUBLIC_PAGES.RECIPE_GUIDE.MATH.TITLE",
+        "SEO_PAGE.KCAL"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.html",
+      "keys": [
+        "PUBLIC_PAGES.AI.DRESSING",
+        "PUBLIC_PAGES.AI.OIL",
+        "PUBLIC_PAGES.AI.WEIGHT",
+        "SEO_PAGE.G",
+        "SEO_PAGE.KCAL"
       ]
     },
     {
@@ -34822,27 +35237,165 @@
         "REFUND_POLICY.PADDLE_SUPPORT_LINK",
         "REFUND_POLICY.REQUEST.TEXT",
         "REFUND_POLICY.REQUEST.TITLE",
-        "REFUND_POLICY.TITLE",
         "TERMS_OF_SERVICE.TITLE"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.html",
+      "keys": [
+        "SEO_PAGE.ALL_DATA",
+        "SEO_PAGE.MEALS_AND_STATS",
+        "SEO_PAGE.SECTIONS"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.html",
+      "keys": [
+        "SEO_PAGE.G",
+        "SEO_PAGE.KCAL",
+        "SEO_PAGE.LUNCH",
+        "SEO_PAGE.SNACK_TIME",
+        "SEO_PAGE.SWAP",
+        "SEO_PAGE.VS_ORIGINAL"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.html",
+      "keys": [
+        "SEO_PAGE.CHANGE",
+        "SEO_PAGE.CHOOSE_DATE",
+        "SEO_PAGE.JUNE",
+        "SEO_PAGE.KG",
+        "SEO_PAGE.NO_READING"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.html",
+      "keys": [
+        "SEO_PAGE.CHOOSE_DATE",
+        "SEO_PAGE.COMPARE_DATE",
+        "SEO_PAGE.DINNER",
+        "SEO_PAGE.G",
+        "SEO_PAGE.JUNE",
+        "SEO_PAGE.KCAL",
+        "SEO_PAGE.KG",
+        "SEO_PAGE.MY_NOTE",
+        "SEO_PAGE.WEIGHT"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.html",
+      "keys": [
+        "SEO_PAGE.ADD_GRANOLA",
+        "SEO_PAGE.G",
+        "SEO_PAGE.LESS",
+        "SEO_PAGE.MAX",
+        "SEO_PAGE.MIN",
+        "SEO_PAGE.MORE",
+        "SEO_PAGE.RESET_WEIGHT",
+        "SEO_PAGE.WEIGHT_GRAMS",
+        "SEO_PAGE.WEIGHT_HINT"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.html",
+      "keys": [
+        "SEO_PAGE.G",
+        "SEO_PAGE.KCAL"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.html",
+      "keys": [
+        "SEO_PAGE.CALORIES_PORTION",
+        "SEO_PAGE.G",
+        "SEO_PAGE.KCAL",
+        "SEO_PAGE.ONE_PORTION",
+        "SEO_PAGE.PROTEIN_HUNDRED",
+        "SEO_PAGE.PROTEIN_PORTION",
+        "SEO_PAGE.SHOPPING",
+        "SEO_PAGE.WHOLE_BATCH"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.html",
+      "keys": [
+        "SEO_PAGE.DEMO"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.html",
+      "keys": [
+        "SEO_PAGE.EARLIER",
+        "SEO_PAGE.EVENING",
+        "SEO_PAGE.LATER",
+        "SEO_PAGE.MORNING",
+        "SEO_PAGE.TIME_LIMIT",
+        "SEO_PAGE.TWELVE_HOURS"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.html",
+      "keys": [
+        "MEAL_PLANNER_PAGE.DEMO.CHECK_HINT",
+        "MEAL_PLANNER_PAGE.DEMO.GRAMS",
+        "MEAL_PLANNER_PAGE.DEMO.LESS",
+        "MEAL_PLANNER_PAGE.DEMO.MAX",
+        "MEAL_PLANNER_PAGE.DEMO.MIN",
+        "MEAL_PLANNER_PAGE.DEMO.MORE",
+        "MEAL_PLANNER_PAGE.DEMO.REMAINING",
+        "MEAL_PLANNER_PAGE.DEMO.SWAP",
+        "SEO_PAGE.G"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.html",
+      "keys": [
+        "MEAL_PLANNER_PAGE.ACCOUNT",
+        "MEAL_PLANNER_PAGE.CTA.SUBTITLE",
+        "MEAL_PLANNER_PAGE.CTA.TITLE",
+        "MEAL_PLANNER_PAGE.DIARY_TEXT",
+        "MEAL_PLANNER_PAGE.DIARY_TITLE",
+        "MEAL_PLANNER_PAGE.EYEBROW",
+        "MEAL_PLANNER_PAGE.FAQ.TITLE",
+        "MEAL_PLANNER_PAGE.PRIMARY_ACTION",
+        "MEAL_PLANNER_PAGE.RELATED",
+        "MEAL_PLANNER_PAGE.SUBTITLE",
+        "MEAL_PLANNER_PAGE.TITLE",
+        "MEAL_PLANNER_PAGE.TITLE_ACCENT"
+      ]
+    },
+    {
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.html",
+      "keys": [
+        "SEO_PAGE.EXAMPLE_NOTE"
       ]
     },
     {
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-sections/seo-landing-footer-sections.html",
       "keys": [
-        "SEO_PAGE.RELATED_CTA",
-        "SEO_PAGE.RELATED_EYEBROW",
-        "SEO_PAGE.RELATED_SUBTITLE",
         "SEO_PAGE.RELATED_TITLE",
-        "SEO_PAGE.TRUST_EYEBROW",
-        "SEO_PAGE.TRUST_TEXT",
-        "SEO_PAGE.TRUST_TITLE"
+        "SEO_PAGE.TRUST_TEXT"
       ]
     },
     {
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.html",
       "keys": [
+        "LEGAL_READER.TOP",
         "PUBLIC_SITE.FOOTER.PRIVACY_POLICY",
         "PUBLIC_SITE.FOOTER.REFUND_POLICY",
         "TERMS_OF_SERVICE.DESCRIPTION",
@@ -34850,8 +35403,7 @@
         "TERMS_OF_SERVICE.PRIVACY.TITLE",
         "TERMS_OF_SERVICE.PROVIDER.CONTACT",
         "TERMS_OF_SERVICE.PROVIDER.DETAILS",
-        "TERMS_OF_SERVICE.PROVIDER.TITLE",
-        "TERMS_OF_SERVICE.TITLE"
+        "TERMS_OF_SERVICE.PROVIDER.TITLE"
       ]
     },
     {
@@ -35263,8 +35815,6 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-navigation/public-navigation.html",
       "keys": [
-        "PUBLIC_RECIPES.ABOUT",
-        "PUBLIC_RECIPES.CATALOG",
         "PUBLIC_RECIPES.INTERFACE_LANGUAGE",
         "PUBLIC_RECIPES.LOGIN",
         "PUBLIC_RECIPES.NAVIGATION",
@@ -35427,8 +35977,26 @@
     },
     {
       "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.html",
+      "keys": [
+        "PUBLIC_RECIPES.CATALOG",
+        "PUBLIC_RECIPES.CATALOG_UI.EYEBROW",
+        "PUBLIC_RECIPES.SUBTITLE"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.html",
+      "keys": [
+        "PUBLIC_RECIPES.CATALOG_UI.PAGES",
+        "PUBLIC_RECIPES.CATALOG_UI.PAGE_NUMBER"
+      ]
+    },
+    {
+      "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
       "keys": [
+        "PUBLIC_RECIPES.CATALOG_UI.ERROR_HINT",
         "PUBLIC_RECIPES.ERROR",
         "PUBLIC_RECIPES.RETRY"
       ]
@@ -35439,6 +36007,7 @@
       "keys": [
         "PUBLIC_RECIPES.CATALOG",
         "PUBLIC_RECIPES.CATALOG_UI.FILTERS",
+        "PUBLIC_RECIPES.CATALOG_UI.RECIPE_NAME",
         "PUBLIC_RECIPES.CATEGORY",
         "PUBLIC_RECIPES.RESET",
         "PUBLIC_RECIPES.SEARCH",
@@ -35455,14 +36024,18 @@
         "PUBLIC_RECIPES.ADD_DIARY",
         "PUBLIC_RECIPES.AUTHOR",
         "PUBLIC_RECIPES.CATALOG",
+        "PUBLIC_RECIPES.CATALOG_UI.JUMP_INGREDIENTS",
+        "PUBLIC_RECIPES.CATALOG_UI.JUMP_STEPS",
+        "PUBLIC_RECIPES.CATALOG_UI.OPEN_CATALOG",
+        "PUBLIC_RECIPES.CATALOG_UI.WRITTEN_IN",
         "PUBLIC_RECIPES.COOK_DETAIL",
+        "PUBLIC_RECIPES.GUEST_HINT",
         "PUBLIC_RECIPES.MIN",
         "PUBLIC_RECIPES.PREP_DETAIL",
         "PUBLIC_RECIPES.RETRY",
         "PUBLIC_RECIPES.SAVED",
         "PUBLIC_RECIPES.SHARE",
         "PUBLIC_RECIPES.SHOW_QR",
-        "PUBLIC_RECIPES.UNAVAILABLE_HINT",
         "REPORT.TITLE"
       ]
     },
@@ -36825,6 +37398,16 @@
     }
   ],
   "consumerEdges": [
+    {
+      "component": "AccessExampleComponent",
+      "selector": "fd-access-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
     {
       "component": "AccountDeletionOfferComponent",
       "selector": "fd-account-deletion-offer",
@@ -38936,6 +39519,31 @@
       ]
     },
     {
+      "component": "CatalogIntroComponent",
+      "selector": "fd-public-catalog-intro",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "CatalogPagerComponent",
+      "selector": "fd-catalog-pager",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appLanguage",
+        "filters",
+        "page",
+        "totalPages"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "CatalogResultsComponent",
       "selector": "fd-catalog-results",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.ts",
@@ -38947,6 +39555,7 @@
         "appLanguage",
         "failed",
         "filters",
+        "guest",
         "loading",
         "results"
       ],
@@ -40285,15 +40894,15 @@
       "outputsHandled": []
     },
     {
-      "component": "DayNutritionSummaryComponent",
-      "selector": "fd-day-nutrition-summary",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-block.html",
+      "component": "DayExampleComponent",
+      "selector": "fd-day-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.html",
       "occurrences": 1,
       "inputsUsed": [
-        "data",
-        "interactive"
+        "actions",
+        "topic"
       ],
       "outputsHandled": []
     },
@@ -40301,8 +40910,8 @@
       "component": "DayNutritionSummaryComponent",
       "selector": "fd-day-nutrition-summary",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.ts",
-      "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/hero/hero.html",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-block.html",
       "occurrences": 1,
       "inputsUsed": [
         "data",
@@ -46681,25 +47290,14 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/dietologist-promo/dietologist-promo.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "fill",
-        "size",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "public",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/hero/hero.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
-        "appearance",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
         "fill",
+        "icon",
         "size",
         "variant"
       ],
@@ -46757,10 +47355,11 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/not-found/not-found.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
       "occurrences": 2,
       "inputsUsed": [
         "fill",
+        "icon",
         "size",
         "variant"
       ],
@@ -46771,11 +47370,91 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.html",
+      "occurrences": 2,
       "inputsUsed": [
+        "fill",
+        "fullWidth",
         "size",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "size"
       ],
       "outputsHandled": []
     },
@@ -47412,7 +48091,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.html",
-      "occurrences": 7,
+      "occurrences": 8,
       "inputsUsed": [
         "ariaHasPopup",
         "ariaLabel",
@@ -49163,26 +49842,6 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCardComponent",
-      "selector": "fd-ui-card",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCardComponent",
-      "selector": "fd-ui-card",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.html",
       "occurrences": 1,
@@ -49635,6 +50294,66 @@
         "label"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "id"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "id"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "id"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "id"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
     },
     {
       "component": "FdUiCheckboxComponent",
@@ -54278,9 +54997,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "public",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/dietologist-promo/dietologist-promo.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -54290,6 +55010,110 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "public",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/features/features.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/not-found/not-found.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.html",
       "occurrences": 1,
       "inputsUsed": [
         "name",
@@ -54458,7 +55282,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-navigation/public-navigation.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "name",
         "size"
@@ -54496,9 +55320,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
-      "occurrences": 1,
+      "occurrences": 3,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -54521,9 +55346,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -56340,6 +57166,39 @@
       "component": "FdUiInputComponent",
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "id",
+        "inputMode",
+        "label",
+        "localizedNumber",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "error",
+        "inputMode",
+        "step",
+        "suffixText",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.html",
       "occurrences": 3,
@@ -57475,7 +58334,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-navigation/public-navigation.html",
-      "occurrences": 5,
+      "occurrences": 4,
       "inputsUsed": [
         "routerLink"
       ],
@@ -58025,6 +58884,20 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiProgressRingComponent",
+      "selector": "fd-ui-progress-ring",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "max",
+        "value"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiRadioGroupComponent",
       "selector": "fd-ui-radio-group",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/radio/fd-ui-radio-group.ts",
@@ -58538,6 +59411,122 @@
         "fullWidth",
         "options",
         "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/hero/hero.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
         "stackOnNarrow"
       ],
       "outputsHandled": [
@@ -60940,6 +61929,18 @@
       "outputsHandled": []
     },
     {
+      "component": "HistoryExampleComponent",
+      "selector": "fd-history-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "topic"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "HydrationCardActionsComponent",
       "selector": "fd-hydration-card-actions",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card-actions/hydration-card-actions.ts",
@@ -61227,6 +62228,30 @@
       ]
     },
     {
+      "component": "JournalExampleComponent",
+      "selector": "fd-journal-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "week"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "LandingDayComponent",
+      "selector": "fd-landing-day",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/landing/main.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "expanded"
+      ]
+    },
+    {
       "component": "LandingFaqComponent",
       "selector": "fd-landing-faq",
       "componentPath": "FoodDiary.Web.Client/src/app/features/public/components/landing-faq/landing-faq.ts",
@@ -61267,7 +62292,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/privacy-policy/privacy-policy.html",
       "occurrences": 1,
       "inputsUsed": [
-        "heading"
+        "page"
       ],
       "outputsHandled": []
     },
@@ -61279,7 +62304,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.html",
       "occurrences": 1,
       "inputsUsed": [
-        "heading"
+        "page"
       ],
       "outputsHandled": []
     },
@@ -61291,7 +62316,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.html",
       "occurrences": 1,
       "inputsUsed": [
-        "heading"
+        "page"
       ],
       "outputsHandled": []
     },
@@ -62001,6 +63026,28 @@
         "filterChange",
         "sourceChange"
       ]
+    },
+    {
+      "component": "MealPlannerDemoComponent",
+      "selector": "fd-meal-planner-demo",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealPlannerDemoComponent",
+      "selector": "fd-meal-planner-demo",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "startWithShopping"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "MealSatietyCardComponent",
@@ -62991,16 +64038,6 @@
       "component": "PageBodyComponent",
       "selector": "fd-page-body",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
-      "consumerFeature": "public",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "PageBodyComponent",
-      "selector": "fd-page-body",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
       "occurrences": 1,
@@ -63747,6 +64784,47 @@
       "outputsHandled": []
     },
     {
+      "component": "PortionExampleComponent",
+      "selector": "fd-portion-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "topic"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PortionMacrosComponent",
+      "selector": "fd-portion-macros",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "meal",
+        "recipe",
+        "withGranola"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PortionResultComponent",
+      "selector": "fd-portion-result",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-example.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "meal",
+        "portions",
+        "recipe",
+        "withGranola"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "PremiumAccessBannersComponent",
       "selector": "fd-premium-access-banners",
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/access-banners/premium-access-banners.ts",
@@ -64296,6 +65374,32 @@
       ]
     },
     {
+      "component": "PublicArticlePreviewComponent",
+      "selector": "fd-public-article-preview",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "baseKey",
+        "preview",
+        "prices"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PublicArticleReadingComponent",
+      "selector": "fd-public-article-reading",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "publicPageKey"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "PublicCategoryFilterComponent",
       "selector": "fd-public-category-filter",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-category-filter/public-category-filter.ts",
@@ -64379,6 +65483,7 @@
       "inputsUsed": [
         "allowAdd",
         "busy",
+        "catalogState",
         "portions",
         "priority",
         "recipe",
@@ -64449,6 +65554,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.html",
       "occurrences": 1,
       "inputsUsed": [
+        "illustration",
         "images",
         "name"
       ],
@@ -64596,6 +65702,16 @@
       "outputsHandled": [
         "photosUploading"
       ]
+    },
+    {
+      "component": "RecipeCalculatorComponent",
+      "selector": "fd-recipe-calculator",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "RecipeCardComponent",
@@ -65066,6 +66182,19 @@
       "outputsHandled": []
     },
     {
+      "component": "RecognitionExampleComponent",
+      "selector": "fd-recognition-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "method",
+        "photo"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "RecommendationThreadComponent",
       "selector": "fd-recommendation-thread",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recommendations/components/recommendation-thread/recommendation-thread.ts",
@@ -65097,9 +66226,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "audience",
         "faq",
-        "features",
         "steps"
       ],
       "outputsHandled": []
@@ -65113,7 +66240,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "cta",
-        "home",
         "relatedPages"
       ],
       "outputsHandled": []
@@ -66207,6 +67333,19 @@
       ]
     },
     {
+      "component": "TopicExampleComponent",
+      "selector": "fd-topic-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "actions",
+        "topic"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "UserManageActiveSessionsComponent",
       "selector": "fd-user-manage-active-sessions",
       "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
@@ -66680,6 +67819,16 @@
         "targetValue",
         "title"
       ],
+      "outputsHandled": []
+    },
+    {
+      "component": "WindowExampleComponent",
+      "selector": "fd-window-example",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.ts",
+      "consumerFeature": "public",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/topic-example.html",
+      "occurrences": 1,
+      "inputsUsed": [],
       "outputsHandled": []
     }
   ]

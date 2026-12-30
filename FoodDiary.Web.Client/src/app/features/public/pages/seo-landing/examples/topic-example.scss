@@ -1,0 +1,30 @@
+@use 'public-showcase' as showcase;
+:host {
+    display: block;
+    min-width: 0;
+}
+section {
+    @include showcase.card;
+}
+p {
+    margin: 0;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+    line-height: 1.5;
+}
+h2 {
+    font-size: var(--fd-text-metric-md-size);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    margin: var(--fd-space-xxs) 0 var(--fd-space-md);
+}
+.hint {
+    border-top: var(--fd-border-muted);
+    margin-top: var(--fd-space-md);
+    padding-top: var(--fd-space-md);
+}
+@media (max-width: 800px) {
+    h2 {
+        font-size: var(--fd-text-title-md-size);
+    }
+}

@@ -12,7 +12,7 @@ import {
 } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
 
-import { localizedPublicPath } from '../../../../config/public-site-paths';
+import { localizedPublicPath, publicNavigationLinks, stripPublicLocale } from '../../../../config/public-site-paths';
 import { AuthService } from '../../../../services/auth.service';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
@@ -49,11 +49,25 @@ export class PublicRecipeNavigationComponent {
     protected readonly language = injectCurrentLanguage();
     private readonly locale = computed(() => (this.language() === 'ru' ? 'ru' : 'en'));
     protected readonly homePath = computed(() => localizedPublicPath('/', this.locale()));
-    protected readonly aboutPath = computed(() => localizedPublicPath('/food-diary', this.locale()));
+    protected readonly links = computed(() => publicNavigationLinks(this.locale()));
     protected readonly themeIcon = computed(() => ({ ocean: 'water', leaf: 'eco', dark: 'dark_mode' })[this.theme.theme()]);
     private appearanceDialogActive = false;
 
     protected async changeLanguageAsync(language: string): Promise<void> {
+        if (stripPublicLocale(this.router.url) === '/explore') {
+            if (language !== this.locale()) {
+                const url = this.router.parseUrl(this.router.url);
+                const recipeLanguage: unknown = url.queryParams['language'];
+                await this.router.navigate([localizedPublicPath('/explore', language === 'ru' ? 'ru' : 'en')], {
+                    queryParams: {
+                        ...url.queryParams,
+                        page: null,
+                        language: recipeLanguage === language || recipeLanguage === this.locale() ? null : recipeLanguage,
+                    },
+                });
+            }
+            return;
+        }
         await this.localization.applyLanguagePreferenceAsync(language);
         await this.localization.loadTranslationsForRouteAsync(this.router.url);
     }

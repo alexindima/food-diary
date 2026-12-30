@@ -31,6 +31,7 @@ export class PublicSiteFooterComponent {
             'refund-policy',
             'guides/how-to-keep-a-food-diary',
             'guides/calories-in-homemade-meals',
+            'explore',
         ].map(path => ({
             path: localizedPublicPath(`/${path}`, publicSiteLocale(this.path())),
             label: `PUBLIC_SITE.FOOTER.${path.split('/').at(-1)?.replaceAll('-', '_').toUpperCase()}`,

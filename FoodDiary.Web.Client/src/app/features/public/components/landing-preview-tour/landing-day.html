@@ -1,0 +1,33 @@
+<!-- Native disclosure retains the loaded diary and its draft when closed. -->
+<details #panel class="landing-preview" (toggle)="panel.open && expanded.emit()">
+    <summary class="landing-preview__toggle">
+        <span class="lead fd-stack fd-gap-xxs">
+            <span class="fd-ui-title-md">{{ 'LANDING_PREVIEW_TOUR.PREVIEW.TITLE' | translate }}</span>
+            <span class="hint fd-ui-body-sm">{{ 'LANDING_PREVIEW_TOUR.PREVIEW.SUBTITLE' | translate }}</span>
+        </span>
+        <span class="energy fd-row fd-align-center fd-gap-sm">
+            <fd-ui-progress-ring [value]="day.dailyConsumed" [max]="day.dailyGoal" [ariaLabel]="'LANDING_HERO.SAMPLE.KCAL' | translate">
+                <fd-ui-icon name="restaurant_menu" size="md" />
+            </fd-ui-progress-ring>
+            <span class="fd-stack"
+                ><b>{{ day.dailyConsumed }} {{ 'LANDING_HERO.SAMPLE.KCAL' | translate }}</b>
+                <span class="hint">{{ 'LANDING_PREVIEW_TOUR.PREVIEW.GOAL' | translate: { goal: day.dailyGoal } }}</span></span
+            >
+        </span>
+        <span class="metrics">
+            @for (bar of metrics; track bar.id) {
+                <span class="metric">
+                    <span class="hint">{{ bar.labelKey ?? bar.label | translate }}</span>
+                    <b>{{ bar.current }} {{ 'LANDING_HERO.SAMPLE.G' | translate }}</b>
+                    <span class="track" aria-hidden="true"
+                        ><span [style.background]="bar.colorEnd" [style.transform]="`scaleX(${bar.fraction})`"></span
+                    ></span>
+                </span>
+            }
+        </span>
+        <span class="landing-preview__arrow fd-inline-center">
+            <fd-ui-icon name="expand_more" size="lg" />
+        </span>
+    </summary>
+    <ng-content />
+</details>

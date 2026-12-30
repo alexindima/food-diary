@@ -13,7 +13,9 @@ import { LegalDocumentComponent } from '../../components/legal-document/legal-do
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TermsOfServiceComponent {
-    private readonly locale = publicSiteLocale(inject(Router).url);
+    private readonly url = inject(Router).url.replace(/#.*$/u, '');
+    private readonly locale = publicSiteLocale(this.url);
+    protected readonly contents = `${this.url}#document-topics`;
     protected readonly privacyPath = localizedPublicPath('/privacy-policy', this.locale);
     protected readonly refundPath = localizedPublicPath(REFUND_POLICY_PATH, this.locale);
     protected readonly supportEmail = environment.supportEmail;

@@ -1,92 +1,112 @@
 <fd-public-recipe-navigation />
-<div class="recipe-page fd-page-container">
-    <fd-ui-button
-        class="recipe-page-header"
-        variant="secondary"
-        fill="text"
-        icon="arrow_back"
-        [ariaLabel]="'PUBLIC_RECIPES.CATALOG' | translate"
-        (click)="backToCatalogAsync()"
-        >{{ 'PUBLIC_RECIPES.CATALOG' | translate }}</fd-ui-button
-    >
+<div class="recipe-page fd-page-container" [class.recipe-page--guest]="guest()">
+    <div class="recipe-back">
+        <fd-ui-button
+            class="recipe-page-header"
+            variant="secondary"
+            fill="text"
+            icon="arrow_back"
+            [ariaLabel]="'PUBLIC_RECIPES.CATALOG' | translate"
+            (click)="backToCatalogAsync()"
+            >{{ 'PUBLIC_RECIPES.CATALOG' | translate }}</fd-ui-button
+        >
+    </div>
     <fd-page-body>
         @if (recipeDetail(); as detail) {
             @let item = detail.recipe;
-            <div class="recipe-intro">
-                <fd-public-recipe-gallery [images]="detail.images" [name]="item.name" />
-                <div class="recipe-summary">
-                    <p class="recipe-category">{{ detail.categoryKey | translate }}</p>
-                    <h1>{{ item.name }}</h1>
-                    @if (item.authorName) {
-                        <p class="recipe-author">{{ 'PUBLIC_RECIPES.AUTHOR' | translate: { name: item.authorName } }}</p>
-                    }
-                    <p class="recipe-description" [hidden]="!item.description">{{ item.description }}</p>
-                    <div class="recipe-facts">
-                        <div class="recipe-fact" [hidden]="totalTime() === null">
-                            <fd-ui-icon name="schedule" />
-                            <strong>{{ totalTime() }} {{ 'PUBLIC_RECIPES.MIN' | translate }}</strong>
+            <div class="recipe-hero">
+                <div class="recipe-intro">
+                    <fd-public-recipe-gallery
+                        [images]="detail.images"
+                        [illustration]="guest() ? detail.illustration : null"
+                        [name]="item.name"
+                    />
+                    <div class="recipe-summary">
+                        <p class="recipe-category">{{ detail.categoryKey | translate }}</p>
+                        <h1 [attr.lang]="item.language">{{ item.name }}</h1>
+                        @if (item.authorName) {
+                            <p class="recipe-author">{{ 'PUBLIC_RECIPES.AUTHOR' | translate: { name: item.authorName } }}</p>
+                        }
+                        <p class="recipe-description" [attr.lang]="item.language" [hidden]="!item.description">{{ item.description }}</p>
+                        <div class="recipe-facts">
+                            <div class="recipe-fact" [hidden]="totalTime() === null">
+                                <fd-ui-icon name="schedule" />
+                                <strong>{{ totalTime() }} {{ 'PUBLIC_RECIPES.MIN' | translate }}</strong>
+                            </div>
+                            <div class="recipe-fact">
+                                <fd-ui-icon name="restaurant" />
+                                <strong>{{ servings() }} {{ servingsKey() | translate }}</strong>
+                            </div>
+                            <div class="recipe-fact" [hidden]="!item.language">
+                                <fd-ui-icon name="language" />
+                                <span class="recipe-language" [hidden]="!guest()">{{
+                                    'PUBLIC_RECIPES.CATALOG_UI.WRITTEN_IN' | translate
+                                }}</span>
+                                <strong>{{ recipeLanguageKey() | translate }}</strong>
+                            </div>
                         </div>
-                        <div class="recipe-fact">
-                            <fd-ui-icon name="restaurant" />
-                            <strong>{{ servings() }} {{ servingsKey() | translate }}</strong>
+                        <p class="recipe-time-breakdown" [hidden]="item.prepTime === null && item.cookTime === null">
+                            <span [hidden]="item.prepTime === null">{{
+                                'PUBLIC_RECIPES.PREP_DETAIL' | translate: { minutes: item.prepTime }
+                            }}</span>
+                            <span aria-hidden="true" [hidden]="!showTimeSeparator()">·</span>
+                            <span [hidden]="item.cookTime === null">{{
+                                'PUBLIC_RECIPES.COOK_DETAIL' | translate: { minutes: item.cookTime }
+                            }}</span>
+                        </p>
+                        <div class="recipe-shortcuts fd-row fd-align-center fd-wrap fd-gap-md" [hidden]="!guest()">
+                            <a [href]="`${detail.path}#recipe-ingredients`">{{
+                                'PUBLIC_RECIPES.CATALOG_UI.JUMP_INGREDIENTS' | translate
+                            }}</a>
+                            <a [href]="`${detail.path}#recipe-steps`">{{ 'PUBLIC_RECIPES.CATALOG_UI.JUMP_STEPS' | translate }}</a>
                         </div>
-                        <div class="recipe-fact">
-                            <fd-ui-icon name="language" />
-                            <strong>{{ recipeLanguageKey() | translate }}</strong>
-                        </div>
-                    </div>
-                    <p class="recipe-time-breakdown" [hidden]="item.prepTime === null && item.cookTime === null">
-                        <span [hidden]="item.prepTime === null">{{
-                            'PUBLIC_RECIPES.PREP_DETAIL' | translate: { minutes: item.prepTime }
-                        }}</span>
-                        <span aria-hidden="true" [hidden]="!showTimeSeparator()">·</span>
-                        <span [hidden]="item.cookTime === null">{{
-                            'PUBLIC_RECIPES.COOK_DETAIL' | translate: { minutes: item.cookTime }
-                        }}</span>
-                    </p>
-                    <fd-public-nutrition [recipe]="item" />
-                    <div class="recipe-actions">
-                        <fd-ui-button icon="add" [loading]="busy()" (click)="actAsync('diary')">{{
-                            'PUBLIC_RECIPES.ADD_DIARY' | translate
-                        }}</fd-ui-button>
-                        <fd-ui-button
-                            variant="outline"
-                            icon="star"
-                            [loading]="busy()"
-                            [disabled]="saved()"
-                            [disabledReason]="'PUBLIC_RECIPES.SAVED' | translate"
-                            (click)="actAsync('save')"
-                            >{{ saveLabelKey() | translate }}</fd-ui-button
-                        >
-                        <div class="recipe-share-actions">
-                            <fd-ui-button variant="secondary" fill="text" icon="share" (click)="shareAsync()">{{
-                                'PUBLIC_RECIPES.SHARE' | translate
+                        <fd-public-nutrition [recipe]="item" />
+                        <div class="recipe-actions">
+                            <fd-ui-button icon="add" [loading]="busy()" (click)="actAsync('diary')">{{
+                                'PUBLIC_RECIPES.ADD_DIARY' | translate
                             }}</fd-ui-button>
+                            <fd-ui-button
+                                variant="outline"
+                                icon="star"
+                                [loading]="busy()"
+                                [disabled]="saved()"
+                                [disabledReason]="'PUBLIC_RECIPES.SAVED' | translate"
+                                (click)="actAsync('save')"
+                                >{{ saveLabelKey() | translate }}</fd-ui-button
+                            >
+                            <div class="recipe-share-actions">
+                                <fd-ui-button variant="secondary" fill="text" icon="share" (click)="shareAsync()">{{
+                                    'PUBLIC_RECIPES.SHARE' | translate
+                                }}</fd-ui-button>
+                                <fd-ui-button
+                                    variant="secondary"
+                                    fill="text"
+                                    icon="qr_code"
+                                    ariaHasPopup="dialog"
+                                    (click)="showQrCodeAsync()"
+                                    >{{ 'PUBLIC_RECIPES.SHOW_QR' | translate }}</fd-ui-button
+                                >
+                            </div>
                             <fd-ui-button
                                 variant="secondary"
                                 fill="text"
-                                icon="qr_code"
+                                icon="flag"
                                 ariaHasPopup="dialog"
-                                (click)="showQrCodeAsync()"
-                                >{{ 'PUBLIC_RECIPES.SHOW_QR' | translate }}</fd-ui-button
+                                [loading]="busy()"
+                                (click)="actAsync('report')"
+                                >{{ 'REPORT.TITLE' | translate }}</fd-ui-button
                             >
                         </div>
-                        <fd-ui-button
-                            variant="secondary"
-                            fill="text"
-                            icon="flag"
-                            ariaHasPopup="dialog"
-                            [loading]="busy()"
-                            (click)="actAsync('report')"
-                            >{{ 'REPORT.TITLE' | translate }}</fd-ui-button
-                        >
+                        <p class="recipe-guest-hint" [hidden]="!guest()">{{ 'PUBLIC_RECIPES.GUEST_HINT' | translate }}</p>
+                        <p role="status" [hidden]="actionMessage() === null">{{ actionMessageKey() | translate }}</p>
+                        <a [hidden]="shareUrl() === null" [href]="shareUrl()">{{ shareUrl() }}</a>
                     </div>
-                    <p role="status" [hidden]="actionMessage() === null">{{ actionMessageKey() | translate }}</p>
-                    <a [hidden]="shareUrl() === null" [href]="shareUrl()">{{ shareUrl() }}</a>
                 </div>
             </div>
             <div class="recipe-body">
                 <fd-public-ingredients
+                    id="recipe-ingredients"
+                    tabindex="-1"
                     [recipe]="item"
                     [servings]="servings()"
                     [shoppingBusy]="shopping.busy()"
@@ -98,15 +118,19 @@
                     (shoppingAddAll)="shopping.addAllAsync($event)"
                     (shoppingChange)="shopping.chooseAsync()"
                 />
-                <fd-public-steps [recipe]="item" />
+                <fd-public-steps id="recipe-steps" tabindex="-1" [recipe]="item" />
             </div>
         } @else {
             <section class="recipe-unavailable">
+                @let failed = seo().error === 'error';
+                <fd-ui-icon size="xl" [name]="failed ? 'error_outline' : 'search_off'" />
                 <h1>{{ unavailableTitleKey() | translate }}</h1>
-                <p>{{ 'PUBLIC_RECIPES.UNAVAILABLE_HINT' | translate }}</p>
-                <fd-ui-button variant="outline" [hidden]="seo().error !== 'error'" (click)="retry()">{{
-                    'PUBLIC_RECIPES.RETRY' | translate
-                }}</fd-ui-button>
+                <p>{{ (failed ? 'PUBLIC_RECIPES.CATALOG_UI.ERROR_HINT' : 'PUBLIC_RECIPES.UNAVAILABLE_HINT') | translate }}</p>
+                @if (failed) {
+                    <fd-ui-button variant="outline" (click)="retry()">{{ 'PUBLIC_RECIPES.RETRY' | translate }}</fd-ui-button>
+                } @else {
+                    <fd-ui-button (click)="backToCatalogAsync()">{{ 'PUBLIC_RECIPES.CATALOG_UI.OPEN_CATALOG' | translate }}</fd-ui-button>
+                }
             </section>
         }
     </fd-page-body>

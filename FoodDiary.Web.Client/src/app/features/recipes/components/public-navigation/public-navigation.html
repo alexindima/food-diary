@@ -1,11 +1,12 @@
 @if (!auth.isAuthenticated()) {
     <nav class="public-navigation" [attr.aria-label]="'PUBLIC_RECIPES.NAVIGATION' | translate">
-        <a class="brand" [routerLink]="homePath()"><span class="brand-mark" aria-hidden="true"></span><span>FoodDiary</span></a>
+        <a class="brand" [routerLink]="homePath()"><span class="brand-mark" aria-hidden="true"></span><span>Food Diary</span></a>
         <div class="desktop-links">
-            <a routerLink="/explore" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">{{
-                'PUBLIC_RECIPES.CATALOG' | translate
-            }}</a>
-            <a [routerLink]="aboutPath()">{{ 'PUBLIC_RECIPES.ABOUT' | translate }}</a>
+            @for (link of links(); track link.path) {
+                <a routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="link.path">
+                    {{ link.label | translate }}
+                </a>
+            }
         </div>
         <div class="preferences">
             <fd-ui-button
@@ -20,18 +21,15 @@
             <fd-ui-menu #languageMenu>
                 <fd-ui-menu-item (itemClick)="changeLanguageAsync('ru')"
                     ><span lang="ru">Русский</span>
-                    @if (language() === 'ru') {
-                        <fd-ui-icon name="check" size="sm" />
-                    }
+                    <fd-ui-icon name="check" size="sm" [hidden]="language() !== 'ru'" />
                 </fd-ui-menu-item>
                 <fd-ui-menu-item (itemClick)="changeLanguageAsync('en')"
                     ><span lang="en">English</span>
-                    @if (language() === 'en') {
-                        <fd-ui-icon name="check" size="sm" />
-                    }
+                    <fd-ui-icon name="check" size="sm" [hidden]="language() !== 'en'" />
                 </fd-ui-menu-item>
             </fd-ui-menu>
             <fd-ui-button
+                class="appearance"
                 variant="secondary"
                 fill="text"
                 size="md"
@@ -40,7 +38,7 @@
                 (click)="openAppearanceDialogAsync()"
             />
         </div>
-        <fd-ui-button class="desktop-login" variant="outline" size="sm" (click)="login()">{{
+        <fd-ui-button class="login" variant="secondary" fill="outline" size="sm" (click)="login()">{{
             'PUBLIC_RECIPES.LOGIN' | translate
         }}</fd-ui-button>
         <fd-ui-button
@@ -53,9 +51,13 @@
             [fdUiMenuTrigger]="navigationMenu"
         />
         <fd-ui-menu #navigationMenu>
-            <fd-ui-menu-item routerLink="/explore">{{ 'PUBLIC_RECIPES.CATALOG' | translate }}</fd-ui-menu-item>
-            <fd-ui-menu-item [routerLink]="aboutPath()">{{ 'PUBLIC_RECIPES.ABOUT' | translate }}</fd-ui-menu-item>
-            <fd-ui-menu-item (itemClick)="login()">{{ 'PUBLIC_RECIPES.LOGIN' | translate }}</fd-ui-menu-item>
+            @for (link of links(); track link.path) {
+                <fd-ui-menu-item [routerLink]="link.path">{{ link.label | translate }}</fd-ui-menu-item>
+            }
+            <fd-ui-menu-item (itemClick)="openAppearanceDialogAsync()">
+                <fd-ui-icon size="sm" [name]="themeIcon()" />
+                {{ 'PUBLIC_RECIPES.THEME' | translate }}
+            </fd-ui-menu-item>
         </fd-ui-menu>
     </nav>
 }

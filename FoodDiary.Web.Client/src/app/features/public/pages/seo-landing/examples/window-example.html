@@ -1,0 +1,40 @@
+<div class="times" aria-live="polite" aria-atomic="true">
+    <div>
+        <span>{{ 'SEO_PAGE.EVENING' | translate }}</span>
+        <div class="adjust fd-row fd-align-center">
+            <fd-ui-button
+                icon="remove"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'SEO_PAGE.EARLIER' | translate"
+                [disabled]="hour() <= earliest"
+                [disabledReason]="'SEO_PAGE.TIME_LIMIT' | translate"
+                (click)="move(-1)"
+            />
+            <b>{{ start() }}</b>
+            <fd-ui-button
+                icon="add"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'SEO_PAGE.LATER' | translate"
+                [disabled]="hour() >= latest"
+                [disabledReason]="'SEO_PAGE.TIME_LIMIT' | translate"
+                (click)="move(1)"
+            />
+        </div>
+    </div>
+    <fd-ui-icon name="arrow_forward" aria-hidden="true" />
+    <div>
+        <span>{{ 'SEO_PAGE.MORNING' | translate }}</span>
+        <b class="finish">{{ finish() }}</b>
+    </div>
+</div>
+
+<div class="dial" aria-hidden="true" [style.--offset]="`${rotation()}deg`">
+    <time datetime="00:00">00</time>
+    <time datetime="06:00">06</time>
+    <time datetime="12:00">12</time>
+    <time datetime="18:00">18</time>
+    <fd-ui-icon name="schedule" size="lg" />
+    <strong>{{ 'SEO_PAGE.TWELVE_HOURS' | translate }}</strong>
+</div>

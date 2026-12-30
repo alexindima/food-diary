@@ -322,3 +322,24 @@
         bottom: var(--fd-space-card-padding-y);
     }
 }
+
+:host(.guest) {
+    --catalog-inset: var(--fd-space-md);
+
+    h2 {
+        font-size: var(--fd-text-title-xs-size);
+        line-height: var(--fd-text-title-xs-line-height);
+        letter-spacing: var(--fd-letter-spacing-tight-lg);
+    }
+
+    .catalog-calories:where(:not(.incomplete)) {
+        color: var(--fd-color-primary-700);
+        font-size: var(--fd-text-body-sm-size);
+    }
+
+    @media #{variables.$media-compact} {
+        h2 {
+            font-size: var(--fd-text-body-size);
+        }
+    }
+}

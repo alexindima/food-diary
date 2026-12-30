@@ -1,5 +1,10 @@
-<fd-legal-document [heading]="'PRIVACY_POLICY.TITLE' | translate">
-    <div [innerHTML]="'PRIVACY_POLICY.CONTENT' | translate"></div>
+<fd-legal-document page="PRIVACY_POLICY">
+    @for (section of sections(); track section.id) {
+        <section tabindex="-1" [id]="section.id" [innerHTML]="section.html"></section>
+        @if (section.backLink) {
+            <a class="fd-inline-center fd-ui-body-sm" [href]="contents">{{ 'LEGAL_READER.TOP' | translate }}</a>
+        }
+    }
     <p>
         {{ 'PRIVACY_POLICY.CONTACT' | translate }} <a [href]="`mailto:${supportEmail}`">{{ supportEmail }}</a>
     </p>

@@ -1,0 +1,22 @@
+<div class="presets">
+    <fd-ui-button
+        data-example-action
+        variant="secondary"
+        fill="outline"
+        size="sm"
+        [fullWidth]="true"
+        (click)="selection.set(presets.nutrition)"
+        >{{ 'SEO_PAGE.MEALS_AND_STATS' | translate }}</fd-ui-button
+    >
+    <fd-ui-button variant="secondary" fill="outline" size="sm" [fullWidth]="true" (click)="selection.set(presets.all)">{{
+        'SEO_PAGE.ALL_DATA' | translate
+    }}</fd-ui-button>
+</div>
+<p aria-live="polite">{{ 'SEO_PAGE.SECTIONS' | translate: { count: count(), total: sections().length } }}</p>
+<div class="fields">
+    @for (item of sections(); track item.field) {
+        <fd-ui-checkbox [id]="`access-${item.key}`" [checked]="item.shared" (checkedChange)="change(item.field, $event)">
+            {{ `SEO_PAGE.ACCESS.${item.key}` | translate }}
+        </fd-ui-checkbox>
+    }
+</div>

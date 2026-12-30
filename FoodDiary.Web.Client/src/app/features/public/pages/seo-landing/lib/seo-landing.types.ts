@@ -13,15 +13,9 @@ export type SeoLandingTextKeys = {
 };
 
 export type SeoLandingHeroKeys = {
+    accentKey: string;
     primaryActionKey: string;
     secondaryActionKey: string;
-    chipKeys: readonly string[];
-    panel: {
-        eyebrowKey: string;
-        titleKey: string;
-        textKey: string;
-        itemKeys: readonly string[];
-    };
 } & SeoLandingTextKeys;
 
 export type SeoLandingContentItemKeys = {
@@ -59,8 +53,6 @@ export type SeoLandingRelatedPage = {
 export type SeoLandingViewModel = {
     baseKey: string;
     hero: SeoLandingHeroKeys;
-    audience: SeoLandingSectionKeys;
-    features: SeoLandingSectionKeys;
     steps: SeoLandingSectionKeys;
     faq: SeoLandingFaqSectionKeys;
     cta: SeoLandingCtaKeys;

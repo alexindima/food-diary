@@ -150,6 +150,17 @@ describe('FoodDiaryTranslationLoader merging and caching', () => {
         expect(transferState.get(translationStateKey('app'), {})).toEqual({ APP: true });
         httpMock.verify();
     });
+    it('discards only the replaced bootstrap dictionary before sending a recipe page', () => {
+        const { loader, transferState } = setup('/explore/recipe', 'server');
+        const activeBundle = makeStateKey<Record<string, unknown>>('fd-i18n:ru:app');
+        transferState.set(translationStateKey('app'), { APP: true });
+        transferState.set(translationStateKey('core'), { CORE: true });
+        transferState.set(activeBundle, { PUBLIC_RECIPES: true });
+        loader.discardServerApplicationTranslations('en');
+        expect(transferState.hasKey(translationStateKey('app'))).toBe(false);
+        expect(transferState.hasKey(translationStateKey('core'))).toBe(false);
+        expect(transferState.get(activeBundle, {})).toEqual({ PUBLIC_RECIPES: true });
+    });
 });
 
 describe('FoodDiaryTranslationLoader initial failure recovery', () => {

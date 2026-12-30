@@ -1,68 +1,160 @@
-@use 'variables' as variables;
-@use '../landing-section.mixins' as landing;
-
+@use 'public-showcase' as showcase;
 .hero {
-    padding: var(--fd-space-xl) 0;
-    color: var(--fd-color-text);
-
+    @include showcase.surface;
     &__grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-landing-grid-gap);
-        align-items: start;
-        max-width: var(--fd-landing-container-max-width);
-        margin: 0 auto;
-        padding: 0 var(--fd-space-md);
+        @include showcase.grid;
+        padding-block: var(--fd-space-xxl);
     }
-
     &__copy {
-        display: grid;
-        gap: var(--fd-space-md);
-        justify-items: start;
-        padding-top: var(--fd-space-xl);
+        // Keep the heading anchored as the server streams the meal totals in the other column.
+        align-self: start;
+        padding-block-start: var(--fd-landing-section-space);
     }
     &__eyebrow {
-        @include landing.section-eyebrow(color-mix(in srgb, var(--fd-color-blue-500) 12%, transparent));
-        margin: 0;
+        @include showcase.label;
     }
     &__title {
-        @include landing.marketing-title(var(--fd-landing-hero-title-size), 1.1, 0);
-        text-wrap: balance;
+        @include showcase.title;
     }
     &__subtitle {
-        @include landing.marketing-body(var(--fd-text-body-lg-size), 1.6, var(--fd-color-text-muted));
+        @include showcase.lead;
     }
     &__actions {
         display: flex;
-        gap: var(--fd-space-sm);
+        align-items: center;
         flex-wrap: wrap;
+        gap: var(--fd-space-sm) var(--fd-space-lg);
+        margin: var(--fd-space-xl) 0 var(--fd-space-sm);
+        a {
+            color: var(--fd-color-primary-700);
+            font-size: var(--fd-text-action-size);
+            font-weight: var(--fd-text-action-weight);
+            text-underline-offset: 0.22em;
+        }
     }
     &__reassurance {
+        a {
+            color: var(--fd-color-primary-700);
+            text-underline-offset: 0.18em;
+        }
         margin: 0;
+        max-width: 26rem;
         color: var(--fd-color-text-muted);
         font-size: var(--fd-text-body-sm-size);
     }
-    &__sample {
+}
+.sample {
+    @include showcase.card;
+    display: grid;
+    gap: var(--fd-space-md);
+    grid-template-columns: minmax(0, 1fr);
+    fd-ui-segmented-toggle {
+        --fd-segmented-toggle-padding-inline: var(--fd-space-xxs);
+    }
+    h2,
+    h3,
+    p,
+    dl,
+    dd {
+        margin: 0;
+    }
+    h2 {
+        font-size: var(--fd-text-title-md-size);
+        letter-spacing: -0.03em;
+    }
+    h3 {
+        font-size: var(--fd-text-title-sm-size);
+        line-height: 1.25;
+    }
+    &__photo {
+        position: relative;
+        height: clamp(10rem, 14vw, 13rem);
+        img {
+            object-fit: cover;
+            border-radius: var(--fd-radius-lg);
+        }
+    }
+    &__portion,
+    &__adjust {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--fd-space-xs);
+    }
+    &__adjust {
+        border: var(--fd-border-muted);
+        border-radius: var(--fd-radius-lg);
+        flex-shrink: 0;
+        gap: 0;
+        font-size: var(--fd-text-body-sm-size);
+        font-weight: var(--fd-text-action-weight);
+        font-variant-numeric: tabular-nums;
+    }
+    &__totals {
+        border-block-start: var(--fd-border-muted);
+        padding-top: var(--fd-space-md);
         display: grid;
-        gap: var(--fd-space-md);
-        min-width: 0;
-    }
-    &__sample fd-day-nutrition-summary {
-        grid-row: 2;
-    }
-    &__sample-note {
-        grid-row: 3;
-    }
-    &__blob {
-        display: none;
-    }
-
-    @media #{variables.$media-tablet} {
-        &__grid {
-            grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        div {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
         }
-        &__copy {
-            padding-top: 0;
+        dt {
+            font-size: var(--fd-text-body-sm-size);
+            color: var(--fd-color-text-muted);
         }
+        dd {
+            font-weight: var(--fd-text-title-md-weight);
+            font-size: var(--fd-text-title-md-size);
+        }
+        div:first-child dd {
+            color: var(--fd-color-primary-700);
+        }
+    }
+    &__note {
+        text-align: center;
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-body-sm-size);
+    }
+}
+@media (max-width: 800px) {
+    .hero__copy {
+        padding-block-start: 0;
+    }
+    .hero__actions {
+        margin-top: var(--fd-space-lg);
+    }
+    .sample {
+        gap: var(--fd-space-sm);
+    }
+    .sample__photo {
+        height: clamp(7rem, 32vw, 12rem);
+    }
+}
+@media (max-width: 480px) {
+    .sample {
+        h2 {
+            font-size: var(--fd-text-title-sm-size);
+        }
+        h3 {
+            font-size: var(--fd-text-body-size);
+        }
+        &__totals dt,
+        &__note {
+            font-size: var(--fd-text-body-xs-size);
+        }
+        &__totals dd {
+            font-size: var(--fd-text-title-xs-size);
+        }
+    }
+}
+@media (max-width: 365px) {
+    .sample__portion {
+        flex-wrap: wrap;
+    }
+    .sample__totals {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: var(--fd-space-xs);
     }
 }

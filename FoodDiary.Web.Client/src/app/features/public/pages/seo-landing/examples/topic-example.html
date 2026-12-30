@@ -1,0 +1,22 @@
+<section aria-labelledby="example-title">
+    <p>{{ 'SEO_PAGE.DEMO' | translate }}</p>
+    <h2 id="example-title">{{ `${topic()}.EXAMPLE.TITLE` | translate }}</h2>
+    @switch (kind()) {
+        @case ('history') {
+            <fd-history-example [topic]="topic()" />
+        }
+        @case ('window') {
+            <fd-window-example />
+        }
+        @case ('access') {
+            <fd-access-example />
+        }
+        @case ('portion') {
+            <fd-portion-example [topic]="topic()" />
+        }
+        @default {
+            <fd-day-example [actions]="actions()" [topic]="topic()" />
+        }
+    }
+    <p class="hint">{{ `${topic()}.EXAMPLE.TEXT` | translate }}</p>
+</section>

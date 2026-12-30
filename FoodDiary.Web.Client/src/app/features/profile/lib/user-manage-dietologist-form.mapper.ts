@@ -1,20 +1,12 @@
-import type { DietologistPermissions, DietologistRelationship } from '../../../shared/models/dietologist.data';
-import { DEFAULT_DIETOLOGIST_PERMISSIONS } from './user-manage.config';
+import {
+    DEFAULT_DIETOLOGIST_PERMISSIONS,
+    DIETOLOGIST_INVITATION_PRESETS,
+    type DietologistPermissions,
+    type DietologistRelationship,
+} from '../../../shared/models/dietologist.data';
 import type { DietologistFormValues } from './user-manage.types';
 
-export const DIETOLOGIST_INVITATION_PRESETS = {
-    nutrition: {
-        shareProfile: false,
-        shareMeals: true,
-        shareStatistics: true,
-        shareWeight: false,
-        shareWaist: false,
-        shareGoals: false,
-        shareHydration: false,
-        shareFasting: false,
-    },
-    all: DEFAULT_DIETOLOGIST_PERMISSIONS,
-} satisfies Record<string, DietologistPermissions>;
+export { DIETOLOGIST_INVITATION_PRESETS };
 
 export type DietologistInvitationPreset = keyof typeof DIETOLOGIST_INVITATION_PRESETS;
 

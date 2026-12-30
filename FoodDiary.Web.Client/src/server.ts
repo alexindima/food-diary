@@ -3,10 +3,13 @@ import { join } from 'node:path';
 import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
 import express, { type Request } from 'express';
 
+import { recipeSitemapAsync } from './server/recipe-sitemap';
 import { assertScriptCspReady, createSsrScriptPolicy } from './server/script-csp';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 const DEFAULT_PORT = 4000;
+const NOT_FOUND = 404;
+const errorDocuments = new Set(['/404', '/ru/404', '/404/', '/ru/404/']);
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
@@ -20,7 +23,7 @@ app.get('/health/ssr', (_req, res) => {
     res.type('text/plain').send('Healthy');
 });
 
-app.use('/explore', (req, res, next) => {
+app.use(['/explore', '/ru/explore'], (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     if (enforceScriptCsp) {
         const { nonce, policy } = createSsrScriptPolicy();
@@ -30,17 +33,14 @@ app.use('/explore', (req, res, next) => {
     next();
 });
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+app.get(['/explore/sitemap.xml', /^\/explore\/sitemap-(\d+)\.xml$/u], async (req, res) => {
+    const result = await recipeSitemapAsync(process.env['SSR_API_ORIGIN'] ?? 'http://localhost:5300', req.params['0']);
+    if ('xml' in result) {
+        res.type('application/xml').send(result.xml);
+    } else {
+        res.status(result.status).end();
+    }
+});
 
 /**
  * Serve static files from /browser
@@ -61,7 +61,12 @@ app.use((req, res, next) => {
         .handle(req, { cspNonce: requestNonces.get(req) })
         .then(response => {
             if (response !== null) {
-                void writeResponseToNodeResponse(response, res);
+                // Angular serves prerendered documents with 200, including the two error templates.
+                const result =
+                    response.ok && errorDocuments.has(req.path)
+                        ? new Response(response.body, { status: NOT_FOUND, headers: response.headers })
+                        : response;
+                void writeResponseToNodeResponse(result, res);
                 return;
             }
 

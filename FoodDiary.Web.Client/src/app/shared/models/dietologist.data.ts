@@ -19,6 +19,31 @@ export type DietologistPermissions = {
     shareFasting: boolean;
 };
 
+export const DEFAULT_DIETOLOGIST_PERMISSIONS: DietologistPermissions = {
+    shareProfile: true,
+    shareMeals: true,
+    shareStatistics: true,
+    shareWeight: true,
+    shareWaist: true,
+    shareGoals: true,
+    shareHydration: true,
+    shareFasting: true,
+};
+
+export const DIETOLOGIST_INVITATION_PRESETS = {
+    nutrition: {
+        shareProfile: false,
+        shareMeals: true,
+        shareStatistics: true,
+        shareWeight: false,
+        shareWaist: false,
+        shareGoals: false,
+        shareHydration: false,
+        shareFasting: false,
+    },
+    all: DEFAULT_DIETOLOGIST_PERMISSIONS,
+} satisfies Record<string, DietologistPermissions>;
+
 export type ClientSummary = {
     invitationId: DietologistInvitationId;
     userId: UserId;

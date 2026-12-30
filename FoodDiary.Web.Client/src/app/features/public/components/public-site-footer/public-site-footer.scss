@@ -1,13 +1,10 @@
-:host {
-    display: block;
-    background: var(--fd-bg-surface);
-}
+@use 'variables' as variables;
+@use 'public-showcase' as showcase;
 
 .public-footer {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-lg);
-    max-width: var(--fd-landing-container-max-width);
     margin: 0 auto;
     padding: var(--fd-space-xl) var(--fd-space-md);
     border-top: var(--fd-border-muted);
@@ -26,5 +23,68 @@
     a {
         color: var(--fd-color-primary-700);
         width: fit-content;
+    }
+}
+
+:host {
+    display: block;
+    background: var(--fd-bg-surface);
+    border-top: var(--fd-border-muted);
+
+    .public-footer {
+        @include showcase.container;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        gap: var(--fd-space-sm) var(--fd-space-xl);
+        padding: var(--fd-space-xxl) 0;
+        border: 0;
+        line-height: var(--fd-text-body-sm-line-height);
+
+        strong {
+            color: var(--fd-color-text);
+            font-size: var(--fd-text-title-md-size);
+            font-weight: var(--fd-text-title-md-weight);
+            letter-spacing: var(--fd-letter-spacing-tight-lg);
+        }
+        nav {
+            display: grid;
+            grid-area: 1 / 2 / 3 / 3;
+            grid-auto-flow: column;
+            grid-template: repeat(3, auto) / repeat(3, minmax(0, 1fr));
+            align-content: start;
+            justify-items: start;
+            gap: var(--fd-space-sm) var(--fd-space-lg);
+        }
+        nav fd-ui-button {
+            grid-area: 4 / 1 / 5 / -1;
+        }
+        nav a {
+            color: var(--fd-color-text);
+            text-decoration: none;
+        }
+        a:where(:hover) {
+            color: var(--fd-color-primary-700);
+            text-decoration: underline;
+            text-underline-offset: var(--fd-space-xxs);
+        }
+
+        @media #{variables.$media-desktop-sm} {
+            grid-template-columns: minmax(0, 1fr);
+
+            nav {
+                grid-area: auto;
+                margin-block: var(--fd-space-sm);
+            }
+        }
+        @media #{variables.$media-phablet} {
+            nav {
+                grid-auto-flow: row;
+                grid-template: auto / repeat(2, minmax(0, 1fr));
+                font-size: var(--fd-text-body-xs-size);
+
+                fd-ui-button {
+                    grid-area: auto / 1 / auto / -1;
+                }
+            }
+        }
     }
 }

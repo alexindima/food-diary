@@ -1,32 +1,57 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { PublicAuthDialogService } from './public-auth-dialog.service';
 import { PublicAuthNavigationService } from './public-auth-navigation.service';
 
+function setup(path: string): {
+    service: PublicAuthNavigationService;
+    router: { url: string; navigate: ReturnType<typeof vi.fn> };
+    close: Subject<void>;
+    openAsync: ReturnType<typeof vi.fn>;
+} {
+    const router = { url: path, navigate: vi.fn().mockResolvedValue(true) };
+    const close = new Subject<void>();
+    const openAsync = vi.fn().mockResolvedValue({ afterClosed: () => close });
+    TestBed.configureTestingModule({
+        providers: [
+            { provide: Router, useValue: router },
+            { provide: PublicAuthDialogService, useValue: { openAsync } },
+        ],
+    });
+    return { service: TestBed.inject(PublicAuthNavigationService), router, close, openAsync };
+}
+
 describe('PublicAuthNavigationService', () => {
-    it('navigates to landing with requested auth mode in query params', async () => {
-        const router = {
-            url: '/',
-            navigate: vi.fn().mockResolvedValue(true),
-        };
-
-        TestBed.configureTestingModule({
-            providers: [{ provide: Router, useValue: router }],
-        });
-
-        const service = TestBed.inject(PublicAuthNavigationService);
-
+    it.each(['/', '/ru'])('replaces the home dialog history entry at %s', async url => {
+        const { router, service } = setup(url);
         await expect(service.navigateAsync('register')).resolves.toBe(true);
-
-        expect(router.navigate).toHaveBeenCalledWith(['/'], { queryParams: { auth: 'register' } });
+        expect(router.navigate).toHaveBeenCalledWith(
+            [url],
+            expect.objectContaining({ queryParams: { auth: 'register' }, replaceUrl: true }),
+        );
     });
 
-    it('preserves the Russian public URL when opening registration', async () => {
-        const router = { url: '/ru/calorie-counter', navigate: vi.fn().mockResolvedValue(true) };
-        TestBed.configureTestingModule({ providers: [{ provide: Router, useValue: router }] });
-        const service = TestBed.inject(PublicAuthNavigationService);
-        await service.navigateAsync('register');
-        expect(router.navigate).toHaveBeenCalledWith(['/ru'], { queryParams: { auth: 'register' } });
+    it.each([
+        ['/ru/meal-planner', '/meal-plans'],
+        ['/intermittent-fasting', '/fasting'],
+        ['/ru/calorie-counter?ref=sample', '/meals'],
+        ['/weight-tracker', '/weight-history'],
+        ['/ru/dietologist-collaboration', '/profile'],
+        ['/shopping-list-for-meal-planning', '/shopping-lists'],
+        ['/nutrition-tracker', '/statistics'],
+        ['/ru/pricing', '/premium'],
+    ])('opens in place and returns to the intended feature for %s', async (url, returnUrl) => {
+        const { service, router, openAsync, close } = setup(url);
+        const first = service.navigateAsync('register');
+        await expect(service.navigateAsync('register')).resolves.toBe(false);
+        expect(openAsync).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ mode: 'register', returnUrl }));
+        close.next();
+        await expect(first).resolves.toBe(true);
+        openAsync.mockResolvedValueOnce({ afterClosed: () => of(null) });
+        await expect(service.navigateAsync('login')).resolves.toBe(true);
+        expect(router.navigate).not.toHaveBeenCalled();
     });
 });

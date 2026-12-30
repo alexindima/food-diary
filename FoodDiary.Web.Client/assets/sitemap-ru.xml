@@ -156,4 +156,10 @@
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/refund-policy" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/refund-policy" />
     </url>
+    <url>
+        <loc>https://fooddiary.club/ru/explore</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/explore" />
+        <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/explore" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/explore" />
+    </url>
 </urlset>

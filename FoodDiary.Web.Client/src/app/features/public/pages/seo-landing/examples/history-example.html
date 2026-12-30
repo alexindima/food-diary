@@ -1,0 +1,54 @@
+@if (journal()) {
+    <fd-journal-example [week]="topic() === 'WEIGHT_LOSS_APP_PAGE'" />
+} @else {
+    @let kg = 'SEO_PAGE.KG' | translate;
+    @if (!compare()) {
+        <div class="summary fd-row fd-justify-between fd-gap-xs">
+            <p>
+                {{ 'SEO_PAGE.JUNE' | translate: { day: summary.firstDay }
+                }}<b>{{ summary.first | number: '1.1-1' : language() }} {{ kg }}</b>
+            </p>
+            <p class="delta">
+                {{ 'SEO_PAGE.CHANGE' | translate }}<b>{{ summary.difference | number: '1.1-1' : language() }} {{ kg }}</b>
+            </p>
+            <p>
+                {{ 'SEO_PAGE.JUNE' | translate: { day: summary.lastDay } }}<b>{{ summary.last | number: '1.1-1' : language() }} {{ kg }}</b>
+            </p>
+        </div>
+    }
+    <div class="measurements values" [class.paired]="compare()">
+        @for (data of selected(); track data.metric) {
+            @let unit = data.unit | translate;
+            @let reading = data.reading | number: '1.1-1' : language();
+            <div class="series" [class.waist]="data.metric === 'waist'">
+                <p class="reading fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs" aria-live="polite" aria-atomic="true">
+                    <span>{{ data.label | translate }} · {{ 'SEO_PAGE.JUNE' | translate: { day: dayOfMonth() } }}</span>
+                    <b [class.missing]="reading === null">{{ reading ? `${reading} ${unit}` : ('SEO_PAGE.NO_READING' | translate) }}</b>
+                </p>
+                <svg role="img" [attr.viewBox]="data.viewBox" [attr.aria-label]="data.label | translate" (pointerup)="selectColumn($event)">
+                    <path d="M30 0V150 M90 0V150 M150 0V150 M210 0V150 M270 0V150 M330 0V150 M390 0V150" class="grid" />
+                    <polygon [attr.points]="`30,150 ${data.line} 390,150`" />
+                    <polyline [attr.points]="data.line" />
+                    @for (point of data.points; track point.day) {
+                        <circle r="6" [class.active]="point.day === dayOfMonth()" [attr.cx]="point.x" [attr.cy]="point.y">
+                            <title>
+                                {{ 'SEO_PAGE.JUNE' | translate: { day: point.day } }} · {{ point.value | number: '1.1-1' : language() }}
+                                {{ unit }}
+                            </title>
+                        </circle>
+                    }
+                </svg>
+            </div>
+        }
+    </div>
+    <fd-ui-segmented-toggle
+        appearance="soft"
+        class="fd-ui-segmented-toggle-host--compact-surface"
+        size="compact"
+        [ariaLabel]="'SEO_PAGE.CHOOSE_DATE' | translate"
+        [options]="options"
+        [fullWidth]="true"
+        [stackOnNarrow]="false"
+        [(selectedValue)]="dayOfMonth"
+    />
+}

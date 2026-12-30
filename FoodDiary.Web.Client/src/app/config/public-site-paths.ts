@@ -50,6 +50,13 @@ export function localizedPublicPath(path: string, locale: PublicSiteLocale): str
     return locale === 'ru' ? (basePath === '/' ? '/ru' : `/ru${basePath}`) : basePath;
 }
 
+export function publicNavigationLinks(locale: PublicSiteLocale): Array<{ path: string; label: string }> {
+    return ['food-diary', 'meal-planner', 'explore', 'ai-calorie-tracker', 'pricing', 'about'].map(path => ({
+        path: localizedPublicPath(`/${path}`, locale),
+        label: `PUBLIC_SITE.NAV.${path.replaceAll('-', '_').toUpperCase()}`,
+    }));
+}
+
 export function isPublicMarketingPath(path: string): boolean {
     return PUBLIC_MARKETING_PATHS.has(stripPublicLocale(path));
 }

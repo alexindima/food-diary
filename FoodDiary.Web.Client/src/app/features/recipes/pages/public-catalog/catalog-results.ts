@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent, FdUiPaginationComponent } from 'fd-ui-kit';
 
@@ -10,9 +12,11 @@ import { type CatalogResults, catalogSections } from '../../lib/catalog-nutritio
 import { PublicCatalogFavoritesFacade } from '../../lib/public-catalog-favorites.facade';
 import { normalizeRecipeLanguage } from '../../lib/recipe-language.utils';
 import type { PublicRecipe } from '../../models/public-recipe.data';
+import { CatalogPagerComponent } from './catalog-pager';
 @Component({
     selector: 'fd-catalog-results',
     imports: [
+        CatalogPagerComponent,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiIconComponent,
@@ -28,12 +32,18 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 })
 export class CatalogResultsComponent {
     protected readonly favorites = inject(PublicCatalogFavoritesFacade);
+    private readonly catalogQuery = toSignal(inject(ActivatedRoute).queryParams, { requireSync: true });
+    public readonly guest = input(false);
     public readonly results = input.required<CatalogResults | null>();
     public readonly loading = input.required<boolean>();
     public readonly failed = input.required<boolean>();
     public readonly allowAdd = input.required<boolean>();
     public readonly filters = input.required<CatalogFilters>();
     public readonly appLanguage = input.required<string>();
+    // History restores the current guest list while copied URLs always identify the recipe alone.
+    protected readonly returnState = computed(() =>
+        this.guest() ? { catalogQuery: this.catalogQuery(), catalogLocale: this.appLanguage() } : undefined,
+    );
     public readonly favoriteRequested = output<PublicRecipe>();
     public readonly portionRequested = output<{ recipe: PublicRecipe; portions: number }>();
     public readonly clearRequested = output();

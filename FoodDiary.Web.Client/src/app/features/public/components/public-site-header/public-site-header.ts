@@ -10,13 +10,16 @@ import {
     FdUiMenuTriggerDirective,
 } from 'fd-ui-kit';
 
-import { localizedPublicPath, publicSiteLocale } from '../../../../config/public-site-paths';
+import { localizedPublicPath, publicNavigationLinks, publicSiteLocale } from '../../../../config/public-site-paths';
 import { PwaInstallService } from '../../../../shared/service-worker/pwa-install.service';
 import { PwaInstallPromotionService } from '../../../../shared/service-worker/pwa-install-promotion.service';
+import { PublicAuthDirective } from '../../lib/public-auth.directive';
+import { PublicLocaleChange } from '../../lib/public-locale-change';
 
 @Component({
     selector: 'fd-public-site-header',
     imports: [
+        PublicAuthDirective,
         RouterLink,
         RouterLinkActive,
         TranslatePipe,
@@ -51,15 +54,10 @@ export class PublicSiteHeaderComponent {
     public readonly path = input('/');
     protected readonly locale = computed(() => publicSiteLocale(this.path()));
     protected readonly home = computed(() => localizedPublicPath('/', this.locale()));
-    protected readonly links = computed(() =>
-        ['food-diary', 'ai-calorie-tracker', 'pricing', 'about'].map(path => ({
-            path: localizedPublicPath(`/${path}`, this.locale()),
-            label: `PUBLIC_SITE.NAV.${path.replaceAll('-', '_').toUpperCase()}`,
-        })),
-    );
+    protected readonly links = computed(() => publicNavigationLinks(this.locale()));
     protected readonly languages = computed(() => [
-        { label: 'EN', lang: 'en', path: localizedPublicPath(this.path(), 'en') },
-        { label: 'RU', lang: 'ru', path: localizedPublicPath(this.path(), 'ru') },
+        { label: 'EN', lang: 'en', path: localizedPublicPath(this.path(), 'en'), change: new PublicLocaleChange() },
+        { label: 'RU', lang: 'ru', path: localizedPublicPath(this.path(), 'ru'), change: new PublicLocaleChange() },
     ]);
 
     protected async installAsync(trigger: FdUiButtonComponent): Promise<void> {

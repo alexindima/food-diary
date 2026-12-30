@@ -26,6 +26,7 @@ type TranslationLoaderMock = {
     isPublicRoute: ReturnType<typeof vi.fn>;
     loadRouteTranslations: ReturnType<typeof vi.fn>;
     loadApplicationTranslations: ReturnType<typeof vi.fn>;
+    discardServerApplicationTranslations: ReturnType<typeof vi.fn>;
 };
 
 type BrowserWindowServiceMock = {
@@ -70,6 +71,7 @@ beforeEach(() => {
     };
     translationLoaderSpy = {
         isPublicRoute: vi.fn().mockReturnValue(true),
+        discardServerApplicationTranslations: vi.fn(),
         loadRouteTranslations: vi.fn().mockReturnValue(of({ SEO_PAGE: { TRUST_TITLE: 'Trust' } })),
         loadApplicationTranslations: vi.fn().mockReturnValue(of({ DASHBOARD: { TITLE: 'Dashboard' } })),
     };
@@ -159,6 +161,84 @@ describe('LocalizationService initialization', () => {
         translateSpy.getBrowserLang.mockReturnValue(browser);
         await service.initializeLocalizationAsync();
         expect(translateSpy.use).toHaveBeenCalledWith(expected);
+    });
+});
+
+describe('LocalizationService initial content language', () => {
+    beforeEach(() => {
+        browserWindowSpy.getPathname.mockReturnValue('/explore/recipe');
+        translationLoaderSpy.isPublicRoute.mockReturnValue(false);
+        translateSpy.use.mockImplementation((lang: string) => {
+            translateSpy.getCurrentLang.mockReturnValue(lang);
+            langChangeSubject.next({ lang, translations: {} });
+            return of({ COMMON: { SAVE: 'Save' } });
+        });
+    });
+
+    it('keeps inferred defaults temporary across direct visits and uses an explicit choice on the next visit', async () => {
+        await service.initializeLocalizationAsync();
+        expect(localStorage.getItem('fd_language')).toBeNull();
+        await service.applyInitialContentLanguageAsync('ru');
+        expect(documentLang).toBe('ru');
+        expect(localStorage.getItem('fd_language')).toBeNull();
+        expect(translationLoaderSpy.loadApplicationTranslations).toHaveBeenCalledExactlyOnceWith('ru');
+        expect(translationLoaderSpy.discardServerApplicationTranslations).toHaveBeenCalledExactlyOnceWith('en');
+
+        await service.initializeLocalizationAsync();
+        await service.applyInitialContentLanguageAsync('en');
+        expect(documentLang).toBe('en');
+        expect(localStorage.getItem('fd_language')).toBeNull();
+
+        await service.applyLanguagePreferenceAsync('ru');
+        expect(localStorage.getItem('fd_language')).toBe('ru');
+        await service.initializeLocalizationAsync();
+        await service.applyInitialContentLanguageAsync('en');
+        expect(documentLang).toBe('ru');
+        expect(localStorage.getItem('fd_language')).toBe('ru');
+    });
+
+    it('retains a saved preference without loading a different dictionary', async () => {
+        localStorage.setItem('fd_language', 'en');
+        await service.initializeLocalizationAsync();
+        await service.applyInitialContentLanguageAsync('ru');
+        expect(translationLoaderSpy.loadApplicationTranslations).not.toHaveBeenCalled();
+        expect(documentLang).toBe('en');
+    });
+
+    it('hydrates the recipe in the server language before resolving its data again', async () => {
+        vi.spyOn(mockDocument.documentElement, 'getAttribute').mockImplementation(key => (key === 'data-i18n-ready' ? 'ru' : null));
+        await service.initializeLocalizationAsync();
+        expect(translateSpy.use).toHaveBeenCalledExactlyOnceWith('ru');
+        expect(localStorage.getItem('fd_language')).toBeNull();
+    });
+
+    it('keeps the existing language persistence on other routes', async () => {
+        browserWindowSpy.getPathname.mockReturnValue('/explore');
+        await service.initializeLocalizationAsync();
+        expect(localStorage.getItem('fd_language')).toBe('en');
+        await service.applyInitialContentLanguageAsync('ru');
+        expect(documentLang).toBe('en');
+    });
+
+    it('lets the guest choose the current language while a content dictionary is loading', async () => {
+        const dictionary = new Subject<{ COMMON: { SAVE: string } }>();
+        translationLoaderSpy.loadApplicationTranslations.mockReturnValue(dictionary.asObservable());
+        await service.initializeLocalizationAsync();
+        const pending = service.applyInitialContentLanguageAsync('ru');
+        await service.applyLanguagePreferenceAsync('en');
+        dictionary.next({ COMMON: { SAVE: 'Сохранить' } });
+        dictionary.complete();
+        await pending;
+        expect(documentLang).toBe('en');
+        expect(localStorage.getItem('fd_language')).toBe('en');
+    });
+
+    it('keeps the working interface after a failed content dictionary request', async () => {
+        translationLoaderSpy.loadApplicationTranslations.mockReturnValue(throwError(() => new Error('offline')));
+        await service.initializeLocalizationAsync();
+        await service.applyInitialContentLanguageAsync('ru');
+        expect(documentLang).toBe('en');
+        expect(localStorage.getItem('fd_language')).toBeNull();
     });
 });
 

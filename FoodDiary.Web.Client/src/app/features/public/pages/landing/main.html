@@ -1,18 +1,20 @@
 <fd-hero />
 <div class="landing-main">
-    @defer (on viewport) {
-        <fd-landing-preview-tour />
-    } @placeholder {
-        <div class="landing-main__preview-placeholder" aria-hidden="true"></div>
-    } @error {
-        <div class="landing-main__preview-placeholder" data-testid="landing-preview-error" aria-hidden="true"></div>
-    }
+    <fd-landing-day (expanded)="previewRequested.set(true)">
+        @defer (when previewRequested()) {
+            <fd-landing-preview-tour />
+        } @loading {
+            <div class="landing-main__preview-placeholder" aria-busy="true"></div>
+        } @error {
+            <div class="landing-main__preview-placeholder" data-testid="landing-preview-error" aria-hidden="true"></div>
+        }
+    </fd-landing-day>
     @defer (on immediate; hydrate on viewport; hydrate on interaction) {
         <fd-features />
     }
     <fd-dietologist-promo />
-    <fd-landing-steps />
     @defer (on immediate; hydrate on viewport; hydrate on interaction) {
         <fd-landing-faq [questions]="faqItems" [guides]="seoGuides" />
     }
+    <fd-landing-steps />
 </div>

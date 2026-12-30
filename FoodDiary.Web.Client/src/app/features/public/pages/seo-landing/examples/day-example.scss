@@ -1,0 +1,108 @@
+ul,
+p {
+    margin: 0;
+    padding: 0;
+}
+li {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-md);
+    padding-block: var(--fd-space-sm);
+    border-top: var(--fd-border-muted);
+}
+.photo {
+    position: relative;
+    flex: none;
+    width: clamp(4rem, 6vw, 5.5rem);
+    aspect-ratio: 1.08;
+    overflow: hidden;
+    border-radius: var(--fd-radius-lg);
+}
+img {
+    object-fit: cover;
+}
+.meal {
+    flex: 1;
+    min-width: 0;
+}
+p {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+}
+strong {
+    display: block;
+    font-weight: var(--fd-text-action-weight);
+    margin-block: var(--fd-space-xxs);
+    line-height: 1.25;
+}
+.total {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fd-space-xs);
+    margin: var(--fd-space-sm) 0;
+    font-variant-numeric: tabular-nums;
+}
+.total > div {
+    padding: var(--fd-space-sm) var(--fd-space-md);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-brand-tint-subtle);
+}
+dt {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+}
+dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    align-items: baseline;
+    margin: 0;
+    font-weight: var(--fd-text-title-md-weight);
+    font-size: var(--fd-text-title-xs-size);
+}
+.total > div:first-child dd {
+    color: var(--fd-color-primary-700);
+}
+small,
+.comparison {
+    color: color-mix(in srgb, var(--fd-color-teal-700) 75%, var(--fd-color-text));
+    font-size: var(--fd-text-caption-size);
+}
+.comparison {
+    margin-bottom: var(--fd-space-sm);
+}
+.changed .photo {
+    outline: var(--fd-border-width-strong) solid var(--fd-color-primary-400);
+    outline-offset: var(--fd-outline-offset);
+}
+fd-ui-segmented-toggle {
+    margin-block: var(--fd-space-xs);
+}
+.compact li {
+    padding-block: var(--fd-space-xs);
+}
+.compact .photo {
+    max-width: var(--fd-size-control-xxl);
+}
+
+@media (max-width: 480px) {
+    li {
+        gap: var(--fd-space-xs);
+    }
+    .photo {
+        width: var(--fd-size-control-xxl);
+        aspect-ratio: 1;
+    }
+    strong {
+        font-size: var(--fd-text-body-sm-size);
+    }
+    p {
+        font-size: var(--fd-text-helper-size);
+    }
+    .total > div {
+        padding: var(--fd-space-xs) var(--fd-space-sm);
+    }
+    dd {
+        font-size: var(--fd-text-body-sm-size);
+    }
+}

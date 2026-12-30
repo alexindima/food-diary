@@ -18,16 +18,15 @@ const documents = new Map(
             const stylesheets = new Set(
                 [...dom.window.document.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute('href')),
             );
-            // Hold CSS/font state constant so this regression isolates HTML arriving after the SVG.
+            // Hold CSS/font state constant so this regression isolates HTML arriving after the meal photo.
             const css = [...stylesheets].map(href => readFileSync(new URL(`../dist/browser/${href}`, import.meta.url), 'utf8')).join('\n');
             html = html.replace('</head>', `<style>${css}</style></head>`);
         } finally {
             dom.window.close();
         }
-        const summary = html.indexOf('<fd-day-nutrition-summary');
-        const details = html.indexOf('day-summary__details', summary);
-        const split = html.lastIndexOf('<div', details);
-        assert.ok(summary >= 0 && details > summary && split > summary, `Missing prerendered day summary at ${path}. Build first.`);
+        const preview = html.indexOf('class="sample__photo"');
+        const split = html.lastIndexOf('<dl', html.indexOf('class="sample__totals"', preview));
+        assert.ok(preview >= 0 && split > preview, `Missing prerendered portion preview at ${path}. Build first.`);
         return [path, { html, split }];
     }),
 );
@@ -103,7 +102,7 @@ for (const width of [1024, 1365, 390]) {
                 assert.equal(settled.text, initial.text, 'The real localized heading must survive hydration.');
                 assert.ok(
                     Math.abs(settled.top - initial.top) < 2,
-                    `Streamed hero moved ${Math.abs(settled.top - initial.top).toFixed(2)}px when the summary rows arrived.`,
+                    `Streamed hero moved ${Math.abs(settled.top - initial.top).toFixed(2)}px when the meal totals arrived.`,
                 );
                 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
                 assert.deepEqual(errors, []);

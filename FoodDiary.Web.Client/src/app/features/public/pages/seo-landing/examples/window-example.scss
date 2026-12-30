@@ -1,0 +1,93 @@
+.dial {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: min(65%, 12rem);
+    aspect-ratio: 1;
+    margin: var(--fd-space-xxl) auto;
+    color: var(--fd-color-primary-700);
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: conic-gradient(
+            from var(--offset),
+            var(--fd-color-primary-600) 0%,
+            var(--fd-color-teal-700) 50%,
+            var(--fd-bg-brand-tint) 50%
+        );
+        border-radius: 50%;
+        mask: radial-gradient(closest-side, transparent 78%, currentcolor 79%);
+    }
+}
+time {
+    position: absolute;
+    font-size: var(--fd-text-caption-size);
+    color: var(--fd-color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+time:nth-child(1) {
+    bottom: 100%;
+}
+time:nth-child(2) {
+    left: calc(100% + var(--fd-space-xs));
+}
+time:nth-child(3) {
+    top: 100%;
+}
+time:nth-child(4) {
+    right: calc(100% + var(--fd-space-xs));
+}
+strong {
+    font-size: var(--fd-text-metric-md-size);
+    letter-spacing: -0.035em;
+}
+:host {
+    display: block;
+    container-type: inline-size;
+}
+.times > fd-ui-icon {
+    color: var(--fd-color-text-muted);
+    margin-bottom: var(--fd-space-sm);
+}
+
+@container (max-width: 17rem) {
+    .times > fd-ui-icon {
+        display: none;
+    }
+}
+
+.times {
+    display: flex;
+    justify-content: space-around;
+    gap: var(--fd-space-xxs);
+    align-items: end;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+span {
+    display: block;
+    margin-bottom: var(--fd-space-xs);
+    font-size: var(--fd-text-caption-size);
+    color: var(--fd-color-text-muted);
+}
+.adjust {
+    border: var(--fd-border-muted);
+    border-radius: var(--fd-radius-lg);
+}
+.finish {
+    display: grid;
+    place-items: center;
+    min-height: var(--fd-size-control-md);
+    color: var(--fd-color-teal-700);
+}
+@media (any-pointer: coarse) {
+    .finish {
+        min-height: var(--fd-size-control-touch);
+    }
+}
+b {
+    font-size: var(--fd-text-title-sm-size);
+}

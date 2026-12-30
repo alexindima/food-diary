@@ -24,7 +24,9 @@
             <fd-pwa-install-banner [visible]="showInstallPromotion()" />
         }
         @if (usesPublicSiteChrome()) {
-            <fd-public-site-header [path]="currentPath()" />
+            @defer (on immediate; hydrate on immediate) {
+                <fd-public-site-header [path]="currentPath()" />
+            }
         }
         @if (usesAuthenticatedShell() && isImpersonating()) {
             <div class="fd-impersonation-banner" role="status" aria-live="polite">

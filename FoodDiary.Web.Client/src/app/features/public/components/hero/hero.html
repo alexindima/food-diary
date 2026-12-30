@@ -1,48 +1,78 @@
 <section class="hero">
     <div class="hero__grid">
         <div class="hero__copy">
-            <span class="hero__eyebrow">{{ 'LANDING_HERO.OVERLINE' | translate }}</span>
-            <h1 class="hero__title">{{ 'LANDING_HERO.HEADLINE' | translate }}</h1>
+            <p class="hero__eyebrow">{{ 'LANDING_HERO.OVERLINE' | translate }}</p>
+            <h1 class="hero__title">
+                {{ 'LANDING_HERO.HEADLINE' | translate }} <span>{{ 'LANDING_HERO.ACCENT' | translate }}</span>
+            </h1>
             <p class="hero__subtitle">{{ 'LANDING_HERO.SUBTITLE' | translate }}</p>
-
             <div class="hero__actions">
-                <fd-ui-button
-                    class="hero__cta hero__cta--primary"
-                    appearance="brand-action"
-                    size="lg"
-                    variant="primary"
-                    (click)="navigateToAuthAsync('register')"
-                >
+                <fd-ui-button class="hero__cta--primary" size="lg" variant="primary" (click)="registerAsync()">
                     {{ 'LANDING_HERO.REGISTER' | translate }}
                 </fd-ui-button>
-                <fd-ui-button
-                    class="hero__cta hero__cta--secondary"
-                    size="lg"
-                    variant="secondary"
-                    fill="outline"
-                    (click)="navigateToAuthAsync('login')"
-                >
-                    {{ 'LANDING_HERO.LOGIN' | translate }}
-                </fd-ui-button>
+                <a [routerLink]="catalog">{{ 'LANDING_HERO.RECIPES' | translate }}</a>
             </div>
-
-            <a routerLink="/explore">{{ 'LANDING_HERO.RECIPES' | translate }}</a>
-
-            <p class="hero__reassurance">{{ 'LANDING_HERO.REASSURANCE' | translate }}</p>
+            <p class="hero__reassurance">
+                {{ 'LANDING_HERO.REASSURANCE' | translate }} <a [routerLink]="premium">{{ 'LANDING_HERO.PREMIUM' | translate }}</a>
+            </p>
         </div>
-
-        <div class="hero__visual">
-            <div class="hero__blob hero__blob--primary" aria-hidden="true"></div>
-            <div class="hero__blob hero__blob--secondary" aria-hidden="true"></div>
-
-            <article class="hero__sample">
-                <p class="hero__eyebrow">{{ 'LANDING_HERO.PANEL.EYEBROW' | translate }}</p>
-                <!-- Parse the note before the large chart; CSS keeps its visible position below it. -->
-                <p class="hero__subtitle hero__sample-note">{{ 'LANDING_HERO.PANEL.NOTE_TEXT' | translate }}</p>
-                @defer (on immediate; hydrate on viewport; hydrate on interaction) {
-                    <fd-day-nutrition-summary [data]="sampleSummary()" [interactive]="true" />
-                }
-            </article>
-        </div>
+        <article class="sample" aria-labelledby="meal-example">
+            <h2 id="meal-example">{{ 'LANDING_HERO.SAMPLE.TITLE' | translate }}</h2>
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                [ariaLabel]="'LANDING_HERO.SAMPLE.MEAL' | translate"
+                [options]="options"
+                [fullWidth]="true"
+                [stackOnNarrow]="false"
+                [(selectedValue)]="selected"
+            />
+            <div class="sample__photo">
+                <img alt="" fill priority sizes="(max-width: 800px) 90vw, 40vw" [ngSrc]="meal().src" />
+            </div>
+            <div class="sample__portion">
+                <h3>{{ meal().name | translate }}</h3>
+                <div class="sample__adjust">
+                    <fd-ui-button
+                        icon="remove"
+                        variant="secondary"
+                        fill="text"
+                        [ariaLabel]="'LANDING_HERO.SAMPLE.LESS' | translate"
+                        [disabled]="grams() <= minGrams"
+                        [disabledReason]="'LANDING_HERO.SAMPLE.MIN' | translate"
+                        (click)="changePortion(-50)"
+                    />
+                    <span>{{ grams() }} {{ 'LANDING_HERO.SAMPLE.G' | translate }}</span>
+                    <fd-ui-button
+                        icon="add"
+                        variant="secondary"
+                        fill="text"
+                        [ariaLabel]="'LANDING_HERO.SAMPLE.MORE' | translate"
+                        [disabled]="grams() >= maxGrams"
+                        [disabledReason]="'LANDING_HERO.SAMPLE.MAX' | translate"
+                        (click)="changePortion(50)"
+                    />
+                </div>
+            </div>
+            @let g = 'LANDING_HERO.SAMPLE.G' | translate;
+            <dl class="sample__totals" aria-live="polite" aria-atomic="true">
+                <div>
+                    <dt>{{ 'LANDING_HERO.SAMPLE.KCAL' | translate }}</dt>
+                    <dd>{{ meal().calories }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'LANDING_HERO.SAMPLE.PROTEIN' | translate }}</dt>
+                    <dd>{{ meal().protein }} {{ g }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'LANDING_HERO.SAMPLE.FAT' | translate }}</dt>
+                    <dd>{{ meal().fat }} {{ g }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'LANDING_HERO.SAMPLE.CARBS' | translate }}</dt>
+                    <dd>{{ meal().carbs }} {{ g }}</dd>
+                </div>
+            </dl>
+            <p class="sample__note">{{ 'LANDING_HERO.SAMPLE.HINT' | translate }}</p>
+        </article>
     </div>
 </section>

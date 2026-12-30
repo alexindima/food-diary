@@ -6,9 +6,10 @@
 }
 .nutrition header {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-xs) var(--fd-space-md);
     margin-bottom: var(--fd-space-md);
 }
 .nutrition h2 {
@@ -39,6 +40,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0;
     margin: 0;
+    overflow-wrap: anywhere;
 }
 .nutrition-grid > div {
     min-width: 0;

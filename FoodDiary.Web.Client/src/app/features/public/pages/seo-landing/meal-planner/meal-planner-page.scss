@@ -1,0 +1,133 @@
+@use 'public-showcase' as showcase;
+
+:host {
+    display: block;
+    color: var(--fd-color-text);
+    background: var(--fd-bg-surface);
+}
+
+.hero {
+    @include showcase.surface;
+}
+
+.hero-grid {
+    @include showcase.grid;
+}
+
+h1 {
+    @include showcase.title;
+}
+
+.label {
+    @include showcase.label;
+}
+
+.lead {
+    @include showcase.lead;
+}
+
+.start {
+    margin-top: var(--fd-space-xl);
+}
+
+.hint {
+    font-size: var(--fd-text-body-xs-size);
+    line-height: var(--fd-text-body-xs-line-height);
+    color: var(--fd-color-text-muted);
+    margin: var(--fd-space-sm) 0 0;
+}
+
+.content {
+    @include showcase.container;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: 6%;
+    padding-block: var(--fd-landing-section-space);
+
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+
+    h2 {
+        margin: 0;
+        max-width: 20ch;
+        font-size: var(--fd-landing-seo-section-title-size);
+        font-weight: var(--fd-text-title-md-weight);
+        line-height: 1.12;
+        letter-spacing: var(--fd-letter-spacing-tight-lg);
+        text-wrap: balance;
+    }
+
+    p {
+        margin: 0;
+        font-size: var(--fd-text-body-lg-size);
+        line-height: var(--fd-text-body-line-height);
+        color: var(--fd-color-text-muted);
+    }
+
+    h2 + p {
+        margin-block: var(--fd-space-md);
+    }
+}
+
+details {
+    padding-block: var(--fd-space-md);
+
+    &:first-child {
+        padding-top: 0;
+    }
+
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+
+    p {
+        margin-top: var(--fd-space-xs);
+    }
+}
+
+summary {
+    cursor: pointer;
+    font-size: var(--fd-text-title-sm-size);
+    font-weight: var(--fd-text-action-weight);
+
+    &::marker {
+        color: var(--fd-color-primary-700);
+    }
+}
+
+.related {
+    display: grid;
+    align-content: start;
+
+    a {
+        color: var(--fd-color-primary-700);
+        width: fit-content;
+        min-height: var(--fd-size-control-md);
+        text-underline-offset: var(--fd-space-xxs);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+@media (max-width: 800px) {
+    .start {
+        margin-top: var(--fd-space-lg);
+    }
+
+    .hint {
+        font-size: var(--fd-text-helper-size);
+        margin-top: var(--fd-space-xs);
+    }
+
+    .split {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-lg);
+        padding-block: var(--fd-space-xxl);
+    }
+}

@@ -28,6 +28,9 @@ img {
 .gallery-placeholder {
     display: grid;
     place-items: center;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 74%;
     color: var(--fd-color-text-muted);
 }
 .gallery-thumbs {

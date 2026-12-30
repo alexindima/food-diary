@@ -11,8 +11,6 @@ import type { SeoLandingFaqSectionKeys, SeoLandingSectionKeys } from '../lib/seo
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeoLandingContentSectionsComponent {
-    public readonly audience = input.required<SeoLandingSectionKeys>();
-    public readonly features = input.required<SeoLandingSectionKeys>();
     public readonly steps = input.required<SeoLandingSectionKeys>();
     public readonly faq = input.required<SeoLandingFaqSectionKeys>();
 }

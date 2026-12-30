@@ -31,6 +31,19 @@ beforeEach(() => {
     document = TestBed.inject(DOCUMENT);
 });
 
+it('removes homepage metadata on a missing page and restores it on the next valid page', () => {
+    service.update({ path: '/' });
+    service.update({ path: '/ru/unknown', titleKey: 'SEO.NOT_FOUND', noIndex: true });
+    expect(metaService.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.querySelector('link[hreflang]')).toBeNull();
+    expect(document.querySelector('script[data-seo-structured-data="app"]')).toBeNull();
+
+    service.update({ path: '/ru/food-diary' });
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://fooddiary.club/ru/food-diary');
+    expect(metaService.getTag('name="robots"')).toBeNull();
+});
+
 describe('SeoService title and description', () => {
     it('should set page title with suffix when titleKey provided', () => {
         translateService.instant.mockImplementation((key: string) => (key === 'SEO.PRODUCTS' ? 'Products' : key));
@@ -87,13 +100,43 @@ describe('SeoService social tags', () => {
 
         expect(metaService.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
         expect(metaService.getTag('name="twitter:title"')?.content).toBe('Food Diary');
-        expect(metaService.getTag('property="og:image"')?.content).toBe(
-            'https://fooddiary.club/assets/images/seo/food-diary-meal-tracking.png',
-        );
+        expect(metaService.getTag('property="og:image"')?.content).toBe('https://fooddiary.club/assets/images/seo/home-en.jpg');
     });
 });
 
 describe('SeoService canonical urls', () => {
+    it('shares recipe content in its original language and clears missing recipe metadata', () => {
+        service.update({ path: '/explore/recipe', recipeStructuredData: { '@type': 'Recipe', inLanguage: 'ru' } });
+        expect(metaService.getTag('property="og:locale"')?.content).toBe('ru_RU');
+        service.update({ path: '/explore/missing', titleKey: 'PUBLIC_RECIPES.NOT_FOUND', noIndex: true });
+        expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+        expect(document.querySelector('script[data-seo-structured-data="app"]')).toBeNull();
+        expect(metaService.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    });
+    it('keeps the recipe catalog locale and page without carrying over user filters or tracking params', () => {
+        const canonical = (): string | undefined => document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;
+        const alternate = (): string | undefined => document.querySelector<HTMLLinkElement>('link[hreflang="ru"]')?.href;
+        service.update({ path: '/ru/explore?page=1' });
+        expect(canonical()).toBe('https://fooddiary.club/ru/explore');
+        expect(alternate()).toBe(canonical());
+        service.update({ path: '/explore?language=ru&page=2&utm_source=friend#results' });
+        expect(canonical()).toBe('https://fooddiary.club/explore');
+        expect(metaService.getTag('name="robots"')?.content).toBe('noindex, follow');
+        expect(alternate()).toBeUndefined();
+        service.update({ path: '/ru/explore?page=2&utm_source=friend#results' });
+        expect(canonical()).toBe('https://fooddiary.club/ru/explore?page=2');
+        expect(alternate()).toBeUndefined();
+        expect(metaService.getTag('property="og:url"')?.content).toBe(canonical());
+        expect(metaService.getTag('name="robots"')).toBeNull();
+        service.update({ path: '/ru/explore?page=2&search=Soup' });
+        expect(canonical()).toBe('https://fooddiary.club/ru/explore');
+        expect(metaService.getTag('name="robots"')?.content).toBe('noindex, follow');
+        service.update({ path: '/explore/recipe?page=2' });
+        expect(canonical()).toBe('https://fooddiary.club/explore/recipe');
+        expect(metaService.getTag('name="robots"')).toBeNull();
+        expect(alternate()).toBeUndefined();
+    });
+
     it('uses the public canonical origin without a site URL override', () => {
         const previous = environment.siteUrls;
         onTestFinished(() => {
@@ -112,9 +155,7 @@ describe('SeoService canonical urls', () => {
         service.update({ path: '/ru/calorie-counter' });
         expect(metaService.getTag('property="og:url"')?.content).toBe('https://fooddiary.club/ru/calorie-counter');
         expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://fooddiary.club/ru/calorie-counter');
-        expect(metaService.getTag('property="og:image"')?.content).toBe(
-            'https://fooddiary.club/assets/images/seo/food-diary-meal-tracking.png',
-        );
+        expect(metaService.getTag('property="og:image"')?.content).toBe('https://fooddiary.club/assets/images/seo/calories-ru.jpg');
     });
 
     it('should create or update canonical link', () => {
@@ -195,11 +236,23 @@ describe('SeoService structured data and robots', () => {
         expect(script).not.toBeNull();
 
         const payload = JSON.parse(script?.textContent ?? '{}') as { ['@graph']: Array<Record<string, string>> };
-        expect(payload['@graph'].some(item => item['@type'] === 'SoftwareApplication')).toBe(true);
+        expect(payload['@graph'].some(item => item['@type'] === 'SoftwareApplication')).toBe(false);
         expect(payload['@graph'].some(item => item['url'] === 'https://fooddiary.club/privacy-policy')).toBe(true);
         expect(payload['@graph'].find(item => item['@type'] === 'WebPage')?.['primaryImageOfPage']).toBe(
-            'https://fooddiary.club/assets/images/seo/food-diary-meal-tracking.png',
+            'https://fooddiary.club/assets/images/seo/privacy-en.jpg',
         );
+    });
+
+    it('publishes guide-specific previews and only attaches the free offer to the homepage', () => {
+        service.update({ path: '/' });
+        expect(readStructuredEntity('SoftwareApplication')).toMatchObject({ '@id': 'https://fooddiary.club/#app', offers: { price: '0' } });
+        service.update({ path: '/ru/guides/calories-in-homemade-meals' });
+        expect(readStructuredEntity('WebPage')).toMatchObject({ mainEntity: { '@type': 'Article' } });
+        expect(metaService.getTag('property="og:image"')?.content).toContain('recipe-guide-ru.jpg');
+        service.update({ path: '/contact' });
+        expect(readStructuredEntity('ContactPage')).toMatchObject({ url: 'https://fooddiary.club/contact' });
+        service.update({ path: '/terms-of-service', title: 'Food Diary Terms of Service' });
+        expect(titleService.getTitle()).toBe('Food Diary Terms of Service');
     });
 
     it('should add robots noindex when noIndex is true', () => {
@@ -258,7 +311,8 @@ describe('SeoService public feature and FAQ metadata', () => {
         expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(canonical);
         expect(readStructuredEntity('SoftwareApplication')).toMatchObject({
             inLanguage: language,
-            url: canonical,
+            '@id': 'https://fooddiary.club/#app',
+            url: 'https://fooddiary.club',
             featureList: [feature],
         });
         expect(readStructuredEntity('FAQPage')).toMatchObject({

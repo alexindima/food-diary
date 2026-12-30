@@ -134,8 +134,6 @@ describe('Public landing demo sign-in', () => {
         ['.hero__cta--primary button', 'register'],
         ['.landing-steps__cta-actions fd-ui-button[variant="primary"] button', 'register'],
         ['.landing-steps__cta-actions fd-ui-button[variant="secondary"] button', 'login'],
-        ['.dietologist-promo__actions fd-ui-button[variant="primary"] button', 'register'],
-        ['.dietologist-promo__actions fd-ui-button[variant="secondary"] button', 'login'],
     ] as const)('keeps the guest draft after %s opens and dismisses %s', async (selector, mode) => {
         const { harness, root, dialog, closed } = await renderLandingAsync('/ru');
         const router = TestBed.inject(Router);
@@ -215,12 +213,25 @@ async function revealPreviewAsync(harness: RouterTestingHarness): Promise<HTMLEl
     if (!(root instanceof HTMLElement)) {
         throw new Error('Expected the landing route to render');
     }
-    expect(root.querySelector('.landing-main__preview-placeholder')).not.toBeNull();
+    expect(root.querySelector('fd-landing-preview-tour')).toBeNull();
+    const toggle = requiredElement(root, '.landing-preview__toggle', HTMLElement);
+    expect(toggle.textContent).toContain('1850');
+    toggle.click();
+    const panel = requiredElement(root, '.landing-preview', HTMLDetailsElement);
+    expect(panel.open).toBe(true);
+    panel.dispatchEvent(new Event('toggle'));
+    harness.detectChanges();
     for (const block of await harness.fixture.getDeferBlocks()) {
         await block.render(DeferBlockState.Complete);
     }
     harness.detectChanges();
-    expect(root.querySelector('fd-landing-preview-tour')).not.toBeNull();
+    const draft = requiredElement(root, '.landing-tour-block__draft', HTMLElement);
+    toggle.click();
+    harness.detectChanges();
+    expect(panel.open).toBe(false);
+    toggle.click();
+    harness.detectChanges();
+    expect(root.querySelector('.landing-tour-block__draft')).toBe(draft);
     return root;
 }
 

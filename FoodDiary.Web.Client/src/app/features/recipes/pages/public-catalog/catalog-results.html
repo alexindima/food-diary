@@ -1,10 +1,12 @@
 @let key = 'PUBLIC_RECIPES.CATALOG_UI.';
 @let data = results();
 @let selection = filters();
-<div class="catalog-content" [attr.aria-busy]="loading()">
+<div class="catalog-content" [class.catalog-content--guest]="guest()" [attr.aria-busy]="loading()">
     @if (failed()) {
         <div class="catalog-state" role="alert">
+            <fd-ui-icon name="error_outline" size="xl" />
             <h2>{{ 'PUBLIC_RECIPES.ERROR' | translate }}</h2>
+            <p>{{ 'PUBLIC_RECIPES.CATALOG_UI.ERROR_HINT' | translate }}</p>
             <fd-ui-button variant="outline" (click)="retryRequested.emit()">{{ 'PUBLIC_RECIPES.RETRY' | translate }}</fd-ui-button>
         </div>
     } @else if (data) {
@@ -15,7 +17,7 @@
                     <div class="catalog-summary">
                         <h2>
                             <fd-ui-icon name="auto_awesome" [hidden]="section.label !== 'PROTEIN'" />
-                            {{ key + section.label | translate }}
+                            {{ `${key}${section.label}` | translate }}
                         </h2>
                         <span aria-live="polite">{{ section.countKey | translate: { count: section.count } }}</span>
                     </div>
@@ -23,6 +25,8 @@
                         @for (recipe of section.recipes; track recipe.id) {
                             @let portions = recipe.recommendedPortions ?? 1;
                             <fd-public-recipe-card
+                                [class.guest]="guest()"
+                                [catalogState]="returnState()"
                                 [recipe]="recipe"
                                 [priority]="$first"
                                 [saved]="favorites.savedIds().has(recipe.id)"
@@ -39,24 +43,34 @@
             } @empty {
                 @let state = empty();
                 <div class="catalog-state" role="status">
-                    <h2>{{ key + state.title | translate }}</h2>
-                    <p>{{ key + state.hint | translate }}</p>
-                    <fd-ui-button variant="outline" (click)="state.event.emit()">{{ key + state.action | translate }}</fd-ui-button>
+                    <fd-ui-icon name="search_off" size="xl" />
+                    <h2>{{ `${key}${state.title}` | translate }}</h2>
+                    <p>{{ `${key}${state.hint}` | translate }}</p>
+                    <fd-ui-button variant="outline" (click)="state.event.emit()">{{ `${key}${state.action}` | translate }}</fd-ui-button>
                 </div>
             }
-            <fd-ui-pagination
-                [hidden]="data.page.totalPages <= 1"
-                [length]="data.page.totalItems"
-                [pageSize]="20"
-                [pageIndex]="data.page.page - 1"
-                (pageIndexChange)="pageChanged.emit($event)"
-            />
+            @if (guest()) {
+                <fd-catalog-pager
+                    [page]="data.page.page"
+                    [totalPages]="data.page.totalPages"
+                    [filters]="selection"
+                    [appLanguage]="appLanguage()"
+                />
+            } @else {
+                <fd-ui-pagination
+                    [hidden]="data.page.totalPages <= 1"
+                    [length]="data.page.totalItems"
+                    [pageSize]="20"
+                    [pageIndex]="data.page.page - 1"
+                    (pageIndexChange)="pageChanged.emit($event)"
+                />
+            }
         </div>
     } @else {
         <fd-page-skeleton
             ><div class="catalog-grid">
                 @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-                    <fd-public-recipe-card-skeleton [showFooter]="allowAdd() && selection.match" />
+                    <fd-public-recipe-card-skeleton [class.guest]="guest()" [showFooter]="allowAdd() && selection.match" />
                 }</div
         ></fd-page-skeleton>
     }

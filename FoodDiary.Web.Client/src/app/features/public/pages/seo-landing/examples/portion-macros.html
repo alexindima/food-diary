@@ -1,0 +1,34 @@
+@let food = meal();
+@let lang = language();
+@let g = 'SEO_PAGE.G' | translate;
+@let kcal = 'SEO_PAGE.KCAL' | translate;
+
+<div class="sum fd-row fd-wrap fd-justify-between fd-align-center fd-gap-xs">
+    <div>
+        <small>{{ label() | translate }}</small>{{ food.grams | number: '1.0-0' : lang }} {{ g }}
+    </div>
+    <div class="kcal">
+        <b>{{ food.calories | number: '1.0-0' : lang }} {{ kcal }}</b>
+        @if (withGranola()) {
+            <small>+{{ granola.calories }} {{ kcal }}</small>
+        }
+    </div>
+</div>
+<div class="bars" aria-hidden="true">
+    <span [style.flex-grow]="food.protein"></span>
+    <span [style.flex-grow]="food.fat"></span>
+    <span [style.flex-grow]="food.carbs"></span>
+</div>
+<dl>
+    @for (metric of measures(); track metric.label) {
+        <div>
+            <dt>{{ metric.label | translate }}</dt>
+            <dd>
+                {{ metric.value | number: '1.0-1' : lang }} {{ g }}
+                @if (withGranola()) {
+                    <small>+{{ metric.delta }} {{ g }}</small>
+                }
+            </dd>
+        </div>
+    }
+</dl>

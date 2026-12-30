@@ -1,0 +1,37 @@
+@let key = publicPageKey();
+<section class="reading">
+    <h2 id="guide-steps" tabindex="-1">{{ `${key}.SECTION_TITLE` | translate }}</h2>
+    <div>
+        @for (section of sections(); track section) {
+            <section class="topic">
+                <h3>
+                    @let title = `${section}.TITLE` | translate;
+                    @if (key === 'PUBLIC_PAGES.CONTACT') {
+                        <a [href]="`mailto:${supportEmail}?subject=${title}`">{{ title }}</a>
+                    } @else {
+                        {{ title }}
+                    }
+                </h3>
+                <p>{{ `${section}.TEXT` | translate }}</p>
+                @if (section === 'PUBLIC_PAGES.DIARY_GUIDE.SECTIONS.SECOND') {
+                    <a class="fd-inline-center fd-gap-xs" [routerLink]="calculator">
+                        {{ 'PUBLIC_PAGES.DIARY_GUIDE.CALCULATOR_LINK' | translate }}
+                        <fd-ui-icon name="chevron_right" size="sm" />
+                    </a>
+                }
+            </section>
+        }
+    </div>
+</section>
+@if (key === 'PUBLIC_PAGES.RECIPE_GUIDE') {
+    <a class="fd-row fd-align-center fd-gap-xs" [routerLink]="catalog">
+        {{ 'PUBLIC_PAGES.RECIPE_GUIDE.MATH.CATALOG' | translate }}
+        <fd-ui-icon name="chevron_right" size="sm" />
+    </a>
+}
+@if (key === 'PUBLIC_PAGES.ABOUT') {
+    <div class="fd-row fd-align-center fd-gap-lg fd-wrap">
+        <a [routerLink]="terms">{{ 'PUBLIC_PAGES.ABOUT.TERMS' | translate }}</a>
+        <a [routerLink]="privacy">{{ 'PUBLIC_PAGES.ABOUT.PRIVACY' | translate }}</a>
+    </div>
+}

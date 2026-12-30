@@ -23,11 +23,14 @@ export class LocalizationService {
     private readonly storageKey = 'fd_language';
     private readonly loadedTranslationKeys = new Set<string>();
     private readonly translationRequests = new Map<string, Promise<void>>();
+    private useRecipeDefault = false;
 
     public constructor() {
         this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
             const normalized = this.normalizeLanguage(event.lang);
-            this.persistLanguage(normalized);
+            if (!this.useRecipeDefault) {
+                this.persistLanguage(normalized);
+            }
             this.setDocumentLang(normalized);
         });
 
@@ -37,6 +40,7 @@ export class LocalizationService {
                 takeUntilDestroyed(this.destroyRef),
             )
             .subscribe(event => {
+                this.useRecipeDefault = false;
                 void this.loadTranslationsForRouteAsync(event.urlAfterRedirects);
             });
     }
@@ -48,7 +52,11 @@ export class LocalizationService {
         const storedLang = this.getStoredLanguage();
         const initialPath = this.browserWindow.getPathname() ?? this.document.location.pathname;
         const routeLang = typeof initialPath === 'string' && isPublicMarketingPath(initialPath) ? publicSiteLocale(initialPath) : null;
-        const normalizedLang = this.normalizeLanguage(routeLang ?? storedLang ?? browserLang);
+        // A shared recipe URL has no locale. Keep its inferred language temporary until the
+        // resolver sees the author's language, and reuse that SSR choice during hydration.
+        this.useRecipeDefault = storedLang === null && typeof initialPath === 'string' && /^\/explore\/[^/]+\/?$/u.test(initialPath);
+        const renderedLang = this.useRecipeDefault ? this.document.documentElement.getAttribute('data-i18n-ready') : null;
+        const normalizedLang = this.normalizeLanguage(routeLang ?? storedLang ?? renderedLang ?? browserLang);
 
         return firstValueFrom(this.translateService.use(normalizedLang)).then(translations => {
             if (typeof initialPath === 'string' && Object.keys(translations).length > 0) {
@@ -60,6 +68,7 @@ export class LocalizationService {
     }
 
     public async applyLanguagePreferenceAsync(language: string | null | undefined): Promise<void> {
+        this.useRecipeDefault = false;
         const normalized = this.normalizeLanguage(language);
         const current = resolveTranslateLanguage(this.translateService);
         if (current === normalized) {
@@ -69,6 +78,27 @@ export class LocalizationService {
         }
 
         return firstValueFrom(this.translateService.use(normalized)).then(() => void 0);
+    }
+
+    public async applyInitialContentLanguageAsync(language: PublicSiteLocale): Promise<void> {
+        const initialLanguage = this.getCurrentLanguage();
+        if (initialLanguage === language || !this.useRecipeDefault) {
+            return;
+        }
+
+        // Keep the current dictionary if the requested translation cannot be loaded.
+        const key = this.translationKey(language);
+        await this.loadTranslationsOnceAsync(language, key, () => this.translationLoader.loadApplicationTranslations(language));
+        if (this.loadedTranslationKeys.has(key) && this.canApplyRecipeLanguage()) {
+            await firstValueFrom(this.translateService.use(language));
+            this.document.documentElement.setAttribute('data-i18n-ready', language);
+            this.translationLoader.discardServerApplicationTranslations(initialLanguage);
+        }
+    }
+
+    // Recheck after loading. A navigation or a manual switch may have superseded the initial request.
+    private canApplyRecipeLanguage(): boolean {
+        return this.useRecipeDefault && this.getStoredLanguage() === null;
     }
 
     public getCurrentLanguage(): string {

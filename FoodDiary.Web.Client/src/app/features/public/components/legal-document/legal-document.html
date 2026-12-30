@@ -1,12 +1,40 @@
-<div class="legal-document fd-page-container">
-    <fd-page-body>
-        <fd-ui-card class="legal-document__card">
-            <article>
-                <h1 class="legal-document__title fd-page-title">{{ heading() }}</h1>
-                <div class="fd-legal-content">
-                    <ng-content />
-                </div>
-            </article>
-        </fd-ui-card>
-    </fd-page-body>
-</div>
+<article>
+    <header>
+        <div class="document-heading">
+            <div>
+                <p class="document-label">{{ 'LEGAL_READER.LABEL' | translate }}</p>
+                <h1 class="legal-document__title">{{ `${page()}.TITLE` | translate }}</h1>
+                <p class="document-lead">{{ `LEGAL_READER.INTRO.${page()}` | translate }}</p>
+            </div>
+            <nav class="document-topics" aria-labelledby="document-topics">
+                <h2 id="document-topics" tabindex="-1">{{ 'LEGAL_READER.TOPIC_TITLE' | translate }}</h2>
+                @for (topic of shortcuts(); track topic.href) {
+                    <a class="fd-row fd-align-center fd-justify-between fd-gap-md" [href]="topic.href">
+                        {{ topic.label | translate }}
+                        <fd-ui-icon name="expand_more" size="sm" />
+                    </a>
+                }
+            </nav>
+        </div>
+    </header>
+    <div class="document-body">
+        <nav class="documents fd-stack" aria-labelledby="related-documents">
+            <h2 id="related-documents">{{ 'LEGAL_READER.DOCUMENTS' | translate }}</h2>
+            @for (link of links; track link.key) {
+                <a [routerLink]="link.path" [attr.aria-current]="link.key === page() ? 'page' : null">{{
+                    `PUBLIC_SITE.FOOTER.${link.key}` | translate
+                }}</a>
+            }
+        </nav>
+        <div class="fd-legal-content">
+            <ng-content />
+            <div class="document-actions fd-row fd-wrap fd-gap-md">
+                <a [href]="contents">{{ 'LEGAL_READER.TOP' | translate }}</a>
+                <a [routerLink]="contact">{{ 'LEGAL_READER.CONTACT' | translate }}</a>
+                @if (page() !== 'PRIVACY_POLICY') {
+                    <a [routerLink]="pricing">{{ 'LEGAL_READER.PRICING' | translate }}</a>
+                }
+            </div>
+        </div>
+    </div>
+</article>

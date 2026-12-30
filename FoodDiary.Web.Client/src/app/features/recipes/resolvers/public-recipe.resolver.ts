@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, RESPONSE_INIT } from '@angular/core';
-import type { ResolveFn } from '@angular/router';
+import { type ResolveFn, Router } from '@angular/router';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { catchError, map, of } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 
+import { AuthService } from '../../../services/auth.service';
 import type { SeoData } from '../../../services/seo.service';
+import { LocalizationService } from '../../../shared/i18n/localization.service';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { PublicRecipeService } from '../api/public-recipe.service';
 import { publicRecipeSeo } from '../lib/public-recipe.utils';
@@ -28,6 +30,9 @@ export const publicRecipeResolver: ResolveFn<PublicRecipePageData> = route => {
         return { recipe: null, error: 'not-found', noIndex: true, titleKey: 'PUBLIC_RECIPES.NOT_FOUND' };
     }
     const id = entityId<'recipe'>(recipeSegment.path);
+    const auth = inject(AuthService);
+    const router = inject(Router);
+    const localization = inject(LocalizationService);
     return inject(PublicRecipeService)
         .getById(id)
         .pipe(
@@ -45,6 +50,13 @@ export const publicRecipeResolver: ResolveFn<PublicRecipePageData> = route => {
                     noIndex: true,
                     titleKey: notFound ? 'PUBLIC_RECIPES.NOT_FOUND' : 'PUBLIC_RECIPES.ERROR',
                 });
+            }),
+            switchMap(async page => {
+                const language = page.recipe?.language;
+                if ((language === 'ru' || language === 'en') && !router.navigated && !auth.isAuthenticated()) {
+                    await localization.applyInitialContentLanguageAsync(language);
+                }
+                return page;
             }),
         );
 };

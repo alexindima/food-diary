@@ -10,258 +10,158 @@
         }
     },
     "LANDING_HERO": {
-        "OVERLINE": "Food diary and calorie counter",
-        "HEADLINE": "Food diary and calorie tracker for everyday meals",
-        "SUBTITLE": "Log meals, see your daily totals and track weight over time. Save foods and recipes to make repeat entries easier.",
-        "SEARCH": {
-            "ARIA_LABEL": "Food diary use cases",
-            "TITLE": "For people who need more than a basic calorie counter",
-            "TEXT": "Food Diary connects meal logging, nutrition planning, weight tracking, intermittent fasting, and nutrition professional collaboration so daily entries become a clearer routine instead of scattered numbers.",
-            "ITEMS": {
-                "FOOD_LOG": "Online food diary",
-                "CALORIES": "Calorie and macro tracker",
-                "PLANNING": "Weekly meal planner",
-                "PROGRESS": "Weight, waist, and progress"
-            }
+        "OVERLINE": "Calories and macros",
+        "HEADLINE": "A food diary for",
+        "ACCENT": "everyday meals",
+        "SUBTITLE": "Log a meal and its portion size. Food Diary totals your calories, protein, fat and carbs for the day.",
+        "REGISTER": "Start for free",
+        "RECIPES": "Browse recipes",
+        "REASSURANCE": "Manual logging is free.",
+        "SAMPLE": {
+            "TITLE": "Try changing a portion",
+            "MEAL": "Sample meal",
+            "BREAKFAST": "Breakfast",
+            "LUNCH": "Lunch",
+            "DINNER": "Dinner",
+            "YOGURT": "Greek yogurt",
+            "BOWL": "Salmon and quinoa bowl",
+            "SALAD": "Chicken and avocado salad",
+            "LESS": "Decrease portion by 50 grams",
+            "MORE": "Increase portion by 50 grams",
+            "PROTEIN": "Protein",
+            "FAT": "Fat",
+            "CARBS": "Carbs",
+            "KCAL": "kcal",
+            "G": "g",
+            "HINT": "Sample values. Changes are not saved.",
+            "MIN": "The smallest sample portion is 50 g.",
+            "MAX": "The largest sample portion is 600 g."
         },
-        "REASSURANCE": "Manual entries are free. Photo, text and voice recognition are available with Premium.",
-        "LOGIN": "Sign in",
-        "REGISTER": "Start free",
-        "LANGUAGE_LABEL": "Language",
-        "PANEL": {
-            "EYEBROW": "Example day",
-            "TITLE": "Nutrition, goals, and progress in one workspace",
-            "BADGE": "Connected features",
-            "DESCRIPTION": "Logs, plans, calories, macros, weight, waist, and nutrition professional access stay connected so you can review habits instead of isolated numbers.",
-            "SECTION_TITLE": "What is already inside",
-            "FEATURE_1": "Food diary and meal history",
-            "FEATURE_2": "Calories, macros, hydration, and goals",
-            "FEATURE_3": "Meal plans, recipes, and shopping lists",
-            "FEATURE_4": "Weight, waist, fasting, and weekly reviews",
-            "FEATURE_5": "Controlled nutrition professional access",
-            "NOTE_TITLE": "No scattered spreadsheets",
-            "NOTE_TEXT": "Select a point on the chart or replay the day to see how each meal changed the totals."
-        },
-        "MOCK_TITLE": "Food Diary Dashboard",
-        "MOCK_CALORIES": "Consumed today",
-        "MOCK_GOAL": "Goal: 1 800 kcal",
-        "MOCK_TREND": "This week",
-        "MOCK_WEEK": "vs last week",
-        "MOCK_MEAL": "Breakfast",
-        "MOCK_CHART": "Progress",
-        "RECIPES": "Browse recipes without signing up"
+        "PREMIUM": "AI with Premium"
     },
     "MEALS_PREVIEW": {
         "EYEBROW": "See today",
-        "TITLE": "Today's meals preview",
+        "TITLE": "Meals for the day",
         "VIEW_ALL": "Open all meals",
         "PLACEHOLDER": "Add a meal to see it here",
         "ADD_MANUAL_HINT": "Add manually"
     },
     "FEATURES": {
-        "EYEBROW": "Why Food Diary",
-        "TITLE": "Log meals today. Plan ahead when you need to.",
-        "SUBTITLE": "Choose a section to see its tools: meal history, saved recipes, plans, goals and measurements.",
+        "TITLE": "From breakfast to a week of meals",
         "CATEGORY_ARIA": "Feature categories",
-        "SUMMARY": {
-            "BADGE": "What is already inside",
-            "TITLE": "Start with the food diary",
-            "TEXT": "You can use the diary on its own and add planning or measurements later."
-        },
         "CATEGORIES": {
             "TRACK": {
-                "LABEL": "Track",
-                "EYEBROW": "Daily tracking",
-                "TITLE": "Capture meals without losing context",
-                "DESCRIPTION": "Products, recipes, and meal logs work together so you can record what you ate and keep reusable building blocks close."
+                "LABEL": "Diary",
+                "TITLE": "Your usual meals, ready to log",
+                "DESCRIPTION": "Have the same breakfast most mornings? Save the recipe once and just pick the portion next time."
             },
             "PLAN": {
-                "LABEL": "Plan",
-                "EYEBROW": "Planning",
-                "TITLE": "Build routines before the day gets busy",
-                "DESCRIPTION": "Plan meals, organize ingredients, and connect nutrition goals to the choices you make during the week."
+                "LABEL": "Planning",
+                "TITLE": "Start with a couple of dinners",
+                "DESCRIPTION": "Choose meals for the evenings you have in mind. Leave the other days open."
             },
             "PROGRESS": {
                 "LABEL": "Progress",
-                "EYEBROW": "Analytics",
-                "TITLE": "See trends, not isolated numbers",
-                "DESCRIPTION": "Charts and check-ins turn raw entries into feedback loops, so it is easier to notice direction and stay consistent."
+                "TITLE": "See the week as a whole",
+                "DESCRIPTION": "Compare entries across days and pick a date to revisit a particular meal."
             },
             "SPECIAL": {
-                "LABEL": "Programs",
-                "EYEBROW": "Focused routines",
-                "TITLE": "Support more specific health routines",
-                "DESCRIPTION": "Use dedicated tools for fasting, cycle tracking, and premium AI-assisted flows when your routine needs more structure."
+                "LABEL": "Tools",
+                "TITLE": "Choose what you track",
+                "DESCRIPTION": "Use the tools that fit your routine. You can keep a food diary without turning on any extras."
             },
             "MOTIVATION": {
-                "LABEL": "Motivation",
-                "EYEBROW": "Retention",
-                "TITLE": "Stay engaged after the first week",
-                "DESCRIPTION": "Lessons, gamified progress, and account sync help Food Diary feel like an evolving system instead of a static logbook."
+                "LABEL": "Habits",
+                "TITLE": "Come back at your own pace",
+                "DESCRIPTION": "Your entries stay in your account even when you skip a few days."
             }
         },
         "ITEMS": {
             "LOG_MEALS": {
-                "KICKER": "Meals",
-                "TITLE": "Meal logging with reusable entries",
-                "DESCRIPTION": "Track breakfasts, lunches, dinners, and snacks while keeping nutrition totals visible across the day."
+                "TITLE": "Meals",
+                "DESCRIPTION": "Log food, drinks and snacks."
             },
             "PRODUCT_LIBRARY": {
-                "KICKER": "Products",
-                "TITLE": "Your own product library",
-                "DESCRIPTION": "Save favorite foods and quickly add them again instead of rebuilding the same entries every time."
+                "TITLE": "Your foods",
+                "DESCRIPTION": "Enter the nutrition label once and reuse it."
             },
             "RECIPE_FLOW": {
-                "KICKER": "Recipes",
-                "TITLE": "Recipes that fit the diary flow",
-                "DESCRIPTION": "Save recipes with nutrition data and add the servings you ate to a meal."
+                "TITLE": "Recipes",
+                "DESCRIPTION": "Set the recipe yield and log your portion."
             },
             "MEAL_PLANS": {
-                "KICKER": "Meal plans",
-                "TITLE": "Plan your days in advance",
-                "DESCRIPTION": "Use meal plans to outline future meals and reduce decision fatigue before hunger drives the choice."
+                "TITLE": "Weekly menu",
+                "DESCRIPTION": "Choose a day for each meal."
             },
             "SHOPPING_LISTS": {
-                "KICKER": "Shopping",
-                "TITLE": "Turn plans into shopping lists",
-                "DESCRIPTION": "Move from planned meals to ingredient lists so execution is easier outside the app too."
+                "TITLE": "Shopping list",
+                "DESCRIPTION": "Bring ingredients from your plan together."
             },
             "GOALS": {
-                "KICKER": "Goals",
-                "TITLE": "Keep targets connected to behavior",
-                "DESCRIPTION": "Tie calorie and nutrition targets to actual routines instead of treating them like static numbers."
+                "TITLE": "Goals",
+                "DESCRIPTION": "Compare planned meals with your own targets."
             },
             "STATISTICS": {
-                "KICKER": "Statistics",
-                "TITLE": "Visual nutrition analytics",
-                "DESCRIPTION": "See calorie, macro, and distribution charts that make weekly patterns easier to understand."
+                "TITLE": "Nutrition trends",
+                "DESCRIPTION": "Compare daily calories and macros."
             },
             "BODY_HISTORY": {
-                "KICKER": "Body metrics",
-                "TITLE": "Weight and waist trends",
-                "DESCRIPTION": "Track body changes alongside food data to compare behavior with longer-term physical outcomes."
+                "TITLE": "Weight and waist",
+                "DESCRIPTION": "Follow each measurement on its own chart."
             },
             "WEEKLY_CHECKINS": {
-                "KICKER": "Review",
-                "TITLE": "Review your week",
-                "DESCRIPTION": "Review your records and add a note about what you want to change next week."
+                "TITLE": "Weekly review",
+                "DESCRIPTION": "Note what you noticed and what to try next."
             },
             "FASTING": {
-                "KICKER": "Fasting",
-                "TITLE": "Dedicated fasting routine",
-                "DESCRIPTION": "Run fasting timers and supporting screens without forcing the feature into the standard meal log."
+                "TITLE": "Fasting timer",
+                "DESCRIPTION": "Record start and end times."
             },
             "CYCLE_TRACKING": {
-                "KICKER": "Cycle tracking",
-                "TITLE": "Cycle-aware tracking",
-                "DESCRIPTION": "Track cycle data in the same product so nutrition, body signals, and timing are easier to compare."
+                "TITLE": "Cycle calendar",
+                "DESCRIPTION": "Keep track of dates and notes."
             },
             "PREMIUM_AI": {
-                "KICKER": "Premium",
-                "TITLE": "Premium and AI-assisted tools",
-                "DESCRIPTION": "Unlock advanced features and guided flows when you need more automation or deeper support."
+                "TITLE": "Premium recognition",
+                "DESCRIPTION": "Review foods and portions before saving."
             },
             "LESSONS": {
-                "KICKER": "Lessons",
-                "TITLE": "Built-in learning content",
-                "DESCRIPTION": "Use lessons to turn the app into an ongoing education tool, not just a place to store entries."
+                "TITLE": "Lessons",
+                "DESCRIPTION": "Read short guides to nutrition."
             },
             "GAMIFICATION": {
-                "KICKER": "Gamification",
-                "TITLE": "Progress that feels rewarding",
-                "DESCRIPTION": "Streaks and game-like progress cues can help users stay engaged between visible body changes."
+                "TITLE": "Achievements",
+                "DESCRIPTION": "See the milestones you’ve reached."
             },
             "PROFILE_SYNC": {
-                "KICKER": "Account",
-                "TITLE": "A synced personal workspace",
-                "DESCRIPTION": "Keep your profile, history, and progress together so the system grows more useful over time."
+                "TITLE": "One account",
+                "DESCRIPTION": "Start on your phone and continue on your computer."
             }
         }
     },
     "LANDING_DIETOLOGIST": {
-        "EYEBROW": "With a nutrition professional",
-        "TITLE": "Work with a specialist in the same space as your diary",
-        "SUBTITLE": "Invite a nutrition professional by email, share only the categories you choose, and keep meals, progress, and body metrics in one routine instead of sending manual reports.",
-        "REGISTER": "Create account",
-        "LOGIN": "Sign in",
-        "STEPS": {
-            "INVITE": {
-                "TITLE": "Invite by email",
-                "TEXT": "Connect a nutrition professional from your profile without moving the conversation into separate spreadsheets or chat threads."
-            },
-            "SHARE": {
-                "TITLE": "Share selected diary data",
-                "TEXT": "Meals, nutrition statistics, weight, waist, goals, hydration, and fasting access can be enabled only when you want them visible."
-            },
-            "ADJUST": {
-                "TITLE": "Keep control over access",
-                "TEXT": "Update permissions later, cancel a pending invite, or disconnect the relationship if your routine changes."
-            }
-        },
+        "TITLE": "Share your diary with your dietitian",
+        "SUBTITLE": "Invite your dietitian by email. Choose which data to share and revoke access at any time.",
+        "LINK": "How sharing works",
         "CARD": {
-            "BADGE": "Shared workspace preview",
-            "TITLE": "Nutrition professional collaboration, with scoped access",
-            "STATUS": "Access managed by you",
-            "TEXT": "The nutrition professional flow is built around explicit permissions, so shared care can happen inside the app without exposing everything by default.",
-            "PERMISSIONS": "Examples of shareable categories"
-        },
-        "PERMISSIONS": {
-            "MEALS": "Meals and food diary",
-            "STATISTICS": "Calories and nutrition statistics",
-            "WEIGHT": "Weight history",
-            "GOALS": "Nutrition goals",
-            "FASTING": "Fasting data"
-        },
-        "NOTE": "You decide which data categories are visible to the nutrition professional, and can revise access later."
+            "TITLE": "Sharing with your dietitian"
+        }
     },
     "LANDING_PREVIEW_TOUR": {
         "PREVIEW": {
-            "EYEBROW": "Product tour",
-            "TITLE": "See your day at a glance",
-            "SUBTITLE": "Explore a sample day with meals, nutrition totals and a weekly chart. The demo does not change your personal diary.",
+            "TITLE": "See a sample day",
+            "SUBTITLE": "Explore the chart and five meals.",
             "BLOCKS": {
-                "MEALS": {
-                    "EYEBROW": "Meals",
-                    "TITLE": "Preview today in one list",
-                    "SUBTITLE": "Add products and recipes to sketch your day before you log."
-                },
                 "SUMMARY": {
-                    "EYEBROW": "Overview",
-                    "TITLE": "See how the day unfolded",
-                    "SUBTITLE": "Choose a meal in the list to see your calorie and nutrient totals up to that point."
-                },
-                "NUTRITION": {
-                    "EYEBROW": "Nutrition",
-                    "TITLE": "Tune your macros",
-                    "SUBTITLE": "Trends and distributions show how protein, fats, and carbs split."
-                },
-                "BODY": {
-                    "EYEBROW": "Body",
-                    "TITLE": "Follow body metrics",
-                    "SUBTITLE": "Weight and waist charts highlight long-term progress."
+                    "SUBTITLE": "Select a meal to see your totals at that point in the day."
                 }
             },
-            "CALORIES": "Calories",
-            "WEIGHT": "Weight",
-            "TREND": "Trend",
-            "MEAL": "Meal",
-            "PROGRESS": "Progress"
+            "GOAL": "Goal {{goal}} kcal"
         },
         "TOUR": {
-            "EYEBROW": "Product tour",
-            "TITLE": "Products, recipes and quick add",
-            "SUBTITLE": "Pick items you eat often and drop them into a quick drawer before logging a meal.",
-            "PRODUCTS": "Products",
-            "RECIPES": "Recipes",
-            "CATALOG_TITLE": "Build a meal from familiar products and recipes",
-            "CATALOG_SUBTITLE": "Keep your usual cards close so you can sketch a future meal quickly instead of bouncing between separate screens.",
-            "DRAFT_EYEBROW": "Quick draft",
-            "DRAFT_TITLE": "Assemble the meal first, save it in one step later",
-            "DRAFT_SUBTITLE": "Add products and recipes into one shared draft, adjust the mix before logging, and keep the final meal in one clear flow.",
-            "DRAFT_PILL_ONE": "Products and recipes in one draft",
-            "DRAFT_PILL_TWO": "Reuse common items without manual re-entry",
-            "DRAFT_NOTE": "This makes it easier to sketch routine breakfasts, snacks, and day-ahead plans without losing context between the library and the diary.",
-            "DRAWER_HINT": "Preview: edit and save actions unlock after you sign up."
+            "TITLE": "Build a meal",
+            "SUBTITLE": "Add foods and recipes to the draft to see how the totals change.",
+            "DRAWER_HINT": "Try different combinations here. Sign in to save your own meals."
         },
         "PREVIEW_DATA": {
             "DAY_FOODS": {
@@ -326,35 +226,37 @@
             }
         }
     },
-    "LANDING_STEPS": {
-        "EYEBROW": "How it works",
-        "TITLE": "Three steps to a clearer nutrition system",
-        "SUBTITLE": "Start with familiar meals, then add goals, plans, and progress review.",
-        "STEP1": {
-            "TITLE": "Create your account",
-            "TEXT": "Set up your personal workspace so your diary, goals, and history stay saved over time."
-        },
-        "STEP2": {
-            "TITLE": "Log and plan meals",
-            "TEXT": "Add foods, recipes, breakfast, lunch, dinner, and snacks, then build future days before they happen."
-        },
-        "STEP3": {
-            "TITLE": "Compare nutrition with progress",
-            "TEXT": "Review calories, macros, weight, waist, fasting, and weekly trends in one context."
-        }
-    },
     "LANDING_CTA": {
-        "TITLE": "Start with a food diary and build your full nutrition routine around it",
-        "SUBTITLE": "Create an account to log food, see calories and macros, plan nutrition, and track progress without separate spreadsheets or notes.",
-        "REGISTER": "Register",
-        "LOGIN": "Login"
+        "TITLE": "Log your first meal",
+        "SUBTITLE": "Create a free diary to save meals and revisit them on any device.",
+        "REGISTER": "Start for free",
+        "LOGIN": "Sign in"
     },
     "LANDING_FAQ": {
-        "EYEBROW": "FAQ",
-        "TITLE": "Questions before you start",
-        "SUBTITLE": "Free features, devices, editing and data sharing.",
-        "DETAIL_LINK": "Read the detailed Food Diary page",
-        "GUIDES_TITLE": "Explore dedicated pages for key nutrition use cases",
+        "TITLE": "Common questions",
+        "GUIDES_TITLE": "Explore all features",
+        "TOPICS": {
+            "DIARY": "Diary",
+            "FOOD_DIARY": "Food diary",
+            "MEAL_TRACKER": "Meal tracker",
+            "FOOD_LOG": "Food log and notes",
+            "INTERMITTENT_FASTING": "Fasting timer",
+            "NUTRIENTS": "Nutrition",
+            "CALORIE_COUNTER": "Calorie counter",
+            "MACRO_TRACKER": "Macro tracker",
+            "PROTEIN_TRACKER": "Protein per serving",
+            "NUTRITION_TRACKER": "Daily totals",
+            "PLANNING": "Meal planning",
+            "NUTRITION_PLANNER": "Daily meal plan",
+            "MEAL_PLANNER": "Weekly menu",
+            "MEAL_PREP_PLANNER": "Meal prep",
+            "SHOPPING_LIST_FOR_MEAL_PLANNING": "Shopping list",
+            "PROGRESS": "Progress",
+            "WEIGHT_TRACKER": "Weight log",
+            "BODY_PROGRESS_TRACKER": "Weight and waist",
+            "WEIGHT_LOSS_APP": "Meals and weight",
+            "DIETOLOGIST_COLLABORATION": "Dietitian access"
+        },
         "ITEMS": {
             "APP_SCOPE": {
                 "QUESTION": "What can I use for free?",
@@ -378,7 +280,7 @@
             },
             "SAFETY": {
                 "QUESTION": "Does Food Diary provide medical advice?",
-                "ANSWER": "No. It records nutrition and progress data. It does not diagnose conditions, prescribe a diet or guarantee weight loss."
+                "ANSWER": "No. The diary helps you track meals and changes in weight. Ask a healthcare professional about your health."
             }
         }
     }

@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +8,7 @@ import { firstValueFrom, map } from 'rxjs';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { AuthService } from '../../../../services/auth.service';
+import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
@@ -20,6 +22,7 @@ import { PublicNutritionComponent } from '../../components/public-nutrition/publ
 import { PublicStepsComponent } from '../../components/public-steps/public-steps';
 import { recipeImages } from '../../lib/public-recipe.utils';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
+import { recipeIllustration } from '../../lib/recipe-illustration';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 import type { PublicRecipePageData } from '../../resolvers/public-recipe.resolver';
 
@@ -45,6 +48,7 @@ type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' | 'report' };
 })
 export class PublicRecipeDetailComponent {
     protected readonly shopping = inject(ShoppingListAddFacade);
+    private readonly location = inject(Location);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly facade = inject(PublicRecipesFacade);
@@ -69,10 +73,19 @@ export class PublicRecipeDetailComponent {
     private closeQrDialog?: () => void;
     private readonly activeAction = signal<RecipeAction | null>(null);
     protected readonly seo = input.required<PublicRecipePageData>();
+    protected readonly guest = computed(() => !this.auth.isAuthenticated());
     protected readonly recipe = computed(() => this.seo().recipe);
     protected readonly recipeDetail = computed(() => {
         const recipe = this.recipe();
-        return recipe === null ? null : { recipe, images: recipeImages(recipe), categoryKey: recipeCategoryKey(recipe.category) };
+        return recipe === null
+            ? null
+            : {
+                  recipe,
+                  images: recipeImages(recipe),
+                  illustration: recipeIllustration(recipe.category, recipe.id),
+                  categoryKey: recipeCategoryKey(recipe.category),
+                  path: this.router.url.replace(/#.*$/u, ''),
+              };
     });
     protected readonly saved = signal(false);
     protected readonly busy = computed(() => this.activeAction()?.recipe === this.recipe());
@@ -86,7 +99,9 @@ export class PublicRecipeDetailComponent {
         }
         return (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
     });
-    protected readonly recipeLanguageKey = computed(() => (this.recipe()?.language === 'ru' ? 'RECIPE_LANGUAGE.RU' : 'RECIPE_LANGUAGE.EN'));
+    protected readonly recipeLanguageKey = computed(() =>
+        this.recipe()?.language === 'ru' ? 'PUBLIC_RECIPES.CATALOG_UI.ORIGINAL_RU' : 'PUBLIC_RECIPES.CATALOG_UI.ORIGINAL_EN',
+    );
     protected readonly saveLabelKey = computed(() => (this.saved() ? 'PUBLIC_RECIPES.SAVED' : 'PUBLIC_RECIPES.SAVE'));
     protected readonly unavailableTitleKey = computed(() =>
         this.seo().error === 'error' ? 'PUBLIC_RECIPES.ERROR' : 'PUBLIC_RECIPES.NOT_FOUND',
@@ -136,7 +151,18 @@ export class PublicRecipeDetailComponent {
     }
 
     protected async backToCatalogAsync(): Promise<void> {
-        await this.router.navigate(['/explore'], { queryParamsHandling: 'preserve' });
+        const catalog = this.guest() && this.language() === 'ru' ? '/ru/explore' : '/explore';
+        const state = this.location.getState();
+        if (this.guest() && isRecord(state) && isRecord(state['catalogQuery'])) {
+            const queryParams = { ...state['catalogQuery'] };
+            const locale = state['catalogLocale'];
+            if ((locale === 'ru' || locale === 'en') && locale !== this.language() && queryParams['language'] === undefined) {
+                queryParams['language'] = locale;
+            }
+            await this.router.navigate([catalog], { queryParams });
+            return;
+        }
+        await this.router.navigate([catalog], { queryParamsHandling: 'preserve' });
     }
 
     protected async actAsync(kind: RecipeAction['kind']): Promise<void> {

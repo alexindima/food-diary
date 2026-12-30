@@ -10,8 +10,8 @@ export type LandingFaqItem = {
 };
 
 export type LandingFaqGuide = {
-    path: string;
-    labelKey: string;
+    titleKey: string;
+    links: ReadonlyArray<{ path: string; labelKey: string }>;
 };
 
 @Component({
@@ -29,6 +29,9 @@ export class LandingFaqComponent {
     protected readonly localizedGuides = computed(() => {
         this.router.lastSuccessfulNavigation();
         const locale = publicSiteLocale(this.router.url);
-        return this.guides().map(item => ({ ...item, localizedPath: localizedPublicPath(item.path, locale) }));
+        return this.guides().map(group => ({
+            titleKey: group.titleKey,
+            links: group.links.map(link => ({ labelKey: link.labelKey, path: localizedPublicPath(link.path, locale) })),
+        }));
     });
 }

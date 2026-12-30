@@ -71,7 +71,7 @@ it('links the brand home and keeps guest controls out of the authenticated shell
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('nav')).toBeNull();
 });
-it('uses the selected locale for marketing links while preserving the shared catalog route', async () => {
+it('uses the selected locale for marketing links and the catalog route', async () => {
     const fixture = create();
     TestBed.inject(TranslateService).use('ru');
     await fixture.whenStable();
@@ -79,8 +79,14 @@ it('uses the selected locale for marketing links while preserving the shared cat
 
     const navigation = fixture.nativeElement as HTMLElement;
     expect(navigation.querySelector('.brand')?.getAttribute('href')).toBe('/ru');
-    expect(navigation.querySelector('.desktop-links a:last-child')?.getAttribute('href')).toBe('/ru/food-diary');
-    expect(navigation.querySelector('.desktop-links a:first-child')?.getAttribute('href')).toBe('/explore');
+    expect(Array.from(navigation.querySelectorAll('.desktop-links a'), link => link.getAttribute('href'))).toEqual([
+        '/ru/food-diary',
+        '/ru/meal-planner',
+        '/ru/explore',
+        '/ru/ai-calorie-tracker',
+        '/ru/pricing',
+        '/ru/about',
+    ]);
 });
 it('changes language through shared localization and loads the current route translations', async () => {
     const fixture = create();
@@ -138,17 +144,16 @@ it('closes appearance settings when its navigation owner is destroyed', async ()
     fixture.destroy();
     expect(document.querySelector(APPEARANCE_DIALOG)).toBeNull();
 });
-it('keeps catalog, about and sign in available in the mobile menu', () => {
+it('keeps sign in visible outside the mobile menu and all six links inside it', () => {
     const fixture = create();
+    click(fixture.nativeElement as HTMLElement, '.login button');
+    expect(dialog.openAsync).toHaveBeenCalledWith(expect.objectContaining({ mode: 'login', returnUrl: TestBed.inject(Router).url }));
     click(fixture.nativeElement as HTMLElement, '.mobile-menu button');
     fixture.detectChanges();
     const document = TestBed.inject(DOCUMENT);
     const links = fixture.debugElement
         .queryAll(By.directive(FdUiMenuItemComponent))
         .map(element => element.injector.get(FdUiMenuItemComponent).routerLink());
-    expect(links).toContain('/explore');
-    expect(links).toContain('/food-diary');
-    const items = Array.from(document.querySelectorAll<HTMLButtonElement>('fd-ui-menu-item button'));
-    items.at(-1)?.click();
-    expect(dialog.openAsync).toHaveBeenCalledWith(expect.objectContaining({ mode: 'login', returnUrl: TestBed.inject(Router).url }));
+    expect(links.filter(Boolean)).toEqual(['/food-diary', '/meal-planner', '/explore', '/ai-calorie-tracker', '/pricing', '/about']);
+    expect(document.querySelector('fd-ui-menu-item:last-child button')?.textContent).toContain('PUBLIC_RECIPES.THEME');
 });

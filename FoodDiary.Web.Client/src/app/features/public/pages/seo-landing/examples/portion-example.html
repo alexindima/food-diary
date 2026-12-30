@@ -1,0 +1,60 @@
+@let meal = food();
+@let error = invalid() ? ('SEO_PAGE.WEIGHT_HINT' | translate) : null;
+<div class="row fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xs">
+    <strong>{{ meal.name | translate }}</strong>
+    @if (recipe() === 'yogurt') {
+        <fd-ui-checkbox [id]="granolaId" [checked]="withGranola()" (checkedChange)="withGranola.set($event)">{{
+            'SEO_PAGE.ADD_GRANOLA' | translate
+        }}</fd-ui-checkbox>
+    } @else {
+        <div class="quantity fd-row fd-align-center" [class.manual]="calculator()">
+            <fd-ui-button
+                icon="remove"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'SEO_PAGE.LESS' | translate"
+                [disabled]="minimum()"
+                [disabledReason]="error ?? ('SEO_PAGE.MIN' | translate)"
+                (click)="adjust(-1)"
+            />
+            @if (calculator()) {
+                <fd-ui-input
+                    type="number"
+                    inputMode="numeric"
+                    [step]="1"
+                    [formField]="weight"
+                    [error]="error"
+                    [ariaLabel]="'SEO_PAGE.WEIGHT_GRAMS' | translate"
+                    [suffixText]="'SEO_PAGE.G' | translate"
+                />
+            } @else {
+                <output
+                    >{{ batch() ? portions() : meal.grams }} {{ (batch() ? 'SEO_PAGE.PORTION_UNIT' : 'SEO_PAGE.G') | translate }}</output
+                >
+            }
+            <fd-ui-button
+                icon="add"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'SEO_PAGE.MORE' | translate"
+                [disabled]="maximum()"
+                [disabledReason]="error ?? ('SEO_PAGE.MAX' | translate)"
+                (click)="adjust(1)"
+            />
+        </div>
+    }
+</div>
+<div aria-live="polite" aria-atomic="true">
+    @if (invalid()) {
+        <fd-ui-button class="reset" variant="secondary" fill="text" (click)="resetGrams()">{{
+            'SEO_PAGE.RESET_WEIGHT' | translate
+        }}</fd-ui-button>
+    } @else {
+        <fd-portion-result [meal]="meal" [recipe]="recipe()" [portions]="portions()" [withGranola]="withGranola()" />
+    }
+</div>
+<div class="photos fd-row fd-gap-xs">
+    @for (photo of photos(); track photo) {
+        <div class="photo"><img alt="" fill priority sizes="(max-width: 800px) 90vw, 40vw" [ngSrc]="photo" /></div>
+    }
+</div>

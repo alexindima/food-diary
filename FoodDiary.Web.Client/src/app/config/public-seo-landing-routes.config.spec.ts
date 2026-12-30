@@ -19,16 +19,28 @@ describe('public SEO landing routes config', () => {
     });
 
     it('keeps route paths, labels, and related links in sync', () => {
-        const routePaths = new Set(PUBLIC_SEO_LANDING_ROUTES.map(route => route.path));
+        const routePaths = new Set<string>(PUBLIC_SEO_LANDING_ROUTES.map(route => route.path));
 
         expect(routePaths.size).toBe(PUBLIC_SEO_LANDING_ROUTES.length);
 
+        const minRelated = 3;
+        const maxRelated = 4;
+        const inbound = new Set<string>();
         for (const route of PUBLIC_SEO_LANDING_ROUTES) {
             expect(SEO_PAGE_LABEL_KEYS[route.path]).toBe(route.titleKey);
 
+            expect(route.relatedPaths.length).toBeGreaterThanOrEqual(minRelated);
+            expect(route.relatedPaths.length).toBeLessThanOrEqual(maxRelated);
+            expect(new Set(route.relatedPaths).size).toBe(route.relatedPaths.length);
             for (const relatedPath of route.relatedPaths) {
-                expect(routePaths.has(relatedPath)).toBe(true);
+                expect(relatedPath).not.toBe(route.path);
+                expect(SEO_PAGE_LABEL_KEYS[relatedPath]).toBeTruthy();
+                expect(relatedPath === 'explore' || isPublicMarketingPath(`/${relatedPath}`)).toBe(true);
+                inbound.add(relatedPath);
             }
+        }
+        for (const path of [...routePaths, 'explore']) {
+            expect(inbound.has(path), path).toBe(true);
         }
     });
 

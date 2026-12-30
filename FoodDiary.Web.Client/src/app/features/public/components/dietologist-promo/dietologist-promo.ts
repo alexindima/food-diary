@@ -1,25 +1,21 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
-import type { PublicAuthMode } from '../../lib/public-auth-dialog.service';
-import { PublicAuthNavigationService } from '../../lib/public-auth-navigation.service';
-import { DIETOLOGIST_PROMO_PERMISSIONS, DIETOLOGIST_PROMO_WORKFLOW_STEPS } from './dietologist-promo.config';
+import { localizedPublicPath, publicSiteLocale } from '../../../../config/public-site-paths';
 
 @Component({
     selector: 'fd-dietologist-promo',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
+    imports: [TranslatePipe, FdUiIconComponent, RouterLink],
     templateUrl: './dietologist-promo.html',
     styleUrl: './dietologist-promo.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DietologistPromoComponent {
-    private readonly authNavigationService = inject(PublicAuthNavigationService);
-
-    protected readonly workflowSteps = DIETOLOGIST_PROMO_WORKFLOW_STEPS;
-    protected readonly permissions = DIETOLOGIST_PROMO_PERMISSIONS;
-
-    protected async navigateToAuthAsync(mode: PublicAuthMode): Promise<void> {
-        await this.authNavigationService.navigateAsync(mode);
-    }
+    private readonly router = inject(Router);
+    protected readonly sharingPath = computed(() => {
+        this.router.lastSuccessfulNavigation();
+        return localizedPublicPath('/dietologist-collaboration', publicSiteLocale(this.router.url));
+    });
 }

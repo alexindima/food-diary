@@ -1,0 +1,30 @@
+@let g = 'SEO_PAGE.G' | translate;
+<output aria-live="polite" aria-atomic="true" class="fd-row fd-align-center fd-wrap fd-gap-xs fd-justify-between">
+    <span>{{ 'PUBLIC_PAGES.AI.WEIGHT' | translate }} · {{ result().grams }} {{ g }}</span>
+    <b>{{ result().calories }} {{ 'SEO_PAGE.KCAL' | translate }}</b>
+</output>
+<fd-ui-checkbox [id]="dressingId" [checked]="dressing()" (checkedChange)="dressing.set($event)">
+    {{ 'PUBLIC_PAGES.AI.DRESSING' | translate }}
+</fd-ui-checkbox>
+@if (method() === 'FIRST') {
+    <div class="photo">
+        <img alt="" fill priority sizes="(max-width: 800px) 90vw, 40vw" [ngSrc]="`assets/images/stubs/${photo()}-photo.webp`" />
+    </div>
+}
+<div class="detail" aria-live="polite" aria-atomic="true">
+    <strong>{{ `${selection()}.TITLE` | translate }}</strong>
+    <p>{{ `${selection()}.TEXT` | translate }}</p>
+</div>
+
+<div class="recognized">
+    @for (row of recognized(); track row.key) {
+        <span
+            >{{ row.key | translate }} <b>{{ row.grams }} {{ g }}</b></span
+        >
+    }
+    @if (dressing()) {
+        <span
+            >{{ 'PUBLIC_PAGES.AI.OIL' | translate }} <b>{{ oilGrams }} {{ g }}</b></span
+        >
+    }
+</div>

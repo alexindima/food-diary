@@ -33,7 +33,9 @@ const publicSeoLanding = (
     path: localizedPublicPath(`/${path}`, locale).slice(1),
     canActivate: [publicSiteLocaleGuard],
     loadComponent: async (): Promise<Type<unknown>> =>
-        import('./features/public/pages/seo-landing/seo-landing-page/seo-landing-page').then(m => m.SeoLandingPageComponent),
+        path === 'meal-planner'
+            ? import('./features/public/pages/seo-landing/meal-planner/meal-planner-page').then(m => m.MealPlannerPageComponent)
+            : import('./features/public/pages/seo-landing/seo-landing-page/seo-landing-page').then(m => m.SeoLandingPageComponent),
     data: {
         shell: 'public',
         seo: {
@@ -65,6 +67,9 @@ const publicInformationRoutes = (locale: PublicSiteLocale): Routes =>
             seo: { titleKey: `${page.baseKey}.TITLE`, descriptionKey: `${page.baseKey}.DESCRIPTION` },
         },
     }));
+
+// Nginx serves these localized documents for misses without rendering arbitrary URLs.
+export const STATIC_NOT_FOUND_PATHS = ['404', 'ru/404'] as const;
 
 const configuredRoutes: Routes = [
     {
@@ -114,6 +119,12 @@ const configuredRoutes: Routes = [
         canActivate: [authGuard],
         loadChildren: async () => import('./features/recipes/recipe.routes'),
         data: { seo: privatePageSeo('SEO.RECIPES') },
+    },
+    {
+        path: 'ru/explore',
+        pathMatch: 'full',
+        loadChildren: async () => import('./features/recipes/public-recipe.routes'),
+        data: { seo: { titleKey: 'PUBLIC_RECIPES.CATALOG', descriptionKey: 'PUBLIC_RECIPES.SUBTITLE' } },
     },
     {
         path: 'explore',
@@ -245,14 +256,14 @@ const configuredRoutes: Routes = [
         path: localizedPublicPath(REFUND_POLICY_PATH, locale).slice(1),
         canActivate: [publicSiteLocaleGuard],
         loadComponent: async () => import('./features/public/pages/refund-policy/refund-policy').then(m => m.RefundPolicyComponent),
-        data: { shell: 'public', seo: { titleKey: 'REFUND_POLICY.TITLE', descriptionKey: 'REFUND_POLICY.DESCRIPTION' } },
+        data: { shell: 'public', seo: { titleKey: 'REFUND_POLICY.TITLE', descriptionKey: 'REFUND_POLICY.SUMMARY' } },
     })),
-    {
-        path: '**',
+    ...[...STATIC_NOT_FOUND_PATHS, '**'].map((path): Route => ({
+        path,
         canActivate: [publicSiteLocaleGuard],
         loadComponent: async () => import('./features/public/pages/not-found/not-found').then(m => m.NotFoundComponent),
         data: { shell: 'public', seo: { titleKey: 'SEO.NOT_FOUND', noIndex: true } },
-    },
+    })),
 ];
 
 export const routes: Routes = requireSessionForGuardedRoutes(configuredRoutes, [authGuard, dietologistGuard]);

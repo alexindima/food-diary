@@ -4,20 +4,31 @@ import { Meta, Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 
 import { environment } from '../../environments/environment';
+import { publicPageType, publicPreviewImage } from '../config/public-sharing';
 import { isPublicMarketingPath, localizedPublicPath, stripPublicLocale, stripQueryAndFragment } from '../config/public-site-paths';
+import { recipeCatalogSeo } from '../config/recipe-catalog-seo';
 import { resolveTranslateLanguage } from '../shared/i18n/translate-language.utils';
 
 const DEFAULT_TITLE = 'Food Diary';
-const PUBLIC_PREVIEW_IMAGE_PATH = '/assets/images/seo/food-diary-meal-tracking.png';
 const DEFAULT_SITE_URLS = {
     en: 'https://fooddiary.club',
     ru: 'https://fooddiary.club/ru',
 } as const;
 const STRUCTURED_DATA_SELECTOR = 'script[data-seo-structured-data="app"]';
+const unavailableTitles = new Set(['SEO.NOT_FOUND', 'PUBLIC_RECIPES.NOT_FOUND', 'PUBLIC_RECIPES.ERROR']);
 const ROOT_PATHS = new Set(['', '/']);
+
+type PageMetadata = {
+    pageTitle: string;
+    description: string;
+    currentUrl: string;
+    imageUrl: string;
+    locale: string;
+};
 
 type SoftwareApplicationStructuredData = {
     '@type': 'SoftwareApplication';
+    '@id': string;
     name: string;
     applicationCategory: string;
     operatingSystem: string;
@@ -25,7 +36,7 @@ type SoftwareApplicationStructuredData = {
     description: string;
     inLanguage: string;
     featureList?: string[];
-    offers: {
+    offers?: {
         '@type': 'Offer';
         price: string;
         priceCurrency: string;
@@ -57,13 +68,28 @@ export class SeoService {
 
     public update(data: SeoData): void {
         const currentSiteUrl = this.getCurrentSiteUrl();
-        const pageTitle = this.getPageTitle(data);
+        const catalog = recipeCatalogSeo(data.path);
+        const pageTitle = this.getPageTitle(data, catalog?.page);
         const description = this.getDescription(data);
-        const isPublicPage = isPublicMarketingPath(data.path ?? this.document.location.pathname);
-        const defaultImagePath = isPublicPage ? PUBLIC_PREVIEW_IMAGE_PATH : '/assets/pwa/icon-512x512.png';
+        const path = data.path ?? this.document.location.pathname;
+        const isPublicPage = catalog !== null || isPublicMarketingPath(path);
+        const defaultImagePath = isPublicPage ? publicPreviewImage(path) : '/assets/pwa/icon-512x512.png';
         const imageUrl = data.imageUrl ?? `${currentSiteUrl}${defaultImagePath}`;
-        const currentUrl = this.buildSiteUrl(currentSiteUrl, data.path);
+        const currentUrl = catalog === null ? this.buildSiteUrl(currentSiteUrl, data.path) : currentSiteUrl + catalog.canonical;
 
+        const page = {
+            pageTitle,
+            description,
+            imageUrl,
+            currentUrl,
+            locale: this.getOpenGraphLocale(data.recipeStructuredData?.['inLanguage']),
+        };
+        this.updateSocialTags(page, isPublicPage || data.imageUrl !== undefined);
+        this.updatePageLinks(data, page, catalog);
+    }
+
+    private updateSocialTags(page: PageMetadata, largeImage: boolean): void {
+        const { pageTitle, description, currentUrl, imageUrl } = page;
         this.title.setTitle(pageTitle);
 
         this.meta.updateTag({ name: 'description', content: description });
@@ -73,29 +99,46 @@ export class SeoService {
         this.meta.updateTag({ property: 'og:image', content: imageUrl });
         this.meta.updateTag({ property: 'og:type', content: 'website' });
         this.meta.updateTag({ property: 'og:site_name', content: DEFAULT_TITLE });
-        this.meta.updateTag({ property: 'og:locale', content: this.getOpenGraphLocale() });
+        this.meta.updateTag({ property: 'og:locale', content: page.locale });
 
         this.meta.updateTag({
             name: 'twitter:card',
-            content: isPublicPage || data.imageUrl !== undefined ? 'summary_large_image' : 'summary',
+            content: largeImage ? 'summary_large_image' : 'summary',
         });
         this.meta.updateTag({ name: 'twitter:title', content: pageTitle });
         this.meta.updateTag({ name: 'twitter:description', content: description });
         this.meta.updateTag({ name: 'twitter:image', content: imageUrl });
+    }
 
-        this.updateCanonical(currentUrl);
-        this.updateAlternateLinks(data.path);
-        this.updateStructuredData(pageTitle, description, currentUrl, { ...data, imageUrl });
+    private updatePageLinks(data: SeoData, page: PageMetadata, catalog: ReturnType<typeof recipeCatalogSeo>): void {
+        const { pageTitle, description, currentUrl, imageUrl } = page;
+        // The two languages can have different recipe counts and page ranges.
+        this.updateAlternateLinks(data.path, catalog?.page === 1 && !catalog.filtered);
+        if (unavailableTitles.has(data.titleKey ?? '')) {
+            this.document.querySelector('link[rel="canonical"]')?.remove();
+            this.document.querySelector(STRUCTURED_DATA_SELECTOR)?.remove();
+        } else {
+            this.updateCanonical(currentUrl);
+            this.updateStructuredData(pageTitle, description, currentUrl, { ...data, imageUrl });
+        }
 
         if (data.noIndex === true) {
             this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+        } else if (catalog?.filtered === true) {
+            this.meta.updateTag({ name: 'robots', content: 'noindex, follow' });
         } else {
             this.meta.removeTag('name="robots"');
         }
     }
 
-    private getPageTitle(data: SeoData): string {
+    private getPageTitle(data: SeoData, catalogPage = 1): string {
         const title = data.title ?? (data.titleKey === null || data.titleKey === undefined ? '' : this.translate.instant(data.titleKey));
+        if (catalogPage > 1) {
+            return `${title} · ${this.translate.instant('PUBLIC_RECIPES.CATALOG_UI.PAGE_NUMBER', { page: catalogPage })} | ${DEFAULT_TITLE}`;
+        }
+        if (title.includes(DEFAULT_TITLE)) {
+            return title;
+        }
         return title.length > 0 ? `${title} | ${DEFAULT_TITLE}` : DEFAULT_TITLE;
     }
 
@@ -134,7 +177,10 @@ export class SeoService {
         return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
     }
 
-    private getOpenGraphLocale(): string {
+    private getOpenGraphLocale(language: unknown): string {
+        if (language === 'ru' || language === 'en') {
+            return language === 'ru' ? 'ru_RU' : 'en_US';
+        }
         const currentLang = resolveTranslateLanguage(this.translate).toLowerCase();
         return currentLang === 'ru' ? 'ru_RU' : 'en_US';
     }
@@ -149,11 +195,11 @@ export class SeoService {
         link.setAttribute('href', url);
     }
 
-    private updateAlternateLinks(path?: string): void {
+    private updateAlternateLinks(path?: string, catalogHome = false): void {
         this.document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => {
             link.remove();
         });
-        if (!isPublicMarketingPath(path ?? '/')) {
+        if (!catalogHome && !isPublicMarketingPath(path ?? '/')) {
             return;
         }
         const alternates = [
@@ -180,6 +226,49 @@ export class SeoService {
             this.document.head.appendChild(script);
         }
 
+        const structuredData =
+            data.recipeStructuredData === undefined
+                ? this.pageGraph(pageTitle, description, currentUrl, data)
+                : { '@context': 'https://schema.org', ...data.recipeStructuredData, url: currentUrl };
+        script.textContent = JSON.stringify(structuredData).replaceAll('<', '\\u003c');
+    }
+
+    private applicationData(
+        isLandingPage: boolean,
+        description: string,
+        inLanguage: string,
+        featureList?: string[],
+    ): SoftwareApplicationStructuredData {
+        const currentSiteUrl = this.getCurrentSiteUrl();
+        const applicationId = `${currentSiteUrl}/#app`;
+        const softwareApplication: SoftwareApplicationStructuredData = {
+            '@type': 'SoftwareApplication',
+            '@id': applicationId,
+            name: DEFAULT_TITLE,
+            applicationCategory: 'HealthApplication',
+            operatingSystem: 'Web',
+            url: currentSiteUrl,
+            description: isLandingPage ? description : this.getDescription({}),
+            inLanguage,
+        };
+
+        if (isLandingPage) {
+            softwareApplication.offers = {
+                '@type': 'Offer',
+                price: '0',
+                priceCurrency: 'USD',
+                availability: 'https://schema.org/InStock',
+            };
+        }
+
+        if (featureList !== undefined) {
+            softwareApplication.featureList = featureList;
+        }
+
+        return softwareApplication;
+    }
+
+    private pageGraph(pageTitle: string, description: string, currentUrl: string, data: SeoData): Record<string, unknown> {
         const currentSiteUrl = this.getCurrentSiteUrl();
         const inLanguage = resolveTranslateLanguage(this.translate) === 'ru' ? 'ru' : 'en';
         const normalizedPath = stripPublicLocale(data.path ?? this.document.location.pathname);
@@ -190,27 +279,9 @@ export class SeoService {
         const faqEntity = isLandingPage
             ? this.getLandingFaqEntity(currentUrl)
             : this.getStructuredFaqEntity(data.structuredDataBaseKey, data.structuredDataFaqKeys, currentUrl);
-        const softwareApplication: SoftwareApplicationStructuredData = {
-            '@type': 'SoftwareApplication',
-            name: DEFAULT_TITLE,
-            applicationCategory: 'HealthApplication',
-            operatingSystem: 'Web',
-            url: currentUrl,
-            description,
-            inLanguage,
-            offers: {
-                '@type': 'Offer',
-                price: '0',
-                priceCurrency: 'USD',
-                availability: 'https://schema.org/InStock',
-            },
-        };
-
-        if (featureList !== undefined) {
-            softwareApplication.featureList = featureList;
-        }
-
-        const structuredData = {
+        const applicationId = `${currentSiteUrl}/#app`;
+        const describesApp = isLandingPage || featureList !== undefined;
+        return {
             '@context': 'https://schema.org',
             '@graph': [
                 {
@@ -219,9 +290,21 @@ export class SeoService {
                     url: currentSiteUrl,
                     inLanguage,
                 },
-                softwareApplication,
+                ...(describesApp ? [this.applicationData(isLandingPage, description, inLanguage, featureList)] : []),
                 {
-                    '@type': 'WebPage',
+                    '@type': publicPageType(normalizedPath),
+                    ...(describesApp ? { about: { '@id': applicationId } } : {}),
+                    ...(normalizedPath.startsWith('/guides/')
+                        ? {
+                              mainEntity: {
+                                  '@type': 'Article',
+                                  headline: pageTitle,
+                                  image: data.imageUrl,
+                                  inLanguage,
+                                  mainEntityOfPage: currentUrl,
+                              },
+                          }
+                        : {}),
                     name: pageTitle,
                     url: currentUrl,
                     description,
@@ -236,12 +319,6 @@ export class SeoService {
                 ...(faqEntity !== null ? [faqEntity] : []),
             ],
         };
-
-        script.textContent = JSON.stringify(
-            data.recipeStructuredData === undefined
-                ? structuredData
-                : { '@context': 'https://schema.org', ...data.recipeStructuredData, url: currentUrl },
-        ).replaceAll('<', '\\u003c');
     }
 
     private getLandingFeatureList(): string[] {

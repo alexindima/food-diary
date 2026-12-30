@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 132,
+    "selectorUnreferencedComponents": 133,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 261,
+    "componentsWithoutDirectSpecs": 275,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -1607,6 +1607,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.html",
       "specPath": null
+    },
+    {
+      "class": "SeoLandingPageComponent",
+      "selector": "fd-seo-landing-page",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.spec.ts"
     },
     {
       "class": "CatalogPortionComponent",
@@ -8372,6 +8380,43 @@
       "specPath": null
     },
     {
+      "class": "AccessExampleComponent",
+      "selector": "fd-access-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/access-example.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DayExampleComponent",
+      "selector": "fd-day-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "actions",
+          "type": "DayActions",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DietologistPromoComponent",
       "selector": "fd-dietologist-promo",
       "feature": "public",
@@ -8382,6 +8427,62 @@
       ],
       "inputs": [],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "HistoryExampleComponent",
+      "selector": "fd-history-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/history-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "JournalExampleComponent",
+      "selector": "fd-journal-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/journal-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "week",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "LandingDayComponent",
+      "selector": "fd-landing-day",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-day.scss"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "expanded",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -8432,9 +8533,28 @@
       ],
       "inputs": [
         {
-          "name": "heading",
-          "type": "string",
+          "name": "page",
+          "type": "keyof typeof topics",
           "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealPlannerDemoComponent",
+      "selector": "fd-meal-planner-demo",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-demo.scss"
+      ],
+      "inputs": [
+        {
+          "name": "startWithShopping",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -8454,6 +8574,69 @@
       "specPath": null
     },
     {
+      "class": "PortionMacrosComponent",
+      "selector": "fd-portion-macros",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-macros.scss"
+      ],
+      "inputs": [
+        {
+          "name": "recipe",
+          "type": "SampleMeal",
+          "required": true
+        },
+        {
+          "name": "meal",
+          "type": "ReturnType<typeof sampleServing>",
+          "required": true
+        },
+        {
+          "name": "withGranola",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PortionResultComponent",
+      "selector": "fd-portion-result",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/portion-result.scss"
+      ],
+      "inputs": [
+        {
+          "name": "recipe",
+          "type": "SampleMeal",
+          "required": true
+        },
+        {
+          "name": "meal",
+          "type": "ReturnType<typeof sampleServing>",
+          "required": true
+        },
+        {
+          "name": "withGranola",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "portions",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "PrivacyPolicyComponent",
       "selector": "fd-privacy-policy",
       "feature": "public",
@@ -8465,18 +8648,47 @@
       "specPath": null
     },
     {
-      "class": "PublicArticlePageComponent",
-      "selector": "fd-public-article-page",
+      "class": "PublicArticlePreviewComponent",
+      "selector": "fd-public-article-preview",
       "feature": "public",
-      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.html",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.scss"
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-preview.scss"
+      ],
+      "inputs": [
+        {
+          "name": "baseKey",
+          "type": "PublicArticleKey",
+          "required": true
+        },
+        {
+          "name": "preview",
+          "type": "PublicArticlePreview",
+          "required": true
+        },
+        {
+          "name": "prices",
+          "type": "{ monthly: string; yearly: string }",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PublicArticleReadingComponent",
+      "selector": "fd-public-article-reading",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.scss"
       ],
       "inputs": [
         {
           "name": "publicPageKey",
-          "type": "string",
+          "type": "PublicArticleKey",
           "required": true
         }
       ],
@@ -8491,6 +8703,43 @@
       "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-install-instructions.html",
       "stylePaths": [],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "RecipeCalculatorComponent",
+      "selector": "fd-recipe-calculator",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recipe-calculator.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "RecognitionExampleComponent",
+      "selector": "fd-recognition-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/recognition-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "method",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "photo",
+          "type": "string",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -8515,16 +8764,6 @@
         "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-sections/seo-landing-sections.scss"
       ],
       "inputs": [
-        {
-          "name": "audience",
-          "type": "SeoLandingSectionKeys",
-          "required": true
-        },
-        {
-          "name": "features",
-          "type": "SeoLandingSectionKeys",
-          "required": true
-        },
         {
           "name": "steps",
           "type": "SeoLandingSectionKeys",
@@ -8558,11 +8797,6 @@
           "name": "cta",
           "type": "SeoLandingCtaKeys",
           "required": true
-        },
-        {
-          "name": "home",
-          "type": "",
-          "required": false
         }
       ],
       "outputs": [],
@@ -8580,6 +8814,66 @@
       "specPath": null
     },
     {
+      "class": "WindowExampleComponent",
+      "selector": "fd-window-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/window-example.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CatalogIntroComponent",
+      "selector": "fd-public-catalog-intro",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CatalogPagerComponent",
+      "selector": "fd-catalog-pager",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-pager.scss"
+      ],
+      "inputs": [
+        {
+          "name": "page",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "totalPages",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "filters",
+          "type": "CatalogFilters",
+          "required": true
+        },
+        {
+          "name": "appLanguage",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CatalogResultsComponent",
       "selector": "fd-catalog-results",
       "feature": "recipes",
@@ -8589,6 +8883,11 @@
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.scss"
       ],
       "inputs": [
+        {
+          "name": "guest",
+          "type": "",
+          "required": false
+        },
         {
           "name": "results",
           "type": "CatalogResults | null",

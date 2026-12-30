@@ -13,6 +13,21 @@ type FooterFixture = {
 };
 
 describe('Public site footer', () => {
+    it('keeps all footer destinations across public pages', async () => {
+        const { fixture, root } = await renderFooterAsync(false, '/ru?auth=login');
+        const homeLinks = legalLinks(root);
+        const footerLinkCount = 9;
+        expect(homeLinks).toHaveLength(footerLinkCount);
+
+        fixture.componentRef.setInput('path', '/ru/meal-planner/');
+        fixture.detectChanges();
+        expect(legalLinks(root)).toEqual(homeLinks);
+
+        fixture.componentRef.setInput('path', '/ru/nutrition-planner');
+        fixture.detectChanges();
+        expect(legalLinks(root)).toEqual(homeLinks);
+    });
+
     it('keeps public links in the current language and provides the support address', async () => {
         const { fixture, root } = await renderFooterAsync(false, '/ru/pricing');
         expect(legalLinks(root)).toEqual([
@@ -24,6 +39,7 @@ describe('Public site footer', () => {
             '/ru/refund-policy',
             '/ru/guides/how-to-keep-a-food-diary',
             '/ru/guides/calories-in-homemade-meals',
+            '/ru/explore',
         ]);
         const supportLink = root.querySelector('a[href^="mailto:"]');
         expect(supportLink?.getAttribute('href')).toBe(`mailto:${environment.supportEmail}`);
@@ -32,6 +48,7 @@ describe('Public site footer', () => {
 
         fixture.componentRef.setInput('path', '/about');
         fixture.detectChanges();
+        expect(legalLinks(root)).toContain('/explore');
         expect(legalLinks(root)).toContain('/privacy-policy');
         expect(legalLinks(root)).toContain('/refund-policy');
         expect(legalLinks(root)).toContain('/guides/how-to-keep-a-food-diary');

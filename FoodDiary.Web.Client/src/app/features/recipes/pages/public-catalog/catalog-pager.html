@@ -1,0 +1,13 @@
+@if (totalPages() > 1) {
+    <nav [attr.aria-label]="'PUBLIC_RECIPES.CATALOG_UI.PAGES' | translate">
+        @for (item of pages(); track item.number) {
+            <a
+                routerLink="."
+                [queryParams]="item.params"
+                [attr.aria-label]="'PUBLIC_RECIPES.CATALOG_UI.PAGE_NUMBER' | translate: { page: item.number }"
+                [attr.aria-current]="item.number === page() ? 'page' : null"
+                >{{ item.number }}</a
+            >
+        }
+    </nav>
+}

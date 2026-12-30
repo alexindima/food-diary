@@ -54,6 +54,7 @@ import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
 import { normalizeRecipeLanguage } from '../../lib/recipe-language.utils';
 import type { PublicRecipe, PublicRecipeFilters } from '../../models/public-recipe.data';
 import { CatalogBalanceComponent } from './catalog-balance';
+import { CatalogIntroComponent } from './catalog-intro';
 import { CatalogResultsComponent } from './catalog-results';
 const SEARCH_DELAY_MS = 350;
 const FAST = '15';
@@ -63,6 +64,7 @@ const FAST = '15';
     imports: [
         ActiveFiltersComponent,
         CatalogBalanceComponent,
+        CatalogIntroComponent,
         CatalogResultsComponent,
 
         NgTemplateOutlet,
@@ -182,8 +184,7 @@ export class PublicRecipeCatalogComponent {
             if (value === initial || selected === undefined) {
                 return [];
             }
-            const label =
-                id === 'minProtein' ? this.translate.instant('PUBLIC_RECIPES.CATALOG_UI.PROTEIN_CHIP', { value }) : selected.label;
+            const label = this.chipLabel(id, value, selected.label);
             return [{ id, label, initial }];
         });
     });
@@ -294,6 +295,16 @@ export class PublicRecipeCatalogComponent {
             { value: '', label: this.translate.instant(empty) },
             ...presets.map(value => ({ value, label: this.translate.instant(key, { minutes: Number(value), value }) })),
         ];
+    }
+
+    private chipLabel(id: string, value: string, label: string): string {
+        if (id === 'minProtein') {
+            return this.translate.instant('PUBLIC_RECIPES.CATALOG_UI.PROTEIN_CHIP', { value });
+        }
+        if (id === 'language' && value.length > 0) {
+            return this.translate.instant(`PUBLIC_RECIPES.CATALOG_UI.LANGUAGE_${value.toUpperCase()}`);
+        }
+        return label;
     }
 
     private lookup(query: PublicRecipeFilters, remaining: CatalogNutrition | null, snack: boolean): Observable<CatalogResults> {

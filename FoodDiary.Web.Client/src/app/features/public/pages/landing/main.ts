@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -8,6 +8,7 @@ import { DietologistPromoComponent } from '../../components/dietologist-promo/di
 import { FeaturesComponent } from '../../components/features/features';
 import { HeroComponent } from '../../components/hero/hero';
 import { LandingFaqComponent } from '../../components/landing-faq/landing-faq';
+import { LandingDayComponent } from '../../components/landing-preview-tour/landing-day';
 import { LandingPreviewTourComponent } from '../../components/landing-preview-tour/landing-preview-tour';
 import { LandingStepsComponent } from '../../components/landing-steps/landing-steps';
 import { PublicAuthDialogService, type PublicAuthMode } from '../../lib/public-auth-dialog.service';
@@ -29,6 +30,7 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     imports: [
         HeroComponent,
         FeaturesComponent,
+        LandingDayComponent,
         LandingPreviewTourComponent,
         LandingStepsComponent,
         DietologistPromoComponent,
@@ -49,6 +51,7 @@ export class MainComponent {
     public readonly auth = input(undefined, { transform: firstQueryValue });
     public readonly returnUrl = input(undefined, { transform: firstQueryValue });
     public readonly adminReturnUrl = input(undefined, { transform: firstQueryValue });
+    protected readonly previewRequested = signal(false);
     protected readonly faqItems = LANDING_FAQ_ITEMS;
     protected readonly seoGuides = LANDING_SEO_GUIDES;
     private authDialogOpen = false;

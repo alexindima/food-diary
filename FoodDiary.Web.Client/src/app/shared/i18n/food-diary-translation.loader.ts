@@ -43,6 +43,13 @@ export class FoodDiaryTranslationLoader extends TranslateLoader {
         return this.loadBundles(lang, 'app');
     }
 
+    public discardServerApplicationTranslations(lang: string): void {
+        if (isPlatformServer(this.platformId)) {
+            this.transferState.remove(makeTranslationStateKey(lang, 'core'));
+            this.transferState.remove(makeTranslationStateKey(lang, 'app'));
+        }
+    }
+
     public loadRouteTranslations(lang: string, pathname: string): Observable<TranslationDictionary> {
         return this.loadBundles(lang, this.getRouteBundle(pathname));
     }

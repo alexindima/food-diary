@@ -1,0 +1,48 @@
+<section class="hero">
+    <div class="hero-grid">
+        <div>
+            <p class="label">{{ 'MEAL_PLANNER_PAGE.EYEBROW' | translate }}</p>
+            <h1 class="seo-landing__title">
+                {{ 'MEAL_PLANNER_PAGE.TITLE' | translate }} <span>{{ 'MEAL_PLANNER_PAGE.TITLE_ACCENT' | translate }}</span>
+            </h1>
+            <p class="lead">{{ 'MEAL_PLANNER_PAGE.SUBTITLE' | translate }}</p>
+            <fd-ui-button class="start" size="lg" fdPublicAuth="register">
+                <span class="fd-row fd-align-center fd-gap-xxs">
+                    {{ 'MEAL_PLANNER_PAGE.PRIMARY_ACTION' | translate }}
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </span>
+            </fd-ui-button>
+            <p class="hint">{{ 'MEAL_PLANNER_PAGE.ACCOUNT' | translate }}</p>
+        </div>
+        <fd-meal-planner-demo />
+    </div>
+</section>
+<div class="content">
+    <section class="split">
+        <h2>{{ 'MEAL_PLANNER_PAGE.DIARY_TITLE' | translate }}</h2>
+        <p>{{ 'MEAL_PLANNER_PAGE.DIARY_TEXT' | translate }}</p>
+    </section>
+    <section class="split">
+        <h2>{{ 'MEAL_PLANNER_PAGE.FAQ.TITLE' | translate }}</h2>
+        <div>
+            @for (item of faq(); track item.key) {
+                <details>
+                    <summary>{{ item.questionKey | translate }}</summary>
+                    <p>{{ item.answerKey | translate }}</p>
+                </details>
+            }
+        </div>
+    </section>
+    <section class="split seo-landing__section--cta">
+        <div>
+            <h2>{{ 'MEAL_PLANNER_PAGE.CTA.TITLE' | translate }}</h2>
+            <p>{{ 'MEAL_PLANNER_PAGE.CTA.SUBTITLE' | translate }}</p>
+            <fd-ui-button size="lg" fdPublicAuth="register">{{ 'MEAL_PLANNER_PAGE.PRIMARY_ACTION' | translate }}</fd-ui-button>
+        </div>
+        <nav class="related" [attr.aria-label]="'MEAL_PLANNER_PAGE.RELATED' | translate">
+            @for (page of relatedPages(); track page.path) {
+                <a class="seo-landing__related-card" [routerLink]="page.path">{{ page.label | translate }}</a>
+            }
+        </nav>
+    </section>
+</div>

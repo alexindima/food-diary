@@ -12,7 +12,7 @@
                 prefixIcon="search"
                 [value]="selection.search"
                 [maxLength]="maxLength"
-                [placeholder]="searchLabel"
+                [placeholder]="'PUBLIC_RECIPES.CATALOG_UI.RECIPE_NAME' | translate"
                 [ariaLabel]="searchLabel"
                 (valueChange)="updateSearch($event)"
             />
@@ -21,19 +21,25 @@
             icon="tune"
             [variant]="expanded() || chips().length > 0 ? 'primary' : 'secondary'"
             [fill]="expanded() || chips().length > 0 ? 'solid' : 'outline'"
+            [ariaLabel]="filterLabel"
             [ariaExpanded]="expanded()"
             (click)="expanded.set(!expanded())"
-            >{{ filterLabel }}</fd-ui-button
+            ><span class="catalog-filter-label">{{ filterLabel }}</span></fd-ui-button
         >
     </div>
 </ng-template>
 <fd-public-recipe-navigation />
-<div class="catalog fd-compact-cards" fdPageContainer [fullHeight]="false">
-    <fd-page-header [title]="'PUBLIC_RECIPES.CATALOG' | translate">
-        @if (!mobile()) {
-            <ng-container fdPageHeaderPinned [ngTemplateOutlet]="searchControls" />
-        }
-        @if (owner()) {
+@if (!owner()) {
+    <fd-public-catalog-intro [class.filters-open]="expanded()"
+        ><ng-container [ngTemplateOutlet]="searchControls"
+    /></fd-public-catalog-intro>
+}
+<div class="catalog fd-compact-cards" fdPageContainer [fullHeight]="false" [class.catalog--guest]="!owner()">
+    @if (owner()) {
+        <fd-page-header [title]="'PUBLIC_RECIPES.CATALOG' | translate">
+            @if (!mobile()) {
+                <ng-container fdPageHeaderPinned [ngTemplateOutlet]="searchControls" />
+            }
             <fd-ui-button
                 fdPageHeaderPinned
                 appearance="toolbar"
@@ -45,12 +51,10 @@
                 [ariaLabel]="`${key}FAVORITES` | translate"
                 (click)="apply({ saved: !selection.saved })"
             />
-        }
-    </fd-page-header>
+        </fd-page-header>
+    }
     <fd-page-body>
-        @if (mobile()) {
-            <ng-container [ngTemplateOutlet]="searchControls" />
-        }
+        <ng-container [ngTemplateOutlet]="owner() && mobile() ? searchControls : null" />
         <section class="catalog-panel" [hidden]="!expanded()" [attr.aria-label]="filterLabel">
             <div class="catalog-filters">
                 <fd-ui-select
@@ -143,6 +147,7 @@
             (filtersReset)="reset()" />
         <p class="catalog-status" role="status" [hidden]="!favorites.message()">{{ favorites.message() ?? '' | translate }}</p>
         <fd-catalog-results
+            [guest]="!owner()"
             [results]="results()"
             [filters]="selection"
             [appLanguage]="appLanguage()"

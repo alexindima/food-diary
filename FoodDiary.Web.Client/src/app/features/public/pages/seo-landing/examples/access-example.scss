@@ -1,0 +1,43 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+.presets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--fd-space-xs);
+}
+fd-ui-button {
+    --fd-button-white-space: normal;
+    min-width: 0;
+}
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fd-space-sm) var(--fd-space-xs);
+    margin-top: var(--fd-space-sm);
+}
+fd-ui-checkbox {
+    font-size: var(--fd-text-body-sm-size);
+    min-height: var(--fd-size-control-sm);
+    overflow-wrap: anywhere;
+}
+p {
+    background: var(--fd-bg-brand-tint);
+    color: var(--fd-color-primary-800);
+    font-weight: var(--fd-text-action-weight);
+    border-radius: var(--fd-radius-md);
+    margin: var(--fd-space-md) 0 0;
+    padding: var(--fd-space-sm);
+}
+@container (max-width: 23rem) {
+    .presets {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@container (max-width: 18rem) {
+    .fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-xxs);
+    }
+}

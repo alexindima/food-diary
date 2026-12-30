@@ -3,3 +3,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://fooddiary.club/sitemap.xml
+Sitemap: https://fooddiary.club/explore/sitemap.xml

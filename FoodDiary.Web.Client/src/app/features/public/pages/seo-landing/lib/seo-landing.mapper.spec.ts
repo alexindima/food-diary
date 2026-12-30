@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { buildSeoLandingViewModel, resolveSeoLandingPageData, SEO_PAGE_LABEL_KEYS } from './seo-landing.mapper';
 
-const DEFAULT_AUDIENCE_ITEM_COUNT = 4;
-
 describe('seo landing page data', () => {
     it('should resolve valid route data and ignore unsupported related paths', () => {
         const page = resolveSeoLandingPageData({
@@ -46,11 +44,11 @@ describe('seo landing view model', () => {
         const viewModel = buildSeoLandingViewModel(page);
 
         expect(viewModel.hero.titleKey).toBe('SEO_PAGES.TEST.TITLE');
-        expect(viewModel.audience.items).toHaveLength(DEFAULT_AUDIENCE_ITEM_COUNT);
-        expect(viewModel.features.items[0]).toEqual({
-            key: 'LOGGING',
-            titleKey: 'SEO_PAGES.TEST.FEATURES.ITEMS.LOGGING.TITLE',
-            textKey: 'SEO_PAGES.TEST.FEATURES.ITEMS.LOGGING.TEXT',
+        expect(viewModel.hero.accentKey).toBe('SEO_PAGES.TEST.ACCENT');
+        expect(viewModel.steps.items[0]).toEqual({
+            key: 'START',
+            titleKey: 'SEO_PAGES.TEST.STEPS.ITEMS.START.TITLE',
+            textKey: 'SEO_PAGES.TEST.STEPS.ITEMS.START.TEXT',
         });
         expect(viewModel.faq.items[0]?.questionKey).toBe('SEO_PAGES.TEST.FAQ.ITEMS.PRICE.QUESTION');
         expect(viewModel.cta.primaryKey).toBe('SEO_PAGES.TEST.CTA.PRIMARY');

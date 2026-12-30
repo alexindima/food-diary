@@ -27,7 +27,8 @@
         <h2>
             <a
                 class="catalog-card-link"
-                queryParamsHandling="preserve"
+                [queryParamsHandling]="catalogState() ? 'replace' : 'preserve'"
+                [state]="catalogState()"
                 [routerLink]="['/explore', recipe().id]"
                 [attr.lang]="recipe().language"
                 [title]="recipe().name"

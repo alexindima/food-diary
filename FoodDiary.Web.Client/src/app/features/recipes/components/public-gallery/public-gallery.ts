@@ -14,6 +14,7 @@ export class PublicRecipeGalleryComponent {
 
     public readonly images = input.required<string[]>();
     public readonly name = input.required<string>();
+    public readonly illustration = input<string | null>(null);
     public readonly aspect = input<'square' | 'wide'>('square');
     protected readonly selected = signal<string | null>(null);
     protected readonly activeImage = computed(() => {

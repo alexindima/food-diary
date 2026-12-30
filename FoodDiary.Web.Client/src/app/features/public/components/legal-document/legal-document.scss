@@ -1,16 +1,136 @@
-.legal-document {
-    // The document title belongs inside the card, without a separate page header.
-    max-width: var(--fd-layout-page-content-max-width);
-    margin-inline: auto;
-    padding: var(--fd-page-container-padding);
+@use 'public-showcase' as showcase;
 
-    &__card {
-        margin-block-start: var(--fd-space-page-card-gap);
-        overflow-wrap: anywhere;
+:host {
+    display: block;
+    color: var(--fd-color-text);
+    background: var(--fd-bg-surface);
+    overflow-wrap: anywhere;
+}
+
+header {
+    @include showcase.surface;
+}
+
+.document-heading {
+    @include showcase.grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.document-label {
+    @include showcase.label;
+}
+
+h1 {
+    @include showcase.title;
+    font-size: clamp(var(--fd-text-display-sm-size), 3.5vw, 3.125rem);
+    color: var(--fd-color-primary-700);
+
+    &::first-line {
+        color: var(--fd-color-text);
+    }
+}
+
+.document-lead {
+    @include showcase.lead;
+    max-width: 40ch;
+}
+
+.document-topics {
+    @include showcase.card;
+
+    h2 {
+        scroll-margin-block-start: var(--fd-space-xl);
+        margin: 0 0 var(--fd-space-sm);
+        font-size: var(--fd-text-title-md-size);
+        letter-spacing: var(--fd-letter-spacing-tight);
     }
 
-    &__title {
-        color: var(--fd-color-text-strong);
-        margin: 0 0 var(--fd-space-lg);
+    a {
+        padding-block: var(--fd-space-md);
+        border-top: var(--fd-border-muted);
+        color: var(--fd-color-primary-700);
+        font-weight: var(--fd-text-action-weight);
+    }
+}
+
+a {
+    text-decoration: none;
+    text-underline-offset: var(--fd-space-xxs);
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.document-body {
+    @include showcase.container;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    align-items: start;
+    gap: 6%;
+    padding-block: var(--fd-landing-section-space);
+}
+
+.documents {
+    position: sticky;
+    top: var(--fd-space-xl);
+
+    h2 {
+        margin: 0 0 var(--fd-space-sm);
+        font-size: var(--fd-text-title-xs-size);
+    }
+
+    a {
+        border-inline-start: var(--fd-border-muted);
+        color: var(--fd-color-text-muted);
+        padding: var(--fd-space-sm) var(--fd-space-md);
+
+        &:where([aria-current='page']) {
+            border-inline-start: var(--fd-border-width-strong) solid currentcolor;
+            color: var(--fd-color-primary-700);
+            font-weight: var(--fd-text-action-weight);
+        }
+    }
+}
+
+.fd-legal-content {
+    max-width: 72ch;
+    font-size: var(--fd-text-body-lg-size);
+}
+
+@media (max-width: 800px) {
+    .document-heading,
+    .document-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    h1 {
+        font-size: clamp(var(--fd-text-title-md-size), 7.6vw, 2.75rem);
+    }
+
+    .document-body {
+        gap: var(--fd-space-xl);
+        padding-block: var(--fd-space-xxl);
+    }
+
+    .documents {
+        position: static;
+        grid-row: 2;
+        padding-top: var(--fd-space-lg);
+        border-top: var(--fd-border-muted);
+    }
+
+    .fd-legal-content {
+        font-size: var(--fd-text-body-size);
+    }
+}
+
+.document-actions {
+    border-top: var(--fd-border-muted);
+    margin-top: var(--fd-space-xl);
+    padding-top: var(--fd-space-lg);
+    a {
+        color: var(--fd-color-primary-700);
+        text-underline-offset: 0.2em;
     }
 }

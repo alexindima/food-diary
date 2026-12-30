@@ -42,7 +42,33 @@ async function createHeaderFixtureAsync(): Promise<ComponentFixture<PublicSiteHe
     return fixture;
 }
 
-describe('Public site header installation', () => {
+it('connects the home and planner pages in the current language from every public page', async () => {
+    const fixture = await createHeaderFixtureAsync();
+    const root = fixture.nativeElement as HTMLElement;
+    const destinations = (): string[] =>
+        Array.from(root.querySelectorAll<HTMLAnchorElement>('.public-header__links a'), link => link.pathname);
+    expect(destinations()).toEqual(['/food-diary', '/meal-planner', '/explore', '/ai-calorie-tracker', '/pricing', '/about']);
+
+    fixture.componentRef.setInput('path', '/ru/meal-planner?source=home#preview');
+    fixture.detectChanges();
+    expect(destinations()).toContain('/ru/meal-planner');
+    expect(root.querySelector('.public-header__brand')?.getAttribute('href')).toBe('/ru');
+    expect(root.querySelector('a[hreflang="en"]')?.getAttribute('href')).toBe('/meal-planner');
+    expect(root.querySelector('a[hreflang="ru"]')?.getAttribute('aria-current')).toBe('page');
+
+    fixture.componentRef.setInput('path', '/ru/contact');
+    fixture.detectChanges();
+    expect(destinations()).toEqual([
+        '/ru/food-diary',
+        '/ru/meal-planner',
+        '/ru/explore',
+        '/ru/ai-calorie-tracker',
+        '/ru/pricing',
+        '/ru/about',
+    ]);
+});
+
+describe('Public site header', () => {
     let fixture: ComponentFixture<PublicSiteHeaderComponent>;
     let root: HTMLElement;
 

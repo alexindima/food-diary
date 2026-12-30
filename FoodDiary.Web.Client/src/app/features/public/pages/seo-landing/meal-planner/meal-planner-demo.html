@@ -1,0 +1,89 @@
+<section aria-labelledby="planner-example">
+    <div class="demo-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <div>
+            <p class="demo-caption">{{ (shopping() ? 'MEAL_PLANNER_PAGE.DEMO.TITLE' : 'MEAL_PLANNER_PAGE.DEMO.EXAMPLE') | translate }}</p>
+            <h2 id="planner-example" aria-live="polite">
+                {{ (shopping() ? 'MEAL_PLANNER_PAGE.DEMO.SHOPPING' : 'MEAL_PLANNER_PAGE.DEMO.TITLE') | translate }}
+            </h2>
+        </div>
+        <div class="servings fd-row fd-align-center">
+            <fd-ui-button
+                icon="remove"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'MEAL_PLANNER_PAGE.DEMO.LESS' | translate"
+                [disabled]="servings() <= 1"
+                [disabledReason]="'MEAL_PLANNER_PAGE.DEMO.MIN' | translate"
+                (click)="changeServings(-1)"
+            />
+            <output>{{ servingKey() | translate: { count: servings() } }}</output>
+            <fd-ui-button
+                icon="add"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'MEAL_PLANNER_PAGE.DEMO.MORE' | translate"
+                [disabled]="servings() >= maxServings"
+                [disabledReason]="'MEAL_PLANNER_PAGE.DEMO.MAX' | translate"
+                (click)="changeServings(1)"
+            />
+        </div>
+    </div>
+    @if (shopping()) {
+        <p class="remaining" aria-live="polite">
+            {{ 'MEAL_PLANNER_PAGE.DEMO.REMAINING' | translate: { count: remaining(), total: groceries().length } }}
+        </p>
+        <p class="demo-caption">{{ 'MEAL_PLANNER_PAGE.DEMO.CHECK_HINT' | translate }}</p>
+        <ul class="groceries">
+            @for (item of groceries(); track item.name) {
+                <li class="fd-row fd-align-center">
+                    <fd-ui-checkbox [id]="`grocery-${item.name}`" [checked]="item.checked" (checkedChange)="check(item.name, $event)">
+                        <span class="grocery" [class.purchased]="item.checked">
+                            {{ `MEAL_PLANNER_PAGE.DEMO.FOODS.${item.name}` | translate }}
+                            <b>{{ 'MEAL_PLANNER_PAGE.DEMO.GRAMS' | translate: { count: item.grams } }}</b>
+                            @if (item.parts.length > 1) {
+                                <span class="parts">({{ item.parts.join(' + ') }} {{ 'SEO_PAGE.G' | translate }})</span>
+                            }
+                        </span>
+                    </fd-ui-checkbox>
+                </li>
+            }
+        </ul>
+    } @else {
+        <ul>
+            @for (meal of meals(); track meal.day) {
+                @let day = `MEAL_PLANNER_PAGE.DEMO.DAYS.${meal.day}` | translate;
+                <li class="meal fd-row fd-align-center fd-gap-md">
+                    <div class="photo">
+                        <img fill priority sizes="(max-width: 800px) 16vw, 7vw" alt="" [ngSrc]="meal.image" />
+                    </div>
+                    <div class="dish">
+                        <p class="demo-caption">{{ day }}</p>
+                        <strong aria-live="polite">{{ `MEAL_PLANNER_PAGE.DEMO.DISHES.${meal.dish}` | translate }}</strong>
+                    </div>
+                    <fd-ui-button
+                        icon="autorenew"
+                        variant="secondary"
+                        fill="outline"
+                        [ariaLabel]="'MEAL_PLANNER_PAGE.DEMO.SWAP' | translate: { day }"
+                        (click)="swap(meal.day, meal.dish)"
+                    />
+                </li>
+            }
+        </ul>
+    }
+    <div class="demo-footer fd-row fd-justify-between fd-align-center fd-gap-xs">
+        <p class="demo-caption">
+            {{ (shopping() ? 'MEAL_PLANNER_PAGE.DEMO.UPDATE_HINT' : 'MEAL_PLANNER_PAGE.DEMO.SWAP_HINT') | translate }}
+        </p>
+        <fd-ui-button
+            class="toggle"
+            variant="primary"
+            fill="outline"
+            fullWidth
+            [icon]="shopping() ? 'arrow_back' : 'shopping_cart'"
+            (click)="shopping.set(!shopping())"
+        >
+            {{ (shopping() ? 'MEAL_PLANNER_PAGE.DEMO.BACK' : 'MEAL_PLANNER_PAGE.DEMO.SHOPPING') | translate }}
+        </fd-ui-button>
+    </div>
+</section>

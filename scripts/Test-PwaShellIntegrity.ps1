@@ -65,7 +65,7 @@ try {
     foreach ($url in $shells.Keys) {
         [IO.File]::WriteAllText((Join-Path $releaseRoot $url.TrimStart('/')), $shells[$url])
     }
-    foreach ($path in @('ru', 'pricing', 'ru/pricing')) {
+    foreach ($path in @('ru', 'pricing', 'ru/pricing', '404', 'ru/404')) {
         New-Item -ItemType Directory -Path (Join-Path $releaseRoot $path) -Force | Out-Null
         [IO.File]::WriteAllText((Join-Path $releaseRoot "$path/index.html"), "Public page: $path")
     }
@@ -185,6 +185,12 @@ http {
         '/meals' = $shells['/index.csr.html']
         '/products' = $shells['/index.csr.html']
         '/meals/create' = $shells['/index.csr.html']
+        '/auth/telegram/callback' = $shells['/index.csr.html']
+        '/auth/facebook/callback' = $shells['/index.csr.html']
+        '/verify-email' = $shells['/index.csr.html']
+        '/mobile/login' = $shells['/index.csr.html']
+        '/dietologist-invitations/test-id' = $shells['/index.csr.html']
+        '/recipes/test-id/edit' = $shells['/index.csr.html']
     }
     foreach ($path in $navigationShells.Keys) {
         $response = $client.GetAsync("$baseUri$path").GetAwaiter().GetResult()
@@ -201,6 +207,26 @@ http {
             throw 'Unrelated static asset caching changed.'
         }
     } finally { $control.Dispose() }
+    $missingPages = @{
+        '/404' = 'Public page: 404'
+        '/ru/404/' = 'Public page: ru/404'
+        '/unknown-page' = 'Public page: 404'
+        '/ru/unknown-page' = 'Public page: ru/404'
+        '/ru/guides/unknown' = 'Public page: ru/404'
+        '/products-unknown' = 'Public page: 404'
+    }
+    foreach ($path in $missingPages.Keys) {
+        $response = $client.GetAsync("$baseUri$path").GetAwaiter().GetResult()
+        try {
+            $body = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+            if ([int]$response.StatusCode -ne 404 -or $body -cne $missingPages[$path]) {
+                throw "Missing page did not return the localized error document: $path"
+            }
+            if ($response.Headers.GetValues('X-Robots-Tag') -notcontains 'noindex') {
+                throw "Missing noindex header: $path"
+            }
+        } finally { $response.Dispose() }
+    }
     Remove-Item -LiteralPath (Join-Path $releaseRoot 'index.csr.html')
     $missing = $client.GetAsync("$baseUri/index.csr.html").GetAwaiter().GetResult()
     try {

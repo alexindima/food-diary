@@ -1,3 +1,5 @@
+import type { SeoPageSlug } from '../../../../config/public-seo-landing-routes.config';
+
 export const LANDING_FAQ_ITEMS = [
     {
         questionKey: 'LANDING_FAQ.ITEMS.APP_SCOPE.QUESTION',
@@ -25,21 +27,25 @@ export const LANDING_FAQ_ITEMS = [
     },
 ] as const;
 
+function topic(path: SeoPageSlug): { path: string; labelKey: string } {
+    return { path: `/${path}`, labelKey: `LANDING_FAQ.TOPICS.${path.replaceAll('-', '_').toUpperCase()}` };
+}
+
 export const LANDING_SEO_GUIDES = [
-    { path: '/food-diary', labelKey: 'SEO.FOOD_DIARY_PAGE' },
-    { path: '/calorie-counter', labelKey: 'SEO.CALORIE_COUNTER_PAGE' },
-    { path: '/meal-planner', labelKey: 'SEO.MEAL_PLANNER_PAGE' },
-    { path: '/macro-tracker', labelKey: 'SEO.MACRO_TRACKER_PAGE' },
-    { path: '/intermittent-fasting', labelKey: 'SEO.INTERMITTENT_FASTING_PAGE' },
-    { path: '/meal-tracker', labelKey: 'SEO.MEAL_TRACKER_PAGE' },
-    { path: '/weight-loss-app', labelKey: 'SEO.WEIGHT_LOSS_APP_PAGE' },
-    { path: '/dietologist-collaboration', labelKey: 'SEO.DIETOLOGIST_COLLABORATION_PAGE' },
-    { path: '/nutrition-planner', labelKey: 'SEO.NUTRITION_PLANNER_PAGE' },
-    { path: '/weight-tracker', labelKey: 'SEO.WEIGHT_TRACKER_PAGE' },
-    { path: '/body-progress-tracker', labelKey: 'SEO.BODY_PROGRESS_TRACKER_PAGE' },
-    { path: '/shopping-list-for-meal-planning', labelKey: 'SEO.SHOPPING_LIST_MEAL_PLANNER_PAGE' },
-    { path: '/nutrition-tracker', labelKey: 'SEO.NUTRITION_TRACKER_PAGE' },
-    { path: '/food-log', labelKey: 'SEO.FOOD_LOG_PAGE' },
-    { path: '/protein-tracker', labelKey: 'SEO.PROTEIN_TRACKER_PAGE' },
-    { path: '/meal-prep-planner', labelKey: 'SEO.MEAL_PREP_PLANNER_PAGE' },
+    {
+        titleKey: 'LANDING_FAQ.TOPICS.DIARY',
+        links: [topic('food-diary'), topic('meal-tracker'), topic('food-log'), topic('intermittent-fasting')],
+    },
+    {
+        titleKey: 'LANDING_FAQ.TOPICS.NUTRIENTS',
+        links: [topic('calorie-counter'), topic('macro-tracker'), topic('protein-tracker'), topic('nutrition-tracker')],
+    },
+    {
+        titleKey: 'LANDING_FAQ.TOPICS.PLANNING',
+        links: [topic('nutrition-planner'), topic('meal-planner'), topic('meal-prep-planner'), topic('shopping-list-for-meal-planning')],
+    },
+    {
+        titleKey: 'LANDING_FAQ.TOPICS.PROGRESS',
+        links: [topic('weight-tracker'), topic('body-progress-tracker'), topic('weight-loss-app'), topic('dietologist-collaboration')],
+    },
 ] as const;

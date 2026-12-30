@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
-import type { PublicRecipeIngredient } from '../models/public-recipe.data';
+import type { PublicRecipe, PublicRecipeIngredient } from '../models/public-recipe.data';
 import { publicRecipeFixture } from './public-recipe.test-helper';
 import { publicRecipeSeo, recipeImages, scaleIngredient } from './public-recipe.utils';
 
 const TARGET_SERVINGS = 4;
 const EXPECTED_AMOUNT = 200;
-const SCHEMA_CARROT_GRAMS = 100;
+const SCHEMA_INGREDIENT_GRAMS = 100;
 
 describe('public recipe presentation', () => {
     it('preserves cover order without duplicate photos', () => {
@@ -33,7 +33,7 @@ describe('public recipe presentation', () => {
         ];
         const seo = publicRecipeSeo(recipe);
         expect(seo.title).toBe('Soup');
-        expect(seo.recipeStructuredData?.['recipeIngredient']).toEqual([]);
+        expect(seo.recipeStructuredData).not.toHaveProperty('recipeIngredient');
         expect(seo.recipeStructuredData).not.toHaveProperty('nutrition');
     });
 });
@@ -53,7 +53,7 @@ describe('public recipe search metadata', () => {
         expect(seo.description).toBe('Boil');
         const serialized = JSON.stringify(seo.recipeStructuredData);
         expect(serialized).not.toMatch(/"(?:description|recipeCategory|prepTime|cookTime)":/u);
-        expect(seo.recipeStructuredData?.['recipeInstructions']).toEqual([{ '@type': 'HowToStep', text: 'Boil', image: [] }]);
+        expect(seo.recipeStructuredData?.['recipeInstructions']).toEqual([{ '@type': 'HowToStep', text: 'Boil' }]);
     });
 
     it('uses the recipe title when a legacy public recipe has no instructions or description', () => {
@@ -64,8 +64,9 @@ describe('public recipe search metadata', () => {
         expect(seo.title).toBe(recipe.name);
         expect(seo.description).toBe(recipe.name);
         expect(seo.imageUrl).toBeUndefined();
-        expect(seo.recipeStructuredData?.['image']).toEqual([]);
-        expect(seo.recipeStructuredData?.['recipeInstructions']).toEqual([]);
+        expect(seo.recipeStructuredData).not.toHaveProperty('image');
+        expect(seo.recipeStructuredData).not.toHaveProperty('recipeInstructions');
+        expect(seo.recipeStructuredData).not.toHaveProperty('author');
     });
 
     it('preserves free-text amounts, numeric units and named steps when publishing recipe schema', () => {
@@ -76,7 +77,7 @@ describe('public recipe search metadata', () => {
             images: ['prep.jpg'],
             ingredients: [
                 { name: 'Black pepper', amount: null, unit: null, amountText: 'to taste', recipeId: null, isAvailable: true },
-                { name: 'Carrot', amount: SCHEMA_CARROT_GRAMS, unit: 'g', amountText: null, recipeId: null, isAvailable: true },
+                { name: 'Carrot', amount: SCHEMA_INGREDIENT_GRAMS, unit: 'g', amountText: null, recipeId: null, isAvailable: true },
                 { name: 'Unavailable', amount: null, unit: null, amountText: null, recipeId: null, isAvailable: false },
             ],
         };
@@ -87,5 +88,64 @@ describe('public recipe search metadata', () => {
         expect(schema?.['recipeInstructions']).toEqual([
             { '@type': 'HowToStep', name: 'Prepare the vegetables', text: 'Boil', image: ['prep.jpg'] },
         ]);
+    });
+});
+
+function completeRecipe(): PublicRecipe {
+    const recipe = publicRecipeFixture();
+    requiredItem(recipe.steps, 0).ingredients = [
+        { name: 'Rice', amount: SCHEMA_INGREDIENT_GRAMS, unit: 'g', amountText: null, recipeId: null, isAvailable: true },
+    ];
+    return { ...recipe, missingIngredientCount: 0, unknownNutrients: [], authorName: 'Анна', language: 'ru' };
+}
+
+describe('public recipe structured data', () => {
+    it('publishes the visible author and rounded nutrients per serving', () => {
+        const recipe = { ...completeRecipe(), totalCalories: 231.5, totalCarbs: 0 };
+        expect(publicRecipeSeo(recipe).recipeStructuredData).toMatchObject({
+            author: { '@type': 'Person', name: 'Анна' },
+            inLanguage: 'ru',
+            recipeYield: '2',
+            nutrition: {
+                '@type': 'NutritionInformation',
+                calories: '115.8 kcal',
+                proteinContent: '5 g',
+                fatContent: '2.5 g',
+                carbohydrateContent: '0 g',
+                fiberContent: '1 g',
+            },
+        });
+    });
+
+    it.each([
+        { totalFats: null },
+        { totalCalories: Number.NaN },
+        { totalFiber: -1 },
+        { servings: 0 },
+        { missingIngredientCount: 1 },
+        { missingIngredientNames: ['Mint'] },
+        { unknownNutrients: ['Protein'] },
+        { steps: [] },
+    ])('omits partial or unreliable nutrition for %j', fields => {
+        const recipe = { ...completeRecipe(), ...fields };
+        expect(publicRecipeSeo(recipe).recipeStructuredData).not.toHaveProperty('nutrition');
+    });
+
+    it('skips empty media, missing names and hidden ingredients, preserving named ingredients without amounts', () => {
+        const recipe = { ...completeRecipe(), authorName: ' ', imageUrl: null, images: [' '] };
+        const step = requiredItem(recipe.steps, 0);
+        step.images = [' '];
+        const item = requiredItem(step.ingredients, 0);
+        step.ingredients = [
+            { ...item, name: 'Salt', amount: null, unit: null },
+            { ...item, name: 'Private', isAvailable: false },
+            { ...item, name: ' ' },
+        ];
+        const schema = publicRecipeSeo(recipe).recipeStructuredData;
+        expect(schema?.['recipeIngredient']).toEqual(['Salt']);
+        expect(schema).not.toHaveProperty('author');
+        expect(schema).not.toHaveProperty('image');
+        expect(schema).not.toHaveProperty('nutrition');
+        expect(JSON.stringify(schema)).not.toContain('Private');
     });
 });
