@@ -1,10 +1,15 @@
 @use 'variables' as variables;
+@use 'goals-card-layout' as layout;
 
 :host {
     display: block;
     container: weekly-plan / inline-size;
     min-width: 0;
     font-variant-numeric: tabular-nums;
+}
+
+fd-ui-switch {
+    @include layout.week-switch;
 }
 
 .week-heading {
@@ -24,12 +29,12 @@
 
 .week-average span:first-child::before {
     content: '';
-    width: var(--fd-space-lg);
+    width: var(--fd-space-card-wide-gap);
     border-top: var(--fd-border-width-default) dashed currentColor;
 }
 
 .week-average span + span {
-    padding-inline-start: var(--fd-space-xs);
+    padding-inline-start: var(--fd-space-card-item-gap);
     border-inline-start: var(--fd-border-muted);
 }
 
@@ -37,7 +42,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 20rem;
     align-items: center;
-    gap: var(--fd-space-lg);
+    gap: var(--fd-space-card-wide-gap);
 }
 
 fd-ui-trend-chart {
@@ -46,14 +51,14 @@ fd-ui-trend-chart {
 
 .day-panel {
     display: grid;
-    gap: var(--fd-space-xs);
-    padding: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
+    padding: var(--fd-space-card-section-gap);
     background: var(--fd-bg-surface-muted);
     border-radius: var(--fd-radius-md);
 }
 
 .day-panel__title {
-    padding-inline: var(--fd-space-xs);
+    padding-inline: var(--fd-space-card-item-gap);
     color: var(--fd-color-text-strong);
     font-weight: var(--fd-font-weight-semibold);
 }
@@ -68,12 +73,12 @@ fd-ui-trend-chart {
 
 .day-panel__macros {
     grid-column: 1 / -1;
-    margin-block: var(--fd-space-xxs);
+    margin-block: var(--fd-space-card-inline-gap);
 }
 
 .week-link {
     border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
 
     fd-ui-button {
         margin-inline-start: auto;
@@ -88,7 +93,7 @@ fd-ui-trend-chart {
 
     .week-content {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     .day-panel {
@@ -136,7 +141,7 @@ fd-ui-trend-chart {
 
 @container weekly-plan (max-width: 20rem) {
     .day-panel__macros {
-        margin-inline: calc(-1 * var(--fd-space-xs));
+        margin-inline: calc(0px - var(--fd-space-card-padding-x));
         font-size: var(--fd-text-caption-size);
     }
 }

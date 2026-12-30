@@ -3,9 +3,9 @@
     position: relative;
     align-items: baseline;
     justify-content: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     border-radius: var(--fd-radius-sm);
-    padding-block: var(--fd-space-xxs);
+    padding-block: var(--fd-space-card-inline-gap);
     color: var(--fd-color-text-strong);
 }
 

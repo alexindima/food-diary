@@ -82,6 +82,7 @@ for (const { directory, recursive } of [
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/goals', recursive: true },
     { directory: 'features/profile/components/account-deletion-offer', recursive: true },
     { directory: 'features/profile/components/privacy-consent-row', recursive: true },
     { directory: 'features/profile/components/privacy-cycle-settings', recursive: true },
@@ -140,6 +141,37 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('goals scopes page gaps, glass offsets and the sheet safe area to their respective layouts', async () => {
+    const page = join(app, 'features/goals/pages/goals-page');
+    const editor = join(app, 'features/goals/pages/goals-editor');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const glass = 'inset: var(--glass-top) 0 var(--glass-bottom);';
+    const sheet = 'padding-bottom: calc(var(--fd-space-card-content-gap) + var(--safe-area-bottom));';
+    const rejected = ['inset: 14% 0 15%;', 'gap: var(--fd-space-goals-row-gap);'];
+    await checkSpacingCases(`${page}.scss`, [outer], [glass, sheet, ...rejected]);
+    await checkSpacingCases(join(editor, 'goals-editor.scss'), [outer], [glass, sheet, ...rejected]);
+    await checkSpacingCases(join(editor, 'goals-side-cards.scss'), [glass], [outer, sheet, ...rejected]);
+    await checkSpacingCases(join(editor, 'goals-balance-actions.scss'), [sheet], [outer, glass, ...rejected]);
+    await checkSpacingCases(join(editor, 'goals-nutrition-card.scss'), [], [outer, glass, sheet, ...rejected]);
+    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+});
+
+test('goals allows negative card padding and inline gap only on their matching margin axes', async () => {
+    const editor = join(app, 'features/goals/pages/goals-editor');
+    const horizontal = 'calc(0px - var(--fd-space-card-padding-x))';
+    const vertical = 'calc(0px - var(--fd-space-card-inline-gap))';
+    await checkSpacingCases(
+        join(editor, 'goals-cycling-row.scss'),
+        [`margin-inline: ${horizontal};`],
+        [`margin-inline: ${vertical};`, `margin: ${horizontal};`, 'margin-inline: calc(4px - var(--fd-space-card-padding-x));'],
+    );
+    await checkSpacingCases(
+        join(editor, '_goals-card-layout.scss'),
+        [`margin-block: ${vertical};`],
+        [`margin-block: ${horizontal};`, `padding-block: ${vertical};`, `margin-block: ${vertical} 2px;`],
+    );
+});
 
 test('statistics limits page gaps to the report and body measurement grids', async () => {
     const statistics = join(app, 'features/statistics');

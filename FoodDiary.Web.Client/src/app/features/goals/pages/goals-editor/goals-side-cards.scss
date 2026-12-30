@@ -1,3 +1,5 @@
+@use 'goals-card-layout' as layout;
+
 :host {
     color: var(--fd-color-text);
     font-variant-numeric: tabular-nums;
@@ -40,10 +42,9 @@ small {
     display: inline-flex;
     position: relative;
     align-items: baseline;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     max-inline-size: 100%;
-    padding: var(--fd-space-xxs) var(--fd-space-xs);
-    margin-inline: calc(-1 * var(--fd-space-xs));
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-input);
     line-height: var(--fd-text-metric-unit-line-height);
     font-size: var(--fd-text-title-xs-size);
@@ -128,7 +129,7 @@ small {
     }
 
     &--empty:where(:not(:focus-within)) {
-        padding-inline: var(--fd-space-sm);
+        padding-inline: var(--fd-space-card-section-gap);
         background: var(--fd-bg-brand-tint);
         color: var(--fd-color-primary-700);
         font-size: var(--fd-text-body-sm-size);
@@ -155,12 +156,12 @@ small {
     grid-template-columns: minmax(0, 1fr) 30%;
     flex: 1;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 
     &__amount {
         display: grid;
         justify-items: start;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         min-inline-size: 0;
     }
 
@@ -171,6 +172,7 @@ small {
     }
 
     .metric {
+        padding-inline: var(--fd-space-card-inline-gap);
         font-size: min(11cqi, var(--fd-text-metric-lg-size));
         letter-spacing: var(--fd-text-metric-hero-tracking);
     }
@@ -192,12 +194,14 @@ small {
     max-inline-size: 6rem;
     aspect-ratio: 7 / 10;
     background: url('/assets/images/hydration-glass.webp') center / 100% 100% no-repeat;
-    margin-block: calc(-1 * var(--fd-space-md));
+    margin-block: calc(0px - var(--fd-space-card-section-gap));
 
     &__inside {
         // The rim, base and tapered sides are the transparent margins of the dashboard glass.
         position: absolute;
-        inset: 14% 0 15%;
+        --glass-top: 14%;
+        --glass-bottom: 15%;
+        inset: var(--glass-top) 0 var(--glass-bottom);
         clip-path: polygon(14.5% 0, 85.5% 0, 77% 98.6%, 68% 100%, 32% 100%, 23% 98.6%);
     }
 
@@ -215,11 +219,11 @@ small {
 .goals-editor-quick-values {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 
     fd-ui-button {
         --fd-button-min-width: 0;
-        --fd-button-padding-x: var(--fd-space-xxs);
+        --fd-button-padding-x: var(--fd-space-card-inline-gap);
         --fd-button-font-size: var(--fd-text-body-nano-size);
         --fd-button-font-weight: var(--fd-font-weight-medium);
         --fd-button-secondary-border-hover: var(--fd-color-primary);
@@ -239,7 +243,7 @@ small {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-rows: auto 1fr 1fr;
-    column-gap: var(--fd-space-xs);
+    column-gap: var(--fd-space-card-item-gap);
     line-height: var(--fd-text-body-xs-line-height);
 
     &__row {
@@ -247,11 +251,7 @@ small {
         display: grid;
         grid-template-columns: subgrid;
         align-items: center;
-        padding-block: var(--fd-space-xs);
-    }
-
-    &__row + &__row {
-        border-top: var(--fd-border-muted);
+        @include layout.body-row;
     }
 
     &__heading {
@@ -261,7 +261,7 @@ small {
     &__current {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
 
         fd-ui-icon {
             display: grid;
@@ -286,7 +286,7 @@ small {
         font-size: var(--fd-text-title-xs-size);
         font-weight: var(--fd-font-weight-semibold);
         line-height: var(--fd-text-title-xs-line-height);
-        margin-top: var(--fd-space-micro);
+        margin-top: var(--fd-space-card-tight-gap);
         span {
             font-size: var(--fd-text-body-xs-size);
             font-weight: var(--fd-font-weight-medium);
@@ -303,19 +303,11 @@ small {
     }
 
     &__target {
-        // Allow one line for the difference without moving the row below on first edit.
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         place-content: center;
         justify-items: end;
-        font-size: var(--fd-text-helper-size);
-        line-height: var(--fd-text-caption-line-height);
-        min-block-size: calc(var(--fd-size-control-sm) + 1lh);
-    }
-
-    &__target .metric {
-        margin-inline-end: 0;
-        margin-inline-start: 0;
+        @include layout.body-target;
     }
 
     &__target small:not([hidden]) {
@@ -336,11 +328,11 @@ small {
 
 @container (max-width: 330px) {
     .body {
-        column-gap: var(--fd-space-xxs);
+        column-gap: var(--fd-space-card-inline-gap);
     }
 
     .body__current {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         fd-ui-icon {
             inline-size: var(--fd-size-control-sm);
             block-size: var(--fd-size-control-sm);
@@ -358,7 +350,7 @@ small {
 
     .goals-editor-quick-values fd-ui-button {
         --fd-button-font-size: var(--fd-text-helper-size);
-        --fd-button-padding-x: var(--fd-space-micro);
+        --fd-button-padding-x: var(--fd-space-card-tight-gap);
     }
 }
 
@@ -373,14 +365,6 @@ small {
 }
 
 @media (any-pointer: coarse) {
-    .body__row {
-        padding-block: var(--fd-space-xxs);
-    }
-
-    .body__target {
-        min-block-size: calc(var(--fd-size-control-touch) + 1lh);
-    }
-
     .metric {
         min-block-size: var(--fd-size-control-touch);
         align-items: center;

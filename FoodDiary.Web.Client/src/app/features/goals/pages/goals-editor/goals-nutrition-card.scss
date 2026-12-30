@@ -18,7 +18,7 @@ h2,
 .balance__status {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 .nutrition-head,
 .balance {
@@ -38,6 +38,10 @@ h2 {
     max-width: 100%;
     fd-ui-segmented-toggle {
         --fd-segmented-toggle-item-min-width-sm: var(--fd-size-control-md);
+        @media #{variables.$media-phone-up} and (any-pointer: coarse) {
+            // Match the adjacent touch select. The compact toggle subtracts its border and padding from this height.
+            --fd-size-control-sm: var(--fd-size-control-lg);
+        }
     }
 }
 .goals-editor-nutrition__preset {
@@ -78,13 +82,13 @@ h2 {
     display: grid;
     justify-items: center;
     width: 62%;
-    gap: var(--fd-space-micro);
+    gap: var(--fd-space-card-tight-gap);
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-caption-size);
     label {
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         cursor: pointer;
         text-align: center;
     }
@@ -116,7 +120,7 @@ h2 {
     &__summary {
         display: flex;
         flex-direction: column;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     fd-goals-balance-actions {
         margin-inline-start: auto;
@@ -126,7 +130,7 @@ h2 {
         display: none;
     }
     border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-sm-size);
     strong {
@@ -134,7 +138,7 @@ h2 {
         font-weight: var(--fd-font-weight-semibold);
     }
     &__status {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         color: var(--fd-color-primary-700);
         font-weight: var(--fd-font-weight-semibold);
         &[data-state='full'] {
@@ -163,7 +167,7 @@ h2 {
     .nutrition-head,
     .nutrition-head__actions,
     h2 {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     h2 {
         font-size: var(--fd-text-body-size);
@@ -183,7 +187,7 @@ h2 {
 }
 @container nutrition (max-width: 310px) {
     .balance {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         font-size: var(--fd-text-body-nano-size);
     }
     .balance__status fd-ui-icon {

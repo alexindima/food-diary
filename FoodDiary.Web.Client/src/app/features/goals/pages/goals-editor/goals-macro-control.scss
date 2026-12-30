@@ -4,8 +4,8 @@
     --macro-ink: color-mix(in srgb, var(--macro-color) 65%, var(--fd-color-text));
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xs);
-    padding: var(--fd-space-sm) var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
     text-align: center;
     box-sizing: border-box;
     min-width: 0;
@@ -21,7 +21,7 @@ label {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     font-size: var(--fd-text-body-sm-size);
     font-weight: var(--fd-font-weight-semibold);
     color: var(--fd-color-text-strong);
@@ -83,8 +83,8 @@ label {
 }
 @container nutrition (max-width: 550px) {
     :host {
-        gap: var(--fd-space-xxs);
-        padding: var(--fd-space-xs) var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
     }
 }
 @container macro (max-width: 152px) {

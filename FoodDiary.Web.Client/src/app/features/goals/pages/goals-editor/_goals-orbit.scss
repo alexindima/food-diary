@@ -43,12 +43,12 @@
     .orbit {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: auto 1fr auto;
-        column-gap: var(--fd-space-sm);
+        column-gap: var(--fd-space-card-section-gap);
         min-height: 0;
         &__ring {
             grid-area: 2 / 1 / 3 / 3;
             width: clamp(176px, 49cqi, 198px);
-            margin-block: var(--fd-space-xxs);
+            margin-block: var(--fd-space-card-inline-gap);
         }
         > [data-key] {
             max-width: 180px;
@@ -70,6 +70,6 @@
 
 @container nutrition (max-width: 345px) {
     .orbit {
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
     }
 }

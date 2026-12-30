@@ -1,10 +1,10 @@
 <div class="goals-editor">
     <fd-ui-card class="goals-editor__nutrition">
-        <div class="nutrition-heading fd-row fd-justify-between fd-align-center fd-gap-xs">
+        <div class="nutrition-heading fd-row fd-justify-between fd-align-center fd-gap-card-item">
             <div class="card-title fd-ui-card-title"><fd-skeleton width="6rem" /></div>
             <div class="nutrition-heading__actions">
-                <fd-skeleton variant="rect" height="var(--fd-size-control-sm)" />
-                <fd-skeleton variant="rect" height="var(--fd-size-control-sm)" />
+                <fd-skeleton variant="rect" height="var(--preset-height)" />
+                <fd-skeleton variant="rect" height="var(--preset-height)" />
             </div>
         </div>
         <div class="orbit">
@@ -16,18 +16,18 @@
                 <fd-skeleton variant="rect" height="var(--macro-height)" [attr.data-key]="key" />
             }
         </div>
-        <div class="balance fd-row fd-align-center fd-justify-between fd-gap-xs">
-            <div class="summary fd-stack fd-gap-xxs fd-ui-body-sm">
+        <div class="balance fd-row fd-align-center fd-justify-between fd-gap-card-item">
+            <div class="summary fd-stack fd-gap-card-inline fd-ui-body-sm">
                 <fd-skeleton width="90%" />
                 <fd-skeleton width="60%" />
             </div>
-            <fd-skeleton width="8rem" variant="rect" height="var(--fd-size-control-sm)" />
         </div>
     </fd-ui-card>
     <fd-ui-card class="goals-editor__week">
-        <div class="fd-row fd-justify-between">
+        <div class="fd-row fd-align-center fd-justify-between">
             <fd-skeleton width="min(40cqi, 10rem)" />
             <fd-skeleton
+                class="week-switch"
                 width="var(--fd-size-switch-track-width)"
                 height="var(--fd-size-switch-track-height)"
                 borderRadius="var(--fd-radius-pill)"
@@ -38,32 +38,34 @@
         <fd-ui-card>
             <div class="card-title fd-ui-card-title"><fd-skeleton width="29%" /></div>
             <div class="water">
-                <div class="fd-stack fd-gap-sm">
+                <div class="fd-stack fd-gap-card-inline">
                     <fd-skeleton width="52%" />
-                    <fd-skeleton width="80%" height="var(--fd-size-control-sm)" />
+                    <fd-skeleton width="80%" height="var(--control-height)" />
                     <fd-skeleton width="66%" />
                 </div>
                 <fd-skeleton variant="rect" height="var(--glass-height)" />
             </div>
-            <div class="portions fd-gap-xxs">
+            <div class="portions fd-gap-card-inline">
                 @for (slot of [1, 2, 3]; track slot) {
-                    <fd-skeleton variant="rect" height="var(--fd-size-control-sm)" />
+                    <fd-skeleton variant="rect" height="var(--control-height)" />
                 }
             </div>
         </fd-ui-card>
         <fd-ui-card>
             <div class="card-title fd-ui-card-title"><fd-skeleton width="54%" /></div>
-            <div class="fd-row fd-justify-between">
-                <fd-skeleton width="20cqi" height="var(--fd-text-caption-size)" />
-                <fd-skeleton width="14cqi" height="var(--fd-text-caption-size)" />
-            </div>
-            @for (slot of [1, 2]; track slot) {
-                <div class="body-row">
-                    <fd-skeleton variant="rect" width="var(--fd-size-control-sm)" height="var(--fd-size-control-sm)" />
-                    <fd-skeleton width="60%" />
-                    <fd-skeleton variant="rect" height="var(--fd-size-control-sm)" />
+            <div class="body">
+                <div class="body-heading fd-row fd-justify-between">
+                    <fd-skeleton width="20cqi" height="var(--fd-text-caption-size)" />
+                    <fd-skeleton width="14cqi" height="var(--fd-text-caption-size)" />
                 </div>
-            }
+                @for (slot of [1, 2]; track slot) {
+                    <div class="body-row">
+                        <fd-skeleton variant="rect" width="var(--fd-size-control-sm)" height="var(--fd-size-control-sm)" />
+                        <fd-skeleton width="60%" />
+                        <fd-skeleton class="body-target" variant="rect" height="var(--control-height)" />
+                    </div>
+                }
+            </div>
         </fd-ui-card>
     </div>
 </div>

@@ -1,0 +1,31 @@
+// Share the control footprints with the loading state.
+@mixin week-switch {
+    @media (any-pointer: coarse) {
+        // Use part of the card inset for the hit area. The visible track keeps its size.
+        min-block-size: var(--fd-size-control-md);
+        margin-block: calc(0px - var(--fd-space-card-inline-gap));
+    }
+}
+
+@mixin body-row {
+    padding-block: var(--fd-space-card-item-gap);
+
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+
+    @media (any-pointer: coarse) {
+        padding-block: var(--fd-space-card-inline-gap);
+    }
+}
+
+@mixin body-target {
+    // Reserve a line for the difference without moving the next row on first edit.
+    font-size: var(--fd-text-helper-size);
+    line-height: var(--fd-text-caption-line-height);
+    min-block-size: calc(var(--fd-size-control-sm) + 1lh);
+
+    @media (any-pointer: coarse) {
+        min-block-size: calc(var(--fd-size-control-touch) + 1lh);
+    }
+}

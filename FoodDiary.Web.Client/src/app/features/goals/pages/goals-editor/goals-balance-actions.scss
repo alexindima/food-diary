@@ -3,16 +3,16 @@
     min-width: 0;
 }
 .balance-action {
-    --fd-button-padding-x: var(--fd-space-sm);
+    --fd-button-padding-x: var(--fd-space-card-section-gap);
     --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
     --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);
 }
 .choices {
     display: grid;
-    gap: var(--fd-space-sm);
-    padding: var(--fd-space-xs);
+    gap: var(--fd-space-card-section-gap);
+    padding: var(--fd-space-card-item-gap);
     container: recalculation / inline-size;
-    max-height: calc(100dvh - var(--fd-space-xl));
+    max-height: calc(100dvh - 2 * var(--fd-space-card-content-gap));
     overflow-y: auto;
     overscroll-behavior: contain;
     font-variant-numeric: tabular-nums;
@@ -21,16 +21,17 @@
     border-radius: var(--fd-radius-menu);
 
     &--sheet {
+        --safe-area-bottom: env(safe-area-inset-bottom);
         border-radius: var(--fd-radius-card) var(--fd-radius-card) 0 0;
-        padding: var(--fd-space-md);
-        padding-bottom: calc(var(--fd-space-md) + env(safe-area-inset-bottom));
+        padding: var(--fd-space-card-content-gap);
+        padding-bottom: calc(var(--fd-space-card-content-gap) + var(--safe-area-bottom));
     }
 
     &__heading,
     h4 {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     h3,
     h4 {
@@ -57,7 +58,7 @@
     }
     &__delta {
         justify-self: start;
-        padding: var(--fd-space-xxs) var(--fd-space-xs);
+        padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
         border-radius: var(--fd-radius-sm);
         color: var(--fd-color-primary-700);
         background: var(--fd-bg-brand-tint);
@@ -70,7 +71,7 @@
     &__main,
     &__single {
         display: grid;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 
     // Each choice contains an independently styled delta and final amount, beyond a single UI-kit button label.
@@ -78,7 +79,7 @@
         display: flex;
         align-items: center;
         min-width: 0;
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-section-gap);
         border: var(--fd-border-default);
         border-radius: var(--fd-radius-input);
         background: var(--fd-bg-surface-raised);
@@ -121,11 +122,11 @@
     &__main {
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
         button {
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
             text-align: start;
         }
         small {
-            margin-top: var(--fd-space-xxs);
+            margin-top: var(--fd-space-card-inline-gap);
         }
     }
     &__single {
@@ -133,8 +134,8 @@
         button {
             flex-direction: column;
             justify-content: center;
-            gap: var(--fd-space-xxs);
-            padding-inline: var(--fd-space-xxs);
+            gap: var(--fd-space-card-inline-gap);
+            padding-inline: var(--fd-space-card-inline-gap);
             &:where(:enabled) {
                 border-color: color-mix(in srgb, var(--macro-color) 24%, var(--fd-bg-surface-raised));
                 background: color-mix(in srgb, var(--macro-color) 6%, var(--fd-bg-surface-raised));
@@ -151,7 +152,7 @@
         span {
             display: flex;
             align-items: center;
-            gap: var(--fd-space-xxs);
+            gap: var(--fd-space-card-inline-gap);
         }
         strong {
             font-size: var(--fd-text-title-xs-size);
@@ -161,16 +162,16 @@
 @container recalculation (max-width: 32rem) {
     .choices__main {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         button {
             border-color: transparent;
-            padding: var(--fd-space-xs);
+            padding: var(--fd-space-card-item-gap);
         }
     }
 }
 @container recalculation (max-width: 24rem) {
     .choices__single {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         button {
             font-size: var(--fd-text-caption-size);
         }
@@ -185,7 +186,7 @@
 @container recalculation (max-width: 20rem) {
     .choices__heading {
         grid-template-columns: 1fr auto;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         fd-ui-button {
             grid-row: 1 / 3;
         }

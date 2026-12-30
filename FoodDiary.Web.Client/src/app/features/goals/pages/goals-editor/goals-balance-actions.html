@@ -17,7 +17,7 @@
         [disabledReason]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate"
         (click)="activate(mode)"
     >
-        <span class="fd-row fd-gap-xxs">
+        <span class="fd-row fd-gap-card-inline">
             {{ labels[mode] | translate: { amount: (allocated() | localizedNumber: lang) } }}
             @if (menu) {
                 <fd-ui-icon size="sm" [name]="dropdown() ? 'expand_less' : 'expand_more'" />

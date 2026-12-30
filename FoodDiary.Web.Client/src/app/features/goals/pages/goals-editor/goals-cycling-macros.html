@@ -1,5 +1,5 @@
 @for (macro of macros(); track macro.key) {
-    <span class="fd-inline-center fd-gap-xxs" [attr.data-key]="macro.key" [fdUiHint]="macro.labelKey | translate">
+    <span class="fd-inline-center fd-gap-card-inline" [attr.data-key]="macro.key" [fdUiHint]="macro.labelKey | translate">
         <fd-ui-icon size="sm" [name]="macro.icon" [style.color]="macro.accent" />
         <span class="fd-visually-hidden-focusable">{{ macro.labelKey | translate }}</span>
         @if (macro.value !== null) {

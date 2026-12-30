@@ -5,13 +5,13 @@
 .goals {
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-lg);
+    gap: var(--fd-space-page-card-gap);
     margin: 0 auto;
 
     &__target {
         width: 1.4em;
         vertical-align: middle;
-        margin-right: var(--fd-space-xs);
+        margin-inline-end: var(--fd-space-card-item-gap);
         color: var(--fd-color-primary-600);
     }
 }

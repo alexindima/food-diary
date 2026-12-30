@@ -280,16 +280,28 @@ export default {
             rules: cardSpacing(['--fd-size-icon-md'], true),
         },
         {
-            files: ['src/app/features/statistics/**/*.scss'],
+            files: ['src/app/features/goals/**/*.scss', 'src/app/features/statistics/**/*.scss'],
             rules: cardSpacing([], true),
         },
         {
-            // Only the report and measurement grids lay out peer cards.
+            // Only the page layouts and grids of peer cards use the outer gap.
             files: [
+                'src/app/features/goals/pages/goals-page.scss',
+                'src/app/features/goals/pages/goals-editor/goals-editor.scss',
                 'src/app/features/statistics/pages/statistics.scss',
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // The recalculation sheet adds the device safe area to its bottom padding.
+            files: ['src/app/features/goals/pages/goals-editor/goals-balance-actions.scss'],
+            rules: cardSpacing(['--safe-area-bottom'], true),
+        },
+        {
+            // Liquid fill follows the glass illustration's inner rim and base.
+            files: ['src/app/features/goals/pages/goals-editor/goals-side-cards.scss'],
+            rules: cardSpacing(['--glass-top', '--glass-bottom'], true),
         },
         {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],

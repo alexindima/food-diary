@@ -1,6 +1,17 @@
 @use 'variables' as variables;
 @use 'goals-editor';
 @use 'goals-orbit';
+@use 'goals-card-layout' as layout;
+
+:host {
+    --control-height: var(--fd-size-control-sm);
+    --preset-height: var(--fd-size-control-sm);
+
+    @media (any-pointer: coarse) {
+        --control-height: var(--fd-size-control-touch);
+        --preset-height: var(--fd-size-control-lg);
+    }
+}
 
 fd-ui-card {
     min-width: 0;
@@ -20,16 +31,24 @@ fd-ui-card {
 .nutrition-heading {
     flex-wrap: wrap;
 
+    .card-title {
+        line-height: var(--fd-line-height-base);
+    }
+
     &__actions {
         display: grid;
         grid-template-columns: 1fr 2fr;
         width: 46%;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 }
 
 .orbit {
-    --macro-height: 7.125rem;
+    // Label, stepper and detail occupy separate rows in each macro control.
+    --label-height: calc(var(--fd-text-body-sm-size) * var(--fd-line-height-base));
+    --detail-height: calc(var(--fd-text-caption-size) * var(--fd-text-caption-line-height));
+    --macro-content-height: calc(var(--label-height) + var(--control-height) + var(--detail-height) + 2 * var(--fd-border-width));
+    --macro-height: calc(var(--macro-content-height) + 2 * (var(--fd-space-card-section-gap) + var(--fd-space-card-item-gap)));
 }
 
 .dial {
@@ -40,11 +59,12 @@ fd-ui-card {
 
 .balance {
     border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
 }
 
 .summary {
     width: 50%;
+    line-height: var(--fd-line-height-base);
 
     fd-skeleton {
         display: grid;
@@ -53,12 +73,18 @@ fd-ui-card {
     }
 }
 
+.week-switch {
+    display: grid;
+    align-items: center;
+    @include layout.week-switch;
+}
+
 .water {
     --glass-height: 6.5rem;
     display: grid;
     grid-template-columns: 1fr 20%;
     align-items: center;
-    padding-inline-end: var(--fd-space-md);
+    padding-inline-end: var(--fd-space-card-section-gap);
 }
 
 .portions {
@@ -66,35 +92,47 @@ fd-ui-card {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.body {
+    display: grid;
+    grid-template-rows: auto 1fr 1fr;
+    flex: 1;
+}
+
+.body-heading {
+    font-size: var(--fd-text-body-nano-size);
+    line-height: var(--fd-text-caption-line-height);
+    min-block-size: 1lh;
+}
+
 .body-row {
     display: grid;
     grid-template-columns: auto 1fr 32%;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     align-items: center;
-    min-height: var(--fd-size-control-lg);
+    @include layout.body-row;
+}
+
+.body-target {
+    display: grid;
+    align-items: center;
+    @include layout.body-target;
 }
 
 @container nutrition (max-width: 550px) {
     .orbit {
-        --macro-height: 6.125rem;
-    }
-
-    @media (any-pointer: coarse) {
-        .orbit {
-            --macro-height: 6.5rem;
-        }
+        --macro-height: calc(var(--macro-content-height) + 2 * (var(--fd-space-card-item-gap) + var(--fd-space-card-inline-gap)));
     }
 }
 
 @container nutrition (max-width: 495px) {
-    .balance {
-        flex-wrap: wrap;
-    }
-
     .summary {
         display: grid;
         grid-template-columns: 55fr 45fr;
+
+        // The response determines whether recalculation needs another row.
+        min-block-size: var(--fd-size-control-xs);
         width: 100%;
+        font-size: var(--fd-text-caption-size);
     }
 }
 
@@ -107,10 +145,6 @@ fd-ui-card {
 @container goals-editor (max-width: 685px) {
     .water {
         --glass-height: 6rem;
-    }
-
-    .body-row {
-        min-height: calc(var(--fd-size-control-lg) + var(--fd-space-xs));
     }
 }
 

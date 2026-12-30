@@ -1,5 +1,3 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
     container: goals-editor / inline-size;
@@ -18,17 +16,6 @@
 
 .goals-editor__nutrition {
     grid-area: nutrition;
-}
-
-@media #{variables.$media-phone-up} {
-    .goals-editor {
-        --fd-space-card-padding-x: var(--fd-space-md);
-        --fd-space-card-padding-y: var(--fd-space-md);
-    }
-
-    .goals-editor__nutrition {
-        --fd-space-card-content-gap: var(--fd-space-md);
-    }
 }
 
 .goals-editor__week {

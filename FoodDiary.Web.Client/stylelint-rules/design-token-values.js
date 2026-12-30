@@ -87,14 +87,19 @@ const report = ({ result, declaration, message }) => {
 const spacingOverride = /^--(?:fd-space-|(?:[\w-]+-)?(?:padding|margin|gap)(?:-|$))/;
 const spacingReset = /^(?:0(?:\.0+)?(?:px|r?em|%)?|auto|inherit|initial|unset|revert|revert-layer)$/;
 
-const checkThemedSpacing = (property, value, prefixes, variables) => {
-    // Adjacent panels share one border. Its offset tracks the stroke width, independent of spacing.
-    if (property === 'margin-top' && /^calc\(0px\s+-\s+var\(--fd-border-width\)\)$/.test(value)) {
-        return null;
-    }
+// Limit negative margins to shared borders, transparent controls and card content offsets on the intended axis.
+const isSharedMarginOffset = (property, value) => {
+    const token = /^calc\(0px\s+-\s+var\((--[\w-]+)\)\)$/.exec(value)?.[1];
+    return (
+        (token === '--fd-border-width' && property === 'margin-top') ||
+        (token === '--fd-space-card-section-gap' && /^margin(?:-|$)/.test(property)) ||
+        (token === '--fd-space-card-padding-x' && property === 'margin-inline') ||
+        (token === '--fd-space-card-inline-gap' && property === 'margin-block')
+    );
+};
 
-    // Offset the transparent part of a help button without moving the title.
-    if (/^margin(?:-|$)/.test(property) && /^calc\(0px\s+-\s+var\(--fd-space-card-section-gap\)\)$/.test(value)) {
+const checkThemedSpacing = (property, value, prefixes, variables) => {
+    if (isSharedMarginOffset(property, value)) {
         return null;
     }
 

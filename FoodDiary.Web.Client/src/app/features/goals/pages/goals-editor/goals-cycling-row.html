@@ -2,20 +2,20 @@
 @let unit = 'GENERAL.UNITS.KCAL' | translate;
 @let numberError = 'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate;
 <fd-ui-card>
-    <header class="week-heading fd-row fd-justify-between fd-gap-sm">
-        <h2 class="fd-ui-card-title fd-row fd-gap-xs">
+    <header class="week-heading fd-row fd-justify-between fd-gap-card-section">
+        <h2 class="fd-ui-card-title fd-row fd-gap-card-item">
             <fd-ui-icon name="calendar_month" size="sm" />
             {{ title }}
         </h2>
         @if (enabled() && showAverage()) {
-            <div class="week-average fd-row fd-gap-xs fd-wrap fd-ui-body-sm fd-ui-text-muted">
-                <span class="fd-row fd-gap-xs"
+            <div class="week-average fd-row fd-gap-card-item fd-wrap fd-ui-body-sm fd-ui-text-muted">
+                <span class="fd-row fd-gap-card-item"
                     >{{ 'GOALS_PAGE.WEEK.AVERAGE' | translate }} {{ average() | localizedNumber: language() }} {{ unit }}</span
                 >
                 <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_TOTAL' | translate }} {{ total() | localizedNumber: language() }} {{ unit }}</span>
             </div>
         }
-        <div class="week-heading__actions fd-row fd-gap-sm">
+        <div class="week-heading__actions fd-row fd-gap-card-section">
             @if (enabled()) {
                 @let resetDisabled = invalidBase() || incompleteNumbers().has('calories');
                 <fd-ui-button
@@ -46,13 +46,13 @@
                 (categorySelected)="selectDay($event)"
             />
             <div class="day-panel">
-                <div class="day-panel__title fd-row fd-justify-between fd-gap-xs">
+                <div class="day-panel__title fd-row fd-justify-between fd-gap-card-item">
                     <label [for]="`goals-editor-cycling-${selectedKey()}`">{{ selectedName() }}</label>
                     <span class="fd-ui-body-sm fd-ui-text-muted" [hidden]="selectedKey() !== todayKey()">{{
                         'GOALS_PAGE.WEEK.TODAY' | translate
                     }}</span>
                 </div>
-                <div class="day-panel__stepper fd-row fd-gap-xs">
+                <div class="day-panel__stepper fd-row fd-gap-card-item">
                     <fd-ui-button
                         size="sm"
                         variant="secondary"
@@ -114,15 +114,15 @@
         @let scaleReason = 'GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS' | translate;
         @let baseLabel = 'GOALS_PAGE.BALANCE.BASE_LINK' | translate;
         @let amount = baseCalories() | localizedNumber: language() : 0 : 2;
-        <footer class="week-link fd-row fd-wrap fd-gap-sm fd-ui-body-sm">
-            <div class="fd-row fd-gap-sm">
+        <footer class="week-link fd-row fd-wrap fd-gap-card-section fd-ui-body-sm">
+            <div class="fd-row fd-gap-card-section">
                 <fd-ui-switch
                     [checked]="scaleMacros()"
                     [ariaLabel]="cannotScale() ? `${scaleLabel}. ${scaleReason}` : scaleLabel"
                     [disabled]="cannotScale()"
                     (checkedChange)="scaleMacros.set($event)"
                 />
-                <span class="fd-stack fd-gap-xxs">
+                <span class="fd-stack fd-gap-card-inline">
                     {{ scaleLabel }}
                     <small class="fd-ui-caption fd-ui-text-muted">{{ cannotScale() ? scaleReason : scaleHint }}</small>
                 </span>
@@ -134,7 +134,7 @@
                 [disabledReason]="numberError"
                 (click)="toggleBase.emit()"
             >
-                <span class="fd-row fd-gap-xxs">
+                <span class="fd-row fd-gap-card-inline">
                     {{ editingBase() ? ('GOALS_PAGE.BALANCE.RETURN_TO_PLAN' | translate) : `${baseLabel} · ${amount} ${unit}` }}
                     <fd-ui-icon name="chevron_right" size="sm" />
                 </span>
