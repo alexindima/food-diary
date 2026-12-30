@@ -75,6 +75,14 @@ public sealed class AuthAndMealsFlowTests(ApiWebApplicationFactory factory)
         Assert.True(favoriteMeal.GetProperty("isFavorite").GetBoolean());
         Assert.NotEqual(Guid.Empty, favoriteMeal.GetProperty("favoriteMealId").GetGuid());
         Assert.False(nonFavoriteMeal.GetProperty("isFavorite").GetBoolean());
+
+        using HttpResponseMessage page = await client.GetAsync("/api/v1/favorite-meals/page?page=1&limit=10");
+        page.EnsureSuccessStatusCode();
+        using var favorites = JsonDocument.Parse(await page.Content.ReadAsStringAsync());
+        JsonElement preview = Assert.Single(favorites.RootElement.GetProperty("data").EnumerateArray());
+        Assert.Equal(favoriteMealId, preview.GetProperty("mealId").GetGuid());
+        Assert.False(string.IsNullOrWhiteSpace(preview.GetProperty("mealRevision").GetString()));
+        Assert.Equal(favoriteMeal.GetProperty("revision").GetString(), preview.GetProperty("mealRevision").GetString());
     }
 
     [RequiresDockerFact]

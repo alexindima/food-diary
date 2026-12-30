@@ -49,6 +49,15 @@ small {
     color: var(--fd-color-text-muted);
 }
 @media (max-width: 1100px) {
+    .placeholder {
+        gap: var(--fd-space-xs);
+    }
+    .balance {
+        min-height: 3.25rem;
+    }
+    .balance:has(+ fd-meal-day-macros[hidden]) {
+        min-height: calc(3.25rem + var(--fd-space-sm) + 1.5 * var(--fd-text-helper-size) + var(--fd-space-xxs) + var(--fd-space-xs));
+    }
     h2,
     .caption {
         display: none;

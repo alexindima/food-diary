@@ -7,6 +7,9 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Meals.Application.Abstractions.Common;
 
 public interface IMealProjectionReadRepository {
+    Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(
+        UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken);
+
     Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(

@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, viewChild 
 import { Router } from '@angular/router';
 
 import { canLeaveEditor, type UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
-import { formatDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import { getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
+import { profileInputFields } from '../../../../../shared/platform/profile-instant';
 import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
 import { singleMealDiaryDay } from '../../../lib/list/meal-list-query';
+import { injectMealProfileZone } from '../../../lib/meal-date-input.utils';
 
 function firstQueryValue(value: string | string[] | undefined): string | undefined {
     return Array.isArray(value) ? value[0] : value;
@@ -22,6 +23,7 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 export class MealAddComponent implements UnsavedEditor {
     private readonly navigationMealType = getStringProperty(inject(Router).currentNavigation()?.extras.state, 'mealType');
 
+    private readonly zone = injectMealProfileZone();
     private readonly editor = viewChild(MealManageFormComponent);
 
     public readonly manual = input(false, {
@@ -38,7 +40,9 @@ export class MealAddComponent implements UnsavedEditor {
             return null;
         }
         const instant = new Date(value);
-        return Number.isFinite(instant.getTime()) && instant.toISOString() === value && formatDateInputValue(instant) === this.initialDate()
+        return Number.isFinite(instant.getTime()) &&
+            instant.toISOString() === value &&
+            profileInputFields(instant, this.zone()).date === this.initialDate()
             ? instant
             : null;
     });

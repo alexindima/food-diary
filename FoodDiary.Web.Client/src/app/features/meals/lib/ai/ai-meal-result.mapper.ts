@@ -2,13 +2,31 @@ import type { AiInputBarResult } from '../../../../components/shared/ai-input-ba
 import { normalizeMealType, resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
 import type { MealManageDto } from '../../../../shared/models/meal.data';
+import { parseProfileInput } from '../../../../shared/platform/profile-instant';
+import { mealTypeForClock } from '../meal-date-input.utils';
 
-export function buildMealManageDtoFromAiResult(result: AiInputBarResult, mealDate?: Date): MealManageDto {
+function aiMealInstant(result: AiInputBarResult): Date {
     const resultDate = result.date ?? '';
     const resultTime = result.time ?? '';
     const hasResultDateTime = resultDate.length > 0 && resultTime.length > 0;
-    const resolvedMealDate = mealDate ?? (hasResultDateTime ? new Date(`${resultDate}T${resultTime}`) : new Date());
-    const resolvedMealType = normalizeMealType(result.mealType) ?? resolveMealTypeByTime(resolvedMealDate);
+    const profileClock = hasResultDateTime ? result.profileClock : undefined;
+    if (profileClock === undefined) {
+        return hasResultDateTime ? new Date(`${resultDate}T${resultTime}`) : new Date();
+    }
+    const resolvedMealDate = parseProfileInput(resultDate, resultTime, profileClock.zone, profileClock.original);
+    if (resolvedMealDate === null) {
+        throw new RangeError('Invalid profile time');
+    }
+    return resolvedMealDate;
+}
+
+export function buildMealManageDtoFromAiResult(result: AiInputBarResult, mealDate?: Date): MealManageDto {
+    const resolvedMealDate = mealDate ?? aiMealInstant(result);
+    const resolvedMealType =
+        normalizeMealType(result.mealType) ??
+        (result.profileClock === undefined || result.time === undefined
+            ? resolveMealTypeByTime(resolvedMealDate)
+            : mealTypeForClock(result.time));
 
     return {
         date: resolvedMealDate,

@@ -1,4 +1,6 @@
+import { Location } from '@angular/common';
 import {
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
@@ -40,15 +42,16 @@ import { AiInputActionBarComponent } from '../../../../components/shared/ai-inpu
 import type { AiInputBarResult } from '../../../../components/shared/ai-input-bar/ai-input-bar.types';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { MEAL_DIARY_QUERY_FIELDS, NavigationService } from '../../../../services/navigation.service';
+import { MEAL_DIARY_QUERY_FIELDS, NavigationService, readDiaryHistory } from '../../../../services/navigation.service';
 import { devQuery } from '../../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shared/development/development-tools';
 import { formatDateInputValue, getDateTimestamp, normalizeStartOfLocalDay } from '../../../../shared/lib/local-date.utils';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
+import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import type { FavoriteMeal, Meal } from '../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { injectProfileCalendarDay, profileDayFormatter } from '../../../../shared/platform/profile-calendar-day';
-import { profileMealInstant } from '../../../../shared/platform/profile-instant';
+import { profileInputFields, profileMealInstant } from '../../../../shared/platform/profile-instant';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
@@ -61,6 +64,7 @@ import { MealListFacade, type MealListStructuredFilters } from '../../lib/list/m
 import { emptyMealFilters, mealFilterChips, removeMealFilter } from '../../lib/list/meal-list-filter-chips';
 import { type MealListQuery, mealListQueryKey, readMealListQuery, writeMealListQuery } from '../../lib/list/meal-list-query';
 import { MealListRouteStateFacade } from '../../lib/list/meal-list-route-state.facade';
+import { mealTypeForClock } from '../../lib/meal-date-input.utils';
 import { DiarySearchComponent } from './diary-search';
 import { DiarySummaryComponent } from './diary-summary';
 import { DiaryWeekComponent } from './diary-week';
@@ -96,6 +100,7 @@ const DAYS_BEFORE_TODAY = 6;
 export class MealListComponent {
     private readonly mealListFacade = inject(MealListFacade);
     private readonly routeState = inject(MealListRouteStateFacade);
+    private readonly location = inject(Location);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly fdDialogService = inject(FdUiDialogService);
@@ -118,6 +123,8 @@ export class MealListComponent {
     ];
     private lastDay: Date | null = null;
     private historyQuery: MealListQuery | null = null;
+    private historyScroll = 0;
+    private readonly pendingScroll = signal(0);
     private requestedPage = this.routeState.initial.page;
 
     public readonly page = input<string | string[]>();
@@ -204,6 +211,9 @@ export class MealListComponent {
     protected readonly hasActiveFilters = computed(
         () => this.hasDateFilter() || this.hasStructuredFilters() || Boolean(this.searchModel().search),
     );
+    protected readonly onlyDateFilter = computed(
+        () => this.hasDateFilter() && !this.hasStructuredFilters() && !Boolean(this.searchModel().search),
+    );
     protected readonly emptyState = computed<MealListEmptyState | null>(() => {
         if (this.mealData.items().length > 0) {
             return null;
@@ -277,6 +287,7 @@ export class MealListComponent {
                 if (!this.mealData.items().some(meal => meal.id === id)) {
                     throw new DevelopmentToolError('ID is not in the current diary list.');
                 }
+                this.rememberEditorOrigin();
                 await this.navigationService.navigateToMealEditAsync(id);
             },
         });
@@ -315,6 +326,44 @@ export class MealListComponent {
         // An immediate overview result can normalize the URL before navigation finishes.
         this.requestOverview(this.currentPageIndex() + 1, true);
         this.observeDiaryChanges();
+        this.restoreDiaryHistory();
+    }
+
+    private restoreDiaryHistory(): void {
+        const origin = readDiaryHistory(this.location.getState());
+        if (origin !== undefined) {
+            this.historyQuery = readMealListQuery(convertToParamMap(origin.diaryQuery));
+            this.historyScroll = origin.diaryScroll;
+            if (this.isHistory()) {
+                this.pendingScroll.set(origin.diaryScroll);
+            }
+        }
+        afterRenderEffect(() => {
+            const top = this.pendingScroll();
+            if (top > 0 && this.isHistory() && this.mealData.state().status === 'success') {
+                this.container().nativeElement.closest('.fd-root__viewport')?.scrollTo({ top, behavior: 'instant' });
+                this.pendingScroll.set(0);
+            }
+        });
+    }
+
+    private currentScroll(): number {
+        return this.container().nativeElement.closest('.fd-root__viewport')?.scrollTop ?? 0;
+    }
+
+    private rememberEditorOrigin(): void {
+        const state = this.location.getState();
+        if (!this.isHistory() && readDiaryHistory(state) === undefined) {
+            return;
+        }
+        const diaryQuery = this.isHistory()
+            ? writeMealListQuery({ ...this.searchModel(), history: true, page: this.requestedPage })
+            : undefined;
+        this.location.replaceState(this.location.path(true), '', {
+            ...(isRecord(state) ? state : {}),
+            diaryQuery,
+            diaryScroll: this.currentScroll(),
+        });
     }
 
     private observeDiaryChanges(): void {
@@ -355,14 +404,15 @@ export class MealListComponent {
             preset: 'list',
             size: 'md',
             data: {
+                initialMealType: mealTypeForClock(profileInputFields(new Date(), this.zone()).time),
                 remove: (favorite: FavoriteMeal) => this.mealListFacade.removeFavoriteRequest(favorite),
                 restore: (favorite: FavoriteMeal) => this.mealListFacade.restoreFavoriteRequest(favorite),
-                repeat: (favorite: FavoriteMeal, mealType: string) =>
+                repeat: (favorite: FavoriteMeal, mealType: string, refresh: () => void) =>
                     this.mealListFacade.repeatMeal(
-                        favorite.mealId,
-                        utcInstant(profileMealInstant(this.selectedDay(), this.zone()).toISOString()),
-                        mealType,
+                        favorite,
+                        { date: utcInstant(profileMealInstant(this.selectedDay(), this.zone()).toISOString()), mealType },
                         this.structuredFilters,
+                        refresh,
                     ),
             },
         });
@@ -423,6 +473,7 @@ export class MealListComponent {
     }
 
     protected async openMealDetailsAsync(meal: Meal): Promise<void> {
+        this.rememberEditorOrigin();
         const page = this.currentPageIndex() + 1;
         const changed = await firstValueFrom(
             from(this.mealListFacade.handleMealDetailsAsync(meal, this.structuredFilters, this.repeatDay())).pipe(
@@ -444,6 +495,7 @@ export class MealListComponent {
     }
 
     protected async goToMealAddAsync(type?: string, day = this.selectedDay()): Promise<void> {
+        this.rememberEditorOrigin();
         const instant = this.calendar() === null ? undefined : profileMealInstant(day, this.zone());
         await this.navigationService.navigateToMealAddAsync(type, { day, instant });
     }
@@ -473,6 +525,7 @@ export class MealListComponent {
                     dateRange: { start: shiftDay(today, -DAYS_BEFORE_TODAY), end: today },
                 },
             );
+            this.pendingScroll.set(this.historyScroll);
             this.requestOverview(this.historyQuery?.page ?? 1);
         } else {
             this.selectDay(this.lastDay ?? this.today());
@@ -481,6 +534,7 @@ export class MealListComponent {
     protected selectDay(day: Date, initial = false): void {
         if (this.isHistory()) {
             this.historyQuery = { ...this.searchModel(), history: true, page: this.requestedPage };
+            this.historyScroll = this.currentScroll();
         }
         this.lastDay = day;
         this.searchModel.set({ ...emptyMealFilters(), dateRange: { start: day, end: day } });
@@ -505,6 +559,7 @@ export class MealListComponent {
     }
 
     protected resetFilters(): void {
+        this.searchRequests.next('');
         this.searchModel.set({ ...emptyMealFilters(), history: true });
         this.requestOverview(1);
     }

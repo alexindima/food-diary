@@ -61,6 +61,7 @@ describe('Dashboard page composition', () => {
         expect(navigation.navigateToMealListAsync).toHaveBeenCalledExactlyOnceWith(selectedDate);
         expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('BREAKFAST', {
             manual: true,
+            day: selectedDate,
             instant: new Date(isToday ? '2026-10-27T22:30:00Z' : '2026-09-29T22:30:00Z'),
         });
     });
@@ -290,7 +291,11 @@ describe('Dashboard page actions', () => {
         expect(facade.toggleMealFavorite).toHaveBeenCalledExactlyOnceWith('meal-42');
         expect(facade.applyTdeeGoal).toHaveBeenCalledExactlyOnceWith(CALORIE_TARGET);
         expect(navigation.navigateToGoalsAsync).toHaveBeenCalledOnce();
-        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('Lunch', { manual: true, instant: expectedInstant });
+        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('Lunch', {
+            manual: true,
+            day: expectedInstant,
+            instant: expectedInstant,
+        });
         expect(navigation.navigateToMealListAsync).toHaveBeenCalledOnce();
         expect(navigation.navigateToFastingAsync).toHaveBeenCalledOnce();
     });
@@ -396,7 +401,7 @@ describe('Dashboard inline energy card', () => {
 
     it.each([
         ['profileAction', 'navigateToProfileAsync', []],
-        ['mealAction', 'navigateToMealAddAsync', [undefined, { manual: true, instant: expectedInstant }]],
+        ['mealAction', 'navigateToMealAddAsync', [undefined, { manual: true, day: expectedInstant, instant: expectedInstant }]],
         ['weightAction', 'navigateToWeightHistoryAsync', []],
         ['goalsAction', 'navigateToGoalsAsync', []],
     ] as const)('routes %s directly from the card', async (action, method, routeArgs) => {

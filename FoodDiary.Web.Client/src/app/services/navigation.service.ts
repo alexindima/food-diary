@@ -1,10 +1,12 @@
+import { Location } from '@angular/common';
 import { inject, Service } from '@angular/core';
 import { PRIMARY_OUTLET, Router, type UrlTree } from '@angular/router';
 
 import { localizedPublicPath } from '../config/public-site-paths';
 import type { AuthMode } from '../shared/auth/auth.data';
 import { LocalizationService } from '../shared/i18n/localization.service';
-import { formatDateInputValue, parseLocalDateInputValue } from '../shared/lib/local-date.utils';
+import { formatDateInputValue } from '../shared/lib/local-date.utils';
+import { getNumberProperty, getRecordProperty, isRecord } from '../shared/lib/unknown-value.utils';
 
 export const MEAL_DIARY_QUERY_FIELDS: readonly string[] = [
     'page',
@@ -19,9 +21,26 @@ export const MEAL_DIARY_QUERY_FIELDS: readonly string[] = [
     'hasAiSession',
 ];
 
+/** Editor return state only. Never accept a redirect URL or unrelated route parameters. */
+export function readDiaryHistory(state: unknown): { diaryQuery: Record<string, string>; diaryScroll: number } | undefined {
+    const params = getRecordProperty(state, 'diaryQuery');
+    if (!isRecord(params) || params['view'] !== 'history') {
+        return undefined;
+    }
+    const diaryQuery: Record<string, string> = {};
+    for (const key of MEAL_DIARY_QUERY_FIELDS) {
+        if (typeof params[key] === 'string') {
+            diaryQuery[key] = params[key];
+        }
+    }
+    const scroll = getNumberProperty(state, 'diaryScroll') ?? 0;
+    return { diaryQuery, diaryScroll: Number.isFinite(scroll) && scroll > 0 ? scroll : 0 };
+}
+
 @Service()
 export class NavigationService {
     private readonly router = inject(Router);
+    private readonly location = inject(Location);
     private readonly localizationService = inject(LocalizationService);
 
     public async navigateToHomeAsync(): Promise<void> {
@@ -68,12 +87,24 @@ export class NavigationService {
         await this.router.navigate(['/products', id, 'edit'], { queryParamsHandling: 'preserve' });
     }
 
-    public async navigateToMealListAsync(day?: Date): Promise<boolean> {
-        const queryParams = this.mealDiaryQuery(day ?? this.addReturnDay());
+    public async navigateToMealListAsync(day?: Date, savedDay?: Date): Promise<boolean> {
+        const origin = day === undefined ? readDiaryHistory(this.location.getState()) : undefined;
+        const queryParams =
+            day === undefined && savedDay === undefined && origin !== undefined ? origin.diaryQuery : this.mealDiaryQuery(day ?? savedDay);
         if (queryParams === undefined) {
             return this.router.navigate(['/meals']);
         }
-        return this.router.navigate(['/meals'], day === undefined ? { queryParams, replaceUrl: true } : { queryParams });
+        return this.router.navigate(
+            ['/meals'],
+            day === undefined
+                ? {
+                      queryParams,
+                      replaceUrl: true,
+                      state: origin,
+                      scroll: origin !== undefined && savedDay === undefined ? 'manual' : undefined,
+                  }
+                : { queryParams },
+        );
     }
 
     public async navigateToMealAddAsync(
@@ -83,10 +114,9 @@ export class NavigationService {
         const { day, instant, manual, state } = extras ?? {};
         const hasMealType = mealType !== undefined && mealType.length > 0;
         return this.router.navigate(['/meals/add'], {
-            state: hasMealType ? { mealType, ...state } : state,
+            state: { ...(hasMealType ? { mealType } : {}), ...state, ...readDiaryHistory(this.location.getState()) },
             queryParams: {
-                ...this.mealDiaryQuery(instant ?? day),
-                ...this.addReturnQuery(day, instant),
+                ...this.mealDiaryQuery(day ?? instant),
                 ...(instant !== undefined ? { mealAt: instant.toISOString() } : {}),
                 ...(hasMealType ? { mealType } : {}),
                 ...(manual === true ? { manual: 1 } : {}),
@@ -95,7 +125,10 @@ export class NavigationService {
     }
 
     public async navigateToMealEditAsync(id: string, day?: Date): Promise<void> {
-        await this.router.navigate(['/meals', id, 'edit'], { queryParams: this.mealDiaryQuery(day) });
+        await this.router.navigate(['/meals', id, 'edit'], {
+            queryParams: this.mealDiaryQuery(day),
+            state: readDiaryHistory(this.location.getState()),
+        });
     }
 
     public async navigateToFastingAsync(): Promise<void> {
@@ -131,23 +164,6 @@ export class NavigationService {
 
     public async navigateToCycleTrackingAsync(): Promise<void> {
         await this.router.navigate(['/cycle-tracking']);
-    }
-
-    private addReturnDay(): Date | undefined {
-        const route = this.requestedUrl();
-        const path = route?.root.children[PRIMARY_OUTLET]?.segments.map(segment => segment.path).join('/');
-        const date = route?.queryParamMap.get('diaryReturnDate');
-        if (path !== 'meals/add' || date === null || date === undefined) {
-            return undefined;
-        }
-        return parseLocalDateInputValue(date) ?? undefined;
-    }
-
-    private addReturnQuery(day?: Date, instant?: Date): Record<string, string> {
-        if (day === undefined || instant === undefined || formatDateInputValue(day) === formatDateInputValue(instant)) {
-            return {};
-        }
-        return { diaryReturnDate: formatDateInputValue(day) };
     }
 
     private mealDiaryQuery(day?: Date): Record<string, string | string[]> | undefined {

@@ -80,11 +80,11 @@ export class MealManageFacade {
         return savedMeal;
     }
 
-    public async showSuccessToastAndRedirectAsync(isEdit: boolean): Promise<boolean> {
+    public async showSuccessToastAndRedirectAsync(isEdit: boolean, changedDay?: Date): Promise<boolean> {
         this.toastService.success(this.translateService.instant(isEdit ? 'MEAL_MANAGE.EDIT_SUCCESS' : 'MEAL_MANAGE.CREATE_SUCCESS'), {
             key: MEAL_FEEDBACK_TOAST_KEY,
         });
-        return this.navigationService.navigateToMealListAsync();
+        return this.navigationService.navigateToMealListAsync(undefined, changedDay);
     }
 
     public async openEditAiPhotoSessionDialogAsync(

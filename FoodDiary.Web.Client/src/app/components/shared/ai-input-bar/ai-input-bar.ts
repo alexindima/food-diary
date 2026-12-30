@@ -109,6 +109,7 @@ export class AiInputBarComponent {
     public readonly clearToken = input(0);
     public readonly mode = input<AiInputBarMode>('emit');
     public readonly initialMealInstant = input<Date | null>(null);
+    public readonly initialMealTimeZone = input<string>();
     public readonly mealType = input<string | null>(null);
     public readonly inlineMeal = input<string | null>(null);
     public readonly historyLabelKey = input<string | null>(null);
@@ -571,6 +572,7 @@ export class AiInputBarComponent {
                 imageUrl: () => this.photoSelection()?.url ?? null,
                 submitLabelKey: () => this.submitLabelKey(),
                 initialMealInstant: this.initialMealInstant(),
+                initialMealTimeZone: this.initialMealTimeZone(),
                 showDetails: () => this.showDetails(),
                 results: () => this.photoResults(),
                 isAnalyzing: () => this.photoIsAnalyzing(),

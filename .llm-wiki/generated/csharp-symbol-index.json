@@ -2141,7 +2141,7 @@
       "kind": "class",
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Favorites/FavoriteMealQuery.cs",
-      "line": 10
+      "line": 14
     },
     {
       "name": "FavoriteProductQuery",
@@ -17072,7 +17072,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Favorites/Application/FavoriteMeals/Queries/GetFavoriteMealPage/GetFavoriteMealPageQueryHandler.cs",
-      "line": 13
+      "line": 17
     },
     {
       "name": "GetFavoriteMealPageQueryValidator",
@@ -26102,7 +26102,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "line": 21
+      "line": 22
     },
     {
       "name": "MealsDbContext",

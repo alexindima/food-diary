@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -242,14 +243,22 @@ function registerMutationTests(): void {
             let result = false;
 
             facade
-                .repeatMeal(entityId<'meal'>('meal-1'), utcInstant('2026-05-05T08:30:00.000Z'), 'BREAKFAST', emptyMealFilters())
+                .repeatMeal(
+                    createFavorite({ mealRevision: 'seen' }),
+                    { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'BREAKFAST' },
+                    emptyMealFilters(),
+                    vi.fn(),
+                )
                 .subscribe(value => {
                     result = value;
                 });
 
             expect(result).toBe(true);
             expect(TestBed.inject(NutritionDataInvalidationService).dashboardVersion()).toBe(1);
-            expect(mealService.repeat).toHaveBeenCalledWith('meal-1', '2026-05-05T08:30:00.000Z', 'BREAKFAST');
+            expect(mealService.repeat).toHaveBeenCalledWith('meal-1', '2026-05-05T08:30:00.000Z', 'BREAKFAST', {
+                servings: 1,
+                expectedRevision: 'seen',
+            });
             expect(mealService.queryOverview).toHaveBeenCalledWith(
                 NEXT_PAGE,
                 MEAL_LIST_PAGE_SIZE,
@@ -263,7 +272,12 @@ function registerMutationTests(): void {
             let result = true;
 
             facade
-                .repeatMeal(entityId<'meal'>('meal-1'), utcInstant('2026-05-05T08:30:00.000Z'), 'BREAKFAST', emptyMealFilters())
+                .repeatMeal(
+                    createFavorite({ mealRevision: 'seen' }),
+                    { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'BREAKFAST' },
+                    emptyMealFilters(),
+                    vi.fn(),
+                )
                 .subscribe(value => {
                     result = value;
                 });
@@ -456,6 +470,36 @@ function registerFavoriteCountRaceTests(): void {
 }
 
 function registerListFailureTests(): void {
+    it.each([HttpStatusCode.NotFound, HttpStatusCode.Conflict])('refreshes a stale delete on %s without retrying', async status => {
+        mealService.deleteById.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+        mealService.queryOverview.mockReturnValue(of(createOverview([createMeal({ revision: 'current' })])));
+        const filters = emptyMealFilters({ search: 'rice' });
+        await expect(firstValueFrom(facade.deleteMeal(entityId<'meal'>('meal-1'), filters, false, 'old'))).resolves.toBe(false);
+        expect(mealService.deleteById).toHaveBeenCalledOnce();
+        expect(mealService.queryOverview).toHaveBeenCalledOnce();
+        expect(facade.mealData.items()[0]?.revision).toBe('current');
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('MEAL_LIST.ENTRY_CHANGED');
+    });
+
+    it.each([null, 'seen'])('reloads a favorite with a missing or stale version (%s) without adding a different meal', mealRevision => {
+        const refresh = vi.fn();
+        const added = vi.fn();
+        mealService.repeat.mockReturnValue(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        facade
+            .repeatMeal(
+                createFavorite({ mealRevision }),
+                { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'DINNER' },
+                emptyMealFilters(),
+                refresh,
+            )
+            .subscribe(added);
+        expect(added).not.toHaveBeenCalled();
+        expect(mealService.repeat).toHaveBeenCalledTimes(mealRevision === null ? 0 : 1);
+        expect(refresh).toHaveBeenCalledOnce();
+        expect(mealService.queryOverview).toHaveBeenCalledOnce();
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('MEAL_LIST.ENTRY_CHANGED');
+    });
+
     it('clears obsolete data on initial failure and recovers on retry', () => {
         facade.favoriteTotalCount.set(1);
         facade.daySummaries.set([{ date: '2026-05-05', totalCalories: 1, mealCount: 1 }]);
@@ -649,6 +693,21 @@ function registerDetailActionTests(): void {
 }
 
 function registerDetailFavoriteRefreshTests(): void {
+    it('refreshes the star as well as the count after cancelling a repeat from details', async () => {
+        const dialogs = TestBed.inject(FdUiDialogService);
+        vi.spyOn(dialogs, 'open')
+            .mockReturnValueOnce({
+                afterClosed: () => of(new MealDetailActionResult(createMeal().id, 'Repeat', true)),
+            } as unknown as ReturnType<typeof dialogs.open>)
+            .mockReturnValueOnce({ afterClosed: () => of(undefined) } as unknown as ReturnType<typeof dialogs.open>);
+        mealService.queryOverview.mockReturnValue(of(createOverview([createMeal({ isFavorite: true })], [createFavorite()])));
+        await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
+        expect(facade.favoriteTotalCount()).toBe(1);
+        expect(facade.mealData.items()[0]?.isFavorite).toBe(true);
+        expect(mealService.repeat).not.toHaveBeenCalled();
+        expect(favoriteMealService.getPage).not.toHaveBeenCalled();
+    });
+
     it.each(['FavoriteChanged', 'Edit', 'Delete'] as const)('refreshes favorites changed before detail action %s', async action => {
         const favorite = createFavorite();
         const meal = createMeal({ isFavorite: true, favoriteMealId: favorite.id });

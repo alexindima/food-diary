@@ -19,7 +19,8 @@ import { MealFavoritesPickerFacade } from '../../lib/favorites/meal-favorites-pi
 const SEARCH_DEBOUNCE_MS = 300;
 
 export type MealFavoritesPickerData = {
-    repeat: (favorite: FavoriteMeal, mealType: MealTypeOption) => Observable<boolean>;
+    initialMealType?: MealTypeOption;
+    repeat: (favorite: FavoriteMeal, mealType: MealTypeOption, refresh: () => void) => Observable<boolean>;
     remove: (favorite: FavoriteMeal) => Observable<boolean>;
     restore: (favorite: FavoriteMeal) => Observable<boolean>;
 };
@@ -48,7 +49,7 @@ export class MealFavoritesPickerComponent {
     private readonly destroyRef = inject(DestroyRef);
 
     private readonly language = injectCurrentLanguage();
-    protected readonly selectedMealType = signal<MealTypeOption>(resolveMealTypeByTime(new Date()));
+    protected readonly selectedMealType = signal<MealTypeOption>(this.data.initialMealType ?? resolveMealTypeByTime(new Date()));
     protected readonly mealTypeOptions = computed(() => {
         this.language();
         return buildMealTypeSelectOptions(this.translateService);
@@ -57,7 +58,10 @@ export class MealFavoritesPickerComponent {
         page: this.facade,
         remove: (item): Observable<boolean> => this.data.remove(item),
         restore: (item): Observable<boolean> => this.data.restore(item),
-        repeat: (item): Observable<boolean> => this.data.repeat(item, this.selectedMealType()),
+        repeat: (item): Observable<boolean> =>
+            this.data.repeat(item, this.selectedMealType(), () => {
+                this.load(this.facade.page());
+            }),
         added: (): void => {
             this.ref.close(true);
         },

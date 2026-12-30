@@ -314,6 +314,23 @@ describe('AiPhotoResultComponent editing', () => {
 });
 
 describe('AiPhotoResultComponent meal details', () => {
+    it('shows the profile day and keeps the original instant when emitting details', async () => {
+        const { component, fixture } = await setupAiPhotoResultAsync();
+        const original = new Date('2026-12-31T22:30:00Z');
+        fixture.componentRef.setInput('initialMealInstant', original);
+        fixture.componentRef.setInput('initialMealTimeZone', 'Europe/Moscow');
+        fixture.detectChanges();
+        const emitted = vi.fn();
+        component.addToMeal.subscribe(emitted);
+        component['emitAddToMeal']();
+        expect(emitted).toHaveBeenCalledWith(
+            expect.objectContaining({
+                date: '2027-01-01',
+                time: '01:30',
+                profileClock: { zone: 'Europe/Moscow', original },
+            }),
+        );
+    });
     it('emits normalized meal details', async () => {
         const { component, fixture } = await setupAiPhotoResultAsync();
         const addSpy = vi.fn();

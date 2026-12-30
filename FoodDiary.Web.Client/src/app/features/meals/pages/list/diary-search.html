@@ -23,10 +23,13 @@
     />
 </div>
 <fd-ui-select
+    #periodPicker
+    floatLabel="always"
+    [placeholder]="'MEAL_LIST.RANGE' | translate"
     [options]="periods()"
     [ariaLabel]="'MEAL_LIST.PERIOD' | translate"
     [value]="selectedPeriod()"
-    (optionSelected)="setRange($event.value)"
+    (optionSelected)="setRange($event.value, periodPicker)"
 />
 <fd-ui-select
     [options]="types()"

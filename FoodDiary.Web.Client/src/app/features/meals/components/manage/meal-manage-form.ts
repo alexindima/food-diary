@@ -44,7 +44,8 @@ import { NavigationService } from '../../../../services/navigation.service';
 import type { UnsavedEditor } from '../../../../shared/forms/unsaved-editor';
 import { type LiteralMessage, translatedMessage } from '../../../../shared/i18n/translated-message';
 import { createCollectionTouchedState } from '../../../../shared/lib/collection-touched-state.utils';
-import { type MealTypeOption, resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
+import { parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
+import type { MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import {
     CARB_CALORIES_PER_GRAM,
     DEFAULT_CALORIE_MISMATCH_THRESHOLD,
@@ -62,7 +63,8 @@ import { type Meal, type MealAiSessionManageDto, type MealManageDto, MealSourceT
 import type { Product } from '../../../../shared/models/product.data';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
 import { MAXIMUM_CONSUMED_QUANTITY, recipeServings } from '../../../../shared/models/semantics/meal-quantity';
-import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { injectProfileCalendarDay } from '../../../../shared/platform/profile-calendar-day';
+import { parseProfileInput, profileInputFields } from '../../../../shared/platform/profile-instant';
 import { isHealthConsentRequiredError } from '../../../../shared/privacy/health-consent-error';
 import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent.facade';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
@@ -70,7 +72,7 @@ import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-cont
 import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
 import { MEAL_MANAGE_COMMENT_LIMIT, MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
-import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from '../../lib/meal-date-input.utils';
+import { getDateInputValue, injectMealProfileZone, isExistingMealLocalDateTime, mealTypeForClock } from '../../lib/meal-date-input.utils';
 import { resolveQuickProductAmount } from '../../lib/quick/quick-meal.config';
 import { displayRecipeServings } from '../../lib/recipe-serving/recipe-display-amount';
 import type { MealAiSessionRemoval } from './meal-ai-sessions/meal-ai-sessions';
@@ -87,7 +89,6 @@ import type {
     NutritionMode,
 } from './meal-manage-lib/meal-manage.types';
 import {
-    buildMealDateTime,
     buildMealManageDto,
     buildMealManageFormPatchValue,
     createMealItemValue,
@@ -143,7 +144,6 @@ const GENERAL_ERROR_FIELDS = ['date', 'time', 'mealType', 'comment'] as const;
 })
 export class MealManageFormComponent implements UnsavedEditor {
     private readonly loadRecentProducts = inject(RECENT_PRODUCTS);
-    private readonly currentDay = inject(CurrentLocalDayService);
     private readonly translateService = inject(TranslateService);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
@@ -157,6 +157,9 @@ export class MealManageFormComponent implements UnsavedEditor {
         ...inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true }),
         nonexistentLocalTime: (): string => 'MEAL_MANAGE.NONEXISTENT_TIME',
     };
+    private readonly zone = injectMealProfileZone();
+    private readonly today = injectProfileCalendarDay(this.zone);
+    private readonly openedAt = new Date();
 
     private manualDraft: ManualValues | null = null;
     private manualSeed: ManualValues | null = null;
@@ -179,11 +182,11 @@ export class MealManageFormComponent implements UnsavedEditor {
     protected readonly dateLabel = computed(() => {
         this.languageChange();
         const { date, time } = this.mealFormModel();
-        if (!isExistingMealLocalDateTime(date, time)) {
+        if (!isExistingMealLocalDateTime(date, time, this.zone())) {
             return this.translateService.instant('MEAL_MANAGE.CHOOSE_DATE_TIME');
         }
         const day =
-            date === getDateInputValue(this.currentDay.today())
+            date === getDateInputValue(this.today())
                 ? this.translateService.instant('MEAL_MANAGE.TODAY')
                 : new Intl.DateTimeFormat(this.translateService.currentLang() ?? 'en', { dateStyle: 'medium' }).format(
                       new Date(`${date}T12:00`),
@@ -199,6 +202,7 @@ export class MealManageFormComponent implements UnsavedEditor {
     protected readonly globalError = translatedMessage(this.translateService, this.globalErrorSource);
     protected readonly isSubmitting = signal(false);
     protected readonly savedWithoutRedirect = linkedSignal({ source: this.meal, computation: () => false });
+    private changedDay?: Date;
     protected readonly photoOwnerId = computed(() => this.meal()?.id ?? null);
     protected readonly photosUploading = linkedSignal({ source: this.photoOwnerId, computation: () => false });
     private readonly mealItemsResource = rxResource({
@@ -206,10 +210,10 @@ export class MealManageFormComponent implements UnsavedEditor {
         stream: ({ params: meal, abortSignal }) => {
             this.manualDraft = null;
             this.manualSeed = null;
-            const patch = buildMealManageFormPatchValue(meal);
+            const patch = buildMealManageFormPatchValue(meal, this.zone());
             this.undoBaseline = null;
             this.itemsTouchedState.reset();
-            this.mealSignalForm().reset({ ...createMealManageFormValue(), ...patch, items: [] });
+            this.mealSignalForm().reset({ ...createMealManageFormValue(this.openedAt, this.zone()), ...patch, items: [] });
             this.aiSessions.set(meal.aiSessions ?? []);
             return this.mealManageFacade.prepareMealItems(meal.items).pipe(
                 tap(items => {
@@ -239,7 +243,7 @@ export class MealManageFormComponent implements UnsavedEditor {
             return errors;
         }, this.createEmptyGeneralFieldErrors());
     });
-    protected readonly mealFormModel = signal<CommittedMealFormValues>(createMealManageFormValue());
+    protected readonly mealFormModel = signal<CommittedMealFormValues>(createMealManageFormValue(this.openedAt, this.zone()));
     protected readonly unsavedChanges = computed(
         () => !this.savedWithoutRedirect() && (this.mealSignalForm().dirty() || this.composition()?.hasDraft() === true),
     );
@@ -274,7 +278,7 @@ export class MealManageFormComponent implements UnsavedEditor {
             validate(path.time, context => {
                 const date = context.valueOf(path.date);
                 const time = context.value();
-                return date.length > 0 && time.length > 0 && !isExistingMealLocalDateTime(date, time)
+                return date.length > 0 && time.length > 0 && !isExistingMealLocalDateTime(date, time, this.zone())
                     ? { kind: 'nonexistentLocalTime' }
                     : undefined;
             });
@@ -355,7 +359,7 @@ export class MealManageFormComponent implements UnsavedEditor {
             clearDraft: () => {
                 this.manualDraft = null;
                 this.manualSeed = null;
-                this.mealSignalForm().reset(createMealManageFormValue());
+                this.mealSignalForm().reset(createMealManageFormValue(this.openedAt, this.zone()));
                 this.aiSessions.set([]);
             },
         });
@@ -384,18 +388,23 @@ export class MealManageFormComponent implements UnsavedEditor {
     }
 
     private watchMealType(): void {
+        effect(() => {
+            const zone = this.zone();
+            const meal = this.meal();
+            const initialDate = this.initialDate();
+            const initialInstant = this.initialInstant();
+            untracked(() => {
+                if (this.mealSignalForm.date().dirty() || this.mealSignalForm.time().dirty()) {
+                    return;
+                }
+                const seed = meal === null ? (initialInstant ?? this.openedAt) : new Date(meal.date);
+                const { date, time } = profileInputFields(seed, zone);
+                this.patchMealFormModel({ date: meal === null ? (initialDate ?? date) : date, time });
+            });
+        });
         let useAutomaticMealType: boolean | undefined;
         effect(() => {
             if (useAutomaticMealType === undefined) {
-                const initialDate = untracked(this.initialDate);
-                if (initialDate !== null && untracked(this.meal) === null) {
-                    untracked(() => {
-                        const instant = untracked(this.initialInstant);
-                        this.patchMealFormModel(
-                            instant === null ? { date: initialDate } : { date: initialDate, time: getTimeInputValue(instant) },
-                        );
-                    });
-                }
                 const initialMealType = untracked(this.initialMealType);
                 useAutomaticMealType = initialMealType === null;
                 if (initialMealType !== null) {
@@ -782,7 +791,7 @@ export class MealManageFormComponent implements UnsavedEditor {
             return;
         }
 
-        const mealType = resolveMealTypeByTime(this.buildDateTime());
+        const mealType = mealTypeForClock(this.mealFormModel().time);
         if (this.mealFormModel().mealType === mealType) {
             return;
         }
@@ -809,12 +818,13 @@ export class MealManageFormComponent implements UnsavedEditor {
             return;
         }
         if (response !== null) {
+            this.changedDay = this.changedDiaryDay(meal, response);
             if (meal === null) {
                 this.manualDraft = null;
                 this.manualSeed = null;
                 this.createIntent = null;
-                const now = new Date();
-                this.mealSignalForm().reset({ ...createMealManageFormValue(now), mealType: resolveMealTypeByTime(now) });
+                const fresh = createMealManageFormValue(new Date(), this.zone());
+                this.mealSignalForm().reset({ ...fresh, mealType: mealTypeForClock(fresh.time) });
                 this.aiSessions.set([]);
                 this.itemsTouchedState.reset();
             } else {
@@ -827,15 +837,25 @@ export class MealManageFormComponent implements UnsavedEditor {
         }
     }
 
+    private changedDiaryDay(meal: Meal | null, saved: Meal): Date | undefined {
+        const zone = this.zone();
+        const original =
+            meal === null
+                ? (this.initialDate() ?? profileInputFields(this.openedAt, zone).date)
+                : profileInputFields(new Date(meal.date), zone).date;
+        const actual = profileInputFields(new Date(saved.date), zone).date;
+        return original === actual ? undefined : (parseLocalDateInputValue(actual) ?? undefined);
+    }
+
     private async returnAfterSaveAsync(meal: Meal | null): Promise<void> {
-        const navigated = await this.mealManageFacade.showSuccessToastAndRedirectAsync(meal !== null).catch(() => false);
+        const navigated = await this.mealManageFacade.showSuccessToastAndRedirectAsync(meal !== null, this.changedDay).catch(() => false);
         if (!navigated && this.isCurrentMeal(meal)) {
             this.savedWithoutRedirect.set(true);
         }
     }
 
     protected async retryNavigationAsync(): Promise<void> {
-        await this.navigationService.navigateToMealListAsync().catch(() => false);
+        await this.navigationService.navigateToMealListAsync(undefined, this.changedDay).catch(() => false);
     }
 
     private closeDialogOnMealChange(meal: Meal | null, close: () => void): EffectRef {
@@ -925,12 +945,12 @@ export class MealManageFormComponent implements UnsavedEditor {
     private buildDateTime(): Date {
         const formValue = this.mealFormModel();
         const original = this.meal();
-        return buildMealDateTime(
-            formValue.date,
-            formValue.time,
-            new Date(),
-            original !== null ? new Date(original.date) : (this.initialInstant() ?? undefined),
-        );
+        const seed = original !== null ? new Date(original.date) : (this.initialInstant() ?? undefined);
+        const instant = parseProfileInput(formValue.date, formValue.time, this.zone(), seed);
+        if (instant === null) {
+            throw new RangeError('Invalid profile time');
+        }
+        return instant;
     }
 
     private patchMealFormModel(patch: Partial<CommittedMealFormValues>): void {

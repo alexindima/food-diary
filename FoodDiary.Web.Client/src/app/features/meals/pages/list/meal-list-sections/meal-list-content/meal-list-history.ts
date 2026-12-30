@@ -1,6 +1,7 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, type FdUiDateRangeValue, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent,type FdUiDateRangeValue } from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonCardComponent } from '../../../../../../components/shared/skeleton-card/skeleton-card';
@@ -17,7 +18,8 @@ export type MealListEmptyState = 'empty' | 'no-results';
     imports: [
         TranslatePipe,
         FdUiButtonComponent,
-        FdUiIconComponent,
+        NgOptimizedImage,
+        FdUiCardComponent,
         PageSkeletonComponent,
         SkeletonCardComponent,
         MealListHistoryDayComponent,
@@ -33,6 +35,16 @@ export class MealListHistoryComponent {
     public readonly timeZoneId = input<string>();
     public readonly isLoading = input.required<boolean>();
     public readonly emptyState = input.required<MealListEmptyState | null>();
+    public readonly onlyDateFilter = input(false);
+    public readonly filtersReset = output();
+    protected readonly emptyCopy = computed(() => {
+        if (this.emptyState() === 'empty') {
+            return { title: 'MEAL_LIST.EMPTY_TITLE', hint: 'MEAL_LIST.EMPTY_COPY', action: 'MEAL_LIST.ADD_FIRST_MEAL_BUTTON' };
+        }
+        return this.onlyDateFilter()
+            ? { title: 'MEAL_LIST.NO_RESULTS_TITLE', hint: 'MEAL_LIST.NO_RESULTS_COPY', action: 'MEAL_LIST.SHOW_ALL_TIME' }
+            : { title: 'MEAL_LIST.NO_MEALS_FOUND', hint: 'MEAL_LIST.NO_MATCHES_COPY', action: 'MEAL_LIST.RESET_FILTERS' };
+    });
     public readonly favoriteLoadingIds = input.required<ReadonlySet<string>>();
     public readonly mealAdd = output();
     public readonly daySelected = output<Date>();
@@ -52,4 +64,12 @@ export class MealListHistoryComponent {
             year: start.getFullYear() === end.getFullYear() ? undefined : 'numeric',
         }).formatRange(start, end);
     });
+
+    protected recover(): void {
+        if (this.emptyState() === 'empty') {
+            this.mealAdd.emit();
+        } else {
+            this.filtersReset.emit();
+        }
+    }
 }

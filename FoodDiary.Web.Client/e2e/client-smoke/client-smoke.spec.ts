@@ -5917,6 +5917,7 @@ async function mockFavoritePickerJourneyAsync(page: Page): Promise<void> {
     const favorites = Array.from({ length: 12 }, (_, index) => ({
         id: fixtureUuid(`favorite-${index + 1}`),
         mealId: `m${index + 1}`,
+        mealRevision: `revision-${index + 1}`,
         name: `Favorite ${index + 1}`,
         itemNames: ['Rice', 'Chicken'],
         createdAtUtc: '2026-01-01T00:00:00Z',

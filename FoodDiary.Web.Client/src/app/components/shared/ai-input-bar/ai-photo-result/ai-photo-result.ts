@@ -9,6 +9,7 @@ import { AiPhotoEditor, hasReliableLocation } from '../../../../shared/lib/ai-ph
 import { formatDateInputValue, formatTimeInputValue } from '../../../../shared/lib/local-date.utils';
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
+import { profileInputFields } from '../../../../shared/platform/profile-instant';
 import type { AiInputBarMealDetails } from '../ai-input-bar.types';
 import { AiPhotoDetailsPanelComponent } from './ai-photo-details-panel/ai-photo-details-panel';
 import { AiPhotoEditListComponent } from './ai-photo-edit-list/ai-photo-edit-list';
@@ -30,6 +31,7 @@ const PERCENT_SCALE = 100;
 
 type AiPhotoResultDialogState = {
     initialMealInstant?: Date | null;
+    initialMealTimeZone?: string;
     imageUrl: () => string | null;
     submitLabelKey: () => string;
     showDetails: () => boolean;
@@ -68,6 +70,7 @@ export class AiPhotoResultComponent {
     private readonly unitOptions = ['g', 'ml', 'pcs'] as const;
 
     public readonly initialMealInstant = input<Date | null>(null);
+    public readonly initialMealTimeZone = input<string>();
     public readonly titleKey = input<string>('MEAL_MANAGE.PHOTO_AI_DIALOG.RESULTS_TITLE');
     public readonly imageUrl = input<string | null>(null);
     public readonly sourceText = input<string | null>(null);
@@ -114,8 +117,18 @@ export class AiPhotoResultComponent {
         source: () => this.dialogState?.initialMealInstant ?? this.initialMealInstant(),
         computation: instant => instant ?? new Date(),
     });
-    protected readonly detailsDate = linkedSignal(() => this.getDateInputValue(this.defaultInstant()));
-    protected readonly detailsTime = linkedSignal(() => this.getTimeInputValue(this.defaultInstant()));
+    private readonly profileClock = computed(() => {
+        const zone = this.dialogState?.initialMealTimeZone ?? this.initialMealTimeZone();
+        return zone === undefined ? undefined : { zone, original: this.defaultInstant() };
+    });
+    private readonly defaultFields = computed(() => {
+        const clock = this.profileClock();
+        return clock === undefined
+            ? { date: formatDateInputValue(this.defaultInstant()), time: formatTimeInputValue(this.defaultInstant()) }
+            : profileInputFields(clock.original, clock.zone);
+    });
+    protected readonly detailsDate = linkedSignal(() => this.defaultFields().date);
+    protected readonly detailsTime = linkedSignal(() => this.defaultFields().time);
     protected readonly detailsComment = signal('');
     protected readonly preMealSatietyLevel = signal<number | null>(null);
     protected readonly postMealSatietyLevel = signal<number | null>(null);
@@ -269,20 +282,14 @@ export class AiPhotoResultComponent {
     }
 
     protected emitAddToMeal(): void {
+        const profileClock = this.profileClock();
         this.addToMeal.emit({
+            ...(profileClock === undefined ? {} : { profileClock }),
             date: this.detailsDate(),
             time: this.detailsTime(),
             comment: this.detailsComment().trim().length > 0 ? this.detailsComment().trim() : null,
             preMealSatietyLevel: normalizeSatietyLevel(this.preMealSatietyLevel()),
             postMealSatietyLevel: normalizeSatietyLevel(this.postMealSatietyLevel()),
         });
-    }
-
-    private getDateInputValue(date: Date): string {
-        return formatDateInputValue(date);
-    }
-
-    private getTimeInputValue(date: Date): string {
-        return formatTimeInputValue(date);
     }
 }

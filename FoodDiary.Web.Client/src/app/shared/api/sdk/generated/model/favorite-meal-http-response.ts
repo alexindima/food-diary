@@ -17,6 +17,7 @@ export interface FavoriteMealHttpResponse {
     itemNames?: Array<string>;
     mealDate?: string;
     mealId?: string;
+    mealRevision?: string | null;
     mealType?: string | null;
     name?: string | null;
     totalCalories?: number;

@@ -13154,14 +13154,14 @@
       "name": "ItemImageUrls",
       "type": "IReadOnlyList<string>",
       "path": "Modules/Favorites/Contracts/FavoriteMeals/Models/FavoriteMealModel.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Favorites/Contracts/FavoriteMeals/Models/FavoriteMealModel.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "privateContent",
@@ -13224,14 +13224,14 @@
       "name": "ItemImageUrls",
       "type": "IReadOnlyList<string>",
       "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteMeals/Responses/FavoriteMealHttpResponse.cs",
-      "line": 15
+      "line": 16
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteMeals/Responses/FavoriteMealHttpResponse.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "privateContent",

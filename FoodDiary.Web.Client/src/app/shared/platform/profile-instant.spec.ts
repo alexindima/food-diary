@@ -1,6 +1,28 @@
 import { describe, expect, it } from 'vitest';
 
-import { profileMealInstant, profileStartOfDay, profileWallTime } from './profile-instant';
+import { parseProfileInput, profileInputFields, profileMealInstant, profileStartOfDay, profileWallTime } from './profile-instant';
+
+describe('profile date and time fields', () => {
+    it.each([
+        ['Asia/Kathmandu', '2026-12-31T18:30:00Z', '2027-01-01', '00:15'],
+        ['America/New_York', '2024-03-01T02:15:00Z', '2024-02-29', '21:15'],
+        ['Pacific/Kiritimati', '2026-02-28T10:00:00Z', '2026-03-01', '00:00'],
+    ])('round-trips a minute in %s', (zone, value, date, time) => {
+        const instant = new Date(value);
+        expect(profileInputFields(instant, zone)).toEqual({ date, time });
+        expect(parseProfileInput(date, time, zone)).toEqual(instant);
+    });
+    it.each(['2026-11-01T05:30:13.123Z', '2026-11-01T06:30:56.000Z'])('keeps the original repeated minute %s', value => {
+        const original = new Date(value);
+        expect(parseProfileInput('2026-11-01', '01:30', 'America/New_York', original)).toEqual(original);
+    });
+    it('validates clock gaps in the profile zone only and rejects invalid calendar dates', () => {
+        expect(parseProfileInput('2026-03-08', '02:30', 'America/New_York')).toBeNull();
+        expect(parseProfileInput('2026-03-08', '02:30', 'UTC')).toEqual(new Date('2026-03-08T02:30Z'));
+        expect(parseProfileInput('2026-02-29', '02:30', 'UTC')).toBeNull();
+        expect(parseProfileInput('2026-03-08', '24:16', 'UTC')).toBeNull();
+    });
+});
 
 describe('profile timestamps for diary navigation', () => {
     it.each([

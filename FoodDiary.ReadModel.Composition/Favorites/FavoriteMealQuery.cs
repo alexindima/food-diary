@@ -1,3 +1,7 @@
+using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Entities;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteMeals.Common;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteMeals.Models;
 using FoodDiary.Application.Contracts.Common.Validation;
@@ -16,7 +20,7 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
         UserId userId, int limit, CancellationToken cancellationToken = default) {
         int totalItems = await context.FavoriteMeals.AsNoTracking()
             .Where(f => f.UserId == userId)
-            .Join(context.Meals.AsNoTracking(), favorite => favorite.MealId, source => source.Id,
+            .Join(context.Meals.AsNoTracking().Where(meal => meal.UserId == userId), favorite => favorite.MealId, source => source.Id,
                 (favorite, source) => favorite.Id)
             .CountAsync(cancellationToken);
         IReadOnlyList<FavoriteMealReadModel> items = await ReadItemsAsync(
@@ -26,6 +30,8 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
 
     public async Task<(IReadOnlyList<FavoriteMealReadModel> Items, int TotalItems)> GetPageReadModelsAsync(
         UserId userId, int page, int limit, string? search, CancellationToken cancellationToken = default) {
+        IQueryable<Product> products = context.Products.AsNoTracking().Where(product => product.UserId == userId || product.Visibility == Visibility.Public);
+        IQueryable<Recipe> recipes = context.Recipes.AsNoTracking().Where(recipe => recipe.UserId == userId || recipe.Visibility == Visibility.Public);
         var rows = context.FavoriteMeals.AsNoTracking().Where(f => f.UserId == userId)
             .Join(context.Meals.AsNoTracking().Where(meal => meal.UserId == userId),
                 favorite => favorite.MealId, meal => meal.Id, (favorite, meal) => new { Favorite = favorite, Meal = meal });
@@ -34,10 +40,12 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
                 .Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
             rows = rows.Where(row => (row.Favorite.Name != null && EF.Functions.ILike(row.Favorite.Name, term, "\\"))
                 || row.Meal.Items.Any(item => EF.Functions.ILike((item.SnapshotName
-                    ?? context.Products.AsNoTracking().Where(product => product.Id == item.ProductId).Select(product => product.Name).FirstOrDefault()
-                    ?? context.Recipes.AsNoTracking().Where(recipe => recipe.Id == item.RecipeId).Select(recipe => recipe.Name).FirstOrDefault()
+                    ?? products.Where(product => product.Id == item.ProductId).Select(product => product.Name).FirstOrDefault()
+                    ?? recipes.Where(recipe => recipe.Id == item.RecipeId).Select(recipe => recipe.Name).FirstOrDefault()
                     ?? string.Empty), term, "\\"))
-                || row.Meal.AiSessions.Any(session => session.Items.Any(item => EF.Functions.ILike(item.NameLocal ?? item.NameEn, term, "\\"))));
+                || row.Meal.AiSessions.Any(session => session.Items.Any(item =>
+                    item.Resolution != MealAiItemResolution.Rejected &&
+                    (EF.Functions.ILike(item.NameLocal ?? "", term, "\\") || EF.Functions.ILike(item.NameEn, term, "\\")))));
         }
         int total = await rows.CountAsync(cancellationToken);
         List<FavoriteMealReadModel> items = await rows.OrderByDescending(row => row.Favorite.CreatedAtUtc).ThenByDescending(row => row.Favorite.Id)
@@ -48,8 +56,8 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
                 TotalFiber = row.Meal.TotalFiber,
                 ItemImageUrls = row.Meal.Items.OrderBy(item => item.CreatedOnUtc).ThenBy(item => item.Id)
                     .Select(item => item.SnapshotImageUrl
-                        ?? context.Products.AsNoTracking().Where(product => product.Id == item.ProductId).Select(product => product.ImageUrl).FirstOrDefault()
-                        ?? context.Recipes.AsNoTracking().Where(recipe => recipe.Id == item.RecipeId).Select(recipe => recipe.ImageUrl).FirstOrDefault())
+                        ?? products.Where(product => product.Id == item.ProductId).Select(product => product.ImageUrl).FirstOrDefault()
+                        ?? recipes.Where(recipe => recipe.Id == item.RecipeId).Select(recipe => recipe.ImageUrl).FirstOrDefault())
                     .Where(url => url != null && url != string.Empty).Take(4).Select(url => url!).ToList(),
                 ImageUrl = row.Meal.ImageUrl
                     ?? context.ImageAssets.AsNoTracking().Where(asset => asset.Id == row.Meal.ImageAssetId).Select(asset => asset.Url).FirstOrDefault(),
@@ -57,12 +65,13 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
                     .OrderBy(session => session.CreatedOnUtc).ThenBy(session => session.Id)
                     .Select(session => context.ImageAssets.AsNoTracking().Where(asset => asset.Id == session.ImageAssetId).Select(asset => asset.Url).FirstOrDefault())
                     .Where(url => url != null && url != string.Empty).Take(4).Select(url => url!).ToList(),
-                AiItemNames = row.Meal.AiSessions.SelectMany(session => session.Items).OrderBy(item => item.CreatedOnUtc).ThenBy(item => item.Id)
+                AiItemNames = row.Meal.AiSessions.SelectMany(session => session.Items)
+                    .Where(item => item.Resolution != MealAiItemResolution.Rejected).OrderBy(item => item.CreatedOnUtc).ThenBy(item => item.Id)
                     .Select(item => item.NameLocal ?? item.NameEn).Take(4).ToList(),
                 ItemNames = row.Meal.Items.OrderBy(item => item.CreatedOnUtc).ThenBy(item => item.Id)
                     .Select(item => (item.SnapshotName
-                    ?? context.Products.AsNoTracking().Where(product => product.Id == item.ProductId).Select(product => product.Name).FirstOrDefault()
-                    ?? context.Recipes.AsNoTracking().Where(recipe => recipe.Id == item.RecipeId).Select(recipe => recipe.Name).FirstOrDefault()
+                    ?? products.Where(product => product.Id == item.ProductId).Select(product => product.Name).FirstOrDefault()
+                    ?? recipes.Where(recipe => recipe.Id == item.RecipeId).Select(recipe => recipe.Name).FirstOrDefault()
                     ?? string.Empty)).Where(name => name != string.Empty).Take(4).ToList(),
             }).ToListAsync(cancellationToken);
         return (items, total);
@@ -79,7 +88,7 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
             .OrderByDescending(f => f.CreatedAtUtc)
             .ThenByDescending(f => f.Id)
             .Take(limit)
-            .Join(context.Meals.AsNoTracking(), favorite => favorite.MealId, source => source.Id, (favorite, source) => new { Favorite = favorite, Source = source })
+            .Join(context.Meals.AsNoTracking().Where(meal => meal.UserId == userId), favorite => favorite.MealId, source => source.Id, (favorite, source) => new { Favorite = favorite, Source = source })
             .Select(row => new FavoriteMealReadModel(
                 row.Favorite.Id.Value,
                 row.Favorite.MealId.Value,

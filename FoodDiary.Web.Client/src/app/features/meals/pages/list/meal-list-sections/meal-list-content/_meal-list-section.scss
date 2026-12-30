@@ -17,8 +17,7 @@ h2 {
     margin: 0;
 }
 
-.meal-list__empty-state,
-.meal-list__no-results {
+.meal-list__empty-state {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -26,12 +25,16 @@ h2 {
     gap: var(--fd-space-sm);
     color: var(--fd-color-text-muted);
     text-align: center;
-    padding-block: var(--fd-space-xl);
+    padding-block: var(--fd-space-md);
 }
 
-.meal-list__empty-state strong,
-.meal-list__empty-title {
+.meal-list__empty-state strong {
     color: var(--fd-color-text);
+}
+
+.meal-list__empty-state span {
+    max-width: 42ch;
+    text-wrap: balance;
 }
 
 @container (width < 540px) {

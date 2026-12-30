@@ -72,6 +72,11 @@ const scenarios: Scenario[] = [
         ],
     },
     {
+        path: '/meals',
+        apiPath: '/meals/overview',
+        sections: [{ selector: 'fd-meal-list-rows', placeholderSelector: '.pending', tolerance: 16, variableHeight: true }],
+    },
+    {
         path: '/meal-plans',
         response: {
             page: 1,
@@ -870,7 +875,7 @@ for (const { scenario, uiStyle, viewport } of layouts) {
             });
             await routeScenarioResponseAsync(page, scenario, pending);
 
-            const skeleton = page.locator(scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton');
+            const skeleton = page.locator(scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton:not(fd-diary-plan *)');
             const body = page.locator('fd-page-body');
             const before: Array<{ section: Section; placeholder: Bounds | null }> = [];
             let quickAdd: Bounds | null = null;

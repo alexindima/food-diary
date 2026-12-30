@@ -35,10 +35,39 @@ export function profileMealInstant(selected: Date, timeZoneId: string, now = new
 
 export function profileWallTime(selected: Date, timeZoneId: string, hours: number, minutes: number): Date | null {
     const wall = normalizeStartOfUtcDay(selected).setUTCHours(hours, minutes);
+    return fromWallTime(wall, timeZoneId);
+}
+
+function fromWallTime(wall: number, timeZoneId: string): Date | null {
     const offsetAt = zoneOffsetReader(timeZoneId);
     const offset = offsetMinutes(timeZoneId, wall);
     const instant = wall - offset * MS_PER_MINUTE;
     return offsetAt(instant) === offset ? new Date(instant) : null;
+}
+
+// A wall clock is a pair of input strings, never a device-local Date. The same
+// minute can be valid in the profile zone and skipped on the device.
+export function profileInputFields(instant: Date, zone: string): { date: string; time: string } {
+    const timestamp = instant.getTime();
+    const wall = new Date(timestamp + zoneOffsetReader(zone)(timestamp) * MS_PER_MINUTE);
+    const [date = '', clock = ''] = wall.toISOString().split('T');
+    return { date, time: clock.slice(0, 'HH:mm'.length) };
+}
+
+export function parseProfileInput(date: string, time: string, zone: string, original?: Date): Date | null {
+    const stamp = `${date}T${time}:00.000Z`;
+    const wall = new Date(stamp);
+    if (!Number.isFinite(wall.getTime()) || wall.toISOString() !== stamp) {
+        return null;
+    }
+    // Preserve both the original sub-minute precision and the chosen fold of a repeated hour.
+    if (original !== undefined && Number.isFinite(original.getTime())) {
+        const fields = profileInputFields(original, zone);
+        if (fields.date === date && fields.time === time) {
+            return original;
+        }
+    }
+    return fromWallTime(wall.getTime(), zone);
 }
 
 // Resolve local boundaries separately. Midnight can be skipped or repeated.

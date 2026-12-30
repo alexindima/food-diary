@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -157,7 +158,7 @@ describe('NavigationService', () => {
     });
 });
 
-describe('Meal editor return navigation', () => {
+function configureMealReturnRouter(): void {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -167,6 +168,10 @@ describe('Meal editor return navigation', () => {
             ],
         });
     });
+}
+
+describe('Meal editor return navigation', () => {
+    configureMealReturnRouter();
 
     it.each(['add', 'edit'])('retains only diary filters and pagination through %s', async action => {
         const query =
@@ -187,6 +192,45 @@ describe('Meal editor return navigation', () => {
         expect(router.url).toBe(`/meals?${query}`);
         expect(router.lastSuccessfulNavigation()?.extras.replaceUrl).toBe(true);
     });
+
+    it.each(['add', 'edit'])('restores the history filters, page and scroll after %s', async action => {
+        const query = 'page=3&view=history&search=rice&dateFrom=2026-12-21&dateTo=2026-12-24&mealTypes=LUNCH&hasImage=false';
+        await RouterTestingHarness.create(`/meals?${query}`);
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+        const location = TestBed.inject(Location);
+        const diaryScroll = 427;
+        const diaryQuery = router.parseUrl(router.url).queryParams;
+        location.replaceState(router.url, '', { diaryQuery, diaryScroll });
+        if (action === 'add') {
+            await navigation.navigateToMealAddAsync(undefined, {
+                day: new Date('2026-12-22T00:00:00'),
+                instant: new Date('2026-12-21T20:00Z'),
+            });
+            expect(router.parseUrl(router.url).queryParams['dateFrom']).toBe('2026-12-22');
+        } else {
+            await navigation.navigateToMealEditAsync('meal-1');
+        }
+        await navigation.navigateToMealListAsync();
+        expect(router.parseUrl(router.url).queryParams).toEqual(diaryQuery);
+        expect(location.getState()).toMatchObject({ diaryScroll, diaryQuery });
+        expect(router.lastSuccessfulNavigation()?.extras.scroll).toBe('manual');
+    });
+
+    it('opens the day actually saved and keeps a way back to the previous history results', async () => {
+        await RouterTestingHarness.create('/meals/add?dateFrom=2026-12-21&dateTo=2026-12-21');
+        const location = TestBed.inject(Location);
+        const router = TestBed.inject(Router);
+        const diaryQuery = { view: 'history', search: 'rice', page: '2' };
+        location.replaceState(router.url, '', { diaryQuery });
+        await TestBed.inject(NavigationService).navigateToMealListAsync(undefined, new Date('2026-12-22T00:00:00'));
+        expect(router.url).toBe('/meals?dateFrom=2026-12-22&dateTo=2026-12-22');
+        expect(location.getState()).toMatchObject({ diaryQuery });
+    });
+});
+
+describe('Dashboard and direct meal editor navigation', () => {
+    configureMealReturnRouter();
 
     it('retains the local day of a dashboard instant and drops the editor time when returning to the diary', async () => {
         await RouterTestingHarness.create('/dashboard?date=2026-01-11');

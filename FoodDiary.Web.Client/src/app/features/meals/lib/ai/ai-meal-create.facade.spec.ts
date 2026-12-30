@@ -78,6 +78,20 @@ describe('AiMealCreateFacade', () => {
         expect(facade.clearToken()).toBe(1);
     });
 
+    it.each(['02:30', ''])('rejects skipped or cleared profile time "%s" before sending a request', time => {
+        const { facade, aiMealCreateService, toastService } = setupFacade(of(createMeal()));
+        facade
+            .createFromAiResult({
+                ...AI_RESULT,
+                date: '2026-03-08',
+                time,
+                profileClock: { zone: 'America/New_York', original: new Date('2026-03-08T07:30Z') },
+            })
+            .subscribe();
+        expect(aiMealCreateService.createFromAiResult).not.toHaveBeenCalled();
+        expect(toastService.error).toHaveBeenCalledWith('MEAL_MANAGE.NONEXISTENT_TIME');
+    });
+
     it('ignores duplicate create while a save is in flight', () => {
         const pending = new Subject<Meal>();
         const { facade, aiMealCreateService } = setupFacade(pending.asObservable());

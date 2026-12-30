@@ -134,13 +134,16 @@ describe('MealListContentComponent', () => {
         expect(mealAddSpy).toHaveBeenCalledOnce();
     });
 
-    it('should render no-results state without add action', async () => {
-        const { fixture } = await setupComponentAsync({ emptyState: 'no-results' });
-
+    it.each([true, false])('offers to recover an empty history (only dates %s)', async onlyDateFilter => {
+        const { fixture, component } = await setupComponentAsync({ emptyState: 'no-results' });
+        fixture.componentRef.setInput('onlyDateFilter', onlyDateFilter);
+        const reset = vi.fn();
+        component.filtersReset.subscribe(reset);
         fixture.detectChanges();
-
-        expect(getFixtureText(fixture)).toContain('MEAL_LIST.NO_RESULTS_TITLE');
+        expect(getFixtureText(fixture)).toContain(onlyDateFilter ? 'MEAL_LIST.SHOW_ALL_TIME' : 'MEAL_LIST.RESET_FILTERS');
         expect(getFixtureText(fixture)).not.toContain('MEAL_LIST.ADD_FIRST_MEAL_BUTTON');
+        fixture.debugElement.query(By.css('.meal-list__empty-state fd-ui-button')).triggerEventHandler('click');
+        expect(reset).toHaveBeenCalledOnce();
     });
 
     it('should pass meal loading state and emit card events with selected meal', async () => {

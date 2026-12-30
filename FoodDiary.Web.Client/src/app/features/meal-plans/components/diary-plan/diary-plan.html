@@ -16,12 +16,26 @@
 } @else {
     @for (item of plan.pending(); track item.key) {
         <fd-diary-plan-item
+            [class.folded]="!$first && !expanded()"
             [item]="item"
             [busy]="plan.loading()"
             [remainingCalories]="remainingCalories()"
             (skip)="plan.skip(item)"
             (preview)="preview(item)"
         />
+    }
+    @if (plan.pending().length > 1) {
+        <fd-ui-button
+            class="more"
+            variant="secondary"
+            fill="text"
+            size="sm"
+            [ariaExpanded]="expanded()"
+            [icon]="expanded() ? 'expand_less' : 'expand_more'"
+            (click)="expanded.set(!expanded())"
+        >
+            {{ (expanded() ? 'MEAL_PLANS.DIARY.COLLAPSE' : 'MEAL_PLANS.DIARY.MORE') | translate: { count: plan.pending().length - 1 } }}
+        </fd-ui-button>
     }
     @if (plan.skippedCount()) {
         <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">

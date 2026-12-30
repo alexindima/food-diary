@@ -35,10 +35,10 @@ export class DiarySearchComponent {
             return 0;
         }
         if (range.start === null || range.end === null || formatDateInputValue(range.end) !== formatDateInputValue(this.today())) {
-            return -1;
+            return null;
         }
         const date = formatDateInputValue(range.start);
-        return this.presets.find(n => date === formatDateInputValue(shiftDay(this.today(), 1 - n))) ?? -1;
+        return this.presets.find(n => date === formatDateInputValue(shiftDay(this.today(), 1 - n))) ?? null;
     });
     protected readonly periods = computed(() => {
         this.language();
@@ -57,8 +57,10 @@ export class DiarySearchComponent {
             ...(this.selectedType() === 'many' ? [{ value: 'many', label: this.translate.instant('MEAL_LIST.SEVERAL') }] : []),
         ];
     });
-    protected setRange(value: number): void {
+    protected setRange(value: number, picker: FdUiSelectComponent<number>): void {
         if (value < 0) {
+            // This option opens a dialog. Keep the applied period until the user confirms it.
+            picker.value.set(this.selectedPeriod());
             this.advanced.emit();
         } else {
             this.period.emit(value);

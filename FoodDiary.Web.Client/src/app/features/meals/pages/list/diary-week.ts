@@ -32,6 +32,13 @@ export class DiaryWeekComponent {
             ...(this.selected().getFullYear() !== this.today().getFullYear() ? { year: 'numeric' } : {}),
         }),
     );
+    protected readonly compactTitle = computed(() =>
+        this.selected().toLocaleDateString(this.locale(), {
+            day: 'numeric',
+            month: 'short',
+            ...(this.selected().getFullYear() !== this.today().getFullYear() ? { year: 'numeric' } : {}),
+        }),
+    );
     protected readonly days = computed(() => {
         const monday = diaryWeekStart(this.selected());
         const weekday = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' });

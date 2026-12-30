@@ -4,6 +4,18 @@ import { requiredItem } from '../../../../../testing/required-item';
 import { buildMealManageDtoFromAiResult } from './ai-meal-result.mapper';
 
 describe('buildMealManageDtoFromAiResult', () => {
+    it('stores an edited AI meal on the profile day and classifies it by the profile clock', () => {
+        const dto = buildMealManageDtoFromAiResult({
+            source: 'Photo',
+            recognizedAtUtc: '2026-12-31T22:30:00Z',
+            items: [],
+            profileClock: { zone: 'Pacific/Kiritimati', original: new Date('2026-12-31T22:30:00Z') },
+            date: '2027-01-01',
+            time: '09:30',
+        });
+        expect(dto.date).toEqual(new Date('2026-12-31T19:30Z'));
+        expect(dto.mealType).toBe('BREAKFAST');
+    });
     it('maps photo asset to both meal image and AI session image', () => {
         const dto = buildMealManageDtoFromAiResult(
             {

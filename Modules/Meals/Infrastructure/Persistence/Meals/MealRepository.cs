@@ -8,6 +8,7 @@ using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Entities;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using Product = FoodDiary.Modules.Products.Contracts.Models.ProductSnapshotReadModel;
@@ -266,8 +267,9 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
                         ((item.ProductId.HasValue && Enumerable.Contains(productIds, item.ProductId.Value)) ||
                          (item.RecipeId.HasValue && Enumerable.Contains(recipeIds, item.RecipeId.Value))))) ||
                 meal.AiSessions.Any(session => EF.Functions.ILike(session.Notes ?? "", pattern, "\\") ||
-                    session.Items.Any(item => EF.Functions.ILike(item.NameEn, pattern, "\\") ||
-                        EF.Functions.ILike(item.NameLocal ?? "", pattern, "\\"))));
+                    session.Items.Any(item => item.Resolution != MealAiItemResolution.Rejected &&
+                        (EF.Functions.ILike(item.NameEn, pattern, "\\") ||
+                         EF.Functions.ILike(item.NameLocal ?? "", pattern, "\\")))));
         }
 
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
@@ -304,6 +306,28 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
             .OrderByDescending(meal => meal.Date).ThenByDescending(meal => meal.CreatedOnUtc)
             .ThenByDescending(meal => meal.Id).ToListAsync(cancellationToken);
         return new MealDiaryPage(await ToMealProjectionReadModelsAsync(meals, cancellationToken), total);
+    }
+
+    public async Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(
+        UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken) {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(mealIds.Count, PaginationPolicy.MaxPageSize, nameof(mealIds));
+        if (mealIds.Count == 0) {
+            return new Dictionary<MealId, string>();
+        }
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+
+        // The caller pins the favorite page and these complete source graphs to one read snapshot.
+        MealId[] ids = [.. mealIds.Distinct()];
+        IQueryable<Meal> owned = records.AsNoTracking()
+            .Where(meal => meal.UserId == userId && Enumerable.Contains(ids, meal.Id));
+        int children = await owned.SumAsync(meal =>
+            meal.Items.Count + meal.AiSessions.Count + meal.AiSessions.Sum(session => session.Items.Count), cancellationToken);
+        if (children > MaximumDiaryChildren) {
+            return new Dictionary<MealId, string>();
+        }
+        return await IncludeMealGraph(owned).ToDictionaryAsync(meal => meal.Id, meal => meal.GetEditRevision(), cancellationToken);
     }
 
     public async Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) {

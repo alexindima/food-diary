@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, Injector, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, Injector, input, linkedSignal, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiCardComponent } from 'fd-ui-kit';
@@ -28,6 +28,7 @@ export class DiaryPlanComponent {
     private readonly injector = inject(Injector);
     private readonly destroy = inject(DestroyRef);
     protected readonly plan = inject(DiaryPlanFacade);
+    protected readonly expanded = linkedSignal({ source: this.plan.scope, computation: () => false });
 
     public readonly date = input.required<string>();
     public readonly remainingCalories = input<number | null>(null);

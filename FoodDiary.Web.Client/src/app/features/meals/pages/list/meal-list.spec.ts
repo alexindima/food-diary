@@ -8,6 +8,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -207,6 +208,7 @@ describe('MealListComponent', () => {
         mockFavoriteMealService,
     };
 
+    registerDiaryRangeTests(context);
     registerDiaryTests(context);
     registerLoadingTests(context);
     registerNavigationTests(context);
@@ -486,6 +488,7 @@ function createFavorite(overrides: Partial<FavoriteMeal> = {}): FavoriteMeal {
     return {
         id: entityId<'favorite-meal'>('favorite-1'),
         mealId: entityId<'meal'>('meal-1'),
+        mealRevision: 'saved-revision',
         name: null,
         createdAtUtc: utcInstant('2026-05-04T20:00:00Z'),
         mealDate: utcInstant('2026-05-04T20:00:00Z'),
@@ -617,6 +620,7 @@ describe('Meal diary rendered detail actions', () => {
         mealService.queryOverview.mockReturnValueOnce(of(createOverview([meal, repeated])));
 
         clickDetailAction('fd-meal-detail', 'MEAL_DETAIL.REPEAT_BUTTON');
+        await vi.dynamicImportSettled();
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(document.querySelector('fd-meal-repeat-dialog')).not.toBeNull();
@@ -775,8 +779,8 @@ describe('Meal diary favorite repeat recovery', () => {
             expect(list.querySelectorAll('fd-meal-card')).toHaveLength(2);
         });
         expect(mealService.repeat.mock.calls).toEqual([
-            [meal.id, now.toISOString(), 'DINNER'],
-            [meal.id, now.toISOString(), 'DINNER'],
+            [meal.id, now.toISOString(), 'DINNER', { servings: 1, expectedRevision: favorite.mealRevision }],
+            [meal.id, now.toISOString(), 'DINNER', { servings: 1, expectedRevision: favorite.mealRevision }],
         ]);
         expect(scroll).toHaveBeenCalledOnce();
     });
@@ -1073,7 +1077,10 @@ function registerFavoritesPickerWiringTests(context: TestContext): void {
         options.data.repeat(favorite, 'DINNER').subscribe();
         expect(context.mockFavoriteMealService.remove).toHaveBeenCalledWith('favorite-1');
         expect(context.mockFavoriteMealService.restore).toHaveBeenCalledWith('favorite-1');
-        expect(context.mockMealService.repeat).toHaveBeenCalledWith('meal-1', expect.any(String), 'DINNER');
+        expect(context.mockMealService.repeat).toHaveBeenCalledWith('meal-1', expect.any(String), 'DINNER', {
+            servings: 1,
+            expectedRevision: 'saved-revision',
+        });
         expect(scroll).not.toHaveBeenCalled();
 
         closed.next(true);
@@ -1120,6 +1127,34 @@ async function renderFavoritesButtonAsync(fixture: ComponentFixture<MealListComp
     }
     return button;
 }
+function registerDiaryRangeTests(context: TestContext): void {
+    it('retains the applied range after cancel and allows choosing custom dates repeatedly', () => {
+        const fixture = context.fixture();
+        fixture.detectChanges();
+        context.component()['switchView']('history');
+        fixture.detectChanges();
+        const picker = fixture.debugElement.query(By.css('fd-diary-search fd-ui-select')).injector.get(FdUiSelectComponent<number>);
+        const custom = { value: -1, label: 'MEAL_LIST.RANGE' };
+        const previous = picker.value();
+        mockDialogRef.afterClosed.mockReturnValueOnce(of(null));
+        picker['onOptionSelect'](custom);
+        fixture.detectChanges();
+        expect(picker.value()).toBe(previous);
+        mockDialogRef.afterClosed.mockReturnValueOnce(
+            of({
+                ...context.component()['searchModel'](),
+                dateRange: { start: new Date('2026-01-01'), end: new Date('2026-01-02') },
+            }),
+        );
+        picker['onOptionSelect'](custom);
+        fixture.detectChanges();
+        expect(picker.value()).toBeNull();
+        picker['onOptionSelect'](custom);
+        const openings = 3;
+        expect(context.mockFdDialogService.open).toHaveBeenCalledTimes(openings);
+    });
+}
+
 function registerDiaryTests(context: TestContext): void {
     it('requests the selected calendar date with its Monday and seeds all entry points with that date', async () => {
         context.fixture().detectChanges();

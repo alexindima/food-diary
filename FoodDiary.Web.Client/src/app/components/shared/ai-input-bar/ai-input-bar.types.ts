@@ -2,6 +2,7 @@ export type AiRecognitionSource = 'Text' | 'Voice' | 'Photo';
 export type AiInputBarMode = 'create' | 'emit';
 
 export type AiInputBarMealDetails = {
+    profileClock?: { zone: string; original: Date };
     date: string;
     time: string;
     comment?: string | null;
@@ -25,6 +26,7 @@ export type AiInputBarResultItem = {
 };
 
 export type AiInputBarResult = {
+    profileClock?: AiInputBarMealDetails['profileClock'];
     source: AiRecognitionSource;
     mealType?: string | null;
     imageAssetId?: string | null;

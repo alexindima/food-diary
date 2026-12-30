@@ -36758,6 +36758,12 @@
           "Nullable": false
         },
         {
+          "Name": "mealRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "mealType",
           "Required": false,
           "Type": "string",

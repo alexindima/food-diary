@@ -6,6 +6,9 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Common;
 
 public interface IFavoriteMealSourceReadService {
+    Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(
+        UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken);
+
     Task<Result<FavoriteMealSourceModel>> GetAccessibleAsync(
         UserId userId,
         MealId mealId,

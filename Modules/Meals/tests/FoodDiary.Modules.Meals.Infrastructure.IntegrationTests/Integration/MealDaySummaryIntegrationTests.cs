@@ -89,7 +89,8 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
         legacy.AddProduct(product.Id, ProductUnitQuantity.FromUnits(100));
         var photo = Meal.Create(user.Id, start.AddMinutes(2));
         photo.AddAiSession(image.Id, AiRecognitionSource.Photo, start, "Dinner note",
-            [MealAiItemData.Create("Pear", "Груша", 100, "g", 52, 0.3, 0.2, 14, 2.4, 0)]);
+            [MealAiItemData.Create("Pear", "Груша", 100, "g", 52, 0.3, 0.2, 14, 2.4, 0),
+             MealAiItemData.Create("Banana", "Банан", 120, "g", 105, 1, 0, 27, 3, 0, resolution: MealAiItemResolution.Rejected)]);
         context.AddRange(user, other, product, recipe, secret, image, saved, legacy, photo);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
@@ -109,6 +110,8 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
         Assert.Empty(await SearchAsync("secret"));
         Assert.Equal([photo.Id.Value], await SearchAsync("pear"));
         Assert.Equal([photo.Id.Value], await SearchAsync("Груша"));
+        Assert.Empty(await SearchAsync("Banana"));
+        Assert.Empty(await SearchAsync("Банан"));
         Assert.Equal([photo.Id.Value], await SearchAsync("note"));
         Assert.Equal([photo.Id.Value], await SearchAsync(text: null, photoOnly: true));
         Assert.Equal([legacy.Id.Value, saved.Id.Value], await SearchAsync(text: null, photoOnly: false));

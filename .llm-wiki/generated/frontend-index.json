@@ -4067,7 +4067,7 @@
       "role": "Component",
       "selector": "fd-ai-photo-result",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.ts",
-      "line": 63
+      "line": 65
     },
     {
       "name": "PhotoUploadDialogComponent",
@@ -6664,7 +6664,7 @@
       "role": "Component",
       "selector": "fd-meal-manage-form",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.ts",
-      "line": 144
+      "line": 145
     },
     {
       "name": "MealManualItemDialogComponent",
@@ -6727,7 +6727,7 @@
       "role": "Component",
       "selector": "fd-meal-favorites-picker",
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.ts",
-      "line": 43
+      "line": 44
     },
     {
       "name": "MealRepeatDialogComponent",
@@ -6825,7 +6825,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list.facade.ts",
-      "line": 54
+      "line": 56
     },
     {
       "name": "MealManageFacade",
@@ -6839,7 +6839,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.ts",
-      "line": 111
+      "line": 115
     },
     {
       "name": "QuickMealService",
@@ -6909,7 +6909,7 @@
       "role": "Component",
       "selector": "fd-meal-list-day",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "MealListHistoryDayComponent",
@@ -6923,7 +6923,7 @@
       "role": "Component",
       "selector": "fd-meal-list-history",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.ts",
-      "line": 29
+      "line": 31
     },
     {
       "name": "MealListRowsComponent",
@@ -6951,14 +6951,14 @@
       "role": "Component",
       "selector": "fd-meal-list",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "line": 96
+      "line": 100
     },
     {
       "name": "MealAddComponent",
       "role": "Component",
       "selector": "fd-meal-add",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-add/meal-add.ts",
-      "line": 22
+      "line": 23
     },
     {
       "name": "MealEditComponent",
@@ -9317,7 +9317,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/navigation.service.ts",
-      "line": 23
+      "line": 41
     },
     {
       "name": "RouteLoadingService",
@@ -11046,8 +11046,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5929,
-      "russianProperties": 5929,
+      "englishProperties": 5935,
+      "russianProperties": 5935,
       "countsMatch": true
     },
     {

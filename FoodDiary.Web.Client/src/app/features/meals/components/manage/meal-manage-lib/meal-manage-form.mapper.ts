@@ -11,6 +11,7 @@ import {
     MealSourceType,
 } from '../../../../../shared/models/meal.data';
 import { productMeasurement } from '../../../../../shared/models/product.data';
+import { profileInputFields } from '../../../../../shared/platform/profile-instant';
 import { getDateInputValue, getTimeInputValue } from '../../../lib/meal-date-input.utils';
 import { recipeServingsFromInput, UNKNOWN_SERVING_MASS } from '../../../lib/recipe-serving/recipe-display-amount';
 import type {
@@ -30,10 +31,9 @@ export type MealManageDtoCallbacks = {
 
 export type MealManageFormPatchValue = Partial<MealFormValues>;
 
-export function createMealManageFormValue(now = new Date()): CommittedMealFormValues {
+export function createMealManageFormValue(now = new Date(), zone?: string): CommittedMealFormValues {
     return {
-        date: getDateInputValue(now),
-        time: getTimeInputValue(now),
+        ...mealInputFields(now, zone),
         mealType: null,
         items: [createMealItemValue()],
         comment: null,
@@ -83,6 +83,10 @@ export function createMealItemValue(
     };
 }
 
+function mealInputFields(instant: Date, zone?: string): { date: string; time: string } {
+    return zone === undefined ? { date: getDateInputValue(instant), time: getTimeInputValue(instant) } : profileInputFields(instant, zone);
+}
+
 export function buildMealDateTime(dateValue: string, timeValue: string, fallback: Date, original?: Date): Date {
     if (
         original !== undefined &&
@@ -127,11 +131,10 @@ export function buildMealManageDto(formValue: MealFormValues, callbacks: MealMan
     };
 }
 
-export function buildMealManageFormPatchValue(meal: Meal): MealManageFormPatchValue {
+export function buildMealManageFormPatchValue(meal: Meal, zone?: string): MealManageFormPatchValue {
     const date = new Date(meal.date);
     return {
-        date: getDateInputValue(date),
-        time: getTimeInputValue(date),
+        ...mealInputFields(date, zone),
         mealType: normalizeMealType(meal.mealType),
         comment: toNullable(meal.comment),
         imageUrl: imageSelection(toNullable(meal.imageUrl), toNullable(meal.imageAssetId)),

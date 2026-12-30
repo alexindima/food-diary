@@ -510,7 +510,7 @@ export class DashboardComponent {
 
     protected async addMealAsync(mealType?: string | null): Promise<void> {
         const instant = dashboardMealInstant(this.selectedDate(), this.facade.timeZoneId());
-        await this.navigationService.navigateToMealAddAsync(mealType ?? undefined, { manual: true, instant });
+        await this.navigationService.navigateToMealAddAsync(mealType ?? undefined, { manual: true, day: this.selectedDate(), instant });
     }
 
     protected async manageMealsAsync(): Promise<void> {

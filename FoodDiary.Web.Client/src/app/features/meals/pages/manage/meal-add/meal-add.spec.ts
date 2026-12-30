@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { formatDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import type { MealTypeOption } from '../../../../../shared/lib/meal-type.util';
+import { UserFacade } from '../../../../../shared/lib/user.facade';
 import type { CalendarDate } from '../../../../../shared/models/semantics/date-value';
 import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
 import { MealAddComponent } from './meal-add';
@@ -22,6 +23,13 @@ class MealManageFormStubComponent {
 }
 
 describe('MealAddComponent', () => {
+    it('checks the supplied minute against the profile date across midnight', async () => {
+        const harness = await setupHarnessAsync('Asia/Kathmandu');
+        const instant = new Date('2026-12-31T18:30:00Z');
+        await harness.navigateByUrl(`${ADD_URL}?dateFrom=2027-01-01&dateTo=2027-01-01&mealAt=${instant.toISOString()}`, MealAddComponent);
+        expect(renderedEditor(harness).initialInstant()).toEqual(instant);
+    });
+
     it('accepts the exact minute only for the corresponding local diary day', async () => {
         const harness = await setupHarnessAsync();
         const instant = new Date('2026-10-25T01:30:00Z');
@@ -98,9 +106,12 @@ describe('MealAddComponent', () => {
     });
 });
 
-async function setupHarnessAsync(): Promise<RouterTestingHarness> {
+async function setupHarnessAsync(timeZoneId?: string): Promise<RouterTestingHarness> {
     TestBed.configureTestingModule({
-        providers: [provideRouter([{ path: 'meals/add', component: MealAddComponent }], withComponentInputBinding())],
+        providers: [
+            { provide: UserFacade, useValue: { user: signal({ timeZoneId }) } },
+            provideRouter([{ path: 'meals/add', component: MealAddComponent }], withComponentInputBinding()),
+        ],
     });
     TestBed.overrideComponent(MealAddComponent, {
         remove: { imports: [MealManageFormComponent] },

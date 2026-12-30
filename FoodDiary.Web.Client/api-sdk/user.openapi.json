@@ -3755,6 +3755,10 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "mealRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "mealType": {
                         "nullable": true,
                         "type": "string"

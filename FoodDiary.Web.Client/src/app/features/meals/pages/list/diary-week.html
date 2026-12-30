@@ -9,12 +9,18 @@
                 [ariaExpanded]="expanded()"
                 (click)="expanded.set(!expanded())"
             >
-                <span class="title">
+                <span class="title full">
                     @if (isToday()) {
                         {{ 'MEAL_LIST.TODAY' | translate }},
                     }
                     {{ title() }}</span
                 >
+                <span class="title compact">
+                    @if (isToday()) {
+                        {{ 'MEAL_LIST.TODAY' | translate }},
+                    }
+                    {{ compactTitle() }}
+                </span>
             </fd-ui-button>
             @if (!isToday()) {
                 <fd-ui-button fill="text" size="sm" (click)="pick(today())">{{ 'MEAL_LIST.TODAY' | translate }}</fd-ui-button>

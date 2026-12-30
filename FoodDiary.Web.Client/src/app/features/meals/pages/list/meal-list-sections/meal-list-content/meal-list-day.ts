@@ -1,6 +1,7 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent } from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../../../components/shared/skeleton/skeleton';
@@ -13,7 +14,7 @@ import { MealListRowsComponent } from './meal-list-rows';
         TranslatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
-        FdUiIconComponent,
+        NgOptimizedImage,
         PageSkeletonComponent,
         SkeletonComponent,
         MealListRowsComponent,

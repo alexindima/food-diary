@@ -7640,12 +7640,21 @@
           "required": true
         },
         {
+          "name": "onlyDateFilter",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "favoriteLoadingIds",
           "type": "ReadonlySet<string>",
           "required": true
         }
       ],
       "outputs": [
+        {
+          "name": "filtersReset",
+          "type": ""
+        },
         {
           "name": "mealAdd",
           "type": ""
@@ -10051,6 +10060,11 @@
         {
           "name": "initialMealInstant",
           "type": "Date | null",
+          "required": false
+        },
+        {
+          "name": "initialMealTimeZone",
+          "type": "string",
           "required": false
         },
         {

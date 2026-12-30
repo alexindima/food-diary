@@ -3,12 +3,12 @@
   "summary": {
     "components": 755,
     "componentsWithoutDirectSpecs": 300,
-    "inputs": 2589,
-    "outputs": 846,
+    "inputs": 2594,
+    "outputs": 848,
     "apiCalls": 384,
     "templatesWithTranslations": 568,
-    "translationKeys": 3062,
-    "consumerEdges": 2150,
+    "translationKeys": 3058,
+    "consumerEdges": 2149,
     "consumedComponents": 537,
     "unconsumedComponents": 217
   },
@@ -14597,6 +14597,11 @@
           "required": true
         },
         {
+          "name": "onlyDateFilter",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "plannedGroups",
           "type": "readonly MealDateGroupView[]",
           "required": true
@@ -14651,6 +14656,10 @@
         },
         {
           "name": "sortToggle",
+          "type": ""
+        },
+        {
+          "name": "filtersReset",
           "type": ""
         },
         {
@@ -14850,12 +14859,21 @@
           "required": true
         },
         {
+          "name": "onlyDateFilter",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "favoriteLoadingIds",
           "type": "ReadonlySet<string>",
           "required": true
         }
       ],
       "outputs": [
+        {
+          "name": "filtersReset",
+          "type": ""
+        },
         {
           "name": "mealAdd",
           "type": ""
@@ -21340,6 +21358,11 @@
           "required": false
         },
         {
+          "name": "initialMealTimeZone",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "mealType",
           "type": "string | null",
           "required": false
@@ -21414,6 +21437,11 @@
         {
           "name": "initialMealInstant",
           "type": "Date | null",
+          "required": false
+        },
+        {
+          "name": "initialMealTimeZone",
+          "type": "string",
           "required": false
         },
         {
@@ -21825,6 +21853,11 @@
         {
           "name": "initialMealInstant",
           "type": "Date | null",
+          "required": false
+        },
+        {
+          "name": "initialMealTimeZone",
+          "type": "string",
           "required": false
         },
         {
@@ -35158,6 +35191,7 @@
         "MEAL_LIST.DATE_FILTER_BUTTON",
         "MEAL_LIST.FILTER_MEAL_TYPES",
         "MEAL_LIST.PERIOD",
+        "MEAL_LIST.RANGE",
         "MEAL_LIST.SEARCH"
       ]
     },
@@ -35236,12 +35270,7 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.html",
       "keys": [
-        "MEAL_LIST.ADD_FIRST_MEAL_BUTTON",
-        "MEAL_LIST.ADD_TODAY",
-        "MEAL_LIST.EMPTY_COPY",
-        "MEAL_LIST.EMPTY_TITLE",
-        "MEAL_LIST.NO_RESULTS_COPY",
-        "MEAL_LIST.NO_RESULTS_TITLE"
+        "MEAL_LIST.ADD_TODAY"
       ]
     },
     {
@@ -39974,6 +40003,7 @@
         "clearToken",
         "historyLabelKey",
         "initialMealInstant",
+        "initialMealTimeZone",
         "isProcessing",
         "mode"
       ],
@@ -39994,6 +40024,7 @@
         "clearToken",
         "historyLabelKey",
         "initialMealInstant",
+        "initialMealTimeZone",
         "inlineMeal",
         "isProcessing",
         "mealType",
@@ -40141,6 +40172,7 @@
       "inputsUsed": [
         "errorKey",
         "initialMealInstant",
+        "initialMealTimeZone",
         "isAnalyzing",
         "isNutritionLoading",
         "isProcessing",
@@ -47174,11 +47206,13 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/components/diary-plan/diary-plan.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
+        "ariaExpanded",
         "fill",
         "icon",
-        "size"
+        "size",
+        "variant"
       ],
       "outputsHandled": []
     },
@@ -47924,7 +47958,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.html",
       "occurrences": 2,
       "inputsUsed": [
-        "fill",
         "icon",
         "size",
         "variant"
@@ -51451,6 +51484,16 @@
       "inputsUsed": [
         "density"
       ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.html",
+      "occurrences": 1,
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -56543,33 +56586,7 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name",
-        "size"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "name",
-        "size"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.html",
       "occurrences": 2,
       "inputsUsed": [
         "name",
@@ -62552,7 +62569,9 @@
       "occurrences": 2,
       "inputsUsed": [
         "ariaLabel",
+        "floatLabel",
         "options",
+        "placeholder",
         "value"
       ],
       "outputsHandled": [
@@ -65185,6 +65204,7 @@
         "history",
         "isLoading",
         "isPlannedOpen",
+        "onlyDateFilter",
         "plannedGroups",
         "timeZoneId",
         "totalItems",
@@ -65193,6 +65213,7 @@
       "outputsHandled": [
         "dayAdd",
         "daySelected",
+        "filtersReset",
         "mealAdd",
         "mealFavoriteToggle",
         "mealOpened",
@@ -65239,11 +65260,13 @@
         "favoriteLoadingIds",
         "groups",
         "isLoading",
+        "onlyDateFilter",
         "timeZoneId"
       ],
       "outputsHandled": [
         "dayAdd",
         "daySelected",
+        "filtersReset",
         "mealAdd",
         "mealFavoriteToggle",
         "mealOpened",

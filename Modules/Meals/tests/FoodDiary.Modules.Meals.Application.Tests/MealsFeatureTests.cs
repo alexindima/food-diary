@@ -337,6 +337,9 @@ public partial class MealsFeatureTests {
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
 
+        public Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
@@ -446,6 +449,9 @@ public partial class MealsFeatureTests {
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
 
+        public Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
@@ -542,6 +548,9 @@ public partial class MealsFeatureTests {
 
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
+
+        public Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
@@ -642,6 +651,9 @@ public partial class MealsFeatureTests {
 
         public Task<MealProjectionReadModel> ProjectStagedAsync(Meal pending, CancellationToken cancellationToken) =>
             Task.FromResult(ToMealProjectionReadModel(pending));
+
+        public Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         public Task<MealSummaryReadModel?> GetSummaryAsync(MealId id, UserId userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

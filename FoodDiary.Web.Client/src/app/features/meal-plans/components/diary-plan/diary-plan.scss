@@ -10,6 +10,20 @@
     display: none;
 }
 
+.more {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .folded {
+        display: none;
+    }
+
+    .more {
+        display: block;
+    }
+}
+
 @media #{variables.$media-phone} {
     .desktop {
         display: none;

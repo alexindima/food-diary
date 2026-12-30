@@ -32,6 +32,8 @@ export class MealListContentComponent {
     public readonly errorKey = input.required<string | null>();
     public readonly isLoading = input.required<boolean>();
     public readonly emptyState = input.required<MealListEmptyState | null>();
+    public readonly onlyDateFilter = input(false);
+    public readonly filtersReset = output();
     public readonly plannedGroups = input.required<readonly MealDateGroupView[]>();
     public readonly isPlannedOpen = input.required<boolean>();
     public readonly groups = input.required<readonly MealDateGroupView[]>();

@@ -90,7 +90,7 @@ export class MealNutritionSidebarComponent {
         () => ({
             date: this.mealForm().date().value(),
             time: this.mealForm().time().value(),
-            original: this.meal()?.date ?? this.initialInstant(),
+            profileClock: true,
         }),
         this.complete,
     );

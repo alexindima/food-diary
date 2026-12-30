@@ -28,7 +28,8 @@ export class AiMealCreateFacade {
         }
 
         const { date = '', time = '' } = result;
-        if (date.length > 0 && time.length > 0 && !isExistingMealLocalDateTime(date, time)) {
+        const hasClock = result.profileClock !== undefined || (date.length > 0 && time.length > 0);
+        if (hasClock && !isExistingMealLocalDateTime(date, time, result.profileClock?.zone)) {
             return this.reportSaveError('MEAL_MANAGE.NONEXISTENT_TIME');
         }
 

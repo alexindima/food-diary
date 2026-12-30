@@ -285,7 +285,10 @@ describe('MealManageFormComponent health consent', () => {
 
 describe('MealManageFormComponent submit behavior', () => {
     it('should submit create DTO and reset add form after successful create', async () => {
-        const { component, mealManageFacade } = await setupComponentAsync();
+        const { component, mealManageFacade } = await setupComponentAsync(undefined, {
+            initialInstant: new Date('2026-04-04T10:30:00'),
+            picker: new Subject<MealItemFormValues | null>(),
+        });
         mealManageFacade.submitMealAsync.mockResolvedValue(createMeal({ totalCalories: TOTAL_CALORIES }));
         component['patchMealFormModel']({
             date: '2026-04-05',
@@ -326,7 +329,7 @@ describe('MealManageFormComponent submit behavior', () => {
             }),
             expect.any(String),
         );
-        expect(mealManageFacade.showSuccessToastAndRedirectAsync).toHaveBeenCalledWith(false);
+        expect(mealManageFacade.showSuccessToastAndRedirectAsync).toHaveBeenCalledWith(false, new Date('2026-04-05T00:00:00'));
         expect(component['aiSessions']()).toEqual([]);
         expect(component['items']).toHaveLength(1);
     });
@@ -761,7 +764,7 @@ describe('Meal editor route departure', () => {
         save.click();
         await fixture.whenStable();
         expect(mealManageFacade.submitMealAsync).toHaveBeenLastCalledWith(meal, expect.objectContaining({ comment: 'Edited note' }));
-        expect(mealManageFacade.showSuccessToastAndRedirectAsync).toHaveBeenCalledWith(true);
+        expect(mealManageFacade.showSuccessToastAndRedirectAsync).toHaveBeenCalledWith(true, undefined);
         expect(mealManageFacade.confirmDiscardChangesAsync).toHaveBeenCalledTimes(1);
     });
 });
@@ -770,6 +773,8 @@ async function setupComponentAsync(
     developmentTools?: MealDevelopmentTools,
     launch?: {
         initialInstant?: Date;
+        profileZone?: string;
+        day?: string;
         openManualItem?: boolean;
         initialMealType?: MealTypeOption;
         picker: Subject<MealItemFormValues | null>;
@@ -788,7 +793,7 @@ async function setupComponentAsync(
         providers: [
             { provide: DAILY_NUTRITION, useValue: vi.fn().mockReturnValue(of(null)) },
             { provide: RECENT_PRODUCTS, useValue: vi.fn().mockReturnValue(of([])) },
-            { provide: UserService, useValue: { user: signal(null) } },
+            { provide: UserService, useValue: { user: signal({ timeZoneId: launch?.profileZone }) } },
             { provide: AuthService, useValue: { isAuthenticated: signal(false), isPremium: signal(false), getUserId: (): null => null } },
             ...(developmentTools === undefined ? [] : [{ provide: MEAL_DEVELOPMENT_TOOLS, useValue: developmentTools }]),
             provideRouter([]),
@@ -814,7 +819,7 @@ async function setupComponentAsync(
     const fixture = TestBed.createComponent(MealManageFormComponent);
     if (launch?.initialInstant !== undefined) {
         fixture.componentRef.setInput('initialInstant', launch.initialInstant);
-        fixture.componentRef.setInput('initialDate', getDateInputValue(launch.initialInstant));
+        fixture.componentRef.setInput('initialDate', launch.day ?? getDateInputValue(launch.initialInstant));
     }
     if (launch?.openManualItem !== undefined) {
         fixture.componentRef.setInput('openManualItem', launch.openManualItem);
@@ -2022,6 +2027,21 @@ describe('Meal editor rendered nutrition modes', () => {
 });
 
 describe('Meal editor entry and exit', () => {
+    it('uses the profile date, meal type and clock for entry and edits', async () => {
+        const instant = new Date('2026-12-31T19:30:00.000Z');
+        const { component, fixture } = await setupComponentAsync(undefined, {
+            initialInstant: instant,
+            day: '2027-01-01',
+            profileZone: 'Pacific/Kiritimati',
+            picker: new Subject<MealItemFormValues | null>(),
+        });
+        expect(component['mealFormModel']()).toMatchObject({ date: '2027-01-01', time: '09:30', mealType: 'BREAKFAST' });
+        expect(component['buildDateTime']()).toEqual(instant);
+        component['mealSignalForm'].time().value.set('12:30');
+        fixture.detectChanges();
+        expect(component['mealFormModel']().mealType).toBe('LUNCH');
+        expect(component['buildDateTime']()).toEqual(new Date('2026-12-31T22:30:00Z'));
+    });
     it('preserves the exact dashboard instant even when its wall clock repeats', async () => {
         const instant = new Date('2026-10-25T01:30:00.000Z');
         const { component } = await setupComponentAsync(undefined, {

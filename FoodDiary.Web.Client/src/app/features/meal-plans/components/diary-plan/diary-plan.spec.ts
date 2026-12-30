@@ -222,6 +222,21 @@ describe('Diary meal plan selection', () => {
 });
 
 describe('Diary plan actions', () => {
+    it('starts with the first meal in the compact layout and resets the disclosure when navigating', async () => {
+        const view = setup();
+        await view.settleAsync();
+        expect(view.host.querySelectorAll('fd-diary-plan-item.folded')).toHaveLength(1);
+        button(view.host, '.more').click();
+        await view.settleAsync();
+        expect(view.host.querySelectorAll('fd-diary-plan-item.folded')).toHaveLength(0);
+        view.fixture.componentRef.setInput('date', TOMORROW);
+        await view.settleAsync();
+        expect(view.host.querySelector('.more')).toBeNull();
+        view.fixture.componentRef.setInput('date', TODAY);
+        await view.settleAsync();
+        expect(view.host.querySelectorAll('fd-diary-plan-item.folded')).toHaveLength(1);
+    });
+
     it('closes an unconfirmed preview when the date changes and keeps the new day untouched', async () => {
         const view = setup();
         await view.settleAsync();

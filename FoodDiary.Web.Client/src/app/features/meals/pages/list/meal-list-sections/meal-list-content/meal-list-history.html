@@ -6,21 +6,16 @@
     <fd-page-skeleton>
         <div class="fd-stack fd-gap-page-card" aria-busy="true"><fd-skeleton-card /><fd-skeleton-card /></div>
     </fd-page-skeleton>
-} @else if (emptyState() === 'empty') {
-    <div class="meal-list__empty-state fd-stack fd-align-center fd-gap-xs">
-        <fd-ui-icon class="meal-list__no-results-icon" name="restaurant_menu" size="xl" />
-        <div class="meal-list__empty-title">{{ 'MEAL_LIST.EMPTY_TITLE' | translate }}</div>
-        <div class="meal-list__empty-copy">{{ 'MEAL_LIST.EMPTY_COPY' | translate }}</div>
-        <fd-ui-button icon="add" variant="primary" fill="solid" (click)="mealAdd.emit()">
-            {{ 'MEAL_LIST.ADD_FIRST_MEAL_BUTTON' | translate }}
-        </fd-ui-button>
-    </div>
-} @else if (emptyState() === 'no-results') {
-    <div class="meal-list__no-results fd-stack fd-align-center fd-gap-xs">
-        <fd-ui-icon class="meal-list__no-results-icon" name="search_off" size="xl" />
-        <div class="meal-list__empty-title">{{ 'MEAL_LIST.NO_RESULTS_TITLE' | translate }}</div>
-        <div class="meal-list__empty-copy">{{ 'MEAL_LIST.NO_RESULTS_COPY' | translate }}</div>
-    </div>
+} @else if (emptyState()) {
+    @let copy = emptyCopy();
+    <fd-ui-card>
+        <div class="meal-list__empty-state">
+            <img ngSrc="assets/images/privacy/diary.svg" width="94" height="80" alt="" priority />
+            <strong>{{ copy.title | translate }}</strong>
+            <span>{{ copy.hint | translate }}</span>
+            <fd-ui-button size="sm" variant="secondary" (click)="recover()">{{ copy.action | translate }}</fd-ui-button>
+        </div>
+    </fd-ui-card>
 } @else {
     <div class="meal-list__groups fd-stack fd-gap-page-card">
         @for (group of groups(); track group.date.getTime()) {

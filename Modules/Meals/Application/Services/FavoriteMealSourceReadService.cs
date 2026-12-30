@@ -9,6 +9,10 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Meals.Application.Services;
 
 public sealed class FavoriteMealSourceReadService(IMealProjectionReadRepository mealRepository) : IFavoriteMealSourceReadService {
+    public Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(
+        UserId userId, IReadOnlyCollection<MealId> mealIds, CancellationToken cancellationToken) =>
+        mealRepository.GetRevisionsAsync(userId, mealIds, cancellationToken);
+
     public async Task<Result<FavoriteMealSourceModel>> GetAccessibleAsync(UserId userId, MealId mealId, CancellationToken cancellationToken) {
         FavoriteMealSourceModel? source = await GetAsync(userId, mealId, cancellationToken);
         return source is null

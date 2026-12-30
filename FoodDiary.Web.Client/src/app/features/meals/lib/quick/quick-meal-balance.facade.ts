@@ -23,7 +23,7 @@ type MealDayBalance = {
 };
 
 export function injectMealDayBalance(
-    details: () => { date: string; time: string; original?: string | Date | null },
+    details: () => { date: string; time: string; original?: string | Date | null; profileClock?: boolean },
     complete: Signal<boolean>,
     enabled: () => boolean = () => true,
 ): MealDayBalance {
@@ -43,13 +43,17 @@ export function injectMealDayBalance(
     });
     const zone = computed(() => profile()?.timeZoneId);
     const calendar = computed(() => profileDayFormatter(zone()));
+    const profileZone = computed(() => calendar()?.resolvedOptions().timeZone);
     const day = computed(() => {
-        const { date, time, original } = details();
+        const { date, time, original, profileClock } = details();
+        const formatter = calendar();
+        if (profileClock === true) {
+            return isExistingMealLocalDateTime(date, time, profileZone()) ? date : undefined;
+        }
         if (!isExistingMealLocalDateTime(date, time)) {
             return undefined;
         }
-        // The editor submits the device-local instant. Statistics group it by the profile's calendar.
-        const formatter = calendar();
+        // Quick drafts still use the device clock. Statistics group them by the profile's calendar.
         if (formatter === null) {
             return date;
         }
@@ -70,7 +74,7 @@ export function injectMealDayBalance(
             return {
                 day: selected,
                 owner: owner(),
-                zone: calendar()?.resolvedOptions().timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
+                zone: profileZone() ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
                 revision: invalidation.statisticsVersion(),
             };
         },

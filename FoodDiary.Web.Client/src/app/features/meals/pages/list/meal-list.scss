@@ -19,7 +19,21 @@
         gap: var(--fd-space-sm);
     }
     &__ai-placeholder {
-        min-height: calc(var(--fd-size-control-md) + 2 * (var(--fd-space-sm) + var(--fd-border-width)));
+        --diary-control: var(--fd-size-control-md);
+        --diary-inset: var(--fd-space-dashboard-card-inset);
+        --diary-row-gap: calc(2 * var(--fd-space-card-item-gap));
+        min-height: calc(var(--diary-control) + 2 * (var(--diary-inset) + var(--fd-border-width)));
+
+        @media (any-pointer: coarse) {
+            --diary-control: var(--fd-size-control-touch);
+        }
+        @media #{variables.$media-phone} {
+            --diary-inset: var(--fd-space-card-inset-y);
+            --diary-row-gap: var(--fd-space-card-inset-x);
+        }
+        @container diary-composer (width < 780px) {
+            min-height: calc(2 * (var(--diary-control) + var(--diary-inset)) + var(--diary-row-gap) + 3 * var(--fd-border-width));
+        }
     }
 
     @container meal-entry (width < 350px) {
@@ -66,6 +80,9 @@ fd-meal-list-content {
     grid-column: 1;
     min-width: 0;
 }
+.create {
+    container: diary-composer / inline-size;
+}
 @media (max-width: 1100px) {
     .layout {
         display: flex;
@@ -79,6 +96,12 @@ fd-meal-list-content {
         order: -1;
     }
     fd-diary-plan {
+        order: 0;
+    }
+    .create {
+        order: -1;
+    }
+    fd-meal-list-content {
         order: 1;
     }
 }

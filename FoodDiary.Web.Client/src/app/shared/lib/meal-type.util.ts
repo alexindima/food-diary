@@ -23,7 +23,11 @@ export function normalizeMealType(value: string | null | undefined): MealTypeOpt
 }
 
 export function resolveMealTypeByTime(date: Date): MealTypeOption {
-    const totalMinutes = date.getHours() * MINUTES_PER_HOUR + date.getMinutes();
+    return resolveMealTypeByClock(date.getHours(), date.getMinutes());
+}
+
+export function resolveMealTypeByClock(hours: number, minutes: number): MealTypeOption {
+    const totalMinutes = hours * MINUTES_PER_HOUR + minutes;
     if (totalMinutes >= BREAKFAST_START_MINUTES && totalMinutes < LUNCH_START_MINUTES) {
         return 'BREAKFAST';
     }
