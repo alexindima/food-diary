@@ -76,7 +76,7 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
     });
 }
 
-for (const { directory, recursive } of [
+for (const { directory, recursive, checkOffsets } of [
     { directory: 'components/shared/dashboard-widget-frame', recursive: true },
     { directory: 'components/shared/dashboard-widget-header', recursive: true },
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
@@ -111,6 +111,8 @@ for (const { directory, recursive } of [
     { directory: 'features/profile/pages/user-manage-sections/locale-choices', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
+    { directory: 'features/recipes/components/list', recursive: true, checkOffsets: true },
+    { directory: 'features/recipes/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/shopping-lists', recursive: true },
     { directory: 'features/statistics', recursive: true },
     { directory: 'features/waist-history', recursive: true },
@@ -153,6 +155,10 @@ for (const { directory, recursive } of [
                     '--pulse-gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));',
                 ];
                 await checkSpacingCases(filename, allowed, rejected);
+                if (checkOffsets) {
+                    // Also cover physical offsets and scroll padding outside the Stylelint spacing properties.
+                    await checkTemplateSpacing(filename);
+                }
             });
         } else if (file.endsWith('.html')) {
             test(`${file} keeps primitive spacing utilities out of card templates`, () => checkTemplateSpacing(filename));
@@ -160,7 +166,7 @@ for (const { directory, recursive } of [
     }
 }
 
-for (const feature of ['cycle-tracking', 'fasting']) {
+for (const feature of ['cycle-tracking', 'fasting', 'recipes/components/list', 'recipes/pages/list']) {
     test(`${feature.replaceAll('-', ' ')} uses shared spacing on Angular component hosts as well as in templates`, async () => {
         const root = join(app, 'features', feature);
         for (const file of await readdir(root, { recursive: true })) {
@@ -170,6 +176,37 @@ for (const feature of ['cycle-tracking', 'fasting']) {
         }
     });
 }
+
+test('the recipe library keeps the page gap on grids and reserves the favorite button width only on recipe cards', async () => {
+    const recipes = join(app, 'features/recipes');
+    const results = join(recipes, 'components/list/recipe-list-sections/recipe-list-results');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const favorite = 'padding-inline-end: var(--fd-size-control-md);';
+    const rejected = [
+        'padding: var(--inset);',
+        'padding-inline-end: var(--fd-size-control-lg);',
+        'inset-inline-end: var(--fd-space-xs);',
+        '--fd-segmented-toggle-padding-inline: 4px;',
+    ];
+    for (const file of [
+        join(recipes, 'pages/list/recipe-list.scss'),
+        join(results, 'recipe-list-results.scss'),
+        join(results, '_recipe-results.scss'),
+    ]) {
+        await checkSpacingCases(file, [outer], [favorite, ...rejected]);
+    }
+    await checkSpacingCases(join(results, 'recipe-library-card.scss'), [favorite], [outer, ...rejected]);
+    for (const file of [
+        join(recipes, 'pages/list/_recipe-toolbar.scss'),
+        join(results, 'recipe-library-card-skeleton.scss'),
+        join(results, 'recipe-results-view.scss'),
+        join(recipes, 'components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.scss'),
+    ]) {
+        await checkSpacingCases(file, [], [outer, favorite, ...rejected]);
+    }
+    assert.match(await readFile(join(recipes, 'pages/list/recipe-list.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkSpacingCases(join(recipes, 'components/public-card/public-card.scss'), ['gap: var(--fd-space-xs);'], ['padding: 4px;']);
+});
 
 test('cycle tracking keeps page gaps, calendar spacing, cover offsets and dialog padding with their owners', async () => {
     const cycle = join(app, 'features/cycle-tracking');

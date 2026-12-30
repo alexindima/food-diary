@@ -1,0 +1,113 @@
+@use 'variables' as variables;
+
+.recipe-toolbar,
+.recipe-sort,
+.recipe-views,
+.recipe-search-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-card-item-gap);
+}
+
+.recipe-toolbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.recipe-sort {
+    margin-inline-start: auto;
+
+    fd-ui-select {
+        width: 14rem;
+    }
+}
+
+.recipe-views {
+    flex: none;
+    gap: 0;
+    border: var(--fd-border-muted);
+    padding: var(--fd-space-card-inline-gap);
+    background: var(--fd-bg-surface);
+    border-radius: var(--fd-radius-md);
+    --fd-button-width: var(--recipe-action-width);
+    --fd-button-host-width: var(--recipe-action-width);
+    --fd-button-height-explicit: var(--recipe-action-height);
+    --fd-button-touch-min-size: var(--recipe-action-width);
+    --fd-button-border-radius: var(--fd-radius-sm);
+
+    .active {
+        background: var(--fd-bg-brand-tint-medium);
+        border-radius: var(--fd-radius-sm);
+        --fd-button-secondary-text-text-default: var(--fd-color-primary-700);
+    }
+}
+
+.recipe-search {
+    width: clamp(17rem, 24vw, 21rem);
+    padding: 0;
+    min-width: 0;
+}
+
+@media #{variables.$media-desktop} {
+    .recipe-sort fd-ui-select {
+        width: 11.5rem;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1000px) {
+    // Let the projected search take the available width in the header's second row.
+    fd-page-header {
+        --fd-page-header-actions-width: 100%;
+    }
+
+    .recipe-search {
+        flex: 1;
+    }
+
+    fd-ui-button[fdPageHeaderPinned] {
+        flex: none;
+    }
+
+    .recipe-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: var(--fd-space-card-inline-gap);
+    }
+
+    .recipe-views {
+        grid-area: 1 / 2;
+    }
+
+    .recipe-sort {
+        grid-area: 2 / 1 / 3 / -1;
+        justify-content: space-between;
+        margin-inline-start: 0;
+    }
+}
+
+@media #{variables.$media-tablet} {
+    .recipe-search-row .recipe-search {
+        flex: 1;
+    }
+
+    .recipe-toolbar {
+        flex-wrap: nowrap;
+        gap: var(--fd-space-card-inline-gap);
+
+        fd-ui-segmented-toggle {
+            min-width: 0;
+            --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
+            --fd-segmented-toggle-item-min-width-sm: 0;
+        }
+    }
+
+    .recipe-sort,
+    .recipe-views .active {
+        display: none;
+    }
+
+    .recipe-views {
+        padding: 0;
+        --fd-button-border-radius: var(--fd-radius-md);
+    }
+}

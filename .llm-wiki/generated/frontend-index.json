@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3642,
-    "symbols": 1176,
+    "typescriptFiles": 3645,
+    "symbols": 1178,
     "routes": 124,
     "features": 48,
-    "specs": 1122,
+    "specs": 1123,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 731,
+      "Component": 733,
       "Directive": 25,
       "Facade": 112,
       "Other": 55,
@@ -1676,11 +1676,13 @@
         "RecipeIngredientsComponent",
         "RecipeLanguageDialogComponent",
         "RecipeLibraryCardComponent",
+        "RecipeLibraryCardSkeletonComponent",
         "RecipeListComponent",
         "RecipeListFacade",
         "RecipeListFavoritesComponent",
         "RecipeListFiltersDialogComponent",
         "RecipeListRecentComponent",
+        "RecipeListRecentSkeletonComponent",
         "RecipeListResultsComponent",
         "RecipeListRouteStateFacade",
         "RecipeManageComponent",
@@ -8143,11 +8145,25 @@
       "line": 16
     },
     {
+      "name": "RecipeLibraryCardSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-recipe-library-card-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.ts",
+      "line": 12
+    },
+    {
       "name": "RecipeLibraryCardComponent",
       "role": "Component",
       "selector": "fd-recipe-library-card",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.ts",
       "line": 37
+    },
+    {
+      "name": "RecipeListRecentSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-recipe-list-recent-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.ts",
+      "line": 13
     },
     {
       "name": "RecipeListRecentComponent",
@@ -8511,7 +8527,7 @@
       "role": "Component",
       "selector": "fd-recipe-list",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.ts",
-      "line": 104
+      "line": 108
     },
     {
       "name": "RecipeAddComponent",

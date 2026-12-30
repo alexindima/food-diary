@@ -1,0 +1,43 @@
+@use 'variables' as variables;
+@use 'recipe-results';
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.recent-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-card-item-gap);
+    margin: 0;
+    font-size: var(--fd-text-section-title-size);
+    color: var(--fd-color-text);
+
+    @media #{variables.$media-xs} {
+        font-size: var(--fd-text-body-sm-size);
+        gap: var(--fd-space-card-inline-gap);
+    }
+}
+
+.recipe-empty {
+    text-align: center;
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    background: var(--fd-bg-surface);
+    border: var(--fd-border-muted);
+    border-radius: var(--fd-radius-card);
+
+    h2,
+    p {
+        margin: 0;
+    }
+
+    p {
+        color: var(--fd-color-text-muted);
+    }
+}
+
+.recent-heading h2 fd-ui-icon,
+.recipe-empty fd-ui-icon {
+    color: var(--fd-color-primary);
+}

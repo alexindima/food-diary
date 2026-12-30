@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 743,
-    "componentsWithoutDirectSpecs": 290,
-    "inputs": 2543,
+    "components": 745,
+    "componentsWithoutDirectSpecs": 292,
+    "inputs": 2544,
     "outputs": 814,
     "apiCalls": 384,
     "templatesWithTranslations": 559,
     "translationKeys": 3025,
-    "consumerEdges": 2101,
-    "consumedComponents": 527,
+    "consumerEdges": 2105,
+    "consumedComponents": 529,
     "unconsumedComponents": 215
   },
   "components": [
@@ -19874,6 +19874,26 @@
       "specPath": null
     },
     {
+      "class": "RecipeLibraryCardSkeletonComponent",
+      "selector": "fd-recipe-library-card-skeleton",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.scss",
+        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.scss"
+      ],
+      "inputs": [
+        {
+          "name": "compact",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "RecipeListComponent",
       "selector": "fd-recipe-list",
       "feature": "recipes",
@@ -20039,13 +20059,26 @@
       "specPath": null
     },
     {
+      "class": "RecipeListRecentSkeletonComponent",
+      "selector": "fd-recipe-list-recent-skeleton",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "RecipeListResultsComponent",
       "selector": "fd-recipe-list-results",
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.scss"
+        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-results-view.scss"
       ],
       "inputs": [
         {
@@ -65928,6 +65961,16 @@
       "selector": "fd-page-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -66976,18 +67019,6 @@
       "selector": "fd-public-recipe-card-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-card/public-card-skeleton.ts",
       "consumerFeature": "recipes",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "showFooter"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "PublicRecipeCardSkeletonComponent",
-      "selector": "fd-public-recipe-card-skeleton",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-card/public-card-skeleton.ts",
-      "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -67399,6 +67430,18 @@
       ]
     },
     {
+      "component": "RecipeLibraryCardSkeletonComponent",
+      "selector": "fd-recipe-library-card-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "compact"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "RecipeListRecentComponent",
       "selector": "fd-recipe-list-recent",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent.ts",
@@ -67412,6 +67455,16 @@
         "recipeAddToMeal",
         "recipeOpen"
       ]
+    },
+    {
+      "component": "RecipeListRecentSkeletonComponent",
+      "selector": "fd-recipe-list-recent-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "RecipeListResultsComponent",
@@ -68397,6 +68450,34 @@
       "selector": "fd-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.html",
+      "occurrences": 8,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-card/public-card-skeleton.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -68425,9 +68506,8 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
-        "height",
         "width"
       ],
       "outputsHandled": []

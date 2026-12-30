@@ -19,7 +19,7 @@ const emptyLabels = {
     selector: 'fd-recipe-list-results',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, RecipeLibraryCardComponent, RecipeListRecentComponent],
     templateUrl: './recipe-list-results.html',
-    styleUrl: '../../../../pages/list/recipe-list.scss',
+    styleUrl: './recipe-results-view.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeListResultsComponent {

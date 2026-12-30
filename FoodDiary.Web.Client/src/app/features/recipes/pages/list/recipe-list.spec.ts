@@ -326,6 +326,7 @@ function createRecipeListFacadeMock(): RecipeListFacadeMock {
         requestProvenance: signal(null),
         requestView: vi.fn<RecipeListFacade['requestView']>(),
         restorePickerFavorite: vi.fn<RecipeListFacade['restorePickerFavorite']>().mockReturnValue(of(false)),
+        canShowRecentSection: signal(true),
         showRecentSection: signal(true),
         toggleRecipeFavorite: vi.fn().mockReturnValue(of(void 0)),
     } as unknown as RecipeListFacadeMock;
@@ -626,6 +627,7 @@ it('publishes the visible recipes and routes only known recipe IDs from the deve
     const requestId = facade.recipeData.begin();
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('fd-recipe-list-results.refreshing')).toBeInstanceOf(Element);
+    expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('button[aria-label="Recipe"]')).toBeInstanceOf(Element);
     await expect(screen.openEntityAsync('recipe-1')).rejects.toThrow('ID is not in the current recipe list.');
     expect(router.url).toMatch(/^\/recipes\?/);
@@ -633,7 +635,7 @@ it('publishes the visible recipes and routes only known recipe IDs from the deve
     const soup = createRecipe({ id: entityId<'recipe'>('soup-1'), name: 'Soup' });
     facade.recipeData.succeed(requestId, { data: [soup], page: 1, limit: PAGE_SIZE, totalItems: 1, totalPages: 1 });
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('fd-skeleton-card')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeNull();
     expect(screen.read()).toMatchObject({ items: [{ id: 'soup-1', name: 'Soup' }] });
     await expect(screen.openEntityAsync('recipe-1')).rejects.toThrow('ID is not in the current recipe list.');
     await screen.openEntityAsync('soup-1');

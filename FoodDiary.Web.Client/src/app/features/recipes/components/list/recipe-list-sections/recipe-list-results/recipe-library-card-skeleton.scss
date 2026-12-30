@@ -1,0 +1,39 @@
+.cover fd-skeleton {
+    position: absolute;
+    inset: 0;
+}
+
+.caption h2,
+.meta,
+.energy strong,
+.macros {
+    display: grid;
+    align-items: center;
+    min-height: 1lh;
+    fd-skeleton {
+        width: 100%;
+    }
+}
+
+.compact .energy,
+.compact .macros {
+    width: 10rem;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.actions fd-skeleton:where(:first-child) {
+    flex: 1;
+}
+
+.compact .actions fd-skeleton:where(:first-child) {
+    flex: none;
+    width: var(--recipe-action-width);
+}
+
+.star {
+    display: grid;
+    place-items: center;
+    width: var(--recipe-action-width);
+    height: var(--recipe-action-height);
+}

@@ -1,6 +1,7 @@
 @use 'variables' as variables;
 
 :host {
+    --fd-page-header-actions-width: auto;
     display: block;
     width: 100%;
 }
@@ -59,7 +60,7 @@
 
 :host(:where(.fd-page-header--compact-actions)) {
     .fd-page-header__actions {
-        width: auto;
+        width: var(--fd-page-header-actions-width);
         margin-left: auto;
     }
 

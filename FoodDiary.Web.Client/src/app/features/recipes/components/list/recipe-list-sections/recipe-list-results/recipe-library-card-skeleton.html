@@ -1,0 +1,20 @@
+<div class="cookbook-card" [class.compact]="compact()">
+    <div class="cover"><fd-skeleton height="100%" /></div>
+    <div class="body">
+        <div class="caption">
+            <h2><fd-skeleton width="80%" height="0.85em" /></h2>
+            @if (compact()) {
+                <div class="meta"><fd-skeleton width="45%" height="0.8em" /></div>
+            }
+        </div>
+        <div class="energy">
+            <strong><fd-skeleton width="min(65%, 8rem)" height="0.85em" /></strong>
+        </div>
+        <div class="macros"><fd-skeleton width="min(85%, 10rem)" height="0.85em" /></div>
+        <div class="actions">
+            <fd-skeleton variant="rect" height="var(--recipe-action-height)" />
+            <fd-skeleton variant="circle" height="var(--recipe-action-width)" />
+        </div>
+    </div>
+    <fd-skeleton class="star" variant="circle" height="var(--recipe-action-width)" />
+</div>

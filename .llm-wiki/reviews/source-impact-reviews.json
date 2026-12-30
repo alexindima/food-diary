@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e61b8629eae07caf734e15311eee4bd2ded92fe4541d359f9707bff8a21ff247",
-          "reviewReason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies."
+          "sha256": "1c0a7f785c2de948230ff0ec2bf4fa5f5386a5bcbcfd09573e5de52e1d4fa580",
+          "reviewReason": "The architecture snapshot now includes the two recipe skeleton components. These additions do not change project dependencies, enforcement or the documented index commands."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies.",
+      "reason": "The architecture snapshot now includes the two recipe skeleton components. These additions do not change project dependencies, enforcement or the documented index commands.",
       "baseRef": "HEAD",
-      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
-      "reviewedAtUtc": "2026-12-30T12:19:11.1115130Z"
+      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
+      "reviewedAtUtc": "2026-12-30T14:09:18.7720157Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "e725fee13dcee02cb6c66c8e130480e8d31254ce045abb2791116e0586637bb8",
-          "reviewReason": "The fasting page now consumes fd-fasting-page-skeleton, which hosts the shared skeleton components. The placeholder has no inputs or outputs. The selector and template consumer records follow the existing index format and query commands."
+          "sha256": "aba3cd803b4ac5c61d663ac46e3105a3311105995ade930f4c1ff3a04deefe26",
+          "reviewReason": "Reviewed the recipe card and recent skeleton selectors, optional compact input and updated styles. The frontend contract generator and API contracts remain unchanged. The recipes route passed its network audit with six distinct requests."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The fasting page now consumes fd-fasting-page-skeleton, which hosts the shared skeleton components. The placeholder has no inputs or outputs. The selector and template consumer records follow the existing index format and query commands.",
+      "reason": "Reviewed the recipe card and recent skeleton selectors, optional compact input and updated styles. The frontend contract generator and API contracts remain unchanged. The recipes route passed its network audit with six distinct requests.",
       "baseRef": "HEAD",
-      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
-      "reviewedAtUtc": "2026-12-30T12:18:14.1324267Z"
+      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
+      "reviewedAtUtc": "2026-12-30T14:09:19.3810683Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "93c59b3027a6c6127e5ff69e2ca43654bda8fc2f252b82412e1a702e964f53e0",
-          "reviewReason": "Extracting the fasting placeholders adds a small component and changes the page line count and structural score. The quality index calculations and definitions of test references are unchanged."
+          "sha256": "a733add41303a85dc2dfda5b5bfa0310000204fe3913dd34cf8c9ff5d05e3d4e",
+          "reviewReason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes."
         }
       ],
-      "reason": "Extracting the fasting placeholders adds a small component and changes the page line count and structural score. The quality index calculations and definitions of test references are unchanged.",
+      "reason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes.",
       "baseRef": "HEAD",
-      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
-      "reviewedAtUtc": "2026-12-30T12:18:14.7153109Z"
+      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
+      "reviewedAtUtc": "2026-12-30T14:09:20.0921597Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -623,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e61b8629eae07caf734e15311eee4bd2ded92fe4541d359f9707bff8a21ff247",
-          "reviewReason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies."
+          "sha256": "1c0a7f785c2de948230ff0ec2bf4fa5f5386a5bcbcfd09573e5de52e1d4fa580",
+          "reviewReason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +637,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies.",
+      "reason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes.",
       "baseRef": "HEAD",
-      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
-      "reviewedAtUtc": "2026-12-30T12:19:11.3865275Z"
+      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
+      "reviewedAtUtc": "2026-12-30T14:09:20.4311871Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

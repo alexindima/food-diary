@@ -6342,7 +6342,7 @@ async function openRecipeOverviewAsync(
     await mockRecipeDetailAsync(page, recipe);
     try {
         await page.goto('/recipes', { waitUntil: 'domcontentloaded' });
-        await expect(page.locator('fd-public-recipe-card-skeleton').first()).toBeVisible();
+        await expect(page.locator('fd-recipe-library-card-skeleton').first()).toBeVisible();
     } finally {
         initial.release();
     }

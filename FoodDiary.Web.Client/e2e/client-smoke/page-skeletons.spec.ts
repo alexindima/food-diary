@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { FIXTURE_USER_ID } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
-import { createClientApiResponse, createDashboardSnapshot } from '../support/client-api-fixtures';
+import { createClientApiResponse, createDashboardSnapshot, createOwnedRecipe } from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 import { shoppingOverview } from '../support/shopping-list-fixtures';
 
@@ -24,6 +24,8 @@ const cycleViewports = [
 const cycleMonthTiles = 42;
 const minCycleDayWidth = 40;
 const fastingPage = { path: '/fasting', apiPath: '/fasting/overview' };
+const recipesApiPath = '/recipes/overview';
+const filteredRecipeList = '/recipes?layout=list&category=main_courses';
 const wideFastingColumns = 3;
 const fastingCompactWidthRem = 42;
 const fastingStackedHistoryWidth = 760;
@@ -46,6 +48,22 @@ type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
 const scenarios: Scenario[] = [
+    {
+        path: '/recipes',
+        apiPath: recipesApiPath,
+        response: recipeOverview(),
+        sections: [
+            { selector: '.recent-recipes', tolerance: 2, horizontalTolerance: 1 },
+            { selector: '.recipe-grid .cookbook-card', tolerance: 4, horizontalTolerance: 1 },
+            { selector: '.recipe-grid .cover', tolerance: 4, horizontalTolerance: 1 },
+        ],
+    },
+    {
+        path: filteredRecipeList,
+        apiPath: recipesApiPath,
+        response: recipeOverview(),
+        sections: [{ selector: '.recipe-grid.compact .cookbook-card.compact', tolerance: 4, horizontalTolerance: 1 }],
+    },
     {
         path: '/products',
         apiPath: '/products/overview',
@@ -329,6 +347,17 @@ const scenarios: Scenario[] = [
     },
 ];
 
+function recipeOverview(): object {
+    const item = { ...createOwnedRecipe(), name: 'Боул' };
+    return {
+        recentItems: [item],
+        allRecipes: { data: [item], page: 1, limit: 12, totalPages: 1, totalItems: 1 },
+        favoriteItems: [],
+        mineTotalCount: 1,
+        favoriteTotalCount: 0,
+    };
+}
+
 function activeFastingOverview(): object {
     const dates = ['2026-11-18', '2026-11-17', '2026-11-16'];
     const hours = 16;
@@ -525,6 +554,16 @@ function isTrackingScenario(scenario: Scenario): boolean {
     return scenario.history !== undefined || scenario.path === '/cycle-tracking' || scenario.path === fastingPage.path;
 }
 
+function usesRussianTouchLayout(scenario: Scenario): boolean {
+    return isTrackingScenario(scenario) || scenario.apiPath === recipesApiPath;
+}
+
+async function checkRecipePreviewAsync(root: Locator, path: string): Promise<void> {
+    if (path === filteredRecipeList) {
+        await expect(root.locator('.recent-recipes')).toHaveCount(0);
+    }
+}
+
 async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: string | null): Promise<void> {
     const { path, history } = scenario;
     if (history !== undefined) {
@@ -542,7 +581,7 @@ async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: stri
         session.user.uiStyle = uiStyle;
         session.user.dashboardLayout = { setupHintDismissed: true };
     }
-    if (isTrackingScenario(scenario)) {
+    if (usesRussianTouchLayout(scenario)) {
         session.user.language = 'ru';
     }
     if (path === '/cycle-tracking') {
@@ -750,6 +789,7 @@ async function checkFastingLayoutAsync(body: Locator): Promise<void> {
 async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: typeof mobileViewport, style: string | null): Promise<void> {
     const body = page.locator('fd-page-body');
     const { path, history } = scenario;
+    await checkRecipePreviewAsync(body, path);
     if (history !== undefined) {
         await checkHistoryAsync(body, viewport.width, style, history);
     }
@@ -799,6 +839,7 @@ function scenarioViewports(scenario: Scenario, includeTablet: boolean): typeof v
 const layouts = scenarios.flatMap(scenario => {
     const includeTablet =
         isTrackingScenario(scenario) ||
+        scenario.apiPath === recipesApiPath ||
         scenario.path.startsWith('/lessons') ||
         scenario.path === '/statistics' ||
         scenario.path === '/shopping-lists';
@@ -812,7 +853,7 @@ const layouts = scenarios.flatMap(scenario => {
 
 for (const { scenario, uiStyle, viewport } of layouts) {
     test.describe(() => {
-        if (isTrackingScenario(scenario)) {
+        if (usesRussianTouchLayout(scenario)) {
             test.use({
                 timezoneId: 'UTC',
                 hasTouch: viewport.width <= wideTabletViewport.width,
@@ -846,6 +887,7 @@ for (const { scenario, uiStyle, viewport } of layouts) {
                     await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
                 }
                 await checkWidthAsync(page);
+                await checkRecipePreviewAsync(skeleton, scenario.path);
                 if (scenario.path === '/cycle-tracking') {
                     await expect(skeleton.locator('.cycle-tracking__month-tiles fd-skeleton')).toHaveCount(cycleMonthTiles);
                 }

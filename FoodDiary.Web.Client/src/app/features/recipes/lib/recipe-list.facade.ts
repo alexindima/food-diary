@@ -124,14 +124,14 @@ export class RecipeListFacade {
 
     private readonly previewScope = signal<RecipeScope>('mine');
     private readonly filtersActive = signal(false);
-    public readonly showRecentSection = computed(
+    public readonly canShowRecentSection = computed(
         () =>
             this.currentPageIndex() === 0 &&
             this.previewScope() === 'mine' &&
             !this.filtersActive() &&
-            !this.hasSearchValue(this.searchValue()) &&
-            this.recentRecipes().length > 0,
+            !this.hasSearchValue(this.searchValue()),
     );
+    public readonly showRecentSection = computed(() => this.canShowRecentSection() && this.recentRecipes().length > 0);
     public readonly allRecipesSectionItems = this.recipeData.items;
     public readonly hasVisibleRecipes = computed(() => this.showRecentSection() || this.allRecipesSectionItems().length > 0);
     public readonly allRecipesSectionLabelKey = computed(() =>

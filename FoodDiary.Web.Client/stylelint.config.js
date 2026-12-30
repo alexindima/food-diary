@@ -288,6 +288,7 @@ export default {
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
+                'src/app/features/recipes/{pages,components}/list/**/*.scss',
                 'src/app/features/shopping-lists/**/*.scss',
                 'src/app/features/statistics/**/*.scss',
                 'src/app/features/waist-history/**/*.scss',
@@ -305,12 +306,20 @@ export default {
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
                 'src/app/features/lessons/pages/detail/lesson-detail-page.scss',
+                'src/app/features/recipes/pages/list/recipe-list.scss',
+                'src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.scss',
+                'src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/_recipe-results.scss',
                 'src/app/features/shopping-lists/pages/shopping-list-page/_shopping-list-layout.scss',
                 'src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.scss',
                 'src/app/features/statistics/pages/statistics.scss',
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // The recipe title leaves room for the overlaid favorite button.
+            files: ['src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.scss'],
+            rules: cardSpacing(['--fd-size-control-md'], true),
         },
         {
             // The journal lays out peer cards and mirrors the calendar grid in its loading state.

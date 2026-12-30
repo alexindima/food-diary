@@ -28,6 +28,7 @@ import { ActiveFiltersComponent } from '../../../../components/shared/active-fil
 import { ErrorStateComponent } from '../../../../components/shared/error-state/error-state';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../../config/runtime-ui.tokens';
 import { devQuery } from '../../../../shared/development/development-input';
@@ -41,11 +42,12 @@ import { LocalizedTourDefinitionService } from '../../../../shared/tours/localiz
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
 import { RecipeDetailActionResult } from '../../components/detail/recipe-detail-lib/recipe-detail.types';
+import { RecipeLibraryCardSkeletonComponent } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton';
+import { RecipeListRecentSkeletonComponent } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton';
 import {
     type RecipeListEmptyState,
     RecipeListResultsComponent,
 } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-list-results';
-import { PublicRecipeCardSkeletonComponent } from '../../components/public-card/public-card-skeleton';
 import { RecipeFavoritesPickerComponent } from '../../dialogs/recipe-favorites-picker/recipe-favorites-picker';
 import { recipeFilterChips } from '../../lib/list/recipe-list-filter-chips';
 import {
@@ -79,7 +81,6 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         FdUiInputComponent,
         FdUiButtonComponent,
         FdUiPaginationComponent,
-        PublicRecipeCardSkeletonComponent,
         NgTemplateOutlet,
         FdUiSegmentedToggleComponent,
         FdUiSelectComponent,
@@ -87,9 +88,12 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         ErrorStateComponent,
         PageHeaderComponent,
         PageBodyComponent,
+        PageSkeletonComponent,
         FdPageContainerDirective,
         SkeletonComponent,
         ActiveFiltersComponent,
+        RecipeLibraryCardSkeletonComponent,
+        RecipeListRecentSkeletonComponent,
         RecipeListResultsComponent,
     ],
     templateUrl: './recipe-list.html',
@@ -127,6 +131,7 @@ export class RecipeListComponent {
     public readonly layout = input(undefined, { transform: firstQueryValue });
     protected readonly compact = computed(() => this.layout() === 'list');
     protected readonly initialLoading = computed(() => this.recipeData.isLoading() && this.recipeData.state().data === null);
+    protected readonly canShowRecentSection = this.recipeListFacade.canShowRecentSection;
     protected readonly placeholders = Array.from({ length: this.recipeListFacade.pageSize / 2 }, (_, index) => index);
     public readonly category = input(undefined, { transform: firstQueryValue });
     public readonly maxTotalTime = input(undefined, { transform: firstQueryValue });

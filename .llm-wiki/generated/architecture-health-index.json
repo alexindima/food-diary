@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 290,
+    "componentsWithoutDirectSpecs": 292,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -9415,6 +9415,26 @@
       "specPath": null
     },
     {
+      "class": "RecipeLibraryCardSkeletonComponent",
+      "selector": "fd-recipe-library-card-skeleton",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.scss",
+        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.scss"
+      ],
+      "inputs": [
+        {
+          "name": "compact",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "RecipeListRecentComponent",
       "selector": "fd-recipe-list-recent",
       "feature": "recipes",
@@ -9440,6 +9460,19 @@
           "type": "Recipe"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "RecipeListRecentSkeletonComponent",
+      "selector": "fd-recipe-list-recent-skeleton",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {

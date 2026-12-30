@@ -737,6 +737,23 @@ describe('RecipeListFacade edge cases', () => {
 });
 
 describe('RecipeListFacade catalogue and search', () => {
+    it('reserves the recent row only for an unfiltered first page while recipes are loading', () => {
+        recipeService.queryOverview.mockReturnValue(new Subject<RecipeOverview>());
+        facade.loadInitialOverview(1, PAGE_LIMIT, {}, 'mine').subscribe();
+        expect(facade.canShowRecentSection()).toBe(true);
+        expect(facade.showRecentSection()).toBe(false);
+        facade.loadRecipes(1, PAGE_LIMIT, { search: 'rice' }, 'mine').subscribe();
+        expect(facade.canShowRecentSection()).toBe(false);
+        facade.loadRecipes(1, PAGE_LIMIT, { hasImage: false }, 'mine').subscribe();
+        expect(facade.canShowRecentSection()).toBe(false);
+        facade.loadRecipes(1, PAGE_LIMIT, {}, 'favorites').subscribe();
+        expect(facade.canShowRecentSection()).toBe(false);
+        facade.loadRecipes(1, PAGE_LIMIT, {}, 'recent').subscribe();
+        expect(facade.canShowRecentSection()).toBe(false);
+        facade.loadRecipes(2, PAGE_LIMIT, {}, 'mine').subscribe();
+        expect(facade.canShowRecentSection()).toBe(false);
+    });
+
     it('preserves recent recipes in the catalogue and exposes search results after search', () => {
         facade.loadInitialOverview(1, PAGE_LIMIT, {}, 'mine').subscribe();
         expect(facade.showRecentSection()).toBe(true);

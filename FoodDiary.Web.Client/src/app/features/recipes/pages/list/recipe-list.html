@@ -134,20 +134,24 @@
             @if (errorKey()) {
                 <fd-error-state (retry)="retryLoad()" />
             } @else if (initialLoading()) {
-                <div class="recipe-grid" [class.compact]="compact()">
-                    @for (placeholder of placeholders; track placeholder) {
-                        @if (compact()) {
-                            <div class="loading-row" aria-hidden="true">
-                                <fd-skeleton width="var(--fd-size-control-xl)" height="var(--fd-size-control-xl)" />
-                                <div class="fd-stack fd-gap-xs">
-                                    <fd-skeleton width="74%" /><fd-skeleton width="45%" height="var(--fd-text-caption-size)" />
+                <fd-page-skeleton>
+                    <div class="fd-stack fd-gap-page-card">
+                        @if (canShowRecentSection()) {
+                            <section>
+                                <div class="recent-heading">
+                                    <fd-skeleton width="10rem" />
+                                    <fd-skeleton width="4rem" />
                                 </div>
-                            </div>
-                        } @else {
-                            <fd-public-recipe-card-skeleton [showFooter]="true" />
+                                <fd-recipe-list-recent-skeleton />
+                            </section>
                         }
-                    }
-                </div>
+                        <div class="recipe-grid" [class.compact]="compact()">
+                            @for (placeholder of placeholders; track placeholder) {
+                                <fd-recipe-library-card-skeleton [compact]="compact()" />
+                            }
+                        </div>
+                    </div>
+                </fd-page-skeleton>
             } @else {
                 <div class="recipe-loader" [hidden]="!recipeData.isLoading()"><fd-ui-loader /></div>
                 <fd-recipe-list-results

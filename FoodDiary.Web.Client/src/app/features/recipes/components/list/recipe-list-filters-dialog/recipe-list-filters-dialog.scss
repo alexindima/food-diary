@@ -1,13 +1,13 @@
 .recipe-list-filters-dialog {
     &__visibility,
     &__sort {
-        margin-bottom: var(--fd-space-md);
+        margin-bottom: var(--fd-space-card-group-gap);
         display: block;
         width: 100%;
     }
 
     &__section {
-        margin-bottom: var(--fd-space-md);
+        margin-bottom: var(--fd-space-card-group-gap);
     }
 
     &__section-title {

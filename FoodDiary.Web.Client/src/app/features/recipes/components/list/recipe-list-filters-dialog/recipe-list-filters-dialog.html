@@ -18,7 +18,7 @@
             (selectedValueChange)="onVisibilityChange($event)"
         />
     }
-    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-xs">
+    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
         <h3 class="recipe-list-filters-dialog__section-title">{{ 'RECIPE_LIST.FILTER_DETAILS' | translate }}</h3>
         <fd-ui-select
             size="sm"
@@ -37,11 +37,11 @@
         />
     </section>
 
-    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-xs">
+    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
         <h3 class="recipe-list-filters-dialog__section-title">
             {{ (library ? 'RECIPE_LIST.PER_SERVING' : 'RECIPE_LIST.FILTER_NUTRITION') | translate }}
         </h3>
-        <div class="recipe-list-filters-dialog__range fd-grid fd-gap-xs">
+        <div class="recipe-list-filters-dialog__range fd-grid fd-gap-card-item">
             <fd-ui-input
                 type="number"
                 size="sm"
@@ -61,7 +61,7 @@
         </div>
     </section>
 
-    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-xs">
+    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
         <h3 class="recipe-list-filters-dialog__section-title">{{ 'RECIPE_LIST.FILTER_MEDIA' | translate }}</h3>
         <fd-ui-segmented-toggle
             class="recipe-list-filters-dialog__image"
@@ -73,7 +73,7 @@
         />
     </section>
 
-    <div fdUiDialogFooter class="recipe-list-filters-dialog__footer fd-row fd-justify-end fd-gap-xs">
+    <div fdUiDialogFooter class="recipe-list-filters-dialog__footer fd-row fd-justify-end fd-gap-card-item">
         <fd-ui-button type="button" variant="secondary" fill="ghost" (click)="onCancel()"> {{ 'COMMON.CANCEL' | translate }} </fd-ui-button>
         <fd-ui-button type="button" variant="primary" fill="solid" (click)="onApply()">
             {{ 'RECIPE_LIST.FILTER_APPLY_BUTTON' | translate }}
