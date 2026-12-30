@@ -1,0 +1,55 @@
+@use 'variables' as variables;
+@use '../../../components/cycle-summary-card/cycle-layout' as cycle;
+@use '../dashboard-block/skeleton-panel' as skeleton;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.cycle {
+    @include skeleton.panel;
+}
+
+.cycle .fd-ui-card-title {
+    min-block-size: 1lh;
+}
+
+.cycle-illustration {
+    @include cycle.illustration;
+}
+
+.cycle-copy {
+    @include cycle.setup-copy;
+    position: relative;
+    visibility: hidden;
+
+    fd-skeleton {
+        position: absolute;
+        inset: 0;
+        visibility: visible;
+    }
+}
+
+.cycle-action {
+    align-self: end;
+    height: var(--fd-size-control-sm);
+
+    fd-skeleton {
+        height: 100%;
+    }
+}
+
+@media #{variables.$media-phone} {
+    .cycle {
+        @include cycle.setup-action-inset;
+    }
+
+    .cycle-action {
+        height: var(--fd-size-control-touch);
+
+        fd-skeleton {
+            height: var(--fd-size-control-compact);
+        }
+    }
+}

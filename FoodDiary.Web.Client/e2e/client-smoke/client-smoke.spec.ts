@@ -3199,6 +3199,83 @@ test.describe('water goal navigation', () => {
     }
 });
 
+async function expectCompactCycleActionAsync(action: Locator): Promise<void> {
+    await expect(action).toHaveCSS('height', '44px');
+    await expect(action.locator('.fd-ui-button__content')).toHaveCSS('height', '36px');
+}
+
+async function cyclePanelBoundsAsync(card: Locator): Promise<{ height: number; headingTop: number }> {
+    return card.locator('h3:visible').evaluate(heading => {
+        const frame = heading.closest('.cycle-summary-card')?.getBoundingClientRect();
+        if (frame === undefined) {
+            throw new Error('Expected a cycle card around the visible heading');
+        }
+        return { height: frame.height, headingTop: heading.getBoundingClientRect().top - frame.top };
+    });
+}
+
+for (const width of [DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
+    test.describe(`dashboard cycle layout at ${width}px`, () => {
+        const mobile = width < DASHBOARD_DESKTOP_START;
+        test.use({ timezoneId: 'UTC', isMobile: mobile, hasTouch: mobile, viewport: { width, height: 900 } });
+        for (const uiStyle of ['modern', 'classic'] as const) {
+            test(`keeps the ${uiStyle} cycle editor aligned and its fields in view`, async ({ page }) => {
+                await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+                const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
+                session.authenticated = true;
+                await page.goto('/dashboard');
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                const block = page.locator('fd-dashboard-cycle-block:not(fd-page-skeleton *)');
+                await block.scrollIntoViewIfNeeded();
+                const card = block.locator('.cycle-summary-card');
+                const setup = card.getByRole('button', { name: 'Set up cycle' });
+                await expect(setup).toBeVisible();
+                const inset = mobile ? `${DASHBOARD_CARD_INSET[uiStyle]}px` : '12px';
+                await expect(card).toHaveCSS('padding-left', inset);
+                if (mobile) {
+                    await expectCompactCycleActionAsync(setup);
+                }
+
+                const snapshot = { ...createDashboardSnapshot(), currentCycle: configuredCycle() };
+                await page.route('**/api/v1/dashboard?**', async route =>
+                    route.fulfill(jsonFixture(fixtureContract, 'GET', '/api/v1/dashboard', snapshot)),
+                );
+                await page.reload();
+                await block.scrollIntoViewIfNeeded();
+                const log = card.getByRole('button', { name: 'Log', exact: true });
+                await expect(log).toBeVisible();
+                await page.evaluate(async () => {
+                    await document.fonts.ready;
+                });
+                await expect(card).toHaveCSS('padding-left', inset);
+                await expect(card.locator('.cycle-summary-card__overview')).toHaveCSS('height', '256px');
+                if (mobile) {
+                    await expectCompactCycleActionAsync(log);
+                }
+                const overview = await cyclePanelBoundsAsync(card);
+                await log.click();
+                const editor = card.locator('fd-cycle-quick-check');
+                await expect(editor.getByRole('button', { name: 'Period start' })).toBeVisible();
+                await expect(editor.locator('fd-ui-chip-select')).toBeVisible();
+                const opened = await cyclePanelBoundsAsync(card);
+                expect(opened.height).toBeCloseTo(overview.height, 0);
+                expect(Math.abs(opened.headingTop - overview.headingTop)).toBeLessThanOrEqual(1);
+                for (const panel of [editor, editor.locator('.cycle-check__fields')]) {
+                    expect(await panel.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+                }
+                if (mobile) {
+                    await expectCompactCycleActionAsync(editor.getByRole('button', { name: 'Save', exact: true }));
+                }
+                await editor.getByRole('button', { name: 'Close' }).click();
+                await expect(log).toBeFocused();
+                const closed = await cyclePanelBoundsAsync(card);
+                expect(closed.height).toBeCloseTo(overview.height, 0);
+                expect(closed.headingTop).toBeCloseTo(overview.headingTop, 0);
+            });
+        }
+    });
+}
+
 test.describe('desktop water card spacing', () => {
     test.use({ viewport: { width: DASHBOARD_DESKTOP_WIDTH, height: 900 } });
     for (const uiStyle of ['modern', 'classic'] as const) {

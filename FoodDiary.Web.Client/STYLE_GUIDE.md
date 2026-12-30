@@ -216,7 +216,11 @@ Use the existing card tokens before defining a new role. Cards share the same sp
 - Use `--fd-space-card-section-gap` where a stable interval separates groups. Use `--fd-space-card-compact-gap` for intervals that shrink on phones. Compose two gaps with addition or subtraction when an adjacent control already contributes part of an inset.
 - Use the matching `--fd-space-card-action-*-bottom` for a centered surface inside a larger touch target. Keep calculations in `fd-card-action-insets` alongside the variables they depend on.
 - Keep geometry specific to an illustration, plot or timer with the component. Share the layout with its loading placeholder. Reserve global theme tokens for reusable roles.
-- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, nutrition trend, fasting and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
+- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, nutrition trend, fasting, cycle and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
+
+### Dashboard cycle
+
+The first dashboard response determines whether cycle tracking is configured. Use the compact setup layout and localized copy to size the initial placeholder. Share the illustration, text spacing and action inset through `_cycle-layout.scss`. Keep the overview in the grid while editing so the card retains its height. Align both headers with `fd-card-action-heading`. On phones, use 36px button surfaces inside 44px targets. The initial quick check should fit without scrolling. Keep scrolling available for longer notes and larger text.
 
 ### Meal entry spacing
 

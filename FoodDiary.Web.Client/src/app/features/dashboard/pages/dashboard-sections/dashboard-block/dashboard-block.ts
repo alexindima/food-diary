@@ -4,6 +4,7 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockId } from '../../dashboard-lib/dashboard-view.types';
+import { DashboardCycleSkeletonComponent } from '../dashboard-cycle-block/dashboard-cycle-skeleton';
 import { DashboardBlockSkeletonComponent } from './dashboard-block-skeleton';
 
 const BLOCK_ICONS: Record<DashboardBlockId, string> = {
@@ -21,7 +22,7 @@ const BLOCK_ICONS: Record<DashboardBlockId, string> = {
 
 @Component({
     selector: 'fd-dashboard-block',
-    imports: [FdUiIconComponent, NgTemplateOutlet, DashboardBlockSkeletonComponent],
+    imports: [FdUiIconComponent, NgTemplateOutlet, DashboardBlockSkeletonComponent, DashboardCycleSkeletonComponent],
     templateUrl: './dashboard-block.html',
     styleUrl: './dashboard-block.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

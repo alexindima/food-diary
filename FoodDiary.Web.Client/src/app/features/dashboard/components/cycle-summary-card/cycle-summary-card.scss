@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use './cycle-layout' as layout;
 
 :host {
     display: block;
@@ -32,8 +33,10 @@
     &__overview {
         display: flex;
         flex-direction: column;
+
+        // The overview reserves the same space while a quick check is open.
         min-block-size: 16rem;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         &[inert] {
             visibility: hidden;
         }
@@ -43,6 +46,20 @@
         contain: size;
         overflow-y: auto;
         overscroll-behavior: contain;
+    }
+
+    header,
+    &__heading,
+    &__summary,
+    &__forecast,
+    &__footer {
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    &__number,
+    &__status,
+    &__action {
+        gap: var(--fd-space-card-inline-gap);
     }
 
     &__heading {
@@ -55,9 +72,9 @@
     }
 
     &__journal {
-        min-block-size: var(--fd-size-control-xxs);
-        padding-inline: var(--fd-space-micro);
-        gap: var(--fd-button-gap);
+        min-block-size: var(--fd-size-control-compact);
+        padding-inline: var(--fd-space-card-tight-gap);
+        gap: var(--fd-space-card-inline-gap);
         border: var(--fd-border-width) solid transparent;
         border-radius: var(--fd-button-border-radius);
         text-decoration: none;
@@ -94,7 +111,7 @@
         flex: 1;
         flex-direction: column;
         justify-content: space-evenly;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 
     &__headline {
@@ -131,12 +148,13 @@
         position: relative;
         display: grid;
         place-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         background: transparent;
         border: 0;
         border-radius: var(--fd-radius-button);
         color: var(--fd-color-text-muted);
-        padding: var(--fd-space-xxs) 0;
+        padding-block: var(--fd-space-card-inline-gap);
+        padding-inline: 0;
         cursor: pointer;
 
         &:hover:where(:enabled) {
@@ -163,8 +181,8 @@
         &.has-entry strong::after {
             content: '';
             position: absolute;
-            bottom: var(--fd-space-micro);
-            width: var(--fd-space-xxs);
+            inset-block-end: var(--fd-space-card-tight-gap);
+            width: var(--fd-space-card-inline-gap);
             aspect-ratio: 1;
             background: currentColor;
             border-radius: var(--fd-radius-pill);
@@ -219,12 +237,16 @@
     &__footer {
         margin-top: auto;
         border-top: var(--fd-border-subtle);
-        padding-top: var(--fd-space-xs);
+        padding-top: var(--fd-space-card-item-gap);
         fd-ui-button {
-            --fd-button-text-padding-x: var(--fd-space-sm);
-            --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+            --fd-button-outline-background-default: var(--fd-bg-brand-tint);
+            --fd-button-outline-border-default: transparent;
             --fd-button-font-weight: var(--fd-font-weight-semibold);
         }
+    }
+
+    &__copy {
+        @include layout.setup-copy;
     }
 
     &__setup fd-ui-button {
@@ -232,13 +254,13 @@
     }
 
     &__illustration {
-        flex: none;
+        @include layout.illustration;
         align-self: stretch;
-        width: min(26%, 5rem);
 
         // Let the transparent SVG edges use the row gaps while preserving the empty-state height.
-        min-block-size: calc(var(--fd-size-icon-empty) + 2 * var(--fd-space-xxs));
-        margin-block: calc(-1 * var(--fd-space-xxs));
+        --illustration-offset: calc(-1 * var(--fd-space-card-inline-gap));
+        min-block-size: calc(var(--fd-size-icon-empty) + 2 * var(--fd-space-card-inline-gap));
+        margin-block: var(--illustration-offset);
         background: url('/assets/images/privacy/cycle-calendar.svg') center / contain no-repeat;
     }
 }
@@ -250,11 +272,7 @@
         }
 
         &:has(.cycle-summary-card__setup) {
-            padding-block-end: var(--fd-space-card-action-bottom);
-        }
-
-        &__setup {
-            gap: var(--fd-space-card-content-gap);
+            @include layout.setup-action-inset;
         }
 
         &__overview {

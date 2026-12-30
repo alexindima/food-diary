@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 129,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 250,
+    "componentsWithoutDirectSpecs": 251,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -3575,6 +3575,19 @@
           "type": ""
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "DashboardCycleSkeletonComponent",
+      "selector": "fd-dashboard-cycle-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {

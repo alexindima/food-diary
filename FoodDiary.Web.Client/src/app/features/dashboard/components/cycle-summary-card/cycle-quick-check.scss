@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host,
 form {
     display: flex;
@@ -8,7 +10,13 @@ form {
 
 form {
     flex: 1;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
+}
+
+header,
+h3,
+footer {
+    gap: var(--fd-space-card-item-gap);
 }
 
 h3 {
@@ -23,33 +31,58 @@ fd-ui-icon {
     flex: 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     align-content: safe center;
     overflow-y: auto;
-    padding: var(--fd-space-xxs);
+    padding: var(--fd-space-card-inline-gap);
+}
+
+fd-ui-button {
+    --fd-button-height: var(--fd-size-control-sm);
+    --fd-button-padding-x: var(--fd-space-card-item-gap);
 }
 
 fd-ui-textarea {
-    --fd-space-textarea-padding: var(--fd-space-sm) var(--fd-space-xs);
-    --fd-space-textarea-label-inset-block: 50%;
+    --label-center: 50%;
+    --fd-space-textarea-padding: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
+    --fd-space-textarea-label-inset-block: var(--label-center);
     font-size: var(--fd-text-body-sm-size);
 }
 
 fd-ui-chip-select {
-    --fd-space-chip-select-item-padding: 0 var(--fd-space-xs);
-    --fd-space-chip-select-gap: var(--fd-space-xxs);
+    --fd-space-chip-select-item-padding: 0 var(--fd-space-card-item-gap);
+    --fd-space-chip-select-gap: var(--fd-space-card-inline-gap);
 }
 
 @container (width < 270px) {
     fd-ui-chip-select {
-        --fd-space-chip-select-item-padding: 0 var(--fd-space-xxs);
+        --fd-space-chip-select-item-padding: 0 var(--fd-space-card-inline-gap);
     }
 }
 
 footer {
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
     border-top: var(--fd-border-muted);
     color: var(--fd-color-danger);
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
+}
+
+@media #{variables.$media-phone} {
+    form,
+    .cycle-check__fields {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
+    fd-ui-button {
+        --fd-button-height: var(--fd-size-control-compact);
+    }
+
+    fd-ui-textarea {
+        --fd-space-textarea-padding: var(--fd-space-card-item-gap);
+    }
+
+    footer {
+        padding-top: var(--fd-space-card-inline-gap);
+    }
 }

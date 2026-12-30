@@ -1,0 +1,13 @@
+// The first response determines whether a calendar exists. Reserve the setup layout until then.
+@mixin setup-action-inset {
+    padding-block-end: var(--fd-space-card-action-bottom);
+}
+
+@mixin illustration {
+    flex: none;
+    width: min(26%, 5rem);
+}
+
+@mixin setup-copy {
+    gap: var(--fd-space-card-inline-gap);
+}

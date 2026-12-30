@@ -1,6 +1,10 @@
 @let block = state();
 @if (block.initialLoading) {
-    <fd-dashboard-block-skeleton [kind]="block.blockId" [attr.data-skeleton]="block.blockId" />
+    @if (block.blockId === 'cycle') {
+        <fd-dashboard-cycle-skeleton data-skeleton="cycle" />
+    } @else {
+        <fd-dashboard-block-skeleton [kind]="block.blockId" [attr.data-skeleton]="block.blockId" />
+    }
 } @else {
     <div class="preview">
         <ng-container [ngTemplateOutlet]="content()" />

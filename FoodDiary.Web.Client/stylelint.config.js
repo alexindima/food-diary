@@ -142,6 +142,7 @@ export default {
                 'src/app/components/shared/nutrition-weekly-trend-card/**/*.scss',
                 'src/app/features/dashboard/components/hydration-card/**/*.scss',
                 'src/app/features/dashboard/components/meal-timeline/**/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/*.scss',
@@ -198,6 +199,20 @@ export default {
                 ['--fd-space-dashboard-column-gap', '--fd-size-control-touch', '--illustration-width', '--copy-clearance'],
                 true,
             ),
+        },
+        {
+            files: ['src/app/features/dashboard/components/cycle-summary-card/**/*.scss'],
+            rules: cardSpacing([], true),
+        },
+        {
+            // The transparent edges of the calendar illustration overlap the setup row gaps.
+            files: ['src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.scss'],
+            rules: cardSpacing(['--illustration-offset'], true),
+        },
+        {
+            // Center the floating label in the single-row editor.
+            files: ['src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.scss'],
+            rules: cardSpacing(['--label-center'], true),
         },
         {
             files: ['src/app/features/dashboard/components/dashboard-fasting-card/**/*.scss'],

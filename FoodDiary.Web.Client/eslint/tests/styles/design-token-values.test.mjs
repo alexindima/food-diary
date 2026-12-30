@@ -72,9 +72,11 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
 for (const { directory, recursive } of [
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
     { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
+    { directory: 'features/dashboard/components/cycle-summary-card', recursive: true },
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
     { directory: 'features/dashboard/components/hydration-card', recursive: true },
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-nutrition-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-summary-block', recursive: false },
@@ -96,6 +98,7 @@ for (const { directory, recursive } of [
                     'padding: calc(var(--fd-space-card-item-gap) + var(--fd-space-xxs));',
                     'gap: var(--fd-space-meal-entry-content-gap);',
                     'gap: var(--fd-space-nutrition-trend-chart-gap);',
+                    'gap: var(--fd-space-cycle-summary-week-gap);',
                     'gap: var(--fd-space-fasting-section-gap);',
                     'gap: var(--fd-space-day-summary-inline-gap);',
                     'padding-block: var(--fd-space-sm);',
@@ -195,6 +198,31 @@ test('meal rows and their placeholder share the rail gap while geometry stays sc
     await checkSpacingCases(join(timeline, 'meal-timeline-details/meal-timeline-details.scss'), [], [edge, rail, ...favorite]);
 });
 
+test('the cycle week and quick editor use shared spacing for markers and control overrides', async () => {
+    const cycle = join(app, 'features/dashboard/components/cycle-summary-card');
+    const illustration = 'margin-block: var(--illustration-offset);';
+    const label = '--fd-space-textarea-label-inset-block: var(--label-center);';
+    await checkSpacingCases(
+        join(cycle, 'cycle-summary-card.scss'),
+        [illustration, 'inset-block-end: var(--fd-space-card-tight-gap);', '--fd-button-text-padding-x: var(--fd-space-card-section-gap);'],
+        [label, 'inset-block-end: var(--fd-space-micro);', '--fd-button-text-padding-x: var(--fd-space-sm);'],
+    );
+    await checkSpacingCases(
+        join(cycle, 'cycle-quick-check.scss'),
+        [
+            label,
+            '--fd-space-textarea-padding: var(--fd-space-card-item-gap);',
+            '--fd-space-chip-select-item-padding: 0 var(--fd-space-card-inline-gap);',
+        ],
+        [
+            illustration,
+            '--fd-space-textarea-padding: var(--fd-space-sm) var(--fd-space-xs);',
+            '--fd-space-chip-select-gap: var(--fd-space-xxs);',
+        ],
+    );
+    await checkSpacingCases(join(cycle, '_cycle-layout.scss'), [], [illustration, label]);
+});
+
 test('the water portion editor can balance its focus underline without deriving preset gaps from the border', async () => {
     const water = join(app, 'features/dashboard/components/hydration-card');
     const underline = ['padding: 0 0 var(--fd-border-width-emphasis);', 'padding-block-end: var(--fd-border-width-strong);'];
@@ -214,7 +242,7 @@ test('card spacing is defined once without widget-specific theme aliases', async
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
     assert.doesNotMatch(
         tokens,
-        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting|nutrition)|nutrition-(?:weekly-)?trend|hydration)-[\w-]+:/,
+        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting|nutrition|cycle)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check))-[\w-]+:/,
     );
 });
 

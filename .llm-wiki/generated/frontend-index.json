@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3536,
-    "symbols": 1118,
+    "typescriptFiles": 3537,
+    "symbols": 1119,
     "routes": 123,
     "features": 48,
     "specs": 1100,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 679,
+      "Component": 680,
       "Directive": 24,
       "Facade": 109,
       "Other": 53,
@@ -693,6 +693,7 @@
         "DashboardCardShellComponent",
         "DashboardComponent",
         "DashboardCycleBlockComponent",
+        "DashboardCycleSkeletonComponent",
         "DashboardEditHintComponent",
         "DashboardFacade",
         "DashboardFastingBlockComponent",
@@ -5404,7 +5405,7 @@
       "role": "Component",
       "selector": "fd-dashboard-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.ts",
-      "line": 34
+      "line": 35
     },
     {
       "name": "DashboardCycleBlockComponent",
@@ -5412,6 +5413,13 @@
       "selector": "fd-dashboard-cycle-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-block.ts",
       "line": 16
+    },
+    {
+      "name": "DashboardCycleSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-cycle-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.ts",
+      "line": 13
     },
     {
       "name": "DashboardEditHintComponent",

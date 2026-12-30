@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 691,
-    "componentsWithoutDirectSpecs": 250,
+    "components": 692,
+    "componentsWithoutDirectSpecs": 251,
     "inputs": 2441,
     "outputs": 789,
     "apiCalls": 380,
-    "templatesWithTranslations": 511,
+    "templatesWithTranslations": 512,
     "translationKeys": 2892,
-    "consumerEdges": 1936,
-    "consumedComponents": 482,
+    "consumerEdges": 1938,
+    "consumedComponents": 483,
     "unconsumedComponents": 208
   },
   "components": [
@@ -4379,6 +4379,19 @@
           "type": ""
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "DashboardCycleSkeletonComponent",
+      "selector": "fd-dashboard-cycle-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -31740,6 +31753,14 @@
     },
     {
       "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.html",
+      "keys": [
+        "CYCLE_CARD.NO_DATA_BODY",
+        "CYCLE_CARD.NO_DATA_TITLE"
+      ]
+    },
+    {
+      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-edit-hint/dashboard-edit-hint.html",
       "keys": [
         "DASHBOARD.SETTINGS.HINT",
@@ -39203,6 +39224,16 @@
         "refresh",
         "setupAction"
       ]
+    },
+    {
+      "component": "DashboardCycleSkeletonComponent",
+      "selector": "fd-dashboard-cycle-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "DashboardEditHintComponent",
@@ -63984,6 +64015,20 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.html",
       "occurrences": 15,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.html",
+      "occurrences": 4,
       "inputsUsed": [
         "height",
         "variant",

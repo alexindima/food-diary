@@ -1,6 +1,6 @@
 <form method="post" [formRoot]="form" (submit)="submit($event)">
-    <header class="fd-row fd-align-center fd-justify-between fd-gap-xs">
-        <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+    <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
+        <h3 class="fd-ui-card-title fd-row fd-align-center">
             <fd-ui-icon name="favorite_border" />
             {{ dateLabel() }}
         </h3>
@@ -21,7 +21,7 @@
         @if (canConfirm()) {
             <fd-ui-button
                 type="button"
-                size="sm"
+                appearance="compact-action"
                 fill="outline"
                 [fullWidth]="true"
                 [variant]="confirming() ? 'primary' : 'secondary'"
@@ -50,7 +50,7 @@
             (selectedValuesChange)="choose($event)"
         />
     </div>
-    <footer class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+    <footer class="fd-row fd-align-center fd-justify-between">
         <span role="status">
             @if (errorKey(); as error) {
                 {{ error | translate }}
@@ -58,7 +58,8 @@
         </span>
         <fd-ui-button
             type="submit"
-            size="sm"
+            appearance="compact-action"
+            [fullWidth]="true"
             [loading]="saving()"
             [disabled]="saveDisabled()"
             [disabledReason]="'CYCLE_CARD.EDIT_HINT' | translate"

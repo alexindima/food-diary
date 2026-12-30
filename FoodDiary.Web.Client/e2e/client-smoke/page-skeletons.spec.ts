@@ -133,6 +133,7 @@ const scenarios: Scenario[] = [
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
             { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 12 },
             { selector: 'fd-dashboard-meals-block', placeholderSelector: '[data-skeleton="meals"]', tolerance: 24, heightTolerance: 1 },
+            { selector: '.cycle-summary-card', placeholderSelector: '[data-skeleton="cycle"] .cycle', tolerance: 48, heightTolerance: 1 },
             {
                 selector: 'fd-dashboard-hydration-block',
                 placeholderSelector: '[data-skeleton="hydration"]',
