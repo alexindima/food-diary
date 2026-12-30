@@ -1,3 +1,5 @@
+@use 'fasting-layout' as layout;
+
 :host {
     display: block;
     container: fasting / inline-size;
@@ -8,7 +10,6 @@
     gap: var(--fd-space-page-card-gap);
     --fast: var(--fd-color-primary-600);
     --food: var(--fd-color-teal-700);
-    --inset: var(--fd-space-xl);
     &__hero {
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-card);
@@ -20,8 +21,8 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--fd-space-md);
-        padding: var(--fd-space-md) var(--fd-space-lg);
+        gap: var(--fd-space-card-content-gap);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         border: var(--fd-border-width-default) solid var(--fd-color-orange-500);
         border-radius: var(--fd-radius-panel);
         background: color-mix(in srgb, var(--fd-color-orange-500) 10%, var(--fd-bg-surface-raised));
@@ -41,7 +42,7 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
 
         span {
             color: var(--fd-color-text-muted);
@@ -51,16 +52,13 @@
     &__alert-actions {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 }
 .landscape {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-md);
+    @include layout.landscape;
     position: relative;
     isolation: isolate;
-    padding: calc(var(--fd-space-md) + var(--fd-space-xxs)) var(--inset);
     &::before {
         position: absolute;
         inset: 0;
@@ -87,7 +85,7 @@ button {
     color: inherit;
     font-family: inherit;
     font-size: inherit;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     border-radius: var(--fd-radius-sm);
 }
 .notes button {
@@ -97,10 +95,7 @@ button {
     text-wrap: balance;
 }
 .actions {
-    display: flex;
-    gap: var(--fd-space-xs);
-    align-items: center;
-    flex-wrap: wrap;
+    @include layout.actions;
     fd-ui-button[variant='secondary'] {
         --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-primary-500) 11%, var(--fd-bg-surface-raised));
         --fd-button-secondary-background-hover: color-mix(in srgb, var(--fd-color-primary-500) 18%, var(--fd-bg-surface-raised));
@@ -109,23 +104,19 @@ button {
     }
 }
 .notes {
-    margin: 0 var(--inset);
-    padding: var(--fd-space-sm) 0;
+    margin-inline: var(--fd-space-card-padding-x);
+    padding-block: var(--fd-space-card-padding-y);
     border-top: var(--fd-border-muted);
     font-size: calc(var(--fd-font-size-base) * 0.875);
 }
 @container fasting (max-width: 680px) {
-    .fasting-redesign {
-        --inset: var(--fd-space-md);
-    }
     .landscape {
-        --scenery-height: clamp(calc(3.5 * var(--fd-space-md)), 16cqi, calc(5 * var(--fd-space-md)));
-        padding-block: var(--fd-space-md) var(--fd-space-sm);
-        gap: var(--scenery-height);
         &::before {
             // Keep the text on the surface even when a notice wraps or the buttons stack.
             grid-row: 1 / 2;
-            inset-block: calc(-1 * var(--fd-space-md)) calc(-1 * var(--scenery-height));
+            --scenery-top: calc(-1 * var(--fd-space-card-padding-y));
+            --scenery-bottom: calc(-1 * var(--scenery-height));
+            inset-block: var(--scenery-top) var(--scenery-bottom);
             background: linear-gradient(
                 var(--fd-bg-surface-raised) 8%,
                 color-mix(in srgb, var(--fd-bg-surface-raised) 94%, transparent) calc(100% - var(--scenery-height)),
@@ -134,14 +125,11 @@ button {
         }
     }
     .actions {
-        display: grid;
-        grid-template-columns: 1fr 1.12fr;
-        gap: var(--fd-space-xs);
         fd-ui-button {
             display: grid;
             min-width: 0;
-            --fd-button-padding-x: var(--fd-space-xs);
-            --fd-button-gap: var(--fd-space-xxs);
+            --fd-button-padding-x: var(--fd-space-card-item-gap);
+            --fd-button-gap: var(--fd-space-card-inline-gap);
             --fd-button-font-size: calc(var(--fd-font-size-base) * 0.84);
         }
         &:where(.cycle-actions) fd-ui-button:first-child {
@@ -166,9 +154,6 @@ button {
     }
 }
 @container fasting (max-width: 322px) {
-    .actions {
-        grid-template-columns: 1fr;
-    }
     .notes button fd-ui-icon:first-child {
         display: none;
     }

@@ -1,16 +1,16 @@
 .fasting {
     &__history-actions {
-        margin-top: var(--fd-space-sm);
+        margin-top: var(--fd-space-card-section-gap);
     }
 
     &__history-content {
-        padding-top: var(--fd-space-xs);
+        padding-top: var(--fd-space-card-item-gap);
     }
 
     &__empty,
     &__loader {
         margin: 0;
-        padding: var(--fd-space-sm) var(--fd-space-xxs);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-inline-gap);
         color: var(--fd-color-text-muted);
     }
 }

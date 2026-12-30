@@ -3,16 +3,16 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     text-wrap: balance;
 }
 
 .wizard__cycle {
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 
     .wizard__slot {
         grid-template-columns: auto minmax(0, 1fr);
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 }
 
@@ -38,6 +38,6 @@
 
 @media #{variables.$media-xs} {
     .wizard__slot {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 }

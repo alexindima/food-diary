@@ -56,7 +56,7 @@
     <section class="panel" data-tour-id="fasting-history">
         <header>
             <h2><fd-ui-icon name="history" />{{ 'FASTING.REDESIGN.RECENT_TITLE' | translate }}</h2>
-            <fd-ui-button class="history" size="xs" fill="text" icon="north_east" iconSize="sm" (click)="historyRequested.emit()">{{
+            <fd-ui-button size="xs" fill="text" icon="north_east" iconSize="sm" (click)="historyRequested.emit()">{{
                 'FASTING.REDESIGN.VIEW_HISTORY' | translate
             }}</fd-ui-button>
         </header>
@@ -87,9 +87,9 @@
                     <fd-ui-icon size="sm" name="chevron_right" />
                 </button>
             } @empty {
-                <div class="empty-history fd-row fd-gap-sm">
+                <div class="empty-history fd-row fd-gap-card-section">
                     <span class="empty-symbol"><fd-ui-icon name="timer" /></span>
-                    <div class="fd-stack fd-gap-xxs">
+                    <div class="fd-stack fd-gap-card-inline">
                         <strong>{{ 'FASTING.REDESIGN.HISTORY_EMPTY_TITLE' | translate }}</strong>
                         <span>{{ 'FASTING.REDESIGN.HISTORY_EMPTY_HINT' | translate }}</span>
                     </div>

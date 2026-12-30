@@ -1,6 +1,6 @@
 @if (cycle(); as plan) {
     <div class="fasting-controls__active-actions">
-        <div class="fasting-controls__plan fd-row fd-gap-sm">
+        <div class="fasting-controls__plan fd-row fd-gap-card-section">
             <fd-ui-icon name="repeat" />
             <strong>{{ 'FASTING.PLAN.TYPE_cyclic' | translate }}</strong>
             <span class="fasting-controls__plan-value fd-ui-body-sm">
@@ -20,9 +20,9 @@
                 [disabledReason]="cyclicActionDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
                 (click)="action.event.emit()"
             >
-                <span class="fasting-controls__cycle-row fd-row fd-gap-sm">
+                <span class="fasting-controls__cycle-row fd-row fd-gap-card-section">
                     <fd-ui-icon [name]="action.eating ? 'restaurant' : 'schedule'" />
-                    <span class="fd-stack fd-gap-xxs">
+                    <span class="fd-stack fd-gap-card-inline">
                         {{ action.label | translate }}
                         <span class="fd-ui-body-sm fd-ui-text-muted" [id]="action.id">
                             {{ 'FASTING.REDESIGN.CYCLE_POSITION' | translate: { day: action.day, total: plan.total } }} ·

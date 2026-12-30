@@ -35,6 +35,7 @@ async function checkSpacingCases(filename, allowed, rejected) {
     assert.deepEqual(
         warnings.map(warning => warning.line),
         rejected.map((_, index) => allowed.length + index + 2),
+        filename,
     );
 }
 
@@ -92,6 +93,7 @@ for (const { directory, recursive } of [
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/fasting', recursive: true },
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
     { directory: 'features/lessons', recursive: true },
@@ -158,14 +160,16 @@ for (const { directory, recursive } of [
     }
 }
 
-test('cycle tracking uses shared spacing on Angular component hosts as well as in templates', async () => {
-    const cycle = join(app, 'features/cycle-tracking');
-    for (const file of await readdir(cycle, { recursive: true })) {
-        if (file.endsWith('.ts') && !file.endsWith('.spec.ts')) {
-            await checkTemplateSpacing(join(cycle, file));
+for (const feature of ['cycle-tracking', 'fasting']) {
+    test(`${feature.replaceAll('-', ' ')} uses shared spacing on Angular component hosts as well as in templates`, async () => {
+        const root = join(app, 'features', feature);
+        for (const file of await readdir(root, { recursive: true })) {
+            if (file.endsWith('.ts') && !file.endsWith('.spec.ts')) {
+                await checkTemplateSpacing(join(root, file));
+            }
         }
-    }
-});
+    });
+}
 
 test('cycle tracking keeps page gaps, calendar spacing, cover offsets and dialog padding with their owners', async () => {
     const cycle = join(app, 'features/cycle-tracking');
@@ -193,6 +197,48 @@ test('cycle tracking keeps page gaps, calendar spacing, cover offsets and dialog
         await checkSpacingCases(join(cycle, file), allowed, [...foreign, ...rejected]);
     }
     assert.match(await readFile(join(cycle, 'pages/cycle-tracking-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+});
+
+test('fasting scopes the panorama, progress segments, history and control offsets to their owners', async () => {
+    const fasting = join(app, 'features/fasting');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const cases = [
+        ['pages/fasting-page/fasting-page.scss', ['padding-block-end: var(--welcome-scenery);']],
+        [
+            'components/fasting-redesign-preview/_fasting-layout.scss',
+            [outer, 'gap: var(--scenery-height);', 'margin-inline: var(--marker-clearance);'],
+        ],
+        [
+            'components/fasting-redesign-preview/fasting-redesign-preview.scss',
+            [outer, 'inset-block: var(--scenery-top) var(--scenery-bottom);'],
+        ],
+        [
+            'components/fasting-redesign-preview/fasting-redesign-history.scss',
+            ['margin-inline: var(--row-extension);', 'inset-inline: var(--row-offset);'],
+        ],
+        ['components/fasting-redesign-preview/fasting-redesign-cycle.scss', ['gap: var(--fd-border-width-default);']],
+        ['components/fasting-redesign-preview/fasting-redesign-strip.scss', []],
+        ['components/fasting-protocol-dialog/fasting-mode-cards.scss', [outer]],
+        [
+            'components/fasting-history-item/fasting-history-item.scss',
+            ['padding-left: calc(var(--fd-space-card-section-gap) + var(--accent-clearance));'],
+        ],
+        ['components/fasting-history-dialog/fasting-history-dialog.scss', ['inset-inline-end: var(--separator-offset);']],
+        [
+            'components/fasting-controls/fasting-controls.scss',
+            ['margin: var(--notice-offset) 0 0;', 'margin-inline-start: calc(var(--fd-size-icon-md) + var(--fd-space-card-section-gap));'],
+        ],
+        ['components/fasting-check-in-dialog/fasting-check-in-dialog.scss', []],
+    ];
+    const geometry = new Set(cases.flatMap(([, allowed]) => allowed));
+    const rejected = ['padding: var(--inset);', 'inset-block: -2rem auto;', '--fd-button-padding-x: var(--fd-space-xs);'];
+    for (const [file, allowed] of cases) {
+        const foreign = [...geometry].filter(value => !allowed.includes(value));
+        const filename = join(fasting, file);
+        await checkSpacingCases(filename, allowed, [...foreign, ...rejected]);
+        await checkTemplateSpacing(filename);
+    }
+    assert.match(await readFile(join(fasting, 'pages/fasting-page/fasting-page.html'), 'utf8'), /\bfd-compact-cards\b/);
 });
 
 test('measurement history scopes page, illustration, chart and calendar geometry to their owners', async () => {
@@ -598,6 +644,7 @@ test('profile and settings grids use the shared gap between peer cards', async (
 
 test('card spacing is defined once without widget-specific theme aliases', async () => {
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
+    assert.doesNotMatch(tokens, /--fd-space-fasting-[\w-]+:/);
     assert.doesNotMatch(
         tokens,
         /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|daily-advice|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee|advice|widget)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check|tracking|journal|setup)|(?:weight|waist)-(?:trend|history)|measurement-(?:chart|entry|history|panel)|tdee)-[\w-]+:/,

@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "5063630a8261eff04ca6909ca636690ec11e924709b68529a64b1f2bfefacc93",
-          "reviewReason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged."
+          "sha256": "e61b8629eae07caf734e15311eee4bd2ded92fe4541d359f9707bff8a21ff247",
+          "reviewReason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged.",
+      "reason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies.",
       "baseRef": "HEAD",
-      "gitHead": "bfa0c8f45a217a5d08239366476ec63a2bf2fb4f",
-      "reviewedAtUtc": "2026-12-30T11:47:28.0621594Z"
+      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
+      "reviewedAtUtc": "2026-12-30T12:19:11.1115130Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "dbe5ed930da7ba924634636a49b06aae0e7047af3cff41d05c9c856877dad448",
-          "reviewReason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply."
+          "sha256": "e725fee13dcee02cb6c66c8e130480e8d31254ce045abb2791116e0586637bb8",
+          "reviewReason": "The fasting page now consumes fd-fasting-page-skeleton, which hosts the shared skeleton components. The placeholder has no inputs or outputs. The selector and template consumer records follow the existing index format and query commands."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply.",
+      "reason": "The fasting page now consumes fd-fasting-page-skeleton, which hosts the shared skeleton components. The placeholder has no inputs or outputs. The selector and template consumer records follow the existing index format and query commands.",
       "baseRef": "HEAD",
-      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
-      "reviewedAtUtc": "2026-12-30T11:53:39.8971360Z"
+      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
+      "reviewedAtUtc": "2026-12-30T12:18:14.1324267Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "c2f4fb052662c6360859b7029c6593a876cf9c4e142075f73974cb4ed7f3dfd2",
-          "reviewReason": "The regenerated quality inventory covers the meal editor, dashboard date handling and product matching tests. The 1188 focused client checks, 302 Meals application checks and 3 API cases use the existing test projects and runners. Quality scoring and the documented query procedure are unchanged."
+          "sha256": "93c59b3027a6c6127e5ff69e2ca43654bda8fc2f252b82412e1a702e964f53e0",
+          "reviewReason": "Extracting the fasting placeholders adds a small component and changes the page line count and structural score. The quality index calculations and definitions of test references are unchanged."
         }
       ],
-      "reason": "The regenerated quality inventory covers the meal editor, dashboard date handling and product matching tests. The 1188 focused client checks, 302 Meals application checks and 3 API cases use the existing test projects and runners. Quality scoring and the documented query procedure are unchanged.",
+      "reason": "Extracting the fasting placeholders adds a small component and changes the page line count and structural score. The quality index calculations and definitions of test references are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
-      "reviewedAtUtc": "2026-12-30T11:53:40.4941360Z"
+      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
+      "reviewedAtUtc": "2026-12-30T12:18:14.7153109Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -623,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "5063630a8261eff04ca6909ca636690ec11e924709b68529a64b1f2bfefacc93",
-          "reviewReason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged."
+          "sha256": "e61b8629eae07caf734e15311eee4bd2ded92fe4541d359f9707bff8a21ff247",
+          "reviewReason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +637,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged.",
+      "reason": "The new FastingPageSkeletonComponent adds one component without an adjacent spec. Its consuming page test checks all three placeholders and the seven day rings. The browser suite checks their layout in both styles. Existing health guidance on investigating spec gaps still applies.",
       "baseRef": "HEAD",
-      "gitHead": "bfa0c8f45a217a5d08239366476ec63a2bf2fb4f",
-      "reviewedAtUtc": "2026-12-30T11:47:29.1262956Z"
+      "gitHead": "ddcdf79b43edcae2870a51ec6ec4b6262fdec585",
+      "reviewedAtUtc": "2026-12-30T12:19:11.3865275Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

@@ -15,8 +15,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
     align-items: center;
-    gap: var(--fd-space-md);
-    padding-block: var(--fd-space-sm);
+    gap: var(--fd-space-card-group-gap);
+    padding-block: var(--fd-space-card-section-gap);
     border-bottom: var(--fd-border-muted);
 
     &:first-child {
@@ -27,7 +27,7 @@
 .rating__label {
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 
     span {
         color: var(--fd-color-primary-600);
@@ -49,8 +49,8 @@ fd-ui-emoji-picker {
 
 .symptoms {
     display: grid;
-    gap: var(--fd-space-xs);
-    margin-block: var(--fd-space-sm) var(--fd-space-lg);
+    gap: var(--fd-space-card-item-gap);
+    margin-block: var(--fd-space-card-section-gap) var(--fd-space-card-wide-gap);
 }
 
 .symptoms__heading {
@@ -58,13 +58,13 @@ fd-ui-emoji-picker {
     align-items: center;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 
 fd-ui-chip-select {
     --fd-chip-select-shadow-selected: var(--fd-shadow-none);
-    --fd-space-chip-select-item-padding: var(--fd-space-xs) var(--fd-space-lg);
-    --fd-space-chip-select-gap: var(--fd-space-xs) var(--fd-space-sm);
+    --fd-space-chip-select-item-padding: var(--fd-space-card-item-gap) var(--fd-space-card-wide-gap);
+    --fd-space-chip-select-gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
 }
 
 @media (pointer: coarse) {
@@ -76,15 +76,15 @@ fd-ui-chip-select {
 @container (width < 440px) {
     .rating {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xxs);
-        padding-block: var(--fd-space-xs);
+        gap: var(--fd-space-card-inline-gap);
+        padding-block: var(--fd-space-card-item-gap);
     }
 
     .rating__label {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
 
         span {
             text-align: end;
@@ -93,10 +93,10 @@ fd-ui-chip-select {
     }
 
     fd-ui-chip-select {
-        --fd-space-chip-select-item-padding: var(--fd-space-xs) var(--fd-space-sm);
+        --fd-space-chip-select-item-padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     }
 
     .symptoms {
-        margin-block: var(--fd-space-xs) var(--fd-space-sm);
+        margin-block: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     }
 }

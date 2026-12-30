@@ -2,15 +2,16 @@
 
 .fasting {
     &__history-item {
-        padding: var(--fd-space-sm);
-        padding-left: calc(var(--fd-space-sm) + var(--fd-size-accent-thickness) + var(--fd-space-xxs));
+        --accent-clearance: calc(var(--fd-size-accent-thickness) + var(--fd-space-card-inline-gap));
+        padding: var(--fd-space-card-section-gap);
+        padding-left: calc(var(--fd-space-card-section-gap) + var(--accent-clearance));
         border: var(--fd-border-default);
         box-shadow: var(--fd-shadow-md);
     }
 
     &__history-header {
         align-items: center;
-        margin-bottom: var(--fd-space-xxs);
+        margin-bottom: var(--fd-space-card-inline-gap);
     }
 
     &__history-heading {
@@ -59,13 +60,13 @@
     }
 
     &__history-notes {
-        margin: var(--fd-space-xxs) 0 0;
+        margin: var(--fd-space-card-inline-gap) 0 0;
         color: var(--fd-color-text-muted);
     }
 
     &__history-toggle-row {
         align-items: center;
-        margin-top: var(--fd-space-xs);
+        margin-top: var(--fd-space-card-item-gap);
     }
 
     &__history-toggle-count {
@@ -109,7 +110,7 @@
 
     @media #{variables.$media-tablet} {
         &__history-heading {
-            gap: var(--fd-space-xxs);
+            gap: var(--fd-space-card-inline-gap);
         }
 
         &__history-separator {

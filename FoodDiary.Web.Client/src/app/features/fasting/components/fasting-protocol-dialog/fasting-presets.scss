@@ -2,12 +2,12 @@
 :host {
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 .wizard__presets {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 
     fd-ui-button {
         width: 100%;

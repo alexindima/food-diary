@@ -10,10 +10,10 @@
         <span class="mode-card__art">
             <fd-fasting-mode-art [mode]="choice.mode" />
         </span>
-        <span class="mode-card__body fd-stack fd-gap-xs">
+        <span class="mode-card__body fd-stack fd-gap-card-item">
             <strong class="fd-ui-card-title">{{ choice.title | translate }}</strong>
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ choice.hint | translate }}</span>
-            <span class="mode-card__sample fd-row fd-align-center fd-gap-xxs fd-ui-body-sm">
+            <span class="mode-card__sample fd-row fd-align-center fd-gap-card-inline fd-ui-body-sm">
                 @for (part of choice.example; track $index) {
                     @if (!$first) {
                         <span>+</span>
@@ -24,7 +24,7 @@
             </span>
         </span>
         @if (choice.selected) {
-            <span class="mode-card__selected fd-row fd-align-center fd-gap-xxs fd-ui-caption">
+            <span class="mode-card__selected fd-row fd-align-center fd-gap-card-inline fd-ui-caption">
                 <fd-ui-icon name="check" size="sm" aria-hidden="true" />
                 {{ 'FASTING.WIZARD.CURRENT' | translate }}
             </span>

@@ -7,7 +7,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
-    gap: var(--fd-space-xs) var(--fd-space-md);
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-group-gap);
     color: var(--fd-color-text);
     font-variant-numeric: tabular-nums;
 }
@@ -20,7 +20,7 @@ time {
 .ratings {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     justify-content: space-between;
     margin: 0;
     color: var(--fd-color-text-muted);
@@ -29,10 +29,10 @@ time {
     dt {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     i {
-        width: var(--fd-space-xs);
+        width: var(--fd-space-card-item-gap);
         aspect-ratio: 1;
         border-radius: var(--fd-radius-pill);
     }

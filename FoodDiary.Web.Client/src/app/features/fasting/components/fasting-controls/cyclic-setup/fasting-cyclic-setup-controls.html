@@ -1,4 +1,4 @@
-<div class="fasting-controls__protocol-group fd-stack fd-align-center fd-gap-xs">
+<div class="fasting-controls__protocol-group fd-stack fd-align-center fd-gap-card-item">
     <div class="fasting-controls__protocol-group-title fd-ui-overline">{{ 'FASTING.CYCLIC_GROUP' | translate }}</div>
     <div class="fasting-controls__protocol-row" [class.fasting-controls__protocol-row--inline-custom]="inlineCustomControls()">
         <fd-ui-segmented-toggle
@@ -15,7 +15,7 @@
         />
 
         @if (isCustomCyclicPresetSelected()) {
-            <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-xs">
+            <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-card-item">
                 <div class="fasting-controls__custom-input fasting-controls__custom-input--inline">
                     <fd-ui-input
                         type="number"
@@ -44,7 +44,7 @@
     </div>
 </div>
 
-<div class="fasting-controls__protocol-group fd-stack fd-align-center fd-gap-xs">
+<div class="fasting-controls__protocol-group fd-stack fd-align-center fd-gap-card-item">
     <div class="fasting-controls__protocol-group-title fd-ui-overline">{{ 'FASTING.EAT_DAY_WINDOW_GROUP' | translate }}</div>
     <div class="fasting-controls__protocol-row" [class.fasting-controls__protocol-row--inline-custom]="inlineCustomControls()">
         <fd-ui-segmented-toggle
@@ -60,7 +60,7 @@
         />
 
         @if (cyclicEatDayProtocol() === 'CustomIntermittent') {
-            <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-xs">
+            <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-card-item">
                 <div class="fasting-controls__custom-input fasting-controls__custom-input--inline">
                     <fd-ui-input
                         type="number"

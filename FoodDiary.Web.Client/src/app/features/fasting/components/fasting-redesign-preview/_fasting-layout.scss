@@ -1,0 +1,131 @@
+// The initial placeholder shares the active interval layout, including the space left by the sidebar.
+@mixin lower-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: var(--fd-space-page-card-gap);
+
+    @container fasting (max-width: 760px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@mixin landscape {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    gap: var(--fd-space-card-group-gap);
+
+    @container fasting (max-width: 680px) {
+        --scenery-height: clamp(calc(3.5 * var(--fd-space-card-group-gap)), 16cqi, calc(5 * var(--fd-space-card-group-gap)));
+        gap: var(--scenery-height);
+    }
+}
+
+@mixin caption {
+    font-size: calc(var(--fd-font-size-base) * 0.9);
+    line-height: 1.45;
+
+    @container fasting (max-width: 680px) {
+        font-size: calc(var(--fd-font-size-base) * 0.84);
+    }
+}
+
+@mixin clock {
+    font-size: calc(var(--fd-font-size-base) * 2.8);
+    line-height: 1;
+
+    @container fasting (max-width: 680px) {
+        font-size: calc(var(--fd-font-size-base) * 2.25);
+    }
+}
+
+@mixin actions {
+    display: flex;
+    gap: var(--fd-space-card-item-gap);
+    align-items: center;
+    flex-wrap: wrap;
+
+    @container fasting (max-width: 680px) {
+        display: grid;
+        grid-template-columns: 1fr 1.12fr;
+    }
+    @container fasting (max-width: 322px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+@mixin strip-labels {
+    font-size: calc(var(--fd-font-size-base) * 0.875);
+
+    @container fasting (max-width: 680px) {
+        font-size: calc(var(--fd-font-size-base) * 0.8);
+    }
+    @container fasting (max-width: 305px) {
+        font-size: calc(var(--fd-font-size-base) * 0.75);
+    }
+}
+
+@mixin timeline {
+    height: 0.55rem;
+    margin-block: var(--fd-space-card-content-gap);
+
+    // Keep the end of the progress marker inside the smallest phone inset.
+    --marker-clearance: max(0px, var(--fd-space-card-item-gap) - var(--fd-space-card-padding-x));
+    margin-inline: var(--marker-clearance);
+}
+
+@mixin panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fd-space-card-item-gap);
+    min-width: 0;
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    font-size: calc(var(--fd-font-size-base) * 0.82);
+
+    @container fasting (max-width: 435px) {
+        font-size: calc(var(--fd-font-size-base) * 0.78);
+    }
+}
+
+@mixin week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: center;
+    flex: 1;
+    padding-block: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
+}
+
+@mixin day {
+    display: grid;
+    justify-items: center;
+    gap: var(--fd-space-card-inline-gap);
+}
+
+@mixin ring {
+    width: clamp(1.75rem, 8cqi, 2.05rem);
+    aspect-ratio: 1;
+}
+
+@mixin duration {
+    font-size: calc(var(--fd-font-size-base) * 0.8);
+
+    @container fasting (max-width: 330px) {
+        font-size: calc(var(--fd-font-size-base) * 0.73);
+    }
+}
+
+@mixin summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-card-group-gap);
+    font-size: calc(var(--fd-font-size-base) * 0.78);
+
+    @container fasting (max-width: 435px) {
+        font-size: calc(var(--fd-font-size-base) * 0.76);
+    }
+}
+
+@mixin history-row {
+    min-height: 3.65rem;
+}

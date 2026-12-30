@@ -6,8 +6,8 @@
     [accentColor]="item.accentColor"
     [tinted]="true"
 >
-    <div class="fasting__history-header fd-row fd-wrap fd-justify-between fd-gap-sm">
-        <div class="fasting__history-heading fd-row fd-wrap fd-align-baseline fd-gap-xs">
+    <div class="fasting__history-header fd-row fd-wrap fd-justify-between fd-gap-card-section">
+        <div class="fasting__history-heading fd-row fd-wrap fd-align-baseline fd-gap-card-item">
             <span class="fasting__history-date fd-ui-stat-value"> {{ item.startedAtLabel }} </span>
             <span class="fasting__history-separator" aria-hidden="true">&middot;</span>
             <span class="fasting__history-details fd-ui-body-sm"> {{ item.sessionTypeLabel }} &middot; {{ item.protocolDisplay }} </span>
@@ -26,7 +26,7 @@
         <p class="fasting__history-notes fd-ui-caption">{{ session.notes }}</p>
     }
     @if (item.hasCheckIns) {
-        <div class="fasting__history-toggle-row fd-row fd-wrap fd-justify-between fd-gap-sm">
+        <div class="fasting__history-toggle-row fd-row fd-wrap fd-justify-between fd-gap-card-section">
             <span class="fasting__history-toggle-count fd-ui-caption">
                 {{ checkInCountKey() | translate: { count: item.checkInCount } }}
             </span>

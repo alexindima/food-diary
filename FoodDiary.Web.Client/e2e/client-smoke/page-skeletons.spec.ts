@@ -23,6 +23,10 @@ const cycleViewports = [
 ];
 const cycleMonthTiles = 42;
 const minCycleDayWidth = 40;
+const fastingPage = { path: '/fasting', apiPath: '/fasting/overview' };
+const wideFastingColumns = 3;
+const fastingCompactWidthRem = 42;
+const fastingStackedHistoryWidth = 760;
 const dashboardWeekStart = 13;
 const lessonId = fixtureUuid('skeleton-lesson');
 const planId = '6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3';
@@ -90,48 +94,21 @@ const scenarios: Scenario[] = [
         ],
     },
     {
-        path: '/fasting',
-        apiPath: '/fasting/overview',
-        response: {
-            currentSession: {
-                id: fixtureUuid('fasting-skeleton'),
-                startedAtUtc: new Date().toISOString(),
-                endedAtUtc: null,
-                initialPlannedDurationHours: 16,
-                addedDurationHours: 0,
-                durationRevision: 0,
-                plannedDurationHours: 16,
-                protocol: 'Fast16Eat8',
-                planType: 'Intermittent',
-                occurrenceKind: 'FastingWindow',
-                isCompleted: false,
-                status: 'Active',
-                symptoms: [],
-                checkIns: [],
-            },
-            stats: {
-                totalCompleted: 0,
-                currentStreak: 0,
-                averageDurationHours: 0,
-                completionRateLast30Days: 0,
-                checkInRateLast30Days: 0,
-            },
-            insights: { alerts: [], insights: [] },
-            history: { data: [], page: 1, limit: 10, totalPages: 0, totalItems: 0 },
-        },
+        ...fastingPage,
+        response: activeFastingOverview(),
         sections: [
-            { selector: '.fasting-redesign__hero', placeholderSelector: '[data-skeleton="timer"]', tolerance: 36 },
+            { selector: '.fasting-redesign__hero', placeholderSelector: '[data-skeleton="timer"]', tolerance: 1, horizontalTolerance: 1 },
             {
                 selector: '[data-tour-id="fasting-stats"]',
                 placeholderSelector: '[data-skeleton="week"]',
-                tolerance: 40,
-                variableHeight: true,
+                tolerance: 1,
+                horizontalTolerance: 1,
             },
             {
                 selector: '[data-tour-id="fasting-history"]',
                 placeholderSelector: '[data-skeleton="history"]',
-                tolerance: 46,
-                variableHeight: true,
+                tolerance: 1,
+                horizontalTolerance: 1,
             },
         ],
     },
@@ -352,6 +329,50 @@ const scenarios: Scenario[] = [
     },
 ];
 
+function activeFastingOverview(): object {
+    const dates = ['2026-11-18', '2026-11-17', '2026-11-16'];
+    const hours = 16;
+    const currentSession = {
+        id: fixtureUuid('fasting-skeleton'),
+        startedAtUtc: '2026-11-19T00:20:00Z',
+        endedAtUtc: null,
+        initialPlannedDurationHours: hours,
+        addedDurationHours: 0,
+        durationRevision: 0,
+        plannedDurationHours: hours,
+        protocol: 'Fast16Eat8',
+        planType: 'Intermittent',
+        occurrenceKind: 'FastingWindow',
+        isCompleted: false,
+        status: 'Active',
+        symptoms: [],
+        checkIns: [],
+    };
+    const data = dates.map(date => ({
+        ...currentSession,
+        id: fixtureUuid(`fasting-${date}`),
+        startedAtUtc: `${date}T02:00:00Z`,
+        endedAtUtc: `${date}T18:00:00Z`,
+        isCompleted: true,
+        status: 'Completed',
+    }));
+    return {
+        currentSession,
+        stats: {
+            totalCompleted: data.length,
+            currentStreak: data.length,
+            averageDurationHours: hours,
+            endedFastCountLast30Days: data.length,
+            completionRateLast30Days: 100,
+            checkInRateLast30Days: 100,
+            topSymptom: 'irritability',
+        },
+        insights: { alerts: [], insights: [] },
+        week: dates.map(date => ({ date, durationHours: hours, sessionCount: 1, completedCount: 1, withCheckInCount: 1 })),
+        history: { data, page: 1, limit: 10, totalPages: 1, totalItems: data.length },
+    };
+}
+
 function historyScenarios(metric: 'weight' | 'waist', history: MeasuredMonth): Scenario[] {
     const { month } = history;
     const path = `/${metric}-history`;
@@ -500,6 +521,10 @@ async function checkMealDraftAsync(body: Locator, initial: Bounds): Promise<void
     }
 }
 
+function isTrackingScenario(scenario: Scenario): boolean {
+    return scenario.history !== undefined || scenario.path === '/cycle-tracking' || scenario.path === fastingPage.path;
+}
+
 async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: string | null): Promise<void> {
     const { path, history } = scenario;
     if (history !== undefined) {
@@ -508,13 +533,16 @@ async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: stri
     if (path === '/dashboard') {
         await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
     }
+    if (path === fastingPage.path) {
+        await page.clock.setFixedTime(new Date('2026-11-19T12:00:00Z'));
+    }
     const session = await installClientAuthApiAsync(page);
     session.authenticated = true;
     if (uiStyle !== null) {
         session.user.uiStyle = uiStyle;
         session.user.dashboardLayout = { setupHintDismissed: true };
     }
-    if (history !== undefined || path === '/cycle-tracking') {
+    if (isTrackingScenario(scenario)) {
         session.user.language = 'ru';
     }
     if (path === '/cycle-tracking') {
@@ -531,7 +559,7 @@ async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: stri
     }
 }
 
-async function holdScenarioResponseAsync(page: Page, scenario: Scenario, pending: Promise<void>): Promise<void> {
+async function routeScenarioResponseAsync(page: Page, scenario: Scenario, pending?: Promise<void>): Promise<void> {
     await page.route(/\/api\/v1\/(?:weight|waist)-entries\/latest(?:\?|$)/u, async route => {
         await route.fulfill(createClientApiResponse(contract, 'GET', new URL(route.request().url()).pathname));
     });
@@ -543,7 +571,9 @@ async function holdScenarioResponseAsync(page: Page, scenario: Scenario, pending
                 scenario.response !== undefined
                     ? jsonFixture(contract, 'GET', path, scenario.response)
                     : createClientApiResponse(contract, 'GET', path);
-            await pending;
+            if (pending !== undefined) {
+                await pending;
+            }
             await route.fulfill(response);
         },
     );
@@ -683,6 +713,40 @@ async function checkCycleLayoutAsync(body: Locator, viewportWidth: number): Prom
     }
 }
 
+async function checkFastingGridAsync(grid: Locator, compactRows: number[]): Promise<void> {
+    const layout = await grid.evaluate((element, threshold) => {
+        const compact =
+            element.getBoundingClientRect().width < threshold * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const rows = new Map<number, number>();
+        for (const item of element.children) {
+            const top = item.getBoundingClientRect().top;
+            rows.set(top, (rows.get(top) ?? 0) + 1);
+        }
+        const clipped = Array.from(element.querySelectorAll(':scope > *, small, strong')).filter(
+            node => node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1,
+        );
+        return { compact, rows: [...rows.values()], clipped: clipped.map(node => node.textContent) };
+    }, fastingCompactWidthRem);
+    expect(layout.rows).toEqual(layout.compact ? compactRows : [wideFastingColumns]);
+    expect(layout.clipped).toEqual([]);
+}
+
+async function checkFastingLayoutAsync(body: Locator): Promise<void> {
+    const grid = await measureAsync(body, '.fasting-redesign__lower-grid');
+    const week = await measureAsync(body, '[data-tour-id="fasting-stats"]');
+    const history = await measureAsync(body, '[data-tour-id="fasting-history"]');
+    if (grid.width <= fastingStackedHistoryWidth) {
+        expect(history.y).toBeGreaterThan(week.y + week.height);
+        expect(history.width).toBeCloseTo(grid.width, 0);
+    } else {
+        expect(history.x).toBeGreaterThan(week.x + week.width);
+        expect(history.y).toBeCloseTo(week.y, 0);
+    }
+    const metrics = body.locator('.fasting-redesign__summary-metrics');
+    await expect(metrics.locator('strong').last()).toHaveText('Раздражительность');
+    await checkFastingGridAsync(metrics, [2, 1]);
+}
+
 async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: typeof mobileViewport, style: string | null): Promise<void> {
     const body = page.locator('fd-page-body');
     const { path, history } = scenario;
@@ -691,6 +755,9 @@ async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: ty
     }
     if (path === '/cycle-tracking') {
         await checkCycleLayoutAsync(body, viewport.width);
+    }
+    if (path === fastingPage.path) {
+        await checkFastingLayoutAsync(body);
     }
     if (path === '/meal-plans') {
         await checkCatalogAsync(page, body, viewport, style);
@@ -705,6 +772,23 @@ async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: ty
 
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
+for (const style of ['modern', 'classic']) {
+    test(`/fasting mode choices follow the available width (${style})`, async ({ page }) => {
+        const scenario = { ...fastingPage, sections: [] };
+        await prepareSessionAsync(page, scenario, style);
+        await routeScenarioResponseAsync(page, scenario);
+        await page.goto(scenario.path);
+        const modes = page.locator('fd-fasting-mode-cards');
+        await expect(modes.locator('[data-mode]')).toHaveCount(wideFastingColumns);
+        await expect(page.locator('html')).toHaveAttribute('data-ui-style', style);
+        for (const viewport of viewportsWithTablet) {
+            await page.setViewportSize(viewport);
+            await checkWidthAsync(page);
+            await checkFastingGridAsync(modes, [1, 1, 1]);
+        }
+    });
+}
+
 function scenarioViewports(scenario: Scenario, includeTablet: boolean): typeof viewports {
     if (scenario.path === '/cycle-tracking') {
         return cycleViewports;
@@ -714,8 +798,7 @@ function scenarioViewports(scenario: Scenario, includeTablet: boolean): typeof v
 
 const layouts = scenarios.flatMap(scenario => {
     const includeTablet =
-        scenario.history !== undefined ||
-        scenario.path === '/cycle-tracking' ||
+        isTrackingScenario(scenario) ||
         scenario.path.startsWith('/lessons') ||
         scenario.path === '/statistics' ||
         scenario.path === '/shopping-lists';
@@ -729,7 +812,7 @@ const layouts = scenarios.flatMap(scenario => {
 
 for (const { scenario, uiStyle, viewport } of layouts) {
     test.describe(() => {
-        if (scenario.history !== undefined || scenario.path === '/cycle-tracking') {
+        if (isTrackingScenario(scenario)) {
             test.use({
                 timezoneId: 'UTC',
                 hasTouch: viewport.width <= wideTabletViewport.width,
@@ -744,7 +827,7 @@ for (const { scenario, uiStyle, viewport } of layouts) {
             const pending = new Promise<void>(resolve => {
                 release = resolve;
             });
-            await holdScenarioResponseAsync(page, scenario, pending);
+            await routeScenarioResponseAsync(page, scenario, pending);
 
             const skeleton = page.locator(scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton');
             const body = page.locator('fd-page-body');

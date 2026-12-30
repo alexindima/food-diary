@@ -5,9 +5,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-panel);
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     background: linear-gradient(145deg, var(--fd-bg-brand-tint), var(--fd-bg-brand-tint-subtle));
 }
 
@@ -59,13 +59,13 @@
     }
 
     :host {
-        gap: var(--fd-space-xxs);
-        padding: var(--fd-space-xs);
+        gap: var(--fd-space-card-inline-gap);
+        padding: var(--fd-space-card-item-gap);
     }
 
     :host(.cycle) {
         flex-direction: row;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
         padding-block: 0;
 
         .dial {
@@ -83,7 +83,7 @@
         .dial__legend {
             flex-direction: column;
             align-items: flex-start;
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
         }
     }
 }

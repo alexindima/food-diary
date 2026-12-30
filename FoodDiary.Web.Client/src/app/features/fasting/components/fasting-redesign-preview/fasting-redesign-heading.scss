@@ -1,10 +1,12 @@
+@use 'fasting-layout' as layout;
+
 :host {
     display: block;
 }
 .copy {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     justify-items: start;
     max-width: 62%;
     align-content: start;
@@ -28,13 +30,12 @@ button {
     color: inherit;
     font-family: inherit;
     font-size: inherit;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     border-radius: var(--fd-radius-sm);
 }
 .clock {
     gap: 0;
-    font-size: calc(var(--fd-font-size-base) * 2.8);
-    line-height: 1;
+    @include layout.clock;
     font-variant-numeric: tabular-nums;
     align-items: baseline;
     span {
@@ -43,19 +44,18 @@ button {
     }
     fd-ui-icon {
         align-self: center;
-        margin-left: var(--fd-space-xs);
+        margin-left: var(--fd-space-card-item-gap);
         color: var(--fd-color-primary-500);
     }
 }
 .eyebrow,
 .caption,
 .overtime {
-    font-size: calc(var(--fd-font-size-base) * 0.9);
-    line-height: 1.45;
+    @include layout.caption;
     color: var(--fd-color-text-muted);
     fd-ui-icon {
         vertical-align: middle;
-        margin-right: var(--fd-space-xxs);
+        margin-right: var(--fd-space-card-inline-gap);
     }
     strong {
         color: var(--fd-color-text-strong);
@@ -66,22 +66,13 @@ button {
     width: 100%;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     font-weight: var(--fd-font-weight-semibold);
     color: var(--fd-color-primary-600);
 }
 @container fasting (max-width:680px) {
     .copy {
         max-width: none;
-        gap: var(--fd-space-xs);
-    }
-    .clock {
-        font-size: calc(var(--fd-font-size-base) * 2.25);
-    }
-    .caption,
-    .eyebrow,
-    .overtime {
-        font-size: calc(var(--fd-font-size-base) * 0.84);
     }
 }
 

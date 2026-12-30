@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3641,
-    "symbols": 1175,
+    "typescriptFiles": 3642,
+    "symbols": 1176,
     "routes": 124,
     "features": 48,
     "specs": 1122,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 730,
+      "Component": 731,
       "Directive": 25,
       "Facade": 112,
       "Other": 55,
@@ -905,6 +905,7 @@
         "FastingModeArtComponent",
         "FastingModeCardsComponent",
         "FastingPageComponent",
+        "FastingPageSkeletonComponent",
         "FastingPresetsComponent",
         "FastingPromptStateStore",
         "FastingProtocolDialogComponent",
@@ -6028,11 +6029,18 @@
       "line": 13
     },
     {
+      "name": "FastingPageSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-fasting-page-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.ts",
+      "line": 13
+    },
+    {
       "name": "FastingPageComponent",
       "role": "Component",
       "selector": "fd-fasting-page",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "line": 104
+      "line": 102
     },
     {
       "name": "GamificationService",

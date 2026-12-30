@@ -1,7 +1,7 @@
 .dates,
 .quick {
     display: flex;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     flex-wrap: wrap;
 }
 .dates fd-ui-button {

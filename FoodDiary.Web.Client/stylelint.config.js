@@ -284,6 +284,7 @@ export default {
                 'src/app/components/shared/measurement-history/**/*.scss',
                 'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
                 'src/app/features/cycle-tracking/**/*.scss',
+                'src/app/features/fasting/**/*.scss',
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
@@ -299,6 +300,7 @@ export default {
             files: [
                 'src/app/components/shared/measurement-history/_layout.scss',
                 'src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.scss',
+                'src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.scss',
                 'src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.scss',
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
@@ -327,6 +329,46 @@ export default {
             // The episode editor uses the standard dialog footer.
             files: ['src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.scss'],
             rules: cardSpacing(['--fd-space-dialog-footer-padding-top'], true),
+        },
+        {
+            // The welcome panel reserves room for the panorama below the introduction.
+            files: ['src/app/features/fasting/pages/fasting-page/fasting-page.scss'],
+            rules: cardSpacing(['--welcome-scenery'], true),
+        },
+        {
+            // The timer and its placeholder share landscape height and clearance for the progress marker.
+            files: ['src/app/features/fasting/components/fasting-redesign-preview/_fasting-layout.scss'],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--scenery-height', '--marker-clearance'], true),
+        },
+        {
+            // Align the background with the landscape in the shared timer layout.
+            files: ['src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.scss'],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--scenery-top', '--scenery-bottom'], true),
+        },
+        {
+            // Extend the history row's hit area while keeping its contents aligned with the heading.
+            files: ['src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.scss'],
+            rules: cardSpacing(['--row-offset', '--row-extension'], true),
+        },
+        {
+            // The progress segments are separated by a single border.
+            files: ['src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-cycle.scss'],
+            rules: cardSpacing(['--fd-border-width-default'], true),
+        },
+        {
+            // Indent the session summary past the left accent strip.
+            files: ['src/app/features/fasting/components/fasting-history-item/fasting-history-item.scss'],
+            rules: cardSpacing(['--accent-clearance'], true),
+        },
+        {
+            // Attach the separator to the following history detail when text wraps.
+            files: ['src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.scss'],
+            rules: cardSpacing(['--separator-offset'], true),
+        },
+        {
+            // Compensate for the selector hit area and align helper text with its icon label.
+            files: ['src/app/features/fasting/components/fasting-controls/fasting-controls.scss'],
+            rules: cardSpacing(['--notice-offset', '--fd-size-icon-md'], true),
         },
         {
             // Keep the overview illustration clear of the metrics and align the editable values with their labels.

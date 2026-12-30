@@ -1,10 +1,10 @@
-<div class="fd-stack fd-gap-sm fd-ui-body-sm" aria-live="polite" [class.wizard__cycle]="compact() && schedule().firstWindow">
+<div class="fd-stack fd-gap-card-section fd-ui-body-sm" aria-live="polite" [class.wizard__cycle]="compact() && schedule().firstWindow">
     @for (row of rows(); track row.title) {
         <div class="wizard__slot">
             <span class="wizard__icon" [attr.data-tone]="row.tone">
                 <fd-ui-icon aria-hidden="true" [name]="row.icon" />
             </span>
-            <div class="fd-stack fd-gap-xxs">
+            <div class="fd-stack fd-gap-card-inline">
                 <strong>{{ row.title | translate }}</strong>
                 @if (row.time; as time) {
                     <span class="fd-ui-caption fd-ui-text-muted">{{ time }}</span>

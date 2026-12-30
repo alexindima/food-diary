@@ -1,0 +1,123 @@
+@use '../../components/fasting-redesign-preview/fasting-layout' as layout;
+
+:host {
+    display: block;
+    container: fasting / inline-size;
+    --action-height: var(--fd-size-control-md);
+    --history-heading-height: var(--fd-size-control-sm);
+
+    @media (any-pointer: coarse) {
+        --action-height: var(--fd-size-control-touch);
+        --history-heading-height: var(--fd-size-control-touch);
+    }
+}
+
+.placeholder {
+    background: var(--fd-bg-surface-raised);
+    border: var(--fd-border-muted);
+    border-radius: var(--fd-radius-card);
+    box-shadow: var(--fd-shadow-sm);
+    overflow: hidden;
+}
+
+.landscape {
+    @include layout.landscape;
+}
+
+.caption {
+    @include layout.caption;
+}
+
+.clock {
+    @include layout.clock;
+}
+
+.caption,
+.label {
+    display: grid;
+    align-items: center;
+    min-height: 1lh;
+}
+
+.actions {
+    @include layout.actions;
+    @container fasting (width > 680px) {
+        fd-skeleton {
+            width: 9rem;
+        }
+    }
+}
+
+.strip {
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+}
+
+.labels,
+.heading,
+.history-row {
+    display: grid;
+    grid-template-columns: 55% 25%;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.labels {
+    @include layout.strip-labels;
+    min-height: 1lh;
+    grid-template-columns: 30% 30%;
+
+    &:first-child {
+        grid-template-columns: 45% 30%;
+    }
+}
+
+.timeline {
+    @include layout.timeline;
+}
+
+.lower-grid {
+    @include layout.lower-grid;
+}
+
+.panel {
+    @include layout.panel;
+}
+
+.heading {
+    min-height: var(--fd-size-control-sm);
+}
+
+.history-heading {
+    min-height: var(--history-heading-height);
+}
+
+.history-row {
+    @include layout.history-row;
+}
+
+.week {
+    @include layout.week;
+}
+
+.day {
+    @include layout.day;
+}
+
+.ring {
+    @include layout.ring;
+}
+
+.duration {
+    @include layout.duration;
+}
+
+.summary {
+    @include layout.summary;
+    fd-skeleton {
+        display: grid;
+        justify-items: center;
+    }
+    .value {
+        font-size: var(--fd-font-size-base);
+    }
+}

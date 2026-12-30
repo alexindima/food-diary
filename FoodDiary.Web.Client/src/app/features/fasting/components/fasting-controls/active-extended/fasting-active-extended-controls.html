@@ -1,5 +1,5 @@
 <div class="fasting-controls__active-actions">
-    <div class="fasting-controls__plan fd-row fd-gap-sm">
+    <div class="fasting-controls__plan fd-row fd-gap-card-section">
         <fd-ui-icon name="timer" />
         <strong>{{ 'FASTING.PLAN.TYPE_extended' | translate }}</strong>
         <span class="fasting-controls__plan-value fd-ui-body-sm" aria-live="polite">{{ currentPlan() }}</span>
@@ -18,7 +18,7 @@
                 <fd-ui-icon class="fasting-controls__chevron" name="expand_more" size="sm" />
             </button>
             @if (isExtendPanelExpanded()) {
-                <div id="fasting-extend-options" class="fasting-controls__extend-toolbar fd-grid fd-gap-sm">
+                <div id="fasting-extend-options" class="fasting-controls__extend-toolbar fd-grid fd-gap-card-section">
                     <fd-ui-button
                         type="button"
                         class="fasting-controls__protocol-action"
@@ -114,7 +114,7 @@
                 <fd-ui-icon class="fasting-controls__chevron" name="expand_more" size="sm" />
             </button>
             @if (isReducePanelExpanded()) {
-                <div id="fasting-reduce-options" class="fasting-controls__extend-toolbar fd-grid fd-gap-sm">
+                <div id="fasting-reduce-options" class="fasting-controls__extend-toolbar fd-grid fd-gap-card-section">
                     <fd-ui-button
                         type="button"
                         class="fasting-controls__protocol-action"

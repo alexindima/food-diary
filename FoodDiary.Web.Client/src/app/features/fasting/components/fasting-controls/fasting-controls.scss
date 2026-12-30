@@ -16,7 +16,7 @@ fd-fasting-active-basic-controls {
 }
 
 .fasting-controls {
-    padding: var(--fd-space-md) 0;
+    padding: var(--fd-space-card-group-gap) 0;
     width: 100%;
 
     .fasting-controls-host--setup & {
@@ -25,20 +25,20 @@ fd-fasting-active-basic-controls {
         width: min(100%, 720px);
         height: 100%;
         padding: 0;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
 
     .fasting-controls-host--page-summary & {
         align-items: center;
         padding: 0;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     .fasting-controls-host--dialog & {
         align-items: stretch;
         width: min(100%, 760px);
         margin-inline: auto;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
         padding: 0;
     }
 
@@ -46,7 +46,7 @@ fd-fasting-active-basic-controls {
         width: 100%;
 
         .fasting-controls-host--setup & {
-            margin-bottom: var(--fd-space-sm);
+            margin-bottom: var(--fd-space-card-section-gap);
         }
     }
 
@@ -58,8 +58,8 @@ fd-fasting-active-basic-controls {
     &__protocol-row {
         display: flex;
         align-items: center;
-        column-gap: var(--fd-space-xs);
-        row-gap: var(--fd-space-sm);
+        column-gap: var(--fd-space-card-item-gap);
+        row-gap: var(--fd-space-card-section-gap);
         width: 100%;
         flex-wrap: wrap;
 
@@ -84,7 +84,7 @@ fd-fasting-active-basic-controls {
 
         .fasting-controls-host--setup & {
             align-items: stretch;
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
         }
 
         .fasting-controls-host--page-summary & {
@@ -107,8 +107,9 @@ fd-fasting-active-basic-controls {
     }
 
     &__mode-description {
+        --notice-offset: calc(0px - var(--fd-space-card-item-gap));
         max-width: 620px;
-        margin: calc(var(--fd-space-xs) * -1) 0 0;
+        margin: var(--notice-offset) 0 0;
         color: var(--fd-color-text-muted);
         text-align: left;
     }
@@ -116,9 +117,9 @@ fd-fasting-active-basic-controls {
     &__selection-summary {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         width: 100%;
-        padding: var(--fd-space-sm) var(--fd-space-md);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-panel);
         background: color-mix(in srgb, var(--fd-color-primary-500) 8%, var(--fd-bg-surface-raised));
@@ -193,8 +194,8 @@ fd-fasting-active-basic-controls {
 
     &__plan {
         flex-wrap: wrap;
-        row-gap: var(--fd-space-xxs);
-        padding: 0 var(--fd-space-xs) var(--fd-space-md);
+        row-gap: var(--fd-space-card-inline-gap);
+        padding: 0 var(--fd-space-card-item-gap) var(--fd-space-card-group-gap);
         color: var(--fd-color-text-strong);
 
         fd-ui-icon {
@@ -212,7 +213,7 @@ fd-fasting-active-basic-controls {
     &__cycle-action {
         display: block;
         border-top: var(--fd-border-muted);
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
 
         &:last-child {
             padding-bottom: 0;
@@ -220,12 +221,12 @@ fd-fasting-active-basic-controls {
     }
 
     &__cycle-action {
-        --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-padding-x: var(--fd-space-card-item-gap);
     }
 
     &__cycle-row {
         width: 100%;
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
         text-align: start;
         color: var(--fd-color-text-strong);
 
@@ -242,10 +243,10 @@ fd-fasting-active-basic-controls {
     &__extend-panel-header {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         width: 100%;
         min-height: var(--fd-size-control-touch);
-        padding: var(--fd-space-xs);
+        padding: var(--fd-space-card-item-gap);
         border: 0;
         border-radius: var(--fd-radius-sm);
         color: var(--fd-color-text-strong);
@@ -284,7 +285,7 @@ fd-fasting-active-basic-controls {
     &__extend-toolbar {
         grid-template-columns: max-content minmax(0, 1fr);
         align-items: center;
-        padding: var(--fd-space-sm) var(--fd-space-xs) var(--fd-space-xxs);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
     }
 
     &__preview {
@@ -298,8 +299,8 @@ fd-fasting-active-basic-controls {
         display: grid;
         align-items: center;
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: var(--fd-space-sm);
-        padding: var(--fd-space-sm) var(--fd-space-xs) var(--fd-space-xs);
+        gap: var(--fd-space-card-section-gap);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap) var(--fd-space-card-item-gap);
 
         .fasting-controls__preview {
             grid-column: 1 / -1;
@@ -307,12 +308,12 @@ fd-fasting-active-basic-controls {
     }
 
     &__actions {
-        padding: var(--fd-space-md) 0;
+        padding: var(--fd-space-card-group-gap) 0;
         width: 100%;
         justify-content: center;
 
         .fasting-controls-host--setup & {
-            margin-top: var(--fd-space-xs);
+            margin-top: var(--fd-space-card-item-gap);
             padding-bottom: 0;
             justify-content: flex-start;
         }
@@ -320,7 +321,7 @@ fd-fasting-active-basic-controls {
         .fasting-controls-host--dialog & {
             justify-content: flex-end;
             margin-top: 0;
-            padding-top: var(--fd-space-md);
+            padding-top: var(--fd-space-card-group-gap);
             border-top: var(--fd-border-muted);
         }
     }
@@ -346,7 +347,7 @@ fd-fasting-active-basic-controls {
 
     .fasting-controls__plan-value {
         flex-basis: 100%;
-        margin-inline-start: calc(var(--fd-size-icon-md) + var(--fd-space-sm));
+        margin-inline-start: calc(var(--fd-size-icon-md) + var(--fd-space-card-section-gap));
     }
 }
 

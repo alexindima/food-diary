@@ -37,6 +37,7 @@ import type { IntermittentFastingProtocol } from '../../models/fasting-start-int
 import { FastingPageComponent } from './fasting-page';
 
 const SESSION_CHECK_INS_BEYOND_PAGE_SIZE = 6;
+const WEEK_DAYS = 7;
 const DEFAULT_SESSION_HOURS = 16;
 const DEFAULT_EXTEND_HOURS = 24;
 const DEFAULT_REDUCE_HOURS = 4;
@@ -68,7 +69,9 @@ describe('FastingPageComponent rendered workflow', () => {
         facade.isLoading.set(true);
         fixture.detectChanges();
 
-        expect(pageHost().querySelector('.fasting__skeleton-grid')).not.toBeNull();
+        const placeholders = pageHost().querySelectorAll('fd-page-skeleton [data-skeleton]');
+        expect(Array.from(placeholders, item => item.getAttribute('data-skeleton'))).toEqual(['timer', 'week', 'history']);
+        expect(pageHost().querySelectorAll('fd-page-skeleton .ring')).toHaveLength(WEEK_DAYS);
         expect(pageHost().querySelector('fd-fasting-redesign-preview')).toBeNull();
 
         facade.isLoading.set(false);
@@ -76,7 +79,7 @@ describe('FastingPageComponent rendered workflow', () => {
         pageButton('FASTING.START_FAST').click();
         pageButton('FASTING.REDESIGN.CHANGE_PROTOCOL').click();
 
-        expect(pageHost().querySelector('.fasting__skeleton-grid')).toBeNull();
+        expect(pageHost().querySelector('fd-page-skeleton')).toBeNull();
         expect(facade.startFasting).toHaveBeenCalledOnce();
         expect(dialogService.open.mock.lastCall).toMatchObject([FastingProtocolDialogComponent, { data: { plan: DEFAULT_FASTING_PLAN } }]);
     });

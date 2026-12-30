@@ -1,5 +1,5 @@
 <fd-ui-dialog-shell size="sm" [title]="data.title">
-    <div class="fd-stack fd-gap-md">
+    <div class="fd-stack fd-gap-card-group">
         @if (schedule(); as preview) {
             <fd-fasting-schedule-summary [schedule]="preview" />
             @if (data.preview?.plan.mode === 'extended') {

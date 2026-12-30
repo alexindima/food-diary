@@ -1,6 +1,6 @@
 @let plan = draft();
 <fd-ui-dialog-shell size="lg" bodyScrollInset="edge" [title]="title() | translate">
-    <div fdUiDialogHeader class="wizard__header fd-row fd-align-center fd-gap-xs">
+    <div fdUiDialogHeader class="wizard__header fd-row fd-align-center fd-gap-card-item">
         <h2 #heading class="fd-ui-section-title" tabindex="-1">{{ title() | translate }}</h2>
         <span class="wizard__step fd-ui-caption">{{ 'FASTING.WIZARD.STEP' | translate: { step: step() } }}</span>
         <fd-ui-button
@@ -15,13 +15,13 @@
     @if (editing()) {
         <div class="wizard__grid" [class.wizard__grid--cycle]="plan.mode === 'cyclic'">
             <fd-fasting-schedule-dial [plan]="plan" [start]="start()" [timeZone]="timeZone()" />
-            <div class="wizard__settings fd-stack fd-gap-md">
+            <div class="wizard__settings fd-stack fd-gap-card-group">
                 @if (plan.mode !== 'cyclic') {
                     <fd-fasting-presets [plan]="plan" [custom]="custom()[plan.mode]" (selected)="selectPreset($event)" />
                 }
                 @for (field of fields(); track field.key) {
                     @let label = field.title | translate;
-                    <div class="fd-row fd-align-center fd-justify-between fd-gap-xs fd-ui-body-sm">
+                    <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item fd-ui-body-sm">
                         <span>{{ label }}</span>
                         <div class="wizard__stepper">
                             <fd-ui-button
@@ -52,17 +52,19 @@
             </div>
         </div>
     } @else {
-        <fd-fasting-mode-cards [plan]="plan" [selectedMode]="selectedMode" (chosen)="choose($event)" />
+        <div class="wizard__modes">
+            <fd-fasting-mode-cards [plan]="plan" [selectedMode]="selectedMode" (chosen)="choose($event)" />
+        </div>
     }
     @if (editing()) {
-        <div fdUiDialogFooter class="wizard__footer fd-stack fd-gap-sm">
+        <div fdUiDialogFooter class="wizard__footer fd-stack fd-gap-card-section">
             @if (plan.mode !== 'intermittent') {
-                <div class="wizard__warning fd-row fd-gap-xs fd-ui-body-sm">
+                <div class="wizard__warning fd-row fd-gap-card-item fd-ui-body-sm">
                     <fd-ui-icon name="info_outline" aria-hidden="true" />
                     {{ 'FASTING.WIZARD.WARNING' | translate }}
                 </div>
             }
-            <div class="wizard__actions fd-row fd-gap-sm">
+            <div class="wizard__actions fd-row fd-gap-card-section">
                 <fd-ui-button fill="text" icon="arrow_back" [ariaLabel]="'FASTING.WIZARD.BACK' | translate" (click)="back()">
                     <span class="wizard__back-label">{{ 'FASTING.WIZARD.BACK' | translate }}</span>
                 </fd-ui-button>

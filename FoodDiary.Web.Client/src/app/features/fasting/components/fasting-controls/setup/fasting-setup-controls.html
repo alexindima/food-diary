@@ -1,4 +1,4 @@
-<div class="fasting-controls__mode-switch fd-row fd-wrap fd-justify-center fd-gap-xs">
+<div class="fasting-controls__mode-switch fd-row fd-wrap fd-justify-center fd-gap-card-item">
     <fd-ui-segmented-toggle
         class="fasting-controls__segmented-toggle"
         [options]="modeOptions()"
@@ -35,7 +35,7 @@
 } @else {
     @let intermittent = selectedMode() === 'intermittent';
     @let groupLabel = intermittent ? 'FASTING.INTERMITTENT_GROUP' : 'FASTING.EXTENDED_GROUP';
-    <div class="fasting-controls__protocol-group fd-stack fd-align-center fd-gap-xs">
+    <div class="fasting-controls__protocol-group fd-stack fd-align-center fd-gap-card-item">
         <div class="fasting-controls__protocol-group-title fd-ui-overline">{{ groupLabel | translate }}</div>
         <div class="fasting-controls__protocol-row" [class.fasting-controls__protocol-row--inline-custom]="inlineCustomControls()">
             <fd-ui-segmented-toggle
@@ -52,7 +52,7 @@
             />
 
             @if (intermittent && selectedProtocol() === 'CustomIntermittent') {
-                <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-xs">
+                <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-card-item">
                     <div class="fasting-controls__custom-input fasting-controls__custom-input--inline">
                         <fd-ui-input
                             type="number"
@@ -68,7 +68,7 @@
                     </div>
                 </div>
             } @else if (!intermittent && selectedProtocol() === 'Custom') {
-                <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-xs">
+                <div class="fasting-controls__custom-intermittent fd-row fd-align-center fd-gap-card-item">
                     <div class="fasting-controls__custom-input fasting-controls__custom-input--inline">
                         <fd-ui-input
                             type="number"

@@ -1,13 +1,14 @@
+@use 'fasting-layout' as layout;
+
 :host {
     display: block;
 }
 .fasting-redesign {
     &__timeline {
         display: flex;
-        height: 0.55rem;
+        @include layout.timeline;
         border-radius: var(--fd-radius-lg);
         background: color-mix(in srgb, var(--fd-color-text-muted) 16%, transparent);
-        margin: 0.8rem 0 0.65rem;
         &.window {
             background: var(--food);
             overflow: hidden;
@@ -27,17 +28,17 @@ button {
     color: inherit;
     font-family: inherit;
     font-size: inherit;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     border-radius: var(--fd-radius-sm);
 }
 .strip {
-    padding: var(--fd-space-sm) var(--inset) var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 }
 .labels {
     display: flex;
     justify-content: space-between;
-    gap: var(--fd-space-xs);
-    font-size: calc(var(--fd-font-size-base) * 0.875);
+    gap: var(--fd-space-card-item-gap);
+    @include layout.strip-labels;
     align-items: center;
     position: relative;
     > :last-child {
@@ -51,7 +52,7 @@ button {
     border-radius: 50%;
     width: 0.55rem;
     height: 0.55rem;
-    margin-right: var(--fd-space-xs);
+    margin-right: var(--fd-space-card-item-gap);
     background: var(--fast);
 }
 .food-dot::before {
@@ -92,15 +93,7 @@ button {
     background: var(--fd-bg-surface-raised);
 }
 @container fasting (max-width:680px) {
-    .labels {
-        font-size: calc(var(--fd-font-size-base) * 0.8);
-    }
     .mid {
         display: none;
-    }
-}
-@container fasting (max-width:305px) {
-    .labels {
-        font-size: calc(var(--fd-font-size-base) * 0.75);
     }
 }

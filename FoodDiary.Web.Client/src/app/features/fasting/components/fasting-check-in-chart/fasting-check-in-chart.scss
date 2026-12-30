@@ -3,17 +3,17 @@
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
 }
 
 fd-ui-line-chart {
     --fd-line-chart-height: clamp(7rem, 25cqi, 9rem);
-    --fd-line-chart-x-axis-label-offset: var(--fd-space-xs);
+    --fd-line-chart-x-axis-label-offset: var(--fd-space-card-item-gap);
 }
 
 fd-ui-chart-legend {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 }

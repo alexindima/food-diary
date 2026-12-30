@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 289,
+    "componentsWithoutDirectSpecs": 290,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -5275,6 +5275,19 @@
           "type": "FastingMode"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "FastingPageSkeletonComponent",
+      "selector": "fd-fasting-page-skeleton",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {

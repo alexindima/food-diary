@@ -1,9 +1,7 @@
-@use 'variables' as variables;
-
 :host {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-page-card-gap);
 }
 
 .mode-card {
@@ -55,7 +53,7 @@
 
 .mode-card__body {
     flex: 1;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 }
 
 .mode-card__sample,
@@ -66,23 +64,22 @@
 
 .mode-card__sample {
     margin-top: auto;
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
     flex-wrap: wrap;
 }
 
 .mode-card__selected {
     position: absolute;
-    inset-block-start: var(--fd-space-xs);
-    inset-inline-end: var(--fd-space-xs);
-    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    inset-block-start: var(--fd-space-card-item-gap);
+    inset-inline-end: var(--fd-space-card-item-gap);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     background: var(--fd-bg-surface-raised);
     border-radius: var(--fd-radius-badge);
 }
 
-@media #{variables.$media-phone} {
+@container fasting-modes (width < 42rem) {
     :host {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-sm);
     }
 
     .mode-card {
@@ -96,15 +93,14 @@
     }
 
     .mode-card__body {
-        padding: var(--fd-space-sm);
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     .mode-card__selected {
         inset-inline: auto;
-        inset-block: auto var(--fd-space-xxs);
+        inset-block: auto var(--fd-space-card-inline-gap);
         left: 15%;
         transform: translateX(-50%);
-        padding: var(--fd-space-micro) var(--fd-space-xxs);
+        padding: var(--fd-space-card-tight-gap) var(--fd-space-card-inline-gap);
     }
 }

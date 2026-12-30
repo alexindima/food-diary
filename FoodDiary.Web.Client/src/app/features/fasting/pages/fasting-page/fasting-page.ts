@@ -13,8 +13,6 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { FastingPanoramaComponent } from '../../../../components/shared/fasting-panorama/fasting-panorama';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
-import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { connectDevelopmentScreen } from '../../../../shared/development/development-tools';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
@@ -79,6 +77,7 @@ import { DEFAULT_FASTING_PLAN, type FastingPlanSelection, isFastingPlan, planFro
 import { cyclicDayView, fastingEndKeys, isFastingEndedEarly } from '../../lib/fasting-session-state';
 import { fastingMinute, fastingStartIssue } from '../../lib/fasting-time';
 import { FASTING_TOUR } from '../fasting-page-lib/fasting-tour';
+import { FastingPageSkeletonComponent } from './fasting-page-skeleton';
 
 @Component({
     selector: 'fd-fasting-page',
@@ -90,9 +89,8 @@ import { FASTING_TOUR } from '../fasting-page-lib/fasting-tour';
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
-        SkeletonComponent,
         FastingPanoramaComponent,
-        PageSkeletonComponent,
+        FastingPageSkeletonComponent,
         FastingModeCardsComponent,
         FastingRedesignPreviewComponent,
     ],

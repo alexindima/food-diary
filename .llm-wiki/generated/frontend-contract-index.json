@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 742,
-    "componentsWithoutDirectSpecs": 289,
+    "components": 743,
+    "componentsWithoutDirectSpecs": 290,
     "inputs": 2543,
     "outputs": 814,
     "apiCalls": 384,
     "templatesWithTranslations": 559,
     "translationKeys": 3025,
-    "consumerEdges": 2100,
-    "consumedComponents": 526,
+    "consumerEdges": 2101,
+    "consumedComponents": 527,
     "unconsumedComponents": 215
   },
   "components": [
@@ -7170,6 +7170,19 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.spec.ts"
+    },
+    {
+      "class": "FastingPageSkeletonComponent",
+      "selector": "fd-fasting-page-skeleton",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "FastingPresetsComponent",
@@ -42313,6 +42326,16 @@
       ]
     },
     {
+      "component": "FastingPageSkeletonComponent",
+      "selector": "fd-fasting-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
       "component": "FastingPanoramaComponent",
       "selector": "fd-fasting-panorama",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
@@ -65805,7 +65828,7 @@
       "selector": "fd-page-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -68191,8 +68214,8 @@
       "selector": "fd-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
-      "occurrences": 8,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.html",
+      "occurrences": 20,
       "inputsUsed": [
         "height",
         "variant",

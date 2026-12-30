@@ -3,14 +3,14 @@
 }
 
 .month + .month {
-    margin-top: var(--fd-space-lg);
+    margin-top: var(--fd-space-card-wide-gap);
 }
 
 .month h3 {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
-    margin: 0 0 var(--fd-space-xxs);
+    gap: var(--fd-space-card-section-gap);
+    margin: 0 0 var(--fd-space-card-inline-gap);
     font-weight: var(--fd-font-weight-semibold);
     color: var(--fd-color-text-muted);
     span::first-letter {
@@ -28,9 +28,9 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     width: 100%;
-    padding: var(--fd-space-sm) var(--fd-space-xs);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
     border: 0;
     border-radius: var(--fd-radius-md);
     text-align: start;
@@ -81,7 +81,7 @@
 .result {
     display: grid;
     align-self: start;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     min-width: 0;
 }
 
@@ -90,18 +90,18 @@ time {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    column-gap: var(--fd-space-xs);
+    column-gap: var(--fd-space-card-item-gap);
 }
 
 .when {
     align-items: center;
-    column-gap: var(--fd-space-sm);
+    column-gap: var(--fd-space-card-section-gap);
 }
 
 .plan {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--fd-space-md);
+    column-gap: var(--fd-space-card-group-gap);
     overflow: clip;
 }
 
@@ -111,21 +111,22 @@ time {
 
 // The separator stays in the gap and disappears when the protocol wraps.
 .separator {
+    --separator-offset: 100%;
     position: absolute;
-    inset-inline-end: 100%;
-    width: var(--fd-space-md);
+    inset-inline-end: var(--separator-offset);
+    width: var(--fd-space-card-group-gap);
     text-align: center;
 }
 
 fd-ui-empty-state {
-    --fd-space-empty-state-padding: var(--fd-space-md);
+    --fd-space-empty-state-padding: var(--fd-space-card-group-gap);
     --fd-bg-surface-elevated: var(--fd-bg-brand-tint);
 }
 
 .check-ins:not([hidden]) {
     display: inline-flex;
     align-items: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     color: var(--fd-color-primary-600);
 }
 
@@ -167,7 +168,7 @@ fd-ui-empty-state {
 
 @container (width < 480px) {
     .fasting-history-dialog__row {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         font-size: var(--fd-text-caption-size);
         strong {
             font-size: var(--fd-text-body-sm-size);

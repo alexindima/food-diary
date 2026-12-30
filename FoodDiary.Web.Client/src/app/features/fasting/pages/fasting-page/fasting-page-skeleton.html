@@ -1,0 +1,54 @@
+<fd-page-skeleton>
+    <div class="fd-stack fd-gap-page-card">
+        <div class="placeholder" data-skeleton="timer">
+            <div class="landscape">
+                <div class="fd-stack fd-gap-card-item">
+                    <div class="caption"><fd-skeleton width="9rem" height="1em" /></div>
+                    <div class="clock"><fd-skeleton width="4em" height="1em" /></div>
+                    <div class="caption"><fd-skeleton width="min(85%, 16rem)" height="1em" /></div>
+                    <div class="caption"><fd-skeleton width="min(80%, 14rem)" height="1em" /></div>
+                </div>
+                <div class="actions">
+                    @for (action of [1, 2]; track action) {
+                        <fd-skeleton height="var(--action-height)" variant="rect" />
+                    }
+                </div>
+            </div>
+            <div class="strip">
+                <div class="labels"><fd-skeleton height="1em" /><fd-skeleton height="1em" /></div>
+                <div class="timeline"><fd-skeleton height="100%" /></div>
+                <div class="labels"><fd-skeleton height="1em" /><fd-skeleton height="1em" /></div>
+            </div>
+        </div>
+        <div class="lower-grid">
+            <div class="placeholder panel" data-skeleton="week">
+                <div class="heading"><fd-skeleton width="8rem" /></div>
+                <div class="week">
+                    @for (day of [1, 2, 3, 4, 5, 6, 7]; track day) {
+                        <div class="day">
+                            <div class="label"><fd-skeleton width="1.25rem" height="1em" /></div>
+                            <div class="ring"><fd-skeleton height="100%" variant="circle" /></div>
+                            <div class="label duration"><fd-skeleton width="1.5rem" height="1em" /></div>
+                        </div>
+                    }
+                </div>
+                <div class="summary">
+                    @for (stat of [1, 2, 3]; track stat) {
+                        <div class="fd-stack fd-gap-card-inline">
+                            <div class="label"><fd-skeleton width="70%" height="1em" /></div>
+                            <div class="label value"><fd-skeleton width="35%" height="1em" /></div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="placeholder panel" data-skeleton="history">
+                <div class="heading history-heading"><fd-skeleton /><fd-skeleton /></div>
+                <div>
+                    @for (entry of [1, 2, 3]; track entry) {
+                        <div class="history-row"><fd-skeleton height="2rem" /><fd-skeleton /></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</fd-page-skeleton>

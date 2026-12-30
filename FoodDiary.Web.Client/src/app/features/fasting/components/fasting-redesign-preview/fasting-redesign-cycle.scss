@@ -2,8 +2,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: var(--fd-space-sm);
-    row-gap: var(--fd-space-xxs);
+    column-gap: var(--fd-space-card-section-gap);
+    row-gap: var(--fd-space-card-inline-gap);
     inline-size: 100%;
 }
 .eating {
@@ -15,7 +15,7 @@ ol {
     padding: 0;
     margin: 0;
     list-style: none;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 }
 li {
     display: grid;
@@ -38,10 +38,10 @@ li {
     li {
         inline-size: 0;
         flex: 1 1 0;
-        block-size: var(--fd-space-xs);
+        block-size: var(--fd-space-card-item-gap);
         background: color-mix(in srgb, currentColor 28%, var(--fd-bg-surface-raised));
         &[aria-current] {
-            block-size: var(--fd-space-md);
+            block-size: var(--fd-space-card-group-gap);
             background: currentColor;
         }
     }

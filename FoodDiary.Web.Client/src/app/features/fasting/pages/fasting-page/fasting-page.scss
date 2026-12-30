@@ -1,32 +1,19 @@
-.fasting__skeleton-grid {
-    display: grid;
-    gap: var(--fd-space-page-card-gap);
-    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+.mode-selection {
+    container: fasting-modes / inline-size;
 }
-.placeholder,
+
 .welcome {
     background: var(--fd-bg-surface-raised);
     border: var(--fd-border-muted);
     border-radius: var(--fd-radius-card);
     box-shadow: var(--fd-shadow-sm);
     overflow: hidden;
-}
-.placeholder {
-    display: grid;
-    gap: var(--fd-space-md);
-    padding: var(--fd-space-lg);
-}
-.hero-skeleton {
-    grid-column: 1/-1;
-    min-height: 18.5rem;
-}
-.welcome {
     position: relative;
     isolation: isolate;
     display: flex;
     align-items: center;
     min-height: 9.75rem;
-    padding: var(--fd-space-xl);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     > div {
         position: relative;
         max-width: min(52%, 27rem);
@@ -36,7 +23,7 @@
         margin: 0;
     }
     p {
-        margin-top: var(--fd-space-xs);
+        margin-top: var(--fd-space-card-item-gap);
         color: var(--fd-color-text-muted);
         line-height: 1.5;
     }
@@ -51,18 +38,14 @@
         z-index: -1;
     }
 }
-@media (max-width: 760px) {
-    .fasting__skeleton-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .hero-skeleton {
-        min-height: 20rem;
-    }
+
+@container fasting-modes (width < 42rem) {
     .welcome {
+        --welcome-scenery: 5rem;
         align-items: flex-start;
-        padding: var(--fd-space-md) var(--fd-space-md) 5rem;
+        padding-bottom: var(--welcome-scenery);
         &::before {
-            background: linear-gradient(var(--fd-bg-surface-raised) 20%, transparent);
+            background: linear-gradient(var(--fd-bg-surface-raised) 49%, transparent 90%);
         }
         > div {
             max-width: none;
