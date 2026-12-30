@@ -3,6 +3,7 @@
 }
 
 summary {
+    min-block-size: var(--fd-size-control-touch);
     cursor: pointer;
     list-style: none;
 
@@ -38,7 +39,7 @@ details[open] .chevron {
     background: var(--fd-bg-brand-tint);
     border-radius: var(--fd-radius-sm);
     color: var(--fd-color-primary-700);
-    padding: var(--fd-space-xxs) var(--fd-space-sm);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-section-gap);
     font-size: var(--fd-text-caption-size);
     font-variant-numeric: tabular-nums;
 }

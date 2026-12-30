@@ -1,4 +1,4 @@
-<div class="fd-row fd-wrap fd-justify-between fd-gap-xs">
+<div class="fd-row fd-wrap fd-justify-between fd-gap-card-item">
     <strong>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_TITLE' | translate }}</strong>
     <fd-ui-button
         class="edit"
@@ -39,7 +39,7 @@
             </fd-ui-button>
         }
     </div>
-    <div class="user-manage__notifications-reminders fd-grid fd-gap-sm">
+    <div class="user-manage__notifications-reminders fd-grid fd-gap-card-section">
         <fd-ui-input
             type="number"
             [formField]="fields.first"
@@ -58,7 +58,7 @@
     @if (errorKey(); as message) {
         <p role="alert">{{ message | translate: { max: maxHours } }}</p>
     }
-    <div class="actions fd-row fd-wrap fd-gap-xs fd-justify-end">
+    <div class="actions fd-row fd-wrap fd-gap-card-item fd-justify-end">
         <fd-ui-button
             type="button"
             fill="text"

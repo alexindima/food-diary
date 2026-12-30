@@ -1,4 +1,4 @@
-<div class="permissions__header fd-row fd-gap-xs">
+<div class="permissions__header fd-row fd-gap-card-item">
     <strong>{{ 'USER_MANAGE.DIETOLOGIST_PERMISSIONS_TITLE' | translate }}</strong>
     <span class="permissions__saved" role="status">
         @if (saved()) {
@@ -10,7 +10,7 @@
     </span>
 </div>
 @if (inviting()) {
-    <div role="group" class="fd-row fd-wrap fd-gap-xs" [attr.aria-label]="'USER_MANAGE.DIETOLOGIST_PERMISSIONS_TITLE' | translate">
+    <div role="group" class="fd-row fd-wrap fd-gap-card-item" [attr.aria-label]="'USER_MANAGE.DIETOLOGIST_PERMISSIONS_TITLE' | translate">
         @for (preset of presets(); track preset.value) {
             <fd-ui-button
                 size="sm"
@@ -30,7 +30,7 @@
     @let label = permission.labelKey | translate;
     <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- fd-ui-switch nests a native labelable button inside this label. -->
     <label
-        class="permissions__row fd-grid fd-align-center fd-gap-sm fd-ui-body-xs"
+        class="permissions__row fd-grid fd-align-center fd-gap-card-section fd-ui-body-xs"
         [class.permissions__row--disabled]="isSavingDietologist()"
         [attr.data-permission]="permission.controlName"
     >

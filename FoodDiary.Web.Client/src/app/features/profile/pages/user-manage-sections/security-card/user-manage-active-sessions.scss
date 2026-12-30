@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 .user-manage {
     &__sessions {
         --fd-button-font-size: var(--fd-text-caption-size);
@@ -6,7 +8,11 @@
     &__session {
         align-items: center;
         grid-template-columns: minmax(0, 1fr) auto;
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
+
+        @media #{variables.$media-phone} {
+            padding-block: var(--fd-space-card-compact-gap);
+        }
 
         + .user-manage__session {
             border-block-start: var(--fd-border-muted);
@@ -42,19 +48,19 @@
     }
 
     &__session-details {
-        margin-block-start: var(--fd-space-xs);
-        padding-inline-start: calc(var(--fd-size-icon-md) + var(--fd-space-sm));
+        margin-block-start: var(--fd-space-card-item-gap);
+        padding-inline-start: calc(var(--fd-size-icon-md) + var(--fd-space-card-section-gap));
         overflow-wrap: anywhere;
     }
 
     &__session-footer {
-        padding-block-start: var(--fd-space-xs);
+        padding-block-start: var(--fd-space-card-item-gap);
         border-block-start: var(--fd-border-muted);
     }
 
     &__session-confirm {
-        margin-block-start: var(--fd-space-xs);
-        padding: var(--fd-space-sm);
+        margin-block-start: var(--fd-space-card-item-gap);
+        padding: var(--fd-space-card-padding-y);
         background: var(--fd-bg-surface-muted);
         border-radius: var(--fd-radius-md);
         overflow-wrap: anywhere;

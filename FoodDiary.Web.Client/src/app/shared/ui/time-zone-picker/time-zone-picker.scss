@@ -1,8 +1,8 @@
 :host {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xs);
-    padding-block: var(--fd-space-xs) var(--fd-space-md);
+    gap: var(--fd-space-card-item-gap);
+    padding-block: var(--fd-space-card-item-gap) var(--fd-space-card-padding-y);
     border-block-start: var(--fd-border-default);
     color: var(--fd-color-text);
     font-size: var(--fd-text-body-sm-size);
@@ -12,7 +12,7 @@
     &__heading,
     &__hint {
         display: flex;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         align-items: center;
     }
 
@@ -42,11 +42,11 @@
         box-sizing: border-box;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto auto;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         align-items: center;
         width: 100%;
         min-height: var(--fd-size-control-touch);
-        padding: var(--fd-space-xs) var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
         border: none;
         border-radius: var(--fd-radius-button);
         background: transparent;
@@ -101,12 +101,12 @@
     &__panel {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         font-size: var(--fd-text-body-sm-size);
     }
 
     &__empty {
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-compact-gap);
     }
 
     &__list {

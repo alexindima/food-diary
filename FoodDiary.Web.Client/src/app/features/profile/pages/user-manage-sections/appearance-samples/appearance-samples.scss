@@ -2,7 +2,7 @@
     --sample-height: 32px;
     display: block;
     container-type: inline-size;
-    padding-block-end: var(--fd-space-md);
+    padding-block-end: var(--fd-space-card-padding-y);
     border-block-start: var(--fd-border-default);
     color: var(--fd-color-text);
     font-size: var(--fd-text-body-sm-size);
@@ -10,8 +10,8 @@
 .samples {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--fd-space-xs);
-    margin-block-start: var(--fd-space-md);
+    gap: var(--fd-space-card-item-gap);
+    margin-block-start: var(--fd-space-card-padding-y);
     strong {
         grid-column: 1 / -1;
         font-weight: var(--fd-font-weight-semibold);
@@ -23,8 +23,8 @@ button {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--fd-space-xxs);
-    padding: var(--fd-space-xxs) var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     background: transparent;
     border: var(--fd-border-width) solid var(--fd-color-border-strong);
     border-radius: var(--fd-radius-button);
@@ -53,17 +53,17 @@ button {
     }
     fd-ui-icon {
         position: absolute;
-        inset-block-start: var(--fd-space-xs);
-        inset-inline-end: var(--fd-space-xs);
+        inset-block-start: var(--fd-space-card-item-gap);
+        inset-inline-end: var(--fd-space-card-item-gap);
         display: grid;
         place-items: center;
-        width: 20px;
-        height: 20px;
+        width: var(--fd-size-icon-md);
+        height: var(--fd-size-icon-md);
         background: var(--fd-color-primary-600);
         color: var(--fd-color-on-primary);
         border-radius: 50%;
-        outline: 2px solid var(--fd-bg-surface-raised);
-        font-size: var(--fd-text-body-sm-size);
+        outline: var(--fd-border-width-strong) solid var(--fd-bg-surface-raised);
+        font-size: var(--fd-size-icon-xs);
     }
     &[aria-pressed='false'] fd-ui-icon {
         display: none;
@@ -74,19 +74,21 @@ fd-appearance-landscape,
     width: 100%;
     height: 60px;
     overflow: hidden;
-    border-radius: max(var(--fd-radius-button) - var(--fd-space-xxs), var(--fd-radius-sm));
+    border-radius: max(var(--fd-radius-button) - var(--fd-space-card-inline-gap), var(--fd-radius-sm));
 }
 .samples--styles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     button {
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-compact-gap);
         flex-direction: row;
         justify-content: flex-start;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-compact-gap);
     }
-    fd-ui-icon {
-        inset-block-start: calc(50% - 10px);
-        inset-inline-end: var(--fd-space-sm);
+    @container (width > 455px) {
+        fd-ui-icon {
+            inset-block: 0;
+            margin-block: auto;
+        }
     }
 }
 
@@ -99,8 +101,8 @@ fd-appearance-landscape,
     display: grid;
     grid-template-columns: 12px 1fr;
     align-items: center;
-    gap: var(--fd-space-xxs);
-    padding: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+    gap: var(--fd-space-card-inline-gap);
+    padding: var(--fd-space-card-action-gap);
     background: var(--fd-bg-surface-raised);
     color: var(--fd-color-primary-600);
     border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
@@ -149,8 +151,8 @@ fd-appearance-landscape,
         height: var(--sample-height);
         display: grid;
         align-content: center;
-        gap: var(--fd-space-xxs);
-        padding-inline: var(--fd-space-xs);
+        gap: var(--fd-space-card-inline-gap);
+        padding-inline: var(--fd-space-card-item-gap);
         border-radius: var(--fd-radius-sm);
         border: var(--fd-border-default);
         background: var(--fd-bg-surface-raised);
@@ -181,45 +183,39 @@ fd-appearance-landscape,
 }
 p {
     display: flex;
-    gap: var(--fd-space-xxs);
-    margin: var(--fd-space-sm) 0 0;
+    gap: var(--fd-space-card-inline-gap);
+    margin: var(--fd-space-card-compact-gap) 0 0;
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
 }
 @container (max-width: 455px) {
     .samples {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     button {
         font-size: var(--fd-text-caption-size);
-    }
-    .samples button fd-ui-icon {
-        inset-inline-end: 6px;
-        inset-block-start: 6px;
-        width: 17px;
-        height: 17px;
     }
     fd-appearance-landscape {
         height: 50px;
     }
     .samples--styles button {
         flex-direction: column;
-        gap: var(--fd-space-xxs);
-        padding: var(--fd-space-xs) var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
     }
     .window {
         width: 46px;
         height: var(--sample-height);
-        padding: var(--fd-space-xxs);
+        padding: var(--fd-space-card-inline-gap);
     }
 }
 @container (max-width: 280px) {
     button {
         font-size: var(--fd-text-helper-size);
-        padding-inline: var(--fd-space-micro);
+        padding-inline: var(--fd-space-card-tight-gap);
     }
     .samples--styles .window {
-        margin-inline-end: var(--fd-space-sm);
+        margin-inline-end: var(--fd-space-card-section-gap);
     }
 }

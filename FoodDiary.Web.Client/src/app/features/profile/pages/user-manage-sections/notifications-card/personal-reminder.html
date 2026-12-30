@@ -43,7 +43,7 @@
 </div>
 @if (editing()) {
     <div class="editor" [attr.id]="editorId()">
-        <div class="fd-row fd-wrap fd-justify-between fd-gap-xs">
+        <div class="fd-row fd-wrap fd-justify-between fd-gap-card-item">
             <strong>{{ text.frequency | translate }}</strong>
             <span class="fd-ui-text-muted">{{ zone() }}</span>
         </div>
@@ -66,7 +66,7 @@
                 <span>{{ text.sample | translate }}</span>
             </div>
         </div>
-        <div class="fd-row fd-wrap fd-gap-xs fd-justify-end">
+        <div class="fd-row fd-wrap fd-gap-card-item fd-justify-end">
             <fd-ui-button
                 type="button"
                 fill="text"

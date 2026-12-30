@@ -3614,11 +3614,14 @@ async function mockProfileGoalsAsync(page: Page): Promise<unknown[]> {
     return writes;
 }
 
-for (const viewport of [
+const PROFILE_VIEWPORTS = [
     { width: 320, height: 720 },
     { width: 390, height: 844 },
     { width: 1440, height: 1000 },
-]) {
+] as const;
+const PROFILE_DESKTOP_MIN_WIDTH = 768;
+
+for (const viewport of PROFILE_VIEWPORTS) {
     test(`keeps the profile metrics card stable while cancelling and saving goals at ${viewport.width}px`, async ({ page }) => {
         await page.setViewportSize(viewport);
         const writes = await mockProfileGoalsAsync(page);
@@ -3820,6 +3823,41 @@ async function observeMetricHeightDraftAsync(height: Locator): Promise<void> {
             },
             { capture: true, once: true },
         );
+    });
+}
+
+for (const uiStyle of ['modern', 'classic'] as const) {
+    test(`keeps ${uiStyle} profile settings aligned when a section opens`, async ({ page }) => {
+        const user = { ...createUser(), uiStyle };
+        const session = await installClientAuthApiAsync(page, user);
+        session.authenticated = true;
+        await page.route('**/api/v1/users/overview', async route => {
+            await route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), { ...createUserOverview(), user }));
+        });
+        await page.goto('/profile');
+        const viewport = page.locator('.fd-root__viewport');
+        const appearance = page.locator('[data-profile-settings="appearance"]');
+        const summary = appearance.locator('summary');
+        await expect(summary).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+        await page.evaluate(async () => document.fonts.ready.then(() => {}));
+
+        for (const size of PROFILE_VIEWPORTS) {
+            await page.setViewportSize(size);
+            await expect(viewport).toHaveCSS('scrollbar-gutter', size.width >= PROFILE_DESKTOP_MIN_WIDTH ? 'stable' : 'auto');
+            const closed = await summary.boundingBox();
+            await summary.click();
+            const check = appearance.locator('[aria-pressed="true"] fd-ui-icon').first();
+            await expect(check).toBeVisible();
+            await expect.poll(async () => viewport.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+            const opened = await summary.boundingBox();
+            expect(opened?.x).toBe(closed?.x);
+            expect(opened?.width).toBe(closed?.width);
+            expect(opened?.height).toBe(closed?.height);
+            await expectNoHorizontalOverflowAsync(page);
+            await summary.click();
+            await expect(check).toBeHidden();
+        }
     });
 }
 

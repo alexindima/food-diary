@@ -2,19 +2,19 @@
     display: block;
     container-type: inline-size;
     border-block-start: var(--fd-border-default);
-    padding-block-start: var(--fd-space-md);
+    padding-block-start: var(--fd-space-card-padding-y);
     min-inline-size: 0;
 }
 
 fd-user-manage-dietologist-permissions,
 .actions,
 .confirmation {
-    margin-block-start: var(--fd-space-sm);
+    margin-block-start: var(--fd-space-card-padding-y);
 }
 
 .user-manage__error:not(:empty) {
     display: block;
-    margin-block: var(--fd-space-sm);
+    margin-block: var(--fd-space-card-padding-y);
 }
 
 .actions {
@@ -22,10 +22,10 @@ fd-user-manage-dietologist-permissions,
     &__hint {
         display: flex;
         align-items: flex-start;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     &__danger {
-        --fd-button-text-padding-x: var(--fd-space-sm);
+        --fd-button-text-padding-x: var(--fd-space-card-section-gap);
         background: color-mix(in srgb, var(--fd-color-danger) 8%, transparent);
         border-radius: var(--fd-radius-button);
     }
@@ -34,7 +34,7 @@ fd-user-manage-dietologist-permissions,
 .confirmation__actions {
     justify-content: flex-end;
     flex-wrap: wrap;
-    padding-block-start: var(--fd-space-xxs);
+    padding-block-start: var(--fd-space-card-inline-gap);
 }
 
 @container (max-width: 445px) {

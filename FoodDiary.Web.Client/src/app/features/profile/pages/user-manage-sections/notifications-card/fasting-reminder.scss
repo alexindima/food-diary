@@ -1,8 +1,8 @@
 :host {
     display: block;
     background: var(--fd-bg-surface-muted);
-    margin-block-end: var(--fd-space-md);
-    padding: var(--fd-space-sm) var(--fd-space-md) var(--fd-space-md);
+    margin-block-end: var(--fd-space-card-profile-gap);
+    padding: var(--fd-space-card-compact-gap) var(--fd-space-card-profile-gap) var(--fd-space-card-profile-gap);
     border-radius: var(--fd-radius-md);
     font-size: var(--fd-text-caption-size);
     container-type: inline-size;
@@ -13,7 +13,7 @@ strong {
 }
 
 p {
-    margin: var(--fd-space-xs) 0 0;
+    margin: var(--fd-space-card-item-gap) 0 0;
     color: var(--fd-color-text-muted);
 
     &[role='alert'] {
@@ -25,8 +25,9 @@ p {
     display: grid;
     align-items: start;
     grid-template-columns: auto 1fr auto 1fr auto;
-    gap: var(--fd-space-xs);
-    margin-block-start: var(--fd-space-sm);
+    grid-template-rows: var(--fd-size-icon-md) auto;
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+    margin-block-start: var(--fd-space-card-compact-gap);
     color: var(--fd-color-text-muted);
     text-align: center;
 
@@ -35,7 +36,7 @@ p {
         content: '';
         height: var(--fd-border-width);
         background: color-mix(in srgb, var(--fd-color-primary-600) 32%, transparent);
-        margin-block-start: calc(var(--fd-size-icon-md) / 2);
+        align-self: center;
         grid-row: 1;
         grid-column: 2;
     }
@@ -54,9 +55,9 @@ p {
 
     span {
         display: grid;
-        grid-template-rows: var(--fd-size-icon-md) auto;
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
         place-items: center;
-        gap: var(--fd-space-xxs);
     }
 
     small {
@@ -73,9 +74,9 @@ p {
 .user-manage__notifications-reminder-presets-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--fd-space-xs);
-    margin-block: var(--fd-space-md) var(--fd-space-lg);
-    --fd-button-padding-x: var(--fd-space-xxs);
+    gap: var(--fd-space-card-item-gap);
+    margin-block: var(--fd-space-card-profile-gap) var(--fd-space-card-section-gap);
+    --fd-button-padding-x: var(--fd-space-card-inline-gap);
 }
 
 .user-manage__preset-button--active {
@@ -89,7 +90,7 @@ p {
 }
 
 .actions {
-    margin-block-start: var(--fd-space-md);
+    margin-block-start: var(--fd-space-card-profile-gap);
 }
 
 @container (max-width: 17rem) {

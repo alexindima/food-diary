@@ -82,6 +82,16 @@ for (const { directory, recursive } of [
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/profile/pages/user-manage', recursive: false },
+    { directory: 'features/profile/pages/user-manage-sections/appearance-samples', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/connected-devices', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/dietologist-card', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/dietologist-permissions', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/dietologist-summary', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/locale-choices', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
+    { directory: 'shared/ui/time-zone-picker', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
@@ -338,7 +348,18 @@ test('profile cards use shared spacing and keep control geometry scoped to its o
     );
 });
 
+test('settings keep selection marks on the card grid and reserve icon indentation for sessions', async () => {
+    const indent = 'padding-inline-start: calc(var(--fd-size-icon-md) + var(--fd-space-card-section-gap));';
+    const inset = 'inset-inline-end: var(--fd-space-card-item-gap);';
+    const rejected = ['inset-block-start: 6px;', 'inset-inline-end: var(--fd-space-sm);', '--fd-button-padding-x: var(--fd-space-xs);'];
+    for (const section of ['appearance-samples', 'locale-choices']) {
+        await checkSpacingCases(join(profile, section, `${section}.scss`), [inset], [...rejected, indent]);
+    }
+    await checkSpacingCases(join(profile, 'security-card/user-manage-active-sessions.scss'), [indent], rejected);
+});
+
 test('profile and settings grids use the shared gap between peer cards', async () => {
+    await checkTemplateSpacing(join(profile, 'comparison-widgets/user-manage-comparison-widgets.html'));
     const template = await readFile(join(profile, 'comparison-widgets/user-manage-comparison-widgets.html'), 'utf8');
     const classes = [...template.matchAll(/\bclass="([^"]+)"/g)].map(match => match[1].split(/\s+/));
     for (const container of ['profile-comparison', 'settings']) {

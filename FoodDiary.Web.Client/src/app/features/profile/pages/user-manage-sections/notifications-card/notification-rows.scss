@@ -10,8 +10,8 @@
 .row {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-md);
-    padding-block: var(--fd-space-md);
+    gap: var(--fd-space-card-profile-gap);
+    padding-block: var(--fd-space-card-padding-y);
 
     > fd-ui-icon {
         color: var(--fd-color-primary-700);
@@ -29,7 +29,7 @@
 
 .copy {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     min-inline-size: 0;
     flex: 1;
     font-size: var(--fd-text-caption-size);

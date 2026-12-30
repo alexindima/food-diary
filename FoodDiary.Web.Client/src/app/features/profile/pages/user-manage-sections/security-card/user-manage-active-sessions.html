@@ -28,9 +28,9 @@
             @let device = devices[session.deviceType ?? 'Other'];
             @let deviceLabel = device.labelKey | translate;
             @let kind = sessionKindKeys[session.sessionKind] | translate;
-            <div class="user-manage__session fd-grid fd-gap-xs">
+            <div class="user-manage__session fd-grid fd-gap-card-item">
                 <details [id]="descriptionId">
-                    <summary class="user-manage__session-heading fd-row fd-gap-sm">
+                    <summary class="user-manage__session-heading fd-row fd-gap-card-section">
                         <fd-ui-icon
                             class="user-manage__security-icon"
                             [name]="device.icon"
@@ -39,7 +39,7 @@
                             [attr.title]="deviceLabel"
                         />
                         <span class="user-manage__security-copy">
-                            <strong class="fd-row fd-gap-xxs">
+                            <strong class="fd-row fd-gap-card-inline">
                                 <span>
                                     {{ session.browser || ('USER_MANAGE.UNKNOWN_BROWSER' | translate) }} ·
                                     {{ session.operatingSystem || ('USER_MANAGE.UNKNOWN_DEVICE' | translate) }}
@@ -56,7 +56,7 @@
                             </span>
                         </span>
                     </summary>
-                    <div class="user-manage__session-details fd-ui-body-sm fd-stack fd-gap-xs">
+                    <div class="user-manage__session-details fd-ui-body-sm fd-stack fd-gap-card-item">
                         <span class="fd-ui-text-muted" [hidden]="session.sessionKind !== 'browser'">{{ kind }}</span>
                         <span class="fd-stack">
                             <span class="fd-ui-text-muted">{{ 'USER_MANAGE.SESSION_SIGNED_IN' | translate }}</span>
@@ -73,7 +73,7 @@
                     </div>
                 </details>
                 @if (session.isCurrent) {
-                    <span class="user-manage__connection-status--connected fd-row fd-gap-xxs fd-ui-body-sm">
+                    <span class="user-manage__connection-status--connected fd-row fd-gap-card-inline fd-ui-body-sm">
                         <fd-ui-icon name="check_circle" size="sm" />
                         {{ 'USER_MANAGE.CURRENT_SESSION' | translate }}
                     </span>
@@ -97,7 +97,7 @@
         }
         @if (pending(); as target) {
             <div
-                class="user-manage__session-confirm fd-stack fd-gap-xs"
+                class="user-manage__session-confirm fd-stack fd-gap-card-item"
                 role="group"
                 aria-labelledby="session-confirm-title"
                 aria-describedby="session-confirm-hint"
@@ -111,7 +111,7 @@
                     {{ (lastActive ? 'USER_MANAGE.SESSION_LAST_ACTIVE' : 'USER_MANAGE.REVOKE_SESSIONS_HINT') | translate }}
                     <time [hidden]="!lastActive" [attr.datetime]="lastActive">{{ lastActive | userDateTime: 'medium' : locale() }}</time>
                 </span>
-                <div class="fd-row fd-wrap fd-justify-end fd-gap-xs">
+                <div class="fd-row fd-wrap fd-justify-end fd-gap-card-item">
                     <fd-ui-button type="button" size="sm" fill="text" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
                     <fd-ui-button
                         type="button"

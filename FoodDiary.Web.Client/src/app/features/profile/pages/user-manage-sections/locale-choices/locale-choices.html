@@ -31,7 +31,10 @@
             [disabled]="systemDisabled()"
             (click)="system() !== option.value && systemSelected.emit(option.value)"
         >
-            <span class="choices__title">{{ option.label | translate }}</span>
+            <span class="choices__title">
+                {{ option.label | translate }}
+                <fd-ui-icon class="choices__mark" name="check" aria-hidden="true" />
+            </span>
             <span class="choices__reading">
                 <fd-ui-icon class="choices__weight" name="monitor_weight" aria-hidden="true" />
                 {{ (option.weight | localizedNumber: locale() : 0 : 2) || '—' }} {{ option.weightUnit | translate }}
@@ -40,7 +43,6 @@
                 <fd-ui-icon name="straighten" aria-hidden="true" />
                 {{ (option.waist | localizedNumber: locale() : 0 : 2) || '—' }} {{ option.lengthUnit | translate }}
             </span>
-            <fd-ui-icon class="choices__mark" name="check" aria-hidden="true" />
         </button>
     }
 </div>

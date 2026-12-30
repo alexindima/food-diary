@@ -193,6 +193,22 @@
     gap: var(--fd-space-card-content-gap);
 }
 
+.fd-gap-card-inline {
+    gap: var(--fd-space-card-inline-gap);
+}
+
+.fd-gap-card-item {
+    gap: var(--fd-space-card-item-gap);
+}
+
+.fd-gap-card-compact {
+    gap: var(--fd-space-card-compact-gap);
+}
+
+.fd-gap-card-section {
+    gap: var(--fd-space-card-section-gap);
+}
+
 .fd-gap-card-header {
     gap: var(--fd-space-card-header-gap);
 }

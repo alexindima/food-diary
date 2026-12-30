@@ -21,10 +21,10 @@
     @if (loadFailed()) {
         <fd-ui-button data-coach-retry size="sm" fill="outline" (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
     } @else if (confirmation(); as prompt) {
-        <div class="confirmation fd-stack fd-gap-xs" role="group" [attr.aria-label]="prompt.title | translate">
+        <div class="confirmation fd-stack fd-gap-card-item" role="group" [attr.aria-label]="prompt.title | translate">
             <strong>{{ prompt.title | translate }}</strong>
             <span id="coach-confirmation-message" class="fd-ui-body-sm fd-ui-text-muted">{{ prompt.message | translate }}</span>
-            <div class="confirmation__actions fd-row fd-gap-xs">
+            <div class="confirmation__actions fd-row fd-gap-card-item">
                 <fd-ui-button
                     data-coach-cancel
                     size="sm"
@@ -46,7 +46,7 @@
             </div>
         </div>
     } @else {
-        <div class="actions fd-grid fd-align-center fd-gap-sm">
+        <div class="actions fd-grid fd-align-center fd-gap-card-compact">
             <div class="actions__hint fd-ui-caption fd-ui-text-muted">
                 <fd-ui-icon name="info_outline" size="sm" />
                 <span>{{ action().hint | translate }}</span>

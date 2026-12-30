@@ -257,6 +257,19 @@ export default {
             rules: cardSpacing(),
         },
         {
+            files: [
+                'src/app/features/profile/pages/user-manage/user-manage.scss',
+                'src/app/features/profile/pages/user-manage-sections/{appearance-samples,locale-choices,connected-devices,notifications-card,security-card,dietologist-*}/*.scss',
+                'src/app/shared/ui/time-zone-picker/time-zone-picker.scss',
+            ],
+            rules: cardSpacing([], true),
+        },
+        {
+            // Indent session details by the width of their leading icon.
+            files: ['src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.scss'],
+            rules: cardSpacing(['--fd-size-icon-md'], true),
+        },
+        {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],
             rules: {
                 'declaration-property-value-disallowed-list': {

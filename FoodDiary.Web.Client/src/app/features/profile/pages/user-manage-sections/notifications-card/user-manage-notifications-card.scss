@@ -5,7 +5,7 @@
 
 h3 {
     margin: 0;
-    padding-block-start: var(--fd-space-md);
+    padding-block-start: var(--fd-space-card-profile-gap);
     color: var(--fd-color-text-muted);
     font-weight: var(--fd-font-weight-semibold);
     font-size: var(--fd-text-caption-size);
@@ -14,8 +14,8 @@ h3 {
 .device-status {
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-surface-muted);
-    padding-inline: var(--fd-space-md);
-    margin-block-end: var(--fd-space-xxs);
+    padding-inline: var(--fd-space-card-profile-gap);
+    margin-block-end: var(--fd-space-card-inline-gap);
 
     .device {
         flex-wrap: wrap;
@@ -28,7 +28,7 @@ h3 {
     .test {
         justify-content: space-between;
         border-block-start: var(--fd-border-muted);
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
         color: var(--fd-color-text-muted);
         font-size: var(--fd-text-caption-size);
     }

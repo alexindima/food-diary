@@ -1,5 +1,5 @@
 @if (visible()) {
-    <section class="user-manage__email fd-stack fd-gap-xs" aria-labelledby="backup-email-title">
+    <section class="user-manage__email fd-stack fd-gap-card-item" aria-labelledby="backup-email-title">
         @if (accountEmail(); as address) {
             <div class="user-manage__security-row">
                 <fd-ui-icon class="user-manage__security-icon" name="mail" />
@@ -10,7 +10,7 @@
                     <p class="user-manage__login-method-description fd-ui-body-sm">{{ address }}</p>
                 </div>
                 <span
-                    class="user-manage__security-action user-manage__connection-status fd-row fd-gap-xxs fd-ui-body-sm"
+                    class="user-manage__security-action user-manage__connection-status fd-row fd-gap-card-inline fd-ui-body-sm"
                     role="status"
                     [class.user-manage__connection-status--connected]="confirmed()"
                 >

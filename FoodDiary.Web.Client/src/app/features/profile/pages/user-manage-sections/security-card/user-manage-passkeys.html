@@ -9,7 +9,11 @@
             (activate)="openDetails.emit()"
         />
     } @else {
-        <section class="fd-stack fd-gap-sm" [attr.aria-label]="'USER_MANAGE.PASSKEYS.TITLE' | translate" [attr.aria-busy]="passkeys.busy()">
+        <section
+            class="fd-stack fd-gap-card-section"
+            [attr.aria-label]="'USER_MANAGE.PASSKEYS.TITLE' | translate"
+            [attr.aria-busy]="passkeys.busy()"
+        >
             <div [hidden]="!passkeys.keys().length">
                 @for (key of passkeys.keys(); track key.id) {
                     @let timestamp = key.lastUsedAtUtc ?? key.createdAtUtc;
@@ -53,7 +57,7 @@
             } @else if (!passkeys.supported) {
                 <p class="user-manage__login-method-description fd-ui-body-sm">{{ 'USER_MANAGE.PASSKEYS.UNSUPPORTED' | translate }}</p>
             } @else if (editing()) {
-                <div class="fd-ui-surface fd-ui-surface--raised fd-stack fd-gap-sm">
+                <div class="fd-ui-surface fd-ui-surface--raised fd-stack fd-gap-card-section">
                     <p class="user-manage__login-method-description fd-ui-body-sm" tabindex="-1" [fdUiFocusWhen]="true">
                         {{ 'USER_MANAGE.PASSKEYS.SETUP_HINT' | translate }}
                     </p>
@@ -67,7 +71,7 @@
                         [placeholder]="suggestedName()"
                         (fdUiTextEnter)="add()"
                     />
-                    <div class="fd-row fd-wrap fd-justify-end fd-gap-sm">
+                    <div class="fd-row fd-wrap fd-justify-end fd-gap-card-section">
                         <fd-ui-button
                             data-testid="passkey-cancel"
                             type="button"

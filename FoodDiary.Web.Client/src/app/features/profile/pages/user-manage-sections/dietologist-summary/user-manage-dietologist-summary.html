@@ -1,5 +1,5 @@
 @if (identity(); as person) {
-    <div class="fd-row fd-gap-sm">
+    <div class="fd-row fd-gap-card-section">
         <span class="avatar fd-place-center" aria-hidden="true" [class.avatar--connected]="person.connected">
             @if (person.initials) {
                 {{ person.initials }}
@@ -7,7 +7,7 @@
                 <fd-ui-icon size="lg" [name]="person.icon" />
             }
         </span>
-        <div class="copy fd-stack fd-gap-xxs">
+        <div class="copy fd-stack fd-gap-card-inline">
             <strong>{{ person.title ?? (person.titleKey | translate) }}</strong>
             @if (person.email) {
                 <span class="fd-ui-body-xs fd-ui-text-muted">{{ person.email }}</span>
@@ -18,8 +18,8 @@
         </div>
     </div>
 } @else {
-    <div class="fd-stack fd-gap-md">
-        <div class="fd-row fd-gap-sm">
+    <div class="fd-stack fd-gap-card-section">
+        <div class="fd-row fd-gap-card-section">
             <svg class="letter" viewBox="0 0 72 60" fill="none" aria-hidden="true" focusable="false">
                 <ellipse cx="34" cy="55" rx="27" ry="3" fill="currentColor" opacity=".09" />
                 <path d="M10 26 31 10q3-2 6 0l19 16v22q0 4-4 4H14q-4 0-4-4Z" fill="currentColor" opacity=".26" />
@@ -51,7 +51,7 @@
                 <path d="m46 17 4 4 6-7" stroke="var(--fd-color-white)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M7 7v9M3 11h8m54 23v7m-3-4h6" stroke="var(--fd-color-amber-500)" stroke-width="2" stroke-linecap="round" />
             </svg>
-            <div class="copy fd-stack fd-gap-xxs">
+            <div class="copy fd-stack fd-gap-card-inline">
                 <strong>{{ 'USER_MANAGE.DIETOLOGIST_EMPTY_TITLE' | translate }}</strong>
                 <span class="fd-ui-caption fd-ui-text-muted">{{ 'USER_MANAGE.DIETOLOGIST_EMPTY_HINT' | translate }}</span>
             </div>
