@@ -60,6 +60,7 @@ async function gapOffsetAsync(chart: Locator): Promise<number> {
 }
 
 async function verifyTrendNavigationAsync(panel: Locator, comparison: Locator, width: number): Promise<void> {
+    await expect(panel.page().locator('.overview__note').first()).toHaveText(/^(?:Days logged|Дни с записями) · 6\/7$/u);
     const selection = panel.locator('fd-statistics-trend-selection');
     await expect(selection).toBeVisible({ visible: width === mobile });
     const navigation = width === mobile ? selection : panel.page().locator('.detail__header');
@@ -135,6 +136,58 @@ test.describe('statistics touch layout', () => {
         });
     }
 });
+
+test.describe('statistics overview on narrow phones', () => {
+    test.use({ viewport: { width: 320, height: 740 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+
+    for (const uiStyle of ['modern', 'classic'] as const) {
+        test(`keeps the empty overview on one line per caption while comparing in ${uiStyle}`, async ({ page }) => {
+            const session = await installClientAuthApiAsync(page, userFixture({ uiStyle, language: 'ru' }));
+            session.authenticated = true;
+            const path = '/api/v1/statistics/summary';
+            const empty = jsonFixture(contract, 'GET', path, { days: [], nutrition: [], weight: [], waist: [] });
+            let release!: () => void;
+            const pending = new Promise<void>(resolve => {
+                release = resolve;
+            });
+            await page.route(
+                url => url.pathname === path,
+                async route => {
+                    if (new URL(route.request().url()).searchParams.get('bodyDateFrom') === '2025-11-24') {
+                        await pending;
+                    }
+                    await route.fulfill(empty);
+                },
+            );
+
+            const notes = page.locator('.report fd-statistics-overview-card .overview__note');
+            const captions = notes.first().or(notes.nth(1));
+            try {
+                await page.goto('/statistics?range=custom&dateFrom=2025-12-01&dateTo=2025-12-07');
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                await expect(captions).toHaveText(['Сравниваем…', 'План на день']);
+                await page.evaluate(async () => {
+                    await document.fonts.ready;
+                });
+                await checkCaptionFitAsync(captions);
+            } finally {
+                release();
+            }
+            await expect(captions).toHaveText(['Нет сравнения', 'План на день']);
+            await checkCaptionFitAsync(captions);
+        });
+    }
+});
+
+async function checkCaptionFitAsync(captions: Locator): Promise<void> {
+    for (const caption of await captions.all()) {
+        const fits = await caption.evaluate(node => {
+            const height = Number.parseFloat(getComputedStyle(node).lineHeight);
+            return node.getBoundingClientRect().height <= height + 1 && node.scrollWidth <= node.clientWidth;
+        });
+        expect(fits).toBe(true);
+    }
+}
 
 test('statistics compares periods with aligned bars or a separate line and keeps gaps in the previous period', async ({ page }) => {
     const session = await installClientAuthApiAsync(page);
@@ -322,7 +375,9 @@ test('statistics shows the planned target over empty fortnights and fits dates t
     const toggles = page.locator('.trend-modes button');
     const groups = 14;
     await expect(chart.locator('.trend__column--missing')).toHaveCount(groups);
-    await expect(page.locator('.overview__item').nth(1)).toContainText(/Plan for the selected period|План на выбранный период/u);
+    const notes = page.locator('.report .overview__note');
+    await expect(notes.first()).toHaveText(/^(?:No comparison|Нет сравнения)$/u);
+    await expect(notes.nth(1)).toHaveText(/^(?:Daily plan|План на день)$/u);
     await expect(page.locator('.nutrients__delta')).toHaveCount(0);
     await page.evaluate(async () => {
         await document.fonts.ready;
