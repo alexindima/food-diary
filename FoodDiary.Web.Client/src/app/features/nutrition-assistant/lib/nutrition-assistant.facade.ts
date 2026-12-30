@@ -95,7 +95,13 @@ export class NutritionAssistantFacade {
     public readonly busy = computed(() => this.working() !== null || this.conversation.isLoading());
     public readonly sending = computed(() => this.working() === 'sending');
     public readonly problem = linkedSignal({ source: this.owner, computation: (): string | null => null });
-    public readonly panel = linkedSignal({ source: this.owner, computation: (): Panel => 'chat' });
+    private readonly settingsRequested = toSignal(this.route.queryParamMap.pipe(map(params => params.get('section') === 'settings')), {
+        requireSync: true,
+    });
+    public readonly panel = linkedSignal({
+        source: () => ({ owner: this.owner(), settings: this.settingsRequested() }),
+        computation: ({ settings }): Panel => (settings ? 'settings' : 'chat'),
+    });
     public readonly report = toSignal(this.route.queryParamMap.pipe(map(params => readReport(params.get('report')))), {
         initialValue: null,
     });

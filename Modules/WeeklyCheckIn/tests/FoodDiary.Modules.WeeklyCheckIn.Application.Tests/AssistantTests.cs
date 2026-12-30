@@ -79,16 +79,41 @@ public sealed class AssistantTests {
     private Task<Result<AssistantState>> ManageAsync(string kind, string? text = null, Guid? id = null) =>
         _service.ManageAsync(new ManageAssistantCommand(_owner.Value, Revision, kind, id, text), Token);
     private async Task<AssistantState> StateAsync() => ResultAssert.Success(await _reader.ReadAsync(_owner.Value, Token));
+    private async Task<AssistantAvailability> AvailabilityAsync() =>
+        ResultAssert.Success(await _reader.AvailabilityAsync(_owner.Value, Token));
 
     [Fact]
     public async Task RolloutDoesNotReplaceConsentOrGrantOtherAccountsAccess() {
-        Assert.True(ResultAssert.Success(await _reader.AvailabilityAsync(_owner.Value, Token)).Enabled);
-        Assert.False(ResultAssert.Success(await _reader.AvailabilityAsync(Guid.NewGuid(), Token)).Enabled);
+        Assert.Equal(new AssistantAvailability(Enabled: true, ConsentAccepted: false), await AvailabilityAsync());
+        Assert.Equal(new AssistantAvailability(Enabled: false, ConsentAccepted: null),
+            ResultAssert.Success(await _reader.AvailabilityAsync(Guid.NewGuid(), Token)));
         ResultAssert.Failure(await _service.SendAsync(Ask(), Token), "Assistant.Access");
         _profile = _profile with { HealthAcceptedAt = null };
         ResultAssert.Failure(await ConfigureAsync(), "Assistant.Access");
         Assert.Null(_store.Row);
         Assert.Empty(_calls);
+    }
+
+    [Fact]
+    public async Task AvailabilityTracksEffectiveConsentIndependentlyOfPremiumAndChatAccess() {
+        ResultAssert.Success(await ConfigureAsync());
+        _profile = _profile with { Premium = false };
+        Assert.True((await AvailabilityAsync()).ConsentAccepted);
+        Assert.False((await StateAsync()).CanChat);
+
+        _profile = _profile with { AiAcceptedAt = Monday.AddMinutes(1) };
+        Assert.False((await AvailabilityAsync()).ConsentAccepted);
+        _profile = _profile with { Premium = true };
+        ResultAssert.Success(await ConfigureAsync());
+        Assert.True((await AvailabilityAsync()).ConsentAccepted);
+        ResultAssert.Success(await ConfigureAsync(enabled: false));
+        Assert.False((await AvailabilityAsync()).ConsentAccepted);
+    }
+
+    [Fact]
+    public async Task MissingProfileDoesNotFabricateAConsentDecision() {
+        _profiles.ReadAsync(_owner, Token).Returns((UserAssistantAccess?)null);
+        Assert.Equal(new AssistantAvailability(Enabled: true, ConsentAccepted: null), await AvailabilityAsync());
     }
 
     [Theory]
@@ -103,7 +128,7 @@ public sealed class AssistantTests {
             _sender.Send(Arg.Any<GetEnabledFeaturesQuery>(), Arg.Any<CancellationToken>())
                 .Returns(Result.Failure<IReadOnlySet<string>>(new Error("Feature.Unavailable", "Unavailable", ErrorKind.Forbidden)));
         }
-        Assert.False(ResultAssert.Success(await _reader.AvailabilityAsync(_owner.Value, Token)).Enabled);
+        Assert.Equal(new AssistantAvailability(Enabled: false, ConsentAccepted: null), await AvailabilityAsync());
         ResultAssert.Failure(await _reader.ReadAsync(_owner.Value, Token), "Assistant.Access");
         ResultAssert.Failure(await ConfigureAsync(), "Assistant.Access");
         ResultAssert.Failure(await ManageAsync("eraseAll"), "Assistant.Access");
@@ -709,6 +734,8 @@ public sealed class AssistantTests {
 
         public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken) =>
             operation(cancellationToken);
+        public Task<string?> ReadConsentAsync(UserId owner, CancellationToken cancellationToken) =>
+            Task.FromResult(Row?.UserId == owner ? Row.Content : null);
         public Task<AssistantReadRow?> ReadAsync(UserId owner, CancellationToken cancellationToken) =>
             Task.FromResult(Row?.UserId == owner ? new AssistantReadRow(Row.Revision, Row.Content, Row.Allowance) : null);
         public Task<AssistantConversation?> LoadAsync(UserId owner, CancellationToken cancellationToken) =>

@@ -301,6 +301,10 @@
             "AssistantAvailabilityHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "consentAccepted": {
+                        "nullable": true,
+                        "type": "boolean"
+                    },
                     "enabled": {
                         "type": "boolean"
                     }

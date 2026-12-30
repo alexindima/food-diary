@@ -30830,6 +30830,12 @@
       "Name": "AssistantAvailabilityHttpResponse",
       "Properties": [
         {
+          "Name": "consentAccepted",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": true
+        },
+        {
           "Name": "enabled",
           "Required": false,
           "Type": "boolean",

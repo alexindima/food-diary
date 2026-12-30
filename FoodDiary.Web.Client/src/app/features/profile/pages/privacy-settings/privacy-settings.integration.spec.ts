@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideLocationMocks } from '@angular/common/testing';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -22,6 +22,11 @@ import { BrowserStorageService } from '../../../../shared/platform/browser-stora
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { PrivacyConsentPurpose } from '../../../../shared/privacy/privacy-consent-purpose';
 import { PRIVACY_NOTICE_VERSION, WEEKLY_ANALYSIS_NOTICE_VERSION } from '../../../../shared/privacy/privacy-notice-version';
+import {
+    ASSISTANT_AVAILABLE,
+    READ_ASSISTANT_CONSENT,
+    type ReadAssistantConsent,
+} from '../../../nutrition-assistant/contracts/assistant-availability';
 import { PrivacySettingsComponent } from './privacy-settings';
 
 const ACCEPTED_AT = '2026-11-02T10:00:00Z';
@@ -219,6 +224,66 @@ function agree(dialog: HTMLElement, selector: string): void {
     checkbox.click();
     expect(checkbox.checked).toBe(true);
 }
+
+describe('Assistant consent link', () => {
+    const selector = 'a[data-consent="assistant"]';
+    function configureAssistant(): { available: WritableSignal<boolean>; read: Mock<ReadAssistantConsent>; owner: WritableSignal<string> } {
+        configurePrivacy({ ...INITIAL_STATE, aiAcceptedAtUtc: ACCEPTED_AT });
+        const available = signal(false);
+        const owner = signal('privacy-owner');
+        const read = vi.fn<ReadAssistantConsent>();
+        TestBed.configureTestingModule({
+            providers: [
+                { provide: ASSISTANT_AVAILABLE, useValue: available },
+                { provide: READ_ASSISTANT_CONSENT, useValue: read },
+                {
+                    provide: AuthService,
+                    useValue: { isAuthenticated: (): boolean => true, getUserId: owner, getSessionKey: signal('session') },
+                },
+            ],
+        });
+        return { available, read, owner };
+    }
+
+    it('reads only while available and links directly to settings without changing any consent', async () => {
+        const { available, read } = configureAssistant();
+        const harness = await renderPrivacyAsync();
+        expect(document.querySelector(selector)).toBeNull();
+        expect(read).not.toHaveBeenCalled();
+        read.mockReturnValue(of('granted'));
+        available.set(true);
+        await redrawAsync(harness);
+        const link = renderedSurface(document, selector);
+        expect(link.getAttribute('href')).toBe('/nutrition-assistant?section=settings');
+        expect(link.textContent).toContain('PRIVACY_CHOICES.GRANTED');
+        expect(read).toHaveBeenCalledTimes(1);
+        available.set(false);
+        await redrawAsync(harness);
+        expect(document.querySelector(selector)).toBeNull();
+    });
+
+    it('never substitutes a previous account or missing status for a declined consent', async () => {
+        const { available, owner, read } = configureAssistant();
+        read.mockReturnValueOnce(of('granted'))
+            .mockReturnValueOnce(throwError(() => new Error('offline')))
+            .mockReturnValueOnce(of('not-granted'))
+            .mockReturnValueOnce(of('disabled'));
+        available.set(true);
+        const harness = await renderPrivacyAsync();
+        expect(renderedSurface(document, selector).textContent).toContain('PRIVACY_CHOICES.GRANTED');
+        owner.set('offline');
+        await redrawAsync(harness);
+        const unavailable = renderedSurface(document, selector);
+        expect(unavailable.textContent).toContain('PRIVACY_CHOICES.ASSISTANT_UNKNOWN');
+        expect(unavailable.textContent).not.toContain('PRIVACY_CHOICES.NOT_GRANTED');
+        owner.set('declined');
+        await redrawAsync(harness);
+        expect(renderedSurface(document, selector).textContent).toContain('PRIVACY_CHOICES.NOT_GRANTED');
+        owner.set('disabled');
+        await redrawAsync(harness);
+        expect(document.querySelector(selector)).toBeNull();
+    });
+});
 
 describe('Routed privacy policy link', () => {
     it('updates the policy destination and label in both directions when the UI language changes', async () => {

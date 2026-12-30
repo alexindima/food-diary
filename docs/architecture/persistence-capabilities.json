@@ -1635,8 +1635,8 @@
         "write:AssistantConversation",
         "write:AssistantReceipt"
       ],
-      "reason": "Reads the single owner conversation and the matching operation. Enlists in the shared transaction, detaches only committed assistant entities before a new attempt, and never performs a provider call under lock.",
-      "technicalSourceSha256": "b18c5585bdc282ac350ee96067e9fe0466dcc951141406da7ae3ee487cf7b75e"
+      "reason": "Reads the single owner conversation and the matching operation. Availability selects only consent settings and grant metadata from that owner's JSON document. Enlists in the shared transaction, detaches only committed assistant entities before a new attempt, and never performs a provider call under lock.",
+      "technicalSourceSha256": "8fcd48533e2f435290a730312f4bd59601100589b8e878cc1b82039c988740e5"
     },
     "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs": {
       "module": "WeeklyCheckIn",

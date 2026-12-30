@@ -9,5 +9,6 @@
  */
 
 export interface AssistantAvailabilityHttpResponse {
+    consentAccepted?: boolean | null;
     enabled?: boolean;
 }

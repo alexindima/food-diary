@@ -9,6 +9,18 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Infrastructure.Persistence;
 
 internal sealed class AssistantStore(WeeklyCheckInDbContext context, IModuleTransactionCoordinator coordinator)
     : IAssistantStore, IAssistantReader {
+    public Task<string?> ReadConsentAsync(UserId owner, CancellationToken cancellationToken) =>
+        context.Database.SqlQuery<string>($"""
+            SELECT jsonb_build_object(
+                'Settings', "Content" -> 'Settings',
+                'NoticeVersion', "Content" -> 'NoticeVersion',
+                'AcceptedAtUtc', "Content" -> 'AcceptedAtUtc',
+                'AiGrant', "Content" -> 'AiGrant',
+                'HealthGrant', "Content" -> 'HealthGrant'
+            )::text AS "Value"
+            FROM "NutritionAssistantConversations" WHERE "UserId" = {owner.Value}
+            """).SingleOrDefaultAsync(cancellationToken);
+
     public Task<AssistantReadRow?> ReadAsync(UserId owner, CancellationToken cancellationToken) =>
         context.Conversations.AsNoTracking().Where(row => row.UserId == owner)
             .Select(row => new AssistantReadRow(row.Revision, row.Content, row.Allowance))

@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3628,
-    "symbols": 1169,
+    "typescriptFiles": 3630,
+    "symbols": 1170,
     "routes": 124,
     "features": 48,
-    "specs": 1119,
+    "specs": 1120,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 724,
+      "Component": 725,
       "Directive": 25,
       "Facade": 112,
       "Other": 55,
@@ -1302,6 +1302,7 @@
       ],
       "tests": [
         "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-actions.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/nutrition-assistant/api/nutrition-assistant.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/nutrition-assistant/nutrition-assistant-route.integration.spec.ts"
       ]
     },
@@ -1479,6 +1480,7 @@
         "PasskeysFacade",
         "PasswordSuccessDialogComponent",
         "PersonalReminderComponent",
+        "PrivacyAssistantLinkComponent",
         "PrivacyConsentDialogComponent",
         "PrivacyConsentRowComponent",
         "PrivacyCycleConsentComponent",
@@ -6886,7 +6888,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/api/nutrition-assistant.service.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "AssistantChatComponent",
@@ -7414,6 +7416,13 @@
       "line": 21
     },
     {
+      "name": "PrivacyAssistantLinkComponent",
+      "role": "Component",
+      "selector": "fd-privacy-assistant-link",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.ts",
+      "line": 19
+    },
+    {
       "name": "PrivacyConsentRowComponent",
       "role": "Component",
       "selector": "fd-privacy-consent-row",
@@ -7516,7 +7525,7 @@
       "role": "Component",
       "selector": "fd-privacy-settings",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.ts",
-      "line": 45
+      "line": 48
     },
     {
       "name": "AppearanceLandscapeComponent",
@@ -10891,8 +10900,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2293,
-      "russianProperties": 2293,
+      "englishProperties": 2296,
+      "russianProperties": 2296,
       "countsMatch": true
     },
     {

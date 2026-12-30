@@ -13,7 +13,9 @@ import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-la
 import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent.facade';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { CyclePrivacyFacade } from '../../../cycle-tracking/contracts/cycle-privacy';
+import { ASSISTANT_AVAILABLE } from '../../../nutrition-assistant/contracts/assistant-availability';
 import { AccountDeletionOfferComponent } from '../../components/account-deletion-offer/account-deletion-offer';
+import { PrivacyAssistantLinkComponent } from '../../components/privacy-consent-row/privacy-assistant-link';
 import { PrivacyConsentRowComponent } from '../../components/privacy-consent-row/privacy-consent-row';
 import { PrivacyCycleConsentComponent } from '../../components/privacy-cycle-settings/privacy-cycle-consent';
 import { PrivacyCycleDataComponent } from '../../components/privacy-cycle-settings/privacy-cycle-data';
@@ -32,6 +34,7 @@ import { PrivacyMarketingSettingsComponent } from '../../components/privacy-mark
         PageSkeletonComponent,
         SkeletonComponent,
         AccountDeletionOfferComponent,
+        PrivacyAssistantLinkComponent,
         PrivacyConsentRowComponent,
         PrivacyCycleConsentComponent,
         PrivacyCycleDataComponent,
@@ -44,6 +47,7 @@ import { PrivacyMarketingSettingsComponent } from '../../components/privacy-mark
 })
 export class PrivacySettingsComponent {
     protected readonly privacy = inject(PrivacyConsentFacade);
+    protected readonly assistantAvailable = inject(ASSISTANT_AVAILABLE);
     protected readonly cycle = inject(CyclePrivacyFacade);
     private readonly toasts = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);

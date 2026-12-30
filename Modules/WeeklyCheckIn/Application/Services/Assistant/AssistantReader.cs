@@ -13,9 +13,18 @@ public sealed class AssistantReader(ICurrentUserAccessService accounts, IUserAss
     AssistantOptions options, TimeProvider clock, ISender sender) {
     public async Task<Result<AssistantAvailability>> AvailabilityAsync(Guid? userId, CancellationToken cancellationToken) {
         Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(userId, accounts, cancellationToken);
-        return owner.IsFailure ? Result.Failure<AssistantAvailability>(owner.Error)
-            : Result.Success(new AssistantAvailability(
-                await AssistantFeature.IsEnabledAsync(sender, owner.Value.Value, cancellationToken)));
+        if (owner.IsFailure) {
+            return Result.Failure<AssistantAvailability>(owner.Error);
+        }
+        if (!await AssistantFeature.IsEnabledAsync(sender, owner.Value.Value, cancellationToken)) {
+            return Result.Success(new AssistantAvailability(Enabled: false, ConsentAccepted: null));
+        }
+        UserAssistantAccess? profile = await profiles.ReadAsync(owner.Value, cancellationToken);
+        if (profile is null) {
+            return Result.Success(new AssistantAvailability(Enabled: true, ConsentAccepted: null));
+        }
+        string? consent = await store.ReadConsentAsync(owner.Value, cancellationToken);
+        return Result.Success(new AssistantAvailability(Enabled: true, AssistantContent.Load(consent, profile).Accepted(profile)));
     }
 
     public async Task<Result<AssistantState>> ReadAsync(Guid? userId, CancellationToken cancellationToken) {

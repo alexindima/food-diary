@@ -12,7 +12,13 @@ import { NUTRITION_GOAL_LOOKUP, type NutritionGoalLookup } from '../features/goa
 import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../features/goals/contracts/profile-goal-actions';
 import { HYDRATION_ACTIONS, type HydrationActions } from '../features/hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, type FavoriteMealActions, MEAL_ACTIONS, type MealActions } from '../features/meals/contracts/meal-actions';
-import { ASSISTANT_AVAILABLE, ASSISTANT_FEATURE } from '../features/nutrition-assistant/contracts/assistant-availability';
+import type { NutritionAssistantService } from '../features/nutrition-assistant/api/nutrition-assistant.service';
+import {
+    ASSISTANT_AVAILABLE,
+    ASSISTANT_FEATURE,
+    READ_ASSISTANT_CONSENT,
+    type ReadAssistantConsent,
+} from '../features/nutrition-assistant/contracts/assistant-availability';
 import type { PremiumBillingService } from '../features/premium/api/premium-billing.service';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../features/recipes/contracts/recipe-lookup';
 import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/contracts/daily-nutrition';
@@ -48,6 +54,16 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
         provide: ASSISTANT_AVAILABLE,
         useFactory: (): Signal<boolean> => inject(FeatureAccessService).enabled(ASSISTANT_FEATURE),
     },
+    provideFeatureActions(
+        READ_ASSISTANT_CONSENT,
+        async (): Promise<Type<NutritionAssistantService>> => {
+            const { NutritionAssistantService } = await import('../features/nutrition-assistant/api/nutrition-assistant.service');
+            return NutritionAssistantService;
+        },
+        (run): ReadAssistantConsent =>
+            () =>
+                run(service => service.readConsent()),
+    ),
     provideFeatureActions(
         READ_SUBSCRIPTION_PLAN,
         loadBillingAsync,

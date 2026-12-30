@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 283,
+    "componentsWithoutDirectSpecs": 284,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -8122,6 +8122,19 @@
           "type": "PersonalReminderChange"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "PrivacyAssistantLinkComponent",
+      "selector": "fd-privacy-assistant-link",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {

@@ -1,0 +1,15 @@
+@use 'privacy-row' as row;
+
+:host {
+    display: block;
+}
+
+:host:has(a) {
+    border-block-start: var(--fd-border-default);
+}
+
+a {
+    @include row.consent-header;
+    --consent-tone: var(--fd-color-primary-600);
+    text-decoration: none;
+}

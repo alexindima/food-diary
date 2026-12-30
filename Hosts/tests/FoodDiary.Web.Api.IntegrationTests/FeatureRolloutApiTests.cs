@@ -4,6 +4,7 @@ using FoodDiary.Modules.Admin.Presentation.Responses;
 using FoodDiary.Modules.FeatureRollouts.Contracts.Models;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.AspNetCore.Hosting;
@@ -54,8 +55,23 @@ public sealed class FeatureRolloutApiTests(FeatureRolloutApiTests.Factory factor
         await AssertUnchangedSessionAsync(participant, originalSession);
 
         await SetAssistantModeAsync(administrator, "Everyone");
+        DateTimeOffset now = factory.Services.GetRequiredService<TimeProvider>().GetUtcNow();
+        await ApiRoleSetup.GrantPremiumAsync(factory.Services, new UserId(target.Id), now.AddDays(1).UtcDateTime);
+        await CookieAuthenticationScenario.LoginAsync(participant, target.Email);
+        await participant.GrantHealthTrackingConsentAsync();
+        using HttpResponseMessage ai = await participant.PutAsJsonAsync("/api/v1/users/privacy", new {
+            Purpose = PrivacyConsentPurpose.AiProcessing, Granted = true, NoticeVersion = PrivacyNoticeVersions.Current,
+        });
+        Assert.Equal(HttpStatusCode.NoContent, ai.StatusCode);
+        await AssertAssistantAccessAsync(participant, allowed: true, canChat: true);
+        using HttpResponseMessage consent = await participant.PostAsJsonAsync(Assistant + "/settings", new {
+            revision = 0, accepted = true, language = "en", initiativeMode = "off", noticeVersion = "nutrition-assistant-v2",
+        });
+        Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
+        await AssertAssistantAccessAsync(participant, allowed: true, canChat: true, accepted: true);
         await AssertAssistantAccessAsync(ordinary, allowed: true);
         await SetAssistantModeAsync(administrator, "Off");
+        await AssertAssistantAccessAsync(participant, allowed: false);
         await AssertAssistantAccessAsync(ordinary, allowed: false);
     }
 
@@ -196,7 +212,7 @@ public sealed class FeatureRolloutApiTests(FeatureRolloutApiTests.Factory factor
             () => Assert.Equal(mode, saved["mode"].GetString()));
     }
 
-    private static async Task AssertAssistantAccessAsync(HttpClient client, bool allowed) {
+    private static async Task AssertAssistantAccessAsync(HttpClient client, bool allowed, bool canChat = false, bool accepted = false) {
         JsonElement keys = await client.GetFromJsonAsync<JsonElement>(Visibility);
         using HttpResponseMessage availability = await client.GetAsync(Assistant + "/availability");
         availability.EnsureSuccessStatusCode();
@@ -205,14 +221,18 @@ public sealed class FeatureRolloutApiTests(FeatureRolloutApiTests.Factory factor
         Assert.Multiple(
             () => Assert.Equal(allowed, keys["enabledFeatures"].EnumerateArray().Any(item => item.ValueEquals(AssistantKey))),
             () => Assert.True(availability.Headers.CacheControl?.NoStore),
-            () => Assert.Single(status.EnumerateObject()),
+            () => Assert.All(status.EnumerateObject(), item => Assert.True(item.Name is "enabled" or "consentAccepted")),
             () => Assert.Equal(allowed, status["enabled"].GetBoolean()),
             () => Assert.Equal(allowed ? HttpStatusCode.OK : HttpStatusCode.Forbidden, chat.StatusCode));
         if (allowed) {
             JsonElement state = await chat.Content.ReadFromJsonAsync<JsonElement>();
             Assert.Multiple(
                 () => Assert.True(state["enabled"].GetBoolean()),
-                () => Assert.False(state["canChat"].GetBoolean()));
+                () => Assert.Equal(accepted, status["consentAccepted"].GetBoolean()),
+                () => Assert.Equal(accepted, state["settings"]["accepted"].GetBoolean()),
+                () => Assert.Equal(canChat, state["canChat"].GetBoolean()));
+        } else {
+            Assert.True(!status.TryGetProperty("consentAccepted", out JsonElement consent) || consent.ValueKind == JsonValueKind.Null);
         }
     }
 

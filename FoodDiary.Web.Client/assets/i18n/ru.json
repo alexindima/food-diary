@@ -1,5 +1,8 @@
 {
     "PRIVACY_CHOICES": {
+        "ASSISTANT_TITLE": "ИИ-помощник по питанию",
+        "ASSISTANT_SETTINGS": "Настройки чата и передачи данных",
+        "ASSISTANT_UNKNOWN": "Статус недоступен",
         "WEEKLY_TITLE": "Еженедельный анализ питания",
         "WEEKLY_ENABLED": "Согласие получено. Доступ к анализу открывается поэтапно.",
         "WEEKLY_GOALS": "Цели питания",

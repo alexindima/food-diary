@@ -25,7 +25,8 @@ public static class AssistantHttpMappings {
     public static SendAssistantMessageCommand ToCommand(this AssistantMessageHttpRequest request, Guid owner) =>
         new(owner, request.OperationId, request.Revision, request.Text, request.OnceDiaryDays, request.ReportId);
 
-    public static AssistantAvailabilityHttpResponse ToHttpResponse(this AssistantAvailability state) => new(state.Enabled);
+    public static AssistantAvailabilityHttpResponse ToHttpResponse(this AssistantAvailability state) =>
+        new(state.Enabled, state.ConsentAccepted);
 
     public static AssistantStateHttpResponse ToHttpResponse(this AssistantState state) =>
         new(state.Enabled, state.CanChat, state.Revision, new AssistantSettingsHttpRequest(state.Revision,

@@ -19,6 +19,9 @@
                     @if (privacy.state()) {
                         <fd-privacy-consent-row kind="ai" />
                         <fd-privacy-consent-row kind="weekly" />
+                        @if (assistantAvailable()) {
+                            <fd-privacy-assistant-link />
+                        }
                     }
                     @if (cycle.profile(); as profile) {
                         <fd-privacy-cycle-consent

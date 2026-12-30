@@ -3620,7 +3620,7 @@ const PROFILE_VIEWPORTS = [
     { width: 1440, height: 1000 },
 ] as const;
 const PROFILE_DESKTOP_MIN_WIDTH = 768;
-const PRIVACY_CONSENT_AND_DATA_TITLES = 6;
+const PRIVACY_CONSENT_AND_DATA_TITLES = 7;
 
 for (const viewport of PROFILE_VIEWPORTS) {
     test(`keeps the profile metrics card stable while cancelling and saving goals at ${viewport.width}px`, async ({ page }) => {
@@ -3831,6 +3831,19 @@ for (const uiStyle of ['modern', 'classic'] as const) {
     test(`keeps ${uiStyle} privacy settings aligned when a consent opens`, async ({ page }) => {
         const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
         session.authenticated = true;
+        const assistantReads: string[] = [];
+        page.on('request', request => {
+            const path = new URL(request.url()).pathname;
+            if (request.method() === 'GET' && path.startsWith('/api/v1/nutrition-assistant')) {
+                assistantReads.push(path);
+            }
+        });
+        await page.route('**/api/v1/features', async route => {
+            await route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), { enabledFeatures: ['nutrition-assistant'] }));
+        });
+        await page.route('**/api/v1/nutrition-assistant/availability', async route => {
+            await route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), { enabled: true, consentAccepted: true }));
+        });
         await page.route('**/api/v1/cycles/privacy', async route => {
             await route.fulfill(
                 jsonFixture(fixtureContract, 'GET', route.request().url(), {
@@ -3843,6 +3856,10 @@ for (const uiStyle of ['modern', 'classic'] as const) {
         await page.goto('/privacy-settings');
         const settings = page.locator('.privacy-settings');
         const weekly = settings.locator('[data-consent="weekly"]');
+        const assistant = settings.locator('[data-consent="assistant"]');
+        await expect(assistant).toBeVisible();
+        await expect(assistant).toHaveRole('link');
+        await expect(assistant).toHaveAttribute('href', '/nutrition-assistant?section=settings');
         await expect(settings.locator('[data-consent="cycle"] summary')).toBeVisible();
         await expect(weekly.locator('summary img')).toHaveAttribute('src', /weekly-analysis\.svg$/);
         await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
@@ -3854,10 +3871,11 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await expect(page.locator('.fd-root__viewport')).toHaveCSS('scrollbar-gutter', desktop ? 'stable' : 'auto');
             const banner = settings.locator('.privacy-settings__banner');
             await expect(banner).toHaveCSS('height', size.width > PROFILE_DESKTOP_MIN_WIDTH ? '128px' : '108px');
-            const titles = settings.locator('summary strong, .archive h3');
+            const titles = settings.locator('summary strong, [data-consent="assistant"] strong, .archive h3');
             await expect(titles).toHaveCount(PRIVACY_CONSENT_AND_DATA_TITLES);
             const offsets = await titles.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().left)));
             expect(new Set(offsets).size).toBe(1);
+            expect(await assistant.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
             const closed = await banner.boundingBox();
             await weekly.locator('summary').click();
             await expect(weekly.locator('.consent__detail')).toBeVisible();
@@ -3868,6 +3886,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await weekly.locator('summary').click();
             await expect(weekly.locator('.consent__detail')).toBeHidden();
         }
+        expect(assistantReads).toEqual(['/api/v1/nutrition-assistant/availability']);
     });
 
     test(`keeps ${uiStyle} profile settings aligned when a section opens`, async ({ page }) => {

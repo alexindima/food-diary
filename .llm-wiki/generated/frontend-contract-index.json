@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 736,
-    "componentsWithoutDirectSpecs": 283,
+    "components": 737,
+    "componentsWithoutDirectSpecs": 284,
     "inputs": 2513,
     "outputs": 807,
-    "apiCalls": 383,
-    "templatesWithTranslations": 554,
-    "translationKeys": 3017,
-    "consumerEdges": 2068,
-    "consumedComponents": 520,
+    "apiCalls": 384,
+    "templatesWithTranslations": 555,
+    "translationKeys": 3021,
+    "consumerEdges": 2071,
+    "consumedComponents": 521,
     "unconsumedComponents": 215
   },
   "components": [
@@ -16754,6 +16754,19 @@
       "specPath": null
     },
     {
+      "class": "PrivacyAssistantLinkComponent",
+      "selector": "fd-privacy-assistant-link",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "PrivacyConsentDialogComponent",
       "selector": "fd-privacy-consent-dialog",
       "feature": "profile",
@@ -28448,9 +28461,21 @@
       "feature": "nutrition-assistant",
       "method": "GET",
       "responseType": null,
+      "urlExpression": "/api/v{version}/nutrition-assistant/availability",
+      "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/api/nutrition-assistant.service.ts",
+      "line": 17,
+      "publicMethod": "readConsent",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/nutrition-assistant/availability"
+    },
+    {
+      "feature": "nutrition-assistant",
+      "method": "GET",
+      "responseType": null,
       "urlExpression": "/api/v{version}/nutrition-assistant",
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/api/nutrition-assistant.service.ts",
-      "line": 16,
+      "line": 31,
       "publicMethod": "load",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -28462,7 +28487,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/nutrition-assistant/settings",
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/api/nutrition-assistant.service.ts",
-      "line": 22,
+      "line": 37,
       "publicMethod": "save",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -28474,7 +28499,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/nutrition-assistant/messages",
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/api/nutrition-assistant.service.ts",
-      "line": 28,
+      "line": 43,
       "publicMethod": "send",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -28486,7 +28511,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/nutrition-assistant/manage",
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/api/nutrition-assistant.service.ts",
-      "line": 34,
+      "line": 49,
       "publicMethod": "change",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -34957,6 +34982,18 @@
         "PRIVACY_CHOICES.DELETE_OFFER_TITLE",
         "PRIVACY_CHOICES.DOWNLOAD",
         "USER_MANAGE.DELETE_ACCOUNT_ERROR"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.html",
+      "keys": [
+        "COMMON.LOADING",
+        "PRIVACY_CHOICES.ASSISTANT_SETTINGS",
+        "PRIVACY_CHOICES.ASSISTANT_TITLE",
+        "PRIVACY_CHOICES.ASSISTANT_UNKNOWN",
+        "PRIVACY_CHOICES.GRANTED",
+        "PRIVACY_CHOICES.NOT_GRANTED"
       ]
     },
     {
@@ -55209,6 +55246,19 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
       "occurrences": 3,
       "inputsUsed": [
@@ -61273,6 +61323,18 @@
       "selector": "fd-ui-status-badge",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "tone"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiStatusBadgeComponent",
+      "selector": "fd-ui-status-badge",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -65552,6 +65614,16 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PrivacyAssistantLinkComponent",
+      "selector": "fd-privacy-assistant-link",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []

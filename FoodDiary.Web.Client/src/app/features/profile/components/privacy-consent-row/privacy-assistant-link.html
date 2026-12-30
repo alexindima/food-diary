@@ -1,0 +1,29 @@
+@let state = status();
+@if (state !== 'disabled') {
+    <a data-consent="assistant" routerLink="/nutrition-assistant" [queryParams]="{ section: 'settings' }">
+        <img ngSrc="assets/images/privacy/nutrition-assistant.svg" width="118" height="101" alt="" />
+        <strong class="consent__title">{{ 'PRIVACY_CHOICES.ASSISTANT_TITLE' | translate }}</strong>
+        <span class="consent__summary fd-ui-body-sm fd-ui-text-muted">{{ 'PRIVACY_CHOICES.ASSISTANT_SETTINGS' | translate }}</span>
+        <fd-ui-status-badge [tone]="state === 'granted' ? 'success' : 'muted'">
+            <span class="fd-row fd-align-center fd-gap-card-inline">
+                @switch (state) {
+                    @case ('granted') {
+                        <fd-ui-icon size="sm" name="check_circle" />
+                        {{ 'PRIVACY_CHOICES.GRANTED' | translate }}
+                    }
+                    @case ('not-granted') {
+                        <fd-ui-icon size="sm" name="remove" />
+                        {{ 'PRIVACY_CHOICES.NOT_GRANTED' | translate }}
+                    }
+                    @case ('unknown') {
+                        {{ 'PRIVACY_CHOICES.ASSISTANT_UNKNOWN' | translate }}
+                    }
+                    @default {
+                        {{ 'COMMON.LOADING' | translate }}
+                    }
+                }
+            </span>
+        </fd-ui-status-badge>
+        <fd-ui-icon class="consent__arrow" name="chevron_right" aria-hidden="true" />
+    </a>
+}

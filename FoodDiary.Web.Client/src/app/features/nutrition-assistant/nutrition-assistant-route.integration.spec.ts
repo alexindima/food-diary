@@ -223,6 +223,23 @@ describe('Assistant rollout and session changes', () => {
 });
 
 describe('Nutrition assistant route', () => {
+    it('opens settings for the privacy link without locking the user out of other panels', async () => {
+        const { page, draw, harness, vm } = await openAsync(RESPONSE, `${PAGE}?section=settings`);
+        expect(page.querySelector('fd-assistant-settings')).toBeInstanceOf(HTMLElement);
+        expect(page.querySelector('fd-assistant-chat')).toBeNull();
+
+        button(page, 'CHAT').click();
+        draw();
+        expect(page.querySelector('fd-assistant-chat')).toBeInstanceOf(HTMLElement);
+        await harness.navigateByUrl(`${PAGE}?report=${REPORT}`);
+        expect(vm.report()).toBe(REPORT);
+        expect(page.querySelector('fd-assistant-chat')).toBeInstanceOf(HTMLElement);
+
+        await harness.navigateByUrl(`${PAGE}?section=settings`);
+        expect(page.querySelector('fd-assistant-settings')).toBeInstanceOf(HTMLElement);
+        expect(vm.report()).toBeNull();
+    });
+
     it('requires explicit consent to the displayed notice and keeps chat-only defaults', async () => {
         const settings = { ...SETTINGS, accepted: false, noticeVersion: 'nutrition-assistant-v3' };
         const { page, draw, http } = await openAsync({ ...RESPONSE, settings });

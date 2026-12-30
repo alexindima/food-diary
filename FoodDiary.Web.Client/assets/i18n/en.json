@@ -1,5 +1,8 @@
 {
     "PRIVACY_CHOICES": {
+        "ASSISTANT_TITLE": "AI nutrition assistant",
+        "ASSISTANT_SETTINGS": "Chat and data sharing settings",
+        "ASSISTANT_UNKNOWN": "Status unavailable",
         "WEEKLY_TITLE": "Weekly nutrition analysis",
         "WEEKLY_ENABLED": "Consent recorded. Access is rolling out gradually.",
         "WEEKLY_GOALS": "Nutrition goals",

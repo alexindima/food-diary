@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "586da2df886af1772c42f6032f8f9c477a22811294c34c73b77f69f6c0e53401",
-          "reviewReason": "Reviewed user.openapi.json and the regenerated Angular response. The optional hasIncompleteCaloriesOrMacros flag flows through the existing StatisticsService adapter and daily nutrition capability. SDK generation, client ownership and HTTP behavior are unchanged."
+          "sha256": "62aca57d06916af71ff7d2ad20bc169e1071cc95fd70773b1cf4fe4bb9fc21ac",
+          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed user.openapi.json and the regenerated Angular response. The optional hasIncompleteCaloriesOrMacros flag flows through the existing StatisticsService adapter and daily nutrition capability. SDK generation, client ownership and HTTP behavior are unchanged.",
+      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:02:17.0604866Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:34.7063781Z"
     },
     {
       "pageId": "module.mail-services",
@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "aca260edbfc306e4e695c40d01874b6ab217dfa0abb042a42f554bea13ac9511",
-          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
+          "sha256": "b5876d8e41f16c0f226beae25878cc468cc5fb5a3023068d0b8fba5397df2829",
+          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed.",
+      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:06.8961208Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:35.0708724Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,8 +244,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "2a48dd1d54afd16a9a99d2421ccc62db7be3b627477849b357452dca69b16bb8",
-          "reviewReason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate."
+          "sha256": "b91225a9dd72bd1f4dacf29ab4a9ca0f2141a8f7494507fdd1adcadf22d7060f",
+          "reviewReason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
@@ -253,10 +253,10 @@
           "reviewReason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate."
         }
       ],
-      "reason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate.",
+      "reason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:44.4422325Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:36.5102525Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "471843c74b61a7a5367c3659daa9b2694e70e0670b36e4b1a1d5bc0713754cf0",
-          "reviewReason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate."
+          "sha256": "64eee5cbad15b0b66136685d43bf606ab604bff3268906275cbaed5f0d3a1f2f",
+          "reviewReason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate.",
+      "reason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:44.8482804Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:36.9391685Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "ba21e894af7d1af5aa34ef63e6c2f9eb88a33dd0619c79bcba9edd568d4f61c2",
-          "reviewReason": "Reviewed changed line counts, risk scores and the additional health marker in the aggregate and HTTP response. No quality thresholds or path-selection rules changed. The existing change policy still selects the affected API, tests and nutrition checks."
+          "sha256": "a28fd39196bc93416d9200d46403bfca83250984a90cd5e19bd9529c0637e964",
+          "reviewReason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged."
         }
       ],
-      "reason": "Reviewed changed line counts, risk scores and the additional health marker in the aggregate and HTTP response. No quality thresholds or path-selection rules changed. The existing change policy still selects the affected API, tests and nutrition checks.",
+      "reason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:45.4487468Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:37.6699315Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "336680db295bc864e9687083fcc8f95f7bf9b3de85b945d94b0aba1fdf0dc27f",
-          "reviewReason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries."
+          "sha256": "9405df9ddf2a9c3494a24c47e57f3bc3bda23816508ffe5deeb9ebae1a89e37f",
+          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries.",
+      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:45.6549814Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:37.9472453Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -607,14 +607,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "1f2a54d4e0fe20c6b73d152f9bd2dc6b4dd710e820b08a0a07d134a2ed7019aa",
-          "reviewReason": "The full OpenAPI snapshot adds only the optional boolean hasIncompleteCaloriesOrMacros on AggregatedStatisticsHttpResponse. The compatibility comparison reported no breaking changes. Seven OpenAPI export checks and the same-day POST and GET regression passed, with no endpoint or header changes."
+          "sha256": "723dd36bc5b740867926829199e4de83646c0005708ecdbd0dcf76426433a8ef",
+          "reviewReason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged."
         }
       ],
-      "reason": "The full OpenAPI snapshot adds only the optional boolean hasIncompleteCaloriesOrMacros on AggregatedStatisticsHttpResponse. The compatibility comparison reported no breaking changes. Seven OpenAPI export checks and the same-day POST and GET regression passed, with no endpoint or header changes.",
+      "reason": "The existing assistant availability response adds optional nullable consentAccepted. Older clients retain enabled and the profile handles a missing value. The new assistant link reads that status through a typed action, and the rollout test uses PrivacyNoticeVersions. Routes and write contracts remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:02:18.6677076Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:38.2833050Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -623,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "aca260edbfc306e4e695c40d01874b6ab217dfa0abb042a42f554bea13ac9511",
-          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
+          "sha256": "b5876d8e41f16c0f226beae25878cc468cc5fb5a3023068d0b8fba5397df2829",
+          "reviewReason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +637,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed.",
+      "reason": "The assistant status projection, profile link and tests change source metrics. The new link has coverage in privacy-settings.integration.spec.ts and the client smoke tests. The direct spec inventory correctly lists no colocated spec. Project dependencies and review steps remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:09.1148770Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:38.5217391Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1782,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "336680db295bc864e9687083fcc8f95f7bf9b3de85b945d94b0aba1fdf0dc27f",
-          "reviewReason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries."
+          "sha256": "9405df9ddf2a9c3494a24c47e57f3bc3bda23816508ffe5deeb9ebae1a89e37f",
+          "reviewReason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1796,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries.",
+      "reason": "The topology diff changes only the source fingerprint. The existing assistant availability route and existing application composition supply the privacy link. No new service, integration or job was introduced.",
       "baseRef": "HEAD",
-      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
-      "reviewedAtUtc": "2026-12-30T07:03:46.5882302Z"
+      "gitHead": "75aeb39121d17cf949eb6bacb2bee8d6a68c5845",
+      "reviewedAtUtc": "2026-12-30T07:21:38.9260229Z"
     },
     {
       "pageId": "workflow-security-review",
