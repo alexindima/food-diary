@@ -71,8 +71,8 @@
         background: var(--fd-bg-page);
 
         @media #{variables.$media-phone-up} {
-            // Expanding profile settings can introduce a vertical scrollbar.
-            &:has(> fd-user-manage, > fd-privacy-settings) {
+            // A new scrollbar must not reflow expanded settings or move the article's table of contents.
+            &:has(> fd-user-manage, > fd-privacy-settings, > fd-lesson-detail-page) {
                 scrollbar-gutter: stable;
             }
         }

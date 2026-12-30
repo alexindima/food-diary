@@ -14,7 +14,7 @@
 }
 
 .lessons-list__grid {
-    padding-inline: var(--fd-space-md);
+    padding-inline: var(--fd-space-card-padding-x);
 }
 
 .lessons-list__loader {
@@ -29,7 +29,7 @@
 
 .lessons-list__grid + .lessons-list__loader {
     position: absolute;
-    inset-block-start: var(--fd-space-md);
+    inset-block-start: var(--fd-space-card-padding-y);
     inset-inline: 0;
     border-radius: var(--fd-radius-pill);
     background: var(--fd-bg-surface-raised);
@@ -37,7 +37,7 @@
 }
 
 .lessons-list__empty {
-    padding: var(--fd-space-xl) var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     text-align: center;
     color: var(--fd-color-text-muted);
 }
@@ -45,10 +45,10 @@
 .lesson-card {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     width: 100%;
     min-height: 4.5rem;
-    padding: var(--fd-space-sm) 0;
+    padding: var(--fd-space-card-section-gap) 0;
     background: transparent;
     border: 0;
     text-align: start;
@@ -74,7 +74,7 @@
         display: grid;
         flex: 1;
         min-width: 0;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         overflow-wrap: anywhere;
     }
 
@@ -100,18 +100,14 @@
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         color: color-mix(in srgb, var(--fd-color-success) 72%, var(--fd-color-text));
     }
 }
 
-@media #{variables.$media-phablet} {
-    .lessons-list__grid {
-        padding-inline: var(--fd-space-sm);
-    }
-
+@media #{variables.$media-phone} {
     .lesson-card {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
 
         &__icon {
             flex-basis: var(--fd-size-control-sm);

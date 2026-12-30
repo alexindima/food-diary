@@ -17,6 +17,17 @@
     flex-shrink: 0;
     color: var(--fd-color-text);
 
+    &--labeled {
+        min-height: var(--fd-size-control-md);
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        color: inherit;
+        text-align: start;
+        gap: var(--fd-space-card-item-gap);
+    }
+
     &--disabled {
         cursor: default;
         opacity: var(--fd-switch-disabled-opacity);

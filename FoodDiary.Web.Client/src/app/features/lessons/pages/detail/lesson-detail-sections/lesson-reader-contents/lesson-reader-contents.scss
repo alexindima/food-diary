@@ -5,7 +5,7 @@
 
 .contents {
     &__heading {
-        margin-bottom: var(--fd-space-sm);
+        margin-bottom: var(--fd-space-card-section-gap);
         fd-ui-icon {
             color: var(--fd-color-primary-500);
         }
@@ -15,7 +15,7 @@
         max-height: var(--reader-index-height);
         scrollbar-width: thin;
         display: grid;
-        gap: var(--fd-space-micro);
+        gap: var(--fd-space-card-tight-gap);
     }
     button {
         display: block;
@@ -28,14 +28,17 @@
         font-family: inherit;
         font-size: var(--fd-text-body-sm-size);
         line-height: var(--fd-text-body-sm-line-height);
-        padding: var(--fd-space-xs) var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
         cursor: pointer;
         overflow-wrap: anywhere;
+        @media (any-pointer: coarse) {
+            min-block-size: var(--fd-size-control-md);
+        }
         &:hover,
         &:focus-visible {
             background: var(--fd-bg-overlay-subtle);
             color: var(--fd-color-text);
-            outline-offset: calc(-1 * var(--fd-space-xxs));
+            outline-offset: calc(-1 * var(--fd-space-card-inline-gap));
         }
         &[aria-current] {
             color: var(--fd-color-primary-600);

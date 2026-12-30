@@ -16,8 +16,8 @@
 </div>
 @if (expanded()) {
     <fd-ui-dropdown [origin]="origin" [ariaLabel]="title" (dismissed)="expanded.set(false)">
-        <div class="reader-settings fd-stack fd-gap-sm" tabindex="-1" (keydown.escape)="close($event)">
-            <div class="fd-row fd-justify-between fd-gap-xs">
+        <div class="reader-settings fd-stack fd-gap-card-section" tabindex="-1" (keydown.escape)="close($event)">
+            <div class="fd-row fd-justify-between fd-gap-card-item">
                 <strong>{{ title }}</strong>
                 <fd-ui-button
                     variant="secondary"
@@ -29,10 +29,10 @@
                     (click)="close()"
                 />
             </div>
-            <div class="reader-settings__size fd-row fd-justify-between fd-gap-xs fd-ui-body-sm">
+            <div class="reader-settings__size fd-row fd-justify-between fd-gap-card-item fd-ui-body-sm">
                 @let sizeLabel = 'LESSONS.READER.FONT_SIZE' | translate;
                 <span>{{ sizeLabel }}</span>
-                <div class="fd-row fd-gap-xs">
+                <div class="fd-row fd-gap-card-item">
                     <fd-ui-button
                         appearance="toolbar"
                         variant="secondary"

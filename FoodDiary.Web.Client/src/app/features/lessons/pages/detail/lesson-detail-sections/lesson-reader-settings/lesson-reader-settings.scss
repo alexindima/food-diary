@@ -6,7 +6,8 @@
 .reader-anchor {
     --reader-extension: min(17rem, calc(100vw - 2 * var(--fd-size-control-touch)));
     display: flex;
-    margin-inline-start: calc(-1 * var(--reader-extension));
+    --reader-offset-inline: calc(-1 * var(--reader-extension));
+    margin-inline-start: var(--reader-offset-inline);
     padding-inline-start: var(--reader-extension);
     pointer-events: none;
 
@@ -16,14 +17,14 @@
 }
 
 .reader-settings {
-    padding: var(--fd-space-xs);
+    padding: var(--fd-space-card-item-gap);
     max-height: calc(100dvh - 2 * var(--fd-size-control-touch));
     overflow-y: auto;
     overscroll-behavior: contain;
 
     &__size {
         border-top: var(--fd-border-muted);
-        padding-top: var(--fd-space-sm);
+        padding-top: var(--fd-space-card-section-gap);
     }
 
     output {

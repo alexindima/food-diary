@@ -84,6 +84,7 @@ for (const { directory, recursive } of [
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
+    { directory: 'features/lessons', recursive: true },
     { directory: 'features/profile/components/account-deletion-offer', recursive: true },
     { directory: 'features/profile/components/privacy-consent-row', recursive: true },
     { directory: 'features/profile/components/privacy-cycle-settings', recursive: true },
@@ -192,6 +193,43 @@ test('goals allows negative card padding and inline gap only on their matching m
         [`margin-block: ${vertical};`],
         [`margin-block: ${horizontal};`, `padding-block: ${vertical};`, `margin-block: ${vertical} 2px;`],
     );
+});
+
+test('academy keeps page gaps, illustration clearance and reader geometry in their own layouts', async () => {
+    const pages = join(app, 'features/lessons/pages');
+    const list = join(pages, 'list/lessons-list-page');
+    const detail = join(pages, 'detail/lesson-detail-page');
+    const sections = join(pages, 'detail/lesson-detail-sections');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const art = 'padding-inline-end: calc(var(--reader-art-width) + var(--fd-space-card-item-gap));';
+    const anchor = ['margin-inline-start: var(--reader-offset-inline);', 'padding-inline-start: var(--reader-extension);'];
+    const track = ['inset: var(--reader-track-offset) 0;', 'row-gap: var(--reader-track-space);'];
+    const rejected = ['inset-block-start: var(--fd-space-md);', 'gap: var(--fd-space-lesson-gap);'];
+    await checkSpacingCases(`${list}.scss`, [], [outer, art, ...anchor, ...track, ...rejected]);
+    await checkSpacingCases(`${detail}.scss`, [outer], [art, ...anchor, ...track, ...rejected]);
+    await checkSpacingCases(join(pages, 'detail/_lesson-reader-layout.scss'), [outer, art], [...anchor, ...track, ...rejected]);
+    await checkSpacingCases(
+        join(sections, 'lesson-detail-content/lesson-detail-content.scss'),
+        [...anchor, ...track],
+        [outer, art, ...rejected],
+    );
+    await checkSpacingCases(join(sections, 'lesson-reader-settings/lesson-reader-settings.scss'), anchor, [
+        outer,
+        art,
+        ...track,
+        ...rejected,
+    ]);
+    for (const page of [list, detail]) {
+        assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    }
+});
+
+test('academy avoids primitive spacing in filter widths, reader offsets and sticky shadows', async () => {
+    const pages = join(app, 'features/lessons/pages');
+    await checkTemplateSpacing(join(pages, 'list/lessons-list-sections/lessons-list-filters/lessons-list-filters.scss'));
+    await checkTemplateSpacing(join(pages, 'detail/lesson-detail-page.scss'));
+    await checkTemplateSpacing(join(pages, 'detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.scss'));
+    await checkTemplateSpacing(join(pages, 'detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.scss'));
 });
 
 test('statistics limits page gaps to the report and body measurement grids', async () => {

@@ -11,16 +11,16 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-sm);
-        margin-block-start: var(--fd-space-xl);
-        padding-block-start: var(--fd-space-md);
+        gap: var(--fd-space-card-section-gap);
+        margin-block-start: calc(var(--fd-space-card-wide-gap) + var(--fd-space-card-item-gap));
+        padding-block-start: var(--fd-space-card-group-gap);
         border-top: var(--fd-border-muted);
     }
 
     &__read-badge {
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         min-height: var(--fd-size-control-touch);
         color: var(--lesson-read-color);
     }
@@ -39,9 +39,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         width: 100%;
-        padding: var(--fd-space-sm) var(--fd-space-md);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
         border: 0;
         border-radius: var(--fd-radius-button);
         background: var(--fd-bg-brand-tint);
@@ -62,7 +62,7 @@
 
     &__next-meta {
         display: block;
-        margin-block-end: var(--fd-space-xxs);
+        margin-block-end: var(--fd-space-card-inline-gap);
         color: var(--fd-color-text-muted);
     }
 }
@@ -70,7 +70,7 @@
 @media #{variables.$media-mobile} {
     .lesson-detail {
         &__actions {
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
         }
 
         &__mark-read,

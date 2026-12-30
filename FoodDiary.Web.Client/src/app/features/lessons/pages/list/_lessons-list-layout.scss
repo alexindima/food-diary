@@ -1,0 +1,5 @@
+@mixin articles-heading {
+    flex-wrap: wrap;
+    min-height: var(--fd-size-control-md);
+    margin-bottom: var(--fd-space-card-inline-gap);
+}

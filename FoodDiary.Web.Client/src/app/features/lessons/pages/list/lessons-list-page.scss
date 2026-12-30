@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use 'lessons-list-layout' as layout;
 
 :host {
     display: block;
@@ -13,12 +14,11 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     &__section-heading {
-        flex-wrap: wrap;
-        margin-bottom: var(--fd-space-card-content-gap);
+        @include layout.articles-heading;
 
         h2 {
             margin: 0;
@@ -28,7 +28,7 @@
     &__paging:not([hidden]) {
         display: flex;
         justify-content: center;
-        margin-top: var(--fd-space-sm);
+        margin-top: var(--fd-space-card-section-gap);
     }
 
     &__unread {
@@ -42,7 +42,7 @@
     }
 }
 
-@media #{variables.$media-phablet} {
+@media #{variables.$media-phone} {
     .lessons-list__toolbar {
         grid-template-columns: minmax(0, 1fr);
     }

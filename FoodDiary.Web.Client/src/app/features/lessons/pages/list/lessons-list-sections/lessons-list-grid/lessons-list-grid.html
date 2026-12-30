@@ -24,7 +24,7 @@
         }
     </div>
 } @else if (!isLoading() && !hasError() && !hasNext()) {
-    <div class="lessons-list__empty fd-stack fd-align-center fd-gap-sm">
+    <div class="lessons-list__empty fd-stack fd-align-center fd-gap-card-section">
         <fd-ui-icon name="school" size="xl" />
         <span role="status">{{ (canReset() ? 'LESSONS.EMPTY' : 'LESSONS.NO_ARTICLES') | translate }}</span>
         <fd-ui-button variant="secondary" fill="outline" size="sm" [hidden]="!canReset()" (click)="resetFilters.emit()">
@@ -36,7 +36,7 @@
     <fd-ui-loader class="lessons-list__loader" />
 }
 @if (hasError()) {
-    <div class="lessons-list__empty fd-stack fd-align-center fd-gap-sm">
+    <div class="lessons-list__empty fd-stack fd-align-center fd-gap-card-section">
         <span role="alert">{{ 'LESSONS.LOAD_ERROR' | translate }}</span>
         <fd-ui-button (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
     </div>

@@ -1,4 +1,4 @@
-<div class="lesson-detail" fdPageContainer>
+<div class="lesson-detail fd-compact-cards" fdPageContainer>
     <fd-page-header
         #toolbar
         class="lesson-detail__toolbar"
@@ -7,7 +7,7 @@
         [backAriaLabel]="'LESSONS.BACK' | translate"
         (back)="goBack()"
     >
-        <div fdPageHeaderPinned class="fd-row fd-gap-xs">
+        <div fdPageHeaderPinned class="fd-row fd-gap-card-item">
             <ng-container [ngTemplateOutlet]="content()?.mobileMenu()" />
             <fd-lesson-reader-settings #settings />
         </div>

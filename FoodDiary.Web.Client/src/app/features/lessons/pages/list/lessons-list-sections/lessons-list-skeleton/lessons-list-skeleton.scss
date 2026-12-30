@@ -1,8 +1,8 @@
 @use 'variables' as variables;
+@use '../../lessons-list-layout' as layout;
 
 .catalogue-placeholder {
     container: catalogue / inline-size;
-    gap: var(--fd-layout-page-section-spacing);
 }
 
 .line {
@@ -23,14 +23,13 @@
 
 .book-placeholder {
     position: absolute;
-    inset-inline-end: 6%;
+    inset-inline-end: var(--fd-space-card-wide-gap);
     width: min(18%, 10rem);
     height: 58%;
 }
 
 .articles-heading {
-    min-height: var(--fd-size-control-xxs);
-    margin-bottom: var(--fd-space-card-content-gap);
+    @include layout.articles-heading;
 }
 
 .filter-placeholder {
@@ -41,28 +40,44 @@
     display: block;
 }
 
+.read-placeholder {
+    display: grid;
+    align-items: center;
+
+    @media (any-pointer: coarse) {
+        min-height: var(--fd-size-control-touch);
+    }
+
+    @media #{variables.$media-phone} {
+        min-height: var(--fd-size-control-md);
+    }
+}
+
+.category {
+    container-type: inline-size;
+}
+
+@container (width < 8.25rem) {
+    // The third tile holds the longer of the two initial topic names.
+    .category:nth-child(3) > :first-child {
+        min-height: 2lh;
+    }
+}
+
 @container catalogue (max-width: 320px) {
     .academy-progress__title {
         min-height: 3lh;
-    }
-
-    .category .line:first-child {
-        min-height: 2lh;
-    }
-
-    .articles-heading {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--fd-space-sm);
     }
 }
 
 @media #{variables.$media-phablet} {
     .book-placeholder {
         height: 30%;
-        inset-block-end: var(--fd-space-md);
+        inset-block-end: var(--fd-space-card-padding-y);
     }
+}
 
+@container catalogue (width < 36rem) {
     .lesson-card__main .line:first-child {
         min-height: 2lh;
     }

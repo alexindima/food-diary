@@ -1,6 +1,5 @@
 @let filterLabel = 'LESSONS.FILTERS' | translate;
 @let searchLabel = 'LESSONS.SEARCH' | translate;
-@let unreadLabel = 'LESSONS.UNREAD' | translate;
 <ng-template #searchBox>
     <fd-ui-input
         class="lessons-list__search"
@@ -20,7 +19,7 @@
         (valueChange)="updateSearch($event)"
     />
 </ng-template>
-<div class="lessons-list" fdPageContainer>
+<div class="lessons-list fd-compact-cards" fdPageContainer>
     <fd-page-header [title]="'LESSONS.TITLE' | translate">
         @if (mobile()) {
             <fd-ui-button
@@ -107,16 +106,14 @@
                 [attr.aria-busy]="facade.isLoading()"
                 [hidden]="onlyRecommendation()"
             >
-                <div class="lessons-list__section-heading fd-row fd-align-center fd-gap-sm fd-justify-between">
+                <div class="lessons-list__section-heading fd-row fd-align-center fd-gap-card-section fd-justify-between">
                     <h2 class="fd-ui-section-title">{{ 'LESSONS.ALL_LESSONS' | translate }}</h2>
-                    <div class="lessons-list__unread fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
-                        <fd-ui-switch
-                            [checked]="facade.unreadOnly()"
-                            [ariaLabel]="unreadLabel"
-                            (checkedChange)="facade.updateFilters({ unreadOnly: $event })"
-                        />
-                        {{ unreadLabel }}
-                    </div>
+                    <fd-ui-switch
+                        class="lessons-list__unread fd-ui-body-sm"
+                        [checked]="facade.unreadOnly()"
+                        [label]="'LESSONS.UNREAD' | translate"
+                        (checkedChange)="facade.updateFilters({ unreadOnly: $event })"
+                    />
                 </div>
                 <fd-lessons-list-grid
                     [isLoading]="loading()"

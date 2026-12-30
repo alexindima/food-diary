@@ -9,7 +9,9 @@ import { shoppingOverview } from '../support/shopping-list-fixtures';
 const contract = new OpenApiFixtures();
 const defaultHorizontalTolerance = 20;
 const mobileViewport = { width: 390, height: 844 };
-const viewports = [{ width: 1440, height: 950 }, mobileViewport];
+const desktopViewport = { width: 1440, height: 950 };
+const viewports = [desktopViewport, mobileViewport];
+const academyViewports = [...viewports, { width: 820, height: 1100 }];
 const dashboardViewports = [...viewports, { width: 1024, height: 950 }];
 const dashboardWeekStart = 13;
 const lessonId = fixtureUuid('skeleton-lesson');
@@ -365,7 +367,7 @@ async function measureAsync(root: Locator, selector: string): Promise<Bounds> {
 
 async function measurePlaceholderAsync(skeleton: Locator, section: Section, viewportWidth: number): Promise<Bounds | null> {
     const selector = section.placeholderSelector ?? section.selector;
-    if (viewportWidth === mobileViewport.width && section.desktopOnly === true) {
+    if (viewportWidth !== desktopViewport.width && section.desktopOnly === true) {
         await expect(skeleton.locator(selector)).toBeHidden();
         return null;
     }
@@ -478,18 +480,62 @@ async function checkCatalogAsync(page: Page, body: Locator, viewport: typeof mob
     await expect(link).toBeVisible();
 }
 
+async function checkAcademyAsync(body: Locator, viewportWidth: number): Promise<void> {
+    const directCategories = 3;
+    const minimumTarget = 40;
+    const compactSurface = 32;
+    const categories = body.locator('.categories > button');
+    await expect(categories).toHaveCount(directCategories);
+    const first = await measureAsync(body, '.categories > button:first-child');
+    const third = await measureAsync(body, '.categories > button:nth-child(3)');
+    if (viewportWidth === desktopViewport.width) {
+        expect(third.y).toBeCloseTo(first.y, 0);
+    } else {
+        expect(third.x).toBeCloseTo(first.x, 0);
+        expect(third.y).toBeGreaterThanOrEqual(first.y + first.height);
+    }
+    if (viewportWidth === mobileViewport.width) {
+        const read = await measureAsync(body, '.academy-progress__actions button');
+        const surface = await measureAsync(body, '.academy-progress__actions .fd-ui-button__content');
+        expect(read.height).toBeGreaterThanOrEqual(minimumTarget);
+        expect(surface.height).toBeCloseTo(compactSurface, 0);
+    }
+    const unread = body.getByRole('switch', { name: 'Unread only' });
+    await expect(unread).toBeVisible();
+    const target = await measureAsync(body, '.lessons-list__unread button');
+    expect(target.height).toBeGreaterThanOrEqual(minimumTarget);
+    await unread.getByText('Unread only').click();
+    await expect(unread).toBeChecked();
+    await unread.press('Space');
+    await expect(unread).not.toBeChecked();
+}
+
+async function checkLoadedCatalogAsync(page: Page, path: string, viewport: typeof mobileViewport, style: string | null): Promise<void> {
+    const body = page.locator('fd-page-body');
+    if (path === '/meal-plans') {
+        await checkCatalogAsync(page, body, viewport, style);
+    }
+    if (path === '/lessons') {
+        await checkAcademyAsync(body, viewport.width);
+    }
+}
+
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
 const layouts = scenarios.flatMap(scenario => {
     const styles =
-        scenario.path === '/dashboard' || scenario.path === '/products' || scenario.path.startsWith('/meal-plans')
+        scenario.path === '/dashboard' ||
+        scenario.path === '/products' ||
+        scenario.path.startsWith('/meal-plans') ||
+        scenario.path.startsWith('/lessons')
             ? ['modern', 'classic']
             : [null];
     return styles.map(uiStyle => ({ scenario, uiStyle }));
 });
 
 for (const { scenario, uiStyle } of layouts) {
-    for (const viewport of scenario.path === '/dashboard' ? dashboardViewports : viewports) {
+    const sizes = scenario.path.startsWith('/lessons') ? academyViewports : scenario.path === '/dashboard' ? dashboardViewports : viewports;
+    for (const viewport of sizes) {
         const suffix = uiStyle === null ? '' : ` (${uiStyle})`;
         test(`loading layout matches ${scenario.path} at ${viewport.width}px${suffix}`, async ({ page }) => {
             await page.setViewportSize(viewport);
@@ -566,9 +612,7 @@ for (const { scenario, uiStyle } of layouts) {
             for (const { section, placeholder } of before) {
                 await checkSectionAsync(body, section, placeholder);
             }
-            if (scenario.path === '/meal-plans') {
-                await checkCatalogAsync(page, body, viewport, uiStyle);
-            }
+            await checkLoadedCatalogAsync(page, scenario.path, viewport, uiStyle);
         });
     }
 }

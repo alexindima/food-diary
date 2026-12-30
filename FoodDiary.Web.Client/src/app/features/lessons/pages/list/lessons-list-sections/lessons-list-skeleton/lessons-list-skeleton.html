@@ -1,4 +1,4 @@
-<div class="catalogue-placeholder fd-stack">
+<div class="catalogue-placeholder fd-stack fd-gap-page-card">
     @if (showRecommendation()) {
         <div class="academy-progress">
             <fd-skeleton class="book-placeholder" height="100%" variant="rect" />
@@ -7,8 +7,8 @@
                 <fd-skeleton width="92%" height=".85em" />
                 <fd-skeleton width="58%" height=".85em" />
             </div>
-            <div class="academy-progress__actions fd-row fd-align-center fd-gap-md fd-ui-body-sm">
-                <fd-skeleton width="6.5em" variant="rect" height="var(--fd-size-control-sm)" />
+            <div class="academy-progress__actions fd-row fd-align-center fd-ui-body-sm">
+                <fd-skeleton class="read-placeholder" width="6.5em" variant="rect" height="var(--fd-size-control-sm)" />
                 <fd-skeleton width="4em" height=".8em" />
                 <fd-skeleton class="academy-progress__difficulty" width="7em" height=".8em" />
             </div>
@@ -18,14 +18,14 @@
         @for (width of ['50%', '64%', '72%', '55%']; track width) {
             <div class="category">
                 <div class="line"><fd-skeleton height=".85em" [width]="width" /></div>
-                <div class="category__counts line"><fd-skeleton height="var(--fd-space-xxs)" /></div>
+                <div class="category__counts line"><fd-skeleton height="var(--fd-size-progress-height-sm)" /></div>
             </div>
         }
     </div>
     <section class="lessons-list__articles">
-        <div class="articles-heading fd-row fd-align-center fd-justify-between">
+        <div class="articles-heading fd-row fd-align-center fd-justify-between fd-gap-card-section">
             <fd-skeleton width="4.5em" />
-            <fd-skeleton class="filter-placeholder" height="var(--fd-size-control-xxs)" borderRadius="var(--fd-radius-pill)" />
+            <fd-skeleton class="filter-placeholder" height="var(--fd-size-switch-track-height)" borderRadius="var(--fd-radius-pill)" />
         </div>
         <div class="lessons-list__grid">
             @for (slot of articleSlots; track slot) {

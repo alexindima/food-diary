@@ -18,7 +18,7 @@
         border-radius: var(--fd-radius-card);
         background: var(--fd-color-surface-raised);
         box-shadow: var(--fd-shadow-sm);
-        padding: var(--fd-space-lg);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         overflow-wrap: anywhere;
     }
 
@@ -27,22 +27,28 @@
         overflow: hidden;
         display: grid;
         align-content: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         min-height: 11.25rem;
-        padding-inline-end: calc(min(30%, 17.5rem) + var(--fd-space-md));
+        --reader-art-width: min(30%, 17.5rem);
+        padding-inline-end: calc(var(--reader-art-width) + var(--fd-space-card-group-gap));
         background: linear-gradient(110deg, var(--fd-color-surface-raised) 38%, var(--fd-bg-brand-tint)), var(--fd-color-surface-raised);
     }
 
     &__art {
         position: absolute;
         inset: auto 0 0 auto;
-        width: min(30%, 17.5rem);
+        width: var(--reader-art-width);
         max-height: 100%;
         pointer-events: none;
     }
 
-    &__rail {
-        padding: var(--fd-space-md);
+    &__meta-row {
+        font-size: var(--fd-text-body-sm-size);
+    }
+
+    &__summary {
+        line-height: 1.55;
+        max-width: 76ch;
     }
 }
 
@@ -58,19 +64,37 @@
             display: none;
         }
 
-        &__hero,
-        &__main {
-            padding: var(--fd-space-md);
+        &__hero {
+            padding-inline-end: var(--fd-space-card-padding-x);
             min-height: auto;
         }
 
+        &__meta-row {
+            font-size: var(--fd-text-caption-size);
+        }
+
+        &__title {
+            font-size: var(--fd-text-page-title-mobile-size);
+            line-height: 1.25;
+        }
+
         &__summary {
-            padding-inline-end: calc(var(--fd-space-xs) + 4.5rem);
+            // Only the summary needs to clear the narrower base of the artwork.
+            --reader-art-width: 4.5rem;
+            font-size: var(--fd-text-body-sm-size);
+            padding-inline-end: calc(var(--reader-art-width) + var(--fd-space-card-item-gap));
         }
 
         &__art {
             width: 6rem;
         }
+    }
+}
+
+// Reserve the same space for a short introduction in a narrow phone or tablet column.
+@container lesson-reader (width <= 31rem) {
+    .lesson-detail__hero {
+        min-height: 11.75rem;
     }
 }
 

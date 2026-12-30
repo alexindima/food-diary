@@ -1,25 +1,57 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
 }
 
-.title-placeholder {
-    font-size: var(--fd-text-display-sm-size);
-}
+.lesson-detail {
+    &__meta-row,
+    &__title,
+    &__summary {
+        display: grid;
+        grid-auto-rows: 1lh;
+        align-items: center;
+        min-width: 0;
+    }
 
-.lesson-detail__art {
-    aspect-ratio: 280 / 175;
-}
+    &__meta-row {
+        min-height: calc(1lh + 2 * var(--fd-space-card-inline-gap));
+    }
 
-@media #{variables.$media-tablet-up} {
-    .title-placeholder fd-skeleton:last-child {
+    &__title fd-skeleton:last-child,
+    &__summary fd-skeleton:nth-child(2),
+    &__summary fd-skeleton:nth-child(3) {
         display: none;
+    }
+
+    &__art {
+        aspect-ratio: 280 / 175;
     }
 }
 
-@media #{variables.$media-tablet} {
-    .title-placeholder {
-        font-size: var(--fd-text-page-title-mobile-size);
+.reader-blocks {
+    gap: var(--fd-space-card-wide-gap);
+}
+
+// The larger illustration narrows the text again when the reader switches to two columns.
+@container lesson-reader (width <= 31rem) or (48rem < width <= 56rem) {
+    .lesson-detail__title fd-skeleton:last-child {
+        display: block;
+    }
+}
+
+@container lesson-reader (width <= 38rem) {
+    .lesson-detail__summary fd-skeleton:nth-child(2) {
+        display: block;
+    }
+}
+
+@container lesson-reader (width <= 25rem) {
+    .lesson-detail__summary fd-skeleton:nth-child(3) {
+        display: block;
+    }
+}
+
+@container lesson-reader (width <= 48rem) {
+    .lesson-detail__main .reader-blocks {
+        gap: var(--fd-space-card-group-gap);
     }
 }

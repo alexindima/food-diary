@@ -39,6 +39,28 @@ describe('FdUiSwitchComponent', () => {
         expect(button.getAttribute('aria-checked')).toBe('false');
     });
 
+    it('keeps the visible label and track in one controlled button', () => {
+        const checkedChange = vi.fn();
+        component.checkedChange.subscribe(checkedChange);
+        fixture.componentRef.setInput('label', 'Unread only');
+        fixture.detectChanges();
+
+        const button = fixture.debugElement.query(By.css('[role="switch"]')).nativeElement as HTMLButtonElement;
+        const label = button.lastElementChild;
+        expect(label).toBeInstanceOf(HTMLSpanElement);
+        expect(label?.textContent.trim()).toBe('Unread only');
+        expect(button.getAttribute('aria-label')).toBe('Unread only');
+        (label as HTMLSpanElement).click();
+        expect(checkedChange).toHaveBeenCalledExactlyOnceWith(true);
+
+        fixture.componentRef.setInput('ariaLabel', 'Only unread articles');
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+        expect(button.getAttribute('aria-label')).toBe('Only unread articles');
+        (label as HTMLSpanElement).click();
+        expect(checkedChange).toHaveBeenCalledTimes(1);
+    });
+
     it('does not emit when disabled', () => {
         const checkedChange = vi.fn();
         component['checkedChange'].subscribe(checkedChange);

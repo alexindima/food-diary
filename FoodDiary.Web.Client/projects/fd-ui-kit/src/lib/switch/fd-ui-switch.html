@@ -4,8 +4,9 @@
     role="switch"
     [class.fd-ui-switch--checked]="checked()"
     [class.fd-ui-switch--disabled]="disabled()"
+    [class.fd-ui-switch--labeled]="!!label()"
     [attr.aria-checked]="checked()"
-    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-label]="ariaLabel() || label() || null"
     [disabled]="disabled()"
     (click)="toggle()"
 >
@@ -13,6 +14,9 @@
         <span class="fd-ui-switch__thumb"></span>
     </span>
 
+    @if (label()) {
+        <span>{{ label() }}</span>
+    }
     @if (showStateLabel()) {
         <span class="fd-ui-switch__label"> {{ checked() ? onLabel() : offLabel() }} </span>
     }

@@ -1,25 +1,27 @@
 <fd-page-skeleton>
     <article class="lesson-detail__article">
         <header class="lesson-detail__hero">
-            <div class="fd-stack fd-gap-md">
+            <div class="lesson-detail__meta-row">
                 <fd-skeleton width="min(90%, 18rem)" height="var(--fd-size-control-micro)" />
-                <div class="title-placeholder fd-stack fd-gap-xxs">
-                    <fd-skeleton width="90%" height="1em" />
-                    <fd-skeleton width="46%" height="1em" />
-                </div>
-                <div class="lesson-detail__summary fd-stack fd-gap-xs">
-                    <fd-skeleton height="var(--fd-text-body-xs-size)" />
-                    <fd-skeleton width="68%" height="var(--fd-text-body-xs-size)" />
-                </div>
+            </div>
+            <div class="lesson-detail__title fd-ui-display-sm">
+                <fd-skeleton width="90%" height="0.85em" />
+                <fd-skeleton width="46%" height="0.85em" />
+            </div>
+            <div class="lesson-detail__summary">
+                <fd-skeleton width="92%" height="var(--fd-text-body-xs-size)" />
+                <fd-skeleton width="88%" height="var(--fd-text-body-xs-size)" />
+                <fd-skeleton width="94%" height="var(--fd-text-body-xs-size)" />
+                <fd-skeleton width="68%" height="var(--fd-text-body-xs-size)" />
             </div>
             <fd-skeleton class="lesson-detail__art" variant="rect" height="100%" />
         </header>
         <div class="lesson-detail__reader">
             <div class="lesson-detail__main">
-                <div class="fd-stack fd-gap-lg">
+                <div class="reader-blocks fd-stack">
                     <fd-skeleton variant="rect" height="var(--fd-size-control-touch)" />
                     @for (width of ['55%', '68%']; track width) {
-                        <div class="fd-stack fd-gap-sm">
+                        <div class="fd-stack fd-gap-card-section">
                             <fd-skeleton height="var(--fd-text-title-md-size)" [width]="width" />
                             <fd-skeleton />
                             <fd-skeleton width="95%" />
@@ -30,7 +32,7 @@
                 </div>
             </div>
             <aside class="lesson-detail__rail">
-                <div class="fd-stack fd-gap-lg">
+                <div class="reader-blocks fd-stack">
                     <fd-skeleton width="64%" />
                     @for (width of ['75%', '90%', '64%', '82%', '56%']; track width) {
                         <fd-skeleton height="var(--fd-text-caption-size)" [width]="width" />

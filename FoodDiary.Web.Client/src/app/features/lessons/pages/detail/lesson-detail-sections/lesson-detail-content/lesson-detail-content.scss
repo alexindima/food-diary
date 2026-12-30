@@ -5,8 +5,11 @@
 .lesson-detail {
     &__index-anchor {
         display: none;
+
+        // Keep the wide dropdown origin behind the toolbar without moving the icon.
         --reader-extension: min(18rem, calc(100vw - 2 * var(--fd-size-control-touch)));
-        margin-inline-start: calc(-1 * var(--reader-extension));
+        --reader-offset-inline: calc(-1 * var(--reader-extension));
+        margin-inline-start: var(--reader-offset-inline);
         padding-inline-start: var(--reader-extension);
         pointer-events: none;
         fd-ui-button {
@@ -16,7 +19,7 @@
 
     &__index {
         --reader-index-height: min(60dvh, 28rem);
-        padding: var(--fd-space-xs);
+        padding: var(--fd-space-card-item-gap);
     }
 
     &__progress {
@@ -30,7 +33,8 @@
             content: '';
             position: absolute;
             z-index: -1;
-            inset: calc(-1 * var(--fd-space-xxs)) 0;
+            --reader-track-offset: calc(-1 * var(--fd-space-card-inline-gap));
+            inset: var(--reader-track-offset) 0;
             background: var(--fd-bg-page);
             pointer-events: none;
         }
@@ -51,8 +55,11 @@
         }
     }
     &__article {
-        --reader-offset: calc(var(--reader-header-height) + var(--fd-space-md));
-        row-gap: calc((var(--fd-space-page-card-gap) - var(--fd-border-width-emphasis)) / 2);
+        --reader-offset: calc(var(--reader-header-height) + var(--fd-space-card-group-gap));
+
+        // Center the progress track in the same gap reserved by the loading state.
+        --reader-track-space: calc((var(--fd-space-page-card-gap) - var(--fd-border-width-emphasis)) / 2);
+        row-gap: var(--reader-track-space);
     }
 
     &__art {
@@ -63,15 +70,14 @@
     &__meta-row {
         flex-wrap: wrap;
         color: var(--fd-color-text-muted);
-        gap: var(--fd-space-xs) var(--fd-space-sm);
-        font-size: var(--fd-text-body-sm-size);
+        gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     }
 
     &__category {
         border-radius: var(--fd-radius-sm);
         background: var(--fd-bg-brand-tint);
         color: var(--fd-color-primary-600);
-        padding: var(--fd-space-xxs) var(--fd-space-xs);
+        padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
         font-weight: var(--fd-font-weight-medium);
     }
 
@@ -79,7 +85,7 @@
     &__completed:not([hidden]) {
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     &__completed {
@@ -93,8 +99,6 @@
 
     &__summary {
         color: var(--fd-color-text-muted);
-        line-height: 1.55;
-        max-width: 76ch;
     }
 
     &__rail {
@@ -106,7 +110,7 @@
     &__content {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-lg);
+        gap: var(--fd-space-card-wide-gap);
         color: var(--fd-color-text);
         line-height: 1.65;
 
@@ -115,7 +119,7 @@
         }
 
         h3 {
-            margin: 0 0 var(--fd-space-sm);
+            margin: 0 0 var(--fd-space-card-section-gap);
             font-size: max(1.2em, var(--fd-text-title-md-size));
             line-height: 1.35;
             scroll-margin-block-start: var(--reader-offset);
@@ -128,9 +132,9 @@
         summary {
             cursor: pointer;
             display: flex;
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
             align-items: center;
-            padding: var(--fd-space-xs) var(--fd-space-sm);
+            padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
             scroll-margin-block-start: var(--reader-offset);
             border-radius: inherit;
             min-height: var(--fd-size-control-touch);
@@ -152,17 +156,17 @@
             transform: rotate(180deg);
         }
         .fd-rich-content {
-            padding: 0 var(--fd-space-md) var(--fd-space-md);
+            padding: 0 var(--fd-space-card-group-gap) var(--fd-space-card-group-gap);
         }
     }
 
     &__example {
         background: var(--fd-bg-brand-tint);
         border-radius: var(--fd-radius-md);
-        padding: var(--fd-space-md);
+        padding: var(--fd-space-card-group-gap);
         h3 {
             color: var(--fd-color-primary-600);
-            scroll-margin-block-start: calc(var(--reader-offset) + var(--fd-space-md));
+            scroll-margin-block-start: calc(var(--reader-offset) + var(--fd-space-card-group-gap));
         }
     }
 
@@ -178,18 +182,10 @@
             display: flex;
         }
         &__meta-row {
-            font-size: var(--fd-text-caption-size);
-            column-gap: var(--fd-space-xs);
-        }
-        &__title {
-            font-size: var(--fd-text-page-title-mobile-size);
-            line-height: 1.25;
-        }
-        &__summary {
-            font-size: var(--fd-text-body-sm-size);
+            column-gap: var(--fd-space-card-item-gap);
         }
         &__content {
-            gap: var(--fd-space-md);
+            gap: var(--fd-space-card-group-gap);
             h3 {
                 font-size: max(1.125em, var(--fd-text-section-title-size));
             }

@@ -932,6 +932,7 @@ Compact boolean switch for settings and permission rows.
 - `checked?: boolean`
 - `disabled?: boolean`
 - `ariaLabel?: string`
+- `label?: string` adds visible text inside the button and sets its accessible name unless `ariaLabel` is supplied. The labeled target is at least 40px high and inherits the surrounding typography.
 - `onLabel?: string`
 - `offLabel?: string`
 - `showStateLabel?: boolean`

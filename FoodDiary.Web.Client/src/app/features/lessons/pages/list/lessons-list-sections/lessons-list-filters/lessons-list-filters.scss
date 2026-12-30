@@ -1,20 +1,35 @@
 @use 'variables' as variables;
 
+@mixin highlighted {
+    &:active,
+    &[aria-pressed='true'],
+    &[aria-expanded='true'] {
+        @content;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            @content;
+        }
+    }
+}
+
 :host:not([hidden]) {
     display: block;
+    container: catalogue / inline-size;
 }
 
 .categories {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 
     &__anchor {
         display: grid;
-        width: calc(200% + var(--fd-space-sm));
+        width: calc(200% + var(--fd-space-card-section-gap));
         justify-self: end;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         pointer-events: none;
     }
 }
@@ -26,6 +41,7 @@
     text-align: start;
     overflow-wrap: anywhere;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     font-size: var(--fd-text-body-sm-size);
 }
 
@@ -33,18 +49,16 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     min-height: 4.75rem;
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-card);
     border: var(--fd-border-default);
     background: var(--fd-bg-surface-raised);
     box-shadow: var(--fd-shadow-sm);
     font-weight: var(--fd-font-weight-bold);
 
-    &:hover,
-    &[aria-pressed='true'],
-    &[aria-expanded='true'] {
+    @include highlighted {
         color: color-mix(in srgb, var(--category-color) 70%, var(--fd-color-text));
         background: color-mix(in srgb, var(--category-color) 6%, var(--fd-bg-surface-raised));
         border-color: var(--category-color);
@@ -64,7 +78,7 @@
     &__counts {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         white-space: nowrap;
         color: var(--fd-color-text-muted);
         font-size: var(--fd-text-caption-size);
@@ -78,7 +92,7 @@
     &__track {
         display: block;
         flex: 1;
-        height: var(--fd-space-xxs);
+        height: var(--fd-size-progress-height-sm);
         background: color-mix(in srgb, var(--category-color) 12%, transparent);
         border-radius: var(--fd-radius-pill);
 
@@ -104,20 +118,20 @@
 .categories-panel {
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-xs);
-    padding: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
+    padding: var(--fd-space-card-item-gap);
     max-height: min(23rem, 54dvh);
     overflow: auto;
 
     &__list {
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: var(--fd-space-xxs);
+        padding: var(--fd-space-card-inline-gap);
 
         .category__counts {
             flex-direction: column;
             align-items: stretch;
-            gap: var(--fd-space-xxs);
+            gap: var(--fd-space-card-inline-gap);
             text-align: end;
             min-width: 3.5rem;
             margin-inline-start: auto;
@@ -132,14 +146,13 @@
         display: flex;
         width: 100%;
         align-items: center;
-        gap: var(--fd-space-xs);
-        padding: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
+        padding: var(--fd-space-card-item-gap);
         border: 0;
         border-radius: var(--fd-radius-md);
         background: transparent;
 
-        &:hover,
-        &[aria-pressed='true'] {
+        @include highlighted {
             background: var(--fd-bg-brand-tint);
         }
     }
@@ -155,17 +168,35 @@
     }
 }
 
-@media #{variables.$media-tablet} {
+// Four tiles need space for a complete topic name as well as the progress count.
+@container catalogue (max-width: 43rem) {
     .categories {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
 
         &__anchor {
-            width: calc(200% + var(--fd-space-xs));
-            gap: var(--fd-space-xs);
+            width: calc(200% + var(--fd-space-card-item-gap));
+            gap: var(--fd-space-card-item-gap);
         }
     }
+
     .category {
-        padding: var(--fd-space-xs);
+        min-height: var(--fd-size-control-touch);
+        gap: var(--fd-space-card-inline-gap);
+        padding: var(--fd-space-card-heading-gap) var(--fd-space-card-section-gap);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .category,
+    .categories-panel {
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    }
+
+    // Keep the longer topic names together on the narrowest two-column phones.
+    @container catalogue (width <= 20rem) {
+        .category {
+            padding-inline: var(--fd-space-card-heading-gap);
+        }
     }
 }

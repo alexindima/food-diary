@@ -11,6 +11,7 @@ export class FdUiSwitchComponent {
     public readonly checked = input(false);
     public readonly disabled = input(false);
     public readonly ariaLabel = input('');
+    public readonly label = input('');
     public readonly onLabel = input('On');
     public readonly offLabel = input('Off');
     public readonly showStateLabel = input(false);

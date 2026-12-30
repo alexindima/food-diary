@@ -58,17 +58,17 @@
         @if (nextLesson(); as lesson) {
             <span class="academy-progress__eyebrow fd-ui-body-sm">{{ headingKey() | translate }}</span>
             <h2 class="academy-progress__title">{{ lesson.title }}</h2>
-            <div class="academy-progress__actions fd-row fd-align-center fd-gap-md fd-ui-body-sm">
-                <fd-ui-button size="sm" (click)="lessonOpen.emit(lesson.id)">
+            <div class="academy-progress__actions fd-row fd-align-center fd-ui-body-sm">
+                <fd-ui-button size="sm" appearance="compact-action" (click)="lessonOpen.emit(lesson.id)">
                     <span class="academy-progress__read-label">
                         {{ 'LESSONS.OPEN_ARTICLE' | translate }} <fd-ui-icon name="chevron_right" size="sm" />
                     </span>
                 </fd-ui-button>
-                <span class="fd-row fd-gap-xxs fd-align-center">
+                <span class="fd-row fd-gap-card-inline fd-align-center">
                     <fd-ui-icon name="schedule" size="sm" />
                     {{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}
                 </span>
-                <span class="academy-progress__difficulty fd-row fd-gap-xxs fd-align-center">
+                <span class="academy-progress__difficulty fd-row fd-gap-card-inline fd-align-center">
                     <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
                     {{ lesson.difficultyLabelKey | translate }}
                 </span>
@@ -79,7 +79,7 @@
             </span>
             <h2 class="academy-progress__title">{{ (inCategory() ? 'LESSONS.CATEGORY_DONE' : 'LESSONS.ALL_DONE') | translate }}</h2>
             @if (inCategory()) {
-                <fd-ui-button size="sm" (click)="resetCategory.emit()">
+                <fd-ui-button size="sm" appearance="compact-action" (click)="resetCategory.emit()">
                     {{ 'LESSONS.FILTER_ALL' | translate }} <fd-ui-icon name="chevron_right" size="sm" />
                 </fd-ui-button>
             }

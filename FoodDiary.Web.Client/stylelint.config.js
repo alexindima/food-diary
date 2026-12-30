@@ -280,7 +280,12 @@ export default {
             rules: cardSpacing(['--fd-size-icon-md'], true),
         },
         {
-            files: ['src/app/features/gamification/**/*.scss', 'src/app/features/goals/**/*.scss', 'src/app/features/statistics/**/*.scss'],
+            files: [
+                'src/app/features/gamification/**/*.scss',
+                'src/app/features/goals/**/*.scss',
+                'src/app/features/lessons/**/*.scss',
+                'src/app/features/statistics/**/*.scss',
+            ],
             rules: cardSpacing([], true),
         },
         {
@@ -289,6 +294,7 @@ export default {
                 'src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.scss',
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
+                'src/app/features/lessons/pages/detail/lesson-detail-page.scss',
                 'src/app/features/statistics/pages/statistics.scss',
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
@@ -308,6 +314,21 @@ export default {
             // Liquid fill follows the glass illustration's inner rim and base.
             files: ['src/app/features/goals/pages/goals-editor/goals-side-cards.scss'],
             rules: cardSpacing(['--glass-top', '--glass-bottom'], true),
+        },
+        {
+            // The reader grid separates peer cards and reserves the illustration width beside the summary.
+            files: ['src/app/features/lessons/pages/detail/_lesson-reader-layout.scss'],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--reader-art-width'], true),
+        },
+        {
+            // The settings popover extends its anchor beyond the trigger.
+            files: ['src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.scss'],
+            rules: cardSpacing(['--reader-extension', '--reader-offset-inline'], true),
+        },
+        {
+            // The contents menu has a similar anchor. The sticky reading track splits the gap between cards.
+            files: ['src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.scss'],
+            rules: cardSpacing(['--reader-extension', '--reader-offset-inline', '--reader-track-offset', '--reader-track-space'], true),
         },
         {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],

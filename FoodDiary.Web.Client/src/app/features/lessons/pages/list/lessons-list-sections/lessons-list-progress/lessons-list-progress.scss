@@ -2,6 +2,7 @@
 
 :host {
     display: block;
+    container: catalogue / inline-size;
 }
 
 .academy-progress {
@@ -12,8 +13,8 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    padding: var(--fd-space-lg);
-    gap: var(--fd-space-xs);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    gap: var(--fd-space-card-item-gap);
     min-height: 10.5rem;
     box-sizing: border-box;
     border: var(--fd-border-default);
@@ -40,7 +41,7 @@
     }
 
     &__title {
-        margin: 0 0 var(--fd-space-sm);
+        margin: 0 0 var(--fd-space-card-section-gap);
         max-width: 65%;
         font-size: var(--fd-text-title-md-size);
         font-weight: var(--fd-text-title-md-weight);
@@ -53,33 +54,68 @@
     &__actions {
         color: var(--fd-color-text-muted);
         flex-wrap: wrap;
+        gap: var(--fd-space-card-content-gap);
         max-width: 65%;
     }
 
     &__read-label {
-        padding-inline-start: var(--fd-space-xxs);
+        padding-inline-start: var(--fd-space-card-inline-gap);
+    }
+}
+
+@container catalogue (max-width: 40rem) {
+    .academy-progress {
+        &__title {
+            max-width: 85%;
+        }
+
+        &__actions {
+            gap: var(--fd-space-card-item-gap);
+            max-width: 80%;
+        }
+
+        &__illustration {
+            max-width: 34%;
+            max-height: 48%;
+        }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .academy-progress {
+        min-height: var(--fd-size-section-state-compact-min-height);
+
+        // A 32px primary surface is centered in a 40px button.
+        &:has(.academy-progress__actions, fd-ui-button) {
+            padding-bottom: calc(var(--fd-space-card-padding-y) - var(--fd-space-card-inline-gap));
+        }
+
+        fd-ui-button {
+            --fd-button-touch-min-size: var(--fd-size-control-md);
+        }
+
+        &__title {
+            max-width: 100%;
+            margin-bottom: var(--fd-space-card-wide-gap);
+        }
+
+        &__actions {
+            gap: var(--fd-space-card-item-gap);
+            max-width: 70%;
+        }
     }
 }
 
 @media #{variables.$media-phablet} {
     .academy-progress {
-        padding: var(--fd-space-md);
-
         &__title {
             font-size: var(--fd-text-title-sm-size);
-            max-width: 100%;
-            margin-bottom: var(--fd-space-lg);
         }
 
         &__illustration {
             max-width: 42%;
             height: auto;
             max-height: 42%;
-        }
-
-        &__actions {
-            gap: var(--fd-space-xs);
-            max-width: 70%;
         }
 
         &__difficulty {
