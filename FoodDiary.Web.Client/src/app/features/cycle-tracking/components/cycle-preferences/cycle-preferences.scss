@@ -10,15 +10,15 @@
 .preferences {
     &__options {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding-block: var(--fd-space-xs) var(--fd-space-lg);
+        padding-block: var(--fd-space-card-item-gap) var(--fd-space-card-wide-gap);
     }
 
     &__row {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--fd-space-sm);
-        padding-block: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
+        padding-block: var(--fd-space-card-padding-y);
         border-top: var(--fd-border-muted);
         font-size: var(--fd-text-body-compact-size);
         font-weight: var(--fd-font-weight-medium);
@@ -51,7 +51,7 @@
     &__lengths {
         align-items: start;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-        padding-block: var(--fd-space-xs) var(--fd-space-md);
+        padding-block: var(--fd-space-card-item-gap) var(--fd-space-card-group-gap);
 
         &[hidden] {
             display: none;
@@ -63,11 +63,11 @@
     .preferences {
         &__options {
             grid-template-columns: minmax(0, 1fr);
-            padding-bottom: var(--fd-space-md);
+            padding-bottom: var(--fd-space-card-group-gap);
         }
 
         &__row {
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
             font-size: var(--fd-text-body-xs-size);
         }
 
@@ -97,10 +97,6 @@
         &__lengths {
             gap: var(--fd-space-card-content-gap);
             padding-bottom: var(--fd-space-card-content-gap);
-        }
-
-        &__row {
-            padding-block: var(--fd-space-card-padding-y);
         }
     }
 }

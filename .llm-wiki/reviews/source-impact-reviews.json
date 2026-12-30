@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "2eb0e025e870ae9cd81f039fe59d9255f57a6b2929e8113f78d703992fb1ab34",
-          "reviewReason": "The meal editor now uses the shared AI action bar, daily budget children, recents and optional icons on segmented controls. Verified the generated consumer and analysis inventories. Existing frontend-contract, architecture-health and quality pages explain the same query commands and guardrails, which remain unchanged."
+          "sha256": "5063630a8261eff04ca6909ca636690ec11e924709b68529a64b1f2bfefacc93",
+          "reviewReason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The meal editor now uses the shared AI action bar, daily budget children, recents and optional icons on segmented controls. Verified the generated consumer and analysis inventories. Existing frontend-contract, architecture-health and quality pages explain the same query commands and guardrails, which remain unchanged.",
+      "reason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
-      "reviewedAtUtc": "2026-12-30T11:16:32.3880099Z"
+      "gitHead": "bfa0c8f45a217a5d08239366476ec63a2bf2fb4f",
+      "reviewedAtUtc": "2026-12-30T11:47:28.0621594Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "c04c461ad0990ad63c5983bf3466532128586666437c7d84f17b2ff695e3ba6f",
-          "reviewReason": "The updated frontend contract inventory includes meal composition and summary controls and the optional segmented toggle icon. Existing toggle options without icons retain the same input and output types. Meal persistence uses the existing SDK, with no HTTP or snapshot changes. Component lookup and consumer queries still apply."
+          "sha256": "a133d1dae74764b0334984d0e737b79c126efa85ba68724180311b9e69c8aab0",
+          "reviewReason": "CycleJournalSkeletonComponent now shares the journal banner styles and renders two card occurrences and seventeen skeleton occurrences. The inputs, outputs, API calls and consumer lookup instructions are unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The updated frontend contract inventory includes meal composition and summary controls and the optional segmented toggle icon. Existing toggle options without icons retain the same input and output types. Meal persistence uses the existing SDK, with no HTTP or snapshot changes. Component lookup and consumer queries still apply.",
+      "reason": "CycleJournalSkeletonComponent now shares the journal banner styles and renders two card occurrences and seventeen skeleton occurrences. The inputs, outputs, API calls and consumer lookup instructions are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
-      "reviewedAtUtc": "2026-12-30T11:16:32.7192027Z"
+      "gitHead": "bfa0c8f45a217a5d08239366476ec63a2bf2fb4f",
+      "reviewedAtUtc": "2026-12-30T11:47:30.2344840Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -623,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "2eb0e025e870ae9cd81f039fe59d9255f57a6b2929e8113f78d703992fb1ab34",
-          "reviewReason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed."
+          "sha256": "5063630a8261eff04ca6909ca636690ec11e924709b68529a64b1f2bfefacc93",
+          "reviewReason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +637,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed.",
+      "reason": "The cycle journal loading component reuses the live banner stylesheet. The regenerated architecture index adds that style path only. Component ownership, dependency edges and the drift review procedure remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
-      "reviewedAtUtc": "2026-12-30T11:16:33.4571749Z"
+      "gitHead": "bfa0c8f45a217a5d08239366476ec63a2bf2fb4f",
+      "reviewedAtUtc": "2026-12-30T11:47:29.1262956Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

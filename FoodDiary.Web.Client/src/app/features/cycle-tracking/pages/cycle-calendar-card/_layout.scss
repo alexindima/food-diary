@@ -1,0 +1,28 @@
+@use 'variables' as variables;
+
+@mixin card {
+    --fd-space-card-content-gap: var(--fd-space-card-section-gap);
+
+    @media #{variables.$media-phone} {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+        --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
+    }
+}
+
+@mixin month {
+    // Both views reserve six weeks even when a shorter month is displayed.
+    --calendar-weeks-height: calc(6 * var(--fd-size-control-md-plus) + 5 * var(--fd-space-calendar-grid-gap));
+    --calendar-heading-height: calc(var(--fd-size-control-touch) + var(--fd-size-control-xxs) + 2 * var(--fd-space-card-inline-gap));
+    min-block-size: calc(var(--calendar-weeks-height) + var(--calendar-heading-height));
+    flex: 1 0 auto;
+}
+
+@mixin legend {
+    padding-top: var(--fd-space-card-section-gap);
+    border-top: var(--fd-border-default);
+    font-size: var(--fd-text-helper-size);
+
+    @media #{variables.$media-phone} {
+        padding-top: var(--fd-space-card-heading-gap);
+    }
+}

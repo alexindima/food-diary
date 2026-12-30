@@ -1,7 +1,7 @@
 <fd-ui-form-error [hidden]="clearError() === null" [error]="clearError()" />
 <fd-ui-form-error [hidden]="confirmationError() === null" [error]="confirmationError()" />
 @if (isLoading() && items().length === 0) {
-    <div class="fd-stack fd-gap-md" role="status">
+    <div class="fd-stack fd-gap-card-group" role="status">
         <span class="fd-visually-hidden-focusable">{{ 'CYCLE_TRACKING.LOADING' | translate }}</span>
         <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
         <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
@@ -13,7 +13,7 @@
     <div class="days__list" [attr.aria-busy]="isLoading()">
         @for (row of rows(); track row.item.date) {
             @if (row.heading; as heading) {
-                <h3 class="days__month fd-row fd-gap-sm fd-ui-body-sm fd-ui-text-muted">
+                <h3 class="days__month fd-row fd-gap-card-section fd-ui-body-sm fd-ui-text-muted">
                     <span>{{ heading }}</span>
                 </h3>
             }

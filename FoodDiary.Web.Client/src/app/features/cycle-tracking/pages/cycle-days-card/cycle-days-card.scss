@@ -8,7 +8,7 @@
     font-weight: var(--fd-font-weight-semibold);
 
     &:not(:first-child) {
-        margin-block-start: var(--fd-space-md);
+        margin-block-start: var(--fd-space-card-group-gap);
     }
 
     span::first-letter {

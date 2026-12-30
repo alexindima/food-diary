@@ -1,39 +1,48 @@
 <fd-page-skeleton>
     <div class="cycle-tracking__journal fd-stack">
-        <fd-ui-card class="cycle-tracking__hero-loading" data-skeleton="cycle-hero">
-            <div class="cycle-tracking__hero-placeholder fd-stack fd-gap-card-content">
-                <div class="fd-row fd-align-center fd-justify-between">
-                    <fd-skeleton [style.width.%]="30" />
-                    <fd-skeleton height="var(--fd-size-control-sm)" variant="rect" [style.width.%]="24" />
+        <div class="cycle-hero" data-skeleton="cycle-hero">
+            <fd-skeleton class="cycle-hero__settings" variant="rect" width="7rem" height="var(--fd-size-control-sm)" />
+            <div class="cycle-hero__facts">
+                <div class="cycle-hero__today">
+                    <fd-skeleton width="7rem" />
+                    <fd-skeleton width="10rem" height="var(--fd-size-control-xxs)" variant="rect" />
+                    <fd-skeleton width="8rem" />
                 </div>
-                <fd-skeleton width="52%" height="2rem" variant="rect" />
-                <div class="fd-row fd-gap-xs">
-                    <fd-skeleton height="var(--fd-size-control-md)" variant="rect" [style.width.%]="26" />
-                    <fd-skeleton height="var(--fd-size-control-md)" variant="rect" [style.width.%]="30" />
+                <div class="cycle-hero__forecast">
+                    <fd-skeleton width="5rem" />
+                    <fd-skeleton width="7rem" />
+                    <fd-skeleton width="9rem" />
                 </div>
             </div>
-        </fd-ui-card>
+            <div class="cycle-hero__actions">
+                <fd-skeleton height="var(--action-height)" variant="rect" />
+                <fd-skeleton height="var(--action-height)" variant="rect" />
+            </div>
+        </div>
         <div class="cycle-tracking__primary-grid">
             <fd-ui-card class="cycle-tracking__month-loading" data-skeleton="cycle-calendar">
-                <div class="fd-stack fd-gap-card-content">
-                    <fd-skeleton width="36%" />
+                <div class="cycle-tracking__month-placeholder fd-stack">
+                    <div class="cycle-tracking__month-heading fd-stack fd-align-center fd-justify-center fd-gap-card-section">
+                        <fd-skeleton [style.width.%]="36" />
+                        <fd-skeleton [style.width.%]="94" />
+                    </div>
                     <div class="cycle-tracking__month-tiles">
                         @for (tile of calendarTiles; track tile) {
-                            <fd-skeleton width="100%" variant="rect" height="var(--fd-size-control-touch)" />
+                            <fd-skeleton variant="rect" height="100%" />
                         }
                     </div>
-                    <fd-skeleton width="62%" />
+                </div>
+                <div class="cycle-tracking__month-legend fd-ui-caption">
+                    <fd-skeleton width="62%" height="1lh" />
                 </div>
             </fd-ui-card>
             <div class="cycle-tracking__side-column">
                 @for (panel of ['cycle-observations', 'cycle-history']; track panel) {
                     <fd-ui-card [attr.data-skeleton]="panel">
-                        <div class="fd-stack fd-gap-card-content">
-                            <fd-skeleton width="45%" />
-                            <fd-skeleton width="72%" />
-                            <fd-skeleton width="88%" height="var(--fd-size-control-md)" variant="rect" />
-                            <fd-skeleton width="62%" />
-                        </div>
+                        <fd-skeleton width="45%" />
+                        <fd-skeleton width="72%" />
+                        <fd-skeleton width="88%" height="var(--fd-size-control-md)" variant="rect" />
+                        <fd-skeleton width="62%" />
                     </fd-ui-card>
                 }
             </div>

@@ -11,6 +11,8 @@ const app = resolve(import.meta.dirname, '../../../src/app');
 const inputBar = join(app, 'components/shared/ai-input-bar');
 const setupCard = join(app, 'features/dashboard/components/dashboard-setup-card/dashboard-setup-card');
 const profile = join(app, 'features/profile/pages/user-manage-sections');
+const utilities = await readFile(join(app, '../styles/utilities.scss'), 'utf8');
+const gapUtilities = new Set(Array.from(utilities.matchAll(/^\.(fd-gap-[\w-]+)\s*\{/gm), ([, name]) => name));
 
 async function lintSpacing(codeFilename, declarations) {
     const result = await stylelint.lint({
@@ -22,7 +24,10 @@ async function lintSpacing(codeFilename, declarations) {
 
 async function checkTemplateSpacing(filename) {
     const template = await readFile(filename, 'utf8');
-    assert.doesNotMatch(template, /(?:\bfd-gap-|--fd-space-)(?:micro|xxs|xs|sm|md|lg|xl|xxl)\b/);
+    assert.doesNotMatch(template, /(?:\bfd-gap-|--fd-space-)(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/);
+    for (const [name] of template.matchAll(/\bfd-gap-[\w-]+/g)) {
+        assert.ok(gapUtilities.has(name), `${filename} uses an undefined spacing utility: ${name}`);
+    }
 }
 
 async function checkSpacingCases(filename, allowed, rejected) {
@@ -79,6 +84,7 @@ for (const { directory, recursive } of [
     { directory: 'components/shared/measurement-history-chart', recursive: true },
     { directory: 'components/shared/measurement-history-overview', recursive: true },
     { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
+    { directory: 'features/cycle-tracking', recursive: true },
     { directory: 'features/dashboard/components/cycle-summary-card', recursive: true },
     { directory: 'features/dashboard/components/daily-advice-card', recursive: true },
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
@@ -131,6 +137,7 @@ for (const { directory, recursive } of [
                     'column-gap: 4%;',
                     'margin: calc(var(--fd-space-card-header-gap) - 4px);',
                     'padding: calc(var(--fd-space-card-item-gap) + var(--fd-space-xxs));',
+                    'gap: var(--fd-space-2xs);',
                     'gap: var(--fd-space-meal-entry-content-gap);',
                     'gap: var(--fd-space-nutrition-trend-chart-gap);',
                     'gap: var(--fd-space-cycle-summary-week-gap);',
@@ -150,6 +157,43 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('cycle tracking uses shared spacing on Angular component hosts as well as in templates', async () => {
+    const cycle = join(app, 'features/cycle-tracking');
+    for (const file of await readdir(cycle, { recursive: true })) {
+        if (file.endsWith('.ts') && !file.endsWith('.spec.ts')) {
+            await checkTemplateSpacing(join(cycle, file));
+        }
+    }
+});
+
+test('cycle tracking keeps page gaps, calendar spacing, cover offsets and dialog padding with their owners', async () => {
+    const cycle = join(app, 'features/cycle-tracking');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const calendar = 'gap: var(--fd-space-calendar-grid-gap);';
+    const footer = 'padding-top: var(--fd-space-dialog-footer-padding-top);';
+    const cover = [
+        'margin-block: var(--details-offset);',
+        'margin-inline-start: var(--details-start);',
+        'margin-block-start: var(--settings-offset);',
+        'inset-inline-end: var(--illustration-offset);',
+        'inset-block: var(--fd-size-control-sm) auto;',
+    ];
+    const cases = [
+        ['pages/cycle-tracking-page.scss', [outer, calendar]],
+        ['components/cycle-setup/cycle-setup.scss', [outer]],
+        ['pages/cycle-journal-hero/cycle-journal-hero.scss', cover],
+        ['pages/cycle-episode-history/cycle-episode-history.scss', [footer]],
+        ['pages/cycle-calendar-card/cycle-calendar-card.scss', []],
+        ['dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog.scss', []],
+    ];
+    const rejected = ['inset-inline-end: 3%;', '--fd-button-gap: var(--fd-space-2xs);'];
+    for (const [file, allowed] of cases) {
+        const foreign = [outer, calendar, footer, ...cover].filter(value => !allowed.includes(value));
+        await checkSpacingCases(join(cycle, file), allowed, [...foreign, ...rejected]);
+    }
+    assert.match(await readFile(join(cycle, 'pages/cycle-tracking-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+});
 
 test('measurement history scopes page, illustration, chart and calendar geometry to their owners', async () => {
     const shared = join(app, 'components/shared');
@@ -556,7 +600,7 @@ test('card spacing is defined once without widget-specific theme aliases', async
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
     assert.doesNotMatch(
         tokens,
-        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|daily-advice|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee|advice|widget)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check)|(?:weight|waist)-(?:trend|history)|measurement-(?:chart|entry|history|panel)|tdee)-[\w-]+:/,
+        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|daily-advice|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee|advice|widget)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check|tracking|journal|setup)|(?:weight|waist)-(?:trend|history)|measurement-(?:chart|entry|history|panel)|tdee)-[\w-]+:/,
     );
 });
 

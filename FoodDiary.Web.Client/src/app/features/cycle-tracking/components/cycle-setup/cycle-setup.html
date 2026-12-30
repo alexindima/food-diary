@@ -1,7 +1,7 @@
 @let form = startForm();
-<header class="setup__hero fd-stack fd-gap-xs">
+<header class="setup__hero fd-stack fd-gap-card-item">
     <fd-cycle-scene class="setup__scene" />
-    <div class="setup__heading fd-row fd-align-center fd-gap-xs">
+    <div class="setup__heading fd-row fd-align-center fd-gap-card-item">
         <h1>{{ 'CYCLE_TRACKING.CREATE_CYCLE_TITLE' | translate }}</h1>
         <fd-ui-button
             data-tour-id="cycle-tracking-tour-help"
@@ -76,7 +76,7 @@
             <fd-ui-checkbox class="setup__consent" [formField]="form.cycleTrackingConsentGranted">
                 <span class="setup__copy">
                     <span class="cycle-tile cycle-tile--rose"><fd-ui-icon name="favorite_border" size="sm" /></span>
-                    <span class="fd-stack fd-gap-xxs">
+                    <span class="fd-stack fd-gap-card-inline">
                         {{ 'CYCLE_TRACKING.CONSENT_CYCLE_TRACKING' | translate }}
                         <small>{{ 'CYCLE_TRACKING.CONSENT_CYCLE_DETAILS' | translate }}</small>
                     </span>
@@ -86,7 +86,7 @@
             <fd-ui-checkbox class="setup__consent" [formField]="form.nutritionInsightsConsentGranted">
                 <span class="setup__copy">
                     <span class="cycle-tile cycle-tile--teal"><fd-ui-icon name="restaurant" size="sm" /></span>
-                    <span class="fd-stack fd-gap-xxs">
+                    <span class="fd-stack fd-gap-card-inline">
                         {{ 'CYCLE_TRACKING.CONSENT_NUTRITION' | translate }}
                         <small>{{ 'CYCLE_TRACKING.CONSENT_NUTRITION_DETAILS' | translate }}</small>
                     </span>
@@ -95,7 +95,7 @@
             <fd-ui-checkbox class="setup__consent" [formField]="form.fertilitySignalsConsentGranted">
                 <span class="setup__copy">
                     <span class="cycle-tile cycle-tile--purple"><fd-ui-icon name="shield" size="sm" /></span>
-                    <span class="fd-stack fd-gap-xxs">
+                    <span class="fd-stack fd-gap-card-inline">
                         {{ 'CYCLE_TRACKING.CONSENT_FERTILITY' | translate }}
                         <small>{{ 'CYCLE_TRACKING.CONSENT_FERTILITY_DETAILS' | translate }}</small>
                     </span>

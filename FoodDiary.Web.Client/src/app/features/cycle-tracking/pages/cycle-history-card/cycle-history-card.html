@@ -1,6 +1,6 @@
 <fd-ui-card density="compact">
-    <header class="fd-row fd-align-center fd-gap-xs">
-        <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+    <header class="fd-row fd-align-center fd-gap-card-item">
+        <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
             <fd-ui-icon name="history" size="sm" aria-hidden="true" />
             {{ 'CYCLE_INSIGHTS.HISTORY' | translate }}
         </h2>
@@ -11,18 +11,18 @@
             [ariaLabel]="'CYCLE_INSIGHTS.ALL_DATES' | translate"
             (click)="historyRequested.emit()"
         >
-            <span class="fd-inline-center fd-gap-xxs">
+            <span class="fd-inline-center fd-gap-card-inline">
                 {{ 'CYCLE_INSIGHTS.ALL_DATES' | translate }}
                 <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
             </span>
         </fd-ui-button>
     </header>
-    <div class="history-list fd-stack fd-gap-xs">
+    <div class="history-list fd-stack fd-gap-card-item">
         @for (row of preview().rows; track row.start) {
             <div class="history-row fd-align-center fd-ui-body-sm">
                 <span class="dates">{{ row.range }}</span>
                 <strong class="duration">{{ 'CYCLE_INSIGHTS.DAYS' | translate: { count: row.length } }}</strong>
-                <div class="timeline fd-stack fd-gap-xxs">
+                <div class="timeline fd-stack fd-gap-card-inline">
                     <div
                         class="strip"
                         role="img"
@@ -40,7 +40,7 @@
                 </div>
             </div>
         } @empty {
-            <div class="empty fd-row fd-align-center fd-gap-sm">
+            <div class="empty fd-row fd-align-center fd-gap-card-section">
                 <svg viewBox="0 0 84 80" fill="none" aria-hidden="true" focusable="false">
                     <ellipse cx="41" cy="71" rx="33" ry="4" fill="var(--period-soft)" />
                     <circle cx="41" cy="39" r="32" fill="var(--period-soft)" />
@@ -63,7 +63,7 @@
             {{ 'CYCLE_INSIGHTS.NEXT_CYCLE_HINT' | translate }}
         </span>
     </div>
-    <footer class="fd-row fd-align-center fd-wrap fd-gap-xxs">
+    <footer class="fd-row fd-align-center fd-wrap fd-gap-card-inline">
         <span class="legend fd-ui-caption fd-ui-text-muted" [hidden]="!preview().hasMarks">{{
             'CYCLE_INSIGHTS.PERIOD_LEGEND' | translate
         }}</span>

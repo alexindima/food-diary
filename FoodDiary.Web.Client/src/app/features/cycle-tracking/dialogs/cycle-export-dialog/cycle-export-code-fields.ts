@@ -14,7 +14,7 @@ import { CycleExportFacade } from '../../lib/cycle-export.facade';
     imports: [FormField, TranslatePipe, FdUiButtonComponent, FdUiInputComponent, FdUiSegmentedToggleComponent, FdUiFormErrorComponent],
     templateUrl: './cycle-export-code-fields.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-stack fd-gap-sm' },
+    host: { class: 'fd-stack fd-gap-card-section' },
 })
 export class CycleExportCodeFieldsComponent {
     protected readonly flow = inject(CycleExportFacade);

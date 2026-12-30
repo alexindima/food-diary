@@ -3328,6 +3328,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-skeleton/cycle-journal-skeleton.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-skeleton/cycle-journal-skeleton.html",
       "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.scss",
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
       ],
       "inputs": [],

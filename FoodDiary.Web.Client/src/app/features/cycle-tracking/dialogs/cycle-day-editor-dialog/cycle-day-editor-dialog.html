@@ -1,7 +1,7 @@
 <form method="post" class="cycle-day-editor" [formRoot]="dayForm()" [attr.aria-busy]="isSaving()">
     <fd-ui-dialog-shell size="lg" bodyScrollInset="edge" [title]="'CYCLE_TRACKING.LOG_DAY_TITLE' | translate" [disableClose]="isSaving()">
         <fieldset class="cycle-day-editor__body fd-stack fd-gap-card-content" [disabled]="isSaving()">
-            <div class="cycle-day-editor__date fd-row fd-align-center fd-gap-xs">
+            <div class="cycle-day-editor__date fd-row fd-align-center fd-gap-card-item">
                 <fd-ui-date-input
                     [label]="'CYCLE_TRACKING.DAY_DATE' | translate"
                     [todayLabel]="'CYCLE_JOURNAL.TODAY' | translate"
@@ -29,7 +29,7 @@
             <fieldset class="cycle-day-editor__fieldset">
                 <legend class="cycle-day-editor__legend fd-ui-action-text">{{ 'CYCLE_TRACKING.SYMPTOMS_TITLE' | translate }}</legend>
                 <div
-                    class="cycle-day-editor__symptom-picker fd-row fd-gap-xs"
+                    class="cycle-day-editor__symptom-picker fd-row fd-gap-card-item"
                     role="group"
                     [class.cycle-day-editor__symptom-picker--compact]="isMobile()"
                     [attr.aria-label]="'CYCLE_TRACKING.SYMPTOMS_TITLE' | translate"
@@ -57,7 +57,7 @@
 
             @let selected = selectedSymptomFields();
             @if (selected.length > 0) {
-                <div class="cycle-day-editor__intensities fd-stack fd-gap-xs">
+                <div class="cycle-day-editor__intensities fd-stack fd-gap-card-item">
                     <h3 class="fd-ui-action-text">{{ 'CYCLE_TRACKING.SYMPTOMS_HINT' | translate }}</h3>
                     @for (field of selected; track field.key) {
                         @let symptomLabel = field.labelKey | translate;

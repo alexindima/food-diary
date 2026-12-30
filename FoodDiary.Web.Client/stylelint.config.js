@@ -283,6 +283,7 @@ export default {
             files: [
                 'src/app/components/shared/measurement-history/**/*.scss',
                 'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
+                'src/app/features/cycle-tracking/**/*.scss',
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
@@ -297,6 +298,7 @@ export default {
             // Only the page layouts and grids of peer cards use the outer gap.
             files: [
                 'src/app/components/shared/measurement-history/_layout.scss',
+                'src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.scss',
                 'src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.scss',
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
@@ -307,6 +309,24 @@ export default {
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // The journal lays out peer cards and mirrors the calendar grid in its loading state.
+            files: ['src/app/features/cycle-tracking/pages/cycle-tracking-page.scss'],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--fd-space-calendar-grid-gap'], true),
+        },
+        {
+            // Align the journal's control hit areas and position the flower within its reserved space.
+            files: ['src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.scss'],
+            rules: cardSpacing(
+                ['--details-offset', '--details-start', '--settings-offset', '--illustration-offset', '--fd-size-control-sm'],
+                true,
+            ),
+        },
+        {
+            // The episode editor uses the standard dialog footer.
+            files: ['src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.scss'],
+            rules: cardSpacing(['--fd-space-dialog-footer-padding-top'], true),
         },
         {
             // Keep the overview illustration clear of the metrics and align the editable values with their labels.

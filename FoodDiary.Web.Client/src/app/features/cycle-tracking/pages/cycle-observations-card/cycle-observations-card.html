@@ -1,7 +1,7 @@
 <fd-ui-card density="compact">
     <header class="fd-stack">
-        <div class="heading fd-row fd-align-center fd-gap-xs">
-            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+        <div class="heading fd-row fd-align-center fd-gap-card-item">
+            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
                 <fd-ui-icon name="eco" size="sm" aria-hidden="true" />
                 {{ 'CYCLE_INSIGHTS.OBSERVATIONS' | translate }}
             </h2>
@@ -14,7 +14,7 @@
                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
                 (click)="journalRequested.emit()"
             >
-                <span class="fd-inline-center fd-gap-xxs">
+                <span class="fd-inline-center fd-gap-card-inline">
                     <fd-ui-icon name="menu_book" size="sm" aria-hidden="true" />
                     {{ 'CYCLE_JOURNAL.JOURNAL' | translate }}
                 </span>
@@ -22,7 +22,7 @@
         </div>
         <span class="fd-ui-caption fd-ui-text-muted"> {{ week().period }} · {{ periodKey() | translate: { count: week().tracked } }} </span>
     </header>
-    <div class="observations fd-stack fd-gap-xs">
+    <div class="observations fd-stack fd-gap-card-item">
         @for (day of days(); track day.date) {
             <fd-ui-button
                 class="observation-day"
@@ -34,7 +34,7 @@
                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
                 (click)="dateSelected.emit(day.date)"
             >
-                <span class="day-summary fd-align-center fd-gap-xs">
+                <span class="day-summary fd-align-center fd-gap-card-item">
                     <time class="fd-ui-caption-strong fd-ui-text-muted" [attr.datetime]="day.date">{{ day.dateLabel }}</time>
                     <span class="fd-ui-body-sm">{{ day.summary }}</span>
                     <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
@@ -42,7 +42,7 @@
             </fd-ui-button>
         }
         @for (row of week().rows; track row.labelKey) {
-            <div class="symptom fd-align-center fd-gap-xs fd-ui-body-sm">
+            <div class="symptom fd-align-center fd-gap-card-item fd-ui-body-sm">
                 <span>{{ row.labelKey | translate }}</span>
                 <div class="frequency-track" aria-hidden="true">
                     <span [style.width.%]="row.percent"></span>
@@ -53,7 +53,7 @@
             </div>
         }
         @if (emptyKey(); as key) {
-            <div class="week-empty fd-row fd-align-center fd-gap-sm">
+            <div class="week-empty fd-row fd-align-center fd-gap-card-section">
                 <svg viewBox="0 0 84 80" fill="none" aria-hidden="true" focusable="false">
                     <ellipse cx="41" cy="71" rx="33" ry="4" fill="var(--fd-bg-accent-soft)" />
                     <circle cx="41" cy="39" r="32" fill="var(--fd-bg-accent-soft)" />

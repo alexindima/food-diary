@@ -1,8 +1,8 @@
 @let descriptionId = `factor-details-${factor().id}`;
-<div class="factor-item fd-grid fd-align-center fd-gap-sm">
-    <div class="factor-item__details fd-stack fd-gap-xs" [id]="descriptionId">
+<div class="factor-item fd-grid fd-align-center fd-gap-card-section">
+    <div class="factor-item__details fd-stack fd-gap-card-item" [id]="descriptionId">
         <strong class="fd-ui-action-text">{{ factor().labelKey | translate }}</strong>
-        <div class="factor-item__meta fd-row fd-align-center fd-gap-xs">
+        <div class="factor-item__meta fd-row fd-align-center fd-gap-card-item">
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ factor().dateRangeLabel }}</span>
             <span
                 class="fd-ui-pill fd-ui-pill--compact fd-ui-caption-strong"
@@ -13,7 +13,7 @@
             </span>
         </div>
     </div>
-    <div class="fd-row fd-align-center fd-gap-xxs">
+    <div class="fd-row fd-align-center fd-gap-card-inline">
         @if (factor().canEndToday) {
             <fd-ui-button
                 type="button"

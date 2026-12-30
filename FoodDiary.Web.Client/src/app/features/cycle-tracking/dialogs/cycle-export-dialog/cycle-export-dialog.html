@@ -1,11 +1,11 @@
 <form method="post" [formRoot]="flow.exportForm" (submit)="flow.submit($event)">
     <fd-ui-dialog-shell size="sm" [title]="title | translate" [dismissible]="false">
-        <fieldset class="cycle-export fd-stack fd-gap-md" [disabled]="flow.pending()">
+        <fieldset class="cycle-export fd-stack fd-gap-card-group" [disabled]="flow.pending()">
             @if (flow.blocked()) {
                 <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.EXPORT_CODE_SETUP' | translate }}</span>
             } @else {
                 <span class="fd-ui-body-sm">{{ rangeHint() | translate }}</span>
-                <div class="cycle-export__dates fd-grid fd-gap-md">
+                <div class="cycle-export__dates fd-grid fd-gap-card-group">
                     <fd-ui-date-input [label]="'CYCLE_TRACKING.EXPORT_FROM' | translate" [formField]="flow.exportForm.dateFrom" />
                     <fd-ui-date-input [label]="'CYCLE_TRACKING.EXPORT_TO' | translate" [formField]="flow.exportForm.dateTo" />
                 </div>

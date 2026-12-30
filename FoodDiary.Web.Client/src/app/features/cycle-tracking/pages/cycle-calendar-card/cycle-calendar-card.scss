@@ -1,4 +1,4 @@
-@use 'variables' as variables;
+@use './layout';
 
 :host {
     display: grid;
@@ -11,44 +11,28 @@
 .cycle-calendar {
     --cycle-period-color: color-mix(in srgb, var(--fd-color-rose-500) 67%, var(--fd-color-text));
     --cycle-record-color: color-mix(in srgb, var(--fd-color-teal-500) 65%, var(--fd-color-text));
-    --fd-card-density-default-padding-bottom: var(--fd-space-card-padding-y);
-    --fd-space-card-content-gap: var(--fd-space-sm);
-
-    @media #{variables.$media-phone} {
-        --fd-card-padding-top: var(--fd-space-card-action-top);
-        --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
-    }
+    @include layout.card;
 
     fd-ui-calendar {
         --fd-calendar-grid-dot-color: var(--cycle-record-color);
         --fd-calendar-grid-fill-color: var(--cycle-period-color);
         --fd-calendar-grid-hatch-color: var(--cycle-period-color);
 
-        // Reserve space for six weeks even when the legend wraps below the grid.
-        --calendar-weeks-height: calc(6 * var(--fd-size-control-md-plus) + 5 * var(--fd-space-calendar-grid-gap));
-        --calendar-heading-height: calc(var(--fd-size-control-touch) + var(--fd-size-control-xxs) + 2 * var(--fd-space-xxs));
-        min-block-size: calc(var(--calendar-weeks-height) + var(--calendar-heading-height));
-        flex: 1 0 auto;
+        @include layout.month;
     }
 
     &__legend {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: var(--fd-space-xs) var(--fd-space-sm);
-        padding-top: var(--fd-space-sm);
-        border-top: var(--fd-border-default);
+        gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
         color: var(--fd-color-text-muted);
-        font-size: var(--fd-text-helper-size);
-
-        @media #{variables.$media-phone} {
-            padding-top: var(--fd-space-card-heading-gap);
-        }
+        @include layout.legend;
 
         span {
             display: inline-flex;
             align-items: center;
-            gap: var(--fd-space-xxs);
+            gap: var(--fd-space-card-inline-gap);
         }
     }
 

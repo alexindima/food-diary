@@ -47,11 +47,11 @@
                         <span class="cycle-tile cycle-tile--rose" aria-hidden="true">
                             <fd-ui-icon name="water_drop" />
                         </span>
-                        <div class="episode__details fd-stack fd-gap-xxs">
+                        <div class="episode__details fd-stack fd-gap-card-inline">
                             <strong class="fd-ui-action-text" [id]="dateId">{{ episode.dateLabel }}</strong>
                             <div class="episode__meta fd-ui-body-sm fd-ui-text-muted">
                                 <span
-                                    class="episode__status fd-inline-center fd-gap-xxs"
+                                    class="episode__status fd-inline-center fd-gap-card-inline"
                                     [class.episode__status--confirmed]="episode.confirmed"
                                 >
                                     <fd-ui-icon
@@ -70,7 +70,7 @@
                             </div>
                         </div>
                         @if (episode.confirmed) {
-                            <div class="episode__tools fd-row fd-align-center fd-gap-xxs">
+                            <div class="episode__tools fd-row fd-align-center fd-gap-card-inline">
                                 <fd-ui-button
                                     type="button"
                                     size="sm"

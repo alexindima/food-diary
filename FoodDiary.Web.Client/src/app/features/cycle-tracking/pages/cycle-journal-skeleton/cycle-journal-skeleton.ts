@@ -8,9 +8,9 @@ import { SkeletonComponent } from '../../../../components/shared/skeleton/skelet
     selector: 'fd-cycle-journal-skeleton',
     imports: [FdUiCardComponent, PageSkeletonComponent, SkeletonComponent],
     templateUrl: './cycle-journal-skeleton.html',
-    styleUrl: '../cycle-tracking-page.scss',
+    styleUrls: ['../cycle-tracking-page.scss', '../cycle-journal-hero/cycle-journal-hero.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleJournalSkeletonComponent {
-    protected readonly calendarTiles = Array.from({ length: 35 }, (_, index) => index);
+    protected readonly calendarTiles = Array.from({ length: 42 }, (_, index) => index);
 }

@@ -29,7 +29,7 @@
             </fd-ui-accent-surface>
         }
     </div>
-    <div class="cycle-tracking__prediction-limited fd-stack fd-gap-2xs">
+    <div class="cycle-tracking__prediction-limited fd-stack fd-gap-card-inline">
         <strong class="fd-ui-title-sm">{{ prediction().explanationKey | translate }}</strong>
         <span class="fd-ui-body-sm">
             {{
@@ -53,7 +53,7 @@
         </span>
     </div>
 } @else if (prediction().limitedReasonKey) {
-    <div class="cycle-tracking__prediction-limited fd-stack fd-gap-2xs">
+    <div class="cycle-tracking__prediction-limited fd-stack fd-gap-card-inline">
         <strong class="fd-ui-title-sm">{{ prediction().limitedReasonKey | translate }}</strong>
         <span class="fd-ui-body-sm">
             {{ `${prediction().limitedReasonKey}_BODY` | translate }}

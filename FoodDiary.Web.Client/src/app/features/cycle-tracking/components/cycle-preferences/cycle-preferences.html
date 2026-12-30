@@ -1,5 +1,5 @@
 @let form = fields();
-<div class="preferences__options fd-grid fd-gap-md fd-align-center">
+<div class="preferences__options fd-grid fd-gap-card-group fd-align-center">
     <fd-ui-select size="lg" [label]="'CYCLE_TRACKING.GOAL' | translate" [options]="goalOptions()" [formField]="form.goal" />
     <fd-ui-select
         size="lg"
@@ -32,11 +32,11 @@
 >
     <span class="preferences__row">
         <span class="cycle-tile cycle-tile--purple"><fd-ui-icon name="calendar_month" size="sm" /></span>
-        <span class="fd-stack fd-gap-xxs">
+        <span class="fd-stack fd-gap-card-inline">
             {{ 'CYCLE_TRACKING.REFERENCE_LENGTHS' | translate }}
             <small>{{ 'CYCLE_TRACKING.REFERENCE_LENGTHS_HELP' | translate }}</small>
         </span>
-        <span class="preferences__summary fd-row fd-align-center fd-gap-xxs">
+        <span class="preferences__summary fd-row fd-align-center fd-gap-card-inline">
             @if (lengthsOpen()) {
                 {{ 'CYCLE_TRACKING.COLLAPSE' | translate }}
             } @else if (lengthSummary(); as lengths) {
@@ -48,7 +48,7 @@
         </span>
     </span>
 </fd-ui-button>
-<div class="preferences__lengths fd-grid fd-gap-sm" id="cycle-preference-lengths" [hidden]="!lengthsOpen()">
+<div class="preferences__lengths fd-grid fd-gap-card-section" id="cycle-preference-lengths" [hidden]="!lengthsOpen()">
     <fd-ui-input
         type="number"
         size="lg"

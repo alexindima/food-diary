@@ -12,7 +12,17 @@ const mobileViewport = { width: 390, height: 844 };
 const desktopViewport = { width: 1440, height: 950 };
 const viewports = [desktopViewport, mobileViewport];
 const viewportsWithTablet = [...viewports, { width: 820, height: 1100 }];
-const dashboardViewports = [...viewports, { width: 1024, height: 950 }];
+const wideTabletViewport = { width: 1024, height: 950 };
+const dashboardViewports = [...viewports, wideTabletViewport];
+const cycleViewports = [
+    ...viewportsWithTablet,
+    { width: 767, height: 1024 },
+    { width: 769, height: 1024 },
+    wideTabletViewport,
+    { width: 1280, height: 900 },
+];
+const cycleMonthTiles = 42;
+const minCycleDayWidth = 40;
 const dashboardWeekStart = 13;
 const lessonId = fixtureUuid('skeleton-lesson');
 const planId = '6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3';
@@ -240,10 +250,30 @@ const scenarios: Scenario[] = [
             dayNotes: [],
         },
         sections: [
-            { selector: 'fd-cycle-journal-hero', placeholderSelector: '[data-skeleton="cycle-hero"]', tolerance: 48 },
-            { selector: 'fd-cycle-calendar-card', placeholderSelector: '[data-skeleton="cycle-calendar"]', tolerance: 64 },
-            { selector: 'fd-cycle-observations-card', placeholderSelector: '[data-skeleton="cycle-observations"]', tolerance: 64 },
-            { selector: 'fd-cycle-history-card', placeholderSelector: '[data-skeleton="cycle-history"]', tolerance: 64 },
+            {
+                selector: 'fd-cycle-journal-hero',
+                placeholderSelector: '[data-skeleton="cycle-hero"]',
+                tolerance: 1,
+                horizontalTolerance: 1,
+            },
+            {
+                selector: 'fd-cycle-calendar-card',
+                placeholderSelector: '[data-skeleton="cycle-calendar"]',
+                tolerance: 1,
+                horizontalTolerance: 1,
+            },
+            {
+                selector: 'fd-cycle-observations-card',
+                placeholderSelector: '[data-skeleton="cycle-observations"]',
+                tolerance: 1,
+                horizontalTolerance: 1,
+            },
+            {
+                selector: 'fd-cycle-history-card',
+                placeholderSelector: '[data-skeleton="cycle-history"]',
+                tolerance: 1,
+                horizontalTolerance: 1,
+            },
         ],
     },
     {
@@ -484,7 +514,7 @@ async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: stri
         session.user.uiStyle = uiStyle;
         session.user.dashboardLayout = { setupHintDismissed: true };
     }
-    if (history !== undefined) {
+    if (history !== undefined || path === '/cycle-tracking') {
         session.user.language = 'ru';
     }
     if (path === '/cycle-tracking') {
@@ -634,11 +664,33 @@ async function checkHistoryAsync(body: Locator, width: number, style: string | n
     }
 }
 
+async function checkCycleLayoutAsync(body: Locator, viewportWidth: number): Promise<void> {
+    const journal = body.locator('.cycle-tracking__journal');
+    const calendar = await measureAsync(journal, 'fd-cycle-calendar-card');
+    const observations = await measureAsync(journal, 'fd-cycle-observations-card');
+    const link = await measureAsync(journal, 'fd-cycle-observations-card .heading button');
+    const day = await measureAsync(journal, '.fd-ui-calendar__week button:not([disabled])');
+
+    expect(await journal.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+    expect(link.x + link.width).toBeLessThanOrEqual(observations.x + observations.width);
+    expect(day.width).toBeGreaterThanOrEqual(minCycleDayWidth);
+    if (viewportWidth >= wideTabletViewport.width) {
+        expect(observations.x).toBeGreaterThan(calendar.x + calendar.width);
+        expect(observations.y).toBeCloseTo(calendar.y, 0);
+    } else {
+        expect(observations.y).toBeGreaterThan(calendar.y + calendar.height);
+        expect(observations.width).toBeCloseTo(calendar.width, 0);
+    }
+}
+
 async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: typeof mobileViewport, style: string | null): Promise<void> {
     const body = page.locator('fd-page-body');
     const { path, history } = scenario;
     if (history !== undefined) {
         await checkHistoryAsync(body, viewport.width, style, history);
+    }
+    if (path === '/cycle-tracking') {
+        await checkCycleLayoutAsync(body, viewport.width);
     }
     if (path === '/meal-plans') {
         await checkCatalogAsync(page, body, viewport, style);
@@ -653,9 +705,17 @@ async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: ty
 
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
+function scenarioViewports(scenario: Scenario, includeTablet: boolean): typeof viewports {
+    if (scenario.path === '/cycle-tracking') {
+        return cycleViewports;
+    }
+    return includeTablet ? viewportsWithTablet : scenario.path === '/dashboard' ? dashboardViewports : viewports;
+}
+
 const layouts = scenarios.flatMap(scenario => {
     const includeTablet =
         scenario.history !== undefined ||
+        scenario.path === '/cycle-tracking' ||
         scenario.path.startsWith('/lessons') ||
         scenario.path === '/statistics' ||
         scenario.path === '/shopping-lists';
@@ -663,16 +723,16 @@ const layouts = scenarios.flatMap(scenario => {
         includeTablet || scenario.path === '/dashboard' || scenario.path === '/products' || scenario.path.startsWith('/meal-plans')
             ? ['modern', 'classic']
             : [null];
-    const sizes = includeTablet ? viewportsWithTablet : scenario.path === '/dashboard' ? dashboardViewports : viewports;
+    const sizes = scenarioViewports(scenario, includeTablet);
     return styles.flatMap(uiStyle => sizes.map(viewport => ({ scenario, uiStyle, viewport })));
 });
 
 for (const { scenario, uiStyle, viewport } of layouts) {
     test.describe(() => {
-        if (scenario.history !== undefined) {
+        if (scenario.history !== undefined || scenario.path === '/cycle-tracking') {
             test.use({
                 timezoneId: 'UTC',
-                hasTouch: viewport.width !== desktopViewport.width,
+                hasTouch: viewport.width <= wideTabletViewport.width,
                 deviceScaleFactor: viewport.width === mobileViewport.width ? 2 : 1,
             });
         }
@@ -703,6 +763,9 @@ for (const { scenario, uiStyle, viewport } of layouts) {
                     await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
                 }
                 await checkWidthAsync(page);
+                if (scenario.path === '/cycle-tracking') {
+                    await expect(skeleton.locator('.cycle-tracking__month-tiles fd-skeleton')).toHaveCount(cycleMonthTiles);
+                }
                 if (scenario.path === '/dashboard') {
                     quickAdd = await startMealDraftAsync(body);
                     await checkMeasurementHeadingsAsync(skeleton);

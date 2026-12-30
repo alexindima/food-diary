@@ -21,11 +21,11 @@
         --fd-button-font-size: var(--fd-text-body-sm-size);
         --fd-button-font-weight: var(--fd-font-weight-medium);
         --fd-button-outline-background-default: var(--fd-bg-accent-soft);
-        --fd-button-gap: var(--fd-space-xxs);
+        --fd-button-gap: var(--fd-space-card-inline-gap);
         min-width: 0;
         margin: 0;
         border: 0;
-        padding: var(--fd-space-xs) 0 0;
+        padding: var(--fd-space-card-item-gap) 0 0;
     }
 
     &__fieldset {
@@ -36,7 +36,7 @@
     }
 
     &__legend {
-        margin-bottom: var(--fd-space-xs);
+        margin-bottom: var(--fd-space-card-item-gap);
         color: var(--fd-color-text-strong);
     }
 
@@ -49,7 +49,7 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.875rem), 1fr));
         align-items: stretch;
-        --fd-button-gap: var(--fd-space-micro);
+        --fd-button-gap: var(--fd-space-card-tight-gap);
         --fd-button-font-size: var(--fd-text-body-xs-size);
         overflow-wrap: anywhere;
     }
@@ -59,7 +59,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         --fd-button-font-size: var(--fd-text-caption-size);
     }
 

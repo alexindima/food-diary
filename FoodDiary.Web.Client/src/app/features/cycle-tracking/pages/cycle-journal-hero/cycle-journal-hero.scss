@@ -9,7 +9,7 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-card);
     background: linear-gradient(
@@ -19,19 +19,32 @@
     );
     box-shadow: var(--fd-shadow-sm);
 
+    @container (width > 48rem) {
+        // Keep space for the illustration and settings while the journal loads.
+        display: grid;
+        grid-template-rows: 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+        min-block-size: 12.25rem;
+    }
+
+    @container (48rem < width < 64rem) {
+        // The first-entry question can take two lines beside the forecast.
+        min-block-size: 13rem;
+    }
+
     &__scene {
         position: absolute;
         inset: auto 0 0 auto;
         z-index: -1;
-        height: calc(100% - var(--fd-size-control-touch) - var(--fd-space-md));
+        height: calc(100% - var(--fd-size-control-touch) - var(--fd-space-card-group-gap));
         max-width: 43%;
         pointer-events: none;
     }
 
     &__settings {
         position: absolute;
-        inset-block-start: var(--fd-space-md);
-        inset-inline-end: var(--fd-space-md);
+        inset-block-start: var(--fd-space-card-padding-y);
+        inset-inline-end: var(--fd-space-card-padding-x);
         --fd-button-outline-background-default: var(--fd-bg-surface-raised);
         --fd-button-outline-border-default: var(--fd-color-border);
         --fd-button-font-size: var(--fd-text-body-xs-size);
@@ -46,7 +59,7 @@
     &__facts {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-lg);
+        gap: var(--fd-space-card-wide-gap);
         max-width: 70%;
         color: var(--fd-color-text-muted);
         font-size: var(--fd-text-body-xs-size);
@@ -59,7 +72,7 @@
         display: grid;
         justify-items: start;
         align-content: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         min-width: 0;
     }
 
@@ -73,7 +86,7 @@
     }
 
     &__forecast {
-        padding-inline-start: var(--fd-space-lg);
+        padding-inline-start: var(--fd-space-card-wide-gap);
         border-inline-start: var(--fd-border-default);
 
         strong {
@@ -88,28 +101,40 @@
     &__details {
         --fd-button-font-size: var(--fd-text-body-xs-size);
         --fd-button-font-weight: var(--fd-font-weight-medium);
-        --fd-button-gap: var(--fd-space-xxs);
-        margin-block: calc(-1 * var(--fd-space-xxs));
-        margin-inline-start: calc(-1 * var(--fd-space-micro));
+        --fd-button-gap: var(--fd-space-card-inline-gap);
+        --details-offset: calc(-1 * var(--fd-space-card-inline-gap));
+        --details-start: calc(-1 * var(--fd-space-card-tight-gap));
+        margin-block: var(--details-offset);
+        margin-inline-start: var(--details-start);
 
         @media (any-pointer: coarse) {
-            margin-block: calc(-1 * var(--fd-space-xs));
+            --details-offset: calc(-1 * var(--fd-space-card-item-gap));
         }
     }
 
     &__actions {
+        --action-height: var(--fd-size-control-md);
         display: flex;
         flex-wrap: wrap;
-        gap: var(--fd-space-xs);
-        margin-block-start: var(--fd-space-md);
+        gap: var(--fd-space-card-item-gap);
+        margin-block-start: var(--fd-space-card-group-gap);
         --fd-button-font-size: var(--fd-text-body-compact-size);
         --fd-button-label-display: contents;
+
+        @media (any-pointer: coarse) {
+            --action-height: var(--fd-size-control-touch);
+        }
+    }
+
+    &__actions fd-skeleton {
+        flex: 1 1 0;
+        max-width: 13rem;
     }
 
     &__note {
         --fd-button-ghost-background-default: var(--fd-bg-accent-soft);
         --fd-button-ghost-background-hover: var(--fd-bg-accent-medium);
-        --fd-button-text-padding-x: var(--fd-space-sm);
+        --fd-button-text-padding-x: var(--fd-space-card-section-gap);
     }
 }
 
@@ -117,14 +142,14 @@
     .cycle-hero {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        padding: var(--fd-space-md);
 
         &__settings {
             position: static;
             grid-area: 1 / 2;
             align-self: start;
-            margin-block-start: calc(-1 * var(--fd-space-xs));
-            margin-inline-end: calc(-1 * var(--fd-space-xs));
+            --settings-offset: calc(-1 * var(--fd-space-card-item-gap));
+            margin-block-start: var(--settings-offset);
+            margin-inline-end: var(--settings-offset);
             --fd-button-outline-background-default: transparent;
             --fd-button-outline-border-default: transparent;
             --fd-button-font-size: var(--fd-text-caption-size);
@@ -144,7 +169,8 @@
             --cycle-landscape: none;
             grid-area: 1 / 2 / 2 / -1;
             inset-block: var(--fd-size-control-sm) auto;
-            inset-inline-end: calc(-1 * var(--fd-space-md));
+            --illustration-offset: calc(-1 * var(--fd-space-card-group-gap));
+            inset-inline-end: var(--illustration-offset);
             max-width: 160%;
             height: calc(100% - var(--fd-size-control-sm));
         }
@@ -169,10 +195,10 @@
             align-items: baseline;
             min-block-size: 3.5rem;
             flex-wrap: wrap;
-            gap: var(--fd-space-xxs) var(--fd-space-xs);
+            gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
             border-inline-start: none;
             padding-inline-start: 0;
-            margin-block-start: var(--fd-space-sm);
+            margin-block-start: var(--fd-space-card-section-gap);
         }
 
         &__actions {
@@ -229,8 +255,6 @@
 
 @media #{variables.$media-phone} {
     .cycle-hero {
-        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-
         &__settings {
             margin-block-start: calc(var(--fd-space-card-action-top) - var(--fd-space-card-padding-y));
             margin-inline-end: 0;
@@ -244,8 +268,13 @@
         &__forecast {
             align-items: center;
             margin-block-start: var(--fd-space-card-heading-gap);
-            min-block-size: 0;
+            min-block-size: var(--fd-size-control-touch);
             row-gap: 0;
+
+            @container (max-width: 30rem) {
+                // A forecast hint can wrap even when the day and date fit on one line.
+                min-block-size: calc(var(--fd-size-control-touch) + 1lh);
+            }
         }
 
         &__details {

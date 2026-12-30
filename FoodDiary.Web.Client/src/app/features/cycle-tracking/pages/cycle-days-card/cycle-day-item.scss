@@ -19,8 +19,8 @@
 
 .day__entry {
     grid-template-columns: var(--fd-size-control-md) auto minmax(0, 1fr) auto;
-    gap: var(--fd-space-md);
-    padding-block: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
+    padding-block: var(--fd-space-card-group-gap);
     text-align: start;
     overflow-wrap: anywhere;
     color: var(--fd-color-text-muted);
@@ -32,7 +32,7 @@
 
 .day__date {
     font-variant-numeric: tabular-nums;
-    gap: var(--fd-space-micro);
+    gap: var(--fd-space-card-tight-gap);
 
     strong {
         color: var(--fd-color-text);
@@ -64,8 +64,8 @@ fd-cycle-day-care-prompts {
 @container (max-width: 30rem) {
     .day__entry {
         grid-template-columns: var(--fd-size-control-sm) auto minmax(0, 1fr) auto;
-        gap: var(--fd-space-xs);
-        padding-block: var(--fd-space-sm);
+        gap: var(--fd-space-card-item-gap);
+        padding-block: var(--fd-space-card-section-gap);
 
         .cycle-tile {
             width: var(--fd-size-control-compact);

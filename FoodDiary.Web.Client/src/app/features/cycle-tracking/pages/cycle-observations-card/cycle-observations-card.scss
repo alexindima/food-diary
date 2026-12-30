@@ -9,14 +9,17 @@
 }
 
 fd-ui-card {
-    --fd-space-card-content-gap: var(--fd-space-xs);
-    --fd-card-density-compact-padding-bottom: var(--fd-space-card-padding-y);
+    --fd-space-card-content-gap: var(--fd-space-card-item-gap);
     --fd-button-font-weight: var(--fd-font-weight-medium);
 
     @media #{variables.$media-phone} {
         --fd-card-padding-top: var(--fd-space-card-action-top);
-        --fd-card-density-compact-padding-bottom: var(--fd-space-card-action-top);
         --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
+
+        // Only the standalone action has a transparent touch target at the card edge.
+        &:not(:has(.nutrition)) {
+            --fd-card-density-compact-padding-bottom: var(--fd-space-card-action-bottom);
+        }
     }
 }
 
@@ -124,8 +127,8 @@ h2 {
 .nutrition {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--fd-space-xxs) var(--fd-space-xs);
-    padding: var(--fd-space-xs) var(--fd-space-sm);
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-md);
     background: var(--fd-color-surface-muted);
     overflow-wrap: anywhere;

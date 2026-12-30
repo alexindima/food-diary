@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use './cycle-calendar-card/layout' as calendar;
 
 .cycle-tracking {
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
@@ -19,26 +20,50 @@
         margin-inline: auto;
     }
 
+    &__journal {
+        container: cycle-journal / inline-size;
+    }
+
     &__primary-grid {
-        --cycle-observations-height: calc(13.5rem + 2 * var(--cycle-touch-spacing, 0rem));
+        --cycle-calendar-height: 26rem;
+        --cycle-observations-height: 12.5rem;
         --cycle-history-height: 15rem;
-        --cycle-calendar-height: calc(var(--cycle-observations-height) + var(--cycle-history-height) + var(--fd-space-page-card-gap));
         display: grid;
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--fd-space-page-card-gap);
-
-        &:has(fd-cycle-observations-card[data-nutrition]) {
-            --cycle-observations-height: calc(18rem + var(--cycle-touch-spacing, 0rem));
-        }
-
-        @media (any-pointer: coarse) {
-            // Reserve room for touch actions in both cards, even with no entries.
-            --cycle-touch-spacing: 1rem;
-            --cycle-history-height: 16.5rem;
-        }
 
         > :where(:not(template)) {
             min-width: 0;
+        }
+
+        // Above 25rem the observations switch from compact captions to body text.
+        @container cycle-journal (width > 25rem) {
+            --cycle-observations-height: 13.25rem;
+        }
+
+        // Use the space left by the sidebar. Keep phones stacked even in landscape.
+        @media #{variables.$media-phone-up} {
+            // Stacked tablet cards still have full desktop insets and touch actions.
+            --cycle-observations-height: 14.5rem;
+            --cycle-history-height: 16.5rem;
+
+            @container cycle-journal (min-width: 43rem) {
+                --cycle-history-height: 15rem;
+                --cycle-observations-height: calc(13.5rem + 2 * var(--cycle-touch-spacing, 0rem));
+                --cycle-calendar-height: calc(
+                    var(--cycle-observations-height) + var(--cycle-history-height) + var(--fd-space-page-card-gap)
+                );
+                grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+
+                &:has(fd-cycle-observations-card[data-nutrition]) {
+                    --cycle-observations-height: calc(18rem + var(--cycle-touch-spacing, 0rem));
+                }
+
+                @media (any-pointer: coarse) {
+                    --cycle-touch-spacing: 1rem;
+                    --cycle-history-height: 16.5rem;
+                }
+            }
         }
     }
 
@@ -48,35 +73,32 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    &__hero-loading {
-        min-height: 12.5rem;
-    }
     &__month-loading {
         min-height: var(--cycle-calendar-height);
+        display: grid;
+        @include calendar.card;
     }
-    @media #{variables.$media-phone} {
-        &__hero-placeholder {
-            min-height: 11rem;
-            justify-content: space-around;
-        }
-        &__hero-loading {
-            min-height: 13.5rem;
-        }
 
-        // The calendar and both cards stack, so their heights are independent.
-        &__primary-grid {
-            --cycle-calendar-height: 26rem;
-        }
-        &__side-column {
-            // Reserve space for the empty observations view and the three-row history preview.
-            grid-template-rows: minmax(12.5rem, auto) minmax(15rem, auto);
-        }
+    &__month-placeholder {
+        @include calendar.month;
     }
+
+    &__month-heading {
+        min-block-size: var(--calendar-heading-height);
+    }
+
+    &__month-legend {
+        @include calendar.legend;
+    }
+
     &__month-tiles {
         display: grid;
+        flex: 1;
         grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: var(--fd-space-2xs);
+        grid-template-rows: repeat(6, minmax(0, 1fr));
+        gap: var(--fd-space-calendar-grid-gap);
     }
+
     &__journal,
     &__side-column {
         gap: var(--fd-space-page-card-gap);
@@ -88,7 +110,7 @@
         grid-template-columns: auto minmax(0, 1fr);
         gap: var(--fd-space-card-content-gap);
         align-items: center;
-        padding: var(--fd-space-surface-padding);
+        padding: var(--fd-space-card-content-gap);
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-lg);
         background: var(--fd-bg-surface-raised);
@@ -111,7 +133,7 @@
     &__prediction-secondary {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--fd-space-sm) var(--fd-space-card-content-gap);
+        gap: var(--fd-space-card-section-gap) var(--fd-space-card-content-gap);
         margin-top: var(--fd-space-card-header-gap);
         color: var(--fd-color-text);
     }
@@ -123,7 +145,7 @@
 
     &__empty-state {
         align-items: center;
-        padding-block: var(--fd-space-sm) var(--fd-space-xs);
+        padding-block: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
         color: var(--fd-color-text-muted);
         text-align: center;
         text-wrap: balance;
@@ -134,91 +156,9 @@
         }
     }
 
-    &__observation-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-
-        > div {
-            display: grid;
-            gap: var(--fd-space-2xs);
-            padding: var(--fd-space-sm);
-            border: var(--fd-border-muted);
-            border-radius: var(--fd-radius-md);
-            background: var(--fd-bg-surface-raised);
-        }
-    }
-
-    &__observation-highlight {
-        margin-top: var(--fd-space-sm);
-        padding: var(--fd-space-sm);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-md);
-        background: var(--fd-bg-brand-soft);
-        color: var(--fd-color-text);
-    }
-
-    &__observation-empty {
-        margin: var(--fd-space-sm) 0 0;
-        color: var(--fd-color-text-muted);
-    }
-
-    &__trackable-list {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        color: var(--fd-color-text);
-
-        li {
-            position: relative;
-            padding-left: var(--fd-space-lg);
-        }
-
-        li::before {
-            content: '';
-            position: absolute;
-            top: 0.55em;
-            left: 0;
-            width: var(--fd-space-xs);
-            height: var(--fd-space-xs);
-            border-radius: var(--fd-radius-pill);
-            background: var(--fd-color-primary-500);
-        }
-    }
-
-    &__grid {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-
-        > :where(:not(template)) {
-            min-width: 0;
-        }
-    }
-
-    &__grid--log {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-    }
-
-    &__page-actions {
-        justify-content: flex-end;
-        margin-bottom: var(--fd-space-card-gap);
-    }
-
-    &__advanced-action {
-        justify-content: flex-start;
-        border-top: var(--fd-border-muted);
-        padding-top: var(--fd-space-sm);
-    }
-
     &__card {
         min-width: 0;
         height: 100%;
-    }
-
-    &__form-row {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-    }
-
-    &__section-title {
-        margin: 0;
-        color: var(--fd-color-text-strong);
     }
 
     &__summary,
@@ -232,26 +172,17 @@
 
     &__summary-item,
     &__prediction {
-        --fd-summary-surface-padding: var(--fd-space-surface-padding);
+        --fd-summary-surface-padding: var(--fd-space-card-content-gap);
         --fd-summary-surface-radius: var(--fd-radius-card);
         --fd-summary-surface-background: var(--fd-bg-surface-raised);
     }
 
     &__prediction-limited {
         margin-top: var(--fd-space-card-header-gap);
-        padding: var(--fd-space-surface-padding);
+        padding: var(--fd-space-card-content-gap);
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-md);
         background: var(--fd-bg-muted-tint-subtle);
-        color: var(--fd-color-text);
-    }
-
-    &__privacy-note {
-        margin: var(--fd-space-card-header-gap) 0;
-        color: var(--fd-color-text);
-    }
-
-    &__empty {
         color: var(--fd-color-text);
     }
 
@@ -267,13 +198,9 @@
         --fd-pill-color: var(--fd-color-green-700);
     }
 
-    &__symptom-grid {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-    }
-
     &__care-prompts {
         margin-bottom: var(--fd-space-card-header-gap);
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-section-gap);
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-md);
         background: var(--fd-bg-status-warning);
@@ -287,25 +214,14 @@
     &__empty,
     &__loader {
         margin: 0;
-        padding: var(--fd-space-section-state-compact-padding);
+        padding: var(--fd-space-card-content-gap);
         color: var(--fd-color-text);
     }
 
     @media #{variables.$media-tablet} {
-        &__primary-grid,
-        &__grid,
-        &__grid--log,
-        &__form-row,
         &__summary,
-        &__predictions,
-        &__symptom-grid {
+        &__predictions {
             grid-template-columns: minmax(0, 1fr);
         }
-    }
-}
-
-@media #{variables.$media-mobile} {
-    .cycle-tracking__empty {
-        padding-block: var(--fd-space-md);
     }
 }

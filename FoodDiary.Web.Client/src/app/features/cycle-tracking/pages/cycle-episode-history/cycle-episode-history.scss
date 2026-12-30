@@ -7,14 +7,14 @@
 }
 
 .episode {
-    padding-block: var(--fd-space-md);
+    padding-block: var(--fd-space-card-group-gap);
 
     &:first-child {
-        padding-top: var(--fd-space-xxs);
+        padding-top: var(--fd-space-card-inline-gap);
     }
 
     &:last-child {
-        padding-bottom: var(--fd-space-xxs);
+        padding-bottom: var(--fd-space-card-inline-gap);
     }
 
     & + & {
@@ -24,7 +24,7 @@
 
 .cycle-tracking__episode {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
 
     .cycle-tile {
         width: var(--fd-size-control-touch);
@@ -43,10 +43,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--fd-space-xxs) var(--fd-space-sm);
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-section-gap);
 
     > span + span {
-        padding-inline-start: var(--fd-space-sm);
+        padding-inline-start: var(--fd-space-card-section-gap);
         border-inline-start: var(--fd-border-muted);
     }
 }
@@ -56,7 +56,7 @@
 }
 
 .episode-form {
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
 }
 
 .episode-form__dates {
@@ -70,7 +70,7 @@
 
 @container (max-width: 30rem) {
     .cycle-tracking__episode {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
 
         .cycle-tile {
             width: var(--fd-size-control-sm);

@@ -23,7 +23,7 @@
             <span [class]="`cycle-tile cycle-tile--${entry().tone}`">
                 <fd-ui-icon [name]="entry().icon" />
             </span>
-            <span class="day__copy fd-stack fd-gap-xxs fd-ui-body-sm" [id]="summaryId">
+            <span class="day__copy fd-stack fd-gap-card-inline fd-ui-body-sm" [id]="summaryId">
                 <strong class="day__title">{{ entry().title | translate }}</strong>
                 @if (periodLabel() || item().confirmedPeriodLabel) {
                     <span>
