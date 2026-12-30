@@ -1,0 +1,51 @@
+@let tree = form();
+<fd-ui-card>
+    <div class="fd-row fd-wrap fd-gap-xs fd-justify-between">
+        <h2 class="fd-row fd-gap-xs fd-ui-card-title">
+            <fd-ui-icon name="scale" size="sm" />{{ 'RECIPE_MANAGE.EDITOR.YIELD' | translate }}
+        </h2>
+        @if (perServing(); as grams) {
+            <span class="portion fd-ui-body-sm" aria-live="polite"
+                >{{ 'RECIPE_MANAGE.EDITOR.PER' | translate }} · {{ grams | localizedNumber: locale() : 0 : 2 }}
+                {{ 'GENERAL.UNITS.G' | translate }}</span
+            >
+        }
+    </div>
+    <div class="amounts fd-grid fd-gap-sm">
+        <div class="counter fd-row fd-gap-xxs fd-align-start">
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                fill="outline"
+                icon="remove"
+                [disabled]="tree.servings().value() <= 1"
+                [disabledReason]="'PUBLIC_RECIPES.MIN_SERVINGS' | translate"
+                [ariaLabel]="'RECIPE_MANAGE.EDITOR.LESS' | translate"
+                (click)="adjust(-1)"
+            />
+            <fd-ui-input type="number" [formField]="tree.servings" [step]="1" [ariaLabel]="'RECIPE_MANAGE.SERVINGS' | translate" />
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                fill="outline"
+                icon="add"
+                [disabled]="tree.servings().value() >= maxServings"
+                [disabledReason]="'PUBLIC_RECIPES.MAX_SERVINGS' | translate: { count: maxServings }"
+                [ariaLabel]="'RECIPE_MANAGE.EDITOR.MORE' | translate"
+                (click)="adjust(1)"
+            />
+        </div>
+        <fd-ui-input
+            type="number"
+            step="any"
+            [localizedNumber]="true"
+            [formField]="tree.cookedWeightGrams"
+            [suffixText]="'GENERAL.UNITS.G' | translate"
+            [label]="'RECIPE_MANAGE.EDITOR.WEIGHT' | translate"
+            [placeholder]="'RECIPE_MANAGE.EDITOR.OPTIONAL' | translate"
+            [error]="weightError()"
+        />
+    </div>
+    <p class="fd-ui-caption error" role="alert" [hidden]="!servingError()">{{ servingError() }}</p>
+    <p class="fd-ui-caption">{{ 'RECIPE_MANAGE.EDITOR.WEIGH' | translate }}</p>
+</fd-ui-card>

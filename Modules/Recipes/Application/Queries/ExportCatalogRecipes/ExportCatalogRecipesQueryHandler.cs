@@ -51,5 +51,5 @@ public sealed class ExportCatalogRecipesQueryHandler(IRecipeOverviewReadService 
                     ExpectedProductUnit = ingredient.ProductBaseUnit,
                     TextName = ingredient.TextName,
                     AmountText = ingredient.AmountText,
-                }).ToArray())).ToArray());
+                }).ToArray())).ToArray()) { CookedWeightGrams = item.CookedWeightGrams };
 }

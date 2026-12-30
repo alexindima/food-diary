@@ -1,0 +1,44 @@
+<div class="fd-stack fd-gap-card-content">
+    <fd-ui-segmented-toggle
+        class="fd-ui-segmented-toggle-host--compact-surface"
+        appearance="soft"
+        size="compact"
+        [fullWidth]="true"
+        [stackOnNarrow]="false"
+        [options]="options"
+        [ariaLabel]="'RECIPE_MANAGE.NUTRITION_VIEW.ARIA' | translate"
+        [(selectedValue)]="view"
+    />
+    <div aria-live="polite" aria-atomic="true">
+        @if (breakdown(); as data) {
+            <div class="nutrition-summary fd-row fd-align-center fd-justify-between fd-gap-md">
+                <div
+                    class="nutrition-summary__ring"
+                    [class.nutrition-summary__ring--empty]="data.ring.empty"
+                    [style.--protein]="data.ring.proteins"
+                    [style.--fat]="data.ring.fats"
+                    [style.--carb]="data.ring.carbs"
+                >
+                    <div class="nutrition-summary__center">
+                        <strong class="fd-ui-metric-lg" [class.compact]="data.compact">{{ data.calories ?? '—' }}</strong>
+                        <span class="fd-ui-caption fd-ui-text-muted">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+                    </div>
+                </div>
+                <dl class="nutrition-summary__legend fd-stack fd-gap-sm">
+                    @for (row of data.rows; track row.key) {
+                        <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+                            <dt class="fd-ui-body-sm fd-ui-text-muted fd-row fd-align-center fd-gap-xs" [attr.data-nutrient]="row.key">
+                                {{ `NUTRITION_EDITOR.FIELD_LABELS.${row.key}` | translate }}
+                            </dt>
+                            <dd class="fd-ui-body-sm">
+                                <strong>{{ row.value === null ? '—' : `${row.value} ${('GENERAL.UNITS.G' | translate)}` }}</strong>
+                            </dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+        } @else {
+            <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'RECIPE_MANAGE.NUTRITION_VIEW.WEIGHT_NEEDED' | translate }}</p>
+        }
+    </div>
+</div>

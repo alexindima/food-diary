@@ -14,6 +14,7 @@ export interface CreateRecipeHttpRequest {
     category?: string | null;
     comment?: string | null;
     cookTime?: number | null;
+    cookedWeightGrams?: number | null;
     description?: string | null;
     imageAssetId?: string | null;
     imageAssetIds?: Array<string> | null;

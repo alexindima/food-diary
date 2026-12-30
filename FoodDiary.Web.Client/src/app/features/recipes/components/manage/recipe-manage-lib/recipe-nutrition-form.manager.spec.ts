@@ -58,9 +58,63 @@ describe('RecipeNutritionFormManager initialization', () => {
         expect(form.controls.manualCalories.value).toBe(SUMMARY.calories);
         expect(form.controls.manualFiber.value).toBe(SUMMARY.fiber);
     });
+
+    it('does not fill a new recipe with zeroes that would count as valid manual entries', () => {
+        const form = createRecipeFormState();
+        const operations = createOperations({
+            calculateAutoSummary: () => ({ calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 }),
+        });
+        const manager = new RecipeNutritionFormManager(form, operations);
+        manager.initialize();
+        manager.onNutritionModeChange('manual');
+        expect(form.controls.manualCalories.value).toBeNull();
+        expect(form.controls.manualProteins.value).toBeNull();
+        expect(manager.hasInvalidSubmittedMacros()).toBe(true);
+    });
 });
 
 describe('RecipeNutritionFormManager manual mode', () => {
+    it('restores manual amounts, blanks and scale after automatic totals and a repeated mode selection', () => {
+        const form = createRecipeFormState();
+        form.patchValue({ servings: SERVINGS_COUNT });
+        const manager = new RecipeNutritionFormManager(form, createOperations());
+        manager.initialize();
+        manager.onNutritionModeChange('manual');
+        manager.onNutritionScaleModeChange('portion');
+        form.patchValue({ manualCalories: UPDATED_CALORIES, manualProteins: MANUAL_PROTEINS, manualFats: 0, manualCarbs: null });
+        manager.onNutritionModeChange('auto');
+        manager.updateSummaryFromForm();
+        expect(form.controls.manualCalories.value).toBe(SUMMARY.calories);
+        expect(manager.totalCalories()).toBe(SUMMARY.calories);
+
+        manager.onNutritionModeChange('manual');
+        manager.onNutritionModeChange('manual');
+
+        expect(manager.nutritionScaleMode()).toBe('portion');
+        expect(form.controls.manualCalories.value).toBe(UPDATED_CALORIES);
+        expect(form.controls.manualProteins.value).toBe(MANUAL_PROTEINS);
+        expect(form.controls.manualFats.value).toBe(0);
+        expect(form.controls.manualCarbs.value).toBeNull();
+        expect(manager.totalCalories()).toBe(UPDATED_CALORIES * SERVINGS_COUNT);
+    });
+
+    it('preserves cleared calories even for a recipe opened in manual mode and discards the draft for the next recipe', () => {
+        const form = createRecipeFormState();
+        form.patchValue({ calculateNutritionAutomatically: false, manualCalories: null, manualProteins: MANUAL_PROTEINS });
+        const manager = new RecipeNutritionFormManager(form, createOperations());
+        manager.initialize();
+        manager.onNutritionModeChange('auto');
+        manager.onNutritionModeChange('manual');
+        expect(form.controls.manualCalories.value).toBeNull();
+        expect(form.controls.manualProteins.value).toBe(MANUAL_PROTEINS);
+
+        manager.onNutritionModeChange('auto');
+        manager.initialize();
+        manager.onNutritionModeChange('manual');
+        expect(form.controls.manualCalories.value).toBe(SUMMARY.calories);
+        expect(form.controls.manualProteins.value).toBe(SUMMARY.proteins);
+    });
+
     it('converts manual nutrition between scales without rescaling a repeated portion selection', () => {
         const form = createRecipeFormState();
         form.patchValue({
@@ -90,7 +144,9 @@ describe('RecipeNutritionFormManager manual mode', () => {
         expect(form.controls.manualCalories.value).toBe(MANUAL_CALORIES);
         expect(operations.roundNutritionValue).toHaveBeenCalled();
     });
+});
 
+describe('RecipeNutritionFormManager validation', () => {
     it('rejects submitted manual macros only when every value is missing or invalid', () => {
         const form = createRecipeFormState();
         form.patchValue({

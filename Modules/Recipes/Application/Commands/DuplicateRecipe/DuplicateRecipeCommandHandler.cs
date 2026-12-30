@@ -84,7 +84,7 @@ public sealed class DuplicateRecipeCommandHandler(
             imageAssetId: isOwnerDuplicate ? original.ImageAssetId : null,
             original.PrepTime,
             original.CookTime,
-            Visibility.Private, original.Language);
+            Visibility.Private, original.Language, cookedWeightGrams: original.CookedWeightGrams);
 
         if (isOwnerDuplicate && original.Images.Count > 0) {
             duplicate.ReplaceImages(original.Images.OrderBy(image => image.Position).ToList());
@@ -127,12 +127,14 @@ public sealed class DuplicateRecipeCommandHandler(
             .ToList();
 
         foreach (RecipeStep step in orderedSteps) {
-            RecipeStep newStep = target.AddStep(
-                step.StepNumber,
-                step.Instruction,
-                step.Title,
-                preserveManagedAssets || step.ImageAssetId is null ? step.ImageUrl : null,
-                preserveManagedAssets ? step.ImageAssetId : null);
+            RecipeStep newStep = step.Instruction.Length == 0
+                ? target.AddIngredientGroup()
+                : target.AddStep(
+                    step.StepNumber,
+                    step.Instruction,
+                    step.Title,
+                    preserveManagedAssets || step.ImageAssetId is null ? step.ImageUrl : null,
+                    preserveManagedAssets ? step.ImageAssetId : null);
 
             if (preserveManagedAssets && step.Images.Count > 0) {
                 newStep.ReplaceImages(step.Images.OrderBy(image => image.Position).ToList());

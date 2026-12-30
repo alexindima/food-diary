@@ -20,4 +20,6 @@ public sealed record CatalogRecipeModel(
     double? ManualCarbs,
     double? ManualFiber,
     double? ManualAlcohol,
-    IReadOnlyList<RecipeStepInput> Steps);
+    IReadOnlyList<RecipeStepInput> Steps) {
+    public double? CookedWeightGrams { get; init; }
+}

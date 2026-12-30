@@ -5,29 +5,19 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
-import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
-import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
+import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 
 import { ImageGalleryEditorComponent } from '../../../../../components/shared/image-gallery-editor/image-gallery-editor';
 import { type ImageSelection, sameOrderedImageSelections } from '../../../../../shared/models/image-upload.data';
-import { RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import type { RecipeId } from '../../../../../shared/models/semantics/entity-id';
 import { injectRecipeCategoryOptions } from '../../../lib/recipe-category-options';
 import type { RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
 
-type ErrorField = 'name' | 'cookTime' | 'prepTime' | 'servings' | 'description' | 'visibility' | 'comment';
+type ErrorField = 'name' | 'cookTime' | 'prepTime' | 'servings';
 
 @Component({
     selector: 'fd-recipe-basic-info',
-    imports: [
-        FormField,
-        TranslatePipe,
-        FdUiCardComponent,
-        FdUiInputComponent,
-        FdUiTextareaComponent,
-        FdUiSelectComponent,
-        ImageGalleryEditorComponent,
-    ],
+    imports: [FormField, TranslatePipe, FdUiCardComponent, FdUiInputComponent, FdUiSelectComponent, ImageGalleryEditorComponent],
     templateUrl: './recipe-basic-info.html',
     styleUrl: './recipe-basic-info.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +28,6 @@ export class RecipeBasicInfoComponent {
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly form = input.required<FieldTree<RecipeFormValues>>();
-    public readonly privateOnly = input(false);
     public readonly photoOwnerId = input<RecipeId | null>(null);
     public readonly photosUploading = output<boolean>();
     protected readonly categoryOptions = injectRecipeCategoryOptions();
@@ -46,11 +35,6 @@ export class RecipeBasicInfoComponent {
         const value = this.form()().value();
         const cover = value.imageUrl;
         return value.images ?? (cover !== null && (cover.kind === 'legacy-asset-only' || (cover.url?.length ?? 0) > 0) ? [cover] : []);
-    });
-    protected readonly selectedVisibility = this.translateService.translate(() => this.visibilityKey(this.form().visibility().value()));
-    protected readonly visibilitySelectOptions = computed<Array<FdUiSelectOption<RecipeVisibility>>>(() => {
-        this.languageChange();
-        return Object.values(RecipeVisibility).map(value => ({ value, label: this.translateService.instant(this.visibilityKey(value)) }));
     });
     protected readonly fieldErrors = computed(() => {
         this.languageChange();
@@ -60,9 +44,6 @@ export class RecipeBasicInfoComponent {
             cookTime: this.getControlError('cookTime'),
             prepTime: this.getControlError('prepTime'),
             servings: this.getControlError('servings'),
-            description: this.getControlError('description'),
-            visibility: this.getControlError('visibility'),
-            comment: this.getControlError('comment'),
         };
     });
 
@@ -77,10 +58,6 @@ export class RecipeBasicInfoComponent {
         if (image !== null) {
             this.setPhotos([image, ...this.photos().filter(item => item !== image)]);
         }
-    }
-
-    private visibilityKey(visibility: RecipeVisibility): string {
-        return `RECIPE_VISIBILITY.${visibility}`;
     }
 
     private getControlError(controlName: ErrorField): string | null {

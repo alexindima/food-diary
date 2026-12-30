@@ -116,6 +116,56 @@ function button(host: HTMLElement, label: string): HTMLButtonElement {
     return control;
 }
 
+it('keeps ingredients and shopping available when a quick recipe opens directly in cooking mode', async () => {
+    const quick = { ...recipe(), openCooking: true };
+    requiredItem(quick.steps, 0).instruction = '';
+    const { host, http, addAll } = await renderDetailsAsync(quick);
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+
+    expect(host.querySelector('fd-ui-segmented-toggle')).toBeNull();
+    expect(host.querySelector('fd-recipe-cooking-checklist')).toBeNull();
+    expect(host.querySelector('section:not([hidden]) fd-recipe-detail-ingredient-preview')?.textContent).toContain('Cooked rice');
+    button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
+    expect(addAll).toHaveBeenCalledOnce();
+    http.verify();
+});
+
+it('skips a leading ingredient group when counting and displaying cooking steps', async () => {
+    const stored = { ...recipe(), openCooking: true };
+    requiredItem(stored.steps, 0).instruction = '';
+    stored.steps.push({ id: 'serve', stepNumber: 2, instruction: 'Serve hot.', ingredients: [] });
+    const { host, fixture, http } = await renderDetailsAsync(stored);
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+
+    const checklist = host.querySelector('section:not([hidden]) fd-recipe-cooking-checklist');
+    expect(checklist?.querySelectorAll('li')).toHaveLength(1);
+    expect(checklist?.querySelector('li')?.textContent).toContain('Serve hot.');
+    button(host, 'RECIPE_DETAIL.GUIDED').click();
+    fixture.detectChanges();
+    expect(host.querySelector('.recipe-cook-mode__instruction')?.textContent).toContain('Serve hot.');
+    expect(host.querySelector('fd-recipe-detail-ingredient-preview')?.textContent).toContain('Cooked rice');
+    expect(requiredItem(stored.steps, 1).stepNumber).toBe(2);
+    http.verify();
+});
+
+it('shows localized cooked grams per original serving even without nutrition and when scaling ingredients', async () => {
+    const { host, fixture, http } = await renderDetailsAsync(recipe({ cookedWeightGrams: 451 }));
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    const summary = host.querySelector('fd-recipe-detail-summary');
+    expect(summary?.textContent).toContain('225.5 GENERAL.UNITS.G');
+    button(host, 'PUBLIC_RECIPES.MORE').click();
+    fixture.detectChanges();
+    expect(host.querySelector('.portion-value')?.textContent).toBe(String(SERVINGS + 1));
+    expect(summary?.textContent).toContain('225.5 GENERAL.UNITS.G');
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('ru', { RECIPE_DETAIL: { SUMMARY: { SERVINGS_ONE: 'порция' } }, GENERAL: { UNITS: { G: 'г' } } });
+    await firstValueFrom(translate.use('ru'));
+    fixture.detectChanges();
+    expect(summary?.textContent.replaceAll(/\s+/gu, ' ')).toContain('1 порция · 225,5 г');
+    http.verify();
+});
+
 it('explains why shopping is disabled when all ingredients are at home and allows unchecking them', async () => {
     const { host, fixture, http, addAll } = await renderDetailsAsync(recipe());
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);

@@ -14,6 +14,7 @@ export type RecipeFormValues = {
     prepTime: number | null;
     cookTime: number | null;
     servings: number;
+    cookedWeightGrams: number | null;
     visibility: RecipeVisibility;
     calculateNutritionAutomatically: boolean;
     manualCalories: number | null;

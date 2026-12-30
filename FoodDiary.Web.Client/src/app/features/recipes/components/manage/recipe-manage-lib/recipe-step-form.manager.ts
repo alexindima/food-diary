@@ -36,7 +36,35 @@ export class RecipeStepFormManager {
     }
 
     public removeStep(index: number): void {
-        this.applyStepOrder([...this.getSteps().keys()].filter(currentIndex => currentIndex !== index));
+        const steps = this.getSteps();
+        const removed = steps[index];
+        if (removed === undefined || steps.length <= 1) {
+            return;
+        }
+        this.applyStepOrder([...steps.keys()].filter(currentIndex => currentIndex !== index));
+        if (removed.ingredients.length > 0) {
+            this.updateStep(0, step => ({ ...step, ingredients: [...step.ingredients, ...removed.ingredients] }));
+        }
+    }
+
+    public assignIngredient({ stepIndex, ingredientIndex }: RecipeStepIngredientIndex, target: number): boolean {
+        const steps = this.getSteps();
+        const ingredient = steps[stepIndex]?.ingredients[ingredientIndex];
+        if (ingredient === undefined || stepIndex === target || steps[target] === undefined) {
+            return false;
+        }
+        this.setSteps(
+            steps.map((step, index) => {
+                if (index === target) {
+                    return { ...step, ingredients: [...step.ingredients, ingredient] };
+                }
+                if (index === stepIndex) {
+                    return { ...step, ingredients: step.ingredients.filter((_, i) => i !== ingredientIndex) };
+                }
+                return step;
+            }),
+        );
+        return true;
     }
 
     public moveStep(previousIndex: number, currentIndex: number): void {
@@ -101,7 +129,7 @@ export class RecipeStepFormManager {
         recipe.steps.forEach(step => {
             this.addStep(mapRecipeStepToFormValue(step, this.resolveLabels()));
         });
-        this.expanded.set(new Set([0]));
+        this.expanded.set(new Set());
     }
 
     private applyStepOrder(order: readonly number[]): void {

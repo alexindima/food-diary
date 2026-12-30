@@ -1,57 +1,61 @@
-<fd-ui-card
-    class="recipe-manage__card recipe-manage__card--facts"
-    appearance="entry"
-    tone="editor-white"
-    density="default"
-    headerAlign="start"
-    [title]="'RECIPE_MANAGE.NUTRITION_GROUP_TITLE' | translate"
->
-    <div class="recipe-manage__nutrition fd-stack fd-gap-md">
-        @if (isNutritionReadonly() && missingIngredientCount() > 0) {
-            <p class="fd-ui-caption" role="status">
-                {{ 'NUTRITION_COMPLETENESS.PARTIAL' | translate: { count: missingIngredientCount() } }}
+<fd-ui-card class="recipe-manage__card recipe-manage__card--facts">
+    <div class="fd-stack fd-gap-card-content">
+        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xxs">
+            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+                <fd-ui-icon name="bar_chart" />
+                {{ 'RECIPE_MANAGE.NUTRITION_GROUP_TITLE' | translate }}
+            </h2>
+            @if (preview()) {
+                <span class="fd-ui-body-sm fd-ui-text-muted">{{ currentModeLabel() | translate }}</span>
+            } @else {
+                <fd-ui-button type="button" size="sm" fill="text" fdUiMenuAlign="end" [fdUiMenuTrigger]="methods">
+                    {{ currentModeLabel() | translate }}
+                    <fd-ui-icon name="expand_more" size="sm" />
+                </fd-ui-button>
+                <fd-ui-menu #methods>
+                    @for (option of nutritionModeOptions(); track option.value) {
+                        <fd-ui-menu-item (itemClick)="nutritionModeChange.emit(option.value)">{{ option.label }}</fd-ui-menu-item>
+                    }
+                </fd-ui-menu>
+            }
+        </div>
+        <fd-recipe-nutrition-breakdown [form]="form()" [inputScale]="nutritionScaleMode()" [cookedWeightGrams]="cookedWeightGrams()" />
+        @if (partialCount() > 0) {
+            <p class="fd-ui-caption fd-ui-text-muted" role="status">
+                {{ 'NUTRITION_COMPLETENESS.PARTIAL' | translate: { count: partialCount() } }}
             </p>
         }
-        <fd-nutrition-editor
-            appearance="plain"
-            manualHintKey="RECIPE_MANAGE.MANUAL_NUTRITION_HINT"
-            [emptyPlaceholder]="isNutritionReadonly() && missingIngredientCount() > 0 ? '—' : '0'"
-            [hideEmptyMacroBar]="true"
-            [form]="nutritionForm()"
-            [macroState]="macroBarState()"
-            [readonly]="isNutritionReadonly()"
-            [caloriesError]="caloriesError()"
-            [fieldErrors]="nutritionFieldErrors()"
-            [macrosError]="macrosError()"
-            [maxCalories]="maxCalories"
-            [maxNutrient]="maxNutrient"
-            [showManualHint]="showManualNutritionHint()"
-            [warning]="nutritionWarning()"
-        >
-            <fd-ui-segmented-toggle
-                nutrition-before
-                class="recipe-manage__nutrition-toggle"
-                appearance="soft"
-                [fullWidth]="true"
-                [stackOnNarrow]="false"
-                [options]="nutritionModeOptions()"
-                [selectedValue]="nutritionMode()"
-                [fdUiHint]="'RECIPE_MANAGE.NUTRITION_MODE.ARIA' | translate"
-                [ariaLabel]="'RECIPE_MANAGE.NUTRITION_MODE.ARIA' | translate"
-                (selectedValueChange)="nutritionModeChange.emit($event)"
-            />
-            <fd-ui-segmented-toggle
-                nutrition-before
-                class="recipe-manage__nutrition-toggle"
-                appearance="soft"
-                [fullWidth]="true"
-                [stackOnNarrow]="false"
-                [options]="nutritionScaleModeOptions()"
-                [selectedValue]="nutritionScaleMode()"
-                [fdUiHint]="'RECIPE_MANAGE.NUTRITION_SCALE_MODE.ARIA' | translate"
-                [ariaLabel]="'RECIPE_MANAGE.NUTRITION_SCALE_MODE.ARIA' | translate"
-                (selectedValueChange)="nutritionScaleModeChange.emit($event)"
-            />
-        </fd-nutrition-editor>
+        @if (showManualNutritionHint()) {
+            <fd-nutrition-editor
+                appearance="plain"
+                manualHintKey="RECIPE_MANAGE.MANUAL_NUTRITION_HINT"
+                emptyPlaceholder="—"
+                [hideEmptyMacroBar]="true"
+                [form]="nutritionForm()"
+                [macroState]="macroBarState()"
+                [caloriesError]="caloriesError()"
+                [fieldErrors]="nutritionFieldErrors()"
+                [macrosError]="macrosError()"
+                [maxCalories]="maxCalories"
+                [maxNutrient]="maxNutrient"
+                [showManualHint]="true"
+                [warning]="nutritionWarning()"
+            >
+                <div nutrition-before class="manual-scale fd-stack fd-gap-xs">
+                    <span class="fd-ui-body-sm">{{ 'RECIPE_MANAGE.NUTRITION_VIEW.MANUAL_INPUT' | translate }}</span>
+                    <fd-ui-segmented-toggle
+                        appearance="soft"
+                        size="compact"
+                        class="fd-ui-segmented-toggle-host--compact-surface"
+                        [fullWidth]="true"
+                        [stackOnNarrow]="false"
+                        [options]="nutritionScaleModeOptions()"
+                        [selectedValue]="nutritionScaleMode()"
+                        [ariaLabel]="'RECIPE_MANAGE.NUTRITION_SCALE_MODE.ARIA' | translate"
+                        (selectedValueChange)="nutritionScaleModeChange.emit($event)"
+                    />
+                </div>
+            </fd-nutrition-editor>
+        }
     </div>
 </fd-ui-card>

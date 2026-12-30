@@ -1,0 +1,30 @@
+:host {
+    display: grid;
+    min-width: 0;
+    gap: var(--fd-space-page-card-gap);
+    overflow-wrap: anywhere;
+}
+h2,
+p {
+    margin: 0;
+}
+.intro {
+    flex: 1;
+    min-width: 0;
+}
+.cover {
+    width: 24%;
+    max-width: 8rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--fd-radius-md);
+}
+.line,
+.description {
+    padding-block: var(--fd-space-sm);
+    border-top: var(--fd-border-muted);
+    white-space: pre-line;
+}
+.description {
+    margin-top: var(--fd-space-sm);
+}

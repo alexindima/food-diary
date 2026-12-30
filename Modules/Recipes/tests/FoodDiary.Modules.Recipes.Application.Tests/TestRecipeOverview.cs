@@ -79,6 +79,6 @@ internal static class TestRecipeOverview {
                     ingredient.NestedRecipeTotalFats,
                     ingredient.NestedRecipeTotalCarbs,
                     ingredient.NestedRecipeTotalFiber,
-                    ingredient.NestedRecipeTotalAlcohol))]))]);
+                    ingredient.NestedRecipeTotalAlcohol))]))]) { CookedWeightGrams = model.CookedWeightGrams };
     }
 }

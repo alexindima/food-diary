@@ -15,12 +15,14 @@ export interface UpdateRecipeHttpRequest {
     clearCategory?: boolean;
     clearComment?: boolean;
     clearCookTime?: boolean;
+    clearCookedWeightGrams?: boolean;
     clearDescription?: boolean;
     clearImageAssetId?: boolean;
     clearImageUrl?: boolean;
     clearPrepTime?: boolean;
     comment?: string | null;
     cookTime?: number | null;
+    cookedWeightGrams?: number | null;
     description?: string | null;
     imageAssetId?: string | null;
     imageAssetIds?: Array<string> | null;

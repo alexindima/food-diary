@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 127,
-    "endpoints": 440,
+    "endpoints": 443,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -9027,6 +9027,7 @@
           "Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj",
           "Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj",
           "Modules/Meals/Domain/FoodDiary.Modules.Meals.Domain.csproj",
+          "Modules/Products/Domain.Contracts/FoodDiary.Modules.Products.Domain.Contracts.csproj",
           "Modules/Recipes/Domain.Contracts/FoodDiary.Modules.Recipes.Domain.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
@@ -18616,9 +18617,24 @@
             "line": 32
           },
           {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/meals/planned/products",
+            "line": 44
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/planned/products",
+            "line": 50
+          },
+          {
+            "verb": "PATCH",
+            "route": "/api/v{version:apiVersion}/meals/planned/products/{id:guid}",
+            "line": 59
+          },
+          {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/planned/{id:guid}",
-            "line": 44
+            "line": 71
           }
         ]
       },

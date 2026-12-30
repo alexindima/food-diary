@@ -24,6 +24,8 @@ public sealed record UpdateRecipeHttpRequest(
     double? ManualFiber,
     double? ManualAlcohol,
     IReadOnlyList<RecipeStepHttpRequest>? Steps) {
+    public double? CookedWeightGrams { get; init; }
+    public bool ClearCookedWeightGrams { get; init; }
     public bool ClearPrepTime { get; init; }
     public bool ClearCookTime { get; init; }
     public bool? LanguageConfirmed { get; init; }

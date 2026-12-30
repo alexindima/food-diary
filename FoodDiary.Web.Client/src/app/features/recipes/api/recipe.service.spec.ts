@@ -290,9 +290,18 @@ describe('RecipeService mutations', () => {
 
         const req = httpMock.expectOne(`${BASE_URL}/r1?expectedRevision=seen`);
         expect(req.request.method).toBe('PATCH');
-        expect(req.request.body).toEqual({ ...updateData, clearPrepTime: false, clearCookTime: false });
+        expect(req.request.body).toEqual({ ...updateData, clearPrepTime: false, clearCookTime: false, clearCookedWeightGrams: false });
         req.flush(MOCK_RECIPE);
         await expect(pending).resolves.toEqual(MOCK_RECIPE);
+    });
+
+    it('clears cooked weight only on an explicit edit and preserves the editor revision', async () => {
+        const update = { ...createRecipeDto('Soup'), cookedWeightGrams: null };
+        const pending = firstValueFrom(service.update(entityId<'recipe'>('r1'), update, 'original'));
+        const req = httpMock.expectOne(`${BASE_URL}/r1?expectedRevision=original`);
+        expect(req.request.body).toMatchObject({ cookedWeightGrams: null, clearCookedWeightGrams: true });
+        req.flush(MOCK_RECIPE);
+        await pending;
     });
 
     it('should delete recipe by id', () => {

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 692,
-    "componentsWithoutDirectSpecs": 251,
-    "inputs": 2441,
-    "outputs": 789,
-    "apiCalls": 380,
-    "templatesWithTranslations": 512,
-    "translationKeys": 2892,
-    "consumerEdges": 1938,
-    "consumedComponents": 483,
-    "unconsumedComponents": 208
+    "components": 705,
+    "componentsWithoutDirectSpecs": 259,
+    "inputs": 2465,
+    "outputs": 796,
+    "apiCalls": 383,
+    "templatesWithTranslations": 525,
+    "translationKeys": 2926,
+    "consumerEdges": 1990,
+    "consumedComponents": 493,
+    "unconsumedComponents": 211
   },
   "components": [
     {
@@ -13098,6 +13098,94 @@
       "specPath": null
     },
     {
+      "class": "BuilderDayComponent",
+      "selector": "fd-builder-day",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "BuilderNutritionComponent",
+      "selector": "fd-builder-nutrition",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-nutrition.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-nutrition.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-nutrition.scss"
+      ],
+      "inputs": [
+        {
+          "name": "nutrition",
+          "type": "Nutrition",
+          "required": true
+        },
+        {
+          "name": "goal",
+          "type": "number | null",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "BuilderPreviewComponent",
+      "selector": "fd-builder-preview",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.scss"
+      ],
+      "inputs": [
+        {
+          "name": "preview",
+          "type": "PersonalPlanPreview",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "BuilderSlotComponent",
+      "selector": "fd-builder-slot",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.scss"
+      ],
+      "inputs": [
+        {
+          "name": "slot",
+          "type": "BuilderSlot",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealPlanBuilderPageComponent",
+      "selector": "fd-meal-plan-builder-page",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.spec.ts"
+    },
+    {
       "class": "MealPlanDetailDaysComponent",
       "selector": "fd-meal-plan-detail-days",
       "feature": "meal-plans",
@@ -13153,12 +13241,20 @@
           "type": "MenuMeal"
         },
         {
+          "name": "openProduct",
+          "type": "MenuProduct"
+        },
+        {
           "name": "retry",
           "type": ""
         },
         {
           "name": "addMeal",
           "type": "MealPlanMealViewModel"
+        },
+        {
+          "name": "addProduct",
+          "type": "MenuProduct"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-days/meal-plan-detail-days.spec.ts"
@@ -13210,6 +13306,10 @@
         }
       ],
       "outputs": [
+        {
+          "name": "createPlan",
+          "type": ""
+        },
         {
           "name": "editDates",
           "type": ""
@@ -13409,6 +13509,45 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-dialog.spec.ts"
     },
     {
+      "class": "PlanEntryFrameComponent",
+      "selector": "fd-plan-entry-frame",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "mealTypeKey",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "entry",
+          "type": "MealPlanDiaryEntry | MealPlanProductDiaryEntry | null",
+          "required": true
+        },
+        {
+          "name": "nutrition",
+          "type": "MealPlanNutritionItem[]",
+          "required": true
+        },
+        {
+          "name": "invalid",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "saveEntry",
+          "type": "() => Observable<unknown>",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "PlanNavigationComponent",
       "selector": "fd-plan-navigation",
       "feature": "meal-plans",
@@ -13425,6 +13564,19 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/plan-navigation.spec.ts"
+    },
+    {
+      "class": "PlanProductEntryDialogComponent",
+      "selector": "fd-plan-product-entry-dialog",
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-product-entry-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-product-entry-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-product-entry-dialog.spec.ts"
     },
     {
       "class": "PlanRecipePickerComponent",
@@ -18482,11 +18634,6 @@
           "required": true
         },
         {
-          "name": "privateOnly",
-          "type": "",
-          "required": false
-        },
-        {
           "name": "photoOwnerId",
           "type": "RecipeId | null",
           "required": false
@@ -18696,6 +18843,59 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.spec.ts"
+    },
+    {
+      "class": "RecipeImportPreviewComponent",
+      "selector": "fd-recipe-import-preview",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.spec.ts"
+    },
+    {
+      "class": "RecipeIngredientsComponent",
+      "selector": "fd-recipe-ingredients",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.scss"
+      ],
+      "inputs": [
+        {
+          "name": "step",
+          "type": "RecipeStepCardState",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fieldBlur",
+          "type": "RecipeStepFieldBlur"
+        },
+        {
+          "name": "removeIngredient",
+          "type": "number"
+        },
+        {
+          "name": "selectProduct",
+          "type": "RecipeIngredientSelectEvent"
+        },
+        {
+          "name": "ingredientTextChange",
+          "type": "{ ingredientIndex: number; field: 'textName' | 'amountText'; value: string }"
+        },
+        {
+          "name": "ingredientAmountChange",
+          "type": "{ ingredientIndex: number; amount: number | null }"
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.spec.ts"
     },
     {
       "class": "RecipeLanguageDialogComponent",
@@ -19033,6 +19233,59 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.spec.ts"
     },
     {
+      "class": "RecipeNotesComponent",
+      "selector": "fd-recipe-notes",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.scss"
+      ],
+      "inputs": [
+        {
+          "name": "form",
+          "type": "FieldTree<RecipeFormValues>",
+          "required": true
+        },
+        {
+          "name": "privateOnly",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.spec.ts"
+    },
+    {
+      "class": "RecipeNutritionBreakdownComponent",
+      "selector": "fd-recipe-nutrition-breakdown",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-breakdown.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-breakdown.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-breakdown.scss"
+      ],
+      "inputs": [
+        {
+          "name": "form",
+          "type": "FieldTree<RecipeFormValues>",
+          "required": true
+        },
+        {
+          "name": "cookedWeightGrams",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "inputScale",
+          "type": "NutritionScaleMode",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "RecipeNutritionEditorComponent",
       "selector": "fd-recipe-nutrition-editor",
       "feature": "recipes",
@@ -19056,6 +19309,16 @@
           "name": "nutritionScaleMode",
           "type": "NutritionScaleMode",
           "required": true
+        },
+        {
+          "name": "cookedWeightGrams",
+          "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "preview",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
@@ -19159,6 +19422,30 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-recognition/recipe-recognition.spec.ts"
     },
     {
+      "class": "RecipeReviewComponent",
+      "selector": "fd-recipe-review",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-review/recipe-review.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-review/recipe-review.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-review/recipe-review.scss"
+      ],
+      "inputs": [
+        {
+          "name": "recipe",
+          "type": "RecipeFormValues",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "editSection",
+          "type": "string"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "RecipeSelectDialogComponent",
       "selector": "fd-recipe-select-dialog",
       "feature": "recipes",
@@ -19250,6 +19537,16 @@
           "required": true
         },
         {
+          "name": "optional",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "choices",
+          "type": "readonly RecipeIngredientChoice[]",
+          "required": false
+        },
+        {
           "name": "busy",
           "type": "",
           "required": false
@@ -19277,6 +19574,10 @@
       ],
       "outputs": [
         {
+          "name": "assign",
+          "type": "RecipeIngredientChoice"
+        },
+        {
           "name": "focusHandled",
           "type": ""
         },
@@ -19297,18 +19598,6 @@
           "type": ""
         },
         {
-          "name": "addIngredient",
-          "type": ""
-        },
-        {
-          "name": "removeIngredient",
-          "type": "number"
-        },
-        {
-          "name": "selectProduct",
-          "type": "RecipeIngredientSelectEvent"
-        },
-        {
           "name": "stepTitleChange",
           "type": "string | null"
         },
@@ -19323,14 +19612,6 @@
         {
           "name": "stepDescriptionChange",
           "type": "string"
-        },
-        {
-          "name": "ingredientTextChange",
-          "type": "{ ingredientIndex: number; field: 'textName' | 'amountText'; value: string }"
-        },
-        {
-          "name": "ingredientAmountChange",
-          "type": "{ ingredientIndex: number; amount: number | null }"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-step-card/recipe-step-card.spec.ts"
@@ -19354,9 +19635,32 @@
           "name": "expandedSteps",
           "type": "ReadonlySet<number>",
           "required": true
+        },
+        {
+          "name": "section",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "optional",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "energy",
+          "type": "number | null",
+          "required": false
         }
       ],
       "outputs": [
+        {
+          "name": "assign",
+          "type": "StepIngredientEvent & { target: number }"
+        },
+        {
+          "name": "pickIngredient",
+          "type": ""
+        },
         {
           "name": "addStep",
           "type": ""
@@ -19452,6 +19756,25 @@
           "type": "File | null"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "RecipeYieldComponent",
+      "selector": "fd-recipe-yield",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.scss"
+      ],
+      "inputs": [
+        {
+          "name": "form",
+          "type": "FieldTree<RecipeFormValues>",
+          "required": true
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -21269,6 +21592,11 @@
           "required": false
         },
         {
+          "name": "tile",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "keepPrivate",
           "type": "",
           "required": false
@@ -21467,7 +21795,7 @@
         },
         {
           "name": "appearance",
-          "type": "'default' | 'compact' | 'preview' | 'step' | 'tile' | 'hidden'",
+          "type": "'default' | 'compact' | 'preview' | 'step' | 'tile' | 'photo-tile' | 'hidden'",
           "required": false
         }
       ],
@@ -26162,18 +26490,6 @@
       "feature": "auth",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/oidc/start",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 94,
-      "publicMethod": "startOidc",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/oidc/start"
-    },
-    {
-      "feature": "auth",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/telegram/oidc/start-link",
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
       "line": 94,
@@ -26181,6 +26497,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
       "resolvedUrlExpression": "/api/v{version}/auth/telegram/oidc/start-link"
+    },
+    {
+      "feature": "auth",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/telegram/oidc/start",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 94,
+      "publicMethod": "startOidc",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
+      "resolvedUrlExpression": "/api/v{version}/auth/telegram/oidc/start"
     },
     {
       "feature": "auth",
@@ -27328,7 +27656,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 36,
+      "line": 62,
       "publicMethod": "list",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -27340,7 +27668,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 40,
+      "line": 66,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -27352,7 +27680,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 46,
+      "line": 72,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -27360,11 +27688,47 @@
     },
     {
       "feature": "meals",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/meals/planned/products",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
+      "line": 83,
+      "publicMethod": "listProducts",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/meals/planned/products"
+    },
+    {
+      "feature": "meals",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/meals/planned/products",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
+      "line": 89,
+      "publicMethod": "createProduct",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/meals/planned/products"
+    },
+    {
+      "feature": "meals",
+      "method": "PATCH",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/meals/planned/products/{id}",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
+      "line": 95,
+      "publicMethod": "updateProduct",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/meals/planned/products/{id}"
+    },
+    {
+      "feature": "meals",
       "method": "DELETE",
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 57,
+      "line": 106,
       "publicMethod": "remove",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -27892,7 +28256,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 150,
+      "line": 151,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -27904,7 +28268,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 157,
+      "line": 158,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -27916,7 +28280,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}/duplicate",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 164,
+      "line": 165,
       "publicMethod": "duplicate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -32640,14 +33004,30 @@
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-dialog.html",
       "keys": [
         "DISABLED_HINTS.OPERATION_BUSY",
-        "GENERAL.UNITS.KCAL",
-        "MEAL_PLANS.UI.CANCEL",
-        "MEAL_PLANS.UI.CONFIRM",
         "MEAL_PLANS.UI.LESS",
         "MEAL_PLANS.UI.MORE",
         "MEAL_PLANS.UI.PORTIONS",
-        "MEAL_PLANS.UI.REMOVE",
         "MEAL_PLANS.UI.UNAVAILABLE"
+      ]
+    },
+    {
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.html",
+      "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "GENERAL.UNITS.KCAL",
+        "MEAL_PLANS.UI.CANCEL",
+        "MEAL_PLANS.UI.CONFIRM",
+        "MEAL_PLANS.UI.REMOVE"
+      ]
+    },
+    {
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-product-entry-dialog.html",
+      "keys": [
+        "MEAL_PLANS.UI.AMOUNT",
+        "MEAL_PLANS.UI.BAD_AMOUNT",
+        "MEAL_PLANS.UI.PLANNED"
       ]
     },
     {
@@ -32727,6 +33107,55 @@
     },
     {
       "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.html",
+      "keys": [
+        "MEAL_PLANS.BUILDER.COPY",
+        "MEAL_PLANS.DAY",
+        "MEAL_PLANS.RECIPE.DAYS"
+      ]
+    },
+    {
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-nutrition.html",
+      "keys": [
+        "MEAL_PLANS.BUILDER.TARGET"
+      ]
+    },
+    {
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.html",
+      "keys": [
+        "MEAL_PLANS.ACTION_PENDING",
+        "MEAL_PLANS.BUILDER.EDIT",
+        "MEAL_PLANS.DAY",
+        "MEAL_PLANS.RECIPE.CREATE",
+        "MEAL_PLANS.RECIPE.START_LATER"
+      ]
+    },
+    {
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.html",
+      "keys": [
+        "GENERAL.UNITS.KCAL",
+        "MEAL_PLANS.BUILDER.PRODUCT",
+        "MEAL_PLANS.BUILDER.PRODUCT_LIMIT",
+        "MEAL_PLANS.BUILDER.REMOVE"
+      ]
+    },
+    {
+      "feature": "meal-plans",
+      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "keys": [
+        "MEAL_PLANS.BUILDER.CHECK",
+        "MEAL_PLANS.BUILDER.ERROR",
+        "MEAL_PLANS.BUILDER.HINT",
+        "MEAL_PLANS.BUILDER.REVIEW",
+        "MEAL_PLANS.RECIPE.NAME",
+        "MEAL_PLANS.RECIPE_STATUS.DEFAULT_NAME"
+      ]
+    },
+    {
+      "feature": "meal-plans",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-page.html",
       "keys": [
         "ERRORS.LOAD_FAILED_MESSAGE",
@@ -32744,11 +33173,11 @@
       "keys": [
         "DISABLED_HINTS.OPERATION_BUSY",
         "GENERAL.UNITS.KCAL",
-        "MEAL_PLANS.ADD_TO_DIARY",
         "MEAL_PLANS.DAY",
         "MEAL_PLANS.RECIPE_STATUS.PICK",
         "MEAL_PLANS.RETRY",
         "MEAL_PLANS.UI.ACTUAL",
+        "MEAL_PLANS.UI.ACTUAL_AMOUNT",
         "MEAL_PLANS.UI.DIARY_ERROR",
         "MEAL_PLANS.UI.EMPTY",
         "MEAL_PLANS.UI.LOGGED",
@@ -32766,6 +33195,7 @@
         "MEAL_PLANS.ADOPT",
         "MEAL_PLANS.DELETE_PLAN",
         "MEAL_PLANS.GENERATE_SHOPPING_LIST",
+        "MEAL_PLANS.RECIPE.CREATE",
         "MEAL_PLANS.UI.EDIT",
         "MEAL_PLANS.UI.FINISH",
         "MEAL_PLANS.UI.MANAGE",
@@ -32845,6 +33275,7 @@
         "MEAL_PLANS.CATALOG_UI.INTRO",
         "MEAL_PLANS.CATALOG_UI.WELCOME",
         "MEAL_PLANS.ERROR_LOAD",
+        "MEAL_PLANS.RECIPE.CREATE",
         "MEAL_PLANS.RETRY",
         "MEAL_PLANS.TITLE",
         "MEAL_PLANS.TOUR.START_TOUR"
@@ -34383,7 +34814,8 @@
         "RECIPE_DETAIL.NO_NUTRITION",
         "RECIPE_DETAIL.PER_SERVING",
         "RECIPE_DETAIL.SUMMARY.CALORIES_PER_SERVING",
-        "RECIPE_DETAIL.SUMMARY.COMMENT"
+        "RECIPE_DETAIL.SUMMARY.COMMENT",
+        "RECIPE_DETAIL.SUMMARY.SERVINGS_ONE"
       ]
     },
     {
@@ -34492,22 +34924,57 @@
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.html",
       "keys": [
         "PUBLIC_RECIPES.PUBLISH_INGREDIENTS_HINT",
+        "RECIPE_MANAGE.CATEGORY",
+        "RECIPE_MANAGE.EDITOR.COOK_MIN",
+        "RECIPE_MANAGE.EDITOR.PREP_MIN",
+        "RECIPE_MANAGE.NAME",
+        "RECIPE_MANAGE.NAME_PLACEHOLDER"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.html",
+      "keys": [
         "RECIPE_LANGUAGE.EN",
         "RECIPE_LANGUAGE.LABEL",
         "RECIPE_LANGUAGE.RU",
-        "RECIPE_MANAGE.ADVANCED_TITLE",
-        "RECIPE_MANAGE.CATEGORY",
         "RECIPE_MANAGE.COMMENT",
         "RECIPE_MANAGE.COMMENT_PLACEHOLDER",
-        "RECIPE_MANAGE.COOK_TIME",
         "RECIPE_MANAGE.DESCRIPTION",
         "RECIPE_MANAGE.DESCRIPTION_PLACEHOLDER",
-        "RECIPE_MANAGE.GENERAL_GROUP_TITLE",
-        "RECIPE_MANAGE.NAME",
-        "RECIPE_MANAGE.NAME_PLACEHOLDER",
-        "RECIPE_MANAGE.PREP_TIME",
-        "RECIPE_MANAGE.SERVINGS",
+        "RECIPE_MANAGE.EDITOR.MORE_INFO",
         "RECIPE_MANAGE.VISIBILITY"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.html",
+      "keys": [
+        "COMMON.CANCEL",
+        "COMMON.CLOSE",
+        "RECIPE_MANAGE.IMPORT.CONFIRM_IMPORT",
+        "RECIPE_MANAGE.IMPORT.KEEPS_INGREDIENTS",
+        "RECIPE_MANAGE.IMPORT.LINK_PRODUCT",
+        "RECIPE_MANAGE.IMPORT.PREVIEW_TITLE",
+        "RECIPE_MANAGE.IMPORT.REPLACES_STEPS",
+        "RECIPE_MANAGE.IMPORT.TEXT_INGREDIENTS_HINT",
+        "RECIPE_MANAGE.IMPORT.UNIT_MISMATCH",
+        "RECIPE_MANAGE.INGREDIENTS",
+        "RECIPE_MANAGE.STEPS_SECTION_TITLE"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.html",
+      "keys": [
+        "COMMON.DELETE",
+        "GENERAL.UNITS.KCAL",
+        "RECIPE_MANAGE.INGREDIENT_NAME",
+        "RECIPE_MANAGE.INGREDIENT_NAME_PLACEHOLDER",
+        "RECIPE_MANAGE.INGREDIENT_TYPE",
+        "RECIPE_MANAGE.REPLACE_INGREDIENT",
+        "RECIPE_MANAGE.TEXT_AMOUNT",
+        "RECIPE_MANAGE.TEXT_NOT_CALCULATED"
       ]
     },
     {
@@ -34529,9 +34996,18 @@
         "RECIPE_MANAGE.IMPORT.URL_LABEL",
         "RECIPE_MANAGE.IMPORT.URL_PLACEHOLDER",
         "RECIPE_MANAGE.MIXED_LEGACY_GALLERY",
-        "RECIPE_MANAGE.SUBTITLE",
         "RECIPE_MANAGE.TOUR.START_TOUR",
         "RECIPE_PUBLICATION.DATA_NOTICE"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-breakdown.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "RECIPE_MANAGE.NUTRITION_VIEW.ARIA",
+        "RECIPE_MANAGE.NUTRITION_VIEW.WEIGHT_NEEDED"
       ]
     },
     {
@@ -34540,8 +35016,8 @@
       "keys": [
         "NUTRITION_COMPLETENESS.PARTIAL",
         "RECIPE_MANAGE.NUTRITION_GROUP_TITLE",
-        "RECIPE_MANAGE.NUTRITION_MODE.ARIA",
-        "RECIPE_MANAGE.NUTRITION_SCALE_MODE.ARIA"
+        "RECIPE_MANAGE.NUTRITION_SCALE_MODE.ARIA",
+        "RECIPE_MANAGE.NUTRITION_VIEW.MANUAL_INPUT"
       ]
     },
     {
@@ -34562,26 +35038,30 @@
     },
     {
       "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-review/recipe-review.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "RECIPE_DETAIL.MIN",
+        "RECIPE_MANAGE.EDITOR.COOKING",
+        "RECIPE_MANAGE.EDITOR.MAIN",
+        "RECIPE_MANAGE.EDITOR.NO_ITEMS",
+        "RECIPE_MANAGE.INGREDIENTS",
+        "RECIPE_MANAGE.SERVINGS"
+      ]
+    },
+    {
+      "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-step-card/recipe-step-card.html",
       "keys": [
-        "COMMON.DELETE",
-        "DISABLED_HINTS.FIRST_RECIPE_STEP_REQUIRED",
         "DISABLED_HINTS.OPERATION_BUSY",
-        "RECIPE_MANAGE.ADD_INGREDIENT",
+        "RECIPE_MANAGE.EDITOR.MOVE_HERE",
         "RECIPE_MANAGE.EDIT_STEP_TITLE",
-        "RECIPE_MANAGE.INGREDIENTS",
-        "RECIPE_MANAGE.INGREDIENT_NAME",
-        "RECIPE_MANAGE.INGREDIENT_NAME_PLACEHOLDER",
-        "RECIPE_MANAGE.INGREDIENT_TYPE",
         "RECIPE_MANAGE.MOVE_STEP_DOWN",
         "RECIPE_MANAGE.MOVE_STEP_UP",
         "RECIPE_MANAGE.REMOVE_STEP",
         "RECIPE_MANAGE.STEP_ACTIONS",
         "RECIPE_MANAGE.STEP_DESCRIPTION",
         "RECIPE_MANAGE.STEP_DESCRIPTION_PLACEHOLDER",
-        "RECIPE_MANAGE.STEP_INGREDIENTS_COUNT",
-        "RECIPE_MANAGE.TEXT_AMOUNT",
-        "RECIPE_MANAGE.TEXT_NOT_CALCULATED",
         "RECIPE_MANAGE.TOGGLE_STEP"
       ]
     },
@@ -34589,8 +35069,12 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-steps-list/recipe-steps-list.html",
       "keys": [
+        "GENERAL.UNITS.KCAL",
+        "RECIPE_MANAGE.ADD_INGREDIENT",
         "RECIPE_MANAGE.ADD_STEP",
-        "RECIPE_MANAGE.STEPS_SECTION_TITLE"
+        "RECIPE_MANAGE.EDITOR.COOKING",
+        "RECIPE_MANAGE.INGREDIENTS",
+        "RECIPE_MANAGE.TEXT_INGREDIENT"
       ]
     },
     {
@@ -34604,6 +35088,23 @@
         "RECIPE_MANAGE.IMPORT.VIDEO_LIMITS",
         "RECIPE_MANAGE.IMPORT.VIDEO_NO_FILE",
         "RECIPE_MANAGE.IMPORT.VIDEO_SELECT_FILE"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "PUBLIC_RECIPES.MAX_SERVINGS",
+        "PUBLIC_RECIPES.MIN_SERVINGS",
+        "RECIPE_MANAGE.EDITOR.LESS",
+        "RECIPE_MANAGE.EDITOR.MORE",
+        "RECIPE_MANAGE.EDITOR.OPTIONAL",
+        "RECIPE_MANAGE.EDITOR.PER",
+        "RECIPE_MANAGE.EDITOR.WEIGH",
+        "RECIPE_MANAGE.EDITOR.WEIGHT",
+        "RECIPE_MANAGE.EDITOR.YIELD",
+        "RECIPE_MANAGE.SERVINGS"
       ]
     },
     {
@@ -38236,6 +38737,65 @@
         "passkeySelected",
         "telegramSelected"
       ]
+    },
+    {
+      "component": "BuilderDayComponent",
+      "selector": "fd-builder-day",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "BuilderNutritionComponent",
+      "selector": "fd-builder-nutrition",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-nutrition.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "goal",
+        "nutrition"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "BuilderNutritionComponent",
+      "selector": "fd-builder-nutrition",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-nutrition.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "nutrition"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "BuilderPreviewComponent",
+      "selector": "fd-builder-preview",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "preview"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "BuilderSlotComponent",
+      "selector": "fd-builder-slot",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "slot"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "CatalogBalanceComponent",
@@ -44419,13 +44979,29 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-dialog.html",
-      "occurrences": 5,
+      "occurrences": 2,
       "inputsUsed": [
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
         "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
         "loading",
         "size",
         "variant"
@@ -44486,6 +45062,72 @@
         "icon",
         "size",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "ariaPressed",
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "icon",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -44620,7 +45262,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plans-list-page.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -46205,19 +46847,66 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
-      "occurrences": 4,
+      "occurrences": 6,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
-        "fullWidth",
         "icon",
         "loading",
         "type",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "size",
+        "type"
       ],
       "outputsHandled": []
     },
@@ -46244,8 +46933,23 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-review/recipe-review.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-step-card/recipe-step-card.html",
-      "occurrences": 4,
+      "occurrences": 3,
       "inputsUsed": [
         "ariaExpanded",
         "ariaLabel",
@@ -46253,6 +46957,7 @@
         "disabledReason",
         "fill",
         "icon",
+        "size",
         "type",
         "variant"
       ],
@@ -46264,9 +46969,8 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-steps-list/recipe-steps-list.html",
-      "occurrences": 1,
+      "occurrences": 3,
       "inputsUsed": [
-        "appearance",
         "fill",
         "icon",
         "type",
@@ -46283,6 +46987,24 @@
       "occurrences": 1,
       "inputsUsed": [
         "ariaDescribedBy",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
@@ -47928,6 +48650,46 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-preview.html",
+      "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-page.html",
       "occurrences": 3,
       "inputsUsed": [],
@@ -48252,14 +49014,17 @@
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "accent",
-        "appearance",
-        "density",
-        "headerAlign",
-        "title",
-        "tone"
-      ],
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.html",
+      "occurrences": 1,
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -48269,13 +49034,7 @@
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "appearance",
-        "density",
-        "headerAlign",
-        "title",
-        "tone"
-      ],
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -48283,12 +49042,29 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "recipes",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-step-card/recipe-step-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-review/recipe-review.html",
+      "occurrences": 3,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-steps-list/recipe-steps-list.html",
+      "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "density",
-        "tone"
-      ],
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -49664,7 +50440,7 @@
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "meal-plans",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-dialog.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.html",
       "occurrences": 1,
       "inputsUsed": [
         "dismissible",
@@ -49917,6 +50693,19 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "closeAriaLabel",
         "title"
       ],
       "outputsHandled": []
@@ -51652,6 +52441,19 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meals-preview/meals-preview-entry/meals-preview-entry.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -52651,6 +53453,18 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-days/meal-plan-detail-days.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -52665,7 +53479,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-header/meal-plan-detail-header.html",
-      "occurrences": 4,
+      "occurrences": 5,
       "inputsUsed": [
         "name",
         "size"
@@ -53340,6 +54154,71 @@
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.html",
       "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-steps-list/recipe-steps-list.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.html",
+      "occurrences": 1,
       "inputsUsed": [
         "name",
         "size"
@@ -54067,6 +54946,19 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "public",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-site-header.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "message",
+        "severity"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInlineAlertComponent",
+      "selector": "fd-ui-inline-alert",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-import-preview/recipe-import-preview.html",
       "occurrences": 1,
       "inputsUsed": [
         "message",
@@ -54834,6 +55726,26 @@
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-product-entry-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "controlReadonly",
+        "error",
+        "label",
+        "localizedNumber",
+        "maximum",
+        "minimum",
+        "selectOnFocus",
+        "step",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/recipe-plan/recipe-plan-picker.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -54843,6 +55755,40 @@
         "prefixIcon",
         "prefixIconColor",
         "selectOnFocus"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-slot.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "error",
+        "label",
+        "maximum",
+        "minimum",
+        "selectOnFocus",
+        "step",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "floatLabel",
+        "label",
+        "maximumLength",
+        "placeholder"
       ],
       "outputsHandled": []
     },
@@ -55215,16 +56161,43 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.html",
-      "occurrences": 4,
+      "occurrences": 3,
       "inputsUsed": [
         "error",
         "label",
         "placeholder",
-        "size",
         "step",
         "type"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "ariaLabel",
+        "error",
+        "fillColor",
+        "label",
+        "localizedNumber",
+        "maxLength",
+        "maximum",
+        "placeholder",
+        "prefixIcon",
+        "readonly",
+        "size",
+        "step",
+        "suffixText",
+        "type",
+        "value"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
     },
     {
       "component": "FdUiInputComponent",
@@ -55249,28 +56222,38 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-step-card/recipe-step-card.html",
-      "occurrences": 5,
+      "occurrences": 1,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
         "error",
-        "fillColor",
-        "label",
         "maxLength",
-        "maximum",
         "placeholder",
-        "prefixIcon",
-        "readonly",
         "selectOnFocus",
-        "size",
-        "step",
-        "suffixText",
-        "type",
         "value"
       ],
       "outputsHandled": [
         "valueChange"
       ]
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "error",
+        "label",
+        "localizedNumber",
+        "placeholder",
+        "step",
+        "suffixText",
+        "type"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "FdUiInputComponent",
@@ -55960,6 +56943,16 @@
       "selector": "fd-ui-menu",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
       "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiMenuComponent",
+      "selector": "fd-ui-menu",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
+      "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-header/meal-plan-detail-header.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -56011,6 +57004,16 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiMenuComponent",
+      "selector": "fd-ui-menu",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -56138,8 +57141,20 @@
       "selector": "fd-ui-menu-item",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
       "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/builder-day.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "itemClick"
+      ]
+    },
+    {
+      "component": "FdUiMenuItemComponent",
+      "selector": "fd-ui-menu-item",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
+      "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-header/meal-plan-detail-header.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [],
       "outputsHandled": [
         "itemClick"
@@ -56204,6 +57219,18 @@
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.html",
       "occurrences": 5,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "itemClick"
+      ]
+    },
+    {
+      "component": "FdUiMenuItemComponent",
+      "selector": "fd-ui-menu-item",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
+      "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": [
         "itemClick"
@@ -57340,14 +58367,54 @@
       "selector": "fd-ui-segmented-toggle",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
       "consumerFeature": "recipes",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
-      "occurrences": 2,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
+      "occurrences": 1,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
         "fullWidth",
         "options",
         "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-breakdown.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
         "stackOnNarrow"
       ],
       "outputsHandled": [
@@ -58067,7 +59134,20 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.html",
-      "occurrences": 3,
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "options"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiSelectComponent",
+      "selector": "fd-ui-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.html",
+      "occurrences": 2,
       "inputsUsed": [
         "error",
         "label",
@@ -58081,7 +59161,7 @@
       "selector": "fd-ui-select",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "recipes",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-step-card/recipe-step-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.html",
       "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
@@ -59062,7 +60142,7 @@
       "selector": "fd-ui-textarea",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
       "consumerFeature": "recipes",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.html",
       "occurrences": 2,
       "inputsUsed": [
         "autosize",
@@ -59765,9 +60845,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.html",
       "occurrences": 1,
       "inputsUsed": [
+        "compact",
         "cover",
         "keepPrivate",
-        "photos"
+        "photos",
+        "tile"
       ],
       "outputsHandled": [
         "coverChange",
@@ -59786,7 +60868,8 @@
         "compact",
         "cover",
         "keepPrivate",
-        "photos"
+        "photos",
+        "tile"
       ],
       "outputsHandled": [
         "coverChange",
@@ -60632,8 +61715,10 @@
       ],
       "outputsHandled": [
         "addMeal",
+        "addProduct",
         "addRecipe",
         "openMeal",
+        "openProduct",
         "retry"
       ]
     },
@@ -60655,6 +61740,7 @@
       ],
       "outputsHandled": [
         "adoptPlan",
+        "createPlan",
         "deletePlan",
         "editDates",
         "finishPlan",
@@ -61382,8 +62468,18 @@
       "occurrences": 1,
       "inputsUsed": [
         "appearance",
+        "caloriesError",
         "emptyPlaceholder",
-        "manualHintKey"
+        "fieldErrors",
+        "form",
+        "hideEmptyMacroBar",
+        "macroState",
+        "macrosError",
+        "manualHintKey",
+        "maxCalories",
+        "maxNutrient",
+        "showManualHint",
+        "warning"
       ],
       "outputsHandled": []
     },
@@ -61559,6 +62655,16 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
       "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageBodyComponent",
+      "selector": "fd-page-body",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -61880,6 +62986,22 @@
       "selector": "fd-page-header",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.ts",
       "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/builder/meal-plan-builder-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "backAriaLabel",
+        "backVisible",
+        "title"
+      ],
+      "outputsHandled": [
+        "back"
+      ]
+    },
+    {
+      "component": "PageHeaderComponent",
+      "selector": "fd-page-header",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.ts",
+      "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-page.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -62020,7 +63142,6 @@
       "inputsUsed": [
         "backAriaLabel",
         "backVisible",
-        "subtitle",
         "title"
       ],
       "outputsHandled": [
@@ -62337,6 +63458,37 @@
       "outputsHandled": [
         "saveReminder"
       ]
+    },
+    {
+      "component": "PlanEntryFrameComponent",
+      "selector": "fd-plan-entry-frame",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "entry",
+        "mealTypeKey",
+        "nutrition",
+        "saveEntry"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PlanEntryFrameComponent",
+      "selector": "fd-plan-entry-frame",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-product-entry-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "entry",
+        "invalid",
+        "mealTypeKey",
+        "nutrition",
+        "saveEntry"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "PlanNavigationComponent",
@@ -63221,8 +64373,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "form",
-        "photoOwnerId",
-        "privateOnly"
+        "photoOwnerId"
       ],
       "outputsHandled": [
         "photosUploading"
@@ -63367,6 +64518,24 @@
       "outputsHandled": []
     },
     {
+      "component": "RecipeIngredientsComponent",
+      "selector": "fd-recipe-ingredients",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-ingredients/recipe-ingredients.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-steps-list/recipe-steps-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "step"
+      ],
+      "outputsHandled": [
+        "fieldBlur",
+        "ingredientAmountChange",
+        "ingredientTextChange",
+        "removeIngredient",
+        "selectProduct"
+      ]
+    },
+    {
       "component": "RecipeLibraryCardComponent",
       "selector": "fd-recipe-library-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.ts",
@@ -63429,6 +64598,33 @@
       ]
     },
     {
+      "component": "RecipeNotesComponent",
+      "selector": "fd-recipe-notes",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "form",
+        "privateOnly"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "RecipeNutritionBreakdownComponent",
+      "selector": "fd-recipe-nutrition-breakdown",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-breakdown.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "cookedWeightGrams",
+        "form",
+        "inputScale"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "RecipeNutritionEditorComponent",
       "selector": "fd-recipe-nutrition-editor",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.ts",
@@ -63436,9 +64632,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
       "occurrences": 1,
       "inputsUsed": [
+        "cookedWeightGrams",
         "form",
         "nutritionMode",
-        "nutritionScaleMode"
+        "nutritionScaleMode",
+        "preview"
       ],
       "outputsHandled": [
         "nutritionModeChange",
@@ -63506,6 +64704,20 @@
       ]
     },
     {
+      "component": "RecipeReviewComponent",
+      "selector": "fd-recipe-review",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-review/recipe-review.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "recipe"
+      ],
+      "outputsHandled": [
+        "editSection"
+      ]
+    },
+    {
       "component": "RecipeSelectDialogComponent",
       "selector": "fd-recipe-select-dialog",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.ts",
@@ -63560,6 +64772,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "busy",
+        "choices",
+        "optional",
         "step"
       ],
       "outputsHandled": []
@@ -63572,16 +64786,21 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
       "occurrences": 1,
       "inputsUsed": [
+        "energy",
         "expandedSteps",
+        "optional",
+        "section",
         "steps"
       ],
       "outputsHandled": [
         "addIngredient",
         "addStep",
+        "assign",
         "fieldBlur",
         "ingredientAmountChange",
         "ingredientTextChange",
         "photosUploading",
+        "pickIngredient",
         "removeIngredient",
         "removeStep",
         "selectProduct",
@@ -63608,6 +64827,18 @@
         "enabledChanged",
         "fileSelected"
       ]
+    },
+    {
+      "component": "RecipeYieldComponent",
+      "selector": "fd-recipe-yield",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-yield/recipe-yield.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "form"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "RecommendationThreadComponent",

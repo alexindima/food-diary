@@ -19,6 +19,12 @@ export class RecipeDetailSummaryComponent {
     protected readonly locale = injectCurrentLanguage();
     public readonly recipe = input.required<Recipe>();
     public readonly detail = input.required<RecipeDetailViewModel>();
+    protected readonly gramsPerServing = computed(() => {
+        const { cookedWeightGrams, servings } = this.recipe();
+        return typeof cookedWeightGrams === 'number' && Number.isFinite(cookedWeightGrams) && cookedWeightGrams > 0 && servings > 0
+            ? cookedWeightGrams / servings
+            : null;
+    });
     protected readonly qualityHintKey = computed(() => `QUALITY.${this.detail().qualityGrade.toUpperCase()}`);
     protected readonly countKey = computed(() => {
         const count = this.detail().ingredientCount;

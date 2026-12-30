@@ -17,6 +17,7 @@ public static class PublicRecipeMappings {
         Suggestion = recipe.Suggestion,
         AuthorName = recipe.AuthorName,
         UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),
+        CookedWeightGrams = recipe.CookedWeightGrams,
         Language = recipe.Language,
         MissingIngredientNames = recipe.MissingIngredientCount > 0
             ? recipe.Steps.SelectMany(step => step.Ingredients)

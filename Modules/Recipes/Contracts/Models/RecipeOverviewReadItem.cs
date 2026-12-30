@@ -38,8 +38,9 @@ public sealed record RecipeOverviewReadItem(
     int QualityScore,
     string QualityGrade,
     IReadOnlyList<RecipeOverviewStepReadItem> Steps) {
+    public double? CookedWeightGrams { get; init; }
     public string ServingRevision => RecipeServingRevision.Create(Id.Value, Servings, TotalCalories, TotalProteins,
-        TotalFats, TotalCarbs, TotalFiber, TotalAlcohol, UnknownNutrients, RecipeServingRevision.TotalGrams(
+        TotalFats, TotalCarbs, TotalFiber, TotalAlcohol, UnknownNutrients, CookedWeightGrams ?? RecipeServingRevision.TotalGrams(
             Steps.SelectMany(step => step.Ingredients).Select(item => (item.Amount, item.ProductBaseUnit))));
     public ProductNutrient UnknownNutrients { get; init; }
     public RecipePortionSuggestion? Suggestion { get; init; }

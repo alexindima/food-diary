@@ -8,6 +8,8 @@ using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
 using FoodDiary.Modules.Recipes.Domain.Entities;
+using FoodDiary.Domain.Primitives;
+using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Recipes.Application.Services;
@@ -46,6 +48,18 @@ internal static class RecipeStepAppender {
             .ToList();
 
         foreach (var entry in orderedSteps) {
+            if (entry.Step.IsIngredientGroup()) {
+                if (entry.Order != 1 || recipe.Visibility != Visibility.Private) {
+                    return Result.Failure(Errors.Validation.Invalid("Steps", "An ingredient group must be first and private."));
+                }
+
+                Result groupResult = AddIngredients(recipe.AddIngredientGroup(), entry.Step.Ingredients);
+                if (groupResult.IsFailure) {
+                    return groupResult;
+                }
+                continue;
+            }
+
             Result<ImageAssetId?> stepImageAssetIdResult = ImageAssetIdParser.ParseOptional(entry.Step.ImageAssetId, nameof(entry.Step.ImageAssetId));
             if (stepImageAssetIdResult.IsFailure) {
                 return stepImageAssetIdResult;

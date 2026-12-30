@@ -3,21 +3,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiFocusWhenDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective } from 'fd-ui-kit/menu';
-import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 
 import { ImageGalleryEditorComponent } from '../../../../../components/shared/image-gallery-editor/image-gallery-editor';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import type { IngredientFormValues, StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
-import {
-    RECIPE_MAX_INGREDIENT_AMOUNT,
-    RECIPE_STEP_DESCRIPTION_MAX_LENGTH,
-    RECIPE_STEP_TITLE_MAX_LENGTH,
-} from '../recipe-manage-lib/recipe-manage-form.mapper';
+import { RECIPE_STEP_DESCRIPTION_MAX_LENGTH, RECIPE_STEP_TITLE_MAX_LENGTH } from '../recipe-manage-lib/recipe-manage-form.mapper';
 
 export type RecipeStepCardField<T> = {
     error: string | null;
@@ -35,6 +29,8 @@ export type RecipeStepCardState = {
 };
 
 export type RecipeStepIngredientState = {
+    calories?: number | null;
+    key?: object;
     textName?: string | null;
     amountText?: string | null;
     amount: RecipeStepCardField<IngredientFormValues['amount']>;
@@ -49,10 +45,8 @@ export type RecipeStepIngredientState = {
         TranslatePipe,
         FdUiHintDirective,
         FdUiFocusWhenDirective,
-        FdUiCardComponent,
         FdUiButtonComponent,
         FdUiInputComponent,
-        FdUiSelectComponent,
         FdUiMenuComponent,
         FdUiMenuItemComponent,
         FdUiMenuTriggerDirective,
@@ -69,12 +63,14 @@ export class RecipeStepCardComponent {
 
     protected readonly descriptionMaxLength = RECIPE_STEP_DESCRIPTION_MAX_LENGTH;
     protected readonly titleMaxLength = RECIPE_STEP_TITLE_MAX_LENGTH;
-    protected readonly ingredientAmountMaximum = RECIPE_MAX_INGREDIENT_AMOUNT;
     private readonly currentLanguage = injectCurrentLanguage();
 
     public readonly step = input.required<RecipeStepCardState>();
     public readonly stepIndex = input.required<number>();
     public readonly isExpanded = input.required<boolean>();
+    public readonly optional = input(false);
+    public readonly choices = input<readonly RecipeIngredientChoice[]>([]);
+    public readonly assign = output<RecipeIngredientChoice>();
     public readonly busy = input(false);
     public readonly dragDisabled = input.required<boolean>();
     public readonly canMoveDown = input(false);
@@ -86,9 +82,6 @@ export class RecipeStepCardComponent {
     public readonly removeStep = output();
     public readonly moveStep = output<-1 | 1>();
     public readonly toggleExpanded = output();
-    public readonly addIngredient = output();
-    public readonly removeIngredient = output<number>();
-    public readonly selectProduct = output<RecipeIngredientSelectEvent>();
     public readonly stepTitleChange = output<string | null>();
     public readonly stepPhotosChange = output<ImageSelection[]>();
     public readonly photosUploading = output<boolean>();
@@ -99,19 +92,7 @@ export class RecipeStepCardComponent {
         return step.images ?? (image !== null && (image.url?.length ?? 0) > 0 ? [image] : []);
     });
     public readonly stepDescriptionChange = output<string>();
-    public readonly ingredientTextChange = output<{ ingredientIndex: number; field: 'textName' | 'amountText'; value: string }>();
-    public readonly ingredientAmountChange = output<{ ingredientIndex: number; amount: number | null }>();
-
     protected readonly isStepTitleEditing = signal(false);
-    protected readonly ingredientTypeOptions = computed<Array<FdUiSelectOption<string>>>(() => {
-        this.currentLanguage();
-        return [
-            { value: 'Product', label: this.translateService.instant('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Product') },
-            { value: 'Recipe', label: this.translateService.instant('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Recipe') },
-            { value: 'Text', label: this.translateService.instant('RECIPE_MANAGE.TEXT_INGREDIENT') },
-        ];
-    });
-    protected readonly ingredientsCount = computed(() => this.step().ingredients.length);
     protected readonly descriptionMissing = computed(() => this.step().description.value.trim().length === 0);
     protected readonly descriptionSummary = computed(() => {
         this.currentLanguage();
@@ -134,38 +115,8 @@ export class RecipeStepCardComponent {
         this.currentLanguage();
         return this.step().description.error;
     });
-    protected readonly expandedIcon = computed(() => (this.isExpanded() ? 'expand_less' : 'expand_more'));
+    protected readonly expandedIcon = computed(() => (this.isExpanded() ? 'expand_less' : 'edit'));
     protected readonly isFirst = computed(() => this.stepIndex() === 0);
-    protected readonly ingredientRows = computed<RecipeIngredientRowView[]>(() => {
-        this.currentLanguage();
-
-        return this.step().ingredients.map((ingredient, index) => {
-            const food = ingredient.food;
-            const nestedRecipeId = ingredient.nestedRecipeId;
-            const isRecipe = (nestedRecipeId?.length ?? 0) > 0;
-            const selected = isRecipe || food !== null;
-            const unitKey = this.getIngredientUnitKey(ingredient, isRecipe);
-
-            return {
-                index,
-                ingredient,
-                selected,
-                prefixIcon: isRecipe ? 'menu_book' : food !== null ? 'restaurant' : 'search',
-                amountLabel: this.translateService.instant('RECIPE_MANAGE.INGREDIENT_AMOUNT'),
-                amountUnit: unitKey === null ? undefined : this.translateService.instant(unitKey),
-                itemType: typeof ingredient.textName === 'string' ? 'Text' : isRecipe ? 'Recipe' : 'Product',
-            };
-        });
-    });
-
-    private getIngredientUnitKey(ingredient: RecipeStepIngredientState, isRecipe: boolean): string | null {
-        if (isRecipe) {
-            return 'RECIPE_MANAGE.STEP_SERVINGS_UNIT';
-        }
-        const unit = ingredient.food?.baseUnit;
-        return unit === undefined ? null : `PRODUCT_AMOUNT_UNITS_SHORT.${unit}`;
-    }
-
     protected toggleStepTitleEdit(): void {
         if (this.isStepTitleEditing()) {
             this.commitStepTitle();
@@ -178,30 +129,6 @@ export class RecipeStepCardComponent {
     protected onStepTitleBlur(): void {
         this.commitStepTitle();
         this.isStepTitleEditing.set(false);
-    }
-
-    protected onProductSelectClick(ingredientIndex: number, itemType: RecipeIngredientItemType): void {
-        this.selectProduct.emit({ ingredientIndex, itemType });
-    }
-
-    protected onIngredientTypeChange(ingredientIndex: number, itemType: string, control: FdUiSelectComponent<string>): void {
-        const nextType = itemType === 'Text' ? 'Text' : itemType === 'Recipe' ? 'Recipe' : 'Product';
-        const committedType = this.ingredientRows().find(row => row.index === ingredientIndex)?.itemType;
-        if (committedType === undefined || nextType === committedType) {
-            return;
-        }
-
-        // The picker commits the new kind only after an ingredient is selected.
-        control.value.set(committedType);
-        this.selectProduct.emit({ ingredientIndex, itemType: nextType });
-    }
-
-    protected onRemoveIngredient(ingredientIndex: number): void {
-        this.removeIngredient.emit(ingredientIndex);
-    }
-
-    protected onAddIngredient(): void {
-        this.addIngredient.emit();
     }
 
     protected onStepTitleInput(value: FdUiInputValue): void {
@@ -227,23 +154,6 @@ export class RecipeStepCardComponent {
         this.stepDescriptionChange.emit(fdUiCoerceInputTextValue(value));
     }
 
-    protected onIngredientTextInput(ingredientIndex: number, field: 'textName' | 'amountText', value: FdUiInputValue): void {
-        this.ingredientTextChange.emit({ ingredientIndex, field, value: fdUiCoerceInputTextValue(value) });
-    }
-
-    protected onIngredientAmountInput(ingredientIndex: number, value: FdUiInputValue): void {
-        if (ingredientIndex < 0 || ingredientIndex >= this.ingredientsCount()) {
-            return;
-        }
-
-        const trimmedValue = fdUiCoerceInputTextValue(value).trim();
-        const parsedValue = trimmedValue.length === 0 ? null : Number(trimmedValue);
-        this.ingredientAmountChange.emit({
-            ingredientIndex,
-            amount: parsedValue !== null && Number.isFinite(parsedValue) ? parsedValue : null,
-        });
-    }
-
     protected onRemoveStep(): void {
         this.removeStep.emit();
     }
@@ -266,19 +176,4 @@ export class RecipeStepCardComponent {
     }
 }
 
-type RecipeIngredientRowView = {
-    selected: boolean;
-    index: number;
-    prefixIcon: 'menu_book' | 'restaurant' | 'search';
-    amountLabel: string;
-    amountUnit: string | undefined;
-    itemType: RecipeIngredientItemType;
-    ingredient: RecipeStepIngredientState;
-};
-
-export type RecipeIngredientItemType = 'Product' | 'Recipe' | 'Text';
-
-export type RecipeIngredientSelectEvent = {
-    ingredientIndex: number;
-    itemType: RecipeIngredientItemType;
-};
+export type RecipeIngredientChoice = { key: object; stepIndex: number; ingredientIndex: number; label: string };

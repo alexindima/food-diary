@@ -10,7 +10,7 @@ internal sealed class RecipeStepInputValidator : AbstractValidator<RecipeStepInp
             .WithMessage($"Step title must be {RecipeStepContentState.TitleMaxLength} characters or less");
 
         RuleFor(x => x.Description)
-            .NotEmpty()
+            .Must((step, text) => !string.IsNullOrWhiteSpace(text) || step.IsIngredientGroup())
             .WithMessage("Step description is required")
             .MaximumLength(RecipeStepContentState.InstructionMaxLength)
             .WithMessage($"Step description must be {RecipeStepContentState.InstructionMaxLength} characters or less");

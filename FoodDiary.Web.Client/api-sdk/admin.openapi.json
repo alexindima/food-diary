@@ -3498,6 +3498,11 @@
                         "nullable": true,
                         "type": "integer"
                     },
+                    "cookedWeightGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "description": {
                         "nullable": true,
                         "type": "string"
@@ -3581,6 +3586,11 @@
                         "format": "int32",
                         "nullable": true,
                         "type": "integer"
+                    },
+                    "cookedWeightGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "description": {
                         "nullable": true,

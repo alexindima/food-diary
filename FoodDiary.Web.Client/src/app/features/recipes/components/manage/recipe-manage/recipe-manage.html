@@ -3,11 +3,31 @@
         class="recipe-manage__header"
         [attr.inert]="isFormLocked() ? '' : null"
         [title]="manageHeaderState().titleKey | translate"
-        [subtitle]="'RECIPE_MANAGE.SUBTITLE' | translate"
         [backVisible]="true"
         [backAriaLabel]="'PRODUCT_MANAGE.CANCEL_BUTTON' | translate"
         (back)="onCancelAsync()"
     >
+        <div class="desktop-actions fd-row fd-gap-sm" data-tour-id="recipe-manage-actions">
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                fill="outline"
+                [icon]="review() ? 'edit' : 'visibility'"
+                [loading]="anyPhotosUploading()"
+                (click)="changeSection(review() ? 'main' : 'review')"
+                >{{ (review() ? 'RECIPE_MANAGE.EDITOR.BACK' : 'RECIPE_MANAGE.EDITOR.PREVIEW') | translate }}</fd-ui-button
+            >
+            <fd-ui-button
+                type="button"
+                appearance="brand-action"
+                icon="check"
+                [disabled]="hasMixedLegacyGallery()"
+                [disabledReason]="'RECIPE_MANAGE.MIXED_LEGACY_GALLERY' | translate"
+                [loading]="isSubmitting() || anyPhotosUploading()"
+                (click)="onSubmit()"
+                >{{ manageHeaderState().submitLabelKey | translate }}</fd-ui-button
+            >
+        </div>
         <fd-ui-button
             data-tour-id="recipe-manage-tour-help"
             appearance="toolbar"
@@ -21,6 +41,17 @@
     </fd-page-header>
 
     <fd-page-body>
+        <fd-ui-segmented-toggle
+            #phoneTabs
+            class="phone-tabs"
+            appearance="soft"
+            [fullWidth]="true"
+            [stackOnNarrow]="false"
+            [options]="sections"
+            [selectedValue]="section()"
+            [ariaLabel]="manageHeaderState().titleKey | translate"
+            (selectedValueChange)="changeSection($event); phoneTabs.selectedValue.set(section())"
+        />
         <form
             #manageForm
             method="post"
@@ -48,158 +79,164 @@
                 {{ 'NUTRITION_ASSISTANT_ACTIONS.PRIVATE_DRAFT' | translate }}
             </p>
 
-            @if (isImporting()) {
-                <p class="fd-ui-body-sm" role="status">{{ 'RECIPE_MANAGE.IMPORT.RECOGNIZING' | translate }}</p>
-            }
+            <p class="fd-ui-body-sm" role="status" [hidden]="!isImporting()">{{ 'RECIPE_MANAGE.IMPORT.RECOGNIZING' | translate }}</p>
 
             <fieldset
                 class="recipe-manage__grid fd-grid"
+                [attr.data-section]="section()"
                 [disabled]="isFormLocked()"
                 [attr.inert]="isFormLocked() ? '' : null"
                 [attr.aria-label]="manageHeaderState().titleKey | translate"
             >
-                <div class="recipe-manage__column recipe-manage__column--primary fd-stack">
-                    @if (isImportPanelVisible()) {
-                        <details class="recipe-manage__import-card">
-                            <summary class="fd-ui-card-title">{{ 'RECIPE_MANAGE.IMPORT.TITLE' | translate }}</summary>
-                            <div class="recipe-manage__import fd-stack fd-gap-md">
-                                <div class="recipe-manage__import-header fd-stack fd-gap-xxs">
-                                    <p class="recipe-manage__import-subtitle fd-ui-body-sm">
-                                        {{ 'RECIPE_MANAGE.IMPORT.SUBTITLE' | translate }}
-                                    </p>
-                                </div>
-
-                                <div class="recipe-manage__import-grid fd-grid fd-gap-md">
-                                    <fd-ui-input
-                                        size="lg"
-                                        [value]="importUrl()"
-                                        [label]="'RECIPE_MANAGE.IMPORT.URL_LABEL' | translate"
-                                        [placeholder]="'RECIPE_MANAGE.IMPORT.URL_PLACEHOLDER' | translate"
-                                        (valueChange)="onImportUrlChange($event)"
-                                    />
-                                    <fd-ui-textarea
-                                        class="recipe-manage__import-text"
-                                        [value]="importText()"
-                                        [label]="'RECIPE_MANAGE.IMPORT.TEXT_LABEL' | translate"
-                                        [placeholder]="'RECIPE_MANAGE.IMPORT.TEXT_PLACEHOLDER' | translate"
-                                        [rows]="5"
-                                        (valueChange)="onImportTextChange($event)"
-                                    />
-                                </div>
-
-                                <fd-recipe-recognition
-                                    [sourceUrl]="importUrl"
-                                    [text]="importText()"
-                                    [stepPhotosUploading]="stepPhotosUploading"
-                                    (sourceUrlSuggested)="onImportUrlChange($event)"
-                                    (draftRecognized)="applyRecognizedDraft($event)"
-                                    (busyChanged)="isImporting.set($event)"
-                                />
-
-                                @if (importErrorKey()) {
-                                    <div
-                                        class="recipe-manage__import-error fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-body-sm"
-                                        role="alert"
-                                    >
-                                        {{ importErrorKey() | translate }}
-                                    </div>
-                                }
-
-                                <div class="recipe-manage__import-actions fd-ui-actions fd-ui-actions--end">
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        icon="description"
-                                        [disabled]="stepPhotosUploading() || importText().trim().length === 0"
-                                        [disabledReason]="
-                                            stepPhotosUploading()
-                                                ? ('DISABLED_HINTS.OPERATION_BUSY' | translate)
-                                                : ('RECIPE_MANAGE.IMPORT.TEXT_REQUIRED' | translate)
-                                        "
-                                        (click)="applyImportDraft()"
-                                    >
-                                        {{ 'RECIPE_MANAGE.IMPORT.APPLY_BUTTON' | translate }}
-                                    </fd-ui-button>
-                                </div>
-                            </div>
-                        </details>
-                    }
-
-                    <fd-recipe-basic-info
-                        data-tour-id="recipe-manage-basic-info"
-                        [privateOnly]="suggestion() !== null"
-                        [form]="recipeSignalForm"
-                        [photoOwnerId]="photoOwnerId()"
-                        (photosUploading)="photosUploading.set($event)"
-                    />
-
-                    @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
-                        <fd-recipe-steps-list
-                            data-tour-id="recipe-manage-steps"
-                            [steps]="stepListItems()"
-                            [expandedSteps]="expandedStepsSet()"
-                            (stepExpandedToggle)="toggleStepExpanded($event)"
-                            (stepDrop)="onStepDrop($event)"
-                            (addStep)="addStep()"
-                            (removeStep)="removeStep($event)"
-                            (addIngredient)="addIngredientToStep($event)"
-                            (removeIngredient)="removeIngredientFromStep($event)"
-                            (selectProduct)="onProductSelectClick($event)"
-                            (stepTitleChange)="onStepTitleChange($event)"
-                            (stepPhotosChange)="onStepPhotosChange($event)"
-                            (photosUploading)="stepPhotosUploading.set($event)"
-                            (fieldBlur)="onStepFieldBlur($event)"
-                            (stepDescriptionChange)="onStepDescriptionChange($event)"
-                            (ingredientTextChange)="onIngredientTextChange($event)"
-                            (ingredientAmountChange)="onIngredientAmountChange($event)"
+                <div class="recipe-manage__column fd-stack">
+                    <div class="editor-main fd-stack" [hidden]="review()">
+                        <fd-recipe-basic-info
+                            data-tour-id="recipe-manage-basic-info"
+                            [form]="recipeSignalForm"
+                            [photoOwnerId]="photoOwnerId()"
+                            (photosUploading)="photosUploading.set($event)"
                         />
+
+                        @if (isImportPanelVisible()) {
+                            <details class="recipe-manage__import-card">
+                                <summary class="fd-ui-card-title">{{ 'RECIPE_MANAGE.IMPORT.TITLE' | translate }}</summary>
+                                <div class="recipe-manage__import fd-stack fd-gap-md">
+                                    <div class="recipe-manage__import-header fd-stack fd-gap-xxs">
+                                        <p class="recipe-manage__import-subtitle fd-ui-body-sm">
+                                            {{ 'RECIPE_MANAGE.IMPORT.SUBTITLE' | translate }}
+                                        </p>
+                                    </div>
+
+                                    <div class="recipe-manage__import-grid fd-grid fd-gap-md">
+                                        <fd-ui-input
+                                            size="lg"
+                                            [value]="importUrl()"
+                                            [label]="'RECIPE_MANAGE.IMPORT.URL_LABEL' | translate"
+                                            [placeholder]="'RECIPE_MANAGE.IMPORT.URL_PLACEHOLDER' | translate"
+                                            (valueChange)="onImportUrlChange($event)"
+                                        />
+                                        <fd-ui-textarea
+                                            class="recipe-manage__import-text"
+                                            [value]="importText()"
+                                            [label]="'RECIPE_MANAGE.IMPORT.TEXT_LABEL' | translate"
+                                            [placeholder]="'RECIPE_MANAGE.IMPORT.TEXT_PLACEHOLDER' | translate"
+                                            [rows]="5"
+                                            (valueChange)="onImportTextChange($event)"
+                                        />
+                                    </div>
+
+                                    <fd-recipe-recognition
+                                        [sourceUrl]="importUrl"
+                                        [text]="importText()"
+                                        [stepPhotosUploading]="stepPhotosUploading"
+                                        (sourceUrlSuggested)="onImportUrlChange($event)"
+                                        (draftRecognized)="applyRecognizedDraftAsync($event)"
+                                        (busyChanged)="isImporting.set($event)"
+                                    />
+
+                                    @if (importErrorKey()) {
+                                        <div
+                                            class="recipe-manage__import-error fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-body-sm"
+                                            role="alert"
+                                        >
+                                            {{ importErrorKey() | translate }}
+                                        </div>
+                                    }
+
+                                    <div class="recipe-manage__import-actions fd-ui-actions fd-ui-actions--end">
+                                        <fd-ui-button
+                                            type="button"
+                                            variant="secondary"
+                                            fill="outline"
+                                            icon="description"
+                                            [disabled]="stepPhotosUploading() || importText().trim().length === 0"
+                                            [disabledReason]="
+                                                stepPhotosUploading()
+                                                    ? ('DISABLED_HINTS.OPERATION_BUSY' | translate)
+                                                    : ('RECIPE_MANAGE.IMPORT.TEXT_REQUIRED' | translate)
+                                            "
+                                            (click)="applyImportDraftAsync()"
+                                        >
+                                            {{ 'RECIPE_MANAGE.IMPORT.APPLY_BUTTON' | translate }}
+                                        </fd-ui-button>
+                                    </div>
+                                </div>
+                            </details>
+                        }
+                    </div>
+                    <div class="editor-steps" [hidden]="review()">
+                        @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
+                            <fd-recipe-steps-list
+                                data-tour-id="recipe-manage-steps"
+                                [steps]="stepListItems()"
+                                [energy]="nutritionMode() === 'auto' ? recipeFormModel().manualCalories : null"
+                                [expandedSteps]="expandedStepsSet()"
+                                [section]="section()"
+                                [optional]="canSkipInstructions()"
+                                (stepExpandedToggle)="toggleStepExpanded($event)"
+                                (stepDrop)="onStepDrop($event)"
+                                (addStep)="addStep()"
+                                (removeStep)="removeStep($event)"
+                                (addIngredient)="addTextIngredient()"
+                                (pickIngredient)="pickIngredient()"
+                                (assign)="assignIngredient($event)"
+                                (removeIngredient)="removeIngredientFromStep($event)"
+                                (selectProduct)="onProductSelectClick($event)"
+                                (stepTitleChange)="onStepTitleChange($event)"
+                                (stepPhotosChange)="onStepPhotosChange($event)"
+                                (photosUploading)="stepPhotosUploading.set($event)"
+                                (fieldBlur)="onStepFieldBlur($event)"
+                                (stepDescriptionChange)="onStepDescriptionChange($event)"
+                                (ingredientTextChange)="onIngredientTextChange($event)"
+                                (ingredientAmountChange)="onIngredientAmountChange($event)"
+                            />
+                        }
+                    </div>
+                    @if (review()) {
+                        <fd-recipe-review [recipe]="recipeFormModel()" (editSection)="changeSection($event)" />
                     }
                 </div>
-
-                <div class="recipe-manage__column recipe-manage__column--secondary fd-stack">
-                    <div class="recipe-manage__sticky-stack fd-stack">
-                        <fd-recipe-nutrition-editor
-                            data-tour-id="recipe-manage-nutrition"
-                            [form]="recipeSignalForm"
-                            [nutritionMode]="nutritionMode()"
-                            [nutritionScaleMode]="nutritionScaleMode()"
-                            (nutritionModeChange)="onNutritionModeChange($event)"
-                            (nutritionScaleModeChange)="onNutritionScaleModeChange($event)"
-                        />
-
-                        <div class="recipe-manage__actions-panel" data-tour-id="recipe-manage-actions">
-                            <div class="recipe-manage__footer-actions fd-ui-actions fd-ui-actions--split">
-                                <fd-ui-button
-                                    type="button"
-                                    class="recipe-manage__cancel-button"
-                                    variant="secondary"
-                                    fill="outline"
-                                    icon="arrow_back"
-                                    (click)="onCancelAsync()"
-                                >
-                                    {{ 'PRODUCT_MANAGE.CANCEL_BUTTON' | translate }}
-                                </fd-ui-button>
-                                <fd-ui-button
-                                    type="submit"
-                                    class="recipe-manage__action-button"
-                                    appearance="brand-action"
-                                    icon="save"
-                                    [fullWidth]="true"
-                                    [disabledReason]="
-                                        recipeSignalForm().invalid()
-                                            ? ('DISABLED_HINTS.FORM_INVALID' | translate)
-                                            : !areStepsValid()
-                                              ? ('DISABLED_HINTS.STEPS_INVALID' | translate)
-                                              : null
-                                    "
-                                    [disabled]="hasMixedLegacyGallery()"
-                                    [loading]="isSubmitting() || anyPhotosUploading()"
-                                >
-                                    {{ manageHeaderState().submitLabelKey | translate }}
-                                </fd-ui-button>
-                            </div>
-                        </div>
+                <div class="recipe-manage__column secondary fd-stack">
+                    <fd-recipe-yield class="editor-yield" [hidden]="review()" [form]="recipeSignalForm" />
+                    <fd-recipe-nutrition-editor
+                        data-tour-id="recipe-manage-nutrition"
+                        [form]="recipeSignalForm"
+                        [cookedWeightGrams]="recipeFormModel().cookedWeightGrams"
+                        [preview]="review()"
+                        [nutritionMode]="nutritionMode()"
+                        [nutritionScaleMode]="nutritionScaleMode()"
+                        (nutritionModeChange)="onNutritionModeChange($event)"
+                        (nutritionScaleModeChange)="onNutritionScaleModeChange($event)"
+                    />
+                    <fd-recipe-notes [form]="recipeSignalForm" [privateOnly]="suggestion() !== null" [hidden]="review()" />
+                </div>
+                <div class="phone-footer fd-ui-actions fd-ui-actions--end">
+                    <fd-ui-button
+                        type="button"
+                        appearance="brand-action"
+                        [hidden]="review()"
+                        [loading]="anyPhotosUploading()"
+                        (click)="changeSection(nextSection())"
+                        >{{ `RECIPE_MANAGE.EDITOR.NEXT.${nextSection()}` | translate }}</fd-ui-button
+                    >
+                    <div [hidden]="!review()">
+                        <fd-ui-button
+                            type="submit"
+                            class="recipe-manage__action-button"
+                            appearance="brand-action"
+                            icon="save"
+                            [disabledReason]="
+                                recipeSignalForm().invalid()
+                                    ? ('DISABLED_HINTS.FORM_INVALID' | translate)
+                                    : !areStepsValid()
+                                      ? ('DISABLED_HINTS.STEPS_INVALID' | translate)
+                                      : null
+                            "
+                            [disabled]="hasMixedLegacyGallery()"
+                            [loading]="isSubmitting() || anyPhotosUploading()"
+                        >
+                            {{ manageHeaderState().submitLabelKey | translate }}
+                        </fd-ui-button>
                     </div>
                 </div>
             </fieldset>

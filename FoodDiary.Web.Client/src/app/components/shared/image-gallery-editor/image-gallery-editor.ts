@@ -32,6 +32,7 @@ const MAX_PHOTOS = 5;
 export class ImageGalleryEditorComponent {
     private readonly dialogService = inject(FdUiDialogService);
     public readonly compact = input(false);
+    public readonly tile = input(false);
     public readonly keepPrivate = input(false);
     public readonly photos = model.required<ImageSelection[]>();
     public readonly disabled = input(false);
@@ -58,6 +59,9 @@ export class ImageGalleryEditorComponent {
     protected readonly uploadAppearance = computed(() => {
         if (this.photos().length > 0) {
             return 'hidden';
+        }
+        if (this.tile()) {
+            return 'photo-tile';
         }
         return this.compact() ? 'compact' : 'preview';
     });

@@ -11,6 +11,59 @@ namespace FoodDiary.Modules.Recipes.Application.Tests;
 [ExcludeFromCodeCoverage]
 public class CreateRecipeCommandValidatorTests {
     [Theory]
+    [InlineData(null, true)]
+    [InlineData(0.1, true)]
+    [InlineData(420.5, true)]
+    [InlineData(1_000_000d, true)]
+    [InlineData(0d, false)]
+    [InlineData(-5d, false)]
+    [InlineData(1_000_000.1, false)]
+    [InlineData(double.NaN, false)]
+    [InlineData(double.PositiveInfinity, false)]
+    public async Task ValidateAsync_ValidatesOptionalCookedWeight(double? weight, bool valid) {
+        CreateRecipeCommand command = CreateCommand(Guid.NewGuid(), [CreateStep(1, "Mix")]) with {
+            CookedWeightGrams = weight,
+        };
+
+        ValidationResult result = await new CreateRecipeCommandValidator().ValidateAsync(command);
+
+        Assert.Equal(valid, result.IsValid);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(0d, true)]
+    public async Task ValidateAsync_ManualCaloriesDistinguishesMissingFromExplicitZero(double? calories, bool valid) {
+        CreateRecipeCommand command = CreateCommand(Guid.NewGuid(), [CreateStep(1, "Mix")]) with {
+            CalculateNutritionAutomatically = false,
+            ManualCalories = calories,
+            ManualProteins = 20,
+            ManualFats = 0,
+            ManualCarbs = 0,
+            ManualFiber = 0,
+        };
+
+        ValidationResult result = await new CreateRecipeCommandValidator().ValidateAsync(command);
+
+        Assert.Equal(valid, result.IsValid);
+    }
+
+    [Theory]
+    [InlineData("Private", 1, null, true)]
+    [InlineData("Public", 1, null, false)]
+    [InlineData("Private", 2, null, false)]
+    [InlineData("Private", 1, "Mix", false)]
+    public async Task ValidateAsync_OnlyPrivateFirstIngredientGroupMayOmitInstructions(
+        string visibility, int order, string? title, bool valid) {
+        RecipeStepInput group = CreateStep(order, string.Empty) with { Title = title };
+        CreateRecipeCommand command = CreateCommand(Guid.NewGuid(), [group]) with { Visibility = visibility };
+
+        ValidationResult result = await new CreateRecipeCommandValidator().ValidateAsync(command);
+
+        Assert.Equal(valid, result.IsValid);
+    }
+
+    [Theory]
     [InlineData("Salt", null, true)]
     [InlineData("Tomatoes", "2 pieces", true)]
     [InlineData("", "to taste", false)]

@@ -23,9 +23,10 @@ describe('parseRecipeImportDraft', () => {
 
         expect(draft).toMatchObject({
             name: 'Pancakes',
-            description: 'Ingredients\nFlour\nMilk',
+            description: null,
             comment: 'Source: https://example.test/recipe',
         });
+        expect(draft.steps[0]?.ingredients).toMatchObject([{ textName: 'Flour' }, { textName: 'Milk' }]);
         expect(draft.steps.map(step => step.description)).toEqual(['Mix batter', 'Cook']);
     });
 
@@ -37,7 +38,8 @@ describe('parseRecipeImportDraft', () => {
             existingIngredients: [],
         });
 
-        expect(draft.description).toBe('Ingredients\nВода');
+        expect(draft.description).toBeNull();
+        expect(draft.steps[0]?.ingredients).toMatchObject([{ textName: 'Вода', foodName: 'Вода', amountText: null }]);
         expect(draft.steps[0]?.description).toBe('Смешать');
     });
 
@@ -64,7 +66,8 @@ describe('parseRecipeImportDraft', () => {
             existingIngredients: [],
         });
 
-        expect(draft.description).toBe('Ingredients\nFlour');
+        expect(draft.description).toBeNull();
+        expect(draft.steps[0]?.ingredients).toMatchObject([{ textName: 'Flour' }]);
         expect(draft.steps.map(step => step.description)).toEqual(['Mix batter', 'Cook']);
     });
 
@@ -78,6 +81,45 @@ describe('parseRecipeImportDraft', () => {
 
         expect(draft.name).toBe('https://example.test/recipe');
         expect(draft.steps[0]?.description).toBe('https://example.test/recipe');
+    });
+});
+
+describe('parseRecipeImportDraft section and ingredient parsing', () => {
+    it('keeps notes separate and produces editable ingredient rows in source order', () => {
+        const draft = getDraft({
+            ...labels,
+            text: 'Сырники\nНа завтрак\n## Состав:\n• Творог 5% — 300 г\n- 25,5г муки\n1) Яйцо 1 шт.\nВаниль по вкусу\nСпособ приготовления:\n1. Смешать',
+            sourceUrl: '',
+            existingIngredients: [],
+        });
+        expect(draft.description).toBe('На завтрак');
+        expect(draft.steps[0]?.ingredients).toMatchObject([
+            { textName: 'Творог 5%', amountText: '300 г' },
+            { textName: 'муки', amountText: '25,5г' },
+            { textName: 'Яйцо', amountText: '1 шт.' },
+            { textName: 'Ваниль по вкусу', amountText: null },
+        ]);
+        expect(draft.steps[0]?.description).toBe('Смешать');
+    });
+
+    it('keeps a titleless ingredient list without inventing instructions', () => {
+        const draft = getDraft({
+            ...labels,
+            text: 'Ingredients:\n1 1/2 cups milk\nFlour 110 g',
+            sourceUrl: '',
+            existingIngredients: [],
+        });
+        expect(draft.name).toBe('');
+        expect(draft.steps[0]?.description).toBe('');
+        expect(draft.steps[0]?.ingredients).toMatchObject([
+            { textName: 'milk', amountText: '1 1/2 cups' },
+            { textName: 'Flour', amountText: '110 g' },
+        ]);
+    });
+
+    it('does not treat an inherited property name as a section', () => {
+        const draft = getDraft({ ...labels, text: 'Soup\nSteps:\nconstructor\n__proto__', sourceUrl: '', existingIngredients: [] });
+        expect(draft.steps.map(step => step.description)).toEqual(['constructor', '__proto__']);
     });
 });
 

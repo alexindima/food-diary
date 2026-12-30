@@ -31991,6 +31991,13 @@
           "Nullable": true
         },
         {
+          "Name": "cookedWeightGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "description",
           "Required": false,
           "Type": "string",
@@ -32112,6 +32119,13 @@
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "cookedWeightGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {
@@ -33752,6 +33766,13 @@
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "cookedWeightGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {
@@ -41618,6 +41639,13 @@
           "Nullable": true
         },
         {
+          "Name": "cookedWeightGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "description",
           "Required": false,
           "Type": "string",
@@ -42129,6 +42157,13 @@
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "cookedWeightGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {
@@ -46274,6 +46309,12 @@
           "Nullable": false
         },
         {
+          "Name": "clearCookedWeightGrams",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "clearDescription",
           "Required": false,
           "Type": "boolean",
@@ -46308,6 +46349,13 @@
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "cookedWeightGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {

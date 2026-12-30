@@ -14,6 +14,7 @@ export interface RecipeHttpResponse {
     category?: string | null;
     comment?: string | null;
     cookTime?: number | null;
+    cookedWeightGrams?: number | null;
     createdAt?: string;
     description?: string | null;
     favoriteRecipeId?: string | null;

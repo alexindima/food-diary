@@ -4,11 +4,10 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, type Observable, of } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
-import { stubScrollIntoView } from '../../../../../../testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { ImageUploadFacade } from '../../../../../shared/lib/image-upload.facade';
 import { type ImageSelection, imageSelection } from '../../../../../shared/models/image-upload.data';
-import { RecipeStepCardComponent, type RecipeStepCardState, type RecipeStepIngredientState } from './recipe-step-card';
+import { RecipeStepCardComponent, type RecipeStepCardState } from './recipe-step-card';
 
 function stepFixture(overrides: Partial<RecipeStepCardState> = {}): ComponentFixture<RecipeStepCardComponent> {
     TestBed.configureTestingModule({
@@ -27,7 +26,7 @@ function stepFixture(overrides: Partial<RecipeStepCardState> = {}): ComponentFix
         title: { value: 'Prepare rice', error: null },
         imageUrl: { value: null, error: null },
         description: { value: '', error: null },
-        ingredients: [ingredient('Rice')],
+        ingredients: [],
         ...overrides,
     };
     fixture.componentRef.setInput('step', initial);
@@ -36,17 +35,6 @@ function stepFixture(overrides: Partial<RecipeStepCardState> = {}): ComponentFix
     fixture.componentRef.setInput('dragDisabled', false);
     fixture.detectChanges();
     return fixture;
-}
-
-function ingredient(name: string): RecipeStepIngredientState {
-    return {
-        textName: name,
-        amountText: 'to taste',
-        amount: { value: null, error: null },
-        food: null,
-        foodName: { value: '', error: null },
-        nestedRecipeId: null,
-    };
 }
 
 function stepPhotoPreview(assetId: string): string {
@@ -110,45 +98,33 @@ it('edits a title from the menu, trims it on blur, and restores the numbered fal
     expect(element(root, '.recipe-step-card__title', HTMLElement).textContent.trim()).toBe('RECIPE_MANAGE.STEP_TITLE');
 });
 
-it('keeps the native description and ingredient edits when the user collapses and reopens the step', () => {
+it('preserves the description and assigned ingredient when collapsing and reopening a step', () => {
     const fixture = stepFixture();
     const root = fixture.nativeElement as HTMLElement;
     const step = fixture.componentInstance;
+    const rice = { key: {}, label: 'Rice', stepIndex: 0, ingredientIndex: 0 };
+    const salt = { key: {}, label: 'Salt', stepIndex: 1, ingredientIndex: 0 };
+    fixture.componentRef.setInput('choices', [rice, salt]);
+    fixture.detectChanges();
     step.stepDescriptionChange.subscribe(value => {
         fixture.componentRef.setInput('step', { ...step.step(), description: { value, error: null } });
-    });
-    step.addIngredient.subscribe(() => {
-        fixture.componentRef.setInput('step', { ...step.step(), ingredients: [...step.step().ingredients, ingredient('Salt')] });
-    });
-    step.removeIngredient.subscribe(index => {
-        fixture.componentRef.setInput('step', {
-            ...step.step(),
-            ingredients: step.step().ingredients.filter((_, row) => row !== index),
-        });
     });
     step.toggleExpanded.subscribe(() => {
         fixture.componentRef.setInput('isExpanded', !step.isExpanded());
     });
 
     typeText(element(root, '.recipe-step-card__description textarea', HTMLTextAreaElement), '  Stir gently.  ');
-    element(root, '.recipe-step-card__add-ingredient button', HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect([...root.querySelectorAll<HTMLInputElement>('.recipe-ingredient__name input')].map(input => input.value)).toEqual([
-        'Rice',
-        'Salt',
-    ]);
-    element(root, '.recipe-ingredient:last-of-type button[aria-label="COMMON.DELETE"]', HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect([...root.querySelectorAll<HTMLInputElement>('.recipe-ingredient__name input')].map(input => input.value)).toEqual(['Rice']);
-
     const toggle = element(root, 'button[aria-label="RECIPE_MANAGE.TOGGLE_STEP"]', HTMLButtonElement);
     toggle.click();
     fixture.detectChanges();
     expect(element(root, '.recipe-step-card__summary-description', HTMLElement).textContent.trim()).toBe('Stir gently.');
+    expect(element(root, '.step-tag:not([hidden])', HTMLElement).textContent.trim()).toBe('Rice');
+    expect(root.querySelector('.recipe-step-card__tags button')).toBeNull();
     toggle.click();
     fixture.detectChanges();
     expect(element(root, '.recipe-step-card__description textarea', HTMLTextAreaElement).value).toBe('  Stir gently.  ');
-    expect(element(root, '.recipe-ingredient__name input', HTMLInputElement).value).toBe('Rice');
+    expect(element(root, '.step-tag:not([hidden])', HTMLElement).textContent.trim()).toBe('Rice');
+    expect(element(root, '.recipe-step-card__tags button', HTMLButtonElement).textContent).toContain('Salt');
 });
 
 it('updates the empty description of the same collapsed step when the language changes', async () => {
@@ -204,36 +180,6 @@ describe('Recipe step photo actions', () => {
 });
 
 describe('Recipe step native field choices', () => {
-    it('switches a product placeholder to a text ingredient through its actual select', () => {
-        stubScrollIntoView();
-        const fixture = stepFixture({ ingredients: [{ ...ingredient(''), textName: null, amountText: null }] });
-        const root = fixture.nativeElement as HTMLElement;
-        const step = fixture.componentInstance;
-        const selected = vi.fn();
-        step.selectProduct.subscribe(event => {
-            selected(event);
-            if (event.itemType === 'Text') {
-                fixture.componentRef.setInput('step', { ...step.step(), ingredients: [ingredient('Sea salt')] });
-            }
-        });
-        const picker = element(root, 'button[aria-label="RECIPE_MANAGE.INGREDIENT_TYPE"]', HTMLButtonElement);
-        expect(picker.textContent.trim()).toBe('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Product');
-        picker.click();
-        fixture.detectChanges();
-        const option = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(
-            button => button.textContent.trim() === 'RECIPE_MANAGE.TEXT_INGREDIENT',
-        );
-        if (option === undefined) {
-            throw new Error('Expected the rendered text ingredient option');
-        }
-        option.click();
-        fixture.detectChanges();
-
-        expect(selected).toHaveBeenCalledExactlyOnceWith({ ingredientIndex: 0, itemType: 'Text' });
-        expect(picker.textContent.trim()).toBe('RECIPE_MANAGE.TEXT_INGREDIENT');
-        expect(element(root, '.recipe-ingredient__name input', HTMLInputElement).value).toBe('Sea salt');
-    });
-
     it('keeps the default numbered title when an unnamed step is opened and left untouched', async () => {
         const fixture = stepFixture({ title: { value: null, error: null } });
         const root = fixture.nativeElement as HTMLElement;

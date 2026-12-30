@@ -12,6 +12,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Recipes.Domain.Entities;
 
 public sealed class Recipe : AggregateRoot<RecipeId> {
+    public const double MinCookedWeightGrams = 0.1;
+    public const double MaxCookedWeightGrams = 1_000_000;
     public const int NameMaxLength = 256;
     public const int CategoryMaxLength = 128;
     public const int DescriptionMaxLength = 2048;
@@ -53,6 +55,21 @@ public sealed class Recipe : AggregateRoot<RecipeId> {
     public int? PrepTime { get; private set; }
     public int? CookTime { get; private set; }
     public int Servings { get; private set; }
+    public double? CookedWeightGrams { get; private set; }
+
+    public static bool IsValidCookedWeight(double? grams) =>
+        grams is null or (>= MinCookedWeightGrams and <= MaxCookedWeightGrams);
+
+    private static double? ValidateCookedWeight(double? grams) =>
+        IsValidCookedWeight(grams) ? grams : throw new ArgumentOutOfRangeException(nameof(grams));
+
+    public void SetCookedWeight(double? grams) {
+        if (CookedWeightGrams != grams) {
+            CookedWeightGrams = ValidateCookedWeight(grams);
+            SetModified();
+        }
+    }
+
     public ProductNutrient UnknownNutrients { get; private set; }
     public int MissingIngredientCount { get; private set; }
     public void SetMissingIngredientCount(int count, ProductNutrient unknownNutrients = ProductNutrient.None) {
@@ -103,13 +120,15 @@ public sealed class Recipe : AggregateRoot<RecipeId> {
         ImageAssetId? imageAssetId = null,
         int? prepTime = null,
         int? cookTime = null,
-        Visibility visibility = Visibility.Public, string language = "en", RecipeId? importId = null) {
+        Visibility visibility = Visibility.Public, string language = "en", RecipeId? importId = null,
+        double? cookedWeightGrams = null) {
         EnsureUserId(userId);
         DomainGuard.Defined(visibility, nameof(visibility));
 
         var recipe = new Recipe {
             Id = importId ?? RecipeId.New(),
             UserId = userId,
+            CookedWeightGrams = ValidateCookedWeight(cookedWeightGrams),
         };
         recipe.ApplyDetailsState(new RecipeDetailsState(
             Name: NormalizeRequiredName(name),
@@ -152,6 +171,7 @@ public sealed class Recipe : AggregateRoot<RecipeId> {
         ValidateUpdate(update);
         if (update.Visibility.HasValue) {
             DomainGuard.Defined(update.Visibility.Value, nameof(update.Visibility));
+            EnsureCanPublish(update.Visibility.Value);
         }
 
         bool changed = false;
@@ -252,8 +272,28 @@ public sealed class Recipe : AggregateRoot<RecipeId> {
             return;
         }
 
+        EnsureCanPublish(visibility);
         Visibility = visibility;
         SetModified();
+    }
+
+    private void EnsureCanPublish(Visibility visibility) {
+        if (visibility == Visibility.Public && _steps.Any(step => step.Instruction.Length == 0)) {
+            throw new InvalidOperationException("A public recipe requires cooking instructions.");
+        }
+    }
+
+    // Ingredients are owned by steps. The first slot may hold the unassigned
+    // composition of a private recipe without fabricating a cooking instruction.
+    public RecipeStep AddIngredientGroup() {
+        if (Visibility != Visibility.Private || _steps.Count != 0) {
+            throw new InvalidOperationException("Only a private recipe can start with an ingredient group.");
+        }
+
+        var group = RecipeStep.CreateIngredientGroup(Id);
+        _steps.Add(group);
+        SetModified();
+        return group;
     }
 
     public RecipeStep AddStep(

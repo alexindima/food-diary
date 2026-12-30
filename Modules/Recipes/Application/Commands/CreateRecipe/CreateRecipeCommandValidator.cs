@@ -48,6 +48,11 @@ public sealed class CreateRecipeCommandValidator : AbstractValidator<CreateRecip
         RuleFor(x => x.ImageUrl)
             .MaximumLength(Recipe.ImageUrlMaxLength);
 
+        RuleFor(x => x.CookedWeightGrams)
+            .Must(Recipe.IsValidCookedWeight)
+            .WithErrorCode("Validation.Invalid")
+            .WithMessage("Cooked weight must be between 0.1 and 1000000 grams.");
+
         RuleFor(x => x.Servings)
             .GreaterThan(0)
             .WithErrorCode("Validation.Invalid")
@@ -81,6 +86,12 @@ public sealed class CreateRecipeCommandValidator : AbstractValidator<CreateRecip
             .Must(steps => steps.Count > 0)
             .WithErrorCode("Validation.Invalid")
             .WithMessage("Recipe must contain at least one step");
+
+        RuleFor(x => x.Steps)
+            .Must((command, steps) => steps?.Any(step => step?.IsIngredientGroup() == true) != true ||
+                string.Equals(command.Visibility, nameof(Visibility.Private), StringComparison.OrdinalIgnoreCase))
+            .WithErrorCode("Validation.Invalid")
+            .WithMessage("A public recipe requires cooking instructions.");
 
         RuleFor(x => x.Steps)
             .Must(static steps => HaveUniqueEffectiveStepOrder(steps!))

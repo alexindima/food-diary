@@ -29,6 +29,7 @@ public static class RecipeEditRevision {
             recipe.PrepTime,
             recipe.CookTime,
             recipe.Servings,
+            recipe.CookedWeightGrams,
             recipe.ImageUrl,
             recipe.ImageAssetId,
             recipe.Images,

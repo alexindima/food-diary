@@ -24,6 +24,8 @@ export const RECIPE_STEP_TITLE_MAX_LENGTH = 256;
 export const RECIPE_STEP_DESCRIPTION_MAX_LENGTH = 4000;
 export const RECIPE_MAX_INTEGER_VALUE = 2_147_483_647;
 export const RECIPE_MAX_INGREDIENT_AMOUNT = 1_000_000;
+export const RECIPE_MIN_COOKED_WEIGHT = 0.1;
+export const RECIPE_MAX_COOKED_WEIGHT = 1_000_000;
 export const RECIPE_DEFAULT_PRODUCT_QUALITY_SCORE = 50;
 
 export type RecipeIngredientMappingLabels = {
@@ -53,6 +55,7 @@ export function createRecipeFormValue(language = 'en'): RecipeFormValues {
         prepTime: 0,
         cookTime: null,
         servings: 1,
+        cookedWeightGrams: null,
         visibility: RecipeVisibility.Private,
         calculateNutritionAutomatically: true,
         manualCalories: null,
@@ -126,6 +129,7 @@ export function buildRecipeDto(
         prepTime: formValue.prepTime,
         cookTime: formValue.cookTime,
         servings: formValue.servings,
+        cookedWeightGrams: formValue.cookedWeightGrams,
         visibility: formValue.visibility,
         calculateNutritionAutomatically: formValue.calculateNutritionAutomatically,
         ...buildManualRecipeTotals(formValue, scaleMode, servings, toRecipeTotal),
@@ -148,6 +152,7 @@ export function buildRecipeFormPatchValue(recipeData: Recipe): Partial<RecipeFor
         prepTime: toNullable(recipeData.prepTime),
         cookTime: toNullable(recipeData.cookTime),
         servings: recipeData.servings,
+        cookedWeightGrams: recipeData.cookedWeightGrams ?? null,
         visibility:
             publicationStatus !== undefined && publicationStatus !== null
                 ? RecipeVisibility.Public
@@ -257,7 +262,10 @@ function buildManualRecipeTotals(
 ): Partial<RecipeDto> {
     const calculateAutomatically = formValue.calculateNutritionAutomatically;
     return {
-        manualCalories: calculateAutomatically ? null : toRecipeTotal(formValue.manualCalories, scaleMode, servings),
+        manualCalories:
+            calculateAutomatically || formValue.manualCalories === null
+                ? null
+                : toRecipeTotal(formValue.manualCalories, scaleMode, servings),
         manualProteins: calculateAutomatically ? null : toRecipeTotal(formValue.manualProteins, scaleMode, servings),
         manualFats: calculateAutomatically ? null : toRecipeTotal(formValue.manualFats, scaleMode, servings),
         manualCarbs: calculateAutomatically ? null : toRecipeTotal(formValue.manualCarbs, scaleMode, servings),

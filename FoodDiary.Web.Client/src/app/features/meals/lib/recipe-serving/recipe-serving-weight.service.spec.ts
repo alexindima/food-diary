@@ -20,6 +20,7 @@ const SECOND_AMOUNT = 200;
 const TOTAL_WEIGHT = 300;
 const SERVING_WEIGHT = 150;
 const UPDATED_WEIGHT = 400;
+const COOKED_WEIGHT = 245;
 
 let service: RecipeServingWeightService;
 let recipeLookupService: { getById: ReturnType<typeof vi.fn> };
@@ -133,6 +134,48 @@ function registerIncompleteMassTests(): void {
         expect(displayRecipeServings(recipeServingsFromStored(SERVINGS), mass).value).toBe(SERVINGS);
     });
 }
+
+describe('Measured recipe serving weight', () => {
+    it('prefers the cooked weight to the sum of raw ingredients for both gram conversions', async () => {
+        setupService();
+        const recipe = createRecipe({ cookedWeightGrams: COOKED_WEIGHT });
+        const mass = await firstValueFrom(service.loadServingMass(recipe));
+
+        expect(mass).toEqual(servingMassFromObservation(COOKED_WEIGHT / SERVINGS));
+        expect(displayRecipeServings(recipeServingsFromStored(SERVINGS), mass).value).toBe(COOKED_WEIGHT);
+        expect(recipeServingsFromInput(COOKED_WEIGHT / SERVINGS, mass)).toBe(1);
+        expect(recipeLookupService.getById).not.toHaveBeenCalled();
+    });
+
+    it('uses and caches the measured weight from a matching lookup with non-gram ingredients', async () => {
+        const servingRevision = 'measured';
+        setupService({ ...createUnsupportedRecipeLookup(), servingRevision, cookedWeightGrams: COOKED_WEIGHT });
+        const recipe = createRecipe({ steps: [], servingRevision });
+        const expected = servingMassFromObservation(COOKED_WEIGHT / SERVINGS);
+
+        expect(await firstValueFrom(service.loadServingMass(recipe))).toEqual(expected);
+        expect(await firstValueFrom(service.loadServingMass(recipe))).toEqual(expected);
+        expect(recipeLookupService.getById).toHaveBeenCalledExactlyOnceWith(recipe.id);
+    });
+
+    it('refreshes the mass when only the measured weight changes or is cleared', async () => {
+        setupService();
+        const recipe = createRecipe({ cookedWeightGrams: COOKED_WEIGHT });
+        const updated = { ...recipe, cookedWeightGrams: UPDATED_WEIGHT };
+        const cleared = { ...recipe, cookedWeightGrams: null };
+
+        expect(await firstValueFrom(service.loadServingMass(recipe))).toEqual(servingMassFromObservation(COOKED_WEIGHT / SERVINGS));
+        expect(await firstValueFrom(service.loadServingMass(updated))).toEqual(servingMassFromObservation(UPDATED_WEIGHT / SERVINGS));
+        expect(await firstValueFrom(service.loadServingMass(cleared))).toEqual(servingMassFromObservation(SERVING_WEIGHT));
+        expect(recipeLookupService.getById).not.toHaveBeenCalled();
+    });
+
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('ignores an invalid cooked weight of %s', async cookedWeightGrams => {
+        setupService();
+        const recipe = createRecipe({ cookedWeightGrams });
+        expect(await firstValueFrom(service.loadServingMass(recipe))).toEqual(servingMassFromObservation(SERVING_WEIGHT));
+    });
+});
 
 describe('Recipe serving weight after recipe changes', () => {
     it('never joins the saved serving revision to a fresh mass or a cached mass from another revision', async () => {

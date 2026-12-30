@@ -25,6 +25,26 @@ describe('RecipeStepFormManager expansion', () => {
         expect(manager.expandedSteps().size).toBe(0);
     });
 
+    it('reassigns an ingredient exactly once and keeps it when the first step is removed', () => {
+        const state = createStepState();
+        const manager = createManager(state);
+        manager.addStep();
+        manager.addStep();
+        manager.addIngredientToStep(1);
+        manager.patchIngredient({ stepIndex: 1, ingredientIndex: 0 }, { textName: 'Salt', amountText: 'a pinch' });
+        const salt = state.steps[1]?.ingredients[0];
+
+        expect(manager.assignIngredient({ stepIndex: 1, ingredientIndex: 0 }, 0)).toBe(true);
+        expect(state.steps[0]?.ingredients[0]).toBe(salt);
+        expect(state.steps[1]?.ingredients).toEqual([]);
+        expect(manager.assignIngredient({ stepIndex: 1, ingredientIndex: 0 }, 0)).toBe(false);
+        manager.removeStep(0);
+        expect(state.steps).toHaveLength(1);
+        expect(state.steps[0]?.ingredients).toEqual([salt]);
+        manager.removeStep(0);
+        expect(state.steps).toHaveLength(1);
+    });
+
     it('adds and removes steps while keeping expanded indexes aligned', () => {
         const state = createStepState();
         const manager = createManager(state);
@@ -78,7 +98,7 @@ describe('RecipeStepFormManager', () => {
         manager.populateRecipeSteps(createRecipe());
 
         expect(state.steps).toHaveLength(2);
-        expect([...manager.expandedSteps()]).toEqual([0]);
+        expect(manager.expandedSteps().size).toBe(0);
         expect(state.steps[0]?.ingredients[0]?.foodName).toBe('Unknown 1');
         expect(state.steps[1]?.ingredients[0]?.foodName).toBe('Flour');
     });
@@ -97,6 +117,7 @@ describe('RecipeStepFormManager', () => {
         const state = createStepState();
         const manager = createManager(state);
         manager.populateRecipeSteps(createRecipe());
+        manager.toggleStepExpanded(0);
         expect([...manager.expandedSteps()]).toEqual([0]);
 
         manager.toggleStepExpanded(1);

@@ -1,17 +1,12 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { type Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { stubScrollIntoView } from '../../../../../../testing/dom-testing';
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { ImageUploadFacade } from '../../../../../shared/lib/image-upload.facade';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
-import { MeasurementUnit, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
-import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import type { StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import { createRecipeIngredientValue, createRecipeStepValue } from '../recipe-manage-lib/recipe-manage-form.mapper';
 import { RecipeStepCardComponent, type RecipeStepCardState } from './recipe-step-card';
@@ -41,107 +36,6 @@ describe('RecipeStepCardComponent', () => {
         component['toggleStepTitleEdit']();
 
         expect(titleChanges).toContain('Cook rice');
-    });
-
-    it('builds ingredient row metadata from ingredient form state', () => {
-        const { component } = setupComponent(
-            createRecipeStepValue({
-                title: null,
-                imageUrl: null,
-                description: '',
-                ingredients: [
-                    {
-                        food: {
-                            id: entityId<'product'>('product-1'),
-                            name: 'Rice',
-                            baseUnit: MeasurementUnit.G,
-                            baseAmount: 100,
-                            defaultPortionAmount: 100,
-                            productType: ProductType.Grain,
-                            caloriesPerBase: 100,
-                            proteinsPerBase: 2,
-                            fatsPerBase: 1,
-                            carbsPerBase: 20,
-                            fiberPerBase: 1,
-                            alcoholPerBase: 0,
-                            usageCount: 0,
-                            visibility: ProductVisibility.Private,
-                            createdAt: new Date('2026-01-01T00:00:00Z'),
-                            isOwnedByCurrentUser: true,
-                            qualityScore: 50,
-                            qualityGrade: 'yellow',
-                        },
-                        productId: 'product-1',
-                        foodName: 'Rice',
-                        amount: 100,
-                        nestedRecipe: null,
-                        nestedRecipeId: null,
-                        nestedRecipeName: null,
-                    },
-                ],
-            }),
-        );
-
-        expect(component['ingredientRows']()[0]).toEqual(
-            expect.objectContaining({
-                prefixIcon: 'restaurant',
-                amountLabel: 'RECIPE_MANAGE.INGREDIENT_AMOUNT',
-                itemType: 'Product',
-                amountUnit: 'PRODUCT_AMOUNT_UNITS_SHORT.G',
-                selected: true,
-            }),
-        );
-    });
-});
-
-describe('Recipe ingredient selection', () => {
-    it('restores only the second row when the requested ingredient kind has not been committed', () => {
-        stubScrollIntoView();
-        const ingredients = [createRecipeIngredientValue({ textName: 'Black pepper' }), createRecipeIngredientValue()];
-        const { component, fixture } = setupComponent(createRecipeStepValue({ title: null, imageUrl: null, description: '', ingredients }));
-        const host = fixture.nativeElement as HTMLElement;
-        const selected = vi.fn();
-        component.selectProduct.subscribe(selected);
-        const controls = [...host.querySelectorAll<HTMLButtonElement>('button[aria-label="RECIPE_MANAGE.INGREDIENT_TYPE"]')];
-        const first = controls.at(0);
-        const second = controls.at(1);
-        if (first === undefined || second === undefined) {
-            throw new Error('Expected two rendered ingredient kind controls');
-        }
-
-        for (let attempt = 0; attempt < 2; attempt++) {
-            second.click();
-            fixture.detectChanges();
-            const recipe = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(
-                option => option.textContent.trim() === 'MEAL_MANAGE.ITEM_TYPE_OPTIONS.Recipe',
-            );
-            if (recipe === undefined) {
-                throw new Error('Expected the rendered recipe ingredient option');
-            }
-            recipe.click();
-            fixture.detectChanges();
-
-            expect(first.textContent.trim()).toBe('RECIPE_MANAGE.TEXT_INGREDIENT');
-            expect(second.textContent.trim()).toBe('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Product');
-        }
-        expect(selected.mock.calls).toEqual([[{ ingredientIndex: 1, itemType: 'Recipe' }], [{ ingredientIndex: 1, itemType: 'Recipe' }]]);
-    });
-
-    it('emits ingredient selection with requested item type', () => {
-        const { component, fixture } = setupComponent();
-        const select = fixture.debugElement.query(By.directive(FdUiSelectComponent)).componentInstance as FdUiSelectComponent<string>;
-        const selections: Array<{ ingredientIndex: number; itemType: string }> = [];
-        component['selectProduct'].subscribe(event => {
-            selections.push(event);
-        });
-
-        select.value.set('Recipe');
-        component['onProductSelectClick'](0, 'Product');
-
-        expect(selections).toEqual([
-            { ingredientIndex: 0, itemType: 'Recipe' },
-            { ingredientIndex: 0, itemType: 'Product' },
-        ]);
     });
 });
 
@@ -213,30 +107,6 @@ function createStepCardState(step: StepFormValues): RecipeStepCardState {
 }
 
 describe('RecipeStepCardComponent editing boundaries', () => {
-    it.each([
-        ['', null],
-        ['  ', null],
-        ['12.5', FRACTIONAL_AMOUNT],
-        ['bad', null],
-        ['Infinity', null],
-        ['0', 0],
-    ])('normalizes ingredient amount %s', (value, expected) => {
-        const { component } = setupComponent();
-        const changed = vi.fn();
-        component.ingredientAmountChange.subscribe(changed);
-        component['onIngredientAmountInput'](0, value);
-        expect(changed).toHaveBeenCalledExactlyOnceWith({ ingredientIndex: 0, amount: expected });
-    });
-
-    it('ignores input for an ingredient that no longer exists', () => {
-        const { component } = setupComponent();
-        const changed = vi.fn();
-        component.ingredientAmountChange.subscribe(changed);
-        component['onIngredientAmountInput'](-1, '10');
-        component['onIngredientAmountInput'](MISSING_INGREDIENT_INDEX, '10');
-        expect(changed).not.toHaveBeenCalled();
-    });
-
     it('commits a blank title on blur and exits editing', () => {
         const { component } = setupComponent(createRecipeStepValue({ title: '  ', imageUrl: null, description: '', ingredients: [] }));
         const changed = vi.fn();
@@ -247,7 +117,7 @@ describe('RecipeStepCardComponent editing boundaries', () => {
         expect(component['isStepTitleEditing']()).toBe(false);
     });
 
-    it('wires the rendered expand and remove controls and protects the first step', () => {
+    it('protects a sole step and lets the user remove the first step when another follows it', () => {
         const { component, fixture } = setupComponent();
         const toggle = vi.fn();
         const remove = vi.fn();
@@ -262,20 +132,20 @@ describe('RecipeStepCardComponent editing boundaries', () => {
         const removeButton = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(button =>
             button.textContent.includes('RECIPE_MANAGE.REMOVE_STEP'),
         );
-        expect(removeButton).toBeDefined();
-        expect(removeButton?.disabled).toBe(true);
+        if (removeButton === undefined) {
+            throw new Error('Expected the step removal action');
+        }
+        expect(removeButton.disabled).toBe(true);
+        removeButton.click();
         expect(toggle).toHaveBeenCalledTimes(1);
         expect(remove).not.toHaveBeenCalled();
-        fixture.componentRef.setInput('stepIndex', 1);
+        fixture.componentRef.setInput('canMoveDown', true);
         fixture.detectChanges();
-        expect(removeButton?.disabled).toBe(false);
-        removeButton?.click();
+        expect(removeButton.disabled).toBe(false);
+        removeButton.click();
         expect(remove).toHaveBeenCalledTimes(1);
     });
 });
-
-const FRACTIONAL_AMOUNT = 12.5;
-const MISSING_INGREDIENT_INDEX = 10;
 
 describe('RecipeStepCardComponent gallery', () => {
     it('emits all photos in the selected cover order and preserves upload state', () => {
@@ -296,28 +166,6 @@ describe('RecipeStepCardComponent gallery', () => {
 });
 
 describe('Recipe step presentation', () => {
-    it('renders editable text ingredients and emits free-form amounts', () => {
-        const { component, fixture } = setupComponent({
-            ...createRecipeStepValue(),
-            ingredients: [createRecipeIngredientValue({ textName: 'Salt', amountText: 'to taste' })],
-        });
-        const changed = vi.fn();
-        component.ingredientTextChange.subscribe(changed);
-        expect(requiredItem(component['ingredientRows'](), 0).itemType).toBe('Text');
-        expect((fixture.nativeElement as HTMLElement).querySelector('input[type="number"]')).toBeNull();
-        component['onIngredientTextInput'](0, 'amountText', 'a pinch');
-        expect(changed).toHaveBeenCalledWith({ ingredientIndex: 0, field: 'amountText', value: 'a pinch' });
-    });
-    it('shows servings for a nested recipe and no unit before selection', () => {
-        const { component, fixture } = setupComponent();
-        expect(requiredItem(component['ingredientRows'](), 0).amountUnit).toBeUndefined();
-        const state = component.step();
-        fixture.componentRef.setInput('step', { ...state, ingredients: [{ ...state.ingredients[0], nestedRecipeId: 'nested-1' }] });
-        fixture.detectChanges();
-        expect(requiredItem(component['ingredientRows'](), 0).amountUnit).toBe('RECIPE_MANAGE.STEP_SERVINGS_UNIT');
-        expect(requiredItem(component['ingredientRows'](), 0).selected).toBe(true);
-    });
-
     it('marks an empty description in the collapsed summary', () => {
         const { component, fixture } = setupComponent();
         fixture.componentRef.setInput('isExpanded', false);

@@ -24,6 +24,55 @@ function getRemoveMenuButton(): HTMLButtonElement | undefined {
     return getPhotoMenuButton('IMAGE_UPLOAD_FIELD.REMOVE');
 }
 
+describe('ImageGalleryEditorComponent empty photo tile', () => {
+    it('uses the short label only on request and keeps the keyboard picker and saved URLs intact', () => {
+        TestBed.configureTestingModule({
+            imports: [ImageGalleryEditorComponent],
+            providers: [
+                provideTranslateTesting(),
+                provideRouter([]),
+                { provide: ImageUploadFacade, useValue: { upload: vi.fn() } },
+                { provide: FrontendLoggerService, useValue: { warn: vi.fn() } },
+            ],
+        });
+        const fixture = TestBed.createComponent(ImageGalleryEditorComponent);
+        fixture.componentRef.setInput('photos', []);
+        fixture.componentRef.setInput('compact', true);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const zone = requiredItem(host.querySelectorAll<HTMLElement>('.image-upload-field__dropzone'), 0);
+        const picker = requiredItem(host.querySelectorAll<HTMLInputElement>('input[type="file"]'), 0);
+        expect(zone.textContent).toContain('PRODUCT_AI_DIALOG.IMAGE_DESCRIPTION');
+
+        fixture.componentRef.setInput('tile', true);
+        fixture.detectChanges();
+        expect(zone.querySelector('fd-ui-icon')?.textContent).toContain('add_a_photo');
+        expect(zone.textContent).toContain('PRODUCT_AI_DIALOG.PHOTO');
+        expect(zone.textContent).not.toContain('PRODUCT_AI_DIALOG.IMAGE_DESCRIPTION');
+        expect(zone.textContent).not.toContain('PRODUCT_AI_DIALOG.DROP_PHOTOS');
+        expect(zone.getAttribute('aria-label')).toBe('PRODUCT_AI_DIALOG.ADD_PHOTOS');
+        expect(zone.getAttribute('aria-description')).toBe('PRODUCT_AI_DIALOG.IMAGE_DESCRIPTION');
+        expect(zone.tabIndex).toBe(0);
+        const activated = vi.fn();
+        picker.addEventListener('click', activated);
+        zone.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(activated).toHaveBeenCalledOnce();
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+        zone.click();
+        expect(activated).toHaveBeenCalledOnce();
+
+        const photo = imageSelection('https://example.com/photo.jpg', null);
+        fixture.componentRef.setInput('photos', [photo]);
+        fixture.detectChanges();
+        expect(zone.getAttribute('aria-hidden')).toBe('true');
+        expect(host.querySelector('.recognition-photos__preview img')?.getAttribute('src')).toBe(photo.url);
+        fixture.componentRef.setInput('photos', []);
+        fixture.detectChanges();
+        expect(zone.querySelector('fd-ui-icon')?.textContent).toContain('add_a_photo');
+    });
+});
+
 describe('ImageGalleryEditorComponent upload errors', () => {
     it('shows an invalid file and fills the last gallery slot after choosing one valid photo', async () => {
         const uploadResult = new Subject<ImageSelection>();

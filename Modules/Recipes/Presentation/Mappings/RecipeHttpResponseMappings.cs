@@ -44,6 +44,7 @@ public static class RecipeHttpResponseMappings {
                 model.FavoriteRecipeId
             ) {
                 LanguageConfirmed = model.LanguageConfirmed,
+                CookedWeightGrams = model.CookedWeightGrams,
                 Language = model.Language,
                 Revision = model.Revision,
                 ServingRevision = model.ServingRevision,

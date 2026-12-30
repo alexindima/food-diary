@@ -22,13 +22,14 @@ internal static class RecipeUpdateApplier {
             clearPrepTime: command.ClearPrepTime,
             clearCookTime: command.ClearCookTime);
 
+        if (command.CookedWeightGrams.HasValue || command.ClearCookedWeightGrams) {
+            recipe.SetCookedWeight(command.CookedWeightGrams);
+        }
+
         if (command.Language is not null) { recipe.ChangeLanguage(command.Language); }
 
         if (command.LanguageConfirmed is { } confirmed) {
             recipe.SetLanguageConfirmation(confirmed);
-        }
-        if (values.Visibility.HasValue) {
-            recipe.ChangeVisibility(values.Visibility.Value);
         }
     }
 }

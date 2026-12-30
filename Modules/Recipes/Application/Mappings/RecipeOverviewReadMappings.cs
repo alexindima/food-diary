@@ -44,6 +44,7 @@ public static class RecipeOverviewReadMappings {
             favoriteRecipeId) {
             ServingRevision = recipe.ServingRevision,
             LanguageConfirmed = recipe.LanguageConfirmed,
+            CookedWeightGrams = recipe.CookedWeightGrams,
             Language = recipe.Language,
             MissingIngredientCount = recipe.MissingIngredientCount,
             UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),

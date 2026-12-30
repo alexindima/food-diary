@@ -14,7 +14,8 @@
         [attr.role]="appearance() === 'hidden' ? null : 'button'"
         [attr.tabindex]="appearance() === 'hidden' ? -1 : 0"
         [attr.aria-hidden]="appearance() === 'hidden' ? true : null"
-        [attr.aria-label]="'IMAGE_UPLOAD_FIELD.SELECT_FILE' | translate"
+        [attr.aria-label]="appearance() === 'photo-tile' ? selectText() || label() : ('IMAGE_UPLOAD_FIELD.SELECT_FILE' | translate)"
+        [attr.aria-description]="appearance() === 'photo-tile' ? description() : null"
         [attr.aria-disabled]="disabled() || isUploading()"
         [attr.aria-busy]="isUploading()"
         [attr.aria-describedby]="error() ? errorId : null"
@@ -59,6 +60,11 @@
                     [ariaLabel]="'IMAGE_UPLOAD_FIELD.REMOVE' | translate"
                     (click)="onDeleteClick($event)"
                 />
+            </div>
+        } @else if (appearance() === 'photo-tile') {
+            <div class="image-upload-field__photo fd-stack fd-align-center fd-gap-xxs fd-ui-caption-strong" aria-hidden="true">
+                <fd-ui-icon name="add_a_photo" size="lg" />
+                {{ label() }}
             </div>
         } @else {
             <div class="image-upload-field__placeholder fd-gap-xxs">

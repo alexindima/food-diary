@@ -1,0 +1,104 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+dl,
+dd,
+p {
+    margin: 0;
+}
+
+.nutrition-summary {
+    font-variant-numeric: tabular-nums;
+
+    // The shared pie chart has a 148px minimum and no two-line value slot.
+    &__ring {
+        width: min(42%, 8rem);
+        flex-shrink: 0;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: var(--fd-radius-pill);
+        background: conic-gradient(
+            var(--fd-color-nutrition-plot-proteins) calc(var(--protein) * 1turn),
+            var(--fd-color-nutrition-plot-fats) 0 calc(var(--fat) * 1turn),
+            var(--fd-color-nutrition-plot-carbs) 0 calc(var(--carb) * 1turn),
+            var(--fd-color-nutrition-alcohol) 0
+        );
+
+        &--empty {
+            background: var(--fd-bg-muted-tint-strong);
+        }
+    }
+
+    &__center {
+        width: 82%;
+        aspect-ratio: 1;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        border-radius: inherit;
+        background: var(--fd-bg-surface);
+        overflow-wrap: anywhere;
+        text-align: center;
+
+        .compact {
+            font-size: var(--fd-text-body-sm-size);
+            line-height: var(--fd-text-body-sm-line-height);
+        }
+    }
+
+    &__legend {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+dt::before {
+    content: '';
+    flex-shrink: 0;
+    width: var(--fd-space-sm);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-xs);
+    background: var(--nutrient-color);
+}
+
+dt[data-nutrient='PROTEINS'] {
+    --nutrient-color: var(--fd-color-nutrition-plot-proteins);
+}
+dt[data-nutrient='FATS'] {
+    --nutrient-color: var(--fd-color-nutrition-plot-fats);
+}
+dt[data-nutrient='CARBS'] {
+    --nutrient-color: var(--fd-color-nutrition-plot-carbs);
+}
+dt[data-nutrient='FIBER'] {
+    --nutrient-color: var(--fd-color-nutrition-plot-fiber);
+}
+dt[data-nutrient='ALCOHOL'] {
+    --nutrient-color: var(--fd-color-nutrition-alcohol);
+}
+
+dd {
+    flex-shrink: 0;
+    max-width: 52%;
+    text-align: end;
+}
+
+@container (max-width: 18rem) {
+    .nutrition-summary {
+        gap: var(--fd-space-sm);
+    }
+
+    .nutrition-summary__center strong {
+        font-size: var(--fd-text-metric-md-size);
+        line-height: var(--fd-text-metric-md-line-height);
+    }
+
+    dt,
+    dd {
+        font-size: var(--fd-text-caption-size);
+    }
+}

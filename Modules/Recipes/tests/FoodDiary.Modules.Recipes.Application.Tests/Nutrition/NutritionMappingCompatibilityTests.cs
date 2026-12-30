@@ -28,6 +28,30 @@ public sealed class NutritionMappingCompatibilityTests {
     }
 
     [Fact]
+    public void ServingRevision_UsesCookedWeightEvenWithUnmeasurableIngredientsAndResetsOnClear() {
+        var owner = UserId.New();
+        var recipe = Recipe.Create(owner, "Stew", servings: 2, cookedWeightGrams: 330.5);
+        recipe.SetManualNutrition(500, 10, 20, 70, 0, 0);
+        RecipeStep step = recipe.AddStep(1, "Mix");
+        step.AddTextIngredient("Salt", "A pinch");
+        string measured = recipe.GetServingRevision(owner);
+        string original = recipe.GetEditRevision();
+        Assert.Multiple(
+            () => Assert.Equal(measured, recipe.ToModel(0, isOwnedByCurrentUser: true).ServingRevision),
+            () => Assert.Equal(measured, TestRecipeOverview.From(recipe, owner).ServingRevision));
+
+        recipe.SetCookedWeight(250);
+        Assert.NotEqual(measured, recipe.GetServingRevision(owner), StringComparer.Ordinal);
+        Assert.NotEqual(original, recipe.GetEditRevision(), StringComparer.Ordinal);
+        recipe.SetCookedWeight(grams: null);
+        string unmeasured = recipe.GetServingRevision(owner);
+        Assert.NotEqual(measured, unmeasured, StringComparer.Ordinal);
+        Assert.Equal(unmeasured, TestRecipeOverview.From(recipe, owner).ServingRevision);
+        recipe.SetCookedWeight(330.5);
+        Assert.Equal(measured, recipe.GetServingRevision(owner));
+    }
+
+    [Fact]
     public void ServingRevision_RequiresCompleteGramMassAndIgnoresUnrelatedEdits() {
         var owner = UserId.New();
         var recipe = Recipe.Create(owner, "Soup", servings: 4);

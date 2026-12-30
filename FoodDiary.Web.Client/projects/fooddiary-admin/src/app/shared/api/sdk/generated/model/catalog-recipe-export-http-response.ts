@@ -13,6 +13,7 @@ export interface CatalogRecipeExportHttpResponse {
     calculateNutritionAutomatically?: boolean;
     category?: string | null;
     cookTime?: number | null;
+    cookedWeightGrams?: number | null;
     description?: string | null;
     id?: string;
     imageUrl?: string | null;

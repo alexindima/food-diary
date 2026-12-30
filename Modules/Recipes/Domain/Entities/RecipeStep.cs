@@ -40,6 +40,18 @@ public sealed class RecipeStep : Entity<RecipeStepId> {
     private RecipeStep() {
     }
 
+    internal static RecipeStep CreateIngredientGroup(RecipeId recipeId) {
+        EnsureRecipeId(recipeId);
+        var group = new RecipeStep {
+            Id = RecipeStepId.New(),
+            RecipeId = recipeId,
+            StepNumber = 1,
+            Instruction = string.Empty,
+        };
+        group.SetCreated();
+        return group;
+    }
+
     internal static RecipeStep Create(
         RecipeId recipeId,
         int stepNumber,
@@ -67,7 +79,7 @@ public sealed class RecipeStep : Entity<RecipeStepId> {
     public void Update(string instruction, string? title = null, string? imageUrl = null, ImageAssetId? imageAssetId = null) {
         var content = RecipeStepContentState.Create(instruction, title, imageUrl, imageAssetId);
 
-        if (GetContentState() == content) {
+        if (Instruction.Length > 0 && GetContentState() == content) {
             return;
         }
 

@@ -36,7 +36,12 @@ public static class RecipeHttpMappings {
                 ManualCarbs: request.ManualCarbs,
                 ManualFiber: request.ManualFiber,
                 ManualAlcohol: request.ManualAlcohol,
-                Steps: MapSteps(request.Steps)) { LanguageConfirmed = request.LanguageConfirmed, Language = request.Language, ImageAssetIds = request.ImageAssetIds };
+                Steps: MapSteps(request.Steps)) {
+                CookedWeightGrams = request.CookedWeightGrams,
+                LanguageConfirmed = request.LanguageConfirmed,
+                Language = request.Language,
+                ImageAssetIds = request.ImageAssetIds,
+            };
         }
     }
 
@@ -71,6 +76,8 @@ public static class RecipeHttpMappings {
                 ExpectedRevision = expectedRevision,
                 ClearPrepTime = request.ClearPrepTime,
                 ClearCookTime = request.ClearCookTime,
+                CookedWeightGrams = request.CookedWeightGrams,
+                ClearCookedWeightGrams = request.ClearCookedWeightGrams,
                 LanguageConfirmed = request.LanguageConfirmed,
                 Language = request.Language,
                 ImageAssetIds = request.ImageAssetIds,

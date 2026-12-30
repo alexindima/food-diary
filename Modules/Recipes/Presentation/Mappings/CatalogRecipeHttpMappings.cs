@@ -18,7 +18,7 @@ public static class CatalogRecipeHttpMappings {
                 request.LanguageConfirmed, request.CalculateNutritionAutomatically,
                 request.ManualCalories, request.ManualProteins, request.ManualFats,
                 request.ManualCarbs, request.ManualFiber, request.ManualAlcohol,
-                request.Steps?.Select(step => step is null ? null! : step.ToInput()).ToList()!), preview);
+                request.Steps?.Select(step => step is null ? null! : step.ToInput()).ToList()!) { CookedWeightGrams = request.CookedWeightGrams }, preview);
     }
 
     extension(CatalogRecipeModel model) {
@@ -28,7 +28,7 @@ public static class CatalogRecipeHttpMappings {
                 model.LanguageConfirmed, model.CalculateNutritionAutomatically,
                 model.ManualCalories, model.ManualProteins, model.ManualFats,
                 model.ManualCarbs, model.ManualFiber, model.ManualAlcohol,
-                model.Steps.Select(step => step.ToHttpResponse()).ToList());
+                model.Steps.Select(step => step.ToHttpResponse()).ToList()) { CookedWeightGrams = model.CookedWeightGrams };
     }
 
     extension(CatalogRecipeImportResult result) {

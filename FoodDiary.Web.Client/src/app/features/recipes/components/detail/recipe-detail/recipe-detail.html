@@ -41,14 +41,19 @@
                 <div class="recipe-detail__plate" aria-hidden="true" [style.background-image]="illustration"></div>
             }
         </fd-recipe-detail-summary>
-        <fd-ui-segmented-toggle
-            appearance="soft"
-            [fullWidth]="true"
-            [stackOnNarrow]="false"
-            [ariaLabel]="recipe.name"
-            [options]="tabs"
-            [(selectedValue)]="activeTab"
-        />
+        @if (cookingRecipe) {
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                [fullWidth]="true"
+                [stackOnNarrow]="false"
+                [ariaLabel]="recipe.name"
+                [options]="tabs"
+                [(selectedValue)]="activeTab"
+            />
+            <section [hidden]="activeTab() !== 'cook'" [attr.aria-label]="'RECIPE_DETAIL.TABS.COOK' | translate">
+                <fd-recipe-cooking-checklist [recipe]="cookingRecipe" [servings]="servings()" />
+            </section>
+        }
         <section [hidden]="activeTab() !== 'summary'" [attr.aria-label]="'RECIPE_DETAIL.SUMMARY.INGREDIENTS' | translate">
             <fd-recipe-detail-ingredient-preview
                 [ingredients]="viewModel().ingredientPreview"
@@ -57,9 +62,6 @@
                 [(servings)]="servings"
                 [(atHome)]="atHome"
             />
-        </section>
-        <section [hidden]="activeTab() !== 'cook'" [attr.aria-label]="'RECIPE_DETAIL.TABS.COOK' | translate">
-            <fd-recipe-cooking-checklist [recipe]="recipe" [servings]="servings()" />
         </section>
         <span role="status" class="fd-ui-caption" [hidden]="!shoppingNotice()">{{
             shoppingNotice() | translate: { name: shopping.target()?.name }

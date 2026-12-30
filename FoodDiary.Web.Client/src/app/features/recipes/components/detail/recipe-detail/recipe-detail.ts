@@ -120,7 +120,8 @@ export class RecipeDetailComponent {
         { value: 'summary', labelKey: 'RECIPE_DETAIL.SUMMARY.INGREDIENTS' },
         { value: 'cook', labelKey: 'RECIPE_DETAIL.TABS.COOK' },
     ];
-    protected readonly activeTab = signal(this.recipe.openCooking === true ? 'cook' : 'summary');
+    protected readonly cookingRecipe = recipeForCooking(this.recipe);
+    protected readonly activeTab = signal(this.cookingRecipe !== null && this.recipe.openCooking === true ? 'cook' : 'summary');
     protected readonly canModify = this.recipe.isOwnedByCurrentUser && this.recipe.usageCount === 0;
     protected readonly warningMessage = this.recipe.isOwnedByCurrentUser
         ? 'RECIPE_DETAIL.WARNING_IN_USE'
@@ -167,4 +168,24 @@ export class RecipeDetailComponent {
     protected toggleFavorite(): void {
         this.recipeDetailFacade.toggleFavorite(this.recipe);
     }
+}
+
+function recipeForCooking(recipe: Recipe): Recipe | null {
+    // A private recipe may store its ingredients as a group before the instructions.
+    const steps = recipe.steps.filter(
+        step =>
+            step.instruction.trim().length > 0 ||
+            (step.title?.trim().length ?? 0) > 0 ||
+            recipePhotoSources(step, recipeUsesOwnerImagePreviews(recipe)).length > 0,
+    );
+    if (steps.length === 0) {
+        return null;
+    }
+    if (steps.length === recipe.steps.length) {
+        return recipe;
+    }
+    return {
+        ...recipe,
+        steps: steps.sort((a, b) => a.stepNumber - b.stepNumber).map((step, index) => ({ ...step, stepNumber: index + 1 })),
+    };
 }

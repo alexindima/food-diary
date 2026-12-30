@@ -55,6 +55,7 @@ export function recipeLookupFromSdk(response: RecipeHttpResponse): RecipeLookup 
     return {
         id: entityId<'recipe'>(value.id),
         servings: value.servings,
+        cookedWeightGrams: value.cookedWeightGrams,
         servingRevision: value.servingRevision,
         steps: value.steps.map(step => ({
             ingredients: requireSdkFields(step, ['ingredients']).ingredients.map(ingredient => ({

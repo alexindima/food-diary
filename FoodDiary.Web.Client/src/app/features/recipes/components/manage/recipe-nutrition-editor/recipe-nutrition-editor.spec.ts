@@ -1,10 +1,12 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, max, min } from '@angular/forms/signals';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { MANUAL_NUTRITION_MAX_CALORIES, MANUAL_NUTRITION_MAX_NUTRIENT } from '../../../../../shared/lib/nutrition.constants';
 import type { NutritionMode, RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
@@ -118,7 +120,7 @@ describe('RecipeNutritionEditorComponent', () => {
         expect(component['nutritionFieldErrors']().proteins).toContain('FORM_ERRORS.INVALID_MAX_AMOUNT');
     });
 
-    it('should emit nutrition mode changes from the segmented control output', async () => {
+    it('should emit nutrition calculation mode changes', async () => {
         const { component } = await setupComponentAsync();
         let nextMode: string | null = null;
         component['nutritionModeChange'].subscribe(value => {
@@ -131,10 +133,76 @@ describe('RecipeNutritionEditorComponent', () => {
     });
 });
 
+describe('Recipe nutrition preview', () => {
+    it('scales total nutrition by servings and cooked yield without mutating the edited totals', async () => {
+        const { formModel, fixture } = await setupComponentAsync();
+        const total = 619;
+        const weight = 420;
+        const proteins = 60;
+        const scaleOptions = 3;
+        formModel.update(value => ({ ...value, servings: 2, manualCalories: total, manualProteins: proteins, manualFiber: 3 }));
+        fixture.componentRef.setInput('cookedWeightGrams', weight);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('fd-nutrition-editor')).toBeNull();
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe('310');
+        expect(root.querySelector('dd')?.textContent).toContain('30 ');
+        const controls = root.querySelectorAll<HTMLButtonElement>('fd-recipe-nutrition-breakdown button');
+        expect(controls).toHaveLength(scaleOptions);
+        requiredItem(controls, 1).click();
+        fixture.detectChanges();
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe('147');
+        fixture.componentRef.setInput('cookedWeightGrams', weight / 2);
+        fixture.detectChanges();
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe('295');
+        requiredItem(controls, 2).click();
+        fixture.detectChanges();
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe(String(total));
+        expect(formModel().manualCalories).toBe(total);
+        expect(formModel().manualProteins).toBe(proteins);
+    });
+
+    it('explains a missing cooked weight instead of estimating it from ingredient mass', async () => {
+        const { fixture } = await setupComponentAsync('manual');
+        fixture.componentRef.setInput('preview', true);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('fd-nutrition-editor')).toBeNull();
+        expect(root.querySelector('fd-ui-menu')).toBeNull();
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('fd-recipe-nutrition-breakdown button'), 1).click();
+        fixture.detectChanges();
+        expect(root.textContent).toContain('RECIPE_MANAGE.NUTRITION_VIEW.WEIGHT_NEEDED');
+        expect(root.querySelector('.nutrition-summary')).toBeNull();
+        fixture.componentRef.setInput('cookedWeightGrams', 0);
+        fixture.detectChanges();
+        expect(root.textContent).toContain('RECIPE_MANAGE.NUTRITION_VIEW.WEIGHT_NEEDED');
+    });
+
+    it('distinguishes blank calories from an explicit zero and handles per-serving manual inputs', async () => {
+        const { fixture, formModel } = await setupComponentAsync('manual');
+        fixture.componentRef.setInput('nutritionScaleMode', 'portion');
+        const servings = 3;
+        const perServing = 120;
+        formModel.update(value => ({ ...value, servings, manualCalories: null, manualProteins: 20 }));
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe('—');
+        formModel.update(value => ({ ...value, manualCalories: 0 }));
+        fixture.detectChanges();
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe('0');
+        formModel.update(value => ({ ...value, manualCalories: perServing }));
+        fixture.detectChanges();
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe(String(perServing));
+        requiredItem(root.querySelectorAll<HTMLButtonElement>('fd-recipe-nutrition-breakdown button'), 2).click();
+        fixture.detectChanges();
+        expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe(String(perServing * servings));
+    });
+});
+
 async function setupComponentAsync(nutritionMode: NutritionMode = 'auto'): Promise<RecipeNutritionEditorSetup> {
     await TestBed.configureTestingModule({
         imports: [RecipeNutritionEditorComponent],
-        providers: [provideTranslateTesting()],
+        providers: [provideTranslateTesting(), provideRouter([])],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(RecipeNutritionEditorComponent);

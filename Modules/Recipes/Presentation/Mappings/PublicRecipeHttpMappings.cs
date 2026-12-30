@@ -21,6 +21,7 @@ public static class PublicRecipeHttpMappings {
         AlternateReason = recipe.Suggestion?.AlternateReason,
         AuthorName = recipe.AuthorName,
         UnknownNutrients = recipe.UnknownNutrients,
+        CookedWeightGrams = recipe.CookedWeightGrams,
         Language = recipe.Language,
         MissingIngredientNames = recipe.MissingIngredientNames,
     };

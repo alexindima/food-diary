@@ -7,6 +7,7 @@ import { assert, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { RecipeIngredientsComponent } from '../recipe-ingredients/recipe-ingredients';
 import type { StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import { createRecipeIngredientValue, createRecipeStepValue } from '../recipe-manage-lib/recipe-manage-form.mapper';
 import { RecipeStepCardComponent } from '../recipe-step-card/recipe-step-card';
@@ -102,6 +103,7 @@ function setupComponent(expandedSteps: ReadonlySet<number>): {
     const fixture = TestBed.createComponent(RecipeStepsListComponent);
     fixture.componentRef.setInput('steps', [createRecipeStepListItem(), createRecipeStepListItem()]);
     fixture.componentRef.setInput('expandedSteps', expandedSteps);
+    fixture.componentRef.setInput('section', 'steps');
     fixture.detectChanges();
 
     return { component: fixture.componentInstance, fixture };
@@ -177,6 +179,8 @@ function createRecipeStepListItem(step: StepFormValues = createRecipeStepValue()
             images: step.images,
             description: { value: step.description, error: null },
             ingredients: step.ingredients.map(ingredient => ({
+                textName: ingredient.textName,
+                amountText: ingredient.amountText,
                 amount: { value: ingredient.amount, error: null },
                 food: ingredient.food,
                 foodName: { value: ingredient.foodName, error: null },
@@ -194,10 +198,15 @@ describe('RecipeStepsListComponent child event wiring', () => {
         fixture.detectChanges();
         const blurred = vi.fn();
         component.fieldBlur.subscribe(blurred);
-        const step = requiredItem((fixture.nativeElement as HTMLElement).querySelectorAll('fd-recipe-step-card'), 1);
-
-        for (const selector of ['textarea', '.recipe-ingredient__name input', '.recipe-ingredient__amount input']) {
-            const field = step.querySelector(selector);
+        const host = fixture.nativeElement as HTMLElement;
+        for (const [section, selector] of [
+            ['steps', '[data-step="1"] textarea'],
+            ['ingredients', '[data-group="1"] .recipe-ingredient__name input'],
+            ['ingredients', '[data-group="1"] .recipe-ingredient__amount input'],
+        ] as const) {
+            fixture.componentRef.setInput('section', section);
+            fixture.detectChanges();
+            const field = host.querySelector(selector);
             if (!(field instanceof HTMLElement)) {
                 throw new Error(`Missing recipe step field ${selector}`);
             }
@@ -219,25 +228,24 @@ describe('RecipeStepsListComponent child event wiring', () => {
             fixture.debugElement.queryAll(By.directive(RecipeStepCardComponent)),
             1,
         ).injector.get(RecipeStepCardComponent);
+        const group = requiredItem(fixture.debugElement.queryAll(By.directive(RecipeIngredientsComponent)), 1).injector.get(
+            RecipeIngredientsComponent,
+        );
         const title = vi.fn();
         const description = vi.fn();
         const amount = vi.fn();
-        const added = vi.fn();
         const removed = vi.fn();
         component.stepTitleChange.subscribe(title);
         component.stepDescriptionChange.subscribe(description);
         component.ingredientAmountChange.subscribe(amount);
-        component.addIngredient.subscribe(added);
         component.removeStep.subscribe(removed);
         child.stepTitleChange.emit('Bake');
         child.stepDescriptionChange.emit('Bake until ready');
-        child.ingredientAmountChange.emit({ ingredientIndex: 0, amount: 25 });
-        child.addIngredient.emit();
+        group.ingredientAmountChange.emit({ ingredientIndex: 0, amount: 25 });
         child.removeStep.emit();
         expect(title).toHaveBeenCalledExactlyOnceWith({ stepIndex: 1, value: 'Bake' });
         expect(description).toHaveBeenCalledExactlyOnceWith({ stepIndex: 1, value: 'Bake until ready' });
         expect(amount).toHaveBeenCalledExactlyOnceWith({ stepIndex: 1, ingredientIndex: 0, amount: 25 });
-        expect(added).toHaveBeenCalledExactlyOnceWith(1);
         expect(removed).toHaveBeenCalledExactlyOnceWith(1);
     });
 
@@ -247,5 +255,75 @@ describe('RecipeStepsListComponent child event wiring', () => {
         component.stepDrop.subscribe(dropped);
         component['onStepDrop']({ previousIndex: 0, currentIndex: 0 });
         expect(dropped).not.toHaveBeenCalled();
+    });
+});
+
+describe('Recipe composition and step assignments', () => {
+    it('separates the picker from text entry and removes a newly added text ingredient at its own index', () => {
+        const { component, fixture } = setupComponent(new Set([0]));
+        const host = fixture.nativeElement as HTMLElement;
+        const rice = createRecipeIngredientValue({ textName: 'Rice' });
+        const salt = createRecipeIngredientValue({ textName: 'Salt' });
+        const step = { ...createRecipeStepValue(), ingredients: [rice] };
+        fixture.componentRef.setInput('section', 'ingredients');
+        fixture.componentRef.setInput('steps', [createRecipeStepListItem(step)]);
+        fixture.detectChanges();
+        const picked = vi.fn();
+        const added = vi.fn();
+        const removed = vi.fn();
+        component.pickIngredient.subscribe(picked);
+        component.addIngredient.subscribe(index => {
+            added(index);
+            fixture.componentRef.setInput('steps', [createRecipeStepListItem({ ...step, ingredients: [rice, salt] })]);
+        });
+        component.removeIngredient.subscribe(event => {
+            removed(event);
+            fixture.componentRef.setInput('steps', [createRecipeStepListItem(step)]);
+        });
+        const actions = host.querySelectorAll<HTMLButtonElement>('.add-actions button');
+        const names = (): string[] =>
+            [...host.querySelectorAll<HTMLInputElement>('.recipe-ingredient__name input')].map(input => input.value);
+        requiredItem(actions, 0).click();
+        expect(picked).toHaveBeenCalledOnce();
+        expect(added).not.toHaveBeenCalled();
+        requiredItem(actions, 1).click();
+        fixture.detectChanges();
+        expect(added).toHaveBeenCalledExactlyOnceWith(0);
+        expect(names()).toEqual(['Rice', 'Salt']);
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.recipe-ingredient button[aria-label="COMMON.DELETE"]'), 1).click();
+        fixture.detectChanges();
+        expect(removed).toHaveBeenCalledExactlyOnceWith({ stepIndex: 0, ingredientIndex: 1 });
+        expect(names()).toEqual(['Rice']);
+    });
+
+    it('offers only ingredients owned by another step and uses their new indexes after a reorder', () => {
+        const { component, fixture } = setupComponent(new Set([0, 1]));
+        const host = fixture.nativeElement as HTMLElement;
+        const first = createRecipeStepListItem({
+            ...createRecipeStepValue(),
+            ingredients: [createRecipeIngredientValue({ textName: 'Rice' })],
+        });
+        const second = createRecipeStepListItem({
+            ...createRecipeStepValue(),
+            ingredients: [createRecipeIngredientValue(), createRecipeIngredientValue({ textName: 'Salt' })],
+        });
+        fixture.componentRef.setInput('steps', [first, second]);
+        fixture.detectChanges();
+        const assign = vi.fn();
+        component.assign.subscribe(assign);
+        const riceCard = requiredItem(host.querySelectorAll('fd-recipe-step-card'), 0);
+        expect(riceCard.querySelector('.step-tag')?.textContent.trim()).toBe('Rice');
+        const actions = riceCard.querySelectorAll<HTMLButtonElement>('.recipe-step-card__tags button');
+        expect(actions).toHaveLength(1);
+        const addSalt = requiredItem(actions, 0);
+        expect(addSalt.textContent).toContain('Salt');
+        addSalt.click();
+        expect(assign).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stepIndex: 1, ingredientIndex: 1, target: 0 }));
+
+        fixture.componentRef.setInput('steps', [second, first]);
+        fixture.detectChanges();
+        expect(requiredItem(host.querySelectorAll('fd-recipe-step-card'), 1)).toBe(riceCard);
+        requiredItem(riceCard.querySelectorAll<HTMLButtonElement>('.recipe-step-card__tags button'), 0).click();
+        expect(assign).toHaveBeenLastCalledWith(expect.objectContaining({ stepIndex: 0, ingredientIndex: 1, target: 1 }));
     });
 });

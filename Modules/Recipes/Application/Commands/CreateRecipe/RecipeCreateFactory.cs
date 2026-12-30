@@ -16,5 +16,6 @@ internal static class RecipeCreateFactory {
             values.ImageAssetId,
             command.PrepTime,
             command.CookTime,
-            values.Visibility, importId: command.CatalogImportId is { } id ? new RecipeId(id) : null);
+            values.Visibility, importId: command.CatalogImportId is { } id ? new RecipeId(id) : null,
+            cookedWeightGrams: command.CookedWeightGrams);
 }

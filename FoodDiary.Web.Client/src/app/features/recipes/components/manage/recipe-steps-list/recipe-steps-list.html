@@ -1,65 +1,87 @@
-<div class="recipe-steps-list__block fd-stack fd-gap-sm">
-    <div class="recipe-steps-list__title fd-ui-overline">{{ 'RECIPE_MANAGE.STEPS_SECTION_TITLE' | translate }}</div>
-    <section class="recipe-steps-list__section fd-stack fd-gap-sm">
-        <div
-            #dragBoundary
-            class="recipe-steps-list__steps fd-stack fd-gap-sm"
-            cdkDropList
-            [cdkDropListData]="steps()"
-            (cdkDropListDropped)="onStepDrop($event)"
+<fd-ui-card class="composition" [class.inactive]="section() !== 'ingredients'">
+    <div class="head fd-row fd-gap-xs">
+        <fd-ui-icon name="restaurant" size="sm" />
+        <h2 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.INGREDIENTS' | translate }}</h2>
+        <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!hasIngredients() || energy() === null"
+            >{{ energy() | localizedNumber: language() : 0 : 0 }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span
         >
-            @for (step of steps(); track step.key) {
-                <div
-                    class="recipe-step"
-                    cdkDrag
-                    cdkDragLockAxis="y"
-                    [cdkDragDisabled]="$count <= 1 || uploadingSteps().size > 0"
-                    [cdkDragBoundary]="dragBoundary"
-                >
-                    <fd-recipe-step-card
-                        [step]="step.state"
-                        [busy]="uploadingSteps().size > 0"
-                        [stepIndex]="$index"
-                        [isExpanded]="expandedSteps().has($index)"
-                        [dragDisabled]="$count <= 1"
-                        [canMoveDown]="!$last"
-                        [focusActions]="focusRequest()?.index === $index && focusRequest()?.target === 'actions'"
-                        [focusDescription]="focusRequest()?.index === $index && focusRequest()?.target === 'description'"
-                        (focusHandled)="focusRequest.set(null)"
-                        (toggleExpanded)="onToggleStepExpanded($index)"
-                        (removeStep)="onRemoveStep($index)"
-                        (moveStep)="onMoveStep($index, $event)"
-                        (addIngredient)="onAddIngredient($index)"
-                        (removeIngredient)="onRemoveIngredient($index, $event)"
-                        (selectProduct)="onSelectProduct($index, $event)"
-                        (stepTitleChange)="onStepTitleChange($index, $event)"
-                        (stepPhotosChange)="stepPhotosChange.emit({ stepIndex: $index, value: $event })"
-                        (photosUploading)="onPhotosUploading($index, $event)"
-                        (fieldBlur)="fieldBlur.emit({ stepIndex: $index, ...$event })"
-                        (stepDescriptionChange)="onStepDescriptionChange($index, $event)"
-                        (ingredientTextChange)="
-                            ingredientTextChange.emit({
-                                stepIndex: $index,
-                                ingredientIndex: $event.ingredientIndex,
-                                field: $event.field,
-                                value: $event.value,
-                            })
-                        "
-                        (ingredientAmountChange)="onIngredientAmountChange($index, $event)"
-                    />
-                </div>
-            }
-        </div>
-        <fd-ui-button
-            type="button"
-            icon="add"
-            appearance="dashed"
-            class="recipe-steps-list__add-step"
-            variant="secondary"
-            fill="outline"
-            (click)="onAddStep()"
-        >
-            {{ 'RECIPE_MANAGE.ADD_STEP' | translate }}
-        </fd-ui-button>
-    </section>
-</div>
+    </div>
+    <div class="ingredients" [hidden]="!hasIngredients()">
+        @for (step of steps(); track step.key) {
+            <fd-recipe-ingredients
+                [step]="step.state"
+                [attr.data-group]="$index"
+                (fieldBlur)="fieldBlur.emit({ stepIndex: $index, ...$event })"
+                (removeIngredient)="onRemoveIngredient($index, $event)"
+                (selectProduct)="onSelectProduct($index, $event)"
+                (ingredientTextChange)="
+                    ingredientTextChange.emit({
+                        stepIndex: $index,
+                        ingredientIndex: $event.ingredientIndex,
+                        field: $event.field,
+                        value: $event.value,
+                    })
+                "
+                (ingredientAmountChange)="onIngredientAmountChange($index, $event)"
+            />
+        }
+    </div>
+    <div class="add-actions fd-row fd-wrap fd-gap-xs">
+        <fd-ui-button type="button" icon="add" variant="primary" fill="text" (click)="pickIngredient.emit()">{{
+            'RECIPE_MANAGE.ADD_INGREDIENT' | translate
+        }}</fd-ui-button>
+        <fd-ui-button type="button" icon="edit_note" variant="secondary" fill="text" (click)="onAddIngredient(0)">{{
+            'RECIPE_MANAGE.TEXT_INGREDIENT' | translate
+        }}</fd-ui-button>
+    </div>
+</fd-ui-card>
+<fd-ui-card class="instructions" [class.inactive]="section() !== 'steps'">
+    <div class="head fd-row fd-gap-xs">
+        <fd-ui-icon name="menu_book" size="sm" />
+        <h2 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.EDITOR.COOKING' | translate }}</h2>
+        <fd-ui-button type="button" icon="add" variant="primary" fill="text" (click)="onAddStep()">{{
+            'RECIPE_MANAGE.ADD_STEP' | translate
+        }}</fd-ui-button>
+    </div>
+    <div
+        #dragBoundary
+        class="recipe-steps-list__steps fd-stack fd-gap-sm"
+        cdkDropList
+        [cdkDropListData]="steps()"
+        (cdkDropListDropped)="onStepDrop($event)"
+    >
+        @for (step of steps(); track step.key) {
+            <div
+                class="recipe-step"
+                cdkDrag
+                cdkDragLockAxis="y"
+                [attr.data-step]="$index"
+                [cdkDragDisabled]="$count <= 1 || uploadingSteps().size > 0"
+                [cdkDragBoundary]="dragBoundary"
+            >
+                <fd-recipe-step-card
+                    [step]="step.state"
+                    [optional]="optional()"
+                    [choices]="choices()"
+                    [busy]="uploadingSteps().size > 0"
+                    [stepIndex]="$index"
+                    [isExpanded]="expandedSteps().has($index)"
+                    [dragDisabled]="$count <= 1"
+                    [canMoveDown]="!$last"
+                    [focusActions]="focusRequest()?.index === $index && focusRequest()?.target === 'actions'"
+                    [focusDescription]="focusRequest()?.index === $index && focusRequest()?.target === 'description'"
+                    (assign)="assign.emit({ ...$event, target: $index })"
+                    (focusHandled)="focusRequest.set(null)"
+                    (toggleExpanded)="onToggleStepExpanded($index)"
+                    (removeStep)="onRemoveStep($index)"
+                    (moveStep)="onMoveStep($index, $event)"
+                    (stepTitleChange)="onStepTitleChange($index, $event)"
+                    (stepPhotosChange)="stepPhotosChange.emit({ stepIndex: $index, value: $event })"
+                    (photosUploading)="onPhotosUploading($index, $event)"
+                    (fieldBlur)="fieldBlur.emit({ stepIndex: $index, ...$event })"
+                    (stepDescriptionChange)="onStepDescriptionChange($index, $event)"
+                />
+            </div>
+        }
+    </div>
+</fd-ui-card>

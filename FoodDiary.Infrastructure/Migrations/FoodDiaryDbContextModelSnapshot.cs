@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261229224627_PlanIndividualProducts";
+        public override string LastMigrationId => "20261229235959_AddRecipeCookedWeight";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -4495,6 +4495,9 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<int?>("CookTime")
                         .HasColumnType("integer");
 
+                    b.Property<double?>("CookedWeightGrams")
+                        .HasColumnType("double precision");
+
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -4619,6 +4622,8 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("Recipes", t =>
                         {
                             t.HasCheckConstraint("CK_Recipes_Category", "\"Category\" IN ('other', 'breakfast', 'soups', 'salads', 'main_courses', 'side_dishes', 'appetizers', 'sandwiches', 'pasta', 'baking', 'desserts', 'drinks', 'sauces', 'snacks', 'preserves')");
+
+                            t.HasCheckConstraint("CK_Recipes_CookedWeightGrams", "\"CookedWeightGrams\" BETWEEN 0.1 AND 1000000");
                         });
                 });
 

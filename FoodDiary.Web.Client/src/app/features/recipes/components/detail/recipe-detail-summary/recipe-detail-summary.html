@@ -9,6 +9,12 @@
             }
             <span>{{ countKey() | translate: { count: facts.ingredientCount } }}</span>
         </div>
+        @if (gramsPerServing(); as grams) {
+            <span class="fd-ui-body-sm">
+                1 {{ 'RECIPE_DETAIL.SUMMARY.SERVINGS_ONE' | translate }} ·
+                <strong>{{ grams | localizedNumber: locale() : 0 : 2 }} {{ 'GENERAL.UNITS.G' | translate }}</strong>
+            </span>
+        }
         @if (hasNutrition()) {
             <span class="fd-ui-caption"
                 ><strong class="recipe-summary__kcal">{{ facts.calories | localizedNumber: locale() : 0 : 0 }}</strong>

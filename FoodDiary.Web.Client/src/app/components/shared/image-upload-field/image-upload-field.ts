@@ -22,6 +22,7 @@ import type { FormValueControl } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, firstValueFrom, Subject, takeUntil } from 'rxjs';
 
@@ -69,7 +70,7 @@ type CropPreparation = {
 
 @Component({
     selector: 'fd-image-upload-field',
-    imports: [FdUiButtonComponent, TranslatePipe, FdUiHintDirective],
+    imports: [FdUiButtonComponent, FdUiIconComponent, TranslatePipe, FdUiHintDirective],
     templateUrl: './image-upload-field.html',
     styleUrl: './image-upload-field.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -114,7 +115,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     public readonly touched = model(false);
     public readonly disabled = input(false);
     public readonly fileSelectionLocked = input<() => boolean>((): boolean => false);
-    public readonly appearance = input<'default' | 'compact' | 'preview' | 'step' | 'tile' | 'hidden'>('default');
+    public readonly appearance = input<'default' | 'compact' | 'preview' | 'step' | 'tile' | 'photo-tile' | 'hidden'>('default');
 
     public readonly imageChanged = output<ImageSelection | null>();
     public readonly imagePreparationStarted = output<string>();

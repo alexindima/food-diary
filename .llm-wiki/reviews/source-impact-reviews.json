@@ -84,19 +84,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "6aabcec1ad74edaa5b1d1e3f9e23544d6aa1e140e268caf285190ff6fc58ae31",
-          "reviewReason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved."
+          "sha256": "d000723e397f9ef37b2e2866f8af33d6b04ff2c445fb076d0855dba05b6177c3",
+          "reviewReason": "The existing recipe editor and detail flow consume the optional cookedWeightGrams property. Both user and admin SDKs were regenerated from the API and checked against the export. The existing SDK generation and Angular integration instructions still apply."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "5f87971dc3d82b0446b48afbb8a81f557010b60cf41e78dc90aa32ada206647f",
-          "reviewReason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved."
+          "sha256": "4241f82d580e9b0256b7fa540e97adc0ff57e0b89efd3eb814629a5a39982394",
+          "reviewReason": "The existing recipe editor and detail flow consume the optional cookedWeightGrams property. Both user and admin SDKs were regenerated from the API and checked against the export. The existing SDK generation and Angular integration instructions still apply."
         }
       ],
-      "reason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved.",
+      "reason": "The existing recipe editor and detail flow consume the optional cookedWeightGrams property. Both user and admin SDKs were regenerated from the API and checked against the export. The existing SDK generation and Angular integration instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
-      "reviewedAtUtc": "2026-12-30T01:12:37.7466371Z"
+      "gitHead": "e3e3721fbc3831b99322e1c6b12e4f379ec04488",
+      "reviewedAtUtc": "2026-12-30T01:22:26.5617000Z"
     },
     {
       "pageId": "module.mail-services",
@@ -597,14 +597,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "59951a6cf23fdfee1d431ecd1d3c1c1fe066836ee664fe696068014e1e920b9f",
-          "reviewReason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved."
+          "sha256": "5674505ef64f793206ce9f5ee4a927332c0b48b406bcdd08659ffe4822cf4ed5",
+          "reviewReason": "The full snapshot adds optional cookedWeightGrams to six existing recipe models and clearCookedWeightGrams to the update request. Existing requests preserve the previous weight when both are omitted. No route or status changed. PostgreSQL round-trip tests and snapshot comparison passed. The comparison procedure is unchanged."
         }
       ],
-      "reason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved.",
+      "reason": "The full snapshot adds optional cookedWeightGrams to six existing recipe models and clearCookedWeightGrams to the update request. Existing requests preserve the previous weight when both are omitted. No route or status changed. PostgreSQL round-trip tests and snapshot comparison passed. The comparison procedure is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
-      "reviewedAtUtc": "2026-12-30T01:12:41.7810946Z"
+      "gitHead": "e3e3721fbc3831b99322e1c6b12e4f379ec04488",
+      "reviewedAtUtc": "2026-12-30T01:22:31.7686264Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

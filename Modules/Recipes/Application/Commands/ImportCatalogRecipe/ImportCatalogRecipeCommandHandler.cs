@@ -43,6 +43,7 @@ public sealed class ImportCatalogRecipeCommandHandler(
         var create = new CreateRecipeCommand(request.UserId, item.Name, item.Description, Comment: null, item.Category, item.ImageUrl, ImageAssetId: null,
             item.PrepTime, item.CookTime, item.Servings, Visibility: "Public", item.CalculateNutritionAutomatically, item.ManualCalories,
             item.ManualProteins, item.ManualFats, item.ManualCarbs, item.ManualFiber, item.ManualAlcohol, item.Steps) {
+            CookedWeightGrams = item.CookedWeightGrams,
             Language = item.Language,
             LanguageConfirmed = item.LanguageConfirmed,
             CatalogImportId = item.Id,

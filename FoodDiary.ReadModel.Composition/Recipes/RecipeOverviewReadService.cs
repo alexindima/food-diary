@@ -223,7 +223,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         query.AsNoTracking().Select(recipe => new RecipeOverviewReadRow(
             recipe.Id, recipe.UserId, context.Users.AsNoTracking().Where(user => user.Id == recipe.UserId).Select(user => user.FirstName).FirstOrDefault(), recipe.Language, recipe.LanguageConfirmed, recipe.Name, recipe.Description, recipe.Comment,
             recipe.Category, recipe.ImageUrl, recipe.ImageAssetId, recipe.PrepTime, recipe.CookTime,
-            recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
+            recipe.Servings, recipe.CookedWeightGrams, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
             recipe.TotalFiber, recipe.TotalAlcohol, recipe.IsNutritionAutoCalculated,
             recipe.ManualCalories, recipe.ManualProteins, recipe.ManualFats, recipe.ManualCarbs,
             recipe.ManualFiber, recipe.ManualAlcohol, recipe.Visibility,
@@ -273,6 +273,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                             PublicUnit = ingredient.PublicUnit,
                             TextName = ingredient.TextName,
                             AmountText = ingredient.AmountText,
+                            NestedRecipeTotalGrams = ingredient.NestedRecipe != null ? ingredient.NestedRecipe.CookedWeightGrams : null,
                             NestedRecipeMissingIngredientCount = ingredient.NestedRecipe != null ? ingredient.NestedRecipe.MissingIngredientCount : 0,
                         })
                         .ToList()) { Images = step.Images.OrderBy(image => image.Position).Select(image => new RecipeImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList() })
@@ -280,9 +281,9 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
 
     private async Task<IReadOnlyDictionary<Guid, double?>> ReadNestedMassesAsync(
         IEnumerable<RecipeOverviewReadRow> rows, UserId viewer, CancellationToken cancellationToken) {
-        // One batch for all accessible direct references, including multiple parents sharing a recipe.
+        // Only unweighed recipes need a second pass over their ingredients.
         RecipeId[] ids = [.. rows.SelectMany(row => row.Steps).SelectMany(step => step.Ingredients)
-            .Where(item => item.NestedRecipeIsAccessible && item.NestedRecipeId.HasValue)
+            .Where(item => item.NestedRecipeIsAccessible && item.NestedRecipeId.HasValue && item.NestedRecipeTotalGrams is null)
             .Select(item => new RecipeId(item.NestedRecipeId!.Value)).Distinct()];
         if (ids.Length == 0) {
             return new Dictionary<Guid, double?>();
@@ -352,6 +353,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             SanitizeSteps(row.Steps, nestedMasses)) {
             Suggestion = suggestion,
             AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(),
+            CookedWeightGrams = row.CookedWeightGrams,
             LanguageConfirmed = row.LanguageConfirmed,
             Language = row.Language,
             MissingIngredientCount = row.IsNutritionAutoCalculated
@@ -374,7 +376,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         IReadOnlyDictionary<Guid, double?> nestedMasses) =>
         ingredient with {
             NestedRecipeTotalGrams = ingredient.NestedRecipeIsAccessible && ingredient.NestedRecipeId is { } id
-                ? nestedMasses.GetValueOrDefault(id) : null,
+                ? ingredient.NestedRecipeTotalGrams ?? nestedMasses.GetValueOrDefault(id) : null,
             ProductMeasurementRevision = ingredient.ProductIsAccessible ? ingredient.ProductMeasurementRevision : null,
             UnknownNutrients = ingredient.ProductIsAccessible && ingredient.NestedRecipeIsAccessible ? ingredient.UnknownNutrients : ProductNutrient.None,
             ProductId = ingredient.ProductIsAccessible ? ingredient.ProductId : null,
@@ -438,6 +440,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         int? PrepTime,
         int? CookTime,
         int Servings,
+        double? CookedWeightGrams,
         double? TotalCalories,
         double? TotalProteins,
         double? TotalFats,

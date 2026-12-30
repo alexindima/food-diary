@@ -14,7 +14,7 @@ public static class RecipeMappings {
     public static string GetServingRevision(this Recipe recipe, UserId? viewer = null) =>
         RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins,
             recipe.TotalFats, recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol, recipe.UnknownNutrients,
-            RecipeServingRevision.TotalGrams(recipe.Steps.OrderBy(step => step.StepNumber)
+            recipe.CookedWeightGrams ?? RecipeServingRevision.TotalGrams(recipe.Steps.OrderBy(step => step.StepNumber)
                 .SelectMany(step => step.Ingredients.OrderBy(item => item.Position))
                 .Select(item => (item.Amount, item.ProductSnapshot is { } product && RecipeIngredientAccess.CanRead(product, viewer)
                     ? product.BaseUnit.ToString() : null))));
@@ -74,9 +74,10 @@ public static class RecipeMappings {
             favoriteRecipeId) {
             ServingRevision = RecipeServingRevision.Create(recipe.Id.Value, recipe.Servings, nutrition.TotalCalories,
                     nutrition.TotalProteins, nutrition.TotalFats, nutrition.TotalCarbs, nutrition.TotalFiber, nutrition.TotalAlcohol,
-                    nutrition.UnknownNutrients, RecipeServingRevision.TotalGrams(
+                    nutrition.UnknownNutrients, recipe.CookedWeightGrams ?? RecipeServingRevision.TotalGrams(
                         steps.SelectMany(step => step.Ingredients).Select(item => (item.Amount, item.ProductBaseUnit)))),
             LanguageConfirmed = recipe.LanguageConfirmed,
+            CookedWeightGrams = recipe.CookedWeightGrams,
             Language = recipe.Language,
             MissingIngredientCount = nutrition.MissingIngredientCount,
             UnknownNutrients = ProductNutrientFields.Format(nutrition.UnknownNutrients),

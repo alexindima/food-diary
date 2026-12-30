@@ -1783,6 +1783,11 @@
                         "nullable": true,
                         "type": "integer"
                     },
+                    "cookedWeightGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "description": {
                         "nullable": true,
                         "type": "string"
@@ -7017,6 +7022,11 @@
                         "nullable": true,
                         "type": "integer"
                     },
+                    "cookedWeightGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "description": {
                         "nullable": true,
                         "type": "string"
@@ -7374,6 +7384,11 @@
                         "format": "int32",
                         "nullable": true,
                         "type": "integer"
+                    },
+                    "cookedWeightGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "createdAt": {
                         "format": "date-time",
@@ -10096,6 +10111,9 @@
                     "clearCookTime": {
                         "type": "boolean"
                     },
+                    "clearCookedWeightGrams": {
+                        "type": "boolean"
+                    },
                     "clearDescription": {
                         "type": "boolean"
                     },
@@ -10116,6 +10134,11 @@
                         "format": "int32",
                         "nullable": true,
                         "type": "integer"
+                    },
+                    "cookedWeightGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "description": {
                         "nullable": true,

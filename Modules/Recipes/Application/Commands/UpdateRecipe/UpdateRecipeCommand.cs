@@ -36,6 +36,8 @@ public record UpdateRecipeCommand(
     // Moderation stores the proposed content. Its claim has its own revision check.
     [JsonIgnore]
     public string ExpectedRevision { get; init; } = string.Empty;
+    public double? CookedWeightGrams { get; init; }
+    public bool ClearCookedWeightGrams { get; init; }
     public bool ClearPrepTime { get; init; }
     public bool ClearCookTime { get; init; }
     public bool? LanguageConfirmed { get; init; }

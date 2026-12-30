@@ -1,13 +1,20 @@
 import { type CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
-import type { StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import {
     type RecipeIngredientItemType,
+    RecipeIngredientsComponent,
     type RecipeIngredientSelectEvent,
+} from '../recipe-ingredients/recipe-ingredients';
+import type { StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
+import {
+    type RecipeIngredientChoice,
     RecipeStepCardComponent,
     type RecipeStepCardState,
     type RecipeStepFieldBlur,
@@ -36,7 +43,16 @@ export type RecipeStepListItem = {
 
 @Component({
     selector: 'fd-recipe-steps-list',
-    imports: [TranslatePipe, DragDropModule, FdUiButtonComponent, RecipeStepCardComponent],
+    imports: [
+        TranslatePipe,
+        LocalizedNumberPipe,
+        DragDropModule,
+        FdUiButtonComponent,
+        RecipeStepCardComponent,
+        RecipeIngredientsComponent,
+        FdUiCardComponent,
+        FdUiIconComponent,
+    ],
     templateUrl: './recipe-steps-list.html',
     styleUrl: './recipe-steps-list.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +62,21 @@ export class RecipeStepsListComponent {
     public readonly steps = input.required<readonly RecipeStepListItem[]>();
     public readonly expandedSteps = input.required<ReadonlySet<number>>();
 
+    public readonly section = input('main');
+    public readonly optional = input(false);
+    public readonly assign = output<StepIngredientEvent & { target: number }>();
+    public readonly pickIngredient = output();
+    protected readonly language = injectCurrentLanguage();
+    public readonly energy = input<number | null>(null);
+    protected readonly hasIngredients = computed(() => this.steps().some(step => step.state.ingredients.length > 0));
+    protected readonly choices = computed<RecipeIngredientChoice[]>(() =>
+        this.steps().flatMap(({ state }, stepIndex) =>
+            state.ingredients.flatMap((item, ingredientIndex) => {
+                const label = (item.textName ?? item.foodName.value ?? '').trim();
+                return label.length > 0 ? [{ key: item.key ?? item, stepIndex, ingredientIndex, label }] : [];
+            }),
+        ),
+    );
     public readonly addStep = output();
     public readonly removeStep = output<number>();
     public readonly stepDrop = output<StepDropEvent>();

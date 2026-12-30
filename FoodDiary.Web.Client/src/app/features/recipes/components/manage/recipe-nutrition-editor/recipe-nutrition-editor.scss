@@ -1,14 +1,18 @@
-.recipe-manage {
-    &__card {
-        overflow: hidden;
+:host {
+    display: block;
+    min-width: 0;
+}
 
-        &--facts {
-            container-type: inline-size;
-            gap: var(--fd-space-md);
-        }
-    }
+h2,
+p {
+    margin: 0;
+}
 
-    &__nutrition-toggle {
-        width: 100%;
-    }
+h2 fd-ui-icon {
+    color: var(--fd-color-primary);
+}
+
+.manual-scale {
+    padding-top: var(--fd-space-card-content-gap);
+    border-top: var(--fd-border-muted);
 }

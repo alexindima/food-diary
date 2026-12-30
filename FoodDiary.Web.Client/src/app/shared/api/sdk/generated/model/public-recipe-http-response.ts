@@ -15,6 +15,7 @@ export interface PublicRecipeHttpResponse {
     authorName?: string | null;
     category?: string | null;
     cookTime?: number | null;
+    cookedWeightGrams?: number | null;
     description?: string | null;
     id?: string;
     imageUrl?: string | null;

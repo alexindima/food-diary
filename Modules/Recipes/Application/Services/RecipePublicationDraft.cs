@@ -45,6 +45,8 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             recipe.ManualFiber,
             recipe.ManualAlcohol,
             recipe.Steps.OrderBy(step => step.StepNumber).Select(step => ToStepInput(step, inputs?[step.StepNumber], recipe.UserId)).ToArray()) {
+            CookedWeightGrams = recipe.CookedWeightGrams,
+            ClearCookedWeightGrams = recipe.CookedWeightGrams is null,
             ClearPrepTime = recipe.PrepTime is null,
             ClearCookTime = recipe.CookTime is null,
             Language = recipe.Language,
@@ -75,6 +77,8 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             CookTime = patch.ClearCookTime ? null : patch.CookTime ?? Change.CookTime,
             ClearCookTime = patch.ClearCookTime || (patch.CookTime is null && Change.ClearCookTime),
             Servings = patch.Servings ?? Change.Servings,
+            CookedWeightGrams = patch.ClearCookedWeightGrams ? null : patch.CookedWeightGrams ?? Change.CookedWeightGrams,
+            ClearCookedWeightGrams = patch.ClearCookedWeightGrams || (patch.CookedWeightGrams is null && Change.ClearCookedWeightGrams),
             Language = patch.Language ?? Change.Language,
             LanguageConfirmed = patch.LanguageConfirmed ?? (patch.Language is null ||
                 string.Equals(patch.Language, Change.Language, StringComparison.Ordinal) ? Change.LanguageConfirmed : false),
@@ -123,7 +127,8 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             model.CookTime,
             current.Visibility,
             model.Language,
-            current.Id);
+            current.Id,
+            model.CookedWeightGrams);
         recipe.SetLanguageConfirmation(model.LanguageConfirmed);
         if (model.Images.Count > 0) {
             recipe.ReplaceImages(model.Images.Select((image, index) =>

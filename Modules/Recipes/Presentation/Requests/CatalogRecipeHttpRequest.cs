@@ -18,4 +18,6 @@ public sealed record CatalogRecipeHttpRequest(
     double? ManualCarbs,
     double? ManualFiber,
     double? ManualAlcohol,
-    IReadOnlyList<CatalogRecipeStepHttpRequest> Steps);
+    IReadOnlyList<CatalogRecipeStepHttpRequest> Steps) {
+    public double? CookedWeightGrams { get; init; }
+}

@@ -30,6 +30,7 @@ describe('RecipeDetailSummaryComponent', () => {
         expect(text).toContain(TOTAL_TIME_MINUTES.toString());
         expect(text).toContain('RECIPE_DETAIL.PER_SERVING');
         expect(text).toContain('RECIPE_DETAIL.SUMMARY.CALORIES_PER_SERVING');
+        expect(text).not.toContain('RECIPE_DETAIL.SUMMARY.SERVINGS_ONE');
     });
 });
 

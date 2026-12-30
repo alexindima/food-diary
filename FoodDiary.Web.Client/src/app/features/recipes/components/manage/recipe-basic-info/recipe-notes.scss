@@ -1,0 +1,32 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+summary {
+    cursor: pointer;
+    list-style: none;
+}
+summary::-webkit-details-marker {
+    display: none;
+}
+fd-ui-icon {
+    color: var(--fd-color-primary-600);
+}
+.arrow {
+    margin-inline-start: auto;
+}
+details[open] .arrow {
+    transform: rotate(180deg);
+}
+.access {
+    margin-block-start: var(--fd-space-sm);
+    justify-content: center;
+    color: var(--fd-color-text-muted);
+}
+.access fd-ui-icon {
+    color: inherit;
+}
+.recipe-basic-info__basic-grid {
+    margin-top: var(--fd-space-md);
+    grid-template-columns: minmax(0, 1fr);
+}

@@ -1,10 +1,13 @@
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
     DestroyRef,
     effect,
+    ElementRef,
     inject,
+    Injector,
     input,
     linkedSignal,
     type Signal,
@@ -15,7 +18,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
+import { FdUiHintDirective, FdUiPreventUnloadDirective, FdUiSegmentedToggleComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
@@ -35,6 +38,8 @@ import type { RecipeSuggestion } from '../../../contracts/recipe-suggestion';
 import { detectRecipeLanguage, hasSubstantiallyChangedRecipeText, recipeLanguageText } from '../../../lib/recipe-language.utils';
 import { RecipeManageFacade } from '../../../lib/recipe-manage.facade';
 import { RecipeBasicInfoComponent } from '../recipe-basic-info/recipe-basic-info';
+import { RecipeNotesComponent } from '../recipe-basic-info/recipe-notes';
+import { injectRecipeImportPreview, RECIPE_IMPORT_PREVIEW } from '../recipe-import-preview/recipe-import-preview';
 import { attachRecipeEditorDevelopmentTools } from '../recipe-manage-lib/recipe-editor-development';
 import { parseRecipeImportDraft } from '../recipe-manage-lib/recipe-import-draft.mapper';
 import type { IngredientFormValues, NutritionScaleMode, RecipeFormValues, StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
@@ -43,8 +48,10 @@ import {
     buildRecipeFormPatchValue,
     createRecipeFormValue,
     hasNoRecipeNutritionTotals,
+    RECIPE_MAX_COOKED_WEIGHT,
     RECIPE_MAX_INGREDIENT_AMOUNT,
     RECIPE_MAX_INTEGER_VALUE,
+    RECIPE_MIN_COOKED_WEIGHT,
     RECIPE_NAME_MAX_LENGTH,
     RECIPE_OPTIONAL_TEXT_MAX_LENGTH,
     RECIPE_STEP_DESCRIPTION_MAX_LENGTH,
@@ -58,6 +65,7 @@ import { mapRecognizedRecipe } from '../recipe-manage-lib/recipe-recognition.map
 import { RecipeStepFormManager } from '../recipe-manage-lib/recipe-step-form.manager';
 import { RecipeNutritionEditorComponent } from '../recipe-nutrition-editor/recipe-nutrition-editor';
 import { RecipeRecognitionComponent } from '../recipe-recognition/recipe-recognition';
+import { RecipeReviewComponent } from '../recipe-review/recipe-review';
 import {
     type RecipeStepListItem,
     RecipeStepsListComponent,
@@ -68,6 +76,7 @@ import {
     type StepIngredientEvent,
     type StepIngredientSelectEvent,
 } from '../recipe-steps-list/recipe-steps-list';
+import { RecipeYieldComponent } from '../recipe-yield/recipe-yield';
 import { RECIPE_MANAGE_TOUR } from './recipe-manage-tour';
 
 @Component({
@@ -84,13 +93,17 @@ import { RECIPE_MANAGE_TOUR } from './recipe-manage-tour';
         PageHeaderComponent,
         FdPageContainerDirective,
         RecipeBasicInfoComponent,
+        RecipeNotesComponent,
+        RecipeYieldComponent,
+        RecipeReviewComponent,
+        FdUiSegmentedToggleComponent,
         RecipeNutritionEditorComponent,
         RecipeStepsListComponent,
         RecipeRecognitionComponent,
     ],
     templateUrl: './recipe-manage.html',
     styleUrl: './recipe-manage.scss',
-    providers: [RecipeManageFacade],
+    providers: [RecipeManageFacade, { provide: RECIPE_IMPORT_PREVIEW, useFactory: injectRecipeImportPreview }],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeManageComponent implements UnsavedEditor {
@@ -100,6 +113,30 @@ export class RecipeManageComponent implements UnsavedEditor {
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly recipeManageFacade = inject(RecipeManageFacade);
 
+    private readonly injector = inject(Injector);
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly previewImport = inject(RECIPE_IMPORT_PREVIEW);
+    protected readonly section = signal('main');
+    protected readonly review = computed(() => this.section() === 'review');
+    protected readonly sections = [
+        { value: 'main', labelKey: 'RECIPE_MANAGE.EDITOR.MAIN' },
+        { value: 'ingredients', labelKey: 'RECIPE_MANAGE.EDITOR.COMPOSITION' },
+        { value: 'steps', labelKey: 'RECIPE_MANAGE.EDITOR.STEPS' },
+        { value: 'review', labelKey: 'RECIPE_MANAGE.EDITOR.CHECK' },
+    ];
+    protected readonly nextSection = computed(() =>
+        this.section() === 'main' ? 'ingredients' : this.section() === 'ingredients' ? 'steps' : 'review',
+    );
+    protected readonly canSkipInstructions = computed(() => {
+        const [step] = this.steps;
+        return (
+            !this.requestsPublication() &&
+            this.steps.length === 1 &&
+            step !== undefined &&
+            !this.hasStepDetails(step) &&
+            step.ingredients.length > 0
+        );
+    });
     private confirmedNavigation = false;
     private leaveDecision: Promise<boolean> | null = null;
     private readonly stepFormManager: RecipeStepFormManager;
@@ -166,6 +203,12 @@ export class RecipeManageComponent implements UnsavedEditor {
         max(path.servings, RECIPE_MAX_INTEGER_VALUE);
         validate(path.servings, ({ value }) => (Number.isInteger(value()) ? undefined : { kind: 'integer' }));
         required(path.visibility);
+        min(path.cookedWeightGrams, RECIPE_MIN_COOKED_WEIGHT);
+        max(path.cookedWeightGrams, RECIPE_MAX_COOKED_WEIGHT);
+        validate(path.cookedWeightGrams, ({ value }) =>
+            value() === null || Number.isFinite(value()) ? undefined : { kind: 'invalidNumber' },
+        );
+        required(path.manualCalories, { when: ({ valueOf }) => !valueOf(path.calculateNutritionAutomatically) });
         for (const field of ['manualCalories', 'manualProteins', 'manualFats', 'manualCarbs', 'manualFiber', 'manualAlcohol'] as const) {
             min(path[field], 0);
             validate(path[field], ({ value }) => (value() === null || Number.isFinite(value()) ? undefined : { kind: 'invalidNumber' }));
@@ -200,7 +243,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         const touched = this.stepsTouched();
         return Array.from(this.recipeSignalForm.steps, key => ({
             key,
-            state: this.createStepCardState(key().value(), touched),
+            state: this.createStepCardState(key, touched),
         }));
     });
     protected readonly totalCalories: RecipeNutritionFormManager['totalCalories'];
@@ -268,7 +311,7 @@ export class RecipeManageComponent implements UnsavedEditor {
                     this.lastRecipe = null;
                     this.nutritionFormManager.updateNutrientSummary(null);
                     if (suggestion !== null && !this.recipeSignalForm().dirty()) {
-                        this.applyRecognizedDraft({ ...suggestion.draft, nutrition: null, authorNutrition: null });
+                        this.commitRecognizedDraft({ ...suggestion.draft, nutrition: null, authorNutrition: null });
                     }
                 }
             });
@@ -288,6 +331,9 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
 
     protected removeStep(index: number): void {
+        if (this.steps.length <= 1 || this.stepPhotosUploading()) {
+            return;
+        }
         this.stepFormManager.removeStep(index);
         this.recipeSignalForm().markAsDirty();
         this.updateSummaryFromCurrentForm();
@@ -318,7 +364,20 @@ export class RecipeManageComponent implements UnsavedEditor {
         this.updateSummaryFromCurrentForm();
     }
 
-    protected onProductSelectClick(event: StepIngredientSelectEvent): void {
+    protected assignIngredient(event: StepIngredientEvent & { target: number }): void {
+        if (this.stepFormManager.assignIngredient(event, event.target)) {
+            this.recipeSignalForm().markAsDirty();
+            this.updateSummaryFromCurrentForm();
+        }
+    }
+    protected pickIngredient(): void {
+        this.onProductSelectClick({ stepIndex: 0, ingredientIndex: this.steps[0]?.ingredients.length ?? 0, itemType: 'Product' }, true);
+    }
+    protected addTextIngredient(): void {
+        this.addIngredientToStep(0);
+        this.onProductSelectClick({ stepIndex: 0, ingredientIndex: (this.steps[0]?.ingredients.length ?? 1) - 1, itemType: 'Text' });
+    }
+    protected onProductSelectClick(event: StepIngredientSelectEvent, adding = false): void {
         const { stepIndex, ingredientIndex, itemType } = event;
         if (itemType === 'Text') {
             this.recipeManageFacade.applyItemSelection(
@@ -335,11 +394,18 @@ export class RecipeManageComponent implements UnsavedEditor {
         }
         const recipe = this.source();
         this.recipeManageFacade
-            .openItemSelectionDialog(itemType, this.recipe()?.id ?? null)
+            .openItemSelectionDialog(
+                itemType,
+                this.recipe()?.id ?? null,
+                !adding && typeof this.steps[stepIndex]?.ingredients[ingredientIndex]?.textName === 'string',
+            )
             .pipe(takeUntil(this.recipeChanges.pipe(filter(current => current !== recipe))), takeUntilDestroyed(this.destroyRef))
             .subscribe(selection => {
                 if (selection === null || this.source() !== recipe) {
                     return;
+                }
+                if (adding) {
+                    this.stepFormManager.addIngredientToStep(stepIndex);
                 }
                 this.recipeManageFacade.applyItemSelection(
                     {
@@ -409,7 +475,6 @@ export class RecipeManageComponent implements UnsavedEditor {
     protected onNutritionModeChange(nextMode: string): void {
         const wasAutomatic = this.recipeFormModel().calculateNutritionAutomatically;
         this.nutritionFormManager.onNutritionModeChange(nextMode);
-        this.nutritionFormManager.handleAutoCalculationChange(this.recipeFormModel().calculateNutritionAutomatically);
         if (wasAutomatic !== this.recipeFormModel().calculateNutritionAutomatically) {
             this.recipeSignalForm().markAsDirty();
         }
@@ -432,9 +497,78 @@ export class RecipeManageComponent implements UnsavedEditor {
         this.tourService.start(this.localizedTour.build(RECIPE_MANAGE_TOUR), { force });
     }
 
+    protected changeSection(next: string): void {
+        if (this.isFormLocked() || this.anyPhotosUploading()) {
+            return;
+        }
+        if (next === 'review' && !this.validateEditor()) {
+            return;
+        }
+        this.section.set(next);
+    }
+
+    private validateEditor(): boolean {
+        this.recipeSignalForm().markAsTouched();
+        this.stepsTouched.set(true);
+        const invalidMacros = this.nutritionFormManager.hasInvalidSubmittedMacros();
+        const invalidFields = invalidMacros || this.recipeSignalForm().invalid();
+        if (!invalidFields && this.areStepsValid()) {
+            return true;
+        }
+        this.recipeManageFacade.clearGlobalError();
+        if (invalidFields) {
+            this.section.set('main');
+            this.focusInvalid(invalidMacros ? 'fd-recipe-nutrition-editor' : '.recipe-manage__grid');
+        } else {
+            this.revealInvalidStep();
+        }
+        return false;
+    }
+
+    private revealInvalidStep(): void {
+        const stepIndex = this.steps.findIndex(step => !this.isStepValid(step));
+        const step = this.steps[stepIndex];
+        if (step === undefined) {
+            return;
+        }
+        const invalidInstruction = !this.isInstructionValid(step);
+        if (!this.expandedStepsSet().has(stepIndex)) {
+            this.toggleStepExpanded(stepIndex);
+        }
+        this.section.set(invalidInstruction ? 'steps' : 'ingredients');
+        const attribute = invalidInstruction ? 'data-step' : 'data-group';
+        this.focusInvalid(`[${attribute}="${stepIndex}"]`);
+    }
+
+    private focusInvalid(selector: string): void {
+        afterNextRender(
+            () => {
+                const scope = this.host.nativeElement.querySelector<HTMLElement>(selector);
+                if (scope === null) {
+                    return;
+                }
+                const invalid = scope.querySelector<HTMLElement>(
+                    '[aria-invalid="true"], .fd-ui-form-error, .fd-ui-input--error, .fd-ui-textarea--error',
+                );
+                const parent = invalid?.closest('fd-ui-input,fd-ui-textarea,fd-ui-select') ?? scope;
+                const target = parent.querySelector<HTMLElement>('input:not([type=file]),textarea,button[role=combobox]');
+                if (target === null) {
+                    return;
+                }
+                const details = target.closest('details');
+                if (details !== null) {
+                    details.open = true;
+                }
+                target.scrollIntoView({ block: 'center' });
+                target.focus({ preventScroll: true });
+            },
+            { injector: this.injector },
+        );
+    }
+
     protected onSubmit(): void {
         if (
-            this.isSubmitting() ||
+            this.isFormLocked() ||
             this.checkingLanguage() ||
             this.checkingPublication() ||
             this.anyPhotosUploading() ||
@@ -443,13 +577,9 @@ export class RecipeManageComponent implements UnsavedEditor {
             return;
         }
 
-        this.recipeSignalForm().markAsTouched();
-        this.stepsTouched.set(true);
-        if (this.nutritionFormManager.hasInvalidSubmittedMacros() || this.recipeSignalForm().invalid() || !this.areStepsValid()) {
-            this.recipeManageFacade.clearGlobalError();
+        if (!this.validateEditor()) {
             return;
         }
-
         this.saveWithLanguageCheck(this.prepareRecipeDto());
     }
 
@@ -584,7 +714,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         this.importErrorKey.set(null);
     }
 
-    protected applyImportDraft(): void {
+    protected async applyImportDraftAsync(): Promise<void> {
         if (this.stepPhotosUploading()) {
             return;
         }
@@ -595,7 +725,7 @@ export class RecipeManageComponent implements UnsavedEditor {
             sourceUrl,
             sourceLabel: this.translateService.instant('RECIPE_MANAGE.IMPORT.SOURCE_LABEL'),
             ingredientsLabel: this.translateService.instant('RECIPE_MANAGE.IMPORT.INGREDIENTS_LABEL'),
-            existingIngredients: this.steps.flatMap(step => step.ingredients),
+            existingIngredients: [],
         });
 
         if (draft === null) {
@@ -603,27 +733,46 @@ export class RecipeManageComponent implements UnsavedEditor {
             return;
         }
 
-        this.patchRecipeFormModel({
-            name: draft.name,
-            description: draft.description,
-            comment: draft.comment,
-            steps: draft.steps,
-        });
+        const confirmed = await this.confirmImportAsync(draft);
+        if (confirmed === null) {
+            return;
+        }
+        this.patchRecipeFormModel(confirmed);
         this.recipeSignalForm().markAsDirty();
         this.stepFormManager.expandAllSteps();
         this.importErrorKey.set(null);
         this.updateSummaryFromCurrentForm();
     }
 
-    protected applyRecognizedDraft(draft: RecipeImportResult): void {
-        this.nutritionFormManager.nutritionScaleMode.set('recipe');
-        this.patchRecipeFormModel(
-            mapRecognizedRecipe(
-                draft,
-                this.translateService.instant('RECIPE_MANAGE.IMPORT.SOURCE_LABEL'),
-                this.translateService.instant('RECIPE_MANAGE.IMPORT.AUTHOR_NUTRITION'),
-            ),
+    private async confirmImportAsync(draft: Partial<RecipeFormValues>): Promise<Partial<RecipeFormValues> | null> {
+        if (this.anyPhotosUploading() || !this.isImportPanelVisible() || this.isSubmitting() || this.checkingLanguage()) {
+            return null;
+        }
+        const current = this.recipeFormModel();
+        const confirmed = await this.previewImport(draft, current);
+        return this.destroyRef.destroyed || this.recipeFormModel() !== current || this.anyPhotosUploading() || !this.isImportPanelVisible()
+            ? null
+            : confirmed;
+    }
+    protected async applyRecognizedDraftAsync(draft: RecipeImportResult): Promise<void> {
+        const confirmed = await this.confirmImportAsync(this.recognizedValues(draft));
+        if (confirmed !== null) {
+            this.applyRecognizedValues(confirmed);
+        }
+    }
+    private commitRecognizedDraft(draft: RecipeImportResult): void {
+        this.applyRecognizedValues(this.recognizedValues(draft));
+    }
+    private recognizedValues(draft: RecipeImportResult): Partial<RecipeFormValues> {
+        return mapRecognizedRecipe(
+            draft,
+            this.translateService.instant('RECIPE_MANAGE.IMPORT.SOURCE_LABEL'),
+            this.translateService.instant('RECIPE_MANAGE.IMPORT.AUTHOR_NUTRITION'),
         );
+    }
+    private applyRecognizedValues(values: Partial<RecipeFormValues>): void {
+        this.nutritionFormManager.nutritionScaleMode.set('recipe');
+        this.patchRecipeFormModel(values);
         this.recipeSignalForm().markAsDirty();
         this.stepFormManager.expandAllSteps();
         this.importErrorKey.set(null);
@@ -642,6 +791,7 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
 
     private populateForm(recipeData: Recipe): void {
+        this.section.set('main');
         this.nutritionFormManager.nutritionScaleMode.set('recipe');
         const { images, ...formPatch } = buildRecipeFormPatchValue(recipeData);
         this.recipeFormModel.update(current => ({ ...current, ...formPatch, images }));
@@ -683,7 +833,8 @@ export class RecipeManageComponent implements UnsavedEditor {
         patchSignalFormModel(this.recipeFormModel, value);
     }
 
-    private createStepCardState(step: StepFormValues, touched: boolean): RecipeStepListItem['state'] {
+    private createStepCardState(node: RecipeStepListItem['key'], touched: boolean): RecipeStepListItem['state'] {
+        const step = node().value();
         return {
             title: {
                 value: step.title,
@@ -702,12 +853,25 @@ export class RecipeManageComponent implements UnsavedEditor {
                 error:
                     step.description.length > RECIPE_STEP_DESCRIPTION_MAX_LENGTH
                         ? this.translateService.instant('FORM_ERRORS.MAX_LENGTH', { requiredLength: RECIPE_STEP_DESCRIPTION_MAX_LENGTH })
-                        : (touched || step.descriptionTouched === true) && step.description.trim().length === 0
+                        : (touched || step.descriptionTouched === true) &&
+                            !this.canSkipInstructions() &&
+                            step.description.trim().length === 0
                           ? this.translateService.instant('RECIPE_MANAGE.STEP_DESCRIPTION_REQUIRED')
                           : null,
             },
-            ingredients: step.ingredients.map(ingredient => this.createIngredientCardState(ingredient, touched)),
+            ingredients: Array.from(node.ingredients, key => ({
+                key,
+                ...this.createIngredientCardState(key().value(), touched),
+                calories: this.ingredientCalories(step, key().value()),
+            })),
         };
+    }
+
+    private ingredientCalories(step: StepFormValues, ingredient: IngredientFormValues): number | null {
+        if ((ingredient.food === null && ingredient.nestedRecipe === null) || ingredient.amount === null || ingredient.amount <= 0) {
+            return null;
+        }
+        return this.recipeManageFacade.calculateAutoSummary([{ ...step, ingredients: [ingredient] }]).calories;
     }
 
     private createIngredientCardState(
@@ -735,10 +899,14 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
 
     private getIngredientAmountError(ingredient: IngredientFormValues, touched: boolean): string | null {
-        if (!touched || typeof ingredient.textName === 'string') {
+        if (!touched) {
             return null;
         }
-
+        if (typeof ingredient.textName === 'string') {
+            return (ingredient.amountText?.length ?? 0) > RECIPE_TEXT_AMOUNT_MAX_LENGTH
+                ? this.translateService.instant('FORM_ERRORS.MAX_LENGTH', { requiredLength: RECIPE_TEXT_AMOUNT_MAX_LENGTH })
+                : null;
+        }
         if (ingredient.amount === null) {
             return this.translateService.instant('RECIPE_MANAGE.INGREDIENT_AMOUNT_REQUIRED');
         }
@@ -761,11 +929,21 @@ export class RecipeManageComponent implements UnsavedEditor {
     protected readonly areStepsValid = computed(() => this.steps.length > 0 && this.steps.every(step => this.isStepValid(step)));
 
     private isStepValid(step: StepFormValues): boolean {
+        return this.isInstructionValid(step) && step.ingredients.every(ingredient => this.isIngredientValid(ingredient));
+    }
+    private hasStepDetails(step: StepFormValues): boolean {
         return (
-            step.description.trim().length > 0 &&
+            (step.title?.trim().length ?? 0) > 0 ||
+            (step.imageUrl !== null && step.imageUrl.kind !== 'empty') ||
+            (step.images?.length ?? 0) > 0
+        );
+    }
+
+    private isInstructionValid(step: StepFormValues): boolean {
+        return (
+            (this.canSkipInstructions() || step.description.trim().length > 0) &&
             step.description.length <= RECIPE_STEP_DESCRIPTION_MAX_LENGTH &&
-            (step.title?.length ?? 0) <= RECIPE_STEP_TITLE_MAX_LENGTH &&
-            step.ingredients.every(ingredient => this.isIngredientValid(ingredient))
+            (step.title?.length ?? 0) <= RECIPE_STEP_TITLE_MAX_LENGTH
         );
     }
 

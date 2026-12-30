@@ -19,6 +19,7 @@ public sealed record CreateRecipeHttpRequest(
     double? ManualFiber,
     double? ManualAlcohol,
     IReadOnlyList<RecipeStepHttpRequest> Steps) {
+    public double? CookedWeightGrams { get; init; }
     public bool LanguageConfirmed { get; init; }
     public string? Language { get; init; }
     public IReadOnlyList<Guid>? ImageAssetIds { get; init; }

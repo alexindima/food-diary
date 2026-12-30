@@ -3,6 +3,7 @@ export type RecipeLookup = {
     id: RecipeId;
     servingRevision?: string | null;
     servings: number;
+    cookedWeightGrams?: number | null;
     steps: RecipeLookupStep[];
 };
 

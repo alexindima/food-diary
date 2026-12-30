@@ -31,6 +31,7 @@ export type Recipe = {
     imageAssetId?: ImageAssetId | null;
     prepTime?: number | null;
     cookTime?: number | null;
+    cookedWeightGrams?: number | null;
     servings: number;
     visibility: RecipeVisibility;
     publicationRevisionId?: string | null;
@@ -119,6 +120,7 @@ export type RecipeDto = {
     imageAssetId?: string | null;
     prepTime?: number | null;
     cookTime?: number | null;
+    cookedWeightGrams?: number | null;
     servings: number;
     visibility: RecipeVisibility;
     calculateNutritionAutomatically: boolean;

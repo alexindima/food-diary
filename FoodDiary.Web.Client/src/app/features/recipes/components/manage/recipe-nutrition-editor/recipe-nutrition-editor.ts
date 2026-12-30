@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
+import { FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective } from 'fd-ui-kit/menu';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
 import {
@@ -26,10 +28,22 @@ import {
     checkMacrosError,
 } from '../../../../../shared/lib/nutrition-form.utils';
 import type { NutritionMode, NutritionScaleMode, RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
+import { RecipeNutritionBreakdownComponent } from './recipe-nutrition-breakdown';
 
 @Component({
     selector: 'fd-recipe-nutrition-editor',
-    imports: [TranslatePipe, FdUiHintDirective, FdUiCardComponent, FdUiSegmentedToggleComponent, NutritionEditorComponent],
+    imports: [
+        TranslatePipe,
+        FdUiIconComponent,
+        FdUiButtonComponent,
+        FdUiCardComponent,
+        FdUiMenuComponent,
+        FdUiMenuItemComponent,
+        FdUiMenuTriggerDirective,
+        FdUiSegmentedToggleComponent,
+        NutritionEditorComponent,
+        RecipeNutritionBreakdownComponent,
+    ],
     templateUrl: './recipe-nutrition-editor.html',
     styleUrl: './recipe-nutrition-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +59,8 @@ export class RecipeNutritionEditorComponent {
     public readonly form = input.required<FieldTree<RecipeFormValues>>();
     public readonly nutritionMode = input.required<NutritionMode>();
     public readonly nutritionScaleMode = input.required<NutritionScaleMode>();
+    public readonly cookedWeightGrams = input<number | null>(null);
+    public readonly preview = input(false);
     protected readonly missingIngredientCount = computed(() =>
         this.form()
             .steps()
@@ -71,7 +87,11 @@ export class RecipeNutritionEditorComponent {
         return this.buildNutritionScaleModeOptions();
     });
     protected readonly isNutritionReadonly = computed(() => this.nutritionMode() === 'auto');
-    protected readonly showManualNutritionHint = computed(() => !this.isNutritionReadonly());
+    protected readonly showManualNutritionHint = computed(() => !this.isNutritionReadonly() && !this.preview());
+    protected readonly currentModeLabel = computed(() =>
+        this.isNutritionReadonly() ? 'RECIPE_MANAGE.NUTRITION_MODE.AUTO' : 'RECIPE_MANAGE.NUTRITION_MODE.MANUAL',
+    );
+    protected readonly partialCount = computed(() => (this.isNutritionReadonly() ? this.missingIngredientCount() : 0));
     protected readonly macroBarState = computed<NutritionMacroState>(() => {
         const form = this.form();
         return calculateMacroBarState(

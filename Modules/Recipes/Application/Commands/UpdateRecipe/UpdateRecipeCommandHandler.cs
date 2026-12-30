@@ -182,12 +182,19 @@ public sealed class UpdateRecipeCommandHandler(
             recipe.ReplaceImages(gallery);
         }
 
+        // An ingredient-only composition must stay private until it has been replaced with instructions.
+        if (values.Visibility == Visibility.Private) {
+            recipe.ChangeVisibility(Visibility.Private);
+        }
         Result stepsResult = command.Steps is null
             ? Result.Success()
             : await RecipeStepAppender.ReplaceAsync(
                 recipe, values.Steps, values.UserId, values.Images, cancellationToken);
         if (stepsResult.IsFailure) {
             return stepsResult;
+        }
+        if (values.Visibility == Visibility.Public) {
+            recipe.ChangeVisibility(Visibility.Public);
         }
         RecipeImageReferences.ClearDetachedUrls(recipe, managedUrls);
         return RecipeNutritionApplier.ApplyAfterStepReplacement(recipe, command.CalculateNutritionAutomatically, command.ManualCalories,

@@ -26,6 +26,7 @@ public record CreateRecipeCommand(
     double? ManualFiber,
     double? ManualAlcohol,
     IReadOnlyList<RecipeStepInput> Steps) : ICommand<Result<RecipeModel>>, IUserRequest, ISerializableReplayableCommand {
+    public double? CookedWeightGrams { get; init; }
     public AtomicOperation? Operation { get; init; }
     internal Guid? CatalogImportId { get; init; }
     public bool LanguageConfirmed { get; init; }

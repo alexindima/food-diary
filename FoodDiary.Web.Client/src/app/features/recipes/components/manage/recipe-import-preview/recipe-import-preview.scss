@@ -1,0 +1,20 @@
+.recipe-import-preview {
+    overflow-wrap: anywhere;
+}
+
+.recipe-import-preview__row {
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: var(--fd-border-muted);
+    padding-block: var(--fd-space-xs);
+}
+
+.recipe-import-preview__name {
+    flex: 1;
+    min-width: 0;
+}
+
+.recipe-import-preview__warning {
+    flex-basis: 100%;
+    color: var(--fd-color-danger);
+}

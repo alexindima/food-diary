@@ -64,6 +64,7 @@ export class RecipeServingWeightService {
         return JSON.stringify([
             recipe.servingRevision,
             recipe.servings,
+            recipe.cookedWeightGrams,
             recipe.steps.flatMap(step =>
                 step.ingredients.map(ingredient => [ingredient.amount, ingredient.productBaseUnit?.toString().toUpperCase()]),
             ),
@@ -71,6 +72,10 @@ export class RecipeServingWeightService {
     }
 
     private calculateRecipeWeight(recipe: Recipe | RecipeLookup): number | null {
+        const cooked = recipe.cookedWeightGrams;
+        if (cooked !== undefined && cooked !== null && Number.isFinite(cooked) && cooked > 0) {
+            return cooked;
+        }
         if (recipe.steps.length === 0) {
             return null;
         }

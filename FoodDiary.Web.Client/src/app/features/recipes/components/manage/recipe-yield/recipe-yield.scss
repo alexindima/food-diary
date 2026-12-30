@@ -1,0 +1,39 @@
+:host {
+    display: block;
+    container-type: inline-size;
+    min-width: 0;
+}
+h2,
+p {
+    margin: 0;
+}
+.portion,
+fd-ui-icon {
+    color: var(--fd-color-primary-600);
+}
+.portion {
+    font-weight: var(--fd-text-section-title-weight);
+}
+.amounts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    margin-block: var(--fd-space-md) var(--fd-space-sm);
+}
+.counter,
+fd-ui-input {
+    min-width: 0;
+}
+.counter fd-ui-input {
+    flex: 1;
+}
+.error {
+    color: var(--fd-color-danger);
+}
+@container (width < 23rem) {
+    .amounts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .counter {
+        max-width: 13rem;
+    }
+}

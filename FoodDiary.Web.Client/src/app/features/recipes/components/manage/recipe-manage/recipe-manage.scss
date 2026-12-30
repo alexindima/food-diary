@@ -34,84 +34,60 @@
         margin: 0;
         padding: 0;
         border: 0;
-        grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+        grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
         gap: var(--fd-space-page-card-gap);
-        align-items: stretch;
-
-        @media #{variables.$media-desktop} {
-            grid-template-columns: 1fr;
-        }
-
-        @media #{variables.$media-tablet} {
-            grid-template-columns: 1fr;
-        }
+        align-items: start;
     }
-
-    &__column {
+    &__column,
+    .editor-main {
+        min-width: 0;
         gap: var(--fd-space-page-card-gap);
     }
-
-    &__import-title,
-    &__import-subtitle {
-        margin: 0;
+    .secondary {
+        position: sticky;
+        top: var(--fd-space-md);
     }
-
+    .phone-tabs,
+    .phone-footer {
+        display: none;
+    }
+    &__import-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
     &__import-subtitle {
         color: var(--fd-color-text-muted);
+        margin: 0;
     }
-
-    &__import-grid {
-        grid-template-columns: 1fr;
+    [hidden] {
+        display: none;
     }
-
-    &__import-text {
-        min-width: 0;
-    }
-
-    &__import-actions {
-        width: 100%;
-    }
-
-    &__sticky-stack {
-        position: sticky;
-        top: calc(var(--fd-space-xl) + var(--fd-space-xs));
-
-        @media #{variables.$media-mobile} {
+    @media #{variables.$media-phone} {
+        .desktop-actions {
+            display: none;
+        }
+        .phone-tabs {
+            display: block;
+            --fd-segmented-toggle-padding-inline: var(--fd-space-xxs);
+        }
+        .phone-footer {
+            display: flex;
+        }
+        &__grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .secondary {
             position: static;
         }
-    }
-
-    &__actions-panel {
-        width: 100%;
-    }
-
-    &__footer-actions {
-        --fd-actions-gap: var(--fd-space-md);
-        width: 100%;
-    }
-
-    &__action-button {
-        min-width: 0;
-        width: 100%;
-    }
-
-    @media #{variables.$media-tablet} {
-        &__form {
-            padding: var(--fd-space-xs) 0 0;
-        }
-
-        &__cancel-button {
+        [data-section='main'] .editor-steps,
+        [data-section='steps'] .secondary,
+        [data-section='ingredients'] fd-recipe-notes,
+        [data-section='ingredients'] .editor-yield,
+        [data-section='ingredients'] .editor-main,
+        [data-section='steps'] .editor-main {
             display: none;
         }
     }
-
-    @media #{variables.$media-mobile} {
-        &__action-button {
-            width: 100%;
-        }
-    }
 }
-
 .recipe-manage__import-card {
     padding: var(--fd-space-md);
     border: var(--fd-border-default);

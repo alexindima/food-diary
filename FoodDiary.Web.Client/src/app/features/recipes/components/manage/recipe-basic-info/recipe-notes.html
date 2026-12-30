@@ -1,0 +1,52 @@
+@let recipeForm = form(); @let errors = fieldErrors();
+<fd-ui-card>
+    <details class="recipe-basic-info__additional">
+        <summary class="fd-row fd-gap-xs fd-ui-action-text">
+            <fd-ui-icon name="edit_note" size="sm" />{{ 'RECIPE_MANAGE.EDITOR.MORE_INFO' | translate
+            }}<fd-ui-icon class="arrow" name="expand_more" size="sm" />
+        </summary>
+        <div class="recipe-basic-info__basic-grid fd-grid fd-gap-md">
+            <fd-ui-textarea
+                class="recipe-basic-info__description"
+                [formField]="recipeForm.description"
+                [label]="'RECIPE_MANAGE.DESCRIPTION' | translate"
+                [placeholder]="'RECIPE_MANAGE.DESCRIPTION_PLACEHOLDER' | translate"
+                [rows]="2"
+                [autosize]="true"
+                [error]="errors.description"
+            />
+            <fd-ui-select
+                size="lg"
+                [formField]="recipeForm.language"
+                [label]="'RECIPE_LANGUAGE.LABEL' | translate"
+                [options]="[
+                    { value: 'ru', label: 'RECIPE_LANGUAGE.RU' | translate },
+                    { value: 'en', label: 'RECIPE_LANGUAGE.EN' | translate },
+                ]"
+            />
+            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-xs" [hidden]="privateOnly()">
+                <fd-ui-select
+                    size="lg"
+                    [formField]="recipeForm.visibility"
+                    [label]="'RECIPE_MANAGE.VISIBILITY' | translate"
+                    [options]="visibilitySelectOptions()"
+                    [error]="errors.visibility"
+                />
+            </div>
+            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-xs">
+                <fd-ui-textarea
+                    [formField]="recipeForm.comment"
+                    [label]="'RECIPE_MANAGE.COMMENT' | translate"
+                    [placeholder]="'RECIPE_MANAGE.COMMENT_PLACEHOLDER' | translate"
+                    [rows]="3"
+                    [autosize]="true"
+                    [error]="errors.comment"
+                />
+            </div>
+        </div>
+    </details>
+</fd-ui-card>
+<div class="access fd-row fd-gap-xs fd-ui-caption">
+    <fd-ui-icon size="sm" [name]="recipeForm.visibility().value() === 'Public' ? 'public' : 'lock'" />
+    {{ 'RECIPE_MANAGE.VISIBILITY' | translate }} · {{ selectedVisibility() }}
+</div>

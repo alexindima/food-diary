@@ -54,6 +54,7 @@
                 [multiple]="true"
                 [keepPrivate]="keepPrivate()"
                 [maxFiles]="maxPhotos - photos().length"
+                [label]="'PRODUCT_AI_DIALOG.PHOTO' | translate"
                 [selectText]="photos().length ? '+' : ('PRODUCT_AI_DIALOG.ADD_PHOTOS' | translate)"
                 [dropText]="'PRODUCT_AI_DIALOG.DROP_PHOTOS' | translate: { count: maxPhotos - photos().length }"
                 [disabled]="disabled()"

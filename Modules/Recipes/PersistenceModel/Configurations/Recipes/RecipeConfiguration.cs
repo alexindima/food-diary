@@ -39,6 +39,8 @@ internal sealed class RecipeConfiguration : IEntityTypeConfiguration<Recipe> {
         builder.Property(e => e.Category).HasConversion(category => category.ToCode(), code => RecipeCategoryCodes.Parse(code))
             .HasMaxLength(Recipe.CategoryMaxLength).IsRequired().HasDefaultValue(RecipeCategory.Other);
         builder.ToTable(table => table.HasCheckConstraint("CK_Recipes_Category", "\"Category\" IN ('other', 'breakfast', 'soups', 'salads', 'main_courses', 'side_dishes', 'appetizers', 'sandwiches', 'pasta', 'baking', 'desserts', 'drinks', 'sauces', 'snacks', 'preserves')"));
+        builder.ToTable(table => table.HasCheckConstraint("CK_Recipes_CookedWeightGrams",
+            FormattableString.Invariant($"\"CookedWeightGrams\" BETWEEN {Recipe.MinCookedWeightGrams} AND {Recipe.MaxCookedWeightGrams}")));
         builder.Property(e => e.Language).HasMaxLength(2).IsRequired().HasDefaultValue("en");
         builder.HasIndex(e => new { e.Visibility, e.Language, e.CreatedOnUtc });
         builder.Property(e => e.Visibility).HasDefaultValue(Visibility.Public);

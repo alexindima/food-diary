@@ -3,7 +3,6 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, required } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
 import { type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
@@ -11,7 +10,6 @@ import { provideTranslateTesting } from '../../../../../../testing/translate-tes
 import { ImageGalleryEditorComponent } from '../../../../../components/shared/image-gallery-editor/image-gallery-editor';
 import { ImageUploadFacade } from '../../../../../shared/lib/image-upload.facade';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
-import { RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import type { RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
 import { createRecipeFormValue } from '../recipe-manage-lib/recipe-manage-form.mapper';
 import { RecipeBasicInfoComponent } from './recipe-basic-info';
@@ -89,49 +87,6 @@ describe('RecipeBasicInfoComponent photo edit state', () => {
 });
 
 describe('RecipeBasicInfoComponent fields', () => {
-    it('keeps the selected visibility and summary label in sync when switching language', () => {
-        const { fixture, recipeForm } = setupComponent();
-        const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', { RECIPE_VISIBILITY: { Private: 'Private', Public: 'Public' } });
-        translate.setTranslation('ru', { RECIPE_VISIBILITY: { Private: 'Личный', Public: 'Публичный' } });
-        translate.use('en');
-        fixture.detectChanges();
-
-        const host = fixture.nativeElement as HTMLElement;
-        const summary = host.querySelector('.recipe-basic-info__additional summary');
-        const label = [...host.querySelectorAll('label')].find(element => element.textContent.includes('RECIPE_MANAGE.VISIBILITY'));
-        const trigger = label?.control;
-        if (!(summary instanceof HTMLElement) || !(trigger instanceof HTMLButtonElement)) {
-            throw new Error('Expected the recipe visibility summary and control');
-        }
-        expect(summary.textContent).toContain('Private');
-        summary.click();
-        trigger.click();
-        fixture.detectChanges();
-        const options = document.querySelectorAll<HTMLButtonElement>('[role="listbox"][aria-label="RECIPE_MANAGE.VISIBILITY"] button');
-        const publicOption = [...options].find(option => option.textContent.trim() === 'Public');
-        if (publicOption === undefined) {
-            throw new Error('Expected the public recipe visibility option');
-        }
-        publicOption.click();
-        fixture.detectChanges();
-        expect(recipeForm.visibility().value()).toBe(RecipeVisibility.Public);
-        expect(summary.textContent).toContain('Public');
-
-        translate.use('ru');
-        fixture.detectChanges();
-        expect(summary.textContent).toContain('Публичный');
-        expect(trigger.textContent).toContain('Публичный');
-    });
-    it('builds visibility options inside the component', () => {
-        const { component } = setupComponent();
-
-        expect(component['visibilitySelectOptions']()).toEqual([
-            { value: RecipeVisibility.Private, label: 'RECIPE_VISIBILITY.Private' },
-            { value: RecipeVisibility.Public, label: 'RECIPE_VISIBILITY.Public' },
-        ]);
-    });
-
     it('resolves field errors from provided form group', () => {
         const { component, recipeForm, fixture } = setupComponent();
         recipeForm.name().value.set('');

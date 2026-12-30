@@ -1,26 +1,34 @@
 @use 'variables' as variables;
-
 :host {
-    display: block;
+    display: grid;
+    min-width: 0;
+    gap: var(--fd-space-page-card-gap);
 }
-
-.recipe-steps-list {
-    &__title {
-        color: var(--fd-color-text-muted);
-        margin-bottom: var(--fd-space-xs);
-    }
-
-    &__add-step {
-        width: 100%;
-        --fd-radius-md: var(--fd-radius-button);
-    }
-
-    &__array-error {
-        color: var(--fd-color-danger);
+.head {
+    color: var(--fd-color-primary-600);
+    h2 {
+        flex: 1;
+        margin: 0;
+        color: var(--fd-color-text);
     }
 }
-
+.add-actions {
+    padding-top: var(--fd-space-xs);
+}
+.recipe-step {
+    min-width: 0;
+}
+.recipe-step + .recipe-step {
+    border-top: var(--fd-border-muted);
+}
 .recipe-step.cdk-drag-placeholder {
     opacity: 0.4;
-    filter: grayscale(0.2);
+}
+@media #{variables.$media-phone} {
+    .inactive {
+        display: none;
+    }
+    .head {
+        flex-wrap: wrap;
+    }
 }

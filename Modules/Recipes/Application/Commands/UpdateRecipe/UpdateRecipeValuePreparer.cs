@@ -74,6 +74,15 @@ internal static class UpdateRecipeValuePreparer {
             }
         }
 
+        if (visibilityResult.Value != Visibility.Private &&
+            (visibilityResult.Value == Visibility.Public || recipe.Visibility == Visibility.Public || current is not null)) {
+            IReadOnlyList<RecipeStepInput>? steps = command.Steps ?? RecipePublicationDraft.Read(current?.ChangeJson)?.Change.Steps;
+            if (steps?.Any(step => step.IsIngredientGroup()) ?? recipe.Steps.Any(step => step.Instruction.Length == 0)) {
+                return Result.Failure<UpdateRecipeValues>(
+                    Errors.Validation.Invalid("Steps", "A public recipe requires cooking instructions."));
+            }
+        }
+
         Result ingredientAccessResult = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             command.Steps ?? [],
             recipeId,

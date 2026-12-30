@@ -56,6 +56,11 @@ public sealed class UpdateRecipeCommandValidator : AbstractValidator<UpdateRecip
         RuleFor(x => x.ImageUrl)
             .MaximumLength(Recipe.ImageUrlMaxLength);
 
+        RuleFor(x => x.CookedWeightGrams)
+            .Must(Recipe.IsValidCookedWeight)
+            .WithErrorCode("Validation.Invalid")
+            .WithMessage("Cooked weight must be between 0.1 and 1000000 grams.");
+
         RuleFor(x => x.Servings)
             .GreaterThan(0)
             .When(x => x.Servings.HasValue)
@@ -82,6 +87,11 @@ public sealed class UpdateRecipeCommandValidator : AbstractValidator<UpdateRecip
     }
 
     private void ConfigureClearRules() {
+        RuleFor(x => x)
+            .Must(x => !(x.ClearCookedWeightGrams && x.CookedWeightGrams.HasValue))
+            .WithErrorCode("Validation.Invalid")
+            .WithMessage("CookedWeightGrams cannot be provided when ClearCookedWeightGrams is true");
+
         RuleFor(x => x)
             .Must(x => !(x.ClearPrepTime && x.PrepTime.HasValue))
             .WithErrorCode("Validation.Invalid")
@@ -123,6 +133,12 @@ public sealed class UpdateRecipeCommandValidator : AbstractValidator<UpdateRecip
             .Must(steps => steps is null or { Count: > 0 })
             .WithErrorCode("Validation.Invalid")
             .WithMessage("Recipe must contain at least one step");
+
+        RuleFor(x => x.Steps)
+            .Must((command, steps) => steps?.Any(step => step?.IsIngredientGroup() == true) != true ||
+                command.Visibility is null || string.Equals(command.Visibility, nameof(Visibility.Private), StringComparison.OrdinalIgnoreCase))
+            .WithErrorCode("Validation.Invalid")
+            .WithMessage("A public recipe requires cooking instructions.");
 
         RuleFor(x => x.Steps)
             .Must(static steps => HaveUniqueEffectiveStepOrder(steps!))

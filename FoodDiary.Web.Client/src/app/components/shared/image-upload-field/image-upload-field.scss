@@ -417,6 +417,26 @@
         }
     }
 
+    &--appearance-photo-tile {
+        .image-upload-field__dropzone {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 0;
+            aspect-ratio: 1;
+            border-radius: var(--fd-radius-md);
+        }
+
+        .image-upload-field__photo {
+            color: var(--fd-color-primary-700);
+        }
+
+        .image-upload-field__overlay,
+        .image-upload-field__error {
+            overflow-wrap: anywhere;
+            text-align: center;
+        }
+    }
+
     &--appearance-hidden {
         .image-upload-field__dropzone {
             display: none;

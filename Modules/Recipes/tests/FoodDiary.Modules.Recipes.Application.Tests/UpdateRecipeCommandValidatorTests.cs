@@ -13,6 +13,42 @@ namespace FoodDiary.Modules.Recipes.Application.Tests;
 [ExcludeFromCodeCoverage]
 public class UpdateRecipeCommandValidatorTests {
     [Theory]
+    [InlineData(null, true, true)]
+    [InlineData(null, false, true)]
+    [InlineData(125.5, false, true)]
+    [InlineData(125.5, true, false)]
+    [InlineData(0d, false, false)]
+    [InlineData(double.NegativeInfinity, false, false)]
+    public async Task ValidateAsync_RejectsInvalidOrContradictoryCookedWeight(double? weight, bool clear, bool valid) {
+        UpdateRecipeCommand command = CreateCommand(Guid.NewGuid(), RecipeId.New(), [CreateStep(1, "Mix")]) with {
+            CookedWeightGrams = weight,
+            ClearCookedWeightGrams = clear,
+        };
+
+        ValidationResult result = await new UpdateRecipeCommandValidator().ValidateAsync(command);
+
+        Assert.Equal(valid, result.IsValid);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(0d, true)]
+    public async Task ValidateAsync_ManualCaloriesDistinguishesMissingFromExplicitZero(double? calories, bool valid) {
+        UpdateRecipeCommand command = CreateCommand(Guid.NewGuid(), RecipeId.New(), [CreateStep(1, "Mix")]) with {
+            CalculateNutritionAutomatically = false,
+            ManualCalories = calories,
+            ManualProteins = 20,
+            ManualFats = 0,
+            ManualCarbs = 0,
+            ManualFiber = 0,
+        };
+
+        ValidationResult result = await new UpdateRecipeCommandValidator().ValidateAsync(command);
+
+        Assert.Equal(valid, result.IsValid);
+    }
+
+    [Theory]
     [InlineData(true, false, null, 15, true)]
     [InlineData(false, true, 0, null, true)]
     [InlineData(true, true, null, null, true)]

@@ -146,6 +146,7 @@ export class RecipeService {
             ...data,
             clearPrepTime: data.prepTime === null,
             clearCookTime: data.cookTime === null,
+            clearCookedWeightGrams: data.cookedWeightGrams === null,
         };
         return this.sdk.client.patchRecipesById({ version: this.sdk.version, id, expectedRevision, updateRecipeHttpRequest: request }).pipe(
             map(recipeFromSdk),

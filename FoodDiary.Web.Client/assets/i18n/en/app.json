@@ -637,7 +637,7 @@
         "NUTRITION_GROUP_TITLE": "Nutrition",
         "AUTO_NUTRITION_LABEL": "Calculate automatically",
         "NUTRITION_MODE": {
-            "AUTO": "Automatic",
+            "AUTO": "From ingredients",
             "MANUAL": "Manual",
             "ARIA": "Nutrition calculation mode"
         },
@@ -684,7 +684,7 @@
             "DISMISS": "Dismiss",
             "REVIEW_HINT": "Draft ready. Check the ingredients and their cooking steps. If the source includes complete nutrition per recipe or serving, those values are filled in manual mode and kept as an unverified note. Otherwise, enter nutrition manually or link text ingredients to products.",
             "SERVINGS_HINT": "The source does not specify servings. The form starts at 1; set the actual number before saving.",
-            "STEPS_HINT": "The source has no preparation steps. Add them before saving.",
+            "STEPS_HINT": "You can add cooking steps in the editor.",
             "AUTHOR_NUTRITION": "Nutrition stated by the author (unverified; basis as stated)",
             "PREMIUM_REQUIRED": "Recipe recognition uses Premium AI. You can still use pasted text without AI.",
             "QUOTA_ERROR": "The AI limit has been reached. Try later or use the text without AI.",
@@ -704,7 +704,14 @@
             "VIDEO_REQUIRED": "Add a public video URL or choose a video file.",
             "VIDEO_INVALID": "Check that the video has an audio track and is no longer than 5 minutes. Uploaded files must be MP4 or WebM, up to 50 MB; additional text must be at most 8,000 characters.",
             "VIDEO_SOURCE_ERROR": "Could not access the video's audio. The video may be private, unavailable or blocked by the site. Try another public link, upload a saved video, or turn off speech recognition and paste the recipe text.",
-            "VIDEO_BUSY": "Video recognition is busy. Try again shortly."
+            "VIDEO_BUSY": "Video recognition is busy. Try again shortly.",
+            "PREVIEW_TITLE": "Review recipe",
+            "REPLACES_STEPS": "Importing these instructions will replace your current steps and remove their photos. Select Cancel to keep them.",
+            "KEEPS_INGREDIENTS": "The list includes your existing ingredients.",
+            "TEXT_INGREDIENTS_HINT": "Link text ingredients to products to calculate calories and macros. You can also do this in the editor.",
+            "LINK_PRODUCT": "Choose a product for {{name}}",
+            "UNIT_MISMATCH": "The units don’t match. Choose another product or adjust the quantity in the editor.",
+            "CONFIRM_IMPORT": "Apply"
         },
         "TOUR": {
             "START_TOUR": "Show recipe form tour",
@@ -727,7 +734,43 @@
         "USE_AS_TEXT": "Use “{{name}}” as text",
         "INGREDIENT_PICKER_TITLE": "Choose an ingredient",
         "SERVINGS_INTEGER_ERROR": "Enter a whole number of servings.",
-        "MIXED_LEGACY_GALLERY": "A recipe or step gallery has both an older linked photo and uploaded photos. Remove the linked photo to save the uploads, or remove the uploads to keep the linked photo."
+        "MIXED_LEGACY_GALLERY": "A recipe or step gallery has both an older linked photo and uploaded photos. Remove the linked photo to save the uploads, or remove the uploads to keep the linked photo.",
+        "NUTRITION_VIEW": {
+            "ARIA": "Show nutrition values",
+            "PORTION": "Per serving",
+            "HUNDRED": "Per 100 g",
+            "TOTAL": "Whole dish",
+            "WEIGHT_NEEDED": "To calculate values per 100 g, enter the cooked weight under Servings and weight.",
+            "MANUAL_INPUT": "Enter values"
+        },
+        "EDITOR": {
+            "PREP_MIN": "Prep, min",
+            "COOK_MIN": "Cook, min",
+            "MAIN": "Basics",
+            "COMPOSITION": "Ingredients",
+            "STEPS": "Steps",
+            "CHECK": "Review",
+            "PREVIEW": "Preview",
+            "BACK": "Back to editor",
+            "YIELD": "Servings and weight",
+            "WEIGHT": "Cooked weight",
+            "OPTIONAL": "Optional",
+            "WEIGH": "Weigh the cooked dish without its container.",
+            "PER": "1 serving",
+            "MORE": "Increase servings",
+            "LESS": "Decrease servings",
+            "WEIGHT_ERROR": "Enter a weight from 0.1 to 1,000,000 g or leave it blank.",
+            "MORE_INFO": "Description, notes and access",
+            "COOKING": "Preparation",
+            "MOVE_HERE": "Move here from step {{step}}",
+            "LAST_STEP": "Keep one step for the ingredients.",
+            "NO_ITEMS": "No ingredients added",
+            "NEXT": {
+                "ingredients": "Add ingredients",
+                "steps": "Preparation",
+                "review": "Review recipe"
+            }
+        }
     },
     "RECIPE_DETAIL": {
         "CATEGORY": "Category",

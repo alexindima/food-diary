@@ -28,6 +28,8 @@ type RecipeNutritionFormState = {
 };
 
 type NutritionField = Exclude<keyof RecipeNutritionFormState['controls'], 'steps'>;
+const manualFields = ['manualCalories', 'manualProteins', 'manualFats', 'manualCarbs', 'manualFiber', 'manualAlcohol'] as const;
+type ManualNutrition = Pick<RecipeFormValues, (typeof manualFields)[number]>;
 
 export function createRecipeNutritionForm(model: WritableSignal<RecipeFormValues>): RecipeNutritionFormState {
     function control<Field extends NutritionField>(field: Field): RecipeNutritionControl<RecipeFormValues[Field]> {
@@ -70,6 +72,7 @@ export type RecipeNutritionFormOperations = {
 };
 
 export class RecipeNutritionFormManager {
+    private manualDraft: { values: ManualNutrition; scale: NutritionScaleMode } | null = null;
     public readonly totalCalories = signal<number>(0);
     public readonly totalFiber = signal<number>(0);
     public readonly totalAlcohol = signal<number>(0);
@@ -87,26 +90,43 @@ export class RecipeNutritionFormManager {
     ) {}
 
     public initialize(): void {
+        this.manualDraft = null;
         this.nutritionMode.set(this.form.controls.calculateNutritionAutomatically.value ? 'auto' : 'manual');
         this.updateSummaryFromForm();
     }
 
     public handleAutoCalculationChange(isAuto: boolean): void {
-        this.nutritionMode.set(isAuto ? 'auto' : 'manual');
-        if (!isAuto) {
+        if (this.nutritionMode() === (isAuto ? 'auto' : 'manual')) {
+            return;
+        }
+        if (isAuto) {
+            const controls = this.form.controls;
+            this.manualDraft = {
+                scale: this.nutritionScaleMode(),
+                values: {
+                    manualCalories: controls.manualCalories.value,
+                    manualProteins: controls.manualProteins.value,
+                    manualFats: controls.manualFats.value,
+                    manualCarbs: controls.manualCarbs.value,
+                    manualFiber: controls.manualFiber.value,
+                    manualAlcohol: controls.manualAlcohol.value,
+                },
+            };
+            this.nutritionScaleMode.set('recipe');
+        } else if (this.manualDraft !== null) {
+            this.nutritionScaleMode.set(this.manualDraft.scale);
+            this.form.patchValue(this.manualDraft.values, { emitEvent: false });
+            this.manualDraft = null;
+        } else {
             this.patchManualNutritionFromCurrentSummary();
         }
+        this.form.controls.calculateNutritionAutomatically.setValue(isAuto);
+        this.nutritionMode.set(isAuto ? 'auto' : 'manual');
         this.updateSummaryFromForm();
     }
 
     public onNutritionModeChange(nextMode: string): void {
-        const resolvedMode: NutritionMode = nextMode === 'manual' ? 'manual' : 'auto';
-        if (this.nutritionMode() === resolvedMode) {
-            return;
-        }
-
-        this.nutritionMode.set(resolvedMode);
-        this.form.controls.calculateNutritionAutomatically.setValue(resolvedMode === 'auto');
+        this.handleAutoCalculationChange(nextMode !== 'manual');
     }
 
     public onNutritionScaleModeChange(nextMode: string): void {
@@ -185,7 +205,12 @@ export class RecipeNutritionFormManager {
                 (item.nestedRecipe?.missingIngredientCount ?? 0) > 0,
         );
         const hasKnown = ingredients.some(item => item.food !== null || typeof item.nestedRecipe?.totalCalories === 'number');
-        if (hasUnknown && !hasKnown && this.form.controls.calculateNutritionAutomatically.value) {
+        const empty =
+            this.totalCalories() === 0 &&
+            this.totalAlcohol() === 0 &&
+            this.totalFiber() === 0 &&
+            Object.values(this.nutrientChartData()).every(value => value === 0);
+        if (!hasKnown && (hasUnknown || empty)) {
             this.form.patchValue(
                 { manualCalories: null, manualProteins: null, manualFats: null, manualCarbs: null, manualFiber: null, manualAlcohol: null },
                 { emitEvent: false },
@@ -225,15 +250,9 @@ export class RecipeNutritionFormManager {
     }
 
     private convertManualNutritionControls(factor: number): void {
-        const fields: Array<
-            keyof Pick<
-                RecipeFormValues,
-                'manualCalories' | 'manualProteins' | 'manualFats' | 'manualCarbs' | 'manualFiber' | 'manualAlcohol'
-            >
-        > = ['manualCalories', 'manualProteins', 'manualFats', 'manualCarbs', 'manualFiber', 'manualAlcohol'];
         const patch: Partial<RecipeFormValues> = {};
 
-        fields.forEach(field => {
+        manualFields.forEach(field => {
             const value = this.form.controls[field].value;
             if (value === null) {
                 return;

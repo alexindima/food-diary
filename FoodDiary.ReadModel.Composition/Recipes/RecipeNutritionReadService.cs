@@ -24,7 +24,7 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
         List<RecipeRow> rows = await context.Recipes.AsNoTracking().AsSingleQuery()
             .Where(recipe => Enumerable.Contains(recipeIds, recipe.Id) && (recipe.UserId == userId || recipe.Visibility == Visibility.Public))
             .Select(recipe => new RecipeRow(
-                recipe.Id, recipe.Name, recipe.ImageUrl, recipe.Servings, recipe.IsNutritionAutoCalculated,
+                recipe.Id, recipe.Name, recipe.ImageUrl, recipe.Servings, recipe.CookedWeightGrams, recipe.IsNutritionAutoCalculated,
                 new RecipeNutritionValues(recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats,
                     recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol),
                 new RecipeNutritionValues(recipe.ManualCalories, recipe.ManualProteins, recipe.ManualFats,
@@ -66,7 +66,7 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
             : RecipeNutritionPolicy.SelectManual(row.Manual, row.Stored);
 
         // Hidden ingredients still contribute to nutrition, but do not reveal a measurable mass.
-        double? grams = RecipeServingRevision.TotalGrams(ingredients.Select(item => (item.Amount, item.VisibleUnit)));
+        double? grams = row.CookedWeightGrams ?? RecipeServingRevision.TotalGrams(ingredients.Select(item => (item.Amount, item.VisibleUnit)));
         string revision = RecipeServingRevision.Create(row.Id.Value, row.Servings, values.TotalCalories,
             values.TotalProteins, values.TotalFats, values.TotalCarbs, values.TotalFiber, values.TotalAlcohol, unknown, grams);
         return new RecipeNutritionSnapshot(row.Id, row.Name, row.ImageUrl, row.Servings, values.TotalCalories,
@@ -74,7 +74,7 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
     }
 
     private sealed record RecipeRow(
-        RecipeId Id, string Name, string? ImageUrl, int Servings, bool AutoCalculate,
+        RecipeId Id, string Name, string? ImageUrl, int Servings, double? CookedWeightGrams, bool AutoCalculate,
         RecipeNutritionValues Stored, RecipeNutritionValues Manual, List<List<IngredientRow>> Steps);
 
     private sealed record IngredientRow(

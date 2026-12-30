@@ -85,10 +85,11 @@ export class RecipeManageFacade {
     public openItemSelectionDialog(
         initialTab: 'Product' | 'Recipe',
         excludedRecipeId: string | null = null,
+        lockInitialTab = true,
     ): Observable<ItemSelection | null> {
         const dialog = this.dialogService.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelection | null>(
             ItemSelectDialogComponent,
-            { size: 'lg', data: { initialTab, lockInitialTab: true, excludedRecipeId, allowText: true } },
+            { size: 'lg', data: { initialTab, lockInitialTab, excludedRecipeId, allowText: true } },
         );
         let closed = false;
         return dialog.afterClosed().pipe(

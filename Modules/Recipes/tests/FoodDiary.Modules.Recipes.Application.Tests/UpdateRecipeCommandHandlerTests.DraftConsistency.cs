@@ -17,6 +17,40 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Recipes.Application.Tests;
 
 public partial class UpdateRecipeCommandHandlerTests {
+    [Theory]
+    [InlineData(null, false, 500d)]
+    [InlineData(350d, false, 350d)]
+    [InlineData(null, true, null)]
+    public async Task EditPendingPublication_UsesDraftStepsAndUpdatesCookedWeight(double? grams, bool clear, double? expected) {
+        var author = User.Create("draft-weight@example.test", "hash");
+        var recipe = Recipe.Create(author.Id, "Original", 2, visibility: Visibility.Private, cookedWeightGrams: 400);
+        recipe.AddIngredientGroup().AddTextIngredient("Rice", "1 cup");
+        var draft = Recipe.Create(author.Id, "Draft", 2, importId: recipe.Id, cookedWeightGrams: 500);
+        draft.AddStep(1, "Boil").AddTextIngredient("Rice", "1 cup");
+        var state = new RecipePublicationState(Guid.NewGuid(), "Pending", Reason: null, RecipePublicationDraft.Capture(draft).Serialize());
+        IRecipePublicationQueue queue = Substitute.For<IRecipePublicationQueue>();
+        queue.GetCurrentAsync(recipe.Id, CancellationToken.None).Returns(state);
+        queue.StageAsync(recipe.Id, author.Id, Arg.Any<string>(), Arg.Any<RecipeModerationContent>(), CancellationToken.None)
+            .Returns(call => new RecipePublicationState(Guid.NewGuid(), "Pending", Reason: null, call.Arg<string>()));
+        UpdateRecipeCommandHandler handler = UpdateRecipeHandler(CreateRecipeRepository(recipe.Id, author.Id, recipe),
+            new NoopImageAssetCleanupService(), CreateUserRepository(author), AllowImageAssetAccessService.Instance,
+            new AllowAllProductLookupService(), new AllowAllRecipeLookupService(), queue);
+        UpdateRecipeCommand patch = UpdateCommand(author.Id.Value, recipe.Id.Value, recipe) with {
+            ExpectedRevision = RecipePublicationDraft.WithPublication(recipe.ToModel(0, isOwnedByCurrentUser: true), state).Revision!,
+            Steps = null,
+            CookedWeightGrams = grams,
+            ClearCookedWeightGrams = clear,
+        };
+
+        RecipeModel preview = ResultAssert.Success(await handler.Handle(patch, CancellationToken.None));
+        RecipeStepModel step = Assert.Single(preview.Steps);
+        Assert.Multiple(
+            () => Assert.Equal("Boil", step.Instruction),
+            () => Assert.Equal(expected, preview.CookedWeightGrams),
+            () => Assert.Equal(400, recipe.CookedWeightGrams),
+            () => Assert.Equal(Visibility.Private, recipe.Visibility));
+    }
+
     [Fact]
     public async Task PrivatePatch_ExplicitReplacementsTakePrecedenceOverDraftDefaults() {
         var author = User.Create("withdraw-draft@example.test", "hash");
