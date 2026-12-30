@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "coordinate-meal-plans-recipes-and-fasting-2026-12-29",
-  "baseCommit": "48dee3abfca0719af341d1c68bead55966c45677",
-  "decision": "Require the original schedule revision for meal plan deletion so stale clients cannot remove a changed schedule. Allow recipe overview searches up to 256 characters instead of 128. Include the required week in the fasting overview for the weekly progress display.",
-  "clientRollout": "Coordinate the API, web client and PWA update. Serve the new API before enabling longer queries or reading the fasting week. Refresh open tabs and installed clients before deleting a meal plan. Reload the plan on a revision conflict and ask the user to retry. Roll back clients before the API.",
+  "id": "coordinate-meal-deletion-revision-2026-12-30",
+  "baseCommit": "edf801173d3aee0458959b6ddb611bee7057dd26",
+  "decision": "Require the revision originally shown to the user when deleting a diary meal. A missing revision returns 400 and a stale revision returns 409 so that another edit cannot be lost.",
+  "clientRollout": "Deploy the API, web client and PWA together. Refresh older tabs and installed clients before deletion. On conflict, reload the meal and ask for confirmation again. Roll back the clients before the API.",
   "snapshots": [
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-      "beforeSha256": "55562dd962c122f0c43a318e84c122294288719d13df59f390d0dcc8c893c381",
-      "afterSha256": "4fe740b679a39979c6a014ed5a993e492ffaec38fe45ac39d0ae547d0634d2fc"
+      "beforeSha256": "4fe740b679a39979c6a014ed5a993e492ffaec38fe45ac39d0ae547d0634d2fc",
+      "afterSha256": "e2bd636ebe1d2739c55bef73c98b25bce0b18959e62abbe79a837b71812623d3"
     },
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/payload-contract-snapshots.json",
@@ -19,20 +19,8 @@
   "acceptedChanges": [
     {
       "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/meal-plans/{id}::query.expectedScheduleRevision",
+      "location": "DELETE /api/v{version}/meals/{id}::query.expectedRevision",
       "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-parameter",
-      "location": "GET /api/v{version}/recipes/overview::query.Search",
-      "description": "Parameter shape changed from '{\"type\":\"string\",\"maxLength\":128}' to '{\"type\":\"string\",\"maxLength\":256}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Fasting/Presentation/Responses/FastingOverviewHttpResponse.cs::FastingOverviewHttpResponse.week",
-      "description": "Required serialized HTTP DTO property was added.",
       "dimension": "structural"
     }
   ]

@@ -77,20 +77,15 @@ different baseline, either changed snapshot, changed identity, missing payload
 or stale change list cannot inherit the acceptance; malformed records fail closed.
 Synthetic comparisons never load a repository release decision.
 
-The approved transition from `48dee3abfca0719af341d1c68bead55966c45677`
-covers three changes.
+The approved transition from `edf801173d3aee0458959b6ddb611bee7057dd26`
+requires the original `expectedRevision` query parameter on
+`DELETE /api/v{version}/meals/{id}`. A missing revision returns 400. A stale
+revision returns 409 and leaves the changed meal intact. Reload the meal and
+let the user decide whether to delete it. Never retry automatically with a
+newer revision.
 
-- Meal plan deletion requires the original `expectedScheduleRevision`. An old
-  client that omits it receives a 400 response. A stale revision returns 409.
-  Refresh the plan and let the user decide whether to retry the deletion.
-- Recipe overview searches accept up to 256 characters. Queries within the
-  previous 128-character limit remain valid.
-- The fasting overview includes the required `week` field for weekly progress.
-
-Coordinate the API, web client and PWA update. Serve the updated API before
-enabling longer searches or displaying the fasting week. Refresh open tabs
-and installed clients before deleting a meal plan. Roll back the clients
-before the API.
+Release the API, web client and PWA together. Refresh older tabs and installed
+clients before deleting a diary meal. Roll back the clients before the API.
 A new baseline or snapshot pair requires a fresh review.
 
 The guard understands both a raw OpenAPI document and this repository's compact

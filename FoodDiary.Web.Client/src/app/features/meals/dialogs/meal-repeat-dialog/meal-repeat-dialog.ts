@@ -95,7 +95,7 @@ export class MealRepeatDialogComponent {
             name:
                 items.length === 1
                     ? items[0]?.name
-                    : this.translate.instant(`MEAL_TYPES.${  normalizeMealType(this.meal.mealType) ?? 'OTHER'}`),
+                    : this.translate.instant(`MEAL_TYPES.${normalizeMealType(this.meal.mealType) ?? 'OTHER'}`),
             quantity: [...amounts, this.translate.instant('MEAL_REPEAT.PER_SERVING')].join(' · '),
         };
     });
