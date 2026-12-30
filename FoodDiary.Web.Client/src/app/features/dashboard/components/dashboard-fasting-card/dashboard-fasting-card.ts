@@ -125,7 +125,7 @@ export class DashboardFastingCardComponent {
         this.isPaused() ? 'FASTING.PHASES.BREAK' : this.timeline().eating ? 'FASTING.EATING_WINDOW' : 'FASTING.TITLE',
     );
     protected readonly over = computed(() => this.timeline().remainingMs < 0);
-    protected readonly showFastingLink = computed(() => this.over() && !this.showElapsed() && this.session()?.endedAtUtc === null);
+    protected readonly canOpenFasting = computed(() => this.over() && this.session()?.endedAtUtc === null);
     protected readonly timerLabel = computed(() => {
         if (this.showElapsed()) {
             return 'DASHBOARD.FASTING_CARD.ELAPSED';

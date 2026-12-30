@@ -2412,6 +2412,26 @@ async function expectDashboardFastingTimerAsync(card: Locator, remaining: string
     await expect(clock).toHaveText(remaining);
 }
 
+async function expectStableFastingOvertimeLayoutAsync(scene: Locator): Promise<void> {
+    const timer = scene.locator('.dashboard-fasting-card__timer');
+    const open = scene.locator('.dashboard-fasting-card__open');
+    const offsetsAsync = async (caption: Locator): Promise<{ labelTop: number; clockTop: number; rowCenter: number }> => {
+        const row = await dashboardBoundsAsync(caption);
+        const { y } = await dashboardBoundsAsync(scene);
+        const label = await dashboardBoundsAsync(timer.locator(':scope > span'));
+        const clock = await dashboardBoundsAsync(timer.getByRole('timer'));
+        return { labelTop: label.y - y, clockTop: clock.y - y, rowCenter: row.y + row.height / 2 - y };
+    };
+    const overtime = await offsetsAsync(open);
+    await timer.click();
+    const elapsed = await offsetsAsync(scene.locator('.dashboard-fasting-card__mark'));
+    expect(elapsed.labelTop).toBeCloseTo(overtime.labelTop, 0);
+    expect(elapsed.clockTop).toBeCloseTo(overtime.clockTop, 0);
+    expect(elapsed.rowCenter).toBeCloseTo(overtime.rowCenter, 0);
+    await timer.click();
+    await expect(open).toBeVisible();
+}
+
 async function expectDashboardCycleDayAsync(card: Locator, label: string): Promise<void> {
     await card.locator('button.dashboard-fasting-card__plan').click();
     const days = card.locator('ol.dashboard-fasting-card__days');
@@ -2546,6 +2566,9 @@ test.describe('dashboard fasting card spacing', () => {
                     });
                     expect(gap).toBe(token);
                     expect(Number.parseFloat(gap)).toBeGreaterThan(0);
+                    if (percent === '100') {
+                        await expectStableFastingOvertimeLayoutAsync(scene);
+                    }
                 }
             });
         }

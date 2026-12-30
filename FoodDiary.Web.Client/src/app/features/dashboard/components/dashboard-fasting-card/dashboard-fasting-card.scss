@@ -31,12 +31,17 @@ fd-fasting-quick-check {
     grid-row: 1 / -1;
     min-width: 0;
 }
+
+// Reserve the same row for the start time and the action when the timer switches views.
+button,
+.dashboard-fasting-card__scene--overtime .dashboard-fasting-card__mark {
+    min-height: var(--fd-size-control-toolbar);
+}
 button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--fd-space-card-item-gap);
-    min-height: var(--fd-size-control-toolbar);
     border: none;
     border-radius: var(--fd-radius-button);
     padding: 0 var(--fd-space-card-compact-gap);
@@ -295,8 +300,7 @@ button {
     .dashboard-fasting-card__scene {
         padding-block-start: var(--fd-space-card-action-top);
 
-        // The centered button surface already leaves space below it inside the touch target.
-        &:has(> .dashboard-fasting-card__open) {
+        &--overtime {
             padding-block-end: 0;
         }
     }
@@ -308,12 +312,17 @@ button {
         }
     }
 
+    .dashboard-fasting-card__scene--overtime .dashboard-fasting-card__mark,
+    .dashboard-fasting-card__plan,
+    .dashboard-fasting-card__open {
+        min-height: var(--fd-size-control-md);
+    }
+
     .dashboard-fasting-card__plan,
     .dashboard-fasting-card__open,
     .dashboard-fasting-card__check-in {
         position: relative;
         isolation: isolate;
-        min-height: var(--fd-size-control-md);
         font-size: var(--fd-text-body-xs-size);
         &,
         &:hover {
