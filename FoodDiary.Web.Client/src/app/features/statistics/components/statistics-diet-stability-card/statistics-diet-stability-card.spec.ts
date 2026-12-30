@@ -79,6 +79,39 @@ describe('StatisticsDietStabilityCardComponent', () => {
         expect(root.querySelectorAll('.nutrients__delta')).toHaveLength(0);
         expect(root.textContent).toContain('— / 125');
     });
+});
+
+describe('StatisticsDietStabilityCardComponent loading', () => {
+    it('keeps current amounts visible while comparison placeholders give way to changes', () => {
+        const { fixture, root } = setup();
+        fixture.componentRef.setInput('data', statisticsReportFixture({ comparisonAvailable: false }));
+        fixture.componentRef.setInput('comparisonLoading', true);
+        fixture.detectChanges();
+        expect(root.querySelector('[data-nutrient="protein"]')?.textContent).toContain('110 / 125');
+        expect(root.querySelectorAll('.nutrients__amount fd-skeleton')).toHaveLength(NUTRIENT_COUNT);
+        expect(root.querySelectorAll('.nutrients__delta')).toHaveLength(0);
+
+        fixture.componentRef.setInput('data', statisticsReportFixture());
+        fixture.componentRef.setInput('comparisonLoading', false);
+        fixture.detectChanges();
+        expect(root.querySelectorAll('fd-skeleton')).toHaveLength(0);
+        expect(root.querySelectorAll('.nutrients__delta')).toHaveLength(NUTRIENT_COUNT);
+    });
+    it('skips missing amounts, compares zero and clears placeholders when comparison is unavailable', () => {
+        const { fixture, root } = setup();
+        const { values } = statisticsBucketFixture();
+        const overall = statisticsBucketFixture({ values: { ...values, fat: null, fiber: 0 } });
+        fixture.componentRef.setInput('data', statisticsReportFixture({ overall, comparisonAvailable: false }));
+        fixture.componentRef.setInput('comparisonLoading', true);
+        fixture.detectChanges();
+        expect(root.querySelector('[data-nutrient="fat"] fd-skeleton')).toBeNull();
+        expect(root.querySelector('[data-nutrient="fiber"] fd-skeleton')).toBeInstanceOf(HTMLElement);
+
+        fixture.componentRef.setInput('comparisonLoading', false);
+        fixture.detectChanges();
+        expect(root.querySelectorAll('fd-skeleton, .nutrients__delta')).toHaveLength(0);
+        expect(root.querySelector('[data-nutrient="fiber"]')?.textContent).toContain('0 / 25');
+    });
     it('reserves four nutrient slots during first load', () => {
         const { fixture, root } = setup();
         fixture.componentRef.setInput('data', statisticsReportFixture());

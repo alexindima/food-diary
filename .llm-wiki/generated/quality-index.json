@@ -7826,11 +7826,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
-      "nonBlankLines": 23,
+      "nonBlankLines": 24,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.46
+      "structuralRiskScore": 6.48
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/table/fd-ui-configurable-table.stories.ts",
@@ -19858,11 +19858,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-diet-stability-card/statistics-diet-stability-card.ts",
-      "nonBlankLines": 57,
-      "decisionPoints": 8,
+      "nonBlankLines": 60,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.14
+      "structuralRiskScore": 14.7
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-breakdown.ts",

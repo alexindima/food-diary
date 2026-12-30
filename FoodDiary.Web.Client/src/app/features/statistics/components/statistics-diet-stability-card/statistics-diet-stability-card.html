@@ -44,7 +44,9 @@
                         <span
                             ><strong>{{ row.value }}</strong> / {{ row.goal }} {{ unit }}</span
                         >
-                        @if (row.change !== null) {
+                        @if (row.comparisonPending) {
+                            <fd-skeleton width="86%" height="1lh" aria-hidden="true" />
+                        } @else if (row.change !== null) {
                             <span class="nutrients__delta">{{ row.comparison | translate: { delta: row.change, unit } }}</span>
                         }
                     </div>

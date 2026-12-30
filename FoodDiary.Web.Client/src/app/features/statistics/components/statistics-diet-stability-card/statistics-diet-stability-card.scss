@@ -82,6 +82,7 @@ fd-ui-icon {
 }
 .nutrients__amount {
     display: grid;
+    grid-template-rows: repeat(2, minmax(1lh, auto));
     gap: var(--fd-space-card-inline-gap);
     align-content: start;
     line-height: var(--fd-text-helper-line-height);

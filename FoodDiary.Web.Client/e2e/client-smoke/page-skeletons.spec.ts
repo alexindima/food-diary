@@ -11,7 +11,7 @@ const defaultHorizontalTolerance = 20;
 const mobileViewport = { width: 390, height: 844 };
 const desktopViewport = { width: 1440, height: 950 };
 const viewports = [desktopViewport, mobileViewport];
-const academyViewports = [...viewports, { width: 820, height: 1100 }];
+const viewportsWithTablet = [...viewports, { width: 820, height: 1100 }];
 const dashboardViewports = [...viewports, { width: 1024, height: 950 }];
 const dashboardWeekStart = 13;
 const lessonId = fixtureUuid('skeleton-lesson');
@@ -256,7 +256,7 @@ const scenarios: Scenario[] = [
             { selector: 'fd-statistics-overview-card', tolerance: 32 },
             { selector: 'fd-statistics-nutrition-trend-card', tolerance: 48 },
             { selector: 'fd-statistics-meal-structure-card', tolerance: 48 },
-            { selector: 'fd-statistics-diet-stability-card', tolerance: 32 },
+            { selector: 'fd-statistics-diet-stability-card', tolerance: 32, heightTolerance: 1 },
             { selector: 'fd-statistics-body-trend-card', tolerance: 48 },
         ],
     },
@@ -525,6 +525,7 @@ test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 const layouts = scenarios.flatMap(scenario => {
     const styles =
         scenario.path === '/dashboard' ||
+        scenario.path === '/statistics' ||
         scenario.path === '/products' ||
         scenario.path.startsWith('/meal-plans') ||
         scenario.path.startsWith('/lessons')
@@ -534,7 +535,8 @@ const layouts = scenarios.flatMap(scenario => {
 });
 
 for (const { scenario, uiStyle } of layouts) {
-    const sizes = scenario.path.startsWith('/lessons') ? academyViewports : scenario.path === '/dashboard' ? dashboardViewports : viewports;
+    const includeTablet = scenario.path.startsWith('/lessons') || scenario.path === '/statistics';
+    const sizes = includeTablet ? viewportsWithTablet : scenario.path === '/dashboard' ? dashboardViewports : viewports;
     for (const viewport of sizes) {
         const suffix = uiStyle === null ? '' : ` (${uiStyle})`;
         test(`loading layout matches ${scenario.path} at ${viewport.width}px${suffix}`, async ({ page }) => {

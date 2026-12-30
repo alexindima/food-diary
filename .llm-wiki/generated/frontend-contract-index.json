@@ -3,7 +3,7 @@
   "summary": {
     "components": 739,
     "componentsWithoutDirectSpecs": 286,
-    "inputs": 2526,
+    "inputs": 2528,
     "outputs": 807,
     "apiCalls": 384,
     "templatesWithTranslations": 557,
@@ -11320,6 +11320,11 @@
         },
         {
           "name": "ariaLabel",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "label",
           "type": "",
           "required": false
         },
@@ -25160,6 +25165,11 @@
         },
         {
           "name": "loading",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "comparisonLoading",
           "type": "",
           "required": false
         }
@@ -46201,6 +46211,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "size"
       ],
       "outputsHandled": []
@@ -53990,7 +54001,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/image-gallery-editor/image-gallery-editor.html",
-      "occurrences": 1,
+      "occurrences": 3,
       "inputsUsed": [
         "name"
       ],
@@ -61664,8 +61675,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "ariaLabel",
-        "checked"
+        "checked",
+        "label"
       ],
       "outputsHandled": [
         "checkedChange"
@@ -67842,7 +67853,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.html",
-      "occurrences": 14,
+      "occurrences": 16,
       "inputsUsed": [
         "height",
         "variant",
@@ -68036,7 +68047,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-diet-stability-card/statistics-diet-stability-card.html",
-      "occurrences": 5,
+      "occurrences": 6,
       "inputsUsed": [
         "height",
         "width"
@@ -68181,6 +68192,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html",
       "occurrences": 1,
       "inputsUsed": [
+        "comparisonLoading",
         "data",
         "loading"
       ],

@@ -37,10 +37,12 @@ export class StatisticsDietStabilityCardComponent {
     private readonly language = injectCurrentLanguage();
     public readonly data = input.required<StatisticsReport>();
     public readonly loading = input(false);
+    public readonly comparisonLoading = input(false);
     protected readonly nutrients = NUTRIENTS;
     protected readonly rows = computed(() => {
         const report = this.data();
         const language = this.language();
+        const comparisonLoading = this.comparisonLoading();
         const { values, goals, previous } = report.overall;
         return NUTRIENTS.map(nutrient => {
             const { key } = nutrient;
@@ -53,6 +55,7 @@ export class StatisticsDietStabilityCardComponent {
                 value: panelNumber(value, language),
                 goal: panelNumber(goal, language),
                 meter: nutrientMeter(value, goal, language),
+                comparisonPending: comparisonLoading && value !== null,
                 change,
                 comparison: comparisonLabel(change),
             };

@@ -117,7 +117,7 @@
                 (drill)="facade.drill()"
             />
         </div>
-        <fd-statistics-diet-stability-card [loading]="loading" [data]="facade.report()" />
+        <fd-statistics-diet-stability-card [loading]="loading" [data]="facade.report()" [comparisonLoading]="facade.comparisonLoading()" />
         <fd-statistics-body-trend-card [loading]="loading" [data]="facade.measures()" />
     </div>
 </ng-template>
