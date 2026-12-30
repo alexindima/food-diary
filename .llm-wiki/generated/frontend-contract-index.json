@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 706,
-    "componentsWithoutDirectSpecs": 260,
-    "inputs": 2467,
+    "components": 707,
+    "componentsWithoutDirectSpecs": 261,
+    "inputs": 2469,
     "outputs": 796,
     "apiCalls": 383,
-    "templatesWithTranslations": 526,
+    "templatesWithTranslations": 527,
     "translationKeys": 2926,
-    "consumerEdges": 1992,
-    "consumedComponents": 494,
+    "consumerEdges": 1994,
+    "consumedComponents": 495,
     "unconsumedComponents": 211
   },
   "components": [
@@ -4936,6 +4936,11 @@
           "required": true
         },
         {
+          "name": "expectSetup",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "dailyGoal",
           "type": "number | null",
           "required": false
@@ -4982,6 +4987,25 @@
           "type": "number"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "DashboardTdeeSkeletonComponent",
+      "selector": "fd-dashboard-tdee-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "setup",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -5861,7 +5885,9 @@
       "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.scss"
+      ],
       "inputs": [
         {
           "name": "insight",
@@ -32168,6 +32194,13 @@
     },
     {
       "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.html",
+      "keys": [
+        "TDEE_CARD.EMPTY"
+      ]
+    },
+    {
+      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.html",
       "keys": [
         "WEIGHT_TREND_CARD.EMPTY_TITLE"
@@ -39694,7 +39727,9 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loadingTemplate"
+      ],
       "outputsHandled": []
     },
     {
@@ -40070,6 +40105,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "dailyGoal",
+        "expectSetup",
         "insight",
         "isApplyingGoal",
         "isHistorical",
@@ -40085,6 +40121,18 @@
         "profileAction",
         "weightAction"
       ]
+    },
+    {
+      "component": "DashboardTdeeSkeletonComponent",
+      "selector": "fd-dashboard-tdee-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "setup"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "DashboardTrendBlockComponent",
@@ -44117,8 +44165,6 @@
       "occurrences": 2,
       "inputsUsed": [
         "fill",
-        "icon",
-        "iconSize",
         "size"
       ],
       "outputsHandled": []
@@ -44131,6 +44177,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "fill",
         "loading",
         "size"
@@ -44151,6 +44198,7 @@
         "fill",
         "icon",
         "iconSize",
+        "loading",
         "size"
       ],
       "outputsHandled": []
@@ -44165,7 +44213,6 @@
       "inputsUsed": [
         "ariaLabel",
         "fill",
-        "icon",
         "size",
         "variant"
       ],
@@ -52973,9 +53020,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-balance.html",
-      "occurrences": 2,
+      "occurrences": 4,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -52985,7 +53033,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
-      "occurrences": 5,
+      "occurrences": 7,
       "inputsUsed": [
         "name",
         "size"
@@ -52998,9 +53046,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-tracking-note.html",
-      "occurrences": 1,
+      "occurrences": 4,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -65352,6 +65401,20 @@
       "occurrences": 8,
       "inputsUsed": [
         "borderRadius",
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.html",
+      "occurrences": 11,
+      "inputsUsed": [
         "height",
         "variant",
         "width"

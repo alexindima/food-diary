@@ -216,7 +216,11 @@ Use the existing card tokens before defining a new role. Cards share the same sp
 - Use `--fd-space-card-section-gap` where a stable interval separates groups. Use `--fd-space-card-compact-gap` for intervals that shrink on phones. Compose two gaps with addition or subtraction when an adjacent control already contributes part of an inset.
 - Use the matching `--fd-space-card-action-*-bottom` for a centered surface inside a larger touch target. Keep calculations in `fd-card-action-insets` alongside the variables they depend on.
 - Keep geometry specific to an illustration, plot or timer with the component. Share the layout with its loading placeholder. Reserve global theme tokens for reusable roles.
-- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, nutrition trend, fasting, cycle, measurement and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in their templates. Check both accepted and rejected declarations when adding another card.
+- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, nutrition trend, fasting, cycle, measurement, energy expenditure and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in templates and component host classes. Check both accepted and rejected declarations when adding another card.
+
+### Dashboard energy expenditure
+
+Share the card and loading layout through `_tdee-layout.scss`. Match the populated height across the estimate, details and calorie goal panels. Check the narrow desktop column as well as the phone breakpoint. Keep tick and marker coordinates local to the energy ruler. Use card spacing for its labels, controls and footer. On phones reserve 44px targets for actions and keep the calorie difference badge compact.
 
 ### Dashboard weight and waist
 

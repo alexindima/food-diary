@@ -119,6 +119,7 @@ const scenarios: Scenario[] = [
         path: '/dashboard',
         response: {
             ...createDashboardSnapshot(),
+            tdeeInsight: null,
             weight: { latest: null, previous: null, desiredWeightKg: null },
             waist: { latest: null, previous: null, desiredWaistCm: null },
             // A real empty week still has selectable dates and the day's four nutrient controls.
@@ -147,6 +148,7 @@ const scenarios: Scenario[] = [
                 tolerance: 48,
                 heightTolerance: 1,
             },
+            { selector: '.tdee-card', placeholderSelector: '[data-skeleton="tdee"] .energy', tolerance: 48, heightTolerance: 1 },
             { selector: '.cycle-summary-card', placeholderSelector: '[data-skeleton="cycle"] .cycle', tolerance: 48, heightTolerance: 1 },
             {
                 selector: 'fd-dashboard-hydration-block',

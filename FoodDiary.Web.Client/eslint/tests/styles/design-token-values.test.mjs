@@ -76,11 +76,13 @@ for (const { directory, recursive } of [
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
     { directory: 'features/dashboard/components/hydration-card', recursive: true },
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
+    { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-nutrition-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-summary-block', recursive: false },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-tdee-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-trend-block', recursive: false },
 ]) {
     const root = join(app, directory);
@@ -102,6 +104,7 @@ for (const { directory, recursive } of [
                     'gap: var(--fd-space-nutrition-trend-chart-gap);',
                     'gap: var(--fd-space-cycle-summary-week-gap);',
                     'gap: var(--fd-space-measurement-chart-gap);',
+                    'gap: var(--fd-space-tdee-tracking-gap);',
                     'gap: var(--fd-space-fasting-section-gap);',
                     'gap: var(--fd-space-day-summary-inline-gap);',
                     'padding-block: var(--fd-space-sm);',
@@ -226,6 +229,26 @@ test('the cycle week and quick editor use shared spacing for markers and control
     await checkSpacingCases(join(cycle, '_cycle-layout.scss'), [], [illustration, label]);
 });
 
+test('only the energy ruler accepts local track coordinates and still checks control spacing', async () => {
+    const energy = join(app, 'features/dashboard/components/tdee-insight-card');
+    const skeleton = join(app, 'features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.scss');
+    const track = 'inset: 2.7rem 0.15rem auto;';
+    const offset = 'margin-inline: var(--settings-offset);';
+    const button = '--fd-button-text-padding-x: var(--fd-space-card-inline-gap);';
+    const primitive = '--fd-button-text-padding-x: var(--fd-space-xxs);';
+    await checkSpacingCases(join(energy, 'tdee-insight-card.scss'), [offset, button], [track, primitive]);
+    await checkSpacingCases(join(energy, 'tdee-balance.scss'), [track, button], [offset, primitive, 'padding-top: 8px;']);
+    for (const filename of [join(energy, 'tdee-tracking.scss'), skeleton]) {
+        await checkSpacingCases(filename, ['inset: 0;', button], [track, offset, primitive]);
+    }
+});
+
+test('energy tracking and detail host classes use shared spacing', async () => {
+    const energy = join(app, 'features/dashboard/components/tdee-insight-card');
+    await checkTemplateSpacing(join(energy, 'tdee-tracking-note.ts'));
+    await checkTemplateSpacing(join(energy, 'tdee-insight-card-details/tdee-insight-card-details.ts'));
+});
+
 test('weight and waist measurements keep insets and button spacing on the card scale', async () => {
     const trend = join(app, 'features/dashboard/components/weight-trend-card');
     const skeleton = join(app, 'features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.scss');
@@ -257,7 +280,7 @@ test('card spacing is defined once without widget-specific theme aliases', async
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
     assert.doesNotMatch(
         tokens,
-        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check)|(?:weight|waist)-trend|measurement-(?:chart|entry|panel))-[\w-]+:/,
+        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check)|(?:weight|waist)-trend|measurement-(?:chart|entry|panel)|tdee)-[\w-]+:/,
     );
 });
 

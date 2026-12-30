@@ -1,2 +1,50 @@
-// Keep the estimate, diary breakdown, goal editor and loading panel in the same slot.
-$phone-height: 18.875rem;
+@use 'variables' as variables;
+
+// One grid for the preview, both inline panels and the loading placeholder.
+@mixin card {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-card-item-gap);
+    block-size: 19.75rem;
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+
+    @container (max-width: 328px) {
+        block-size: 20.5rem;
+    }
+
+    @media (any-pointer: coarse) {
+        block-size: 21.5rem;
+    }
+
+    @media #{variables.$media-phone} {
+        block-size: 18.875rem;
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        gap: var(--fd-space-card-heading-gap);
+    }
+}
+
+@mixin setup-card {
+    @media #{variables.$media-phone} {
+        block-size: auto;
+        padding-block-start: var(--fd-space-card-padding-y);
+        padding-block-end: var(--fd-space-card-action-bottom);
+    }
+}
+
+@mixin setup-body {
+    justify-content: space-between;
+    gap: var(--fd-space-card-section-gap);
+
+    @media #{variables.$media-phone} {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: var(--fd-space-card-content-gap);
+    }
+}
+
+@mixin setup-action {
+    grid-column: 1 / -1;
+    justify-self: end;
+}

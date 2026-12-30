@@ -4284,6 +4284,11 @@ test('Telegram disconnection requires confirmation and keeps the profile open', 
     expect(attempts).toBe(2);
 });
 
+async function expectDashboardPageActionAsync(action: Locator): Promise<void> {
+    await expect(action.locator('fd-ui-icon')).toHaveCount(1);
+    await expect(action.locator('fd-ui-icon[name="chevron_right"]:last-child')).toBeVisible();
+}
+
 async function expectCompactDashboardActionsAsync(page: Page): Promise<void> {
     for (const name of ['Настроить цикл', 'Заполнить профиль', 'Добавить замер · Динамика веса', 'Добавить замер · Динамика талии']) {
         const action = page.getByRole('button', { name });
@@ -4297,8 +4302,7 @@ async function expectCompactDashboardActionsAsync(page: Page): Promise<void> {
         page.getByRole('link', { name: 'История · Динамика веса' }),
         page.getByRole('link', { name: 'История · Динамика талии' }),
     ]) {
-        await expect(action.locator('fd-ui-icon')).toHaveCount(1);
-        await expect(action.locator('fd-ui-icon[name="chevron_right"]:last-child')).toBeVisible();
+        await expectDashboardPageActionAsync(action);
     }
     for (const [kind, asset] of [
         ['weight', /scale\.svg/u],
@@ -5476,6 +5480,75 @@ async function expectMealTimelineLayoutAsync(timeline: Locator, entry: Locator, 
         expect(time.x + time.width).toBeLessThanOrEqual(row.x);
         expect(Math.round(photo.x)).toBeGreaterThanOrEqual(Math.round(quality.x + quality.width));
     }
+}
+
+const TDEE_NARROW_COLUMN = 328;
+
+function tdeePageAction(card: Locator, name: string): Locator {
+    const options = { name, exact: true };
+    return card.getByRole('button', options).or(card.getByRole('link', options));
+}
+
+async function expectTdeePanelsAsync(card: Locator, mobile: boolean): Promise<void> {
+    const { width } = await dashboardBoundsAsync(card);
+    const height = mobile ? '302px' : width <= TDEE_NARROW_COLUMN ? '328px' : '316px';
+    const toggle = card.locator('.tdee-card__details button');
+    const goal = card.locator('.tdee-balance__goal button');
+    await expect(card).toHaveCSS('height', height);
+    await expect(card.locator('.tdee-balance__delta')).toHaveCSS('height', '32px');
+    await expect(card.locator('fd-ui-icon[name="chevron_right"]')).toHaveCount(0);
+    if (mobile) {
+        await expect(goal).toHaveCSS('height', '44px');
+    }
+    await goal.press('Enter');
+    await expect(toggle).toBeFocused();
+    await expectDashboardPageActionAsync(tdeePageAction(card, 'Profile'));
+    await expectDashboardPageActionAsync(tdeePageAction(card, 'Goals'));
+    await expect(card).toHaveCSS('height', height);
+    await toggle.press('Enter');
+    await expect(goal).toBeFocused();
+
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const rows = card.locator('.tdee-tracking__row button');
+    await rows.first().press('Enter');
+    await expectDashboardPageActionAsync(tdeePageAction(card, 'Add a meal'));
+    await rows.last().press('Enter');
+    const history = tdeePageAction(card, 'History');
+    await expectDashboardPageActionAsync(history);
+    if (mobile) {
+        await expect(history).toHaveCSS('height', '44px');
+    }
+    await expect(card).toHaveCSS('height', height);
+}
+
+for (const width of [DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_START, DASHBOARD_DESKTOP_WIDTH]) {
+    test.describe(`dashboard TDEE layout at ${width}px`, () => {
+        const mobile = width < DASHBOARD_DESKTOP_START;
+        test.use({ timezoneId: 'UTC', isMobile: mobile, hasTouch: mobile, viewport: { width, height: 900 } });
+        for (const uiStyle of ['modern', 'classic'] as const) {
+            test(`keeps ${uiStyle} energy panels stable and marks only page navigation`, async ({ page }) => {
+                await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+                const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
+                session.authenticated = true;
+                const snapshot = createDashboardRegressionSnapshot();
+                snapshot['tdeeInsight'] = createTrackedTdeeInsight();
+                await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
+                await page.goto('/dashboard');
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                const card = page.locator('fd-tdee-insight-card .tdee-card');
+                await expect(card.locator('.tdee-balance')).toBeVisible();
+                await card.scrollIntoViewIfNeeded();
+                await expect(card).toHaveCSS('padding-left', mobile ? `${DASHBOARD_CARD_INSET[uiStyle]}px` : '12px');
+                await expectTdeePanelsAsync(card, mobile);
+
+                snapshot['dailyGoal'] = 0;
+                snapshot['tdeeInsight'] = { ...createTdeeInsight(), currentCalorieTarget: null };
+                await page.reload();
+                await expectDashboardPageActionAsync(tdeePageAction(card, 'Set a goal'));
+            });
+        }
+    });
 }
 
 async function readTdeeSummaryOffsetsAsync(card: Locator): Promise<{ numberY: number; unitY: number }> {

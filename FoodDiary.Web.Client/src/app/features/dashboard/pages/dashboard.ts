@@ -157,6 +157,11 @@ export class DashboardComponent {
             weightKg: this.facade.latestWeight(),
         }).nextStep;
     });
+    // Predict only the placeholder. Diary and weight data can supply an estimate without a full profile.
+    protected readonly expectTdeeSetup = computed(() => {
+        const next = this.nextSetupStep();
+        return this.userFacade.user() !== null && next !== undefined && next.target !== 'weight';
+    });
     protected readonly setupStep = computed(() => this.setup.resumeStep() ?? (this.nextSetupStep()?.target === 'weight' ? 2 : 1));
     protected readonly needsInitialSetup = computed(() => {
         return (

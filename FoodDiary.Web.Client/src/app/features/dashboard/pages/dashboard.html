@@ -262,6 +262,7 @@
                             [shouldRender]="blockStates.tdee.shouldRender"
                             [state]="blockStates.tdee"
                             [insight]="tdeeInsight()"
+                            [expectSetup]="expectTdeeSetup()"
                             [dailyGoal]="snapshot()?.dailyGoal ?? null"
                             [isLoading]="isLoading()"
                             [isApplyingGoal]="facade.isApplyingTdeeGoal()"

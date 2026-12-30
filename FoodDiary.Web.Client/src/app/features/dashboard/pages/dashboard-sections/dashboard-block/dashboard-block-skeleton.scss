@@ -2,7 +2,6 @@
 @use './skeleton-panel' as skeleton;
 @use '../../../components/hydration-card/hydration-layout' as hydration;
 @use '../../../components/dashboard-fasting-card/fasting-layout' as fasting;
-@use '../../../components/tdee-insight-card/tdee-layout' as tdee;
 
 :host {
     display: block;
@@ -26,10 +25,6 @@
     flex: 1;
 }
 
-:host([data-skeleton='tdee']) .metric {
-    height: 19.75rem;
-}
-
 :host([data-skeleton='fasting']) .metric {
     height: fasting.$height;
 }
@@ -41,9 +36,5 @@
 @media #{variables.$media-phone} {
     :host([data-skeleton='fasting']) .metric {
         height: fasting.$phone-height;
-    }
-
-    :host([data-skeleton='tdee']) .metric {
-        height: tdee.$phone-height;
     }
 }

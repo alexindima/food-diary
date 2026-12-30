@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 131,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 260,
+    "componentsWithoutDirectSpecs": 261,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -4065,6 +4065,11 @@
           "required": true
         },
         {
+          "name": "expectSetup",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "dailyGoal",
           "type": "number | null",
           "required": false
@@ -4111,6 +4116,25 @@
           "type": "number"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "DashboardTdeeSkeletonComponent",
+      "selector": "fd-dashboard-tdee-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "setup",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -4477,7 +4501,9 @@
       "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.scss"
+      ],
       "inputs": [
         {
           "name": "insight",

@@ -10,7 +10,7 @@
         [class.tdee-balance--close]="closeMarkers()"
         [class.tdee-balance--reverse]="position() > bounds.percent"
     >
-        <div class="tdee-balance__top fd-row fd-align-center fd-gap-xxs">
+        <div class="tdee-balance__top fd-row fd-align-center">
             <fd-ui-icon name="local_fire_department" />{{ 'TDEE_CARD.BURN' | translate }}
         </div>
         <div class="tdee-balance__ends fd-row fd-justify-between">
@@ -37,27 +37,24 @@
             (pointercancel)="preview.set(null)"
             (keydown.escape)="preview.set(null)"
         />
-        <fd-ui-button
-            #goalButton
-            class="tdee-balance__goal"
-            size="xs"
-            icon="track_changes"
-            iconSize="xs"
-            fill="text"
-            (click)="showGoal.emit()"
-        >
-            {{ (example ? 'TDEE_CARD.PREVIEW' : 'TDEE_CARD.GOAL') | translate }} {{ value() | number: '1.0-0' : locale() }}
+        <fd-ui-button #goalButton class="tdee-balance__goal" size="xs" contentFeedback fill="text" (click)="showGoal.emit()">
+            <span class="tdee-balance__goal-label fd-row fd-align-center"
+                ><fd-ui-icon name="track_changes" />{{ (example ? 'TDEE_CARD.PREVIEW' : 'TDEE_CARD.GOAL') | translate }}
+                {{ value() | number: '1.0-0' : locale() }}</span
+            >
         </fd-ui-button>
     </div>
-    <div class="tdee-balance__footer fd-row fd-align-center fd-justify-between fd-gap-xs fd-ui-body-sm" aria-live="polite">
+    <div class="tdee-balance__footer fd-row fd-align-center fd-justify-between fd-ui-body-sm" aria-live="polite">
         <span>{{ compare.goalKey | translate }}</span>
-        <span class="tdee-balance__delta fd-row fd-align-center fd-gap-xxs"
+        <span class="tdee-balance__delta fd-row fd-align-center"
             ><fd-ui-icon [name]="compare.icon" />{{ compare.amount | number: '1.0-0' : locale() }} {{ unit }}</span
         >
     </div>
 } @else {
     <div class="fd-ui-body-sm fd-ui-text-muted">{{ 'TDEE_CARD.NO_GOAL' | translate }}</div>
     <div class="tdee-balance__footer fd-row fd-align-center">
-        <fd-ui-button size="sm" fill="text" icon="flag" (click)="setup.emit()">{{ 'TDEE_CARD.SET_GOAL' | translate }}</fd-ui-button>
+        <fd-ui-button size="sm" fill="text" contentFeedback (click)="setup.emit()"
+            ><span class="fd-row fd-align-center">{{ 'TDEE_CARD.SET_GOAL' | translate }} <fd-ui-icon name="chevron_right" size="sm" /></span
+        ></fd-ui-button>
     </div>
 }

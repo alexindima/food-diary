@@ -10,8 +10,9 @@ import type { TdeeInsight } from '../../../../../shared/models/tdee-insight.data
     selector: 'fd-tdee-insight-card-details',
     imports: [DecimalPipe, TranslatePipe],
     templateUrl: './tdee-insight-card-details.html',
+    styleUrl: './tdee-insight-card-details.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-stack fd-gap-xxs' },
+    host: { class: 'fd-stack' },
 })
 export class TdeeInsightCardDetailsComponent {
     protected readonly measurements = inject(MeasurementSystemService);

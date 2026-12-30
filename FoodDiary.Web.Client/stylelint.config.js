@@ -203,7 +203,9 @@ export default {
         {
             files: [
                 'src/app/features/dashboard/components/cycle-summary-card/**/*.scss',
+                'src/app/features/dashboard/components/tdee-insight-card/**/*.scss',
                 'src/app/features/dashboard/components/weight-trend-card/**/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/*.scss',
             ],
             rules: cardSpacing([], true),
@@ -217,6 +219,16 @@ export default {
             // Center the floating label in the single-row editor.
             files: ['src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.scss'],
             rules: cardSpacing(['--label-center'], true),
+        },
+        {
+            // Extend the goal panel's scroll area to include the card insets.
+            files: ['src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.scss'],
+            rules: cardSpacing(['--settings-offset'], true),
+        },
+        {
+            // The energy ruler positions its ticks and interval with absolute insets.
+            files: ['src/app/features/dashboard/components/tdee-insight-card/tdee-balance.scss'],
+            rules: cardSpacing(),
         },
         {
             files: ['src/app/features/dashboard/components/dashboard-fasting-card/**/*.scss'],

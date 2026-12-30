@@ -16,18 +16,27 @@
     --energy-ink: color-mix(in srgb, var(--energy-accent) 65%, var(--fd-color-text));
     --energy-rail: color-mix(in srgb, var(--fd-color-text-muted) 14%, transparent);
     --energy-footer: 3.5rem;
-    display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xs);
-    block-size: 19.75rem;
-    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    @include layout.card;
     border-radius: var(--fd-radius-card);
     border: var(--fd-border-strong);
     background: var(--fd-bg-card-surface);
     box-shadow: var(--fd-shadow-lg);
     color: var(--fd-color-text);
     font-variant-numeric: tabular-nums;
+    &__heading,
+    &__heading h3,
+    &__loading,
+    &__settings > .fd-row,
+    &__summary,
+    &__summary .fd-align-baseline {
+        gap: var(--fd-space-card-item-gap);
+    }
+    &__summary > .fd-stack,
+    &__source,
+    fd-ui-button .fd-row {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
     &__heading {
         min-height: var(--fd-size-control-compact);
     }
@@ -61,18 +70,28 @@
     &__settings,
     &__loading,
     &__empty {
-        grid-row: 2/-1;
+        grid-row: 2 / -1;
         overflow-y: auto;
     }
     &__loading {
         justify-content: center;
     }
+    &:has(.tdee-card__empty) {
+        @include layout.setup-card;
+    }
+
     &__empty {
-        justify-content: space-between;
+        @include layout.setup-body;
+
+        fd-ui-button {
+            @include layout.setup-action;
+        }
     }
     &__settings {
-        padding: var(--fd-space-xs);
-        margin: 0 calc(-1 * var(--fd-space-xs));
+        --settings-offset: calc(-1 * var(--fd-space-card-item-gap));
+        gap: var(--fd-space-card-compact-gap);
+        padding-inline: var(--fd-space-card-item-gap);
+        margin-inline: var(--settings-offset);
     }
     &__settings [hidden] {
         display: none;
@@ -80,8 +99,6 @@
 }
 @container (max-width: 328px) {
     .tdee-card {
-        block-size: 20.5rem;
-
         &__heading h3 {
             font-size: var(--fd-text-body-sm-size);
         }
@@ -104,11 +121,6 @@
         }
     }
 }
-@media (any-pointer: coarse) {
-    .tdee-card {
-        block-size: 21.5rem;
-    }
-}
 @media (prefers-reduced-motion: no-preference) {
     .tdee-card__settings,
     fd-tdee-balance,
@@ -125,10 +137,6 @@
 
 @media #{variables.$media-phone} {
     .tdee-card {
-        block-size: layout.$phone-height;
-        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
-        gap: var(--fd-space-card-heading-gap);
-
         &__summary {
             min-block-size: 4rem;
 
@@ -139,35 +147,16 @@
         }
 
         &__settings {
+            --settings-offset: calc(-1 * var(--fd-space-card-padding-x));
             padding-inline: var(--fd-space-card-padding-x);
-            margin-inline: calc(0px - var(--fd-space-card-padding-x));
         }
 
         &__heading:has(:where(.tdee-card__details[hidden])) {
             min-height: var(--fd-size-control-xs);
         }
 
-        // Populated cards reserve the same space for the chart and its editor.
-        &:has(.tdee-card__empty) {
-            block-size: auto;
-            padding-block-start: var(--fd-space-card-padding-y);
-            padding-block-end: var(--fd-space-card-action-bottom);
-        }
-
-        &__empty {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-items: center;
-            gap: var(--fd-space-card-content-gap);
-
-            p {
-                margin: 0;
-            }
-
-            fd-ui-button {
-                grid-column: 1 / -1;
-                justify-self: end;
-            }
+        &__empty p {
+            margin: 0;
         }
     }
 }

@@ -1,5 +1,8 @@
 @if (shouldRender()) {
-    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="activate()">
+    <ng-template #loading>
+        <fd-dashboard-tdee-skeleton data-skeleton="tdee" [setup]="expectSetup()" />
+    </ng-template>
+    <fd-dashboard-block class="dashboard__block" [loadingTemplate]="loading" [state]="state()" (blockActivated)="activate()">
         <ng-template>
             <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
                 <fd-tdee-insight-card

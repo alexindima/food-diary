@@ -1,5 +1,23 @@
+@use 'variables' as variables;
+
+.tdee-card__content {
+    gap: var(--fd-space-card-compact-gap);
+
+    .fd-row {
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    .fd-stack {
+        gap: var(--fd-space-card-inline-gap);
+    }
+}
+
 .tdee-card__calculated-goal {
     background: var(--fd-bg-brand-tint);
     border-radius: var(--fd-radius-panel);
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+
+    @media #{variables.$media-phone} {
+        padding-block: var(--fd-space-card-tight-gap);
+    }
 }

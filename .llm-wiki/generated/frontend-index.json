@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3568,
-    "symbols": 1134,
+    "typescriptFiles": 3569,
+    "symbols": 1135,
     "routes": 124,
     "features": 48,
     "specs": 1107,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 694,
+      "Component": 695,
       "Directive": 24,
       "Facade": 110,
       "Other": 53,
@@ -722,6 +722,7 @@
         "DashboardSummaryBlockComponent",
         "DashboardSummarySkeletonComponent",
         "DashboardTdeeBlockComponent",
+        "DashboardTdeeSkeletonComponent",
         "DashboardTrendBlockComponent",
         "FastingPlanComponent",
         "FastingQuickCheckComponent",
@@ -5224,7 +5225,7 @@
       "role": "Component",
       "selector": "fd-tdee-insight-card-details",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-details/tdee-insight-card-details.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "TdeeInsightCardComponent",
@@ -5518,7 +5519,14 @@
       "role": "Component",
       "selector": "fd-dashboard-tdee-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.ts",
-      "line": 16
+      "line": 23
+    },
+    {
+      "name": "DashboardTdeeSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-tdee-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.ts",
+      "line": 13
     },
     {
       "name": "DashboardMeasurementSkeletonComponent",

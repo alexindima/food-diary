@@ -1,0 +1,35 @@
+<div class="energy" aria-hidden="true" [class.energy--setup]="setup()">
+    <div class="heading fd-row fd-align-center fd-justify-between" [class.fd-card-action-heading]="!setup()">
+        <fd-skeleton width="9rem" height="var(--fd-text-card-title-size)" />
+        @if (!setup()) {
+            <fd-skeleton width="4rem" height="var(--fd-text-caption-size)" />
+        }
+    </div>
+    @if (setup()) {
+        <div class="setup fd-stack fd-align-start">
+            <fd-skeleton class="emblem" variant="rect" height="100%" />
+            <div class="hint fd-ui-body-sm">
+                <span>{{ 'TDEE_CARD.EMPTY' | translate }}</span>
+                <fd-skeleton variant="rect" height="100%" />
+            </div>
+            <div class="action fd-row fd-align-center">
+                <fd-skeleton width="10rem" variant="rect" height="100%" />
+            </div>
+        </div>
+    } @else {
+        <div class="summary fd-row fd-align-center fd-justify-between">
+            <div class="fd-stack">
+                <fd-skeleton width="7rem" height="2rem" />
+                <fd-skeleton width="8rem" />
+            </div>
+            <fd-skeleton class="emblem" variant="rect" height="100%" />
+        </div>
+        <div class="balance fd-stack">
+            <fd-skeleton class="scale" variant="rect" height="100%" />
+            <div class="fd-row fd-align-center fd-justify-between">
+                <fd-skeleton width="7rem" />
+                <fd-skeleton variant="rect" width="5rem" height="var(--fd-size-control-sm)" />
+            </div>
+        </div>
+    }
+</div>

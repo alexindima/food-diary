@@ -12,7 +12,7 @@ import { type TrackingProgress, trackingUnit } from '../../lib/tdee-tracking';
     templateUrl: './tdee-tracking-note.html',
     styleUrl: './tdee-tracking-note.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-row fd-align-center fd-justify-between fd-gap-xs fd-ui-text-muted' },
+    host: { class: 'fd-row fd-align-center fd-justify-between fd-ui-text-muted' },
 })
 export class TdeeTrackingNoteComponent {
     protected readonly locale = injectCurrentLanguage();

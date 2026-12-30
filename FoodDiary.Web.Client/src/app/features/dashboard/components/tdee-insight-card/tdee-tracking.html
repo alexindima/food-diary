@@ -5,6 +5,7 @@
         @for (row of records; track row.id) {
             <fd-ui-button
                 class="tdee-tracking__row"
+                contentFeedback
                 fill="text"
                 size="xs"
                 [class.tdee-tracking__row--weight]="row.id === 'weight'"
@@ -13,12 +14,12 @@
                 [ariaExpanded]="active() === row.id"
                 (click)="toggle(row.id)"
             >
-                <span class="tdee-tracking__data fd-stack fd-gap-xxs">
-                    <span class="fd-row fd-align-center fd-justify-between fd-gap-xs">
-                        <span class="tdee-tracking__label fd-row fd-align-center fd-gap-xxs"
+                <span class="tdee-tracking__data fd-stack">
+                    <span class="fd-row fd-align-center fd-justify-between">
+                        <span class="tdee-tracking__label fd-row fd-align-center"
                             ><fd-ui-icon [name]="row.icon" />{{ row.label | translate }}</span
                         >
-                        <span class="fd-row fd-align-center fd-gap-xxs">
+                        <span class="fd-row fd-align-center">
                             {{ row.enough ? row.count : ('TDEE_CARD.PROGRESS' | translate: { count: row.count, total: row.required }) }}
                             {{ row.unitKey | translate }}
                             <fd-ui-icon [name]="active() === row.id ? 'expand_less' : 'expand_more'" />
@@ -36,10 +37,10 @@
 } @else if (current) {
     <fd-tdee-insight-card-details [insight]="current" [weightTrendKgPerWeek]="current.weightTrendPerWeek" />
 }
-<div class="tdee-tracking__footer fd-row fd-align-center fd-gap-xs fd-ui-caption" aria-live="polite">
+<div class="tdee-tracking__footer fd-row fd-align-center fd-ui-caption" aria-live="polite">
     @if (compare && !active()) {
-        <span class="fd-row fd-align-center fd-gap-xxs"><fd-ui-icon name="person_outline" />{{ compare.formulaKey | translate }}</span>
-        <span class="tdee-tracking__delta fd-row fd-align-center fd-gap-xxs"
+        <span class="fd-row fd-align-center"><fd-ui-icon name="person_outline" />{{ compare.formulaKey | translate }}</span>
+        <span class="tdee-tracking__delta fd-row fd-align-center"
             ><fd-ui-icon [name]="compare.icon" />{{ compare.amount | number: '1.0-0' : locale() }} {{ 'TDEE_CARD.KCAL' | translate }}</span
         >
     } @else {

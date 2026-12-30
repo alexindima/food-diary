@@ -1,9 +1,9 @@
 :host {
+    gap: var(--fd-space-card-item-gap);
     width: 100%;
     min-width: 0;
     line-height: 1.25;
     --fd-icon-size: var(--fd-size-icon-sm);
-    --fd-button-touch-min-size: var(--fd-size-control-sm);
 }
 fd-ui-button,
 fd-ui-icon {
@@ -14,4 +14,8 @@ fd-ui-icon {
 }
 span {
     min-width: 0;
+}
+
+fd-ui-button .fd-row {
+    gap: var(--fd-space-card-inline-gap);
 }
