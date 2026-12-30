@@ -1,14 +1,16 @@
+@use '../privacy-consent-row/privacy-row' as row;
+
 :host {
     display: block;
 }
 
-fd-ui-card {
+.account-data {
     container-type: inline-size;
 }
 
 .archive {
-    grid-template-columns: 4rem minmax(0, 1fr) auto;
-    gap: var(--fd-space-md);
+    @include row.layout($stack-action: true);
+    row-gap: var(--fd-space-card-compact-gap);
 
     img {
         width: 100%;
@@ -22,29 +24,24 @@ fd-ui-card {
     }
 
     &__info {
-        margin-inline-start: calc(-1 * var(--fd-space-xxs));
+        --fd-button-text-padding-x: 0;
         max-width: 100%;
         --fd-button-font-weight: var(--fd-font-weight-medium);
         --fd-button-font-size: var(--fd-text-body-sm-size);
     }
 
     &__download {
-        --fd-button-text-padding-x: var(--fd-space-md);
+        --fd-button-text-padding-x: var(--fd-space-card-padding-x);
         --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
     }
 
     @container (max-width: 550px) {
-        grid-template-columns: 3.25rem minmax(0, 1fr);
-        gap: var(--fd-space-sm);
-
         &__download {
             grid-column: 1 / -1;
         }
     }
 
     @container (max-width: 350px) {
-        grid-template-columns: 2.75rem minmax(0, 1fr);
-
         h3 {
             font-size: var(--fd-text-body-sm-size);
         }

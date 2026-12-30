@@ -3,14 +3,14 @@
         <img ngSrc="assets/images/privacy/cycle.svg" width="118" height="101" alt="" />
         <strong class="title">{{ 'PRIVACY_CHOICES.CYCLE_TITLE' | translate }}</strong>
         <fd-ui-status-badge tone="success">
-            <span class="fd-row fd-align-center fd-gap-xxs">
+            <span class="fd-row fd-align-center fd-gap-card-inline">
                 <fd-ui-icon size="sm" name="check_circle" />
                 {{ 'PRIVACY_CHOICES.GRANTED' | translate }}
             </span>
         </fd-ui-status-badge>
         <fd-ui-icon class="arrow" name="expand_more" />
     </summary>
-    <div class="description fd-stack fd-gap-xs fd-ui-body-sm fd-ui-text-muted">
+    <div class="description fd-stack fd-gap-card-item fd-ui-body-sm fd-ui-text-muted">
         <span>{{ 'PRIVACY_CHOICES.CYCLE_PURPOSE' | translate }} {{ 'PRIVACY_CHOICES.CYCLE_WITHDRAWAL' | translate }}</span>
         @if (!cycle.healthAllowed()) {
             <span role="status">{{ 'PRIVACY_CHOICES.CYCLE_HEALTH_REQUIRED' | translate }}</span>
@@ -18,7 +18,7 @@
     </div>
     <div class="setting fd-grid fd-align-center">
         <span class="tile fd-center"><fd-ui-icon name="restaurant" size="sm" /></span>
-        <div class="fd-stack fd-gap-xxs">
+        <div class="fd-stack fd-gap-card-inline">
             <strong>{{ 'PRIVACY_CHOICES.CYCLE_NUTRITION' | translate }}</strong>
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'PRIVACY_CHOICES.CYCLE_NUTRITION_DESCRIPTION' | translate }}</span>
         </div>
@@ -31,7 +31,7 @@
     </div>
     <div class="setting fd-grid fd-align-center">
         <span class="tile tile--sensitive fd-center"><fd-ui-icon name="health_and_safety" size="sm" /></span>
-        <div class="fd-stack fd-gap-xxs">
+        <div class="fd-stack fd-gap-card-inline">
             <strong>{{ 'PRIVACY_CHOICES.CYCLE_FERTILITY' | translate }}</strong>
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'PRIVACY_CHOICES.CYCLE_FERTILITY_DESCRIPTION' | translate }}</span>
         </div>

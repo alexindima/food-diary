@@ -5,16 +5,16 @@
         <span class="consent__summary fd-ui-body-sm fd-ui-text-muted">
             {{ (granted() ? choice().summary : consequence()) | translate }}
         </span>
-        <span class="consent__categories fd-row fd-wrap fd-gap-xs">
+        <span class="consent__categories fd-row fd-wrap fd-gap-card-item">
             @for (category of choice().categories; track category.icon) {
-                <span class="consent__category fd-row fd-align-center fd-gap-xxs fd-ui-caption">
+                <span class="consent__category fd-row fd-align-center fd-gap-card-inline fd-ui-caption">
                     <fd-ui-icon size="sm" [name]="category.icon" />{{ category.label | translate }}
                 </span>
             }
         </span>
         @if (privacy.state()) {
             <fd-ui-status-badge [tone]="granted() ? 'success' : 'muted'">
-                <span class="fd-row fd-align-center fd-gap-xxs">
+                <span class="fd-row fd-align-center fd-gap-card-inline">
                     <fd-ui-icon size="sm" [name]="granted() ? 'check_circle' : 'remove'" />
                     {{ (granted() ? 'PRIVACY_CHOICES.GRANTED' : 'PRIVACY_CHOICES.NOT_GRANTED') | translate }}
                 </span>
@@ -22,8 +22,8 @@
         }
         <fd-ui-icon class="consent__arrow" name="expand_more" />
     </summary>
-    <div class="consent__detail fd-stack fd-gap-md">
-        <div class="consent__columns fd-grid fd-gap-md fd-ui-body-sm">
+    <div class="consent__detail fd-stack fd-gap-card-profile">
+        <div class="consent__columns fd-grid fd-gap-card-profile fd-ui-body-sm">
             <div>
                 <h3>{{ 'PRIVACY_CHOICES.HOW_IT_WORKS' | translate }}</h3>
                 <p class="fd-ui-text-muted">{{ choice().purposeText | translate }}</p>
@@ -33,7 +33,7 @@
                 <p class="fd-ui-text-muted">{{ consequence() | translate }}</p>
             </div>
         </div>
-        <div class="consent__actions fd-grid fd-align-center fd-gap-xs">
+        <div class="consent__actions fd-grid fd-align-center fd-gap-card-item">
             <fd-ui-button type="button" fill="text" size="sm" icon="description" ariaHasPopup="dialog" (click)="showTerms()">
                 {{ 'PRIVACY_CHOICES.DETAILS' | translate }}
             </fd-ui-button>

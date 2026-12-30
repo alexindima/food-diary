@@ -1,37 +1,39 @@
 @let busyHint = 'DISABLED_HINTS.ACCOUNT_ACTION_BUSY' | translate;
-<section class="fd-stack fd-gap-sm">
+<section class="fd-stack fd-gap-card-compact">
     <h2 class="fd-ui-section-title">{{ 'PRIVACY_CHOICES.DATA_TITLE' | translate }}</h2>
     <fd-ui-card>
-        <div class="archive fd-grid fd-align-center">
-            <img ngSrc="assets/images/privacy/archive.svg" width="108" height="84" alt="" />
-            <div class="fd-stack fd-align-start fd-min-w-0">
-                <h3 class="fd-ui-title-sm">{{ 'PRIVACY_CHOICES.ARCHIVE_TITLE' | translate }}</h3>
+        <div class="account-data fd-stack fd-gap-card-content">
+            <div class="archive fd-grid fd-align-center">
+                <img ngSrc="assets/images/privacy/archive.svg" width="108" height="84" alt="" />
+                <div class="fd-stack fd-align-start fd-min-w-0">
+                    <h3 class="fd-ui-title-sm">{{ 'PRIVACY_CHOICES.ARCHIVE_TITLE' | translate }}</h3>
+                    <fd-ui-button
+                        class="archive__info"
+                        fill="text"
+                        size="sm"
+                        ariaHasPopup="dialog"
+                        [disabled]="busy()"
+                        [disabledReason]="busyHint"
+                        (click)="showArchiveInfo()"
+                    >
+                        {{ 'PRIVACY_CHOICES.ARCHIVE_INFO' | translate }}
+                    </fd-ui-button>
+                </div>
                 <fd-ui-button
-                    class="archive__info"
+                    class="archive__download"
+                    icon="download"
                     fill="text"
-                    size="sm"
-                    ariaHasPopup="dialog"
+                    fullWidth
+                    [loading]="downloading()"
                     [disabled]="busy()"
                     [disabledReason]="busyHint"
-                    (click)="showArchiveInfo()"
+                    (click)="downloadAsync()"
                 >
-                    {{ 'PRIVACY_CHOICES.ARCHIVE_INFO' | translate }}
+                    {{ 'PRIVACY_CHOICES.DOWNLOAD' | translate }}
                 </fd-ui-button>
             </div>
-            <fd-ui-button
-                class="archive__download"
-                icon="download"
-                fill="text"
-                fullWidth
-                [loading]="downloading()"
-                [disabled]="busy()"
-                [disabledReason]="busyHint"
-                (click)="downloadAsync()"
-            >
-                {{ 'PRIVACY_CHOICES.DOWNLOAD' | translate }}
-            </fd-ui-button>
+            <ng-content />
         </div>
-        <ng-content />
     </fd-ui-card>
     @if (privacy.state()?.healthDeclinedAtUtc) {
         <fd-ui-inline-alert

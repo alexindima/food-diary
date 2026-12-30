@@ -72,7 +72,7 @@
 
         @media #{variables.$media-phone-up} {
             // Expanding profile settings can introduce a vertical scrollbar.
-            &:has(> fd-user-manage) {
+            &:has(> fd-user-manage, > fd-privacy-settings) {
                 scrollbar-gutter: stable;
             }
         }

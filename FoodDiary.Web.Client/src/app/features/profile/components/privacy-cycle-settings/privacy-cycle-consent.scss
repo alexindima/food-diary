@@ -1,8 +1,8 @@
-@use 'disclosure';
+@use 'disclosure' with (
+    $status: true
+);
 
-summary {
-    grid-template-columns: var(--cycle-art) minmax(0, 1fr) auto auto;
-}
+@use '../privacy-consent-row/privacy-row' as row;
 
 fd-ui-status-badge {
     border-color: transparent;
@@ -11,13 +11,12 @@ fd-ui-status-badge {
 }
 
 .description {
-    padding-block: var(--fd-space-xs) var(--fd-space-md);
+    padding-block: var(--fd-space-card-compact-gap) var(--fd-space-card-padding-y);
 }
 
 .setting {
-    grid-template-columns: var(--cycle-art) minmax(0, 1fr) auto;
-    gap: var(--cycle-gap);
-    padding-block: var(--fd-space-md);
+    @include row.layout;
+    padding-block: var(--fd-space-card-padding-y);
     border-block-start: var(--fd-border-default);
 }
 
@@ -37,8 +36,6 @@ fd-ui-status-badge {
 
 @container (max-width: 550px) {
     summary {
-        grid-template-columns: var(--cycle-art) minmax(0, 1fr) auto;
-
         img,
         .arrow {
             grid-row: 1 / 3;
@@ -64,7 +61,6 @@ fd-ui-status-badge {
 
     .setting {
         grid-template-columns: auto minmax(0, 1fr) auto;
-        padding-block: var(--fd-space-sm);
     }
 }
 

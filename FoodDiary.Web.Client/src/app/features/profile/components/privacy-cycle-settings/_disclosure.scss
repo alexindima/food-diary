@@ -1,36 +1,16 @@
+@use '../privacy-consent-row/privacy-row' as row;
+
+$status: false !default;
+
 :host {
     display: block;
-    --cycle-art: 4rem;
-    --cycle-gap: var(--fd-space-md);
 }
 
-// The UI kit has no disclosure primitive. Match the native details rows for health and AI.
 summary {
-    grid-template-columns: var(--cycle-art) minmax(0, 1fr) auto;
-    gap: var(--fd-space-xxs) var(--cycle-gap);
-    margin-inline: calc(-1 * var(--fd-space-xs));
-    padding: var(--fd-space-md) var(--fd-space-xs);
-    border-radius: var(--fd-radius-button);
-    color: var(--fd-color-text);
-    list-style: none;
-    cursor: pointer;
-
-    &::-webkit-details-marker {
-        display: none;
-    }
-
-    &:focus-visible {
-        outline: var(--fd-outline-focus-strong);
-        outline-offset: var(--fd-outline-offset);
-    }
+    @include row.disclosure($status: $status);
 
     &:hover {
         background: var(--fd-bg-brand-tint);
-    }
-
-    img {
-        width: 100%;
-        height: auto;
     }
 }
 
@@ -55,22 +35,7 @@ details[open] {
     }
 }
 
-@container (max-width: 550px) {
-    :host {
-        --cycle-art: 3.25rem;
-        --cycle-gap: var(--fd-space-sm);
-    }
-
-    summary {
-        padding-block: var(--fd-space-sm);
-    }
-}
-
 @container (max-width: 350px) {
-    :host {
-        --cycle-art: 2.75rem;
-    }
-
     strong {
         font-size: var(--fd-text-body-sm-size);
     }

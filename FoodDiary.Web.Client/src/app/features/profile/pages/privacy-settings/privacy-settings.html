@@ -1,13 +1,17 @@
-<section fdPageContainer class="privacy-settings">
+<section fdPageContainer class="privacy-settings fd-compact-cards">
     <fd-page-header class="privacy-settings__banner" [title]="'PRIVACY_CHOICES.TITLE' | translate">
-        <a fdPageTitleExtra class="privacy-settings__policy fd-row fd-align-center fd-gap-xxs fd-ui-body-sm" [routerLink]="policyPath()">
+        <a
+            fdPageTitleExtra
+            class="privacy-settings__policy fd-row fd-align-center fd-gap-card-inline fd-ui-body-sm"
+            [routerLink]="policyPath()"
+        >
             {{ 'USER_MANAGE.PRIVACY_POLICY_LINK' | translate }}
             <fd-ui-icon name="chevron_right" />
         </a>
     </fd-page-header>
 
     <fd-page-body>
-        <section class="privacy-settings__choices fd-stack fd-gap-sm">
+        <section class="privacy-settings__choices fd-stack fd-gap-card-compact">
             <h2 class="fd-ui-section-title">{{ 'PRIVACY_CHOICES.CONSENTS' | translate }}</h2>
             <fd-ui-card>
                 <div class="privacy-settings__list">
@@ -25,7 +29,7 @@
                         />
                     } @else if (cycle.loading()) {
                         <fd-page-skeleton>
-                            <div class="privacy-settings__placeholder fd-grid fd-align-center fd-gap-md">
+                            <div class="privacy-settings__placeholder fd-grid fd-align-center fd-gap-card-profile">
                                 <fd-skeleton variant="circle" height="var(--fd-size-control-lg)" />
                                 <fd-skeleton width="50%" />
                             </div>

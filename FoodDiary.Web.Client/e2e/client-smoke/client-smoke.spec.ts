@@ -3620,6 +3620,7 @@ const PROFILE_VIEWPORTS = [
     { width: 1440, height: 1000 },
 ] as const;
 const PROFILE_DESKTOP_MIN_WIDTH = 768;
+const PRIVACY_CONSENT_AND_DATA_TITLES = 6;
 
 for (const viewport of PROFILE_VIEWPORTS) {
     test(`keeps the profile metrics card stable while cancelling and saving goals at ${viewport.width}px`, async ({ page }) => {
@@ -3827,6 +3828,48 @@ async function observeMetricHeightDraftAsync(height: Locator): Promise<void> {
 }
 
 for (const uiStyle of ['modern', 'classic'] as const) {
+    test(`keeps ${uiStyle} privacy settings aligned when a consent opens`, async ({ page }) => {
+        const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
+        session.authenticated = true;
+        await page.route('**/api/v1/cycles/privacy', async route => {
+            await route.fulfill(
+                jsonFixture(fixtureContract, 'GET', route.request().url(), {
+                    id: fixtureUuid('privacy-cycle'),
+                    nutritionInsightsConsentGranted: true,
+                    fertilitySignalsConsentGranted: false,
+                }),
+            );
+        });
+        await page.goto('/privacy-settings');
+        const settings = page.locator('.privacy-settings');
+        const weekly = settings.locator('[data-consent="weekly"]');
+        await expect(settings.locator('[data-consent="cycle"] summary')).toBeVisible();
+        await expect(weekly.locator('summary img')).toHaveAttribute('src', /weekly-analysis\.svg$/);
+        await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+        await page.evaluate(async () => document.fonts.ready.then(() => {}));
+
+        for (const size of [{ width: 360, height: 800 }, { width: PROFILE_DESKTOP_MIN_WIDTH, height: 900 }, ...PROFILE_VIEWPORTS]) {
+            await page.setViewportSize(size);
+            const desktop = size.width >= PROFILE_DESKTOP_MIN_WIDTH;
+            await expect(page.locator('.fd-root__viewport')).toHaveCSS('scrollbar-gutter', desktop ? 'stable' : 'auto');
+            const banner = settings.locator('.privacy-settings__banner');
+            await expect(banner).toHaveCSS('height', size.width > PROFILE_DESKTOP_MIN_WIDTH ? '128px' : '108px');
+            const titles = settings.locator('summary strong, .archive h3');
+            await expect(titles).toHaveCount(PRIVACY_CONSENT_AND_DATA_TITLES);
+            const offsets = await titles.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().left)));
+            expect(new Set(offsets).size).toBe(1);
+            const closed = await banner.boundingBox();
+            await weekly.locator('summary').click();
+            await expect(weekly.locator('.consent__detail')).toBeVisible();
+            const opened = await banner.boundingBox();
+            expect(opened?.x).toBe(closed?.x);
+            expect(opened?.width).toBe(closed?.width);
+            await expectNoHorizontalOverflowAsync(page);
+            await weekly.locator('summary').click();
+            await expect(weekly.locator('.consent__detail')).toBeHidden();
+        }
+    });
+
     test(`keeps ${uiStyle} profile settings aligned when a section opens`, async ({ page }) => {
         const user = { ...createUser(), uiStyle };
         const session = await installClientAuthApiAsync(page, user);

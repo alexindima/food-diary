@@ -1,0 +1,57 @@
+// All privacy rows use the same illustration column, including the account archive.
+@mixin artwork {
+    --consent-art: 4rem;
+
+    @container (max-width: 550px) {
+        --consent-art: 3.25rem;
+    }
+
+    @container (max-width: 350px) {
+        --consent-art: 2.75rem;
+    }
+}
+
+@mixin layout($stack-action: false, $status: false) {
+    @include artwork;
+    grid-template-columns: var(--consent-art) minmax(0, 1fr) auto;
+    column-gap: var(--fd-space-card-profile-gap);
+
+    @if $stack-action {
+        @container (max-width: 550px) {
+            grid-template-columns: var(--consent-art) minmax(0, 1fr);
+        }
+    }
+
+    @if $status {
+        @container (width > 550px) {
+            grid-template-columns: var(--consent-art) minmax(0, 1fr) auto auto;
+        }
+    }
+}
+
+// The UI kit has no native disclosure equivalent. Keep focus and hover inside the card.
+@mixin disclosure($status: false) {
+    @include layout($status: $status);
+    row-gap: var(--fd-space-card-inline-gap);
+    padding-block: var(--fd-space-card-padding-y);
+    min-block-size: var(--fd-size-control-touch);
+    box-sizing: border-box;
+    border-radius: var(--fd-radius-button);
+    color: var(--fd-color-text);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &:focus-visible {
+        outline: var(--fd-outline-focus-strong);
+        outline-offset: 0;
+    }
+
+    img {
+        width: 100%;
+        height: auto;
+    }
+}

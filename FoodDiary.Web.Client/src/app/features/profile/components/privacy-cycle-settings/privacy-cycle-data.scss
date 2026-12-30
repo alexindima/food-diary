@@ -4,38 +4,33 @@
     border-block-start: var(--fd-border-default);
 }
 
-summary {
-    margin-block-start: var(--fd-space-sm);
-    padding-block: var(--fd-space-xs);
-}
-
 p {
-    margin: 0 0 var(--fd-space-md);
+    margin: 0 0 var(--fd-space-card-profile-gap);
 }
 
 .export,
 .delete {
     border-block-start: var(--fd-border-default);
-    padding-block-start: var(--fd-space-sm);
+    padding-block-start: var(--fd-space-card-padding-y);
 }
 
 .export {
     grid-template-columns: minmax(0, 1fr) auto;
-    padding-block-end: var(--fd-space-sm);
+    padding-block-end: var(--fd-space-card-padding-y);
 }
 
 .delete fd-ui-button {
-    margin-inline-start: calc(-1 * var(--fd-space-xxs));
+    --fd-button-text-padding-x: 0;
 }
 
 @container (max-width: 480px) {
     .export {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
 
         fd-ui-button {
             justify-self: start;
-            margin-inline-start: calc(-1 * var(--fd-space-xxs));
+            --fd-button-text-padding-x: 0;
         }
     }
 }

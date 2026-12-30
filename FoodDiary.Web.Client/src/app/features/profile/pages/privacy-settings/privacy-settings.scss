@@ -13,7 +13,7 @@
     min-height: 128px;
     box-sizing: border-box;
     margin-block-start: var(--fd-space-page-card-gap);
-    padding: var(--fd-space-md) var(--fd-space-lg);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-card);
     background: linear-gradient(106deg, transparent 43%, var(--fd-bg-brand-tint)), var(--fd-bg-surface-raised);
@@ -64,8 +64,8 @@
 }
 
 .privacy-settings__choices fd-ui-card {
-    --fd-space-card-padding-y: var(--fd-space-xxs);
-    --fd-card-density-default-padding-bottom: var(--fd-space-xxs);
+    --fd-card-padding-top: var(--fd-space-card-inline-gap);
+    --fd-card-density-default-padding-bottom: var(--fd-space-card-inline-gap);
 }
 
 .privacy-settings__list {
@@ -79,7 +79,7 @@
 
     .privacy-settings__placeholder {
         grid-template-columns: auto minmax(0, 1fr);
-        padding-block: var(--fd-space-md);
+        padding-block: var(--fd-space-card-padding-y);
     }
 }
 
@@ -94,7 +94,7 @@
         width: auto;
         margin-inline: var(--fd-layout-page-horizontal-padding);
         min-height: 108px;
-        padding: var(--fd-space-sm) 0;
+        padding-inline: 0;
 
         &::after {
             right: 5%;

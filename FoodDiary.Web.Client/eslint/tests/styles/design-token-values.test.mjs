@@ -82,6 +82,11 @@ for (const { directory, recursive } of [
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/profile/components/account-deletion-offer', recursive: true },
+    { directory: 'features/profile/components/privacy-consent-row', recursive: true },
+    { directory: 'features/profile/components/privacy-cycle-settings', recursive: true },
+    { directory: 'features/profile/components/privacy-marketing-settings', recursive: true },
+    { directory: 'features/profile/pages/privacy-settings', recursive: true },
     { directory: 'features/profile/pages/user-manage', recursive: false },
     { directory: 'features/profile/pages/user-manage-sections/appearance-samples', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/connected-devices', recursive: true },
@@ -134,6 +139,20 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('privacy settings limit page and illustration offsets to their respective layouts', async () => {
+    const page = join(app, 'features/profile/pages/privacy-settings/privacy-settings');
+    const row = join(app, 'features/profile/components/privacy-consent-row/privacy-consent-row.scss');
+    const detail = 'margin-inline-start: calc(var(--consent-art) + var(--fd-space-card-profile-gap));';
+    const outer = 'margin-block-start: var(--fd-space-page-card-gap);';
+    await checkSpacingCases(row, [detail], [outer, 'margin-inline: calc(-1 * var(--fd-space-xs));']);
+    await checkSpacingCases(
+        `${page}.scss`,
+        [outer, 'margin-inline: var(--fd-layout-page-horizontal-padding);'],
+        [detail, '--fd-card-density-default-padding-bottom: var(--fd-space-xxs);'],
+    );
+    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+});
 
 test('daily advice and widget headers share their icon and divider spacing with the card', async () => {
     const advice = join(app, 'features/dashboard/components/daily-advice-card/daily-advice-card.scss');

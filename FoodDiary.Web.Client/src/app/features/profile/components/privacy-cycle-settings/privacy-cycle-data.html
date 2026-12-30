@@ -4,7 +4,7 @@
 <details>
     <summary class="fd-grid fd-align-center">
         <img ngSrc="assets/images/privacy/cycle-calendar.svg" width="118" height="101" alt="" />
-        <span class="fd-stack fd-gap-xxs">
+        <span class="fd-stack fd-gap-card-inline">
             <strong class="title">{{ 'PRIVACY_CHOICES.CYCLE_DATA' | translate }}</strong>
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'PRIVACY_CHOICES.CYCLE_DATA_DESCRIPTION' | translate }}</span>
         </span>
@@ -14,8 +14,8 @@
         <p class="fd-ui-body-sm fd-ui-text-muted" role="status">{{ healthHint }}</p>
     }
     @for (option of exports; track option.kind) {
-        <div class="export fd-grid fd-align-center fd-gap-md">
-            <div class="fd-stack fd-gap-xxs">
+        <div class="export fd-grid fd-align-center fd-gap-card-profile">
+            <div class="fd-stack fd-gap-card-inline">
                 <strong>{{ option.title | translate }}</strong>
                 <span class="fd-ui-body-sm fd-ui-text-muted">{{ option.description | translate }}</span>
             </div>

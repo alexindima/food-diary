@@ -30,7 +30,7 @@ const choices = {
     weekly: {
         purpose: PrivacyConsentPurpose.WeeklyNutritionAnalysis,
         acceptedAt: 'weeklyAnalysisAcceptedAtUtc',
-        image: 'assets/images/privacy/diary.svg',
+        image: 'assets/images/privacy/weekly-analysis.svg',
         title: 'PRIVACY_CHOICES.WEEKLY_TITLE',
         summary: 'PRIVACY_CHOICES.WEEKLY_ENABLED',
         purposeText: 'PRIVACY_CHOICES.WEEKLY_DETAILS',

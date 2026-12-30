@@ -259,10 +259,20 @@ export default {
         {
             files: [
                 'src/app/features/profile/pages/user-manage/user-manage.scss',
+                'src/app/features/profile/components/{account-deletion-offer,privacy-consent-row,privacy-cycle-settings,privacy-marketing-settings}/*.scss',
                 'src/app/features/profile/pages/user-manage-sections/{appearance-samples,locale-choices,connected-devices,notifications-card,security-card,dietologist-*}/*.scss',
                 'src/app/shared/ui/time-zone-picker/time-zone-picker.scss',
             ],
             rules: cardSpacing([], true),
+        },
+        {
+            // The banner follows the page edges. The disclosure details align with the illustration column.
+            files: ['src/app/features/profile/pages/privacy-settings/privacy-settings.scss'],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--fd-layout-page-horizontal-padding'], true),
+        },
+        {
+            files: ['src/app/features/profile/components/privacy-consent-row/privacy-consent-row.scss'],
+            rules: cardSpacing(['--consent-art'], true),
         },
         {
             // Indent session details by the width of their leading icon.
