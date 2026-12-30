@@ -7,8 +7,8 @@
     "outputs": 801,
     "apiCalls": 383,
     "templatesWithTranslations": 528,
-    "translationKeys": 2930,
-    "consumerEdges": 1999,
+    "translationKeys": 2929,
+    "consumerEdges": 2000,
     "consumedComponents": 495,
     "unconsumedComponents": 212
   },
@@ -31877,7 +31877,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.html",
       "keys": [
         "DASHBOARD.ADVICE_EMPTY",
-        "DASHBOARD.ADVICE_LOADING",
         "DASHBOARD.ADVICE_TITLE"
       ]
     },
@@ -39668,7 +39667,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-advice-block/dashboard-advice-block.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "advice",
         "isLoading"
@@ -39711,7 +39710,9 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-advice-block/dashboard-advice-block.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loadingTemplate"
+      ],
       "outputsHandled": []
     },
     {
@@ -65458,6 +65459,19 @@
       "inputsUsed": [
         "height",
         "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "height",
         "width"
       ],
       "outputsHandled": []

@@ -216,7 +216,11 @@ Use the existing card tokens before defining a new role. Cards share the same sp
 - Use `--fd-space-card-section-gap` where a stable interval separates groups. Use `--fd-space-card-compact-gap` for intervals that shrink on phones. Compose two gaps with addition or subtraction when an adjacent control already contributes part of an inset.
 - Use the matching `--fd-space-card-action-*-bottom` for a centered surface inside a larger touch target. Keep calculations in `fd-card-action-insets` alongside the variables they depend on.
 - Keep geometry specific to an illustration, plot or timer with the component. Share the layout with its loading placeholder. Reserve global theme tokens for reusable roles.
-- Stylelint checks margins, padding, gaps and control overrides in the meal composer, meal timeline, setup, summary, nutrition trend, fasting, cycle, measurement, energy expenditure and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in templates and component host classes. Check both accepted and rejected declarations when adding another card.
+- Stylelint checks margins, padding, gaps and control overrides in shared widget frames and headers and in the meal composer, meal timeline, setup, summary, nutrition trend, fasting, cycle, measurement, energy expenditure, daily advice and hydration cards. It accepts common card tokens and explicitly scoped geometry variables. Avoid primitive gap utilities in templates and component host classes. Check both accepted and rejected declarations when adding another card.
+
+### Dashboard daily advice
+
+Use `--fd-space-card-item-gap` between each icon and its label, `--fd-line-height-base` for the advice and `--fd-space-card-padding-y` on both sides of the category divider. Let the text determine the height. Keep the title and bulb visible on first load and reserve three text lines and a category row. Keep the current advice visible during refresh.
 
 ### Dashboard energy expenditure
 

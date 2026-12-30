@@ -5,16 +5,23 @@
         [title]="'DASHBOARD.ADVICE_TITLE' | translate"
         [headingLevel]="3"
     >
-        @if (isLoading()) {
-            <p class="daily-advice-card__status fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.ADVICE_LOADING' | translate }}</p>
-        } @else if (adviceState(); as advice) {
+        @if (adviceState(); as advice) {
             <p class="daily-advice-card__text fd-ui-body">{{ advice.value }}</p>
             @if (advice.category; as category) {
-                <footer class="daily-advice-card__category fd-row fd-align-center fd-gap-xs fd-ui-caption fd-ui-text-muted">
+                <footer class="daily-advice-card__category fd-row fd-align-center fd-ui-caption fd-ui-text-muted">
                     <fd-ui-icon size="sm" [name]="category.icon" />
                     <span>{{ category.key | translate }}</span>
                 </footer>
             }
+        } @else if (isLoading()) {
+            <div class="daily-advice-card__placeholder daily-advice-card__text fd-ui-body" aria-hidden="true">
+                <fd-skeleton />
+                <fd-skeleton width="94%" />
+                <fd-skeleton width="62%" />
+            </div>
+            <div class="daily-advice-card__placeholder daily-advice-card__category fd-ui-caption" aria-hidden="true">
+                <fd-skeleton width="46%" height="var(--fd-text-caption-size)" />
+            </div>
         } @else {
             <p class="daily-advice-card__status fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.ADVICE_EMPTY' | translate }}</p>
         }

@@ -5482,6 +5482,84 @@ async function expectMealTimelineLayoutAsync(timeline: Locator, entry: Locator, 
     }
 }
 
+async function expectAdviceGeometryAsync(card: Locator, value: string, inset: string): Promise<{ height: number; fixedHeight: number }> {
+    const text = card.locator('.daily-advice-card__text');
+    const category = card.locator('.daily-advice-card__category');
+    await expect(text).toHaveText(value);
+    await expect(category.locator(':scope > span')).toHaveText('Meal planning');
+    await expect(card).toHaveCSS('padding', inset);
+    await expect(category).toHaveCSS('margin-top', inset);
+    await expect(category).toHaveCSS('padding-top', inset);
+    await expect(text).toHaveCSS('line-height', '24px');
+    await expectNoHorizontalOverflowAsync(card.page());
+    expect(await card.evaluate(element => element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)).toBe(
+        true,
+    );
+    const [frame, body] = await Promise.all([dashboardBoundsAsync(card), dashboardBoundsAsync(text)]);
+    return { height: frame.height, fixedHeight: frame.height - body.height };
+}
+
+async function changeAdviceDayAsync(page: Page, card: Locator, current: string): Promise<void> {
+    const chart = page.locator('fd-nutrition-weekly-trend-card');
+    await chart.locator('.trend__column').nth(DASHBOARD_PREVIOUS_DAY_INDEX).click();
+    const dashboard = /\/api\/v1\/dashboard\/?(?:\?|$)/u;
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    await page.route(dashboard, async route => {
+        await pending;
+        await route.fallback();
+    });
+    try {
+        await Promise.all([page.waitForRequest(dashboard), chart.locator('.nutrition-trend__open-day').click()]);
+        await expect(card).toHaveAttribute('aria-busy', 'true');
+        await expect(card.locator('.daily-advice-card__text')).toHaveText(current);
+        await expect(card.locator('.daily-advice-card__category')).toBeVisible();
+    } finally {
+        release();
+    }
+    await expect(card).toHaveAttribute('aria-busy', 'false');
+}
+
+for (const width of [DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
+    test.describe(`dashboard advice layout at ${width}px`, () => {
+        const mobile = width < DASHBOARD_DESKTOP_START;
+        test.use({ timezoneId: 'UTC', isMobile: mobile, hasTouch: mobile, viewport: { width, height: 900 } });
+        for (const uiStyle of ['modern', 'classic'] as const) {
+            test(`keeps ${uiStyle} spacing for short and long advice across a date change`, async ({ page }) => {
+                await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+                const session = await installClientAuthApiAsync(page, { ...createUser(), uiStyle });
+                session.authenticated = true;
+                const advice = { id: 'advice-1', locale: 'en', value: 'Plan tomorrow’s meals.', tag: 'meal-planning', weight: 1 };
+                const snapshot = { ...createDashboardRegressionSnapshot(), advice };
+                await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
+                await page.goto('/dashboard');
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                const card = page.locator('.daily-advice-card');
+                const inset = mobile ? `${DASHBOARD_CARD_INSET[uiStyle]}px` : '12px';
+                const short = await expectAdviceGeometryAsync(card, advice.value, inset);
+                snapshot.advice = {
+                    ...advice,
+                    value: 'Check the fridge before writing a shopping list. Choose a few meals that use what you already have, then add the missing ingredients to the list.',
+                };
+                await changeAdviceDayAsync(page, card, advice.value);
+                const long = await expectAdviceGeometryAsync(card, snapshot.advice.value, inset);
+                expect(long.fixedHeight).toBeCloseTo(short.fixedHeight, 1);
+                expect(long.height).toBeGreaterThan(short.height);
+
+                await page.locator('.dashboard__body').evaluate(element => {
+                    element.style.setProperty('--fd-space-card-item-gap', '13px');
+                });
+                for (const surface of [card, page.locator('.hydration-card'), page.locator('.nutrition-trend')]) {
+                    await expect(surface.locator('.dashboard-widget-header')).toHaveCSS('column-gap', '13px');
+                }
+                await expect(card.locator('.daily-advice-card__category')).toHaveCSS('column-gap', '13px');
+            });
+        }
+    });
+}
+
 const TDEE_NARROW_COLUMN = 328;
 
 function tdeePageAction(card: Locator, name: string): Locator {

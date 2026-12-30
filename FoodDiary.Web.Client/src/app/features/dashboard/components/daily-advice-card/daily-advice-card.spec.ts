@@ -34,7 +34,25 @@ describe('DailyAdviceCardComponent', () => {
         expect(host.querySelector('.daily-advice-card__category')).toBeNull();
     });
 
-    it('hides the previous category while loading and shows new untagged advice without a category', async () => {
+    it('keeps the heading and reserves three text lines and a category on first load', async () => {
+        const { fixture } = await setupComponentAsync(null);
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('[role="heading"]')?.textContent).toContain('DASHBOARD.ADVICE_TITLE');
+        const textLines = 3;
+        expect(host.querySelectorAll('.daily-advice-card__text[aria-hidden="true"] fd-skeleton')).toHaveLength(textLines);
+        expect(host.querySelectorAll('.daily-advice-card__category[aria-hidden="true"] fd-skeleton')).toHaveLength(1);
+        expect(host.textContent).not.toContain('DASHBOARD.ADVICE_EMPTY');
+
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(host.querySelector('fd-skeleton')).toBeNull();
+        expect(host.textContent).toContain('DASHBOARD.ADVICE_EMPTY');
+    });
+
+    it('retains advice and category during refresh and replaces both when untagged advice arrives', async () => {
         const { fixture } = await setupComponentAsync(createAdvice());
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
@@ -45,10 +63,10 @@ describe('DailyAdviceCardComponent', () => {
 
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
-        expect(host.textContent).toContain('DASHBOARD.ADVICE_LOADING');
+        expect(host.querySelector('fd-skeleton')).toBeNull();
         expect(host.querySelector('.daily-advice-card')?.getAttribute('aria-busy')).toBe('true');
-        expect(category()).toBeUndefined();
-        expect(advice()).toBeUndefined();
+        expect(category()).toBe('DASHBOARD.ADVICE_TAGS.PLANT-FOODS');
+        expect(advice()).toBe('Eat more vegetables');
 
         fixture.componentRef.setInput('advice', createAdvice({ value: 'Take a short walk', tag: null }));
         fixture.componentRef.setInput('isLoading', false);

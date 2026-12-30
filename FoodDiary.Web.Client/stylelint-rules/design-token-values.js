@@ -93,6 +93,11 @@ const checkThemedSpacing = (property, value, prefixes, variables) => {
         return null;
     }
 
+    // Offset the transparent part of a help button without moving the title.
+    if (/^margin(?:-|$)/.test(property) && /^calc\(0px\s+-\s+var\(--fd-space-card-section-gap\)\)$/.test(value)) {
+        return null;
+    }
+
     // Validate every shorthand item so a valid token or zero cannot mask a literal in another position.
     const items = value
         .trim()

@@ -29,10 +29,6 @@
     height: fasting.$height;
 }
 
-:host([data-skeleton='advice']) .metric {
-    height: 14rem;
-}
-
 @media #{variables.$media-phone} {
     :host([data-skeleton='fasting']) .metric {
         height: fasting.$phone-height;

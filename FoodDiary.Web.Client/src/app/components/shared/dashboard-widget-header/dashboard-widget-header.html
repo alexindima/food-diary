@@ -1,4 +1,4 @@
-<div class="dashboard-widget-header fd-row fd-gap-xs fd-min-w-0" [class.dashboard-widget-header--with-icon]="hasIcon()">
+<div class="dashboard-widget-header fd-row fd-min-w-0" [class.dashboard-widget-header--with-icon]="hasIcon()">
     @if (hasIcon()) {
         <div class="dashboard-widget-header__icon fd-inline-center" aria-hidden="true" [attr.data-tone]="iconTone()">
             @if (iconName(); as currentIconName) {
@@ -9,8 +9,8 @@
         </div>
     }
 
-    <div class="dashboard-widget-header__copy fd-stack fd-gap-xxs fd-min-w-0">
-        <div class="fd-row fd-align-center fd-gap-xs">
+    <div class="dashboard-widget-header__copy fd-stack fd-min-w-0">
+        <div class="dashboard-widget-header__title-row fd-row fd-align-center">
             <div
                 class="dashboard-widget-header__title fd-ui-card-title"
                 [attr.role]="headingLevel() === null ? null : 'heading'"

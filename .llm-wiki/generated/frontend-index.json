@@ -5109,7 +5109,7 @@
       "role": "Component",
       "selector": "fd-daily-advice-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.ts",
-      "line": 37
+      "line": 38
     },
     {
       "name": "DashboardCardShellComponent",

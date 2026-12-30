@@ -149,6 +149,12 @@ const scenarios: Scenario[] = [
                 heightTolerance: 1,
             },
             { selector: '.tdee-card', placeholderSelector: '[data-skeleton="tdee"] .energy', tolerance: 48, heightTolerance: 1 },
+            {
+                selector: '.daily-advice-card',
+                placeholderSelector: '[data-skeleton="advice"] .daily-advice-card',
+                tolerance: 48,
+                variableHeight: true,
+            },
             { selector: '.cycle-summary-card', placeholderSelector: '[data-skeleton="cycle"] .cycle', tolerance: 48, heightTolerance: 1 },
             {
                 selector: 'fd-dashboard-hydration-block',
@@ -430,6 +436,15 @@ async function prepareSessionAsync(page: Page, path: string, uiStyle: string | n
     }
 }
 
+async function checkAdvicePlaceholderAsync(skeleton: Locator): Promise<void> {
+    const advice = skeleton.locator('[data-skeleton="advice"]');
+    const textLines = 3;
+    await expect(advice.locator('[role="heading"]')).toHaveText('Daily tip');
+    await expect(advice.locator('.dashboard-widget-header__icon')).toBeVisible();
+    await expect(advice.locator('.daily-advice-card__text .fd-skeleton')).toHaveCount(textLines);
+    await expect(advice.locator('.daily-advice-card__category .fd-skeleton')).toBeVisible();
+}
+
 async function checkMeasurementHeadingsAsync(skeleton: Locator): Promise<void> {
     for (const kind of ['weight', 'waist']) {
         const heading = skeleton.locator(`[data-skeleton="${kind}"] .measurement .heading .fd-skeleton`);
@@ -509,6 +524,7 @@ for (const { scenario, uiStyle } of layouts) {
                 if (scenario.path === '/dashboard') {
                     quickAdd = await startMealDraftAsync(body);
                     await checkMeasurementHeadingsAsync(skeleton);
+                    await checkAdvicePlaceholderAsync(skeleton);
                     const meals = skeleton.locator('[data-skeleton="meals"]');
                     const label = await measureAsync(meals, '.meal > fd-skeleton:nth-child(2)');
                     const list = await measureAsync(meals, '.meals');

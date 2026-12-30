@@ -70,14 +70,18 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
 }
 
 for (const { directory, recursive } of [
+    { directory: 'components/shared/dashboard-widget-frame', recursive: true },
+    { directory: 'components/shared/dashboard-widget-header', recursive: true },
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
     { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
     { directory: 'features/dashboard/components/cycle-summary-card', recursive: true },
+    { directory: 'features/dashboard/components/daily-advice-card', recursive: true },
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
     { directory: 'features/dashboard/components/hydration-card', recursive: true },
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-nutrition-block', recursive: false },
@@ -105,6 +109,7 @@ for (const { directory, recursive } of [
                     'gap: var(--fd-space-cycle-summary-week-gap);',
                     'gap: var(--fd-space-measurement-chart-gap);',
                     'gap: var(--fd-space-tdee-tracking-gap);',
+                    'gap: var(--fd-space-daily-advice-category-gap);',
                     'gap: var(--fd-space-fasting-section-gap);',
                     'gap: var(--fd-space-day-summary-inline-gap);',
                     'padding-block: var(--fd-space-sm);',
@@ -118,6 +123,31 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('daily advice and widget headers share their icon and divider spacing with the card', async () => {
+    const advice = join(app, 'features/dashboard/components/daily-advice-card/daily-advice-card.scss');
+    const header = join(app, 'components/shared/dashboard-widget-header/dashboard-widget-header.scss');
+    const icon = 'gap: var(--fd-space-card-item-gap);';
+    const primitive = 'gap: var(--fd-space-xs);';
+    await checkSpacingCases(
+        advice,
+        [icon, 'margin-block-start: var(--fd-space-card-padding-y);', 'padding-block-start: var(--fd-space-card-padding-y);'],
+        [primitive, 'padding-block-start: 6px;', 'inset-block: var(--fd-space-sm);'],
+    );
+    await checkSpacingCases(
+        header,
+        [icon, 'margin-block: calc(0px - var(--fd-space-card-section-gap));'],
+        [
+            primitive,
+            'margin-block: calc(0px - var(--fd-space-sm));',
+            'margin-block: calc(0px - var(--fd-space-card-item-gap));',
+            'margin-block: calc(4px - var(--fd-space-card-section-gap));',
+            'margin: calc(0px - var(--fd-space-card-section-gap)) 2px;',
+            'gap: calc(0px - var(--fd-space-card-section-gap));',
+            'padding: calc(0px - var(--fd-space-card-section-gap));',
+        ],
+    );
+});
 
 test('the dashboard setup card requires dashboard or card spacing tokens', async () => {
     const allowed = [
@@ -280,7 +310,7 @@ test('card spacing is defined once without widget-specific theme aliases', async
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
     assert.doesNotMatch(
         tokens,
-        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check)|(?:weight|waist)-trend|measurement-(?:chart|entry|panel)|tdee)-[\w-]+:/,
+        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|daily-advice|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee|advice|widget)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check)|(?:weight|waist)-trend|measurement-(?:chart|entry|panel)|tdee)-[\w-]+:/,
     );
 });
 

@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit';
 
 import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
 
 const categoryIcons = new Map<string, string>([
@@ -29,7 +30,7 @@ const categoryIcons = new Map<string, string>([
 
 @Component({
     selector: 'fd-daily-advice-card',
-    imports: [FdUiIconComponent, TranslatePipe, DashboardWidgetFrameComponent],
+    imports: [FdUiIconComponent, TranslatePipe, DashboardWidgetFrameComponent, SkeletonComponent],
     templateUrl: './daily-advice-card.html',
     styleUrl: './daily-advice-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

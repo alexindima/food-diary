@@ -22,10 +22,17 @@
 
     &__text {
         --fd-text-body-weight: var(--fd-font-weight-regular);
-        --fd-text-body-line-height: 1.5;
+        --fd-text-body-line-height: var(--fd-line-height-base);
+    }
+
+    &__placeholder {
+        display: grid;
+        grid-auto-rows: 1lh;
+        align-items: center;
     }
 
     &__category {
+        gap: var(--fd-space-card-item-gap);
         margin-block-start: var(--fd-space-card-padding-y);
         padding-block-start: var(--fd-space-card-padding-y);
         border-block-start: var(--fd-border-subtle);

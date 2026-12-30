@@ -2,6 +2,15 @@
     display: block;
 }
 
+.dashboard-widget-header,
+.dashboard-widget-header__title-row {
+    gap: var(--fd-space-card-item-gap);
+}
+
+.dashboard-widget-header__copy {
+    gap: var(--fd-space-card-inline-gap);
+}
+
 .dashboard-widget-header__icon {
     width: 20px;
     height: 20px;
@@ -40,5 +49,5 @@
     color: var(--fd-color-text-muted);
 }
 .dashboard-widget-header__help {
-    margin-block: calc(0px - var(--fd-space-sm));
+    margin-block: calc(0px - var(--fd-space-card-section-gap));
 }

@@ -202,9 +202,13 @@ export default {
         },
         {
             files: [
+                'src/app/components/shared/dashboard-widget-frame/**/*.scss',
+                'src/app/components/shared/dashboard-widget-header/**/*.scss',
                 'src/app/features/dashboard/components/cycle-summary-card/**/*.scss',
+                'src/app/features/dashboard/components/daily-advice-card/**/*.scss',
                 'src/app/features/dashboard/components/tdee-insight-card/**/*.scss',
                 'src/app/features/dashboard/components/weight-trend-card/**/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-advice-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/*.scss',
             ],
