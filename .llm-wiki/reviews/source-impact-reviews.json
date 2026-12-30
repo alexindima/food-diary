@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "b762c292d55bc10ca5e5a2b7c3b62ac91bbec1fd7c673110deb3a381bfc3e76a",
-          "reviewReason": "The architecture snapshot reflects the catalog input change and the updated frontend components. The component boundaries, review commands and project dependencies stay the same."
+          "sha256": "b64c8689c59e4259908bbb4c8fddf31f4cbe83fd67ad0ddf7897d8fe2abc9334",
+          "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -229,13 +229,13 @@
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
-          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
+          "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "The architecture snapshot reflects the catalog input change and the updated frontend components. The component boundaries, review commands and project dependencies stay the same.",
-      "baseRef": "HEAD",
-      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
-      "reviewedAtUtc": "2026-12-30T20:04:24.8180502Z"
+      "reason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:31.0228709Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "1976af88f12d65a766d18d52da038906db6d2af091542eb8e962cabe7fdfb78e",
-          "reviewReason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply."
+          "sha256": "ebaaee9b0eacf1a96cec7556661eb9008f7637b3a65b5102b32ade7ebbd61ff4",
+          "reviewReason": "IMealDayRepeatStore and IMealDayUndoProtector are linked to their implementations. RepeatMealDayTests constructs both handlers and the API tests reference the commands in WriteGuarantee attributes. The documented distinction between symbol references and text mentions still applies."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "efaba9deeff0ac76ef056715a41292497e693432d6a7fdd88a0007b73310b22d",
-          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
+          "sha256": "be550e05f6814fca19185226bbe5f9efe65ee0403c86764f2a82acb692ae9b6a",
+          "reviewReason": "IMealDayRepeatStore and IMealDayUndoProtector are linked to their implementations. RepeatMealDayTests constructs both handlers and the API tests reference the commands in WriteGuarantee attributes. The documented distinction between symbol references and text mentions still applies."
         }
       ],
-      "reason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply.",
-      "baseRef": "HEAD",
-      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
-      "reviewedAtUtc": "2026-12-30T11:53:39.5479585Z"
+      "reason": "IMealDayRepeatStore and IMealDayUndoProtector are linked to their implementations. RepeatMealDayTests constructs both handlers and the API tests reference the commands in WriteGuarantee attributes. The documented distinction between symbol references and text mentions still applies.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:33.6002855Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -307,14 +307,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "a5004dc4d45f4e672330e48989338962e3967604b2dda2f2df5182b017653b4b",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "fc8d04660e4b485d0c240329b8663d5fd311e43c86ebe8fb5302dce826c329f1",
+          "reviewReason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
-      "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:05.4656662Z"
+      "reason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:34.4443947Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "fde24f9e594ae46b27e0416e221a8088e6b653d194225269a6bc55f5a2510f8d",
-          "reviewReason": "The catalog results component now takes optional addDisabled separately from guest visibility. Its only caller is updated and the card input is optional. HTTP contracts and the generator stay unchanged. The browser tests cover both themes."
+          "sha256": "b3443367a60a25557ccce6705bc36412c310d7e608952e9bb917b25689815537",
+          "reviewReason": "The repeat-day item binding and repeat and undo POST calls are represented by existing component and consumer records. The inventory now covers 759 components and 2161 edges. The query views and generation instructions remain applicable."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The catalog results component now takes optional addDisabled separately from guest visibility. Its only caller is updated and the card input is optional. HTTP contracts and the generator stay unchanged. The browser tests cover both themes.",
-      "baseRef": "HEAD",
-      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
-      "reviewedAtUtc": "2026-12-30T20:04:26.1826021Z"
+      "reason": "The repeat-day item binding and repeat and undo POST calls are represented by existing component and consumer records. The inventory now covers 759 components and 2161 edges. The query views and generation instructions remain applicable.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:26.9039846Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -405,15 +405,20 @@
       "pageSha256": "1a2f8d0bc9769bfa773c52687d9483e34347428eaa3c8e5b2cfc45dc342c66a4",
       "sources": [
         {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "be550e05f6814fca19185226bbe5f9efe65ee0403c86764f2a82acb692ae9b6a",
+          "reviewReason": "The C# inventory gained 52 symbols. All seven new critical symbols including RepeatMealDayCommandHandler and UndoRepeatedMealDayCommandHandler have direct test references. The count without a direct reference remains 69. Scoring and coverage guidance are unchanged."
+        },
+        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a3c2cdace81ffdf04aabdbf1c6bde0c39cbdb60b40e44617e46fed55fd718e02",
-          "reviewReason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes."
+          "sha256": "7677b3420cf1bde5cf9fafea144e932324d8795181ae5cfb19d8635cbd6bd17e",
+          "reviewReason": "The C# inventory gained 52 symbols. All seven new critical symbols including RepeatMealDayCommandHandler and UndoRepeatedMealDayCommandHandler have direct test references. The count without a direct reference remains 69. Scoring and coverage guidance are unchanged."
         }
       ],
-      "reason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes.",
-      "baseRef": "HEAD",
-      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
-      "reviewedAtUtc": "2026-12-30T20:04:27.8685191Z"
+      "reason": "The C# inventory gained 52 symbols. All seven new critical symbols including RepeatMealDayCommandHandler and UndoRepeatedMealDayCommandHandler have direct test references. The count without a direct reference remains 69. Scoring and coverage guidance are unchanged.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:28.3814232Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -468,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "60f3876c11c18c46f7a4cf49ec89c98b2499141db39052f857b7b6e756ddb420",
-          "reviewReason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior."
+          "sha256": "50038e2fc753489094c7e2fc9bfd012bb339a063b4bf9a19289e992821ff2a8b",
+          "reviewReason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current."
         },
         {
           "path": "docker-compose.yml",
@@ -492,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior.",
-      "baseRef": "HEAD",
-      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
-      "reviewedAtUtc": "2026-12-30T11:53:40.6769572Z"
+      "reason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:29.3251921Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -504,8 +509,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "21bd4b3db12a13540e905ddcad64f1d381b2b2c7dd61ec3fbac24e5eac8f8853",
-          "reviewReason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid."
+          "sha256": "5547732ba492f1334d1787a1ea541c970498cdfbc0647e65aa94a37b98629115",
+          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -513,10 +518,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid.",
-      "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:32.8632050Z"
+      "reason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:22.9623847Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -618,24 +623,24 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "b762c292d55bc10ca5e5a2b7c3b62ac91bbec1fd7c673110deb3a381bfc3e76a",
-          "reviewReason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes."
+          "sha256": "b64c8689c59e4259908bbb4c8fddf31f4cbe83fd67ad0ddf7897d8fe2abc9334",
+          "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         },
         {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "e06f7fda483b1778045c087e78f96d8bdbd66e6d444744e06148c743526e75e2",
-          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
+          "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
-          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
+          "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes.",
-      "baseRef": "HEAD",
-      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
-      "reviewedAtUtc": "2026-12-30T20:04:28.9471844Z"
+      "reason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:31.7480222Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1036,8 +1041,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "a5004dc4d45f4e672330e48989338962e3967604b2dda2f2df5182b017653b4b",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "fc8d04660e4b485d0c240329b8663d5fd311e43c86ebe8fb5302dce826c329f1",
+          "reviewReason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1045,10 +1050,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
-      "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:10.6137558Z"
+      "reason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:35.2097111Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1130,14 +1135,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "d99f5f49af979d1d71cc02652520ea836eda3c4e5018abc944ca1661f915d349",
-          "reviewReason": "The manifest restores Sass 1.109.0 to satisfy the Storybook Angular Vite peer range. Playwright 1.66.1, visual QA scripts, Chrome selection and the required viewport and interaction evidence remain unchanged."
+          "sha256": "f37d132638fd086076b6d04cb46e0614c0d80189d0cb5abaa5a8abc3e86b7e6c",
+          "reviewReason": "The web manifest only advances the development minimatch override to 11.0.31. Playwright, browser scripts, visual evidence commands and their inputs remain unchanged."
         }
       ],
-      "reason": "The manifest restores Sass 1.109.0 to satisfy the Storybook Angular Vite peer range. Playwright 1.66.1, visual QA scripts, Chrome selection and the required viewport and interaction evidence remain unchanged.",
-      "baseRef": "4c23f2292793e3598191e4427168d04b85399e44",
-      "gitHead": "fc4e3d5e0ebef35fd670c4eafa54637c832603c0",
-      "reviewedAtUtc": "2026-12-29T13:53:33.7181450Z"
+      "reason": "The web manifest only advances the development minimatch override to 11.0.31. Playwright, browser scripts, visual evidence commands and their inputs remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:07:56.4185466Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -1544,13 +1549,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "21bd4b3db12a13540e905ddcad64f1d381b2b2c7dd61ec3fbac24e5eac8f8853",
-          "reviewReason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid."
+          "sha256": "5547732ba492f1334d1787a1ea541c970498cdfbc0647e65aa94a37b98629115",
+          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "b7e7b43bc565207f1158afd0284ef824a7e54dd1224397d23c9660134ed6c7fc",
-          "reviewReason": "Reviewed the SQLite query boundary. The private planning database uses verified catalog and frontend projections only. Sensitive data and security evidence queries retain their existing readers and no request text is logged."
+          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -1568,10 +1573,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The new barcode lookup result carries an existing product and a failure distinction internally. It adds no user input, stored personal data, new provider, credential or telemetry path. The sensitive-data inventory changed line references only, leaving the review guidance valid.",
-      "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:34.6643585Z"
+      "reason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:24.3742533Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1777,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "60f3876c11c18c46f7a4cf49ec89c98b2499141db39052f857b7b6e756ddb420",
-          "reviewReason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior."
+          "sha256": "50038e2fc753489094c7e2fc9bfd012bb339a063b4bf9a19289e992821ff2a8b",
+          "reviewReason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1791,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior.",
-      "baseRef": "HEAD",
-      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
-      "reviewedAtUtc": "2026-12-30T11:53:40.9266933Z"
+      "reason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:30.2529651Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2075,8 +2080,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "21bd4b3db12a13540e905ddcad64f1d381b2b2c7dd61ec3fbac24e5eac8f8853",
-          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
+          "sha256": "5547732ba492f1334d1787a1ea541c970498cdfbc0647e65aa94a37b98629115",
+          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
         },
         {
           "path": "AGENTS.md",
@@ -2084,10 +2089,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
-      "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:34.0017756Z"
+      "reason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply.",
+      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
+      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
+      "reviewedAtUtc": "2026-12-30T21:10:25.4535382Z"
     },
     {
       "pageId": "workflow.evals",

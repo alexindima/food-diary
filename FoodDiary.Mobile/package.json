@@ -3,11 +3,6 @@
     "version": "0.1.0",
     "private": true,
     "type": "module",
-    "overrides": {
-        "@capacitor/cli": {
-            "tar": "8.1.2"
-        }
-    },
     "scripts": {
         "build:web": "npm --prefix ../FoodDiary.Web.Client run build",
         "copy": "cap copy",
@@ -24,7 +19,7 @@
         "@capgo/capacitor-social-login": "^8.3.22"
     },
     "devDependencies": {
-        "@capacitor/cli": "8.4.3",
+        "@capacitor/cli": "8.7.2",
         "typescript": "6.0.3"
     }
 }

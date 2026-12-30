@@ -14,50 +14,33 @@ without it. Verify the complete locked dependency graph and authentication tests
 before removing it. This package correction does not certify the separately
 installed .NET runtime or container base images.
 
-## Mobile Capacitor CLI tar override
+## Removed mobile Capacitor CLI tar override
 
-Reviewed on 2026-12-04. The mobile workspace overrides `tar` to `8.1.2` only
-under `@capacitor/cli`. Capacitor CLI `8.4.3` and `8.6.3` still request
-`tar ^7.5.3`. Most of the open node-tar advisories require `8.0.0` or later,
-and the npm audit also reported an issue fixed in `8.0.2`.
-[Dependabot alerts](https://github.com/alexindima/food-diary/security/dependabot)
-[GHSA-7c32-79xj-j3jp](https://github.com/advisories/GHSA-7c32-79xj-j3jp)
+Removed on 2026-12-30. [Capacitor CLI 8.7.1](https://github.com/ionic-team/capacitor/releases/tag/8.7.1)
+adopted `tar ^8.0.2`. The updated CLI 8.7.2 resolves `tar 8.2.3` in both the
+retained lockfile and a fresh installation. The previous override forced
+`8.1.2`, affected by [entry buffer disclosure](https://github.com/advisories/GHSA-q6pp-gp3x-fc7h)
+and [symlink handling on Linux and macOS](https://github.com/advisories/GHSA-4fq2-59rh-c7cw).
 
-The CLI uses asynchronous `extract({ file, cwd })` to unpack bundled Android,
-iOS, and Swift Package Manager templates. The five bundled archives extracted
-to identical file trees before and after the upgrade, and the CLI's SwiftPM
-setup completed. Both packages require Node.js 22 or later.
-[node-tar 8 migration notes](https://github.com/isaacs/node-tar/releases/tag/v8.0.0)
-
-Remove the override once the supported Capacitor CLI resolves to a patched
-`tar` through its declared range. Check a fresh install without the override,
-run `npm audit`, and exercise the bundled templates and SwiftPM setup again.
+The CLI extracts its bundled templates. Both tar versions produced identical
+paths and contents for all five archives on Windows. SwiftPM setup completed,
+and Android sync with the same web bundle produced identical files under both
+CLI versions. The native Android and core packages remain at 8.4.3.
 
 ## Web npm minimatch override
 
-Reviewed on 2026-12-01. The web workspace overrides `minimatch` to `11.0.10`
-for [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-All versions before `11.0.1` are affected by pattern amplification and quadratic
-preprocessing at `optimizationLevel: 2`. The previous graph contained both
-`10.2.6` and a nested `10.2.5` pinned by `ng-morph`. The current pin also
-satisfies the `^11.0.5` range declared by `glob 14.0.7` through the Lighthouse
-toolchain. That glob version addresses
-[GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c).
+Reviewed on 2026-12-30. The web workspace overrides `minimatch` to `11.0.31`.
+The previous `11.0.10` pin is affected by [excessive CPU use when compiling
+patterns](https://github.com/advisories/GHSA-p9q2-3w37-w9wr), fixed in
+`11.0.25`. Mobile resolves `11.0.31` through `glob 14.0.7` without an override.
 
-The web consumers are ESLint, `@eslint/config-array`,
-`@typescript-eslint/typescript-estree`, `eslint-plugin-sonarjs`, `ng-morph`,
-`multimatch`, and `@ts-morph/common`. Their installed callers use the retained
-`minimatch()`, `minimatch.match()`, and `Minimatch.match()` APIs. None uses the
-removed `makeRe()` or `AST` API or assumes that compiled pattern parts are
-`RegExp` objects. Current parent releases still require minimatch 10, so a
-parent-only update cannot resolve the complete graph.
-
-These are development dependencies. No FoodDiary application endpoint accepting
-patterns for these consumers was identified. Storybook 10.6.3 separately bundles
-an older glob/minimatch implementation; npm overrides do not replace vendored
-code. Its observed inputs are local configuration and package scanning, with no
-demonstrated application-user attack path. A clean npm audit covers the installed
-package graph, not that bundled implementation.
+A fresh web resolution without the override installed three nested copies of
+`10.2.6`, affected by [pattern amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+`ng-morph 5.0.2` requires that exact version, `multimatch 8.0.0` requests
+`^10.2.2`, and `@ts-morph/common 0.28.1` requests `^10.0.1`. ESLint, its
+config array, TypeScript parser, SonarJS and Unicorn already accept 11.0.31.
+These tools process development inputs. No application endpoint supplying
+user patterns to these consumers was identified.
 
 Remove the override after every affected parent supports a patched matcher in
 a fresh resolution without it. Recheck all nested copies and the web npm audit.

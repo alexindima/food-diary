@@ -6,7 +6,7 @@
         "@angular/build": {
             "vite": "$vite"
         },
-        "minimatch": "11.0.10"
+        "minimatch": "11.0.31"
     },
     "scripts": {
         "quality:validate": "node ../Tooling/WebQuality/cli.mjs validate",
