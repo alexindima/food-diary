@@ -4,21 +4,11 @@
     <p class="caption" [class.availability]="example.kind === 'pricing'">{{ `${key}.LABEL` | translate }}</p>
     <h2 id="article-preview">{{ `${key}.TITLE` | translate }}</h2>
     @if (example.kind === 'pricing') {
+        <p class="eligibility">{{ `${key}.ELIGIBILITY` | translate }}</p>
         <dl>
             <div>
                 <dt>{{ `${key}.FREE` | translate }}</dt>
                 <dd>{{ `${key}.FREE_AMOUNT` | translate }}</dd>
-            </div>
-        </dl>
-        <p class="caption">{{ `${key}.LAUNCH` | translate }}</p>
-        <dl>
-            <div>
-                <dt>{{ `${key}.MONTHLY` | translate }}</dt>
-                <dd>{{ prices().monthly }}</dd>
-            </div>
-            <div>
-                <dt>{{ `${key}.YEARLY` | translate }}</dt>
-                <dd>{{ prices().yearly }}</dd>
             </div>
         </dl>
         <p class="caption">{{ `${key}.AVAILABILITY` | translate }}</p>

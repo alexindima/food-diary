@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { DOCUMENT, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit';
@@ -66,6 +66,32 @@ it('connects the home and planner pages in the current language from every publi
         '/ru/pricing',
         '/ru/about',
     ]);
+});
+
+it('shows the labeled install action in the compact menu and restores focus to its trigger', async () => {
+    const fixture = await createHeaderFixtureAsync();
+    const root = fixture.nativeElement as HTMLElement;
+    pwa.installMode.set('ios');
+    fixture.detectChanges();
+    const trigger = root.querySelector('.public-header__menu button');
+    if (!(trigger instanceof HTMLButtonElement)) {
+        throw new Error('Expected a navigation menu button');
+    }
+    trigger.click();
+    fixture.detectChanges();
+    const action = TestBed.inject(DOCUMENT).querySelector('.public-header__install-item button');
+    if (!(action instanceof HTMLButtonElement)) {
+        throw new Error('Expected the menu installation action');
+    }
+    expect(action.textContent).toContain('PUBLIC_SITE.INSTALL');
+    action.click();
+    await vi.waitFor(() => {
+        expect(open).toHaveBeenCalledExactlyOnceWith(PublicInstallInstructionsComponent, {
+            size: 'sm',
+            data: 'ios',
+            restoreFocus: trigger,
+        });
+    });
 });
 
 describe('Public site header', () => {

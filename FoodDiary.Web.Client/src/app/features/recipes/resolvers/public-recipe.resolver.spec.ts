@@ -79,14 +79,18 @@ describe('public recipe resolution', () => {
         await resolveAsync();
         expect(applyInitialContentLanguageAsync).not.toHaveBeenCalled();
     });
-    it.each([HttpStatusCode.NotFound, HttpStatusCode.BadRequest])('marks unavailable recipes as 404 and noindex (%i)', async status => {
-        api.getById.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+    it('marks unavailable recipes as 404 and noindex', async () => {
+        api.getById.mockReturnValue(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.NotFound })));
         expect(await resolveAsync()).toMatchObject({ recipe: null, error: 'not-found', noIndex: true });
         expect(response.status).toBe(HttpStatusCode.NotFound);
     });
-    it('distinguishes temporary failures from missing recipes', async () => {
-        api.getById.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
-        expect(await resolveAsync()).toMatchObject({ error: 'error', noIndex: true });
-        expect(response.status).toBe(HttpStatusCode.ServiceUnavailable);
-    });
+    it.each([0, HttpStatusCode.BadRequest, HttpStatusCode.TooManyRequests, HttpStatusCode.ServiceUnavailable])(
+        'keeps upstream failures retryable and out of caches (%i)',
+        async status => {
+            api.getById.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+            expect(await resolveAsync()).toMatchObject({ error: 'error', noIndex: true });
+            expect(response.status).toBe(HttpStatusCode.ServiceUnavailable);
+            expect(new Headers(response.headers).get('Cache-Control')).toBe('no-store');
+        },
+    );
 });

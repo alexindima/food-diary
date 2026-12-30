@@ -1,4 +1,5 @@
-import { signal } from '@angular/core';
+import { HttpStatusCode } from '@angular/common/http';
+import { RESPONSE_INIT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, RouterLink, withComponentInputBinding } from '@angular/router';
@@ -425,6 +426,13 @@ it('uses the current language plural rule for the total count', async () => {
     harness.detectChanges();
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelector('.catalog-summary')?.textContent).toContain('PUBLIC_RECIPES.COUNT_OTHER');
+});
+it.each(['/explore', '/ru/explore'])('returns a temporary SSR failure for an unavailable catalog at %s', async path => {
+    const response: ResponseInit = {};
+    TestBed.overrideProvider(RESPONSE_INIT, { useValue: response });
+    facade.query.mockReturnValueOnce(throwError(() => new Error('offline')));
+    await openCatalogAsync(path);
+    expect(response.status).toBe(HttpStatusCode.ServiceUnavailable);
 });
 it('shows a retryable failure rather than an empty catalog', async () => {
     facade.query.mockReturnValueOnce(throwError(() => new Error('offline')));

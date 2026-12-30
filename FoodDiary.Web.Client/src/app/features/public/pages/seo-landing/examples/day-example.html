@@ -27,7 +27,7 @@
     />
 }
 <div aria-live="polite" aria-atomic="true">
-    <dl class="total">
+    <dl class="total" [class.legend]="breakdown()">
         @for (item of metrics(); track item.label) {
             <div>
                 <dt>{{ item.label | translate }}</dt>
@@ -44,15 +44,10 @@
     </dl>
     <p class="comparison" [hidden]="!comparison()">{{ comparison() }}</p>
 </div>
-<ul [class.compact]="tracker() || breakdown()">
+<ul [class.compact]="tracker() || breakdown()" [class.timeline]="tracker()">
     @for (row of rows(); track row.slot) {
         <li [class.changed]="row.changed">
-            <div class="photo"><img fill priority alt="" sizes="(max-width: 800px) 16vw, 7vw" [ngSrc]="row.food.photo" /></div>
-            <div class="meal">
-                <p>{{ row.time }} · {{ row.slot | translate }}</p>
-                <strong>{{ row.food.name | translate }}</strong>
-                <p>{{ row.food.grams }} {{ 'SEO_PAGE.G' | translate }} · {{ row.food.calories }} {{ 'SEO_PAGE.KCAL' | translate }}</p>
-            </div>
+            <fd-day-meal [row]="row" [presentation]="presentation()" />
             @if (swappable()) {
                 <fd-ui-button
                     icon="autorenew"

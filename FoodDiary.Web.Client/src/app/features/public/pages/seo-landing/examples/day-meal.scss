@@ -1,0 +1,89 @@
+:host {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: var(--fd-space-md);
+}
+.photo {
+    position: relative;
+    flex: none;
+    width: clamp(4rem, 6vw, 5.5rem);
+    aspect-ratio: 1.08;
+    overflow: hidden;
+    border-radius: var(--fd-radius-lg);
+}
+.photo.highlight {
+    outline: var(--fd-border-width-strong) solid var(--fd-color-primary-400);
+    outline-offset: var(--fd-outline-offset);
+}
+img {
+    object-fit: cover;
+}
+.meal {
+    flex: 1;
+    min-width: 0;
+}
+p {
+    margin: 0;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+}
+strong {
+    display: block;
+    font-weight: var(--fd-text-action-weight);
+    margin-block: var(--fd-space-xxs);
+    line-height: 1.25;
+}
+:host > time {
+    width: var(--time-width);
+    font-size: var(--fd-text-body-sm-size);
+    font-variant-numeric: tabular-nums;
+}
+time.highlight,
+strong.highlight {
+    color: var(--fd-color-primary-700);
+    font-weight: var(--fd-font-weight-bold);
+}
+.nutrients {
+    display: flex;
+    gap: var(--fd-space-xxs);
+    margin-block-start: var(--fd-space-xs);
+    font-size: var(--fd-text-helper-size);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.nutrients span {
+    flex-basis: 0;
+    white-space: nowrap;
+}
+.nutrients span::before {
+    content: '';
+    display: block;
+    height: var(--fd-space-xs);
+    border-radius: var(--fd-radius-pill);
+}
+.nutrients span:first-child::before {
+    background: var(--fd-color-nutrition-plot-proteins);
+}
+.nutrients span:nth-child(2)::before {
+    background: var(--fd-color-nutrition-plot-fats);
+}
+.nutrients span:last-child::before {
+    background: var(--fd-color-nutrition-plot-carbs);
+}
+@media (max-width: 480px) {
+    :host {
+        gap: var(--fd-space-xs);
+    }
+    .photo {
+        width: var(--fd-size-control-xxl);
+        aspect-ratio: 1;
+    }
+    strong {
+        font-size: var(--fd-text-body-sm-size);
+    }
+    p {
+        font-size: var(--fd-text-helper-size);
+    }
+}

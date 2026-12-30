@@ -19,6 +19,7 @@ describe('Server application providers', () => {
 
     it.each([
         { origin: undefined, expectedOrigin: 'http://localhost:5300', context: null, nonce: null },
+        { origin: 'http://api-green:5000/', expectedOrigin: 'http://api-green:5000', context: null, nonce: null },
         {
             origin: 'https://fooddiary-ssr.example.test',
             expectedOrigin: 'https://fooddiary-ssr.example.test',

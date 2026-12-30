@@ -47,7 +47,7 @@
             @if (preview.kind === 'calculator') {
                 <fd-recipe-calculator />
             } @else {
-                <fd-public-article-preview [baseKey]="key" [preview]="preview" [prices]="publicPremiumPrices" />
+                <fd-public-article-preview [baseKey]="key" [preview]="preview" />
             }
         </div>
     </header>
@@ -76,6 +76,22 @@
                     }
                 </tbody>
             </table>
+            <section class="planned-prices">
+                <div>
+                    <h2>{{ 'PUBLIC_PAGES.PRICING.LAUNCH.TITLE' | translate }}</h2>
+                    <p>{{ 'PUBLIC_PAGES.PRICING.LAUNCH.AVAILABILITY' | translate }}</p>
+                </div>
+                <dl>
+                    <div>
+                        <dt>{{ 'PUBLIC_PAGES.PRICING.LAUNCH.MONTHLY' | translate }}</dt>
+                        <dd>{{ publicPremiumPrices.monthly }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'PUBLIC_PAGES.PRICING.LAUNCH.YEARLY' | translate }}</dt>
+                        <dd>{{ publicPremiumPrices.yearly }}</dd>
+                    </div>
+                </dl>
+            </section>
         }
         <fd-public-article-reading [publicPageKey]="key" />
         <aside class="next fd-row fd-wrap fd-align-center fd-justify-between fd-gap-md">

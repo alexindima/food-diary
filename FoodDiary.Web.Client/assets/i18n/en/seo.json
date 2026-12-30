@@ -1,9 +1,9 @@
 {
     "NUTRITION_DIARY_PAGE": {
-        "EYEBROW": "Online food diary",
-        "TITLE": "What did you",
-        "ACCENT": "eat today?",
-        "SUBTITLE": "Track calories, protein, fat and carbs in your food diary. Swap the salmon bowl for soup to see how your daily totals change.",
+        "EYEBROW": "From breakfast to dinner",
+        "TITLE": "Your online",
+        "ACCENT": "food diary",
+        "SUBTITLE": "Start with one dish and the portion you ate. Come back after each meal to build a record of your day. Try swapping lunch in the example.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Swap lunch",
         "EXAMPLE": {
@@ -80,9 +80,9 @@
         }
     },
     "CALORIE_COUNTER_PAGE": {
-        "EYEBROW": "Calorie counter",
-        "TITLE": "How many calories",
-        "ACCENT": "in a serving?",
+        "EYEBROW": "By weight",
+        "TITLE": "Calorie counter",
+        "ACCENT": "for your portion",
         "SUBTITLE": "This salmon bowl has 168 calories per 100 g. Enter your serving weight to see the calories, protein, fat and carbs in your portion.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Adjust the weight",
@@ -423,10 +423,10 @@
         }
     },
     "MEAL_TRACKER_PAGE": {
-        "EYEBROW": "Meal tracker",
-        "TITLE": "Forgot to log",
-        "ACCENT": "a snack?",
-        "SUBTITLE": "Choose a time and add 50 g of granola. See where the snack fits in your diary and how it changes your daily totals.",
+        "EYEBROW": "From breakfast to late snacks",
+        "TITLE": "Meal tracker",
+        "ACCENT": "with timestamps",
+        "SUBTITLE": "Remembered a snack after dinner? Choose when you ate it and add the granola. The snack slots into your day at the right time.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Add a snack",
         "EXAMPLE": {
@@ -663,9 +663,9 @@
         }
     },
     "NUTRITION_PLANNER_PAGE": {
-        "EYEBROW": "Nutrition planner",
-        "TITLE": "What’s on the menu",
-        "ACCENT": "tomorrow?",
+        "EYEBROW": "Plan tomorrow",
+        "TITLE": "Daily meal plan",
+        "ACCENT": "with macros",
         "SUBTITLE": "Soup or salad for lunch tomorrow? Compare the two to see how your daily calories and macros change.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Pick lunch",
@@ -1074,13 +1074,36 @@
         "WITHOUT_GRANOLA": "Without granola",
         "CALORIES_PORTION": "Calories per serving",
         "WHOLE_BATCH": "Whole batch",
-        "SERVING_WEIGHT": "Serving weight"
+        "SERVING_WEIGHT": "Serving weight",
+        "SCREENS": {
+            "LABEL": "Inside Food Diary",
+            "DIARY": {
+                "TITLE": "What changed after lunch?",
+                "TEXT": "Breakfast and a bowl of soup bring the day to 820 kcal. The summary shows how much protein you’ve logged so far and how much is left to reach your goal.",
+                "ALT": "Daily summary in Food Diary showing 60 g of protein logged against a 120 g goal."
+            },
+            "PLAN": {
+                "TITLE": "From the plan to your diary",
+                "TEXT": "Choose a day and tap the plus next to a dish when you eat it. You can log the yogurt at breakfast while lunch and dinner stay in the plan.",
+                "ALT": "Day one of the meal plan with yogurt, chicken soup and a salmon bowl."
+            },
+            "YIELD": {
+                "TITLE": "How much goes in each container?",
+                "TEXT": "Weigh the soup without the pot and enter the number of servings in the recipe. If you have 1,200 g of soup for four lunches, that’s 300 g per container.",
+                "ALT": "Recipe editor showing four servings from a 1,200 g batch, or 300 g per serving."
+            },
+            "WEEK": {
+                "TITLE": "How does today compare?",
+                "TEXT": "Open the weekly chart and pick a day that stands out. Check how much protein, fat and carbohydrate you logged that day.",
+                "ALT": "Weekly macro chart with a breakdown for the selected date."
+            }
+        }
     },
     "NUTRITION_TRACKER_PAGE": {
-        "EYEBROW": "Nutrition tracker",
-        "TITLE": "Your daily",
-        "ACCENT": "nutrition totals",
-        "SUBTITLE": "Swap a dish and compare your daily calories and macros. The totals include all three meals and a snack.",
+        "EYEBROW": "Your daily totals",
+        "TITLE": "Nutrition tracker",
+        "ACCENT": "for daily macros",
+        "SUBTITLE": "How much of your daily protein comes from lunch? Swap one dish to compare the day’s calories, protein, fat and carbs.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "See daily totals",
         "EXAMPLE": {
@@ -1157,8 +1180,8 @@
         }
     },
     "FOOD_LOG_PAGE": {
-        "EYEBROW": "Food log",
-        "TITLE": "A daily food log",
+        "EYEBROW": "Look back by date",
+        "TITLE": "Daily food log",
         "ACCENT": "with meal notes",
         "SUBTITLE": "Find a past dinner by date. See what you ate, how much you had and what you wrote about the meal.",
         "PRIMARY_ACTION": "Create a diary",
@@ -1317,9 +1340,9 @@
         }
     },
     "MEAL_PREP_PLANNER_PAGE": {
-        "EYEBROW": "Meal prep planner",
-        "TITLE": "Cook once",
-        "ACCENT": "for several days",
+        "EYEBROW": "Batch cooking",
+        "TITLE": "Meal prep planner",
+        "ACCENT": "for busy days",
         "SUBTITLE": "How many lunches can you get out of one pot of soup? Choose a serving count to see the total weight and how much of each ingredient you’ll need.",
         "PRIMARY_ACTION": "Create a diary",
         "SECONDARY_ACTION": "Choose servings",
@@ -1400,20 +1423,24 @@
         "PRICING": {
             "EYEBROW": "Food Diary plans",
             "TITLE": "Free food diary and Premium pricing",
-            "HEADLINE": "Free",
-            "ACCENT": "or Premium?",
-            "DESCRIPTION": "Log meals, save recipes and track macros for free. Paid plans haven’t launched yet. Check your account to see if you qualify for a 7-day Premium trial.",
+            "HEADLINE": "Free food diary",
+            "ACCENT": "and Premium",
+            "DESCRIPTION": "Log meals, save recipes and track calories and macros for free. Premium also lets you add meals by photo, text or voice.",
             "ACTION": "Start for free",
-            "HINT": "Premium lets you log food by photo, text or voice.",
+            "HINT": "Once you sign up, you can check whether your account is eligible for a trial.",
             "PREVIEW": {
-                "LABEL": "Paid plans haven’t launched yet",
-                "TITLE": "Free diary and Premium",
+                "LABEL": "Free trial",
+                "TITLE": "7 days of Premium without a card",
+                "ELIGIBILITY": "Open Premium in your account. If you’re eligible, you can start your trial there. It ends after seven days with no automatic charges.",
                 "FREE": "Food diary",
                 "FREE_AMOUNT": "Free",
+                "AVAILABILITY": "After the trial, you can still log meals manually and use your saved recipes for free."
+            },
+            "LAUNCH": {
+                "TITLE": "Planned Premium prices in USD",
+                "AVAILABILITY": "Paid subscriptions aren’t available yet. Once they launch, you’ll see the total and renewal terms before you pay.",
                 "MONTHLY": "Monthly Premium",
-                "YEARLY": "Annual Premium",
-                "AVAILABILITY": "When subscriptions launch, you’ll see the full price and renewal terms before paying.",
-                "LAUNCH": "Premium prices at launch · USD"
+                "YEARLY": "Annual Premium"
             },
             "COMPARISON": {
                 "TITLE": "Compare plans",
@@ -1454,8 +1481,8 @@
             "SECTION_TITLE": "Questions about Premium",
             "SECTIONS": {
                 "FIRST": {
-                    "TITLE": "Can I try Premium without a card?",
-                    "TEXT": "Open Premium in your account. If you’re eligible, you can start a 7-day trial there without a payment card."
+                    "TITLE": "How do I know if I can start a trial?",
+                    "TEXT": "Open Premium in your account. If you see “7 days free”, you can start your trial. If you’ve already used your trial, you can keep using the free diary."
                 },
                 "SECOND": {
                     "TITLE": "How many meals can I scan?",
@@ -1505,15 +1532,15 @@
             "SECTIONS": {
                 "FIRST": {
                     "TITLE": "1. Choose how to describe your meal",
-                    "TEXT": "Take a photo of the finished dish. If you know the ingredients and quantities, type them in or describe them out loud."
+                    "TEXT": "Take a photo of the whole plate. If you know the weight or ingredients, try typing or dictating them. Instead of “salad”, try “250 g of chicken, avocado and vegetable salad, plus 10 g of oil”. That gives the estimate a serving size and includes the dressing."
                 },
                 "SECOND": {
                     "TITLE": "2. Check the ingredients and portions",
-                    "TEXT": "AI can miss an ingredient or misjudge its weight. Review each food, the cooking method and the amount. For packaged food, compare the nutrition values with the label."
+                    "TEXT": "Compare the list with your plate. Cheese can hide under a sauce, and one spoonful of oil can look like two in a photo. Replace the estimated weight if you know the actual amount. For packaged food, check the numbers against the label."
                 },
                 "THIRD": {
                     "TITLE": "3. Save the meal",
-                    "TEXT": "Apply the reviewed suggestions to your meal. Check total calories and macros, then save. You can reopen the entry to make corrections later."
+                    "TEXT": "If you cooked for two, check that the entry covers just your share. Review the totals and save the meal. For a dish you make often, save a recipe once and adjust the portion each time you eat it."
                 },
                 "FOURTH": {
                     "TITLE": "What does recognition require?",
@@ -1534,7 +1561,7 @@
             "TITLE": "Who runs Food Diary and how calories are calculated",
             "HEADLINE": "About",
             "ACCENT": "Food Diary",
-            "DESCRIPTION": "Food Diary is run by individual entrepreneur DMITRII ALEKSIN. Learn how calories are calculated and who can see your diary entries.",
+            "DESCRIPTION": "Food Diary helps you log meals, plan menus and work out what goes into a homemade dish. The service is run by Dmitrii Aleksin, a sole proprietor.",
             "ACTION": "Start for free",
             "HINT": "Use your diary in a phone or desktop browser.",
             "PREVIEW": {
@@ -1553,19 +1580,19 @@
                     "TEXT": "How to request a copy or correct a record."
                 }
             },
-            "SECTION_TITLE": "Calculations and access to your diary",
+            "SECTION_TITLE": "How the diary works",
             "SECTIONS": {
                 "FIRST": {
-                    "TITLE": "What if a total looks wrong?",
-                    "TEXT": "Check the serving size and unit of measurement. If the numbers still look wrong, send support the name of the dish and the portion size."
+                    "TITLE": "Where the numbers come from",
+                    "TEXT": "The diary scales the nutrition values on a food’s entry to your portion. If the label says 80 kcal per 100 g, a 150 g pot of yogurt adds 120 kcal. For a recipe, Food Diary adds up the ingredients first."
                 },
                 "SECOND": {
-                    "TITLE": "Where the numbers come from",
-                    "TEXT": "Food Diary scales the values in the food entry to your portion and adds up the ingredients in a recipe. Check the package label and review any portions estimated by AI."
+                    "TITLE": "How to check a result",
+                    "TEXT": "If a result looks off, compare the entry with the label and check the units. Dry oats and cooked oatmeal have different weights. To report a problem, send support the food name, serving size and expected result. You can leave the rest of your diary private."
                 },
                 "THIRD": {
                     "TITLE": "Choose what to share",
-                    "TEXT": "Invite your nutrition professional by email and select which categories they can see. You can change permissions or end access later."
+                    "TEXT": "You invite your own dietitian by email and select which parts of the diary to share. If you only want to discuss food, review that selection before sending the invitation. You can change or revoke access later."
                 },
                 "FOURTH": {
                     "TITLE": "What the app can’t do",
@@ -1634,7 +1661,7 @@
             "TITLE": "How to start a food diary in four steps",
             "HEADLINE": "How to start",
             "ACCENT": "a food diary",
-            "DESCRIPTION": "Ate half a tub of yogurt? See how to log breakfast, check the portion and add a note you’ll remember.",
+            "DESCRIPTION": "Learn how to read a yogurt label, count toppings and estimate lunch at a café without a scale. Follow two meals from your plate to your food diary.",
             "ACTION": "Start a diary",
             "HINT": "Manual logging is free.",
             "PREVIEW": {
@@ -1661,51 +1688,87 @@
             "SECTIONS": {
                 "FIRST": {
                     "TITLE": "1. Pick the date and meal",
-                    "TEXT": "Open the right day and select breakfast. Add foods one at a time or choose a saved recipe. Include drinks and snacks if you want them in your diary."
+                    "TEXT": "Start with one meal you remember well. Say you had yogurt with granola and berries this morning. Open the right day, choose breakfast and add the three foods separately."
                 },
                 "SECOND": {
-                    "TITLE": "2. Check the label’s units",
-                    "TEXT": "Check whether the label lists calories per 100 g or per serving. If the yogurt has 140 kcal per 100 g, your 200 g serving has 280 kcal."
+                    "TITLE": "2. Match your portion to the label",
+                    "TEXT": "Choose a yogurt with the same fat content as yours. Check how much food the calorie figure covers. You ate half a 400 g tub, so enter 200 g. If the label says 140 kcal per 100 g, your portion has 280 kcal."
                 },
                 "THIRD": {
-                    "TITLE": "3. Save and check the entry",
-                    "TEXT": "Add a detail you’ll want to remember, such as an ingredient swap. Reopen the saved entry to review the totals. You can correct the date, food or quantity."
+                    "TITLE": "3. Add a note and check the total",
+                    "TEXT": "Leave a note that you saved half the tub for tomorrow. After saving, open breakfast and check each amount. If the yogurt alone comes to 560 kcal, you may have logged the whole tub. Correct the weight in that entry."
                 },
                 "FOURTH": {
-                    "TITLE": "4. Compare several days",
-                    "TEXT": "Look for meals you eat often. If you regularly make the same breakfast with several ingredients, save it as a recipe. Next time just select the serving size."
+                    "TITLE": "4. Compare a few days",
+                    "TEXT": "Look for meals you often repeat. If you always use the same proportions of yogurt, granola and berries, save the combination as a recipe. If your toppings vary, it may be easier to keep logging them separately."
                 }
             },
             "NEXT": "Cooking for several days? Learn how to log just the portion on your plate.",
             "LINK": "Calories in homemade meals",
             "STEPS_LINK": "See all 4 steps",
-            "CALCULATOR_LINK": "Calculate calories per serving"
+            "CALCULATOR_LINK": "Calculate calories per serving",
+            "AUTHOR": "By Food Diary",
+            "UPDATED": "Updated {{date}}",
+            "EXAMPLE": {
+                "TITLE": "How much do the toppings add?",
+                "TEXT": "Suppose the granola label lists 424 kcal per 100 g. You used 25 g, a quarter of that weight. Multiply the calories per 100 g by the weight you used in grams, then divide by 100.",
+                "FORMULA": "424 × 25 ÷ 100 = 106 kcal",
+                "RESULT": "Together, the granola and berries add 146 kcal. With the yogurt, breakfast comes to 426 kcal. Use the values on your own labels when you log your meal.",
+                "CAPTION": "Sample breakfast entry",
+                "FOOD": "Food",
+                "WEIGHT": "Grams",
+                "PER_100": "kcal per 100 g",
+                "KCAL": "kcal",
+                "FOODS": {
+                    "YOGURT": "Greek yogurt",
+                    "GRANOLA": "Granola",
+                    "BERRIES": "Berries"
+                },
+                "TOTAL": "Breakfast total, kcal"
+            },
+            "SCENARIO": {
+                "TITLE": "How to log lunch at a café without a scale",
+                "TEXT": "The menu lists a 240 g chicken sandwich. You ate half and took the rest home. Choose a similar sandwich in your diary, enter 120 g and add a note like “Half a sandwich, weight from the menu.” Treat the calorie count as an estimate.",
+                "LINK": "See a food log with meal notes",
+                "FIRST": {
+                    "TITLE": "How much food does the calorie count cover?",
+                    "TEXT": "If the café lists 480 kcal for the whole sandwich, your half has about 240 kcal. If the menu lists 200 kcal per 100 g, multiply by 1.2 for your 120 g portion. Both ways give the same result."
+                },
+                "SECOND": {
+                    "TITLE": "Is the dressing included?",
+                    "TEXT": "Check what’s in the sandwich you selected. If it already includes dressing, adding a separate entry would count it twice. If the dressing came on the side, estimate how much you used and mention it in your note."
+                },
+                "THIRD": {
+                    "TITLE": "When should you log the other half?",
+                    "TEXT": "Add it to the meal when you finish it. If you already logged the whole sandwich at lunch, edit your lunch portion to 120 g first. The two meals should add up to 240 g."
+                }
+            }
         },
         "RECIPE_GUIDE": {
             "EYEBROW": "Guide · Homemade meals",
             "TITLE": "How to calculate calories in a homemade meal",
             "HEADLINE": "Calories per serving",
-            "ACCENT": "in a homemade meal",
-            "DESCRIPTION": "Enter the total calories for the recipe, the weight of the cooked dish and the weight of your serving.",
+            "ACCENT": "in homemade meals",
+            "DESCRIPTION": "Enter the total calories, cooked weight and serving weight to find calories per serving. See how it works with a chicken and rice recipe.",
             "ACTION": "Create a food diary",
             "HINT": "No account needed for the calculator.",
             "SECTION_TITLE": "How to calculate your own recipe",
             "SECTIONS": {
                 "FIRST": {
-                    "TITLE": "1. Add up the ingredients",
-                    "TEXT": "Record the amount of each ingredient, including sauces and oil. If you weighed rice before cooking it, use the nutrition values for dry rice. Say the whole batch contains 900 kcal, 60 g of protein, 20 g of fat and 120 g of carbs."
+                    "TITLE": "1. Add up the calories in the ingredients",
+                    "TEXT": "For each ingredient, multiply the calories per 100 g by its weight in grams, then divide by 100. Include any oil or sauces. In our example, the rice, chicken, onion and oil add up to 900 kcal."
                 },
                 "SECOND": {
-                    "TITLE": "2. Weigh the cooked dish",
-                    "TEXT": "Water can evaporate or soak into the ingredients, changing the final weight. Weigh the dish without its container. In this example the finished food weighs 600 g."
+                    "TITLE": "2. Weigh the cooked food without the bowl",
+                    "TEXT": "Rice absorbs water and some liquid evaporates, so you need the weight after cooking. Suppose an empty bowl weighs 340 g. With the cooked chicken and rice, the scale reads 940 g. Subtract the bowl to get 600 g of food."
                 },
                 "THIRD": {
-                    "TITLE": "3. Find your share of the batch",
-                    "TEXT": "Divide the portion weight by the total cooked weight. A 150 g portion of a 600 g batch is one quarter. Multiply calories and each macro by that fraction to get 225 kcal, 15 g of protein, 5 g of fat and 30 g of carbs."
+                    "TITLE": "3. Work out your share of the batch",
+                    "TEXT": "Divide the weight on your plate by the cooked weight. A 150 g serving is a quarter of a 600 g batch. That gives you a quarter of the calories and each macro. If the recipe has 60 g of protein, your serving has about 15 g."
                 },
                 "FOURTH": {
-                    "TITLE": "4. Log what you ate",
-                    "TEXT": "If you saved the recipe as four equal servings, choose one serving for 150 g. Check the ingredients and final weight again next time, especially if you change the recipe."
+                    "TITLE": "4. Log your serving",
+                    "TEXT": "If you saved this recipe as four equal servings, log one serving for 150 g or two for 300 g. Try both weights in the calculator above. You should get 225 kcal for one serving and 450 kcal for two."
                 }
             },
             "NEXT": "These figures illustrate the arithmetic. Use the values for your ingredients when logging your meal.",
@@ -1727,8 +1790,44 @@
                     "cooked": "Enter a cooked weight above zero and up to {{limit}} g.",
                     "serving": "Enter a serving weight above zero and up to {{limit}} g."
                 },
-                "TOO_LARGE": "The serving is heavier than the whole dish. Enter up to {{limit}} g.",
-                "CATALOG": "Find a dish in the recipe catalog"
+                "TOO_LARGE": "The serving is heavier than the whole dish. Enter up to {{limit}} g."
+            },
+            "AUTHOR": "By Food Diary",
+            "UPDATED": "Updated {{date}}",
+            "EXAMPLE": {
+                "TITLE": "Where do the 900 kcal come from?",
+                "TEXT": "The table uses sample values per 100 g. For example, 150 g of dry rice contributes 540 kcal. Add the chicken, onion and oil and the whole dish comes to 900 kcal. It weighs 600 g after cooking.",
+                "FORMULA": "900 × 150 ÷ 600 = 225 kcal",
+                "RESULT": "That’s the calorie count for a 150 g serving. To find calories per 100 g, enter 100 in the serving field of the calculator. You’ll get 150 kcal.",
+                "CAPTION": "Chicken and rice ingredients before cooking",
+                "FOOD": "Ingredient",
+                "WEIGHT": "Grams",
+                "PER_100": "kcal per 100 g",
+                "KCAL": "kcal",
+                "FOODS": {
+                    "RICE": "Dry rice",
+                    "CHICKEN": "Raw chicken breast",
+                    "ONION": "Onion",
+                    "OIL": "Oil"
+                },
+                "TOTAL": "Whole recipe, kcal"
+            },
+            "SCENARIO": {
+                "TITLE": "Why can the same serving have fewer calories?",
+                "TEXT": "Suppose you add more water next time. The same ingredients now yield 750 g of cooked food. A 150 g serving is one fifth of the batch, or 180 kcal. If a result surprises you, check these three details.",
+                "LINK": "Find a dish in the recipe catalog",
+                "FIRST": {
+                    "TITLE": "When did you weigh the rice?",
+                    "TEXT": "Use the package values for dry rice and a cooked rice entry for rice you weighed after cooking. If 150 g of dry rice cooks up to 450 g, using the dry values for all 450 g would triple the calorie estimate for the rice."
+                },
+                "SECOND": {
+                    "TITLE": "How much oil ended up in the dish?",
+                    "TEXT": "In this example all 10 g of oil went into the food. Leaving it out of the calculation would give just 810 kcal for the batch. If some oil stayed in the pan, estimate how much went into the food and update the total."
+                },
+                "THIRD": {
+                    "TITLE": "Do the servings look alike?",
+                    "TEXT": "Dividing by weight works well when the ingredients are evenly mixed. If one plate has most of the chicken and another gets mostly rice, weigh the meat and rice separately and log each one."
+                }
             }
         }
     },

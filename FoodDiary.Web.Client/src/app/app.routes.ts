@@ -124,12 +124,12 @@ const configuredRoutes: Routes = [
         path: 'ru/explore',
         pathMatch: 'full',
         loadChildren: async () => import('./features/recipes/public-recipe.routes'),
-        data: { seo: { titleKey: 'PUBLIC_RECIPES.CATALOG', descriptionKey: 'PUBLIC_RECIPES.SUBTITLE' } },
+        data: { seo: { titleKey: 'SEO.EXPLORE', descriptionKey: 'SEO.EXPLORE_DESCRIPTION' } },
     },
     {
         path: 'explore',
         loadChildren: async () => import('./features/recipes/public-recipe.routes'),
-        data: { seo: { titleKey: 'PUBLIC_RECIPES.CATALOG', descriptionKey: 'PUBLIC_RECIPES.SUBTITLE' } },
+        data: { seo: { titleKey: 'SEO.EXPLORE', descriptionKey: 'SEO.EXPLORE_DESCRIPTION' } },
     },
     {
         path: 'shopping-lists',

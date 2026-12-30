@@ -48,7 +48,7 @@ export class PublicAuthNavigationService {
         try {
             const dialog = await this.injector.get(PublicAuthDialogService).openAsync({
                 mode,
-                returnUrl: destinations[path] ?? '/meals',
+                returnUrl: path === '/explore' || path.startsWith('/explore/') ? source : (destinations[path] ?? '/meals'),
                 destroyRef,
                 canOpen: () => this.router.url === source,
             });

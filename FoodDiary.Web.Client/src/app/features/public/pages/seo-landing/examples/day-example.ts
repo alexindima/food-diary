@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -6,6 +5,7 @@ import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd
 
 import { type SampleMeal, sampleServing } from '../../../lib/meal-samples';
 import type { DayActions } from './day-actions';
+import { DayMealComponent } from './day-meal';
 
 type Entry = { time: string; meal: SampleMeal; alternate: SampleMeal; slot: string };
 const morning: Entry = { time: '08:15', meal: 'yogurt', alternate: 'granola', slot: 'SEO_PAGE.BREAKFAST' };
@@ -36,7 +36,7 @@ function difference(value: number): string {
 
 @Component({
     selector: 'fd-day-example',
-    imports: [TranslatePipe, NgOptimizedImage, FdUiButtonComponent, FdUiSegmentedToggleComponent],
+    imports: [TranslatePipe, DayMealComponent, FdUiButtonComponent, FdUiSegmentedToggleComponent],
     templateUrl: './day-example.html',
     styleUrl: './day-example.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +47,7 @@ export class DayExampleComponent {
     protected readonly planner = computed(() => this.topic() === 'NUTRITION_PLANNER_PAGE');
     protected readonly tracker = computed(() => this.topic() === 'MEAL_TRACKER_PAGE');
     protected readonly breakdown = computed(() => this.topic() === 'NUTRITION_TRACKER_PAGE');
+    protected readonly presentation = computed(() => (this.tracker() ? 'timeline' : this.breakdown() ? 'macros' : 'photo'));
     protected readonly swappable = computed(() => !this.tracker() && !this.planner());
     protected readonly times = snackTimes.map(value => ({ value, label: value }));
     protected readonly lunchOptions = computed<Array<FdUiSegmentedToggleOption<Lunch>>>(() => {

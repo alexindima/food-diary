@@ -1,63 +1,8 @@
 @if (!auth.isAuthenticated()) {
-    <nav class="public-navigation" [attr.aria-label]="'PUBLIC_RECIPES.NAVIGATION' | translate">
-        <a class="brand" [routerLink]="homePath()"><span class="brand-mark" aria-hidden="true"></span><span>Food Diary</span></a>
-        <div class="desktop-links">
-            @for (link of links(); track link.path) {
-                <a routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="link.path">
-                    {{ link.label | translate }}
-                </a>
-            }
-        </div>
-        <div class="preferences">
-            <fd-ui-button
-                variant="secondary"
-                fill="text"
-                size="md"
-                [ariaLabel]="'PUBLIC_RECIPES.INTERFACE_LANGUAGE' | translate"
-                [fdUiMenuTrigger]="languageMenu"
-            >
-                {{ language() | uppercase }}<fd-ui-icon name="expand_more" size="sm" />
-            </fd-ui-button>
-            <fd-ui-menu #languageMenu>
-                <fd-ui-menu-item (itemClick)="changeLanguageAsync('ru')"
-                    ><span lang="ru">Русский</span>
-                    <fd-ui-icon name="check" size="sm" [hidden]="language() !== 'ru'" />
-                </fd-ui-menu-item>
-                <fd-ui-menu-item (itemClick)="changeLanguageAsync('en')"
-                    ><span lang="en">English</span>
-                    <fd-ui-icon name="check" size="sm" [hidden]="language() !== 'en'" />
-                </fd-ui-menu-item>
-            </fd-ui-menu>
-            <fd-ui-button
-                class="appearance"
-                variant="secondary"
-                fill="text"
-                size="md"
-                [icon]="themeIcon()"
-                [ariaLabel]="'PUBLIC_RECIPES.THEME' | translate"
-                (click)="openAppearanceDialogAsync()"
-            />
-        </div>
-        <fd-ui-button class="login" variant="secondary" fill="outline" size="sm" (click)="login()">{{
-            'PUBLIC_RECIPES.LOGIN' | translate
-        }}</fd-ui-button>
-        <fd-ui-button
-            class="mobile-menu"
-            variant="secondary"
-            fill="text"
-            size="md"
-            icon="menu"
-            [ariaLabel]="'PUBLIC_RECIPES.NAVIGATION' | translate"
-            [fdUiMenuTrigger]="navigationMenu"
-        />
-        <fd-ui-menu #navigationMenu>
-            @for (link of links(); track link.path) {
-                <fd-ui-menu-item [routerLink]="link.path">{{ link.label | translate }}</fd-ui-menu-item>
-            }
-            <fd-ui-menu-item (itemClick)="openAppearanceDialogAsync()">
-                <fd-ui-icon size="sm" [name]="themeIcon()" />
-                {{ 'PUBLIC_RECIPES.THEME' | translate }}
-            </fd-ui-menu-item>
-        </fd-ui-menu>
-    </nav>
+    <fd-public-site-header
+        [languageSwitch]="languageSwitch()"
+        [appearance]="appearance()"
+        (languageChange)="changeLanguageAsync($event)"
+        (appearanceRequested)="openAppearanceDialogAsync()"
+    />
 }

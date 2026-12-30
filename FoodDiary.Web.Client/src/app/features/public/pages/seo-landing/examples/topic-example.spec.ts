@@ -108,15 +108,20 @@ describe('Daily entries and history', () => {
         expect(readTotals(root)).toEqual(['1144 ккал', '76 г']);
         click('fd-day-example > fd-ui-button button');
         expect(root.querySelectorAll('li')).toHaveLength(addedMealCount);
-        expect(root.querySelector('li:nth-child(2)')?.textContent).toContain('11:00');
+        expect(root.querySelector('li:nth-child(2) time')?.getAttribute('datetime')).toBe('11:00');
+        expect(root.querySelector('li.changed time')?.textContent).toBe('11:00');
+        expect(root.querySelector('li img')).toBeNull();
         expect(root.querySelector('.total')?.textContent).toContain('1356');
         click('fd-day-example > fd-ui-button button');
         expect(root.querySelectorAll('li')).toHaveLength(originalMealCount);
     });
     it('preserves complete daily macros when swapping lunch', () => {
         const { root, click } = render('NUTRITION_TRACKER_PAGE', 'en');
+        const lunch = (): string[] => Array.from(root.querySelectorAll('li:nth-child(2) .nutrients span'), el => el.textContent.trim());
+        expect(lunch()).toEqual(['30 g', '24 g', '42 g']);
         expect(readTotals(root)).toEqual(['1356 kcal', '81 g', '60 g', '123 g']);
         click('li:nth-child(2) button');
+        expect(lunch()).toEqual(['24 g', '12 g', '24 g']);
         expect(readTotals(root)).toEqual(['1152 kcal', '75 g', '48 g', '105 g']);
         expect(Array.from(root.querySelectorAll('.total small'), el => el.textContent)).toEqual(['-204', '-6', '-12', '-18']);
     });

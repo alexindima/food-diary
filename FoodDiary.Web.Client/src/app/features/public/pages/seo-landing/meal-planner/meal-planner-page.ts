@@ -7,11 +7,20 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { localizedPublicPath, publicSiteLocale } from '../../../../../config/public-site-paths';
 import { PublicAuthDirective } from '../../../lib/public-auth.directive';
 import { buildSeoLandingViewModel, resolveSeoLandingPageData } from '../lib/seo-landing.mapper';
+import { ProductScreenComponent } from '../product-screen/product-screen';
 import { MealPlannerDemoComponent } from './meal-planner-demo';
 
 @Component({
     selector: 'fd-meal-planner-page',
-    imports: [PublicAuthDirective, RouterLink, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, MealPlannerDemoComponent],
+    imports: [
+        PublicAuthDirective,
+        RouterLink,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        MealPlannerDemoComponent,
+        ProductScreenComponent,
+    ],
     templateUrl: './meal-planner-page.html',
     styleUrl: './meal-planner-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

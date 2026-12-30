@@ -1,0 +1,18 @@
+@use 'variables' as variables;
+
+:host {
+    display: contents;
+}
+
+.public-header__menu {
+    display: none;
+}
+
+@media #{variables.$media-desktop} {
+    .public-header__appearance {
+        display: none;
+    }
+    .public-header__menu {
+        display: block;
+    }
+}

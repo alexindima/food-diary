@@ -27,12 +27,12 @@ export class PublicNutritionComponent {
     protected readonly nutrients = computed(() => {
         const recipe = this.recipe();
         return [
-            { key: 'CALORIES', value: recipe.totalCalories, unit: 'KCAL' },
-            { key: 'PROTEINS', value: recipe.totalProteins, unit: 'GRAMS' },
-            { key: 'FATS', value: recipe.totalFats, unit: 'GRAMS' },
-            { key: 'CARBS', value: recipe.totalCarbs, unit: 'GRAMS' },
-            { key: 'FIBER', value: recipe.totalFiber, unit: 'GRAMS' },
-            { key: 'ALCOHOL', value: recipe.totalAlcohol, unit: 'GRAMS' },
+            { key: 'CALORIES', value: recipe.totalCalories, unit: 'PUBLIC_RECIPES.KCAL' },
+            { key: 'PROTEINS', value: recipe.totalProteins, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'FATS', value: recipe.totalFats, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'CARBS', value: recipe.totalCarbs, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'FIBER', value: recipe.totalFiber, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'ALCOHOL', value: recipe.totalAlcohol, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
         ].map(item => ({ ...item, value: item.value === null ? null : item.value / Math.max(1, recipe.servings) }));
     });
     protected readonly hasNutrition = computed(() => this.nutrients().some(nutrient => nutrient.value !== null));

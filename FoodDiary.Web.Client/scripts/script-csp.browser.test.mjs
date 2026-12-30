@@ -111,7 +111,7 @@ test(
                     '--mount',
                     `type=bind,source=${path.join(frontend, 'dist/browser')},target=/app/browser,readonly`,
                     '--env',
-                    'SSR_API_ORIGIN=http://127.0.0.1:9',
+                    'SSR_API_ORIGIN=http://api:5000',
                     nodeImage,
                     'node',
                     '/app/server/server.mjs',
@@ -134,9 +134,40 @@ test(
             );
             const boundPort = await docker('port', ownedContainers[1], '80/tcp');
             const origin = `http://localhost:${boundPort.split(':').at(-1)}`;
+            // An anonymous GET can render the catalog. Simulate a rejected upstream request for the failure checks.
+            ownedContainers.push(
+                await docker(
+                    'run',
+                    '--detach',
+                    '--network',
+                    network,
+                    '--network-alias',
+                    'api',
+                    nodeImage,
+                    'node',
+                    '--eval',
+                    `require('node:http').createServer((req, res) => {
+                        const url = new URL(req.url, 'http://api:5000');
+                        if (req.method !== 'GET' || req.headers.cookie || req.headers.authorization ||
+                            url.pathname !== '/api/v1/recipes/public' || url.searchParams.get('search') === 'unavailable') {
+                            res.writeHead(400).end();
+                            return;
+                        }
+                        res.writeHead(200, { 'Content-Type': 'application/json' });
+                        res.end(JSON.stringify({ data: [], page: 1, limit: 20, totalPages: 0, totalItems: 0 }));
+                    }).listen(5000);`,
+                ),
+            );
             await waitFor(`${origin}/index.csr.html`);
             observations.installAssets = await assertPwaCachePolicy(origin);
-            assert.equal((await fetch(`${origin}/explore`)).status, 200, 'SSR fixture must render before CSP checks.');
+            await waitFor(`${origin}/explore`);
+            const headers = { Cookie: 'fixture=guest', Authorization: 'Bearer fixture' };
+            assert.equal((await fetch(`${origin}/ru/explore`, { headers })).status, 200, 'SSR must call the catalog anonymously.');
+            for (const route of ['/explore?search=unavailable', `/explore/${randomUUID()}`]) {
+                const failure = await fetch(`${origin}${route}`);
+                assert.equal(failure.status, 503, 'A rejected upstream request must remain retryable.');
+                assert.match(failure.headers.get('cache-control'), /no-store/u);
+            }
             browser = await chromium.launch(process.platform === 'win32' ? { channel: 'chrome' } : {});
             const context = await browser.newContext({ serviceWorkers: 'block' });
             await context.route('**/*', route =>

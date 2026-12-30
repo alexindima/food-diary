@@ -5872,6 +5872,15 @@
         "NUTRITION_BASE": "На",
         "NUTRITION_UNKNOWN": "Не указано"
     },
+    "PUBLIC_RECIPE_UNITS": {
+        "SERVINGS_ONE": "порция",
+        "SERVINGS_FEW": "порции",
+        "SERVINGS_MANY": "порций",
+        "SERVINGS_OTHER": "порции",
+        "GRAMS": "г",
+        "ML": "мл",
+        "PIECES": "шт."
+    },
     "PUBLIC_RECIPES": {
         "CATALOG_UI": {
             "PAGES": "Страницы каталога рецептов",
@@ -6034,10 +6043,6 @@
         "PREP": "Подготовка",
         "COOK": "Приготовление",
         "SERVINGS": "Порции",
-        "SERVINGS_ONE": "порция",
-        "SERVINGS_FEW": "порции",
-        "SERVINGS_MANY": "порций",
-        "SERVINGS_OTHER": "порции",
         "PREP_DETAIL": "{{minutes}} мин на подготовку",
         "COOK_DETAIL": "{{minutes}} мин на готовку",
         "NUTRITION": "Пищевая ценность",
@@ -6049,9 +6054,6 @@
         "FIBER": "Клетчатка",
         "ALCOHOL": "Алкоголь",
         "KCAL": "ккал",
-        "GRAMS": "г",
-        "ML": "мл",
-        "PIECES": "шт.",
         "ADD_DIARY": "В дневник",
         "SAVE": "В избранное",
         "SAVED": "В избранном",

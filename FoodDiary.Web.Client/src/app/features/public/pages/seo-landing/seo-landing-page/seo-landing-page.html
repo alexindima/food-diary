@@ -26,6 +26,7 @@
     </div>
 </section>
 @defer (on immediate; hydrate on viewport; hydrate on interaction) {
+    <fd-product-screen [topic]="page.baseKey" />
     <fd-seo-landing-content-sections [steps]="page.steps" [faq]="page.faq" />
 }
 @defer (on immediate; hydrate on viewport; hydrate on interaction) {

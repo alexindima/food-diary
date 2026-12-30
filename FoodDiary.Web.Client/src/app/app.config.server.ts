@@ -32,7 +32,7 @@ const serverConfig: ApplicationConfig = {
         },
         {
             provide: PUBLIC_RECIPE_API_URL,
-            useValue: `${publicApiOrigin}/api/v1/recipes/public`,
+            useValue: new URL('/api/v1/recipes/public', publicApiOrigin).href,
         },
     ],
 };

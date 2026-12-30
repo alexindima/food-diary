@@ -100,6 +100,28 @@ function completeRecipe(): PublicRecipe {
 }
 
 describe('public recipe structured data', () => {
+    it.each([
+        { language: 'ru', units: ['40 г', '1,5 мл', '2 шт.', '1 порция', '2 порции', '5 порций'] },
+        { language: 'en', units: ['40 g', '1.5 ml', '2 pcs', '1 serving', '2 servings', '5 servings'] },
+    ])('formats ingredient quantities in the published recipe language ($language)', ({ language, units }) => {
+        const recipe = { ...completeRecipe(), language };
+        const step = requiredItem(recipe.steps, 0);
+        const item = requiredItem(step.ingredients, 0);
+        step.ingredients = [
+            { ...item, amount: 40, unit: 'G' },
+            { ...item, amount: 1.5, unit: 'Ml' },
+            { ...item, amount: 2, unit: 'Pcs' },
+            { ...item, amount: 1, unit: 'serving' },
+            { ...item, amount: 2, unit: 'serving' },
+            { ...item, amount: 5, unit: 'serving' },
+            { ...item, amount: 1, unit: 'custom' },
+            { ...item, amount: 1, unit: 'Gram', amountText: 'to taste' },
+        ];
+        expect(publicRecipeSeo(recipe).recipeStructuredData?.['recipeIngredient']).toEqual(
+            [...units, '1 custom', 'to taste'].map(value => `Rice — ${value}`),
+        );
+    });
+
     it('publishes the visible author and rounded nutrients per serving', () => {
         const recipe = { ...completeRecipe(), totalCalories: 231.5, totalCarbs: 0 };
         expect(publicRecipeSeo(recipe).recipeStructuredData).toMatchObject({

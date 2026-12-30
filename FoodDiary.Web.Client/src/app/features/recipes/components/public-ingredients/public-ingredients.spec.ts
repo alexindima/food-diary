@@ -41,7 +41,7 @@ describe('public ingredient quantities', () => {
         const increase = element.querySelector<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.MORE"]');
         increase?.click();
         fixture.detectChanges();
-        expect(element.querySelector('.ingredient-amount')?.textContent).toMatch(/150\s+PUBLIC_RECIPES\.GRAMS/);
+        expect(element.querySelector('.ingredient-amount')?.textContent).toMatch(/150\s+PUBLIC_RECIPE_UNITS\.GRAMS/);
         expect(element.textContent).toContain('Rice');
         expect(element.textContent).toContain('Соль');
         expect(element.textContent).toContain('to taste');
@@ -365,7 +365,7 @@ describe('Public ingredient actions for mixed sources', () => {
             { index: 0, item: { name: 'rice', productId: null, amount: 200, unit: 'G', note: null, isChecked: false } },
             {
                 index: 1,
-                item: { name: 'Sauce', productId: null, amount: 1, unit: null, note: 'PUBLIC_RECIPES.SERVINGS', isChecked: false },
+                item: { name: 'Sauce', productId: null, amount: 1, unit: null, note: 'PUBLIC_RECIPE_UNITS.SERVINGS_ONE', isChecked: false },
             },
             { index: 2, item: { name: 'Spice', productId: null, amount: 2, unit: null, note: 'pinch', isChecked: false } },
             { index: 3, item: { name: 'Water', productId: null, amount: 4, unit: null, note: null, isChecked: false } },

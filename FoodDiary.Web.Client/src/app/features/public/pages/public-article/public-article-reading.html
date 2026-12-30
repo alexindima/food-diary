@@ -1,6 +1,14 @@
 @let key = publicPageKey();
 <section class="reading">
-    <h2 id="guide-steps" tabindex="-1">{{ `${key}.SECTION_TITLE` | translate }}</h2>
+    <div>
+        <h2 id="guide-steps" tabindex="-1">{{ `${key}.SECTION_TITLE` | translate }}</h2>
+        @if (guide()) {
+            <p class="byline fd-row fd-gap-sm fd-wrap">
+                <a rel="author" [routerLink]="about">{{ `${key}.AUTHOR` | translate }}</a>
+                <time [attr.datetime]="modified">{{ `${key}.UPDATED` | translate: { date: modifiedLabel } }}</time>
+            </p>
+        }
+    </div>
     <div>
         @for (section of sections(); track section) {
             <section class="topic">
@@ -23,13 +31,9 @@
         }
     </div>
 </section>
-@if (key === 'PUBLIC_PAGES.RECIPE_GUIDE') {
-    <a class="fd-row fd-align-center fd-gap-xs" [routerLink]="catalog">
-        {{ 'PUBLIC_PAGES.RECIPE_GUIDE.MATH.CATALOG' | translate }}
-        <fd-ui-icon name="chevron_right" size="sm" />
-    </a>
-}
-@if (key === 'PUBLIC_PAGES.ABOUT') {
+@if (guide(); as guideKey) {
+    <fd-public-guide-example [guideKey]="guideKey" />
+} @else if (key === 'PUBLIC_PAGES.ABOUT') {
     <div class="fd-row fd-align-center fd-gap-lg fd-wrap">
         <a [routerLink]="terms">{{ 'PUBLIC_PAGES.ABOUT.TERMS' | translate }}</a>
         <a [routerLink]="privacy">{{ 'PUBLIC_PAGES.ABOUT.PRIVACY' | translate }}</a>

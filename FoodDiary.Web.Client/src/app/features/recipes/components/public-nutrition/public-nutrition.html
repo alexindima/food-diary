@@ -25,7 +25,7 @@
                 <div [class.primary-nutrient]="$first">
                     <dd>
                         {{ nutrient.value === null ? '—' : (nutrient.value | localizedNumber: language() : 0 : 1) }}
-                        {{ `PUBLIC_RECIPES.${nutrient.unit}` | translate }}
+                        {{ nutrient.unit | translate }}
                     </dd>
                     <dt>{{ `PUBLIC_RECIPES.${nutrient.key}` | translate }}</dt>
                 </div>

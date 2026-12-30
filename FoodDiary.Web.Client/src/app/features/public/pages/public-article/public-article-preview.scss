@@ -29,8 +29,7 @@ h2 {
 }
 
 dl {
-    margin: 0 0 var(--fd-space-md);
-    border-bottom: var(--fd-border-muted);
+    margin: var(--fd-space-lg) 0 var(--fd-space-md);
 
     div {
         display: flex;
@@ -38,8 +37,9 @@ dl {
         justify-content: space-between;
         align-items: center;
         gap: var(--fd-space-xs);
-        padding-block: var(--fd-space-md);
-        border-top: var(--fd-border-muted);
+        background: var(--fd-bg-brand-tint-subtle);
+        padding: var(--fd-space-md);
+        border-radius: var(--fd-radius-md);
     }
 }
 
@@ -159,12 +159,12 @@ fd-ui-segmented-toggle {
     font-weight: var(--fd-text-action-weight);
     margin-bottom: var(--fd-space-sm);
 }
-.availability ~ dl:first-of-type div {
-    background: var(--fd-bg-brand-surface-soft);
-    padding-inline: var(--fd-space-md);
-    border-radius: var(--fd-radius-md);
-    border-top: 0;
+
+.availability + h2 {
+    text-wrap: balance;
 }
-.availability ~ dl:first-of-type {
-    border: 0;
+
+.eligibility {
+    line-height: var(--fd-text-body-line-height);
+    text-wrap: pretty;
 }

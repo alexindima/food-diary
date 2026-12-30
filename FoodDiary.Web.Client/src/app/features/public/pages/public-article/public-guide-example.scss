@@ -1,0 +1,118 @@
+:host {
+    display: block;
+}
+
+section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 6%;
+    padding-block: var(--fd-landing-section-space);
+    border-top: var(--fd-border-muted);
+}
+
+h2,
+h3,
+p {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+h2 {
+    font-size: var(--fd-landing-seo-section-title-size);
+    font-weight: var(--fd-text-title-md-weight);
+    line-height: 1.12;
+    letter-spacing: var(--fd-letter-spacing-tight-lg);
+    text-wrap: balance;
+}
+
+h3,
+strong {
+    font-size: var(--fd-text-title-md-size);
+    letter-spacing: var(--fd-letter-spacing-tight);
+}
+
+p {
+    font-size: var(--fd-text-body-lg-size);
+    line-height: var(--fd-text-body-line-height);
+    color: var(--fd-color-text-muted);
+}
+
+strong,
+a,
+tfoot {
+    color: var(--fd-color-primary-700);
+}
+
+a {
+    font-weight: var(--fd-text-action-weight);
+    text-underline-offset: var(--fd-space-xxs);
+    min-height: var(--fd-size-control-touch);
+    text-decoration: none;
+
+    span {
+        text-decoration: underline;
+    }
+}
+
+.example {
+    align-items: center;
+}
+
+.breakdown {
+    background: var(--fd-bg-brand-tint-subtle);
+    border-radius: var(--fd-radius-xl);
+    padding: var(--fd-space-xl);
+}
+
+caption {
+    text-align: start;
+    font-size: var(--fd-text-title-md-size);
+    font-weight: var(--fd-text-title-md-weight);
+    line-height: var(--fd-text-title-md-line-height);
+    margin-bottom: var(--fd-space-md);
+}
+
+.fd-data-table {
+    font-size: var(--fd-text-body-size);
+    table-layout: fixed;
+
+    .fd-data-table__number {
+        width: 18%;
+    }
+
+    thead th:nth-child(2) {
+        width: 21%;
+    }
+
+    .per-100 {
+        width: 25%;
+    }
+
+    tfoot > tr > * {
+        border-top: var(--fd-border-muted);
+        border-bottom: 0;
+        font-weight: var(--fd-text-title-md-weight);
+    }
+}
+
+@media (max-width: 800px) {
+    section {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-lg);
+        padding-block: var(--fd-space-xxl);
+    }
+
+    p {
+        font-size: var(--fd-text-body-size);
+    }
+}
+
+@media (max-width: 1010px) {
+    .breakdown {
+        padding: var(--fd-space-md);
+    }
+
+    .fd-data-table {
+        font-size: var(--fd-text-body-sm-size);
+    }
+}

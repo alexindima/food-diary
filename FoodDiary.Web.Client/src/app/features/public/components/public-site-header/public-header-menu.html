@@ -1,0 +1,36 @@
+@if (appearance(); as theme) {
+    <fd-ui-button
+        class="public-header__appearance"
+        variant="secondary"
+        fill="text"
+        [icon]="theme.icon"
+        [ariaLabel]="theme.label | translate"
+        (click)="appearanceRequested.emit()"
+    />
+}
+<fd-ui-button
+    #menuButton
+    class="public-header__menu"
+    variant="secondary"
+    fill="text"
+    icon="menu"
+    [ariaLabel]="'PUBLIC_SITE.NAV.LABEL' | translate"
+    [fdUiMenuTrigger]="navigationMenu"
+/>
+<fd-ui-menu #navigationMenu>
+    @for (link of links(); track link.path) {
+        <fd-ui-menu-item [routerLink]="link.path">{{ link.label | translate }}</fd-ui-menu-item>
+    }
+    @if (showInstall()) {
+        <fd-ui-menu-item class="public-header__install-item" (itemClick)="installRequested.emit(menuButton)">
+            <fd-ui-icon name="download" size="sm" />
+            {{ 'PUBLIC_SITE.INSTALL' | translate }}
+        </fd-ui-menu-item>
+    }
+    @if (appearance(); as theme) {
+        <fd-ui-menu-item (itemClick)="appearanceRequested.emit()">
+            <fd-ui-icon size="sm" [name]="theme.icon" />
+            {{ theme.label | translate }}
+        </fd-ui-menu-item>
+    }
+</fd-ui-menu>

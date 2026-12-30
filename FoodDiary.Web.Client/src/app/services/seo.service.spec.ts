@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../environments/environment';
 import { requiredItem } from '../../testing/required-item';
+import { PUBLIC_GUIDE_MODIFIED } from '../config/public-guide';
 import { isRecord } from '../shared/lib/unknown-value.utils';
 import { SeoService } from './seo.service';
 
@@ -238,16 +239,30 @@ describe('SeoService structured data and robots', () => {
         const payload = JSON.parse(script?.textContent ?? '{}') as { ['@graph']: Array<Record<string, string>> };
         expect(payload['@graph'].some(item => item['@type'] === 'SoftwareApplication')).toBe(false);
         expect(payload['@graph'].some(item => item['url'] === 'https://fooddiary.club/privacy-policy')).toBe(true);
-        expect(payload['@graph'].find(item => item['@type'] === 'WebPage')?.['primaryImageOfPage']).toBe(
-            'https://fooddiary.club/assets/images/seo/privacy-en.jpg',
-        );
+        expect(readStructuredEntity('WebPage')).toMatchObject({
+            primaryImageOfPage: { '@type': 'ImageObject', url: 'https://fooddiary.club/assets/images/seo/privacy-en.jpg' },
+        });
     });
 
     it('publishes guide-specific previews and only attaches the free offer to the homepage', () => {
         service.update({ path: '/' });
         expect(readStructuredEntity('SoftwareApplication')).toMatchObject({ '@id': 'https://fooddiary.club/#app', offers: { price: '0' } });
-        service.update({ path: '/ru/guides/calories-in-homemade-meals' });
-        expect(readStructuredEntity('WebPage')).toMatchObject({ mainEntity: { '@type': 'Article' } });
+        expect(readStructuredEntity('WebPage')).not.toHaveProperty('breadcrumb');
+        const organization = { '@id': 'https://fooddiary.club/#organization' };
+        expect(readStructuredEntity('Organization')).toMatchObject({ ...organization, name: 'Food Diary' });
+        expect(readStructuredEntity('WebSite')).toMatchObject({ publisher: organization });
+        const path = '/ru/guides/calories-in-homemade-meals';
+        service.update({ path, title: 'Калории в порции' });
+        expect(readStructuredEntity('WebPage')).toMatchObject({
+            mainEntity: { '@type': 'Article', headline: 'Калории в порции', author: organization, dateModified: PUBLIC_GUIDE_MODIFIED },
+            breadcrumb: {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { position: 1, item: 'https://fooddiary.club/ru' },
+                    { position: 2, name: 'Калории в порции', item: `https://fooddiary.club${path}` },
+                ],
+            },
+        });
         expect(metaService.getTag('property="og:image"')?.content).toContain('recipe-guide-ru.jpg');
         service.update({ path: '/contact' });
         expect(readStructuredEntity('ContactPage')).toMatchObject({ url: 'https://fooddiary.club/contact' });
@@ -366,6 +381,25 @@ function readStructuredEntity(type: string): Record<string, unknown> | undefined
 }
 
 describe('public recipe metadata', () => {
+    it('links a recipe to its localized catalog without treating the preview as a recipe photo', () => {
+        service.update({ path: '/explore/id', title: 'Суп', recipeStructuredData: { '@type': 'Recipe', inLanguage: 'ru' } });
+        expect(metaService.getTag('property="og:image"')?.content).toContain('recipes-ru.jpg');
+        const script = document.querySelector('script[data-seo-structured-data="app"]');
+        const recipe: unknown = JSON.parse(script?.textContent ?? '{}');
+        expect(recipe).not.toHaveProperty('image');
+        expect(recipe).toMatchObject({
+            mainEntityOfPage: {
+                breadcrumb: {
+                    itemListElement: [
+                        { position: 1 },
+                        { position: 2, item: 'https://fooddiary.club/ru/explore' },
+                        { position: 3, name: 'Суп' },
+                    ],
+                },
+            },
+        });
+    });
+
     it('uses recipe title and image and escapes script delimiters', () => {
         service.update({
             title: 'Soup',

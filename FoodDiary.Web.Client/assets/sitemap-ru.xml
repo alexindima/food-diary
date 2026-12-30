@@ -8,6 +8,7 @@
     </url>
     <url>
         <loc>https://fooddiary.club/ru/food-diary</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/food-diary" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/food-diary" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/food-diary" />
@@ -20,6 +21,7 @@
     </url>
     <url>
         <loc>https://fooddiary.club/ru/meal-planner</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/meal-planner" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/meal-planner" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/meal-planner" />
@@ -38,6 +40,7 @@
     </url>
     <url>
         <loc>https://fooddiary.club/ru/meal-tracker</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/meal-tracker" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/meal-tracker" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/meal-tracker" />
@@ -80,6 +83,7 @@
     </url>
     <url>
         <loc>https://fooddiary.club/ru/nutrition-tracker</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/nutrition-tracker" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/nutrition-tracker" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/nutrition-tracker" />
@@ -98,24 +102,28 @@
     </url>
     <url>
         <loc>https://fooddiary.club/ru/meal-prep-planner</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/meal-prep-planner" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/meal-prep-planner" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/meal-prep-planner" />
     </url>
     <url>
         <loc>https://fooddiary.club/ru/pricing</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/pricing" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/pricing" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/pricing" />
     </url>
     <url>
         <loc>https://fooddiary.club/ru/ai-calorie-tracker</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/ai-calorie-tracker" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/ai-calorie-tracker" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/ai-calorie-tracker" />
     </url>
     <url>
         <loc>https://fooddiary.club/ru/about</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/about" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/about" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/about" />
@@ -128,12 +136,14 @@
     </url>
     <url>
         <loc>https://fooddiary.club/ru/guides/how-to-keep-a-food-diary</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/guides/how-to-keep-a-food-diary" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/guides/how-to-keep-a-food-diary" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/guides/how-to-keep-a-food-diary" />
     </url>
     <url>
         <loc>https://fooddiary.club/ru/guides/calories-in-homemade-meals</loc>
+        <lastmod>2026-12-30</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://fooddiary.club/guides/calories-in-homemade-meals" />
         <xhtml:link rel="alternate" hreflang="ru" href="https://fooddiary.club/ru/guides/calories-in-homemade-meals" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://fooddiary.club/guides/calories-in-homemade-meals" />

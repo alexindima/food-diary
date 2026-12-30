@@ -1,0 +1,61 @@
+@let example = `${guideKey()}.EXAMPLE`;
+@let scenario = `${guideKey()}.SCENARIO`;
+<section class="example">
+    <div class="fd-stack fd-gap-md">
+        <h2>{{ `${example}.TITLE` | translate }}</h2>
+        <p>{{ `${example}.TEXT` | translate }}</p>
+        <strong>{{ `${example}.FORMULA` | translate }}</strong>
+        <p>{{ `${example}.RESULT` | translate }}</p>
+    </div>
+    <div class="breakdown">
+        <table class="fd-data-table">
+            <caption>
+                {{
+                    `${example}.CAPTION` | translate
+                }}
+            </caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{ `${example}.FOOD` | translate }}</th>
+                    <th scope="col" class="fd-data-table__number">{{ `${example}.WEIGHT` | translate }}</th>
+                    <th scope="col" class="fd-data-table__number per-100">{{ `${example}.PER_100` | translate }}</th>
+                    <th scope="col" class="fd-data-table__number">{{ `${example}.KCAL` | translate }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (row of rows(); track row.key) {
+                    <tr>
+                        <th scope="row">{{ `${example}.FOODS.${row.key}` | translate }}</th>
+                        <td class="fd-data-table__number">{{ row.grams }}</td>
+                        <td class="fd-data-table__number">{{ row.per100 }}</td>
+                        <td class="fd-data-table__number">{{ row.calories }}</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="3">{{ `${example}.TOTAL` | translate }}</th>
+                    <td class="fd-data-table__number">{{ total() }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+<section>
+    <div class="fd-stack fd-align-start fd-gap-md">
+        <h2>{{ `${scenario}.TITLE` | translate }}</h2>
+        <p>{{ `${scenario}.TEXT` | translate }}</p>
+        <a class="fd-inline-center fd-gap-xs" [routerLink]="related()">
+            <span>{{ `${scenario}.LINK` | translate }}</span>
+            <fd-ui-icon name="chevron_right" size="sm" />
+        </a>
+    </div>
+    <div class="fd-stack fd-gap-lg">
+        @for (check of checks; track check) {
+            <div class="fd-stack fd-gap-sm">
+                <h3>{{ `${scenario}.${check}.TITLE` | translate }}</h3>
+                <p>{{ `${scenario}.${check}.TEXT` | translate }}</p>
+            </div>
+        }
+    </div>
+</section>

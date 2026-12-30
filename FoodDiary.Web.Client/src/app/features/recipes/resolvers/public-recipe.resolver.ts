@@ -38,9 +38,8 @@ export const publicRecipeResolver: ResolveFn<PublicRecipePageData> = route => {
         .pipe(
             map(recipe => ({ ...publicRecipeSeo(recipe), recipe, error: null })),
             catchError((error: unknown) => {
-                const notFound =
-                    error instanceof HttpErrorResponse &&
-                    (error.status === HTTP_STATUS.NotFound || error.status === HTTP_STATUS.BadRequest);
+                // Only the detail endpoint's 404 confirms absence. Host filtering can reject a valid request with 400.
+                const notFound = error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound;
                 if (response !== null) {
                     response.status = notFound ? HTTP_STATUS.NotFound : HTTP_STATUS.ServiceUnavailable;
                 }

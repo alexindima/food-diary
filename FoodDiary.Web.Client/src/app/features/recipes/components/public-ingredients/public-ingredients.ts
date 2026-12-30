@@ -10,7 +10,7 @@ import type { ProductId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListItemDto } from '../../../../shared/models/shopping-list.data';
 import { CapitalizeFirstLetterPipe } from '../../../../shared/ui/capitalize-first-letter.pipe';
 import { PublicProductPreviewService } from '../../../products/contracts/public-product-preview';
-import { scaleIngredient } from '../../lib/public-recipe.utils';
+import { publicIngredientUnit, scaleIngredient } from '../../lib/public-recipe.utils';
 import type { PublicRecipe, PublicRecipeIngredient } from '../../models/public-recipe.data';
 
 const DEFAULT_MAX_SERVINGS = 50;
@@ -21,19 +21,6 @@ const SHOPPING_UNITS = new Map([
     ['milliliter', 'Ml'],
     ['pcs', 'Pcs'],
     ['piece', 'Pcs'],
-]);
-const UNIT_KEYS = new Map([
-    ['g', 'PUBLIC_RECIPES.GRAMS'],
-    ['Gram', 'PUBLIC_RECIPES.GRAMS'],
-    ['G', 'PUBLIC_RECIPES.GRAMS'],
-    ['ml', 'PUBLIC_RECIPES.ML'],
-    ['Milliliter', 'PUBLIC_RECIPES.ML'],
-    ['Ml', 'PUBLIC_RECIPES.ML'],
-    ['ML', 'PUBLIC_RECIPES.ML'],
-    ['serving', 'PUBLIC_RECIPES.SERVINGS'],
-    ['Piece', 'PUBLIC_RECIPES.PIECES'],
-    ['piece', 'PUBLIC_RECIPES.PIECES'],
-    ['PCS', 'PUBLIC_RECIPES.PIECES'],
 ]);
 
 type IngredientRow = PublicRecipeIngredient & { scaledAmount: number | null; unitKey: string | null };
@@ -115,11 +102,11 @@ export class PublicIngredientsComponent {
         const recipe = this.recipe();
         const servings = this.servings();
         return recipe.steps.flatMap(step =>
-            step.ingredients.map((ingredient): IngredientRow => ({
-                ...ingredient,
-                scaledAmount: scaleIngredient(ingredient, servings, recipe.servings),
-                unitKey: UNIT_KEYS.get(ingredient.unit ?? '') ?? null,
-            })),
+            step.ingredients.map((ingredient): IngredientRow => {
+                const scaledAmount = scaleIngredient(ingredient, servings, recipe.servings);
+                const unit = publicIngredientUnit(ingredient.unit, scaledAmount, this.locale());
+                return { ...ingredient, scaledAmount, unitKey: unit === undefined ? null : `PUBLIC_RECIPE_UNITS.${unit}` };
+            }),
         );
     });
 

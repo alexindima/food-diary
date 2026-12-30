@@ -20,7 +20,6 @@ export class PublicArticlePreviewComponent {
     private readonly locale = publicSiteLocale(inject(Router).url);
     public readonly baseKey = input.required<PublicArticleKey>();
     public readonly preview = input.required<PublicArticlePreview>();
-    public readonly prices = input.required<{ monthly: string; yearly: string }>();
 
     protected readonly prefix = computed(() => `${this.baseKey()}.PREVIEW`);
     protected readonly selected = signal('FIRST');

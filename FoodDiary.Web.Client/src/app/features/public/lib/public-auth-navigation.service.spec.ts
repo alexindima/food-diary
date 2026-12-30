@@ -43,6 +43,8 @@ describe('PublicAuthNavigationService', () => {
         ['/shopping-list-for-meal-planning', '/shopping-lists'],
         ['/nutrition-tracker', '/statistics'],
         ['/ru/pricing', '/premium'],
+        ['/ru/explore?category=soups&page=2', '/ru/explore?category=soups&page=2'],
+        ['/explore/recipe-id#recipe-steps', '/explore/recipe-id#recipe-steps'],
     ])('opens in place and returns to the intended feature for %s', async (url, returnUrl) => {
         const { service, router, openAsync, close } = setup(url);
         const first = service.navigateAsync('register');

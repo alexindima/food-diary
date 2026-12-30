@@ -1,20 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, type UrlTree } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-    FdUiButtonComponent,
-    FdUiDialogService,
-    FdUiInlineAlertComponent,
-    FdUiMenuComponent,
-    FdUiMenuItemComponent,
-    FdUiMenuTriggerDirective,
-} from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiDialogService, FdUiInlineAlertComponent } from 'fd-ui-kit';
 
-import { localizedPublicPath, publicNavigationLinks, publicSiteLocale } from '../../../../config/public-site-paths';
+import { localizedPublicPath, publicNavigationLinks, type PublicSiteLocale, publicSiteLocale } from '../../../../config/public-site-paths';
 import { PwaInstallService } from '../../../../shared/service-worker/pwa-install.service';
 import { PwaInstallPromotionService } from '../../../../shared/service-worker/pwa-install-promotion.service';
 import { PublicAuthDirective } from '../../lib/public-auth.directive';
 import { PublicLocaleChange } from '../../lib/public-locale-change';
+import { type PublicHeaderAppearance, PublicHeaderMenuComponent } from './public-header-menu';
+
+// Some pages share a single URL across languages. Switch those in place instead of linking to a nonexistent route.
+export type PublicHeaderLanguageSwitch = { locale: PublicSiteLocale; links?: Record<PublicSiteLocale, UrlTree> };
 
 @Component({
     selector: 'fd-public-site-header',
@@ -25,9 +22,7 @@ import { PublicLocaleChange } from '../../lib/public-locale-change';
         TranslatePipe,
         FdUiButtonComponent,
         FdUiInlineAlertComponent,
-        FdUiMenuComponent,
-        FdUiMenuItemComponent,
-        FdUiMenuTriggerDirective,
+        PublicHeaderMenuComponent,
     ],
     templateUrl: './public-site-header.html',
     styleUrl: './public-site-header.scss',
@@ -52,16 +47,25 @@ export class PublicSiteHeaderComponent {
         () => this.pwa.installMode() !== null || this.manualInstallPlatform() !== null || this.pwa.isInstalling(),
     );
     public readonly path = input('/');
-    protected readonly locale = computed(() => publicSiteLocale(this.path()));
+    public readonly languageSwitch = input<PublicHeaderLanguageSwitch>();
+    public readonly languageChange = output<PublicSiteLocale>();
+    public readonly appearance = input<PublicHeaderAppearance>();
+    public readonly appearanceRequested = output();
+    protected readonly locale = computed(() => this.languageSwitch()?.locale ?? publicSiteLocale(this.path()));
     protected readonly home = computed(() => localizedPublicPath('/', this.locale()));
     protected readonly links = computed(() => publicNavigationLinks(this.locale()));
-    protected readonly languages = computed(() => [
-        { label: 'EN', lang: 'en', path: localizedPublicPath(this.path(), 'en'), change: new PublicLocaleChange() },
-        { label: 'RU', lang: 'ru', path: localizedPublicPath(this.path(), 'ru'), change: new PublicLocaleChange() },
-    ]);
+    protected readonly languages = computed(() => {
+        const languageSwitch = this.languageSwitch();
+        return (['en', 'ru'] as const).map(lang => ({
+            lang,
+            label: lang.toUpperCase(),
+            path: languageSwitch === undefined ? localizedPublicPath(this.path(), lang) : languageSwitch.links?.[lang],
+            change: new PublicLocaleChange(),
+        }));
+    });
 
     protected async installAsync(trigger: FdUiButtonComponent): Promise<void> {
-        if (this.loadingInstructions()) {
+        if (this.installBusy()) {
             return;
         }
 

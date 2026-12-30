@@ -1,0 +1,17 @@
+@if (screen(); as example) {
+    <section>
+        <div>
+            <p class="label">{{ 'SEO_PAGE.SCREENS.LABEL' | translate }}</p>
+            <h2>{{ `${example.key}.TITLE` | translate }}</h2>
+            <p class="description">{{ `${example.key}.TEXT` | translate }}</p>
+        </div>
+        <img
+            sizes="(max-width: 800px) 91vw, 44vw"
+            [ngSrc]="example.src"
+            [priority]="example.name === 'plan'"
+            [width]="example.width"
+            [height]="example.height"
+            [alt]="`${example.key}.ALT` | translate"
+        />
+    </section>
+}

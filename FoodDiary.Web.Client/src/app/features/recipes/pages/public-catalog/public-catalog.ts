@@ -8,6 +8,7 @@ import {
     inject,
     input,
     linkedSignal,
+    RESPONSE_INIT,
     signal,
     untracked,
 } from '@angular/core';
@@ -15,6 +16,7 @@ import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiButtonComponent, FdUiIconComponent, FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { debounceTime, map, type Observable, of, skip, switchMap } from 'rxjs';
@@ -218,6 +220,14 @@ export class PublicRecipeCatalogComponent {
     });
     protected readonly results = this.retained.asReadonly();
     public constructor() {
+        const response = inject(RESPONSE_INIT, { optional: true });
+        if (response !== null) {
+            effect(() => {
+                if (this.failed()) {
+                    response.status = HTTP_STATUS.ServiceUnavailable;
+                }
+            });
+        }
         this.watchMealTime();
         toObservable(this.filters)
             .pipe(skip(1), debounceTime(SEARCH_DELAY_MS), takeUntilDestroyed())

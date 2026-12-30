@@ -28,9 +28,6 @@
         gap: var(--fd-space-md);
         white-space: nowrap;
     }
-    &__menu {
-        display: none;
-    }
     &__install-error {
         flex-basis: 100%;
     }
@@ -41,11 +38,9 @@
     }
 
     @media #{variables.$media-desktop} {
-        &__links {
+        &__links,
+        &__install {
             display: none;
-        }
-        &__menu {
-            display: block;
         }
     }
 
@@ -55,9 +50,6 @@
 
         &__languages {
             gap: var(--fd-space-xs);
-        }
-        &__install-label {
-            display: none;
         }
     }
 
@@ -115,8 +107,15 @@
             min-height: var(--fd-size-control-sm);
             border-radius: var(--fd-radius-md);
         }
-        a:where([aria-current='page']) {
+        fd-ui-button {
+            --fd-button-min-width: var(--fd-size-control-sm);
+            --fd-button-touch-min-size: var(--fd-size-control-sm);
+            --fd-button-font-size: var(--fd-text-body-xs-size);
+        }
+        a:where([aria-current='page']),
+        fd-ui-button:where(.selected) {
             background: var(--fd-bg-brand-tint);
+            border-radius: var(--fd-radius-md);
         }
     }
     a:hover {
@@ -124,13 +123,18 @@
         text-underline-offset: var(--fd-space-xxs);
     }
 
+    @media (min-width: 1101px) {
+        .public-header__brand {
+            margin-right: var(--fd-space-xxl);
+        }
+    }
     @media (min-width: 1101px) and (max-width: 1280px) {
         .public-header,
         .public-header__links {
             gap: var(--fd-space-sm);
         }
-        .public-header__install-label {
-            display: none;
+        .public-header__brand {
+            margin-right: 0;
         }
     }
     @media #{variables.$media-tablet} {
@@ -157,12 +161,9 @@
         .public-header__languages {
             gap: 0;
         }
-        :where(.public-header:has(.public-header__install)) .public-header__brand span {
-            display: none;
-        }
     }
     @media #{variables.$media-xs} {
-        :where(.public-header:not(:has(.public-header__install))) .public-header__brand::before {
+        .public-header__brand::before {
             display: none;
         }
     }

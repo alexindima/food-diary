@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 279,
+    "componentsWithoutDirectSpecs": 283,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -8495,6 +8495,30 @@
       "specPath": null
     },
     {
+      "class": "DayMealComponent",
+      "selector": "fd-day-meal",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-meal.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-meal.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-meal.scss"
+      ],
+      "inputs": [
+        {
+          "name": "row",
+          "type": "DayMeal",
+          "required": true
+        },
+        {
+          "name": "presentation",
+          "type": "'timeline' | 'macros' | 'photo'",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DietologistPromoComponent",
       "selector": "fd-dietologist-promo",
       "feature": "public",
@@ -8726,6 +8750,25 @@
       "specPath": null
     },
     {
+      "class": "ProductScreenComponent",
+      "selector": "fd-product-screen",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/product-screen/product-screen.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/product-screen/product-screen.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/product-screen/product-screen.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "PublicArticlePreviewComponent",
       "selector": "fd-public-article-preview",
       "feature": "public",
@@ -8743,11 +8786,6 @@
         {
           "name": "preview",
           "type": "PublicArticlePreview",
-          "required": true
-        },
-        {
-          "name": "prices",
-          "type": "{ monthly: string; yearly: string }",
           "required": true
         }
       ],
@@ -8771,6 +8809,63 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PublicGuideExampleComponent",
+      "selector": "fd-public-guide-example",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-guide-example.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-guide-example.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-guide-example.scss"
+      ],
+      "inputs": [
+        {
+          "name": "guideKey",
+          "type": "keyof typeof ingredients",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PublicHeaderMenuComponent",
+      "selector": "fd-public-header-menu",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-header-menu.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-header-menu.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-header-menu.scss"
+      ],
+      "inputs": [
+        {
+          "name": "links",
+          "type": "ReadonlyArray<{ label: string; path: string }>",
+          "required": true
+        },
+        {
+          "name": "appearance",
+          "type": "PublicHeaderAppearance",
+          "required": false
+        },
+        {
+          "name": "showInstall",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "installRequested",
+          "type": "FdUiButtonComponent"
+        },
+        {
+          "name": "appearanceRequested",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

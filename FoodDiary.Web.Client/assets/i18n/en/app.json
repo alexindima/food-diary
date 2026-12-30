@@ -5872,6 +5872,15 @@
         "NUTRITION_BASE": "Per",
         "NUTRITION_UNKNOWN": "Unknown"
     },
+    "PUBLIC_RECIPE_UNITS": {
+        "SERVINGS_ONE": "serving",
+        "SERVINGS_FEW": "servings",
+        "SERVINGS_MANY": "servings",
+        "SERVINGS_OTHER": "servings",
+        "GRAMS": "g",
+        "ML": "ml",
+        "PIECES": "pcs"
+    },
     "PUBLIC_RECIPES": {
         "CATALOG_UI": {
             "PAGES": "Recipe catalog pages",
@@ -6034,10 +6043,6 @@
         "PREP": "Preparation",
         "COOK": "Cooking",
         "SERVINGS": "Servings",
-        "SERVINGS_ONE": "serving",
-        "SERVINGS_FEW": "servings",
-        "SERVINGS_MANY": "servings",
-        "SERVINGS_OTHER": "servings",
         "PREP_DETAIL": "{{minutes}} min prep",
         "COOK_DETAIL": "{{minutes}} min cooking",
         "NUTRITION": "Nutrition",
@@ -6049,9 +6054,6 @@
         "FIBER": "Fiber",
         "ALCOHOL": "Alcohol",
         "KCAL": "kcal",
-        "GRAMS": "g",
-        "ML": "ml",
-        "PIECES": "pcs",
         "ADD_DIARY": "Add to diary",
         "SAVE": "Save to favorites",
         "SAVED": "Saved to favorites",

@@ -1,0 +1,34 @@
+@let entry = row();
+@let food = entry.food;
+@let grams = 'SEO_PAGE.G' | translate;
+@if (presentation() === 'timeline') {
+    <time [attr.datetime]="entry.time" [class.highlight]="entry.changed">{{ entry.time }}</time>
+} @else if (presentation() === 'photo') {
+    <div class="photo" [class.highlight]="entry.changed">
+        <img fill priority alt="" sizes="(max-width: 800px) 16vw, 7vw" [ngSrc]="food.photo" />
+    </div>
+}
+<div class="meal">
+    <p>
+        @if (presentation() !== 'timeline') {
+            <time [attr.datetime]="entry.time">{{ entry.time }}</time> ·
+        }
+        {{ entry.slot | translate }}
+    </p>
+    <strong [class.highlight]="entry.changed && presentation() === 'macros'">{{ food.name | translate }}</strong>
+    <p>{{ food.grams }} {{ grams }} · {{ food.calories }} {{ 'SEO_PAGE.KCAL' | translate }}</p>
+    @if (presentation() === 'macros') {
+        <div class="nutrients">
+            @for (nutrient of nutrients(); track nutrient.label) {
+                <span
+                    role="img"
+                    [attr.aria-label]="nutrient.description"
+                    [attr.title]="nutrient.description"
+                    [style.flex-grow]="nutrient.value"
+                >
+                    {{ nutrient.value }} {{ grams }}
+                </span>
+            }
+        </div>
+    }
+</div>

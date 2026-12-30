@@ -4,8 +4,15 @@ import { Meta, Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 
 import { environment } from '../../environments/environment';
+import { PUBLIC_GUIDE_MODIFIED } from '../config/public-guide';
 import { publicPageType, publicPreviewImage } from '../config/public-sharing';
-import { isPublicMarketingPath, localizedPublicPath, stripPublicLocale, stripQueryAndFragment } from '../config/public-site-paths';
+import {
+    isPublicMarketingPath,
+    localizedPublicPath,
+    publicSiteLocale,
+    stripPublicLocale,
+    stripQueryAndFragment,
+} from '../config/public-site-paths';
 import { recipeCatalogSeo } from '../config/recipe-catalog-seo';
 import { resolveTranslateLanguage } from '../shared/i18n/translate-language.utils';
 
@@ -72,8 +79,8 @@ export class SeoService {
         const pageTitle = this.getPageTitle(data, catalog?.page);
         const description = this.getDescription(data);
         const path = data.path ?? this.document.location.pathname;
-        const isPublicPage = catalog !== null || isPublicMarketingPath(path);
-        const defaultImagePath = isPublicPage ? publicPreviewImage(path) : '/assets/pwa/icon-512x512.png';
+        const isPublicPage = data.recipeStructuredData !== undefined || catalog !== null || isPublicMarketingPath(path);
+        const defaultImagePath = isPublicPage ? publicPreviewImage(this.previewPath(path, data)) : '/assets/pwa/icon-512x512.png';
         const imageUrl = data.imageUrl ?? `${currentSiteUrl}${defaultImagePath}`;
         const currentUrl = catalog === null ? this.buildSiteUrl(currentSiteUrl, data.path) : currentSiteUrl + catalog.canonical;
 
@@ -129,6 +136,13 @@ export class SeoService {
         } else {
             this.meta.removeTag('name="robots"');
         }
+    }
+
+    private previewPath(path: string, data: SeoData): string {
+        if (data.recipeStructuredData === undefined) {
+            return path;
+        }
+        return localizedPublicPath('/explore', data.recipeStructuredData['inLanguage'] === 'ru' ? 'ru' : 'en');
     }
 
     private getPageTitle(data: SeoData, catalogPage = 1): string {
@@ -229,8 +243,43 @@ export class SeoService {
         const structuredData =
             data.recipeStructuredData === undefined
                 ? this.pageGraph(pageTitle, description, currentUrl, data)
-                : { '@context': 'https://schema.org', ...data.recipeStructuredData, url: currentUrl };
+                : {
+                      '@context': 'https://schema.org',
+                      ...data.recipeStructuredData,
+                      url: currentUrl,
+                      mainEntityOfPage: {
+                          '@type': 'WebPage',
+                          '@id': currentUrl,
+                          breadcrumb: this.breadcrumbs(
+                              currentUrl,
+                              pageTitle,
+                              data.recipeStructuredData['inLanguage'] === 'ru' ? 'ru' : 'en',
+                              true,
+                          ),
+                      },
+                  };
         script.textContent = JSON.stringify(structuredData).replaceAll('<', '\\u003c');
+    }
+
+    private pageBreadcrumbs(path: string, currentUrl: string, pageTitle: string): Record<string, unknown> | undefined {
+        const normalized = stripPublicLocale(path);
+        if (ROOT_PATHS.has(normalized) || (normalized !== '/explore' && !isPublicMarketingPath(path))) {
+            return undefined;
+        }
+        return this.breadcrumbs(currentUrl, pageTitle, publicSiteLocale(path));
+    }
+
+    private breadcrumbs(currentUrl: string, pageTitle: string, locale: 'ru' | 'en', recipe = false): Record<string, unknown> {
+        const home = this.siteUrls[locale];
+        const items = [
+            { name: DEFAULT_TITLE, item: home },
+            ...(recipe ? [{ name: this.translate.instant('PUBLIC_RECIPES.CATALOG'), item: `${home}/explore` }] : []),
+            { name: pageTitle.replace(/ \| Food Diary$/u, ''), item: currentUrl },
+        ];
+        return {
+            '@type': 'BreadcrumbList',
+            itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, ...item })),
+        };
     }
 
     private applicationData(
@@ -271,7 +320,8 @@ export class SeoService {
     private pageGraph(pageTitle: string, description: string, currentUrl: string, data: SeoData): Record<string, unknown> {
         const currentSiteUrl = this.getCurrentSiteUrl();
         const inLanguage = resolveTranslateLanguage(this.translate) === 'ru' ? 'ru' : 'en';
-        const normalizedPath = stripPublicLocale(data.path ?? this.document.location.pathname);
+        const path = data.path ?? this.document.location.pathname;
+        const normalizedPath = stripPublicLocale(path);
         const isLandingPage = ROOT_PATHS.has(normalizedPath);
         const featureList = isLandingPage
             ? this.getLandingFeatureList()
@@ -281,11 +331,22 @@ export class SeoService {
             : this.getStructuredFaqEntity(data.structuredDataBaseKey, data.structuredDataFaqKeys, currentUrl);
         const applicationId = `${currentSiteUrl}/#app`;
         const describesApp = isLandingPage || featureList !== undefined;
+        const publisher = { '@id': `${currentSiteUrl}/#organization` };
+        const breadcrumb = this.pageBreadcrumbs(path, currentUrl, pageTitle);
         return {
             '@context': 'https://schema.org',
             '@graph': [
                 {
+                    '@type': 'Organization',
+                    ...publisher,
+                    name: DEFAULT_TITLE,
+                    url: currentSiteUrl,
+                    logo: `${currentSiteUrl}/assets/pwa/icon-512x512.png`,
+                },
+                {
                     '@type': 'WebSite',
+                    '@id': `${currentSiteUrl}/#website`,
+                    publisher,
                     name: DEFAULT_TITLE,
                     url: currentSiteUrl,
                     inLanguage,
@@ -293,12 +354,17 @@ export class SeoService {
                 ...(describesApp ? [this.applicationData(isLandingPage, description, inLanguage, featureList)] : []),
                 {
                     '@type': publicPageType(normalizedPath),
+                    breadcrumb,
                     ...(describesApp ? { about: { '@id': applicationId } } : {}),
                     ...(normalizedPath.startsWith('/guides/')
                         ? {
                               mainEntity: {
                                   '@type': 'Article',
-                                  headline: pageTitle,
+                                  headline: pageTitle.replace(/ \| Food Diary$/u, ''),
+                                  author: publisher,
+                                  publisher,
+                                  dateModified: PUBLIC_GUIDE_MODIFIED,
+                                  description,
                                   image: data.imageUrl,
                                   inLanguage,
                                   mainEntityOfPage: currentUrl,
@@ -308,12 +374,8 @@ export class SeoService {
                     name: pageTitle,
                     url: currentUrl,
                     description,
-                    primaryImageOfPage: data.imageUrl,
-                    isPartOf: {
-                        '@type': 'WebSite',
-                        name: DEFAULT_TITLE,
-                        url: currentSiteUrl,
-                    },
+                    primaryImageOfPage: { '@type': 'ImageObject', url: data.imageUrl },
+                    isPartOf: { '@id': `${currentSiteUrl}/#website` },
                     inLanguage,
                 },
                 ...(faqEntity !== null ? [faqEntity] : []),

@@ -7,6 +7,7 @@ import { DayActions } from '../examples/day-actions';
 import { TopicExampleComponent } from '../examples/topic-example';
 import { buildSeoLandingViewModel, resolveSeoLandingPageData } from '../lib/seo-landing.mapper';
 import { MealPlannerDemoComponent } from '../meal-planner/meal-planner-demo';
+import { ProductScreenComponent } from '../product-screen/product-screen';
 import { SeoLandingContentSectionsComponent } from '../seo-landing-sections/seo-landing-content-sections';
 import { SeoLandingFooterSectionsComponent } from '../seo-landing-sections/seo-landing-footer-sections';
 
@@ -17,6 +18,7 @@ import { SeoLandingFooterSectionsComponent } from '../seo-landing-sections/seo-l
         TranslatePipe,
         FdUiButtonComponent,
         TopicExampleComponent,
+        ProductScreenComponent,
         MealPlannerDemoComponent,
         SeoLandingContentSectionsComponent,
         SeoLandingFooterSectionsComponent,

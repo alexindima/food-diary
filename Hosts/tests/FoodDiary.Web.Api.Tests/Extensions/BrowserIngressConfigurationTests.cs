@@ -16,6 +16,9 @@ public sealed class BrowserIngressConfigurationTests {
     [Theory]
     [InlineData("fooddiary.club", StatusCodes.Status204NoContent)]
     [InlineData("admin.fooddiary.club", StatusCodes.Status204NoContent)]
+    [InlineData("api:5000", StatusCodes.Status204NoContent)]
+    [InlineData("api-green:5000", StatusCodes.Status204NoContent)]
+    [InlineData("api.example:5000", StatusCodes.Status400BadRequest)]
     [InlineData("attacker.example", StatusCodes.Status400BadRequest)]
     public async Task DefaultConfiguration_AcceptsApplicationHostsAndRejectsUnrelatedHosts(string host, int expectedStatus) {
         IConfiguration configuration = LoadConfiguration();

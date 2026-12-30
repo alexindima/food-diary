@@ -57,11 +57,11 @@ export class PublicProductPreviewComponent {
         ].slice(0, MAX_PRODUCT_PHOTOS);
     });
     protected readonly nutrients = [
-        { key: 'calories', label: 'CALORIES', unit: 'KCAL' },
-        { key: 'proteins', label: 'PROTEINS', unit: 'GRAMS' },
-        { key: 'fats', label: 'FATS', unit: 'GRAMS' },
-        { key: 'carbs', label: 'CARBS', unit: 'GRAMS' },
-        { key: 'fiber', label: 'FIBER', unit: 'GRAMS' },
-        { key: 'alcohol', label: 'ALCOHOL', unit: 'GRAMS' },
+        { key: 'calories', label: 'CALORIES', unit: 'PUBLIC_RECIPES.KCAL' },
+        { key: 'proteins', label: 'PROTEINS', unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+        { key: 'fats', label: 'FATS', unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+        { key: 'carbs', label: 'CARBS', unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+        { key: 'fiber', label: 'FIBER', unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+        { key: 'alcohol', label: 'ALCOHOL', unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
     ] as const;
 }

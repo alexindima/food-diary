@@ -1,0 +1,39 @@
+@use 'public-showcase' as showcase;
+
+:host {
+    display: block;
+}
+
+section {
+    @include showcase.grid;
+    border-bottom: var(--fd-border-muted);
+    padding-block: var(--fd-landing-section-space);
+}
+
+.label {
+    @include showcase.label;
+}
+
+h2 {
+    margin: var(--fd-space-md) 0;
+    max-width: 22ch;
+    font-size: var(--fd-landing-title-size);
+    line-height: 1.12;
+    letter-spacing: var(--fd-letter-spacing-tight-lg);
+    text-wrap: balance;
+}
+
+.description {
+    @include showcase.lead;
+}
+
+img {
+    display: block;
+    width: min(100%, 530px);
+    height: auto;
+    justify-self: center;
+    border-radius: var(--fd-radius-xl);
+    box-shadow: var(--fd-shadow-lg);
+    outline: var(--fd-border-muted);
+    background: var(--fd-bg-surface);
+}

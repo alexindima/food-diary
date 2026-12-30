@@ -49,9 +49,13 @@ async function renderAsync(
 describe('MealPlannerPageComponent', () => {
     it.each(['ru', 'en'] as const)('keeps localized content, related pages and signup on the %s route', async lang => {
         const { root } = await renderAsync(lang);
-        const copy = (lang === 'ru' ? ru : en).MEAL_PLANNER_PAGE;
+        const translations = lang === 'ru' ? ru : en;
+        const copy = translations.MEAL_PLANNER_PAGE;
         expect(root.querySelectorAll('h1')).toHaveLength(1);
         expect(root.querySelector('h1')?.textContent).toContain(copy.TITLE_ACCENT);
+        const image = root.querySelector('fd-product-screen img');
+        expect(image?.getAttribute('src')).toContain(`plan-${lang}.webp`);
+        expect(image?.getAttribute('alt')).toBe(translations.SEO_PAGE.SCREENS.PLAN.ALT);
         expect(root.querySelector('#planner-example')?.textContent).toContain(copy.DEMO.TITLE);
         expect(root.querySelectorAll('details summary')).toHaveLength(questionCount);
         expect(root.querySelector('summary')?.textContent).toContain(copy.FAQ.ITEMS.WEEK.QUESTION);

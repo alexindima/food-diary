@@ -19,7 +19,7 @@ import { PublicRecipeNavigationComponent } from './public-navigation';
 const authenticated = signal(false);
 const APPEARANCE_TRIGGER = '[aria-label="PUBLIC_RECIPES.THEME"]';
 const APPEARANCE_DIALOG = 'fd-appearance-dialog';
-const dialog = { openAsync: vi.fn().mockResolvedValue(undefined) };
+const dialog = { openAsync: vi.fn().mockResolvedValue(null) };
 const localization = {
     applyLanguagePreferenceAsync: vi.fn().mockResolvedValue(undefined),
     loadTranslationsForRouteAsync: vi.fn().mockResolvedValue(undefined),
@@ -34,7 +34,11 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         imports: [PublicRecipeNavigationComponent],
         providers: [
-            provideRouter([]),
+            provideRouter([
+                { path: 'explore', component: PublicRecipeNavigationComponent },
+                { path: 'ru/explore', component: PublicRecipeNavigationComponent },
+                { path: 'explore/:id', component: PublicRecipeNavigationComponent },
+            ]),
             provideTranslateTesting(),
             provideHttpClient(),
             provideHttpClientTesting(),
@@ -55,9 +59,11 @@ function create(): ComponentFixture<PublicRecipeNavigationComponent> {
     return fixture;
 }
 function click(root: ParentNode, selector: string): void {
-    const button = root.querySelector<HTMLButtonElement>(selector);
-    expect(button).not.toBeNull();
-    button?.click();
+    const button = root.querySelector(selector);
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error(`Expected a button matching ${selector}`);
+    }
+    button.click();
 }
 async function renderAppearanceAfterImportAsync(): Promise<void> {
     await vi.dynamicImportSettled();
@@ -65,8 +71,7 @@ async function renderAppearanceAfterImportAsync(): Promise<void> {
 }
 it('links the brand home and keeps guest controls out of the authenticated shell', () => {
     const fixture = create();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.brand')?.getAttribute('href')).toBe('/');
-    expect((fixture.nativeElement as HTMLElement).querySelector('.brand-mark')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.public-header__brand')?.getAttribute('href')).toBe('/');
     authenticated.set(true);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('nav')).toBeNull();
@@ -78,8 +83,8 @@ it('uses the selected locale for marketing links and the catalog route', async (
     fixture.detectChanges();
 
     const navigation = fixture.nativeElement as HTMLElement;
-    expect(navigation.querySelector('.brand')?.getAttribute('href')).toBe('/ru');
-    expect(Array.from(navigation.querySelectorAll('.desktop-links a'), link => link.getAttribute('href'))).toEqual([
+    expect(navigation.querySelector('.public-header__brand')?.getAttribute('href')).toBe('/ru');
+    expect(Array.from(navigation.querySelectorAll('.public-header__links a'), link => link.getAttribute('href'))).toEqual([
         '/ru/food-diary',
         '/ru/meal-planner',
         '/ru/explore',
@@ -88,14 +93,29 @@ it('uses the selected locale for marketing links and the catalog route', async (
         '/ru/about',
     ]);
 });
-it('changes language through shared localization and loads the current route translations', async () => {
+it('preserves catalog filters and resets pagination only on an actual language change', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/explore?search=Soup&language=all&page=2');
     const fixture = create();
-    click(fixture.nativeElement as HTMLElement, '[aria-label="PUBLIC_RECIPES.INTERFACE_LANGUAGE"]');
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('a[hreflang="en"]')?.getAttribute('href')).toBe(router.url);
+    expect(root.querySelector('a[hreflang="ru"]')?.getAttribute('href')).toBe('/ru/explore?search=Soup&language=all');
+    await router.navigateByUrl('/explore?language=en&category=salads&page=3');
     fixture.detectChanges();
-    click(TestBed.inject(DOCUMENT), 'fd-ui-menu-item button');
+    expect(root.querySelector('a[hreflang="ru"]')?.getAttribute('href')).toBe('/ru/explore?category=salads');
+});
+it('switches the language in place on a recipe without linking to a missing translated route', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/explore/recipe-id#recipe-steps');
+    const fixture = create();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('a[hreflang]')).toBeNull();
+    expect(root.querySelector('[lang="en"] button')?.getAttribute('aria-pressed')).toBe('true');
+    click(root, '[lang="ru"] button');
     await fixture.whenStable();
     expect(localization.applyLanguagePreferenceAsync).toHaveBeenCalledWith('ru');
-    expect(localization.loadTranslationsForRouteAsync).toHaveBeenCalledWith(TestBed.inject(Router).url);
+    expect(localization.loadTranslationsForRouteAsync).toHaveBeenCalledWith('/explore/recipe-id#recipe-steps');
+    expect(router.url).toBe('/explore/recipe-id#recipe-steps');
 });
 it('opens the shared appearance dialog with local guest persistence', async () => {
     const theme = TestBed.inject(ThemeService);
@@ -144,11 +164,12 @@ it('closes appearance settings when its navigation owner is destroyed', async ()
     fixture.destroy();
     expect(document.querySelector(APPEARANCE_DIALOG)).toBeNull();
 });
-it('keeps sign in visible outside the mobile menu and all six links inside it', () => {
+it('keeps sign in visible outside the mobile menu and all six links inside it', async () => {
+    await TestBed.inject(Router).navigateByUrl('/explore?language=all');
     const fixture = create();
-    click(fixture.nativeElement as HTMLElement, '.login button');
+    click(fixture.nativeElement as HTMLElement, '.public-header__login button');
     expect(dialog.openAsync).toHaveBeenCalledWith(expect.objectContaining({ mode: 'login', returnUrl: TestBed.inject(Router).url }));
-    click(fixture.nativeElement as HTMLElement, '.mobile-menu button');
+    click(fixture.nativeElement as HTMLElement, '.public-header__menu button');
     fixture.detectChanges();
     const document = TestBed.inject(DOCUMENT);
     const links = fixture.debugElement

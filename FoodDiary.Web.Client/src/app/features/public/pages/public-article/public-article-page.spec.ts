@@ -10,6 +10,7 @@ import ru from '../../../../../../assets/i18n/ru/seo.json';
 import { environment } from '../../../../../environments/environment';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { PUBLIC_GUIDE_MODIFIED } from '../../../../config/public-guide';
 import { localizedPublicPath, PUBLIC_INFORMATION_PAGES, type PublicSiteLocale } from '../../../../config/public-site-paths';
 import { PublicAuthDialogService } from '../../lib/public-auth-dialog.service';
 import { PublicArticlePageComponent } from './public-article-page';
@@ -39,15 +40,17 @@ async function renderAsync(lang: PublicSiteLocale, path: string): Promise<Articl
 describe.each(['ru', 'en'] as const)('Public articles in %s', lang => {
     const copy = (lang === 'ru' ? ru : en).PUBLIC_PAGES;
 
-    it('shows both launch prices and offers free signup without a checkout', async () => {
+    it('explains trial eligibility first and keeps launch prices below the plan comparison', async () => {
         const { root } = await renderAsync(lang, '/pricing');
-        expect(Array.from(root.querySelectorAll('dd'), cell => cell.textContent.trim())).toEqual([
-            copy.PRICING.PREVIEW.FREE_AMOUNT,
-            '$7.99',
-            '$69.99',
-        ]);
-        expect(root.textContent).toContain(copy.PRICING.PREVIEW.AVAILABILITY);
+        const hero = root.querySelector('.hero');
+        expect(hero?.textContent).toContain(copy.PRICING.PREVIEW.TITLE);
+        expect(hero?.textContent).toContain(copy.PRICING.PREVIEW.ELIGIBILITY);
+        expect(hero?.textContent).toContain(copy.PRICING.PREVIEW.AVAILABILITY);
+        expect(hero?.querySelector('dd')?.textContent).toBe(copy.PRICING.PREVIEW.FREE_AMOUNT);
+        expect(hero?.textContent).not.toContain('$');
         expect(root.querySelector('caption')?.textContent).toContain(copy.PRICING.COMPARISON.TITLE);
+        expect(root.querySelector('table + .planned-prices')?.textContent).toContain(copy.PRICING.LAUNCH.AVAILABILITY);
+        expect(Array.from(root.querySelectorAll('.planned-prices dd'), cell => cell.textContent.trim())).toEqual(['$7.99', '$69.99']);
         const dialog = vi.spyOn(TestBed.inject(PublicAuthDialogService), 'openAsync').mockResolvedValue({ afterClosed: () => of(null) });
         root.querySelector<HTMLButtonElement>('.start button')?.click();
         expect(dialog).toHaveBeenCalledWith(expect.objectContaining({ mode: 'register', returnUrl: '/premium' }));
@@ -126,6 +129,35 @@ describe.each(['ru', 'en'] as const)('Examples and useful links in %s', lang => 
             expect(root.querySelector('.detail strong')?.textContent).toBe(entry.TITLE);
             expect(root.querySelector('.detail p')?.textContent).toBe(entry.TEXT);
         }
+    });
+
+    it.each([
+        {
+            path: '/guides/how-to-keep-a-food-diary',
+            guide: copy.DIARY_GUIDE,
+            calories: ['280', '106', '40'],
+            total: '426',
+            related: '/food-log',
+        },
+        {
+            path: '/guides/calories-in-homemade-meals',
+            guide: copy.RECIPE_GUIDE,
+            calories: ['540', '230', '40', '90'],
+            total: '900',
+            related: '/explore',
+        },
+    ])('shows the author, ingredient breakdown and second scenario for $path', async ({ path, guide, calories, total, related }) => {
+        const { root } = await renderAsync(lang, path);
+        const author = root.querySelector('a[rel="author"]');
+        expect(author?.textContent).toBe(guide.AUTHOR);
+        expect(author?.getAttribute('href')).toBe(localizedPublicPath('/about', lang));
+        expect(root.querySelector('.byline time')?.getAttribute('datetime')).toBe(PUBLIC_GUIDE_MODIFIED);
+        expect(root.querySelector('caption')?.textContent.trim()).toBe(guide.EXAMPLE.CAPTION);
+        expect(Array.from(root.querySelectorAll('tbody th'), cell => cell.textContent.trim())).toEqual(Object.values(guide.EXAMPLE.FOODS));
+        expect(Array.from(root.querySelectorAll('tbody td:last-child'), cell => cell.textContent.trim())).toEqual(calories);
+        expect(root.querySelector('tfoot td')?.textContent).toBe(total);
+        expect(root.textContent).toContain(guide.SCENARIO.THIRD.TEXT);
+        expect(root.querySelector('fd-public-guide-example a')?.getAttribute('href')).toBe(localizedPublicPath(related, lang));
     });
 });
 

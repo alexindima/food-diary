@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3621,
-    "symbols": 1165,
+    "typescriptFiles": 3626,
+    "symbols": 1169,
     "routes": 124,
     "features": 48,
     "specs": 1118,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 720,
+      "Component": 724,
       "Directive": 25,
       "Facade": 112,
       "Other": 55,
@@ -1556,6 +1556,7 @@
         "AccessExampleComponent",
         "DayActions",
         "DayExampleComponent",
+        "DayMealComponent",
         "DietologistPromoComponent",
         "FeaturesComponent",
         "HeroComponent",
@@ -1574,12 +1575,15 @@
         "PortionMacrosComponent",
         "PortionResultComponent",
         "PrivacyPolicyComponent",
+        "ProductScreenComponent",
         "PublicArticlePageComponent",
         "PublicArticlePreviewComponent",
         "PublicArticleReadingComponent",
         "PublicAuthDialogService",
         "PublicAuthDirective",
         "PublicAuthNavigationService",
+        "PublicGuideExampleComponent",
+        "PublicHeaderMenuComponent",
         "PublicInstallInstructionsComponent",
         "PublicLocaleChange",
         "PublicSiteFooterComponent",
@@ -7746,6 +7750,13 @@
       "line": 17
     },
     {
+      "name": "PublicHeaderMenuComponent",
+      "role": "Component",
+      "selector": "fd-public-header-menu",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-header-menu.ts",
+      "line": 14
+    },
+    {
       "name": "PublicInstallInstructionsComponent",
       "role": "Component",
       "selector": "fd-public-install-instructions",
@@ -7757,7 +7768,7 @@
       "role": "Component",
       "selector": "fd-public-site-header",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/public-site-header/public-site-header.ts",
-      "line": 36
+      "line": 31
     },
     {
       "name": "PublicAuthDialogService",
@@ -7827,7 +7838,14 @@
       "role": "Component",
       "selector": "fd-public-article-reading",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-reading.ts",
-      "line": 17
+      "line": 19
+    },
+    {
+      "name": "PublicGuideExampleComponent",
+      "role": "Component",
+      "selector": "fd-public-guide-example",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-guide-example.ts",
+      "line": 30
     },
     {
       "name": "RecipeCalculatorComponent",
@@ -7870,6 +7888,13 @@
       "selector": "fd-day-example",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.ts",
       "line": 44
+    },
+    {
+      "name": "DayMealComponent",
+      "role": "Component",
+      "selector": "fd-day-meal",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-meal.ts",
+      "line": 16
     },
     {
       "name": "HistoryExampleComponent",
@@ -7932,14 +7957,21 @@
       "role": "Component",
       "selector": "fd-meal-planner-page",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/meal-planner/meal-planner-page.ts",
-      "line": 19
+      "line": 28
+    },
+    {
+      "name": "ProductScreenComponent",
+      "role": "Component",
+      "selector": "fd-product-screen",
+      "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/product-screen/product-screen.ts",
+      "line": 24
     },
     {
       "name": "SeoLandingPageComponent",
       "role": "Component",
       "selector": "fd-seo-landing-page",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/seo-landing-page/seo-landing-page.ts",
-      "line": 28
+      "line": 30
     },
     {
       "name": "SeoLandingContentSectionsComponent",
@@ -8212,14 +8244,14 @@
       "role": "Component",
       "selector": "fd-public-ingredients",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-ingredients/public-ingredients.ts",
-      "line": 48
+      "line": 35
     },
     {
       "name": "PublicRecipeNavigationComponent",
       "role": "Component",
       "selector": "fd-public-recipe-navigation",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-navigation/public-navigation.ts",
-      "line": 40
+      "line": 20
     },
     {
       "name": "PublicNutritionComponent",
@@ -8471,7 +8503,7 @@
       "role": "Component",
       "selector": "fd-public-recipe-catalog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.ts",
-      "line": 89
+      "line": 91
     },
     {
       "name": "PublicRecipeDetailComponent",
@@ -9136,7 +9168,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/seo.service.ts",
-      "line": 62
+      "line": 69
     },
     {
       "name": "UnsavedChangesService",
@@ -10851,8 +10883,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5798,
-      "russianProperties": 5798,
+      "englishProperties": 5799,
+      "russianProperties": 5799,
       "countsMatch": true
     },
     {
@@ -10883,8 +10915,8 @@
       "name": "seo.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 1398,
-      "russianProperties": 1398,
+      "englishProperties": 1479,
+      "russianProperties": 1479,
       "countsMatch": true
     }
   ]

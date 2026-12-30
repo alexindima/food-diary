@@ -61,8 +61,26 @@ for (const route of routes) {
         issues.push(`${route}: untranslated public copy`);
     if (html.includes(retiredHost)) issues.push(`${route}: retired Russian domain is still present`);
     if (html.includes('\uFFFD')) issues.push(`${route}: replacement character in rendered text`);
-    if (!/<script\s+type="application\/ld\+json"\s+data-seo-structured-data="app">/iu.test(html))
-        issues.push(`${route}: missing structured data`);
+    const schema = html.match(/<script\s+type="application\/ld\+json"\s+data-seo-structured-data="app">([\s\S]*?)<\/script>/iu);
+    const graph = schema ? JSON.parse(schema[1])['@graph'] : [];
+    const organization = graph.find(item => item['@type'] === 'Organization');
+    const page = graph.find(item => item.url === canonical && item['@type']?.endsWith('Page') && item['@type'] !== 'FAQPage');
+    if (!organization?.['@id'] || !page) issues.push(`${route}: missing publisher or canonical page in structured data`);
+    if (basePath !== '/') {
+        const trail = page?.breadcrumb?.itemListElement;
+        if (trail?.[0]?.item !== siteUrl + (isRussian ? '/ru' : '') || trail?.at(-1)?.item !== canonical)
+            issues.push(`${route}: incorrect localized breadcrumb links`);
+    }
+    if (basePath.startsWith('/guides/')) {
+        const article = page?.mainEntity;
+        const updated = html.match(/<time\b[^>]*datetime="(\d{4}-\d{2}-\d{2})"/u)?.[1];
+        if (!updated || article?.dateModified !== updated || article?.author?.['@id'] !== organization?.['@id'])
+            issues.push(`${route}: inconsistent guide date or author`);
+    }
+    for (const [, image] of html.matchAll(/\ssrc="(assets\/images\/public\/[^"]+)"/gu)) {
+        if (!image.endsWith(`-${locale}.webp`) || !fs.existsSync(path.join(browserDir, image)))
+            issues.push(`${route}: missing or incorrectly localized screen ${image}`);
+    }
 }
 // Nginx uses these on errors. They must be localized without advertising themselves as indexable pages.
 for (const [route, locale, home] of [

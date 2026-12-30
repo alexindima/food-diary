@@ -10,30 +10,9 @@ li {
     padding-block: var(--fd-space-sm);
     border-top: var(--fd-border-muted);
 }
-.photo {
-    position: relative;
-    flex: none;
-    width: clamp(4rem, 6vw, 5.5rem);
-    aspect-ratio: 1.08;
-    overflow: hidden;
-    border-radius: var(--fd-radius-lg);
-}
-img {
-    object-fit: cover;
-}
-.meal {
-    flex: 1;
-    min-width: 0;
-}
 p {
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-caption-size);
-}
-strong {
-    display: block;
-    font-weight: var(--fd-text-action-weight);
-    margin-block: var(--fd-space-xxs);
-    line-height: 1.25;
 }
 .total {
     display: grid;
@@ -71,9 +50,22 @@ small,
 .comparison {
     margin-bottom: var(--fd-space-sm);
 }
-.changed .photo {
-    outline: var(--fd-border-width-strong) solid var(--fd-color-primary-400);
-    outline-offset: var(--fd-outline-offset);
+.legend > div:not(:first-child) dt::before {
+    content: '';
+    display: inline-block;
+    width: var(--fd-space-xs);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-pill);
+    margin-inline-end: var(--fd-space-xxs);
+}
+.legend > div:nth-child(2) dt::before {
+    background: var(--fd-color-nutrition-plot-proteins);
+}
+.legend > div:nth-child(3) dt::before {
+    background: var(--fd-color-nutrition-plot-fats);
+}
+.legend > div:nth-child(4) dt::before {
+    background: var(--fd-color-nutrition-plot-carbs);
 }
 fd-ui-segmented-toggle {
     margin-block: var(--fd-space-xs);
@@ -81,20 +73,45 @@ fd-ui-segmented-toggle {
 .compact li {
     padding-block: var(--fd-space-xs);
 }
-.compact .photo {
-    max-width: var(--fd-size-control-xxl);
+.timeline {
+    --time-width: var(--fd-size-control-xxl);
+}
+.timeline li {
+    position: relative;
+    border: 0;
+}
+.timeline li::before,
+.timeline li::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: var(--time-width);
+    translate: -50% 0;
+}
+.timeline li::before {
+    inset-block: 0;
+    width: var(--fd-border-width-strong);
+    background: var(--fd-color-primary-200);
+}
+.timeline li:first-child::before {
+    inset-block-start: 50%;
+}
+.timeline li:last-child::before {
+    inset-block-end: 50%;
+}
+.timeline li::after {
+    width: var(--fd-space-xs);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-pill);
+    background: var(--fd-color-primary-400);
+}
+.timeline .changed::after {
+    background: var(--fd-color-primary-700);
+    outline: var(--fd-space-xxs) solid var(--fd-bg-brand-tint);
 }
 
 @media (max-width: 480px) {
     li {
         gap: var(--fd-space-xs);
-    }
-    .photo {
-        width: var(--fd-size-control-xxl);
-        aspect-ratio: 1;
-    }
-    strong {
-        font-size: var(--fd-text-body-sm-size);
     }
     p {
         font-size: var(--fd-text-helper-size);

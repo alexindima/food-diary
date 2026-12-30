@@ -115,7 +115,7 @@ export class PublicRecipeDetailComponent {
         initialValue: this.translate.getCurrentLang() ?? 'en',
     });
     protected readonly servingsKey = computed(
-        () => `PUBLIC_RECIPES.SERVINGS_${new Intl.PluralRules(this.language()).select(this.servings()).toUpperCase()}`,
+        () => `PUBLIC_RECIPE_UNITS.SERVINGS_${new Intl.PluralRules(this.language()).select(this.servings()).toUpperCase()}`,
     );
     private readonly favoriteStatus = rxResource({
         params: () => {

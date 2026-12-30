@@ -322,8 +322,8 @@ describe('Application router guest recipe catalog', () => {
         expect(renderedRoute(harness).querySelector('h1')?.textContent.trim()).toBe('PUBLIC_RECIPES.CATALOG');
         expect(renderedRoute(harness).querySelector('fd-public-recipe-card')?.textContent).toContain(recipe.name);
         expect(router.routerState.snapshot.root.firstChild?.data['seo']).toMatchObject({
-            titleKey: 'PUBLIC_RECIPES.CATALOG',
-            descriptionKey: 'PUBLIC_RECIPES.SUBTITLE',
+            titleKey: 'SEO.EXPLORE',
+            descriptionKey: 'SEO.EXPLORE_DESCRIPTION',
         });
 
         const bookmark = `/explore/${missingId}?${filters}`;
