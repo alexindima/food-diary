@@ -16,7 +16,9 @@ public sealed record GetProductsOverviewQuery(
     IReadOnlyCollection<string>? ProductTypes = null,
     double? CaloriesFrom = null,
     double? CaloriesTo = null,
-    bool? HasImage = null)
+    bool? HasImage = null,
+    bool FavoritesOnly = false,
+    bool RepeatPortionsOnly = false)
     : IQuery<Result<ProductOverviewModel>>, IUserRequest {
     public ProductCatalogLanguage Language { get; init; }
 }

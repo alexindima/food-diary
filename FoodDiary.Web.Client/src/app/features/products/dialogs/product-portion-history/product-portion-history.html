@@ -1,0 +1,3 @@
+<fd-ui-dialog [title]="'PRODUCT_LIST.PORTION_HISTORY' | translate">
+    <fd-product-list-groups [recentItems]="items" [history]="true" (repeat)="dialog.close($event)" />
+</fd-ui-dialog>

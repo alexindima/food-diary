@@ -387,15 +387,13 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
     protected onProductSelectClick(event: StepIngredientSelectEvent, adding = false): void {
         const { stepIndex, ingredientIndex, itemType } = event;
+        const target = {
+            patchValue: (value: Partial<IngredientFormValues>): void => {
+                this.stepFormManager.patchIngredient({ stepIndex, ingredientIndex }, value);
+            },
+        };
         if (itemType === 'Text') {
-            this.recipeManageFacade.applyItemSelection(
-                {
-                    patchValue: value => {
-                        this.stepFormManager.patchIngredient({ stepIndex, ingredientIndex }, value);
-                    },
-                },
-                { type: 'Text', name: '' },
-            );
+            this.recipeManageFacade.applyItemSelection(target, { type: 'Text', name: '' });
             this.recipeSignalForm().markAsDirty();
             this.updateSummaryFromCurrentForm();
             return;
@@ -415,15 +413,7 @@ export class RecipeManageComponent implements UnsavedEditor {
                 if (adding) {
                     this.stepFormManager.addIngredientToStep(stepIndex);
                 }
-                this.recipeManageFacade.applyItemSelection(
-                    {
-                        patchValue: value => {
-                            this.stepFormManager.patchIngredient({ stepIndex, ingredientIndex }, value);
-                        },
-                    },
-                    selection,
-                    this.steps[stepIndex]?.ingredients[ingredientIndex],
-                );
+                this.recipeManageFacade.applyItemSelection(target, selection, this.steps[stepIndex]?.ingredients[ingredientIndex]);
                 this.recipeSignalForm().markAsDirty();
                 this.updateSummaryFromCurrentForm();
             });

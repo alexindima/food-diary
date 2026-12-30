@@ -15,6 +15,7 @@ using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.MealPlanning.Infrastructure;
+using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Products.Application.Models;
 using FoodDiary.Modules.Products.Application.Queries.GetProducts;
 using FoodDiary.Modules.Products.Application.Queries.GetProductsOverview;
@@ -22,6 +23,7 @@ using FoodDiary.Modules.Products.Application.Queries.GetRecentProducts;
 using FoodDiary.Modules.Products.Application.Services;
 using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.RecentItems.Contracts.Common;
 using FoodDiary.Modules.RecentItems.Domain.Entities.Recents;
@@ -53,6 +55,116 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerFact]
+    public async Task Products_RepeatPortions_UsesLatestCompatibleDiaryLinesInOneReadSnapshot() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("portion-owner@example.test", "hash");
+        var other = User.Create("portion-other@example.test", "hash");
+        var milk = Product.Create(other.Id, "Milk", MeasurementUnit.Ml, 100, 250, 64, 3, 3, 5, 0, 0, comment: "private");
+        var eggs = Product.Create(owner.Id, "Eggs", MeasurementUnit.Pcs, 1, 1, 72, 6, 5, 1, 0, 0, visibility: Visibility.Private);
+        var hidden = Product.Create(other.Id, "Hidden", MeasurementUnit.G, 100, 50, 60, 2, 1, 8, 0, 0, visibility: Visibility.Private);
+        var mismatched = Product.Create(owner.Id, "Wrong unit", MeasurementUnit.G, 100, 50, 60, 2, 1, 8, 0, 0);
+        var favorite = FavoriteProduct.Create(owner.Id, milk.Id, preferredPortionAmount: 185);
+        var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var current = Meal.Create(owner.Id, now);
+        var previous = Meal.Create(owner.Id, now.AddMinutes(-1));
+        var earlier = Meal.Create(owner.Id, now.AddHours(-1));
+        var future = Meal.Create(owner.Id, now.AddSeconds(1));
+        var foreign = Meal.Create(other.Id, now);
+        AddLine(current, milk, 127.5);
+        AddLine(current, hidden, 20);
+        AddLine(current, mismatched, 30, MeasurementUnit.Ml);
+        AddLine(previous, eggs, 1.5);
+        AddLine(earlier, milk, 150);
+        AddLine(future, milk, 300);
+        AddLine(foreign, milk, 400);
+        writer.AddRange(owner, other, milk, eggs, hidden, mismatched, favorite, current, previous, earlier, future, foreign);
+        await writer.SaveChangesAsync();
+
+        var gate = new ChangeBetweenQueries();
+        await using ServiceProvider services = CreateProvider(writer, gate);
+        await using AsyncServiceScope scope = services.CreateAsyncScope();
+        IProductOverviewReadService reader = scope.ServiceProvider.GetRequiredService<IProductOverviewReadService>();
+        ISender sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(new DateTimeOffset(now));
+        var handler = new GetProductsOverviewQueryHandler(reader, new RecentProductLoader(sender, reader), sender,
+            AccessFor(owner), scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>(), clock);
+        var query = new GetProductsOverviewQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: true, RecentLimit: 2,
+            FavoriteLimit: 0, RepeatPortionsOnly: true);
+        gate.Arm(2, async token => {
+            milk.UpdateMeasurement(defaultPortionAmount: 300);
+            await writer.SaveChangesAsync(token);
+        });
+
+        ProductOverviewModel during = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        Assert.True(gate.Triggered);
+        Assert.Equal([milk.Id.Value, eggs.Id.Value], during.RecentItems.Select(item => item.Id));
+        ProductModel first = during.RecentItems[0];
+        Assert.Multiple(
+            () => Assert.Equal(127.5, first.LastPortionAmount),
+            () => Assert.Equal(185, first.PreferredPortionAmount),
+            () => Assert.Equal(250, first.DefaultPortionAmount),
+            () => Assert.Null(first.Comment),
+            () => Assert.Equal(favorite.Id.Value, first.FavoriteProductId),
+            () => Assert.Equal(1.5, during.RecentItems[1].LastPortionAmount),
+            () => Assert.Empty(during.FavoriteItems),
+            () => Assert.Equal(1, during.FavoriteTotalCount));
+
+        ProductOverviewModel after = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        Assert.Equal(eggs.Id.Value, Assert.Single(after.RecentItems).Id);
+        ProductModel edited = Assert.Single(after.AllProducts.Data, product => product.Id == milk.Id.Value);
+        Assert.Equal(300, edited.DefaultPortionAmount);
+        Assert.Null(edited.PreferredPortionAmount);
+
+        static void AddLine(Meal meal, Product product, double amount, MeasurementUnit? unit = null) =>
+            meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(amount)).ApplyProductSnapshot(
+                product.Name, product.ImageUrl, unit ?? product.BaseUnit, product.BaseAmount, product.CaloriesPerBase,
+                product.ProteinsPerBase, product.FatsPerBase, product.CarbsPerBase, product.FiberPerBase,
+                product.AlcoholPerBase, measurementRevision: product.MeasurementRevision);
+    }
+
+    [RequiresDockerFact]
+    public async Task Products_FavoritesOnly_AppliesVisibilityAndFiltersBeforePagingAndRetainsGlobalCount() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("favorite-owner@example.test", "hash");
+        var other = User.Create("favorite-other@example.test", "hash");
+        var oats = Product.Create(owner.Id, "Oats", MeasurementUnit.G, 100, 50, 370, 10, 5, 60, 4, 0);
+        var milk = Product.Create(other.Id, "Milk", MeasurementUnit.Ml, 100, 250, 64, 3, 3, 5, 0, 0);
+        var hidden = Product.Create(other.Id, "Hidden", MeasurementUnit.G, 100, 50, 60, 2, 1, 8, 0, 0, visibility: Visibility.Private);
+        var ordinary = Product.Create(owner.Id, "Other", MeasurementUnit.G, 100, 50, 66, 2, 1, 8, 0, 0);
+        writer.AddRange(owner, other, oats, milk, hidden, ordinary, FavoriteProduct.Create(owner.Id, oats.Id),
+            FavoriteProduct.Create(owner.Id, milk.Id, "Latte_100%"), FavoriteProduct.Create(owner.Id, hidden.Id),
+            FavoriteProduct.Create(other.Id, ordinary.Id));
+        await writer.SaveChangesAsync();
+
+        await using ServiceProvider services = CreateProvider(writer, new ChangeBetweenQueries());
+        await using AsyncServiceScope scope = services.CreateAsyncScope();
+        IProductOverviewReadService reader = scope.ServiceProvider.GetRequiredService<IProductOverviewReadService>();
+        ISender sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        var handler = new GetProductsOverviewQueryHandler(reader, new RecentProductLoader(sender, reader), sender,
+            AccessFor(owner), scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>(), TimeProvider.System);
+        var query = new GetProductsOverviewQuery(owner.Id.Value, 1, 1, Search: null, IncludePublic: true,
+            FavoriteLimit: 0, FavoritesOnly: true, RepeatPortionsOnly: true);
+        ProductOverviewModel first = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        ProductOverviewModel second = ResultAssert.Success(await handler.Handle(query with { Page = 2 }, CancellationToken.None));
+        Assert.Equal(2, first.AllProducts.TotalItems);
+        Assert.Equal(2, second.AllProducts.TotalPages);
+        ProductModel[] rows = [Assert.Single(first.AllProducts.Data), Assert.Single(second.AllProducts.Data)];
+        Assert.All(rows, row => Assert.True(row.IsFavorite));
+        Assert.Equal(new[] { milk.Id.Value, oats.Id.Value }.Order(), rows.Select(row => row.Id).Order());
+        Assert.Empty(first.RecentItems);
+
+        ProductOverviewModel byName = ResultAssert.Success(await handler.Handle(
+            query with { Search = "latte_100%", CaloriesTo = 70 }, CancellationToken.None));
+        ProductOverviewModel byCalories = ResultAssert.Success(await handler.Handle(
+            query with { CaloriesFrom = 100 }, CancellationToken.None));
+        Assert.Equal(milk.Id.Value, Assert.Single(byName.AllProducts.Data).Id);
+        Assert.Equal(oats.Id.Value, Assert.Single(byCalories.AllProducts.Data).Id);
+        Assert.Equal(1, byName.AllProducts.TotalItems);
+        Assert.Equal(2, byName.FavoriteTotalCount);
+    }
+
     [RequiresDockerTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -81,7 +193,7 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         PagedResponse<ProductModel> during;
         PagedResponse<ProductModel> after;
         if (overview) {
-            var handler = new GetProductsOverviewQueryHandler(reader, new RecentProductLoader(sender, reader), sender, access, snapshots);
+            var handler = new GetProductsOverviewQueryHandler(reader, new RecentProductLoader(sender, reader), sender, access, snapshots, TimeProvider.System);
             var query = new GetProductsOverviewQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: false);
             ProductOverviewModel original = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
             during = original.AllProducts;

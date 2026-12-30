@@ -19991,6 +19991,13 @@
               "Maximum": 50
             },
             {
+              "Name": "FavoritesOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "HasImage",
               "Location": "query",
               "Required": false,
@@ -20039,6 +20046,13 @@
               "Default": "10",
               "Minimum": 1,
               "Maximum": 50
+            },
+            {
+              "Name": "RepeatPortionsOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             },
             {
               "Name": "Search",
@@ -41165,6 +41179,13 @@
           "Nullable": false
         },
         {
+          "Name": "lastPortionAmount",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "measurementRevision",
           "Required": false,
           "Type": "integer",
@@ -41175,6 +41196,13 @@
           "Name": "name",
           "Required": false,
           "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "preferredPortionAmount",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {

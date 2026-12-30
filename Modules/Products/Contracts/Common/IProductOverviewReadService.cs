@@ -5,6 +5,12 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Products.Contracts.Common;
 
 public interface IProductOverviewReadService {
+    Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
+        UserId userId,
+        DateTime asOfUtc,
+        int limit,
+        CancellationToken cancellationToken = default);
+
     Task<(IReadOnlyList<ProductOverviewReadItem> Items, int TotalItems)> GetPagedAsync(
         UserId userId,
         bool includePublic,

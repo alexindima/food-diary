@@ -1,63 +1,28 @@
-<div class="product-list__groups fd-stack fd-gap-page-card">
-    @if (showRecentSection()) {
-        <div class="product-list__section fd-stack fd-gap-sm">
-            <div class="product-list__section-header fd-row fd-gap-sm">
-                <span class="product-list__section-label fd-ui-card-title"> {{ 'PRODUCT_LIST.RECENT_PRODUCTS' | translate }} </span>
-                <span class="product-list__section-line"></span>
-            </div>
-            <div class="recent-products" role="list" [attr.aria-label]="'PRODUCT_LIST.RECENT_PRODUCTS' | translate">
-                @for (item of recentItems(); track item.product.id) {
-                    <div class="recent-products__item" role="listitem">
-                        <!-- A native content button keeps the independent add action outside its click target. -->
-                        <button type="button" class="recent-products__open fd-ui-body-sm" (click)="openProduct.emit(item.product)">
-                            <span class="recent-products__image">
-                                @if (item.imageUrl) {
-                                    <img alt="" width="48" height="48" loading="lazy" [src]="item.imageUrl" />
-                                } @else {
-                                    <fd-ui-icon name="restaurant_menu" size="md" aria-hidden="true" />
-                                }
-                            </span>
-                            <span class="recent-products__copy">
-                                <strong [title]="item.product.name">{{ item.product.name }}</strong>
-                                <span class="fd-ui-meta-text"
-                                    >{{ item.product.caloriesPerBase | localizedNumber: locale() : 0 : 0 }}
-                                    {{ 'GENERAL.UNITS.KCAL' | translate }} / {{ item.product.baseAmount }}
-                                    {{ `GENERAL.UNITS.${item.product.baseUnit}` | translate }}</span
-                                >
-                            </span>
-                        </button>
-                        <fd-ui-button
-                            icon="add"
-                            variant="secondary"
-                            fill="text"
-                            size="sm"
-                            [ariaLabel]="'PRODUCT_LIST.RECENT_ADD' | translate: { name: item.product.name }"
-                            (click)="addToMeal.emit(item.product)"
-                        />
-                    </div>
-                }
-            </div>
-        </div>
-    }
-    @if (allItems().length > 0) {
-        <div class="product-list__section fd-stack fd-gap-sm">
-            <div class="product-list__section-header fd-row fd-gap-sm">
-                <span class="product-list__section-label fd-ui-card-title"> {{ allProductsSectionLabelKey() | translate }} </span>
-                <span class="product-list__section-line"></span>
-            </div>
-            <div class="product-list__section-grid fd-grid fd-gap-page-card">
-                @for (item of allItems(); track item.product.id) {
-                    <fd-product-card
-                        [catalogLayout]="true"
-                        [product]="item.product"
-                        [imageUrl]="item.imageUrl"
-                        [favoriteLoading]="favoriteLoadingIds().has(item.product.id)"
-                        (open)="openProduct.emit(item.product)"
-                        (addToMeal)="addToMeal.emit(item.product)"
-                        (favoriteToggle)="favoriteToggle.emit(item.product)"
-                    />
-                }
-            </div>
-        </div>
+<div class="recent-products" [class.recent-products--history]="history()">
+    @for (portion of portions(); track portion.item.product.id) {
+        @let product = portion.item.product;
+        @let amount = portion.amount | localizedNumber: locale() : 0 : 3;
+        @let unit = `GENERAL.UNITS.${product.baseUnit}` | translate;
+        <!-- The entire image, name and amount form one repeat target. The kit has no multi-line photo button. -->
+        <button
+            type="button"
+            class="recent-products__item"
+            [attr.aria-label]="'PRODUCT_LIST.REPEAT_LABEL' | translate: { name: product.name, amount, unit }"
+            (click)="repeat.emit(product)"
+        >
+            <fd-product-thumbnail [item]="portion.item" />
+            <span class="recent-products__copy">
+                <strong [title]="product.name">{{ product.name }}</strong>
+                <span class="fd-ui-meta-text"
+                    >{{ amount }} {{ unit }}
+                    @if (portion.calories !== null) {
+                        <span class="recent-products__calories">
+                            · {{ portion.calories | localizedNumber: locale() : 0 : 0 }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+                        >
+                    }
+                </span>
+            </span>
+            <span class="recent-products__repeat fd-center"><fd-ui-icon name="replay" size="sm" aria-hidden="true" /></span>
+        </button>
     }
 </div>

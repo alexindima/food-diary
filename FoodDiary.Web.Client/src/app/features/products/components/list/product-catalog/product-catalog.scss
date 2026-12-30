@@ -1,0 +1,219 @@
+:host {
+    display: block;
+    container-type: inline-size;
+    min-width: 0;
+    --thumb: var(--fd-size-control-lg);
+    --action: var(--fd-size-control-touch);
+    --row-columns: minmax(0, 1fr) 4.5rem max(21rem, 44%);
+}
+
+.product-catalog {
+    --fd-space-card-content-gap: 0;
+    --fd-card-padding-top: var(--fd-space-sm);
+    --fd-card-density-default-padding-bottom: 0;
+}
+
+.product-catalog__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.product-catalog__header,
+.product-catalog__body {
+    display: grid;
+    align-items: center;
+    grid-template-columns: var(--row-columns);
+    min-width: 0;
+}
+
+.product-catalog__header {
+    padding-inline-end: calc(2 * var(--action));
+    padding-bottom: var(--fd-space-xs);
+    border-bottom: var(--fd-border-muted);
+}
+
+.product-catalog__unit {
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.product-catalog__row,
+.product-catalog__placeholder {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) repeat(2, var(--action));
+
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+}
+
+.product-catalog__placeholder > fd-skeleton {
+    justify-self: center;
+}
+
+.product-catalog__body {
+    padding: var(--fd-space-xs) 0;
+    color: var(--fd-color-text);
+    font-family: inherit;
+    font-size: var(--fd-text-body-sm-size);
+    line-height: var(--fd-text-body-sm-line-height);
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+}
+
+.product-catalog__open {
+    background: transparent;
+    border: 0;
+    border-radius: var(--fd-radius-sm);
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: var(--fd-focus-ring-width) solid var(--fd-focus-ring-color);
+        outline-offset: var(--fd-focus-ring-offset);
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--fd-bg-brand-tint-subtle);
+        .product-catalog__name {
+            color: var(--fd-color-primary);
+        }
+    }
+}
+
+.product-catalog__identity {
+    display: grid;
+    grid-template-columns: var(--thumb) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--fd-space-sm);
+}
+
+fd-product-thumbnail {
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: var(--fd-radius-md);
+}
+
+.product-catalog__text {
+    overflow-wrap: anywhere;
+}
+
+.product-catalog__name {
+    font-weight: var(--fd-text-card-title-weight);
+}
+
+.product-catalog__detail {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-xxs);
+}
+
+.product-catalog__nutrients {
+    display: grid;
+    grid-template-columns: 1fr 0.85fr 1.2fr 1.2fr;
+}
+
+.product-catalog__nutrient,
+.product-catalog__calories {
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.product-catalog__grams,
+.product-catalog__basis {
+    font-size: var(--fd-text-caption-size);
+}
+
+.product-catalog__short {
+    display: none;
+}
+
+.product-catalog__favorite.fd-favorite-button {
+    --fd-favorite-target-size: var(--action);
+}
+
+.product-catalog__add {
+    --fd-button-width: var(--action);
+    --fd-button-min-width: var(--action);
+    --fd-button-padding-x: 0;
+    --fd-button-border-radius: var(--fd-radius-pill);
+}
+
+@container (width >= 43rem) {
+    .product-catalog__kcal,
+    .product-catalog__basis:not(.product-catalog__basis--piece) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .product-catalog__basis--piece {
+        display: block;
+    }
+}
+
+@container (width < 43rem) {
+    .product-catalog {
+        --fd-card-padding-top: 0;
+        --thumb: var(--fd-size-control-touch);
+    }
+
+    .product-catalog__header,
+    .product-catalog__detail:not(.product-catalog__detail--brand),
+    .product-catalog__detail fd-ui-icon,
+    .product-catalog__fiber,
+    .product-catalog__grams,
+    .product-catalog__identity fd-skeleton + fd-skeleton {
+        display: none;
+    }
+
+    .product-catalog__detail--brand {
+        display: inline;
+        &::before {
+            content: ' · ';
+        }
+    }
+
+    .product-catalog__body {
+        grid-template-columns: var(--thumb) minmax(0, 1fr);
+        column-gap: var(--fd-space-xs);
+        row-gap: var(--fd-space-micro);
+        font-size: var(--fd-text-caption-size);
+        line-height: var(--fd-text-caption-line-height);
+    }
+
+    .product-catalog__identity {
+        display: contents;
+    }
+
+    fd-product-thumbnail,
+    .product-catalog__identity > fd-skeleton {
+        grid-row: 1 / 4;
+    }
+
+    .product-catalog__name {
+        font-size: var(--fd-text-body-sm-size);
+    }
+
+    .product-catalog__calories {
+        text-align: start;
+    }
+
+    .product-catalog__nutrients {
+        display: flex;
+        gap: 0 var(--fd-space-xs);
+        flex-wrap: wrap;
+    }
+
+    .product-catalog__short {
+        display: inline;
+    }
+
+    .product-catalog__placeholder .product-catalog__body > fd-skeleton {
+        grid-column: 2;
+    }
+}

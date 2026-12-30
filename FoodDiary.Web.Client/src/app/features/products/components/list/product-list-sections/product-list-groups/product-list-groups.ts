@@ -1,33 +1,44 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
-import { ProductCardComponent } from '../../../../../../components/shared/product-card/product-card';
 import { injectCurrentLanguage } from '../../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../../shared/i18n/localized-number.pipe';
-import type { Product } from '../../../../../../shared/models/product.data';
+import { type Product, readProductNutrient } from '../../../../../../shared/models/product.data';
+import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../../../shared/models/semantics/meal-quantity';
+import { ProductThumbnailComponent } from '../../product-catalog/product-thumbnail';
+import { PRODUCT_PORTION_PREVIEW_COUNT } from '../../product-list.config';
 import type { ProductCardViewModel } from '../../product-list.types';
 
 @Component({
     selector: 'fd-product-list-groups',
-    imports: [TranslatePipe, ProductCardComponent, FdUiButtonComponent, FdUiIconComponent, LocalizedNumberPipe],
+    imports: [TranslatePipe, FdUiIconComponent, LocalizedNumberPipe, ProductThumbnailComponent],
     templateUrl: './product-list-groups.html',
-    styleUrls: ['../../product-list-base/product-list-base.scss', './product-list-groups.scss'],
+    styleUrl: './product-list-groups.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: {
-        style: 'display: contents',
-    },
 })
 export class ProductListGroupsComponent {
-    protected readonly locale = injectCurrentLanguage();
     public readonly recentItems = input.required<ProductCardViewModel[]>();
-    public readonly allItems = input.required<ProductCardViewModel[]>();
-    public readonly allProductsSectionLabelKey = input.required<string>();
-    public readonly favoriteLoadingIds = input.required<ReadonlySet<string>>();
-
-    protected readonly showRecentSection = computed(() => this.recentItems().length > 0);
-
-    public readonly openProduct = output<Product>();
-    public readonly addToMeal = output<Product>();
-    public readonly favoriteToggle = output<Product>();
+    public readonly history = input(false);
+    public readonly repeat = output<Product>();
+    protected readonly locale = injectCurrentLanguage();
+    protected readonly portions = computed(() => {
+        const items = this.recentItems().flatMap(item => {
+            const product = item.product;
+            const amount = product.lastPortionAmount;
+            if (
+                amount === null ||
+                amount === undefined ||
+                !Number.isFinite(amount) ||
+                amount <= 0 ||
+                amount > MAXIMUM_CONSUMED_QUANTITY ||
+                !(product.baseAmount > 0)
+            ) {
+                return [];
+            }
+            const calories = readProductNutrient(product, 'caloriesPerBase');
+            return [{ item, amount, calories: calories === null ? null : (calories * amount) / product.baseAmount }];
+        });
+        return this.history() ? items : items.slice(0, PRODUCT_PORTION_PREVIEW_COUNT);
+    });
 }

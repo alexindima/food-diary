@@ -3123,7 +3123,7 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 224
+      "line": 277
     },
     {
       "category": "health",
@@ -6777,14 +6777,14 @@
       "name": "CaloriesFrom",
       "type": "double?",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 36
+      "line": 38
     },
     {
       "category": "health",
       "name": "CaloriesTo",
       "type": "double?",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 37
+      "line": 39
     },
     {
       "category": "health",
@@ -11964,21 +11964,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 218
+      "line": 271
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 219
+      "line": 272
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 220
+      "line": 273
     },
     {
       "category": "privateContent",

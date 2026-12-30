@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
-export type ProductListEmptyState = 'empty' | 'no-results';
+export type ProductListEmptyState = 'empty' | 'no-results' | 'favorites';
 
 @Component({
     selector: 'fd-product-list-empty-state',

@@ -74,6 +74,8 @@ export interface GetProductsOverviewRequestParams {
     caloriesFrom?: number;
     caloriesTo?: number;
     hasImage?: boolean;
+    favoritesOnly?: boolean;
+    repeatPortionsOnly?: boolean;
 }
 
 export interface GetPublicProductByIdRequestParams {
@@ -583,6 +585,8 @@ export class ProductsSdk extends BaseService {
         const caloriesFrom = requestParameters?.caloriesFrom;
         const caloriesTo = requestParameters?.caloriesTo;
         const hasImage = requestParameters?.hasImage;
+        const favoritesOnly = requestParameters?.favoritesOnly;
+        const repeatPortionsOnly = requestParameters?.repeatPortionsOnly;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -635,6 +639,22 @@ export class ProductsSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'CaloriesTo', <any>caloriesTo, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'HasImage', <any>hasImage, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'FavoritesOnly',
+            <any>favoritesOnly,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'RepeatPortionsOnly',
+            <any>repeatPortionsOnly,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 

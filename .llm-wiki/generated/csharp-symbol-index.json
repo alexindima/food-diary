@@ -2148,7 +2148,7 @@
       "kind": "class",
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Favorites/FavoriteProductQuery.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "FavoriteRecipeQuery",
@@ -2246,7 +2246,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "ProductUsageQuery",
@@ -28349,7 +28349,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "GetProductsOverviewQueryValidator",

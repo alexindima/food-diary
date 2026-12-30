@@ -1,13 +1,15 @@
 <fd-ui-dialog class="product-list-filters-dialog" [title]="'PRODUCT_LIST.FILTERS_TITLE' | translate">
-    <fd-ui-segmented-toggle
-        class="product-list-filters-dialog__visibility"
-        [options]="visibilityOptions()"
-        [selectedValue]="visibilityValue"
-        [fdUiHint]="'PRODUCT_LIST.FILTERS_TITLE' | translate"
-        [ariaLabel]="'PRODUCT_LIST.FILTERS_TITLE' | translate"
-        [fullWidth]="true"
-        (selectedValueChange)="onVisibilityChange($event)"
-    />
+    @if (showVisibility) {
+        <fd-ui-segmented-toggle
+            class="product-list-filters-dialog__visibility"
+            [options]="visibilityOptions()"
+            [selectedValue]="visibilityValue"
+            [fdUiHint]="'PRODUCT_LIST.FILTERS_TITLE' | translate"
+            [ariaLabel]="'PRODUCT_LIST.FILTERS_TITLE' | translate"
+            [fullWidth]="true"
+            (selectedValueChange)="onVisibilityChange($event)"
+        />
+    }
 
     <section class="product-list-filters-dialog__section fd-grid fd-gap-xs">
         <h3 class="product-list-filters-dialog__section-title">{{ 'PRODUCT_LIST.FILTER_CATEGORIES' | translate }}</h3>

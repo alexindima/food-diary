@@ -39,6 +39,10 @@ public sealed class FavoriteProductSourceReadServiceTests {
             UserId userId, bool includePublic, int page, int limit, ProductQueryFilters filters, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
+        public Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
+            UserId userId, DateTime asOfUtc, int limit, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
             IEnumerable<ProductId> ids, UserId userId, bool includePublic = true, CancellationToken cancellationToken = default) {
             Assert.Multiple(

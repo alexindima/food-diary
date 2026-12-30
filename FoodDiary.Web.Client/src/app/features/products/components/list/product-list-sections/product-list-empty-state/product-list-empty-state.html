@@ -7,6 +7,12 @@
             {{ 'PRODUCT_LIST.ADD_FIRST_PRODUCT_BUTTON' | translate }}
         </fd-ui-button>
     </div>
+} @else if (state() === 'favorites') {
+    <div class="product-list__no-results fd-stack fd-align-center fd-gap-xs">
+        <fd-ui-icon name="star_border" size="xl" />
+        <div class="product-list__empty-title fd-ui-card-title">{{ 'PRODUCT_LIST.NO_FAVORITES' | translate }}</div>
+        <div class="product-list__empty-copy fd-ui-body-sm">{{ 'PRODUCT_LIST.NO_FAVORITES_COPY' | translate }}</div>
+    </div>
 } @else {
     <div class="product-list__no-results fd-stack fd-align-center fd-gap-xs">
         <fd-ui-icon class="product-list__no-results-icon" name="search_off" size="xl" />

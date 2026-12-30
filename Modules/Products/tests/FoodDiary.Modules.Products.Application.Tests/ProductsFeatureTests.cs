@@ -179,6 +179,10 @@ public partial class ProductsFeatureTests {
             return Task.FromResult(((IReadOnlyList<ProductOverviewReadItem>)filtered, filtered.Count));
         }
 
+        public Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
+            UserId userId, DateTime asOfUtc, int limit, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
             IEnumerable<ProductId> ids,
             UserId userId,

@@ -173,7 +173,9 @@ public sealed class ProductHttpMappingsTests {
             FavoriteLimit: 0,
             Search: "  bar  ",
             IncludePublic: true,
-            ProductTypes: "Custom,Food");
+            ProductTypes: "Custom,Food",
+            FavoritesOnly: true,
+            RepeatPortionsOnly: true);
 
         GetProductsOverviewQuery query = request.ToQuery(userId);
 
@@ -185,6 +187,8 @@ public sealed class ProductHttpMappingsTests {
             () => Assert.True(query.IncludePublic),
             () => Assert.Equal(50, query.RecentLimit),
             () => Assert.Equal(0, query.FavoriteLimit),
+            () => Assert.True(query.FavoritesOnly),
+            () => Assert.True(query.RepeatPortionsOnly),
             () => Assert.Equal(["Custom", "Food"], query.ProductTypes));
     }
 
@@ -359,7 +363,11 @@ public sealed class ProductHttpMappingsTests {
             "green",
             123456,
             IsFavorite: true,
-            favoriteProductId) { Images = [new ProductImageModel(Guid.NewGuid(), "https://example.test/front.jpg"), new ProductImageModel(ImageAssetId: null, "https://example.test/back.jpg")] };
+            favoriteProductId) {
+            LastPortionAmount = 127.5,
+            PreferredPortionAmount = 120,
+            Images = [new ProductImageModel(Guid.NewGuid(), "https://example.test/front.jpg"), new ProductImageModel(ImageAssetId: null, "https://example.test/back.jpg")],
+        };
 
         ProductHttpResponse response = model.ToHttpResponse();
         Assert.Equal(model.Images.Select(image => image.ImageAssetId), response.Images.Select(image => image.ImageAssetId));
@@ -369,6 +377,8 @@ public sealed class ProductHttpMappingsTests {
             () => Assert.Equal(model.Id, response.Id),
             () => Assert.True(response.IsFavorite),
             () => Assert.Equal(favoriteProductId, response.FavoriteProductId),
+            () => Assert.Equal(127.5, response.LastPortionAmount),
+            () => Assert.Equal(120, response.PreferredPortionAmount),
             () => Assert.Equal(model.QualityScore, response.QualityScore),
             () => Assert.Equal(model.QualityGrade, response.QualityGrade));
     }

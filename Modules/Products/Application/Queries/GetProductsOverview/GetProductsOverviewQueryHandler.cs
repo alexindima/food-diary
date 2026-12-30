@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Products.Application.Mappings;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Products.Application.Common;
@@ -24,7 +25,8 @@ public sealed class GetProductsOverviewQueryHandler(
     RecentProductLoader recentProductLoader,
     ISender sender,
     ICurrentUserAccessService currentUserAccessService,
-    IReadSnapshotExecutor snapshots)
+    IReadSnapshotExecutor snapshots,
+    TimeProvider clock)
     : IQueryHandler<GetProductsOverviewQuery, Result<ProductOverviewModel>> {
     private sealed record ProductOverviewOptions(
         UserId UserId,
@@ -37,8 +39,11 @@ public sealed class GetProductsOverviewQueryHandler(
         double? CaloriesTo,
         bool? HasImage,
         ProductCatalogLanguage Language) {
-        public ProductQueryFilters ToFilters(string? search) =>
-            new(search, ProductTypes, CaloriesFrom, CaloriesTo, HasImage) { Language = Language };
+        public ProductQueryFilters ToFilters(GetProductsOverviewQuery query) =>
+            new(query.Search, ProductTypes, CaloriesFrom, CaloriesTo, HasImage) {
+                Language = Language,
+                FavoritesOnly = query.FavoritesOnly,
+            };
     }
 
     private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 12);
@@ -61,20 +66,21 @@ public sealed class GetProductsOverviewQueryHandler(
 
     private async Task<Result<ProductOverviewModel>> ReadAsync(
         ProductOverviewOptions options, GetProductsOverviewQuery query, CancellationToken cancellationToken) {
+        ProductQueryFilters filters = options.ToFilters(query);
         (IReadOnlyList<ProductOverviewReadItem> items, int totalItems) = await productOverviewReadService.GetPagedAsync(
             options.UserId,
             query.IncludePublic,
             options.PageNumber,
             options.PageSize,
-            options.ToFilters(query.Search),
+            filters,
             cancellationToken);
 
         var allProducts = items.ToList();
         IReadOnlyList<ProductOverviewReadItem> recentItems = await GetRecentOverviewItemsAsync(
             options.UserId,
             options.RecentLimit,
-            query.IncludePublic,
-            options.ToFilters(query.Search),
+            query,
+            filters,
             cancellationToken);
         ProductId[] favoriteProductIds = [.. allProducts
             .Select(x => x.Id)
@@ -133,22 +139,40 @@ public sealed class GetProductsOverviewQueryHandler(
         ProductOverviewReadItem product,
         IReadOnlyDictionary<ProductId, FavoriteProductModel> favoritesByProductId) {
         FavoriteProductModel? favorite = favoritesByProductId.GetValueOrDefault(product.Id);
-        return product.ToModel(favorite is not null, favorite?.Id);
+        // Older favorites do not record the measurement revision. Never interpret an old
+        // quantity in a potentially different unit after a product edit.
+        bool canUsePreference = favorite is { PreferredPortionAmount: > 0 and <= ProductUnitQuantity.MaxValue } &&
+            (product.MeasurementRevision == 0 || favorite.CreatedAtUtc > product.ModifiedOnUtc);
+        return product.ToModel(favorite is not null, favorite?.Id) with {
+            LastPortionAmount = product.LastPortionAmount,
+            PreferredPortionAmount = canUsePreference ? favorite?.PreferredPortionAmount : null,
+        };
     }
+
     private async Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentOverviewItemsAsync(
         UserId userId,
         int limit,
-        bool includePublic,
+        GetProductsOverviewQuery query,
         ProductQueryFilters filters,
         CancellationToken cancellationToken = default) {
-        if (!string.IsNullOrWhiteSpace(filters.Search)) {
+        if (!string.IsNullOrWhiteSpace(filters.Search) || filters.FavoritesOnly) {
             return [];
+        }
+
+        if (query.RepeatPortionsOnly) {
+            if (!query.IncludePublic || filters.ProductTypes is { Count: > 0 } ||
+                filters.CaloriesFrom.HasValue || filters.CaloriesTo.HasValue || filters.HasImage.HasValue) {
+                return [];
+            }
+
+            return await productOverviewReadService.GetRecentPortionsAsync(
+                userId, clock.GetUtcNow().UtcDateTime, limit, cancellationToken);
         }
 
         IReadOnlyList<ProductOverviewReadItem> items = await recentProductLoader.LoadAsync(
             userId,
             limit,
-            includePublic,
+            query.IncludePublic,
             cancellationToken);
 
         return [.. items.Where(item => MatchesFilters(item, filters))];

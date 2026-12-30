@@ -6297,6 +6297,14 @@ test.describe('recipe redesign regression', () => {
     }
 });
 
+async function expectCatalogProductAsync(card: Locator): Promise<void> {
+    await expect(card).toContainText('Greek yogurt');
+    await expect(card.locator('.product-catalog__calories-value')).toHaveText('95');
+    await expect(card.locator('.product-catalog__basis')).toContainText('100 g');
+    await expect(card.getByRole('button', { name: /Add to meal, Greek yogurt/u })).toBeVisible();
+    await expect(card).not.toContainText('To diary');
+}
+
 test.describe('product redesign regression', () => {
     for (const width of MEAL_DIALOG_VIEWPORTS) {
         test(`product details and favorite undo at ${width}px`, async ({ page }, testInfo) => {
@@ -6347,23 +6355,20 @@ test.describe('product redesign regression', () => {
                 }
             });
             await page.goto('/products');
-            const card = page.locator('fd-product-card').first();
-            await expect(card).toContainText('Greek yogurt');
-            await expect(card.locator('.entity-card__calories-value')).toHaveText('95');
-            await expect(card.locator('.entity-card__calories')).toContainText('100 g');
-            await expect(card.getByRole('button', { name: 'Add to meal', exact: true })).toBeVisible();
-            await expect(card).not.toContainText('To diary');
+            const card = page.locator('.product-catalog__row').first();
+            await expectCatalogProductAsync(card);
             expect(requests).toBe(0);
-            await expect(card.locator('.entity-card__placeholder-icon')).toBeVisible();
+            await expect(card.locator('fd-product-thumbnail fd-ui-icon')).toBeVisible();
             await page.screenshot({ path: testInfo.outputPath(`products-${width}.png`) });
-            await card.locator('.entity-card__open-button').click();
+            await card.locator('.product-catalog__open').click();
             const detail = page.locator('fd-product-detail');
             await expect(detail.getByRole('tab')).toHaveCount(0);
             await expect(detail.locator('.product-detail__macro-summary dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT + 1);
             await expect(detail).toContainText('100');
             await page.screenshot({ path: testInfo.outputPath(`product-detail-${width}.png`) });
             await page.keyboard.press('Escape');
-            await page.getByRole('button', { name: 'Favorites, 1', exact: true }).click();
+            await page.getByRole('radio', { name: 'Favorites 1', exact: true }).click();
+            await page.getByRole('button', { name: 'Saved portions' }).click();
             const picker = page.locator('fd-product-favorites-picker');
             const row = picker.locator('fd-favorite-product-row');
             await expect(row).toContainText('Greek yogurt');
@@ -6788,7 +6793,8 @@ async function verifyRecognitionJourneyAsync(page: Page, terminalStatus: string)
 }
 
 const RECENT_SHORTCUT_COUNT = 5;
-const RECENT_STRIP_MAX_HEIGHT = 120;
+const RECENT_STRIP_MAX_HEIGHT = 235;
+const PORTION_PREVIEW_COUNT = 4;
 test.describe('scoped frontend owners', () => {
     test('subscription management retries and cycle setup keep working after profile navigation', async ({ page }, testInfo) => {
         test.setTimeout(ACCESSIBILITY_TEST_TIMEOUT_MS);
@@ -6892,7 +6898,7 @@ test.describe('product URL state', () => {
             });
         });
         await page.goto('/products?search=tea&onlyMine=true&types=Fruit&hasImage=true&page=2');
-        await expect(page.locator('fd-product-card')).toHaveCount(1);
+        await expect(page.locator('.product-catalog__row')).toHaveCount(1);
         expect(requests[0].searchParams.get('page')).toBe('2');
         expect(requests[0].searchParams.get('includePublic')).toBe('false');
         expect(requests[0].searchParams.get('productTypes')).toBe('Fruit');
@@ -6903,14 +6909,14 @@ test.describe('product URL state', () => {
         await page.goForward();
         await expect(page).toHaveURL(/page=3/u);
         await page.reload();
-        await expect(page.locator('fd-product-card')).toHaveCount(1);
+        await expect(page.locator('.product-catalog__row')).toHaveCount(1);
         expect(requests.at(-1)?.searchParams.get('page')).toBe('3');
         const search = page.locator('fd-product-list-page input').first();
         await expect(search).toHaveValue('tea');
         await search.fill('coffee');
         await expect(page).toHaveURL(/search=coffee/u);
         await expect(page).not.toHaveURL(/[?&]page=/u);
-        await expect(page.locator('fd-product-card')).toContainText('coffee product');
+        await expect(page.locator('.product-catalog__row')).toContainText('coffee product');
         await page.screenshot({ path: testInfo.outputPath('products-url-state.png') });
     });
 });
@@ -6929,11 +6935,11 @@ test.describe('compact recent products', () => {
             }));
             const firstPage = { data: products, page: 1, limit: 10, totalPages: 2, totalItems: 11 };
             await page.route('**/api/v1/products/overview**', async route => {
-                expect(new URL(route.request().url()).searchParams.get('recentLimit')).toBe('5');
+                expect(new URL(route.request().url()).searchParams.get('repeatPortionsOnly')).toBe('true');
                 await route.fulfill({
                     json: {
                         allProducts: firstPage,
-                        recentItems: products.slice(0, RECENT_SHORTCUT_COUNT),
+                        recentItems: products.slice(0, RECENT_SHORTCUT_COUNT).map(product => ({ ...product, lastPortionAmount: 75 })),
                         favoriteItems: [],
                         favoriteTotalCount: 0,
                     },
@@ -6944,19 +6950,32 @@ test.describe('compact recent products', () => {
             );
             await page.goto('/products');
             const recent = page.locator('.recent-products');
-            await expect(recent.locator('.recent-products__item')).toHaveCount(RECENT_SHORTCUT_COUNT);
-            await expect(page.locator('fd-product-card')).toHaveCount(products.length);
+            await expect(recent.locator('.recent-products__item')).toHaveCount(PORTION_PREVIEW_COUNT);
+            await expect(page.locator('.product-catalog__row')).toHaveCount(products.length);
             expect(await recent.evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(RECENT_STRIP_MAX_HEIGHT);
             const stripOverflows = await recent.evaluate(el => el.scrollWidth > el.clientWidth + 1);
-            expect(stripOverflows).toBe(width === MEAL_DIALOG_VIEWPORTS[0]);
+            expect(stripOverflows).toBe(false);
             expect(await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth)).toBe(true);
             await page.screenshot({ path: testInfo.outputPath(`recent-products-${width}.png`) });
+            await page.getByRole('button', { name: 'History', exact: true }).click();
+            const history = page.locator('fd-product-portion-history');
+            await expect(history.locator('.recent-products__item')).toHaveCount(RECENT_SHORTCUT_COUNT);
+            await history.locator('.recent-products__item').first().click();
+            await expect(history).toHaveCount(0);
+            await expect(page.getByText(/Added to draft.*Yogurt 0.*75/u)).toBeVisible();
+            await page.getByRole('button', { name: 'Undo', exact: true }).click();
+            await page.locator('.product-catalog__add button').first().click();
+            const portion = page.locator('fd-product-portion-dialog');
+            await expect(portion.locator('input').first()).toHaveValue('75');
+            await expect(portion.evaluate(el => el.scrollWidth <= innerWidth)).resolves.toBe(true);
+            await portion.getByRole('button', { name: 'Cancel', exact: true }).click();
+            await expect(portion).toHaveCount(0);
             await page.locator('fd-ui-pagination').getByRole('button', { name: '2', exact: true }).click();
             await expect(recent).toHaveCount(0);
-            await expect(page.locator('fd-product-card')).toHaveCount(1);
+            await expect(page.locator('.product-catalog__row')).toHaveCount(1);
             await page.locator('fd-ui-pagination').getByRole('button', { name: '1', exact: true }).click();
-            await expect(recent.locator('.recent-products__item')).toHaveCount(RECENT_SHORTCUT_COUNT);
-            await expect(page.locator('fd-product-card')).toHaveCount(products.length);
+            await expect(recent.locator('.recent-products__item')).toHaveCount(PORTION_PREVIEW_COUNT);
+            await expect(page.locator('.product-catalog__row')).toHaveCount(products.length);
         });
     }
 });

@@ -530,6 +530,22 @@ public sealed class ProductPostgresApiFlowTests(PostgresApiWebApplicationFactory
         Assert.True(favoriteProduct.GetProperty("isFavorite").GetBoolean());
         Assert.NotEqual(Guid.Empty, favoriteProduct.GetProperty("favoriteProductId").GetGuid());
         Assert.False(nonFavoriteProduct.GetProperty("isFavorite").GetBoolean());
+
+        const string catalog = "/api/v1/products/overview?repeatPortionsOnly=true&favoriteLimit=0";
+        JsonElement repeat = await client.GetFromJsonAsync<JsonElement>(catalog);
+        JsonElement portion = Assert.Single(repeat.GetProperty("recentItems").EnumerateArray());
+        Assert.Equal(favoriteProductId, portion.GetProperty("id").GetGuid());
+        Assert.Equal(200, portion.GetProperty("lastPortionAmount").GetDouble());
+        Assert.Equal(185, portion.GetProperty("preferredPortionAmount").GetDouble());
+        Assert.Equal(100, portion.GetProperty("defaultPortionAmount").GetDouble());
+        Assert.Empty(repeat.GetProperty("favoriteItems").EnumerateArray());
+
+        JsonElement favorites = await client.GetFromJsonAsync<JsonElement>(catalog + "&favoritesOnly=true");
+        Assert.Empty(favorites.GetProperty("recentItems").EnumerateArray());
+        Assert.Equal(1, favorites.GetProperty("favoriteTotalCount").GetInt32());
+        JsonElement only = Assert.Single(favorites["allProducts"]["data"].EnumerateArray());
+        Assert.Equal(favoriteProductId, only.GetProperty("id").GetGuid());
+        Assert.Equal(favoriteId, only.GetProperty("favoriteProductId").GetGuid());
     }
 
     private static async Task<Guid> CreateProductAsync(HttpClient client, string name) {

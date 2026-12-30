@@ -35,6 +35,8 @@ public sealed record ProductOverviewReadItem(
     string QualityGrade,
     int? UsdaFdcId) {
     public int MeasurementRevision { get; init; }
+    public DateTime? ModifiedOnUtc { get; init; }
+    public double? LastPortionAmount { get; init; }
     public IReadOnlyList<ProductImageReadItem> Images { get; init; } = [];
     public ProductNutrient UnknownNutrients { get; init; }
     public string? UsdaEnglishName { get; init; }

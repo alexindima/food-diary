@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, inject, Injectable, Injector, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, Injector, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
@@ -38,24 +38,34 @@ import type { FavoriteProductId, ProductId } from '../../../../shared/models/sem
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { resolvePaginationPage } from '../../../../shared/navigation/pagination-query.utils';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
+import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { afterOwnedDialogClosed } from '../../../../shared/ui/after-owned-dialog-closed';
 import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { FavoriteProductService } from '../../api/favorite-product.service';
 import { ProductService } from '../../api/product.service';
 import { ProductDetailActionResult } from '../../components/detail/product-detail-lib/product-detail.types';
-import { PRODUCT_LIST_FAVORITE_LIMIT, PRODUCT_LIST_PAGE_SIZE, PRODUCT_LIST_RECENT_LIMIT } from '../../components/list/product-list.config';
+import {
+    PRODUCT_LIST_FAVORITE_LIMIT,
+    PRODUCT_LIST_PAGE_SIZE,
+    PRODUCT_LIST_RECENT_LIMIT,
+    PRODUCT_PORTION_HISTORY_LIMIT,
+} from '../../components/list/product-list.config';
 import type { ProductCardViewModel } from '../../components/list/product-list.types';
 import { ProductListFiltersDialogComponent } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog';
-import type { ProductListFiltersDialogResult } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog.types';
+import type {
+    ProductListFiltersDialogData,
+    ProductListFiltersDialogResult,
+} from '../../components/list/product-list-filters-dialog/product-list-filters-dialog.types';
 import {
     ProductFavoritesPickerComponent,
     type ProductFavoritesPickerData,
 } from '../../dialogs/product-favorites-picker/product-favorites-picker';
+import { ProductPortionDialogComponent, type ProductPortionDialogData } from '../../dialogs/product-portion-dialog/product-portion-dialog';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
 import { OpenFoodFactsSearch } from './open-food-facts-search';
 import { getProductListActiveFilterCount, resolveProductListFilterChanges } from './product-list.state';
 import { productFilterChips, removeProductFilter, resetProductFilters } from './product-list-filter-chips';
-import { normalizeProductListSearch, type ProductListQuery, productListQueryKey } from './product-list-query';
+import { normalizeProductListSearch, type ProductListQuery, productListQueryKey, type ProductScope } from './product-list-query';
 import { PRODUCT_LIST_QUERY_STATE } from './product-list-query-state';
 
 type ProductListRead = {
@@ -115,10 +125,18 @@ export class ProductListFacade {
     public readonly errorKey = computed(() => this.navigationError() ?? this.productData.error());
     public readonly searchValue = computed(() => this.searchModel().search);
     public readonly onlyMineFilter = computed(() => this.searchModel().onlyMine);
+    public readonly favoritesOnly = signal(false);
+    public readonly scope = computed<ProductScope>(() => (this.favoritesOnly() ? 'favorites' : this.onlyMineFilter() ? 'mine' : 'all'));
+    public readonly initialLoading = computed(() => this.productData.isLoading() && this.productData.state().data === null);
     public readonly isMobileView = this.viewportService.isMobile;
     public readonly hasSearchValue = computed(() => (this.searchValue()?.trim().length ?? 0) > 0);
     public readonly showRecentSection = computed(
-        () => this.pageIndex() === 0 && !this.hasSearchValue() && !this.hasActiveFilters() && this.recentProducts().length > 0,
+        () =>
+            this.pageIndex() === 0 &&
+            this.scope() === 'all' &&
+            !this.hasSearchValue() &&
+            !this.hasActiveFilters() &&
+            this.recentProducts().length > 0,
     );
     public readonly recentProductItems = computed<ProductCardViewModel[]>(() => {
         if (!this.showRecentSection()) {
@@ -144,7 +162,7 @@ export class ProductListFacade {
     public readonly hasVisibleProducts = computed(() => this.showRecentSection() || this.allProductsSectionItems().length > 0);
     public readonly activeFilterCount = computed(() =>
         getProductListActiveFilterCount({
-            onlyMine: this.onlyMineFilter(),
+            onlyMine: this.queryState === null && this.onlyMineFilter(),
             productTypes: this.selectedProductTypes(),
             caloriesFrom: this.caloriesFromFilter(),
             caloriesTo: this.caloriesToFilter(),
@@ -154,10 +172,19 @@ export class ProductListFacade {
     public readonly hasActiveFilters = computed(() => this.activeFilterCount() > 0);
     private readonly currentLanguage = injectCurrentLanguage();
     public readonly activeFilterChips = computed(() =>
-        productFilterChips(this.currentQuery(1, this.searchValue()), key => this.translateService.instant(key), this.currentLanguage()),
+        productFilterChips(
+            { ...this.currentQuery(1, this.searchValue()), onlyMine: this.queryState === null && this.onlyMineFilter() },
+            key => this.translateService.instant(key),
+            this.currentLanguage(),
+        ),
     );
     public readonly isEmptyState = computed(
-        () => this.productData.totalItems === 0 && !this.hasVisibleProducts() && !this.hasSearchValue() && !this.hasActiveFilters(),
+        () =>
+            this.productData.totalItems === 0 &&
+            !this.hasVisibleProducts() &&
+            !this.hasSearchValue() &&
+            !this.hasActiveFilters() &&
+            !this.favoritesOnly(),
     );
     public readonly allProductsSectionLabelKey = computed(() =>
         this.hasSearchValue() ? 'PRODUCT_LIST.SEARCH_RESULTS' : 'PRODUCT_LIST.ALL_PRODUCTS',
@@ -174,20 +201,31 @@ export class ProductListFacade {
     }
 
     public removeFilter(id: string): void {
-        this.applyActiveFilterQuery(removeProductFilter(this.currentQuery(1, this.searchValue()), id));
+        void this.applyActiveFilterQueryAsync(removeProductFilter(this.currentQuery(1, this.searchValue()), id));
     }
 
     public resetFilters(): void {
-        this.applyActiveFilterQuery(resetProductFilters(this.currentQuery(1, this.searchValue())));
+        void this.applyActiveFilterQueryAsync({
+            ...resetProductFilters(this.currentQuery(1, this.searchValue())),
+            onlyMine: this.onlyMineFilter(),
+        });
     }
 
-    private applyActiveFilterQuery(query: ProductListQuery): void {
-        void this.injector
-            .get(PRODUCT_LIST_QUERY_STATE)
-            .writeAsync(query)
-            .catch(() => {
-                this.navigationError.set('ERRORS.LOAD_FAILED_TITLE');
-            });
+    public async setScopeAsync(scope: ProductScope): Promise<boolean> {
+        return this.applyActiveFilterQueryAsync({
+            ...this.currentQuery(1, this.searchValue()),
+            onlyMine: scope === 'mine',
+            favoritesOnly: scope === 'favorites',
+        });
+    }
+
+    private async applyActiveFilterQueryAsync(query: ProductListQuery): Promise<boolean> {
+        try {
+            return await this.injector.get(PRODUCT_LIST_QUERY_STATE).writeAsync(query);
+        } catch {
+            this.navigationError.set('ERRORS.LOAD_FAILED_TITLE');
+            return false;
+        }
     }
 
     public constructor() {
@@ -199,6 +237,17 @@ export class ProductListFacade {
 
         if (this.queryState !== null) {
             this.applyRouteQuery(this.queryState.initial);
+            const mealsVersion = inject(NutritionDataInvalidationService).mealsVersion;
+            let lastVersion = mealsVersion();
+            effect(() => {
+                const version = mealsVersion();
+                if (version !== lastVersion) {
+                    lastVersion = version;
+                    untracked(() => {
+                        this.requestOverview();
+                    });
+                }
+            });
             this.queryState.changes
                 .pipe(
                     filter(
@@ -268,17 +317,12 @@ export class ProductListFacade {
 
         const dialog = this.fdDialogService.open<
             ProductListFiltersDialogComponent,
-            {
-                onlyMine: boolean;
-                productTypes: ProductType[];
-                caloriesFrom: number | null;
-                caloriesTo: number | null;
-                hasImage: boolean | null;
-            },
+            ProductListFiltersDialogData,
             ProductListFiltersDialogResult | null
         >(ProductListFiltersDialogComponent, {
             preset: 'form',
             data: {
+                ...(this.queryState === null ? {} : { scopeSelectedOnPage: true }),
                 onlyMine: currentOnlyMine,
                 productTypes: [...currentTypes],
                 caloriesFrom: currentCaloriesFrom,
@@ -346,10 +390,9 @@ export class ProductListFacade {
             });
             return null;
         }
-        if (page === 1 && (search?.trim().length ?? 0) === 0 && !this.hasActiveFilters()) {
-            return this.prepareOverviewRead();
-        }
-        return this.beginRead(query, search, false);
+        const overview =
+            query.favoritesOnly === true || (page === 1 && query.search === null && !query.onlyMine && !this.hasActiveFilters());
+        return this.beginRead(query, search, overview);
     }
 
     private requestOverview(): void {
@@ -368,7 +411,8 @@ export class ProductListFacade {
         this.cancelCommandRead.next();
         const id = this.productData.begin();
         this.navigationError.set(null);
-        this.externalSearch.search(search);
+        // The external provider cannot apply owner, favorites, category, nutrition or image filters.
+        this.externalSearch.search(this.scope() === 'all' && !this.hasActiveFilters() ? search : null);
         return { id, query, filters: this.currentFilters(search), overview };
     }
 
@@ -420,8 +464,8 @@ export class ProductListFacade {
                     page: query.page,
                     limit: this.pageSize,
                     includePublic: !query.onlyMine,
-                    ...(this.queryState === null ? {} : { filters }),
-                    recentLimit: PRODUCT_LIST_RECENT_LIMIT,
+                    ...(this.queryState === null ? {} : { filters, repeatPortionsOnly: true, favoritesOnly: query.favoritesOnly === true }),
+                    recentLimit: this.queryState === null ? PRODUCT_LIST_RECENT_LIMIT : PRODUCT_PORTION_HISTORY_LIMIT,
                     favoriteLimit: PRODUCT_LIST_FAVORITE_LIMIT,
                 },
                 developmentRequestContext(this.productData.bindRequest(id)),
@@ -452,7 +496,28 @@ export class ProductListFacade {
     }
 
     public onAddToMeal(product: Product): void {
-        this.quickMealService.addProduct(product);
+        const previous = this.recentProducts().find(
+            item =>
+                item.id === product.id && item.baseUnit === product.baseUnit && item.measurementRevision === product.measurementRevision,
+        )?.lastPortionAmount;
+        const dialog = this.fdDialogService.open<ProductPortionDialogComponent, ProductPortionDialogData, number>(
+            ProductPortionDialogComponent,
+            { size: 'sm', data: { product, preferredAmount: product.preferredPortionAmount ?? previous ?? undefined } },
+        );
+        afterOwnedDialogClosed(dialog, this.destroyRef)
+            .pipe(take(1))
+            .subscribe(amount => {
+                if (amount !== undefined && Number.isFinite(amount) && amount > 0) {
+                    this.quickMealService.addProductWithUndo(product, amount);
+                }
+            });
+    }
+
+    public repeatPortion(product: Product): void {
+        const amount = product.lastPortionAmount;
+        if (amount !== null && amount !== undefined && Number.isFinite(amount) && amount > 0) {
+            this.quickMealService.addProductWithUndo(product, amount);
+        }
     }
 
     public loadFavorites(): void {
@@ -481,8 +546,10 @@ export class ProductListFacade {
                                 if (product === null) {
                                     return false;
                                 }
-                                this.quickMealService.addProduct(product, favorite.preferredPortionAmount);
-                                return true;
+                                if (product.baseUnit.toUpperCase() !== favorite.baseUnit.toUpperCase()) {
+                                    return false;
+                                }
+                                return this.quickMealService.addProductWithUndo(product, favorite.preferredPortionAmount);
                             }),
                         ),
                     remove: favorite =>
@@ -490,20 +557,33 @@ export class ProductListFacade {
                             tap(() => {
                                 this.syncProductFavoriteState(favorite.productId, false, null);
                                 this.applyFavoriteCountDelta(-1);
+                                if (this.favoritesOnly()) {
+                                    this.reloadCurrentPage();
+                                }
                             }),
                             map(() => true),
                         ),
                     restore: favorite =>
-                        this.favoriteProductService
-                            .add(favorite.productId, favorite.name ?? undefined, favorite.preferredPortionAmount)
-                            .pipe(
-                                tap(restored => {
-                                    favorite.id = restored.id;
-                                    this.syncProductFavoriteState(favorite.productId, true, restored.id);
-                                    this.applyFavoriteCountDelta(1);
-                                }),
-                                map(() => true),
-                            ),
+                        this.productService.getById(favorite.productId).pipe(
+                            switchMap(product => {
+                                if (product?.baseUnit.toUpperCase() !== favorite.baseUnit.toUpperCase()) {
+                                    return of(false);
+                                }
+                                return this.favoriteProductService
+                                    .add(favorite.productId, favorite.name ?? undefined, favorite.preferredPortionAmount)
+                                    .pipe(
+                                        tap(restored => {
+                                            favorite.id = restored.id;
+                                            this.syncProductFavoriteState(favorite.productId, true, restored.id);
+                                            this.applyFavoriteCountDelta(1);
+                                            if (this.favoritesOnly()) {
+                                                this.reloadCurrentPage();
+                                            }
+                                        }),
+                                        map(() => true),
+                                    );
+                            }),
+                        ),
                 },
             },
         );
@@ -537,6 +617,9 @@ export class ProductListFacade {
                 next: favorite => {
                     this.syncProductFavoriteState(product.id, true, favorite.id);
                     this.applyFavoriteCountDelta(1);
+                    if (this.favoritesOnly() || (this.queryState !== null && this.productData.isLoading())) {
+                        this.reloadCurrentPage();
+                    }
                 },
                 error: () => this.toastService.error(this.translateService.instant('PRODUCT_FAVORITES.ADD_ERROR')),
             });
@@ -643,6 +726,7 @@ export class ProductListFacade {
             page,
             search: normalizeProductListSearch(search),
             onlyMine: this.onlyMineFilter(),
+            ...(this.favoritesOnly() ? { favoritesOnly: true } : {}),
             productTypes: this.selectedProductTypes(),
             caloriesFrom: this.caloriesFromFilter(),
             caloriesTo: this.caloriesToFilter(),
@@ -690,6 +774,7 @@ export class ProductListFacade {
 
     private applyRouteQuery(query: ProductListQuery): void {
         this.activeRouteQuery = query;
+        this.favoritesOnly.set(query.favoritesOnly === true);
         this.searchModel.set({ search: query.search, onlyMine: query.onlyMine });
         this.selectedProductTypes.set(query.productTypes);
         this.caloriesFromFilter.set(query.caloriesFrom);
@@ -740,6 +825,9 @@ export class ProductListFacade {
                     this.syncProductFavoriteState(product.id, false, null);
                     if (removed) {
                         this.applyFavoriteCountDelta(-1);
+                    }
+                    if (this.favoritesOnly() || this.productData.isLoading()) {
+                        this.reloadCurrentPage();
                     }
                 },
                 error: () => this.toastService.error(this.translateService.instant('PRODUCT_FAVORITES.REMOVE_ERROR')),

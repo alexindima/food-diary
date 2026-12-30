@@ -38,6 +38,7 @@ export class ProductListFiltersDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<ProductListFiltersDialogComponent, ProductListFiltersDialogResult | null>);
     private readonly translate = inject(TranslateService);
     private readonly data = inject<ProductListFiltersDialogData>(FD_UI_DIALOG_DATA);
+    protected readonly showVisibility = this.data.scopeSelectedOnPage !== true;
 
     private readonly language = injectCurrentLanguage();
     protected readonly visibilityOptions = computed<FdUiSegmentedToggleOption[]>(() => {

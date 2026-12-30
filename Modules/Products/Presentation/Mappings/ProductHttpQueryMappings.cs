@@ -37,7 +37,9 @@ public static class ProductHttpQueryMappings {
                 ParseCsv(query.ProductTypes),
                 NormalizeNonNegative(query.CaloriesFrom),
                 NormalizeNonNegative(query.CaloriesTo),
-                query.HasImage);
+                query.HasImage,
+                query.FavoritesOnly,
+                query.RepeatPortionsOnly);
         }
     }
 

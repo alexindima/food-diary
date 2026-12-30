@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import type { Observable } from 'rxjs';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -35,6 +34,7 @@ import {
     PRODUCT_LIST_RECENT_LIMIT,
 } from '../../components/list/product-list.config';
 import type { ProductListFiltersDialogResult } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog.types';
+import type { ProductFavoritesPickerData } from '../../dialogs/product-favorites-picker/product-favorites-picker';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
 import { ProductListFacade } from './product-list.facade';
 
@@ -61,7 +61,7 @@ let favoriteProductService: {
     remove: ReturnType<typeof vi.fn>;
 };
 let openFoodFactsService: { search: ReturnType<typeof vi.fn> };
-let quickMealService: { addProduct: ReturnType<typeof vi.fn> };
+let quickMealService: { addProductWithUndo: ReturnType<typeof vi.fn> };
 let navigationService: {
     navigateToProductAddAsync: ReturnType<typeof vi.fn>;
     navigateToProductEditAsync: ReturnType<typeof vi.fn>;
@@ -93,7 +93,7 @@ beforeEach(() => {
         search: vi.fn(),
     };
     quickMealService = {
-        addProduct: vi.fn(),
+        addProductWithUndo: vi.fn().mockReturnValue(true),
     };
     navigationService = {
         navigateToProductAddAsync: vi.fn().mockResolvedValue(true),
@@ -492,9 +492,11 @@ describe('ProductListFacade actions', () => {
     it('adds selected product to quick meal draft', () => {
         const product = createProduct();
 
+        const chosenAmount = 75;
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(chosenAmount) });
         facade.onAddToMeal(product);
 
-        expect(quickMealService.addProduct).toHaveBeenCalledWith(product);
+        expect(quickMealService.addProductWithUndo).toHaveBeenCalledWith(product, chosenAmount);
     });
 });
 
@@ -639,21 +641,9 @@ describe('ProductListFacade request lifecycle', () => {
 });
 
 describe('Product favorites picker callbacks', () => {
-    function actions(): {
-        repeat: (favorite: FavoriteProduct) => Observable<boolean>;
-        remove: (favorite: FavoriteProduct) => Observable<boolean>;
-        restore: (favorite: FavoriteProduct) => Observable<boolean>;
-    } {
+    function actions(): ProductFavoritesPickerData {
         facade.openFavorites();
-        return (
-            dialogService.open.mock.calls.at(-1)?.[1] as {
-                data: {
-                    repeat: (favorite: FavoriteProduct) => Observable<boolean>;
-                    remove: (favorite: FavoriteProduct) => Observable<boolean>;
-                    restore: (favorite: FavoriteProduct) => Observable<boolean>;
-                };
-            }
-        ).data;
+        return (dialogService.open.mock.calls.at(-1)?.[1] as { data: ProductFavoritesPickerData }).data;
     }
     it('adds the current product with the saved portion amount', () => {
         const favorite = createFavoriteProduct({ preferredPortionAmount: DEFAULT_PORTION_AMOUNT });
@@ -666,7 +656,7 @@ describe('Product favorites picker callbacks', () => {
                 result = value;
             });
         expect(result).toBe(true);
-        expect(quickMealService.addProduct).toHaveBeenCalledWith(product, DEFAULT_PORTION_AMOUNT);
+        expect(quickMealService.addProductWithUndo).toHaveBeenCalledWith(product, DEFAULT_PORTION_AMOUNT);
     });
     it('does not add a product that is no longer accessible', () => {
         productService.getById.mockReturnValue(of(null));
@@ -677,7 +667,18 @@ describe('Product favorites picker callbacks', () => {
                 result = value;
             });
         expect(result).toBe(false);
-        expect(quickMealService.addProduct).not.toHaveBeenCalled();
+        expect(quickMealService.addProductWithUndo).not.toHaveBeenCalled();
+    });
+    it('rejects a stale unit both for adding to a meal and for undoing a favorite removal', () => {
+        productService.getById.mockReturnValue(of(createProduct({ baseUnit: MeasurementUnit.PCS })));
+        const favorite = createFavoriteProduct({ baseUnit: MeasurementUnit.G });
+        const callbacks = actions();
+        const result = vi.fn();
+        callbacks.repeat(favorite).subscribe(result);
+        callbacks.restore(favorite).subscribe(result);
+        expect(result.mock.calls).toEqual([[false], [false]]);
+        expect(quickMealService.addProductWithUndo).not.toHaveBeenCalled();
+        expect(favoriteProductService.add).not.toHaveBeenCalled();
     });
     it('synchronizes the count and card and uses the new favorite id after undo', () => {
         const favorite = createFavoriteProduct();

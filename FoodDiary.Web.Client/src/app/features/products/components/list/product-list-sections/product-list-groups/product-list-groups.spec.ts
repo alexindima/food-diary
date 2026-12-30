@@ -1,115 +1,57 @@
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
-import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../../shared/models/product.data';
+import { MeasurementUnit, type Product, ProductVisibility } from '../../../../../../shared/models/product.data';
 import { entityId } from '../../../../../../shared/models/semantics/entity-id';
-import type { ProductCardViewModel } from '../../product-list.types';
 import { ProductListGroupsComponent } from './product-list-groups';
 
-describe('ProductListGroupsComponent', () => {
-    it('should render recent and all product sections', async () => {
-        const recent = createProduct('recent-product', 'Recent apple');
-        const all = createProduct('all-product', 'All pear');
-        const { fixture } = await setupComponentAsync({
-            recentItems: [createItem(recent)],
-            allItems: [createItem(all)],
-        });
-        const element = fixture.nativeElement as HTMLElement;
+const previewCount = 4;
+const historyCount = 5;
+const caloriesPerBase = 160;
+const lastPortionAmount = 75;
 
-        expect(element.textContent).toContain('PRODUCT_LIST.RECENT_PRODUCTS');
-        expect(element.textContent).toContain('PRODUCT_LIST.ALL_PRODUCTS');
-    });
-
-    it('should emit product actions', async () => {
-        const product = createProduct('product-1', 'Apple');
-        const { component } = await setupComponentAsync({ allItems: [createItem(product)] });
-        const openHandler = vi.fn();
-        const addHandler = vi.fn();
-        const favoriteHandler = vi.fn();
-        component['openProduct'].subscribe(openHandler);
-        component['addToMeal'].subscribe(addHandler);
-        component['favoriteToggle'].subscribe(favoriteHandler);
-
-        component['openProduct'].emit(product);
-        component['addToMeal'].emit(product);
-        component['favoriteToggle'].emit(product);
-
-        expect(openHandler).toHaveBeenCalledWith(product);
-        expect(addHandler).toHaveBeenCalledWith(product);
-        expect(favoriteHandler).toHaveBeenCalledWith(product);
-    });
-});
-
-type ProductListGroupsSetupOptions = {
-    allItems?: ProductCardViewModel[];
-    recentItems?: ProductCardViewModel[];
-};
-
-async function setupComponentAsync(
-    options: ProductListGroupsSetupOptions = {},
-): Promise<{ component: ProductListGroupsComponent; fixture: ComponentFixture<ProductListGroupsComponent> }> {
-    await TestBed.configureTestingModule({
-        imports: [ProductListGroupsComponent],
-        providers: [provideTranslateTesting()],
-    }).compileComponents();
-
-    const fixture = TestBed.createComponent(ProductListGroupsComponent);
-    fixture.componentRef.setInput('recentItems', options.recentItems ?? []);
-    fixture.componentRef.setInput('allItems', options.allItems ?? []);
-    fixture.componentRef.setInput('allProductsSectionLabelKey', 'PRODUCT_LIST.ALL_PRODUCTS');
-    fixture.componentRef.setInput('favoriteLoadingIds', new Set<string>());
-    fixture.detectChanges();
-
+function createProduct(index: number): Product {
     return {
-        component: fixture.componentInstance,
-        fixture,
-    };
-}
-
-function createItem(product: Product): ProductCardViewModel {
-    return {
-        product,
-        imageUrl: product.imageUrl ?? undefined,
-    };
-}
-
-function createProduct(id: string, name: string): Product {
-    return {
-        id: entityId<'product'>(id),
-        name,
-        productType: ProductType.Fruit,
+        id: entityId<'product'>(String(index)),
+        name: `Avocado ${index}`,
         baseUnit: MeasurementUnit.G,
         baseAmount: 100,
-        defaultPortionAmount: 100,
-        caloriesPerBase: 52,
-        proteinsPerBase: 0.3,
-        fatsPerBase: 0.2,
-        carbsPerBase: 14,
-        fiberPerBase: 2.4,
+        defaultPortionAmount: 150,
+        lastPortionAmount,
+        caloriesPerBase,
+        proteinsPerBase: 1,
+        fatsPerBase: 1,
+        carbsPerBase: 1,
+        fiberPerBase: 1,
         alcoholPerBase: 0,
-        usageCount: 0,
+        usageCount: 1,
         visibility: ProductVisibility.Private,
-        createdAt: new Date('2026-04-05T10:30:00Z'),
+        createdAt: new Date('2026-01-01'),
         isOwnedByCurrentUser: true,
-        qualityScore: 80,
+        qualityScore: 1,
         qualityGrade: 'green',
     };
 }
 
-it('keeps the compact open and add actions independent and retains the full catalog card', async () => {
-    const product = createProduct('recent', 'Recent apple');
-    const { fixture, component } = await setupComponentAsync({ recentItems: [createItem(product)], allItems: [createItem(product)] });
-    const host = fixture.nativeElement as HTMLElement;
-    const open = vi.fn();
-    const add = vi.fn();
-    component.openProduct.subscribe(open);
-    component.addToMeal.subscribe(add);
-    host.querySelector<HTMLButtonElement>('.recent-products__open')?.click();
-    expect(open).toHaveBeenCalledWith(product);
-    open.mockClear();
-    host.querySelector<HTMLButtonElement>('.recent-products fd-ui-button button')?.click();
-    expect(add).toHaveBeenCalledWith(product);
-    expect(open).not.toHaveBeenCalled();
-    expect(host.querySelectorAll('fd-product-card')).toHaveLength(1);
+describe('ProductListGroupsComponent', () => {
+    it('previews four recent portions, opens the whole history and repeats the real amount', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+        const fixture = TestBed.createComponent(ProductListGroupsComponent);
+        const items = Array.from({ length: historyCount }, (_, i) => ({ product: createProduct(i) }));
+        fixture.componentRef.setInput('recentItems', [{ product: { ...createProduct(-1), lastPortionAmount: null } }, ...items]);
+        const onRepeat = vi.fn();
+        fixture.componentInstance.repeat.subscribe(onRepeat);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelectorAll('button')).toHaveLength(previewCount);
+        const first = host.querySelector('button');
+        expect(first).toBeInstanceOf(HTMLButtonElement);
+        expect(first?.textContent).toContain('120');
+        first?.click();
+        expect(onRepeat).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: 'Avocado 0', lastPortionAmount }));
+        fixture.componentRef.setInput('history', true);
+        fixture.detectChanges();
+        expect(host.querySelectorAll('button')).toHaveLength(historyCount);
+    });
 });

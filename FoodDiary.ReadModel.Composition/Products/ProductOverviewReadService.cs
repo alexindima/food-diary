@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Infrastructure.Persistence;
@@ -27,7 +28,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
 
         string? search = string.IsNullOrWhiteSpace(filters.Search) ? null : EscapeLikePattern(filters.Search.Trim());
-        IQueryable<Product> query = ApplyFilters(CreateBaseQuery(userId, includePublic), filters, search);
+        IQueryable<Product> query = ApplyFilters(CreateBaseQuery(userId, includePublic), userId, filters, search);
 
         List<ProductOverviewReadRow> rows = await ProjectRows(OrderProducts(query, search, filters.Language)
                 .AsNoTracking()
@@ -39,6 +40,43 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             ? rows.Count
             : await query.AsNoTracking().CountAsync(cancellationToken);
         return (rows.ConvertAll(row => ToReadItem(row, userId)), totalItems);
+    }
+
+    public async Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
+        UserId userId,
+        DateTime asOfUtc,
+        int limit,
+        CancellationToken cancellationToken = default) {
+        // RecentItems also tracks non-diary usage and can outlive a deleted or edited meal.
+        // Rank actual diary lines before loading product details in the same read snapshot.
+        var matches =
+            from item in context.MealItems.AsNoTracking()
+            join product in CreateBaseQuery(userId, includePublic: true) on item.ProductId equals product.Id
+            where item.Meal.UserId == userId && item.Meal.Date <= asOfUtc && item.RecipeId == null &&
+                item.Amount > 0 && item.Amount <= ProductUnitQuantity.MaxValue &&
+                item.SnapshotProductRevision == product.MeasurementRevision &&
+                ((item.SnapshotUnit == nameof(MeasurementUnit.G) && product.BaseUnit == MeasurementUnit.G) ||
+                 (item.SnapshotUnit == nameof(MeasurementUnit.Ml) && product.BaseUnit == MeasurementUnit.Ml) ||
+                 (item.SnapshotUnit == nameof(MeasurementUnit.Pcs) && product.BaseUnit == MeasurementUnit.Pcs))
+            select new { ProductId = product.Id, item.Meal.Date, item.CreatedOnUtc, item.Id, item.Amount };
+
+        var latest = await matches.GroupBy(item => item.ProductId)
+            .Select(group => new {
+                ProductId = group.Key,
+                Date = group.Max(item => item.Date),
+                Amount = group.OrderByDescending(item => item.Date)
+                    .ThenByDescending(item => item.CreatedOnUtc)
+                    .ThenByDescending(item => item.Id)
+                    .Select(item => item.Amount).First(),
+            })
+            .OrderByDescending(item => item.Date).ThenBy(item => item.ProductId)
+            .Take(Math.Clamp(limit, 1, 50))
+            .ToListAsync(cancellationToken);
+
+        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = await GetByIdsWithUsageAsync(
+            latest.Select(item => item.ProductId), userId, includePublic: true, cancellationToken);
+        return [.. latest.Where(item => products.ContainsKey(item.ProductId))
+            .Select(item => products[item.ProductId] with { LastPortionAmount = item.Amount })];
     }
 
     public async Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
@@ -65,7 +103,12 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
                 ? p => p.UserId == userId || p.Visibility == Visibility.Public
                 : p => p.UserId == userId);
 
-    private static IQueryable<Product> ApplyFilters(IQueryable<Product> query, ProductQueryFilters filters, string? search) {
+    private IQueryable<Product> ApplyFilters(IQueryable<Product> query, UserId userId, ProductQueryFilters filters, string? search) {
+        if (filters.FavoritesOnly) {
+            query = query.AsNoTracking().Where(product => context.FavoriteProducts.AsNoTracking()
+                .Any(favorite => favorite.UserId == userId && favorite.ProductId == product.Id));
+        }
+
         if (search is not null) {
             string pattern = $"%{search}%";
             query = query.AsNoTracking().Where(p =>
@@ -73,7 +116,10 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
                 (p.UsdaEnglishName != null && EF.Functions.ILike(p.UsdaEnglishName, pattern, LikeEscapeCharacter)) ||
                 EF.Functions.ILike(p.Brand ?? string.Empty, pattern, LikeEscapeCharacter) ||
                 EF.Functions.ILike(p.Category ?? string.Empty, pattern, LikeEscapeCharacter) ||
-                EF.Functions.ILike(p.Barcode ?? string.Empty, pattern, LikeEscapeCharacter));
+                EF.Functions.ILike(p.Barcode ?? string.Empty, pattern, LikeEscapeCharacter) ||
+                (filters.FavoritesOnly && context.FavoriteProducts.AsNoTracking().Any(favorite =>
+                    favorite.UserId == userId && favorite.ProductId == p.Id &&
+                    favorite.Name != null && EF.Functions.ILike(favorite.Name, pattern, LikeEscapeCharacter))));
         }
 
         if (filters.ProductTypes is { Count: > 0 }) {
@@ -154,6 +200,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
                     .Count(item => item.ProductId == product.Id),
             product.Visibility,
             product.CreatedOnUtc,
+            product.ModifiedOnUtc,
             product.UsdaFdcId,
             product.UsdaEnglishName,
             product.Images.OrderBy(image => image.Position).Select(image => new ProductImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList()));
@@ -196,7 +243,13 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             isOwnedByCurrentUser,
             quality.Score,
             quality.Grade.ToString().ToLowerInvariant(),
-            row.UsdaFdcId) { Images = row.Images, UsdaEnglishName = row.UsdaEnglishName, MeasurementRevision = row.MeasurementRevision, UnknownNutrients = row.UnknownNutrients };
+            row.UsdaFdcId) {
+            Images = row.Images,
+            UsdaEnglishName = row.UsdaEnglishName,
+            MeasurementRevision = row.MeasurementRevision,
+            ModifiedOnUtc = row.ModifiedOnUtc,
+            UnknownNutrients = row.UnknownNutrients,
+        };
     }
 
     private static string EscapeLikePattern(string value) {
@@ -232,5 +285,6 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         int UsageCount,
         Visibility Visibility,
         DateTime CreatedOnUtc,
+        DateTime? ModifiedOnUtc,
         int? UsdaFdcId, string? UsdaEnglishName, IReadOnlyList<ProductImageReadItem> Images);
 }

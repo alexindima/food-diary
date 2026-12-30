@@ -30,6 +30,13 @@ type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
 const scenarios: Scenario[] = [
     {
+        path: '/products',
+        apiPath: '/products/overview',
+        sections: [
+            { selector: '.product-catalog__row', placeholderSelector: '.product-catalog__placeholder', tolerance: 12, heightTolerance: 20 },
+        ],
+    },
+    {
         path: '/meal-plans',
         response: {
             page: 1,
@@ -474,7 +481,10 @@ async function checkCatalogAsync(page: Page, body: Locator, viewport: typeof mob
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
 const layouts = scenarios.flatMap(scenario => {
-    const styles = scenario.path === '/dashboard' || scenario.path.startsWith('/meal-plans') ? ['modern', 'classic'] : [null];
+    const styles =
+        scenario.path === '/dashboard' || scenario.path === '/products' || scenario.path.startsWith('/meal-plans')
+            ? ['modern', 'classic']
+            : [null];
     return styles.map(uiStyle => ({ scenario, uiStyle }));
 });
 

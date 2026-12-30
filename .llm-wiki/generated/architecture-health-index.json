@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 133,
+    "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 275,
+    "componentsWithoutDirectSpecs": 277,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -1551,6 +1551,22 @@
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.spec.ts"
+    },
+    {
+      "class": "ProductPortionDialogComponent",
+      "selector": "fd-product-portion-dialog",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.spec.ts"
+    },
+    {
+      "class": "ProductPortionHistoryComponent",
+      "selector": "fd-product-portion-history",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-history/product-portion-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-history/product-portion-history.html",
+      "specPath": null
     },
     {
       "class": "PublicProductPreviewComponent",
@@ -7815,6 +7831,36 @@
           "name": "notes",
           "type": "string | null",
           "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ProductPortionHistoryComponent",
+      "selector": "fd-product-portion-history",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-history/product-portion-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-history/product-portion-history.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ProductThumbnailComponent",
+      "selector": "fd-product-thumbnail",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-thumbnail.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-thumbnail.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-thumbnail.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "ProductCardViewModel",
+          "required": true
         }
       ],
       "outputs": [],

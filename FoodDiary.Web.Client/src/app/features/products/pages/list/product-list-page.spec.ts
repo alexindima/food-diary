@@ -33,7 +33,7 @@ describe('ProductListPageComponent', () => {
         facade.handleProductDetailsAsync.mockResolvedValueOnce(deleted);
         const host = fixture.nativeElement as HTMLElement;
         const header = host.querySelector<HTMLElement>('fd-page-header');
-        const open = host.querySelector<HTMLButtonElement>('.recent-products__open');
+        const open = host.querySelector<HTMLButtonElement>('.product-catalog__open');
         if (header === null || open === null) {
             throw new Error('Expected a product and its list header');
         }
@@ -106,7 +106,9 @@ function createProductListFacadeMock(): ProductListFacadeMock {
         onlyMineFilter: signal(false),
         isMobileView: signal(false),
         recentProductItems: signal([{ product: createProduct(), imageUrl: undefined }]),
-        allProductItems: signal([]),
+        allProductItems: signal([{ product: createProduct(), imageUrl: undefined }]),
+        scope: signal('all'),
+        initialLoading: signal(false),
         hasVisibleProducts: signal(true),
         selectedProductTypes: signal([]),
         activeFilterCount: signal(0),

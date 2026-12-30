@@ -13,6 +13,26 @@ namespace FoodDiary.Modules.Products.Application.Tests.CentralRelocated;
 
 public partial class ProductsFeatureTests {
 
+    [Theory]
+    [InlineData(false, null, null, null)]
+    [InlineData(true, "apple", null, null)]
+    [InlineData(true, null, false, null)]
+    [InlineData(true, null, null, 0d)]
+    public async Task RepeatPortions_FilteredCatalogSkipsBothRecentSources(
+        bool includePublic, string? search, bool? hasImage, double? caloriesFrom) {
+        var user = User.Create("overview-product-portion-filter@example.com", "hash");
+        var recentRepository = new StubRecentItemRepository([]);
+        GetProductsOverviewQueryHandler handler = CreateProductsOverviewHandler(
+            new OverviewProductReadService(), recentRepository, new StubFavoriteProductRepository([]), new StubUserRepository(user));
+
+        ProductOverviewModel overview = ResultAssert.Success(await handler.Handle(
+            new GetProductsOverviewQuery(user.Id.Value, 1, 10, search, includePublic,
+                CaloriesFrom: caloriesFrom, HasImage: hasImage, RepeatPortionsOnly: true), CancellationToken.None));
+
+        Assert.Empty(overview.RecentItems);
+        Assert.Equal(0, recentRepository.GetRecentProductsCallCount);
+    }
+
     [Fact]
     public async Task GetProductsOverviewQueryHandler_WithoutSearch_ReturnsRecentFavoritesAndFavoriteFlags() {
         var user = User.Create("overview-products@example.com", "hash");

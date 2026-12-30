@@ -57,7 +57,7 @@ describe('Product list page recovery', () => {
         expect(writeAsync).toHaveBeenCalledWith({
             page: 1,
             search: 'Milk',
-            onlyMine: false,
+            onlyMine: true,
             productTypes: [],
             caloriesFrom: null,
             caloriesTo: null,

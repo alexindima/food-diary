@@ -1,0 +1,5 @@
+@if (url(); as source) {
+    <img alt="" loading="lazy" decoding="async" [src]="source" (error)="failures.markFailed(source)" />
+} @else {
+    <fd-ui-icon size="lg" [name]="placeholder().icon" />
+}

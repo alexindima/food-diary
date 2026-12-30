@@ -60,7 +60,7 @@ describe('Product list URL query', () => {
 
     it('removes defaults and normalizes equivalent URLs', () => {
         const query = readProductListQuery(convertToParamMap({}));
-        expect(Object.values(writeProductListQuery(query))).toEqual(Array.from({ length: 7 }).fill(null));
+        expect(Object.values(writeProductListQuery(query))).toEqual(Array.from({ length: 8 }).fill(null));
         expect(productListQueryKey(query)).toBe(productListQueryKey(readProductListQuery(convertToParamMap({ page: '1', search: ' ' }))));
     });
 

@@ -50,7 +50,7 @@ public partial class ProductsFeatureTests {
             overviewReadService,
             new RecentProductLoader(RequestTestSender.Create(new ReadRecentProductsQueryHandler(recentRepository)), overviewReadService),
             RequestTestSender.Create(new ReadFavoriteProductOverviewQueryHandler(favoriteRepository), new ReadProductFavoriteStatusQueryHandler(favoriteRepository)),
-            currentUserAccessService, new TestReadSnapshot());
+            currentUserAccessService, new TestReadSnapshot(), TimeProvider.System);
 
     private static GetRecentProductsQueryHandler CreateRecentProductsHandler(
         StubRecentItemRepository recentRepository,
@@ -190,6 +190,10 @@ public partial class ProductsFeatureTests {
                 .ToList();
             return Task.FromResult(((IReadOnlyList<ProductOverviewReadItem>)filtered, filtered.Count));
         }
+
+        public Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
+            UserId userId, DateTime asOfUtc, int limit, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
 
         public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
             IEnumerable<ProductId> ids,

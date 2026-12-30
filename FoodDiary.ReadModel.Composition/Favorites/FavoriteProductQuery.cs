@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Favorites.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteProducts;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteProducts.Common;
@@ -95,7 +96,13 @@ public sealed class FavoriteProductQuery(ICompositionReadContext context) : IFav
                 row.Source.AlcoholPerBase,
                 row.Source.ProductType,
                 row.Source.BaseUnit,
-                row.Favorite.PreferredPortionAmount,
+                // Favorites have no historical unit. A preference that predates a measurement
+                // edit must fall back to the current default, never to grams interpreted as pieces.
+                (row.Source.MeasurementRevision == 0 ||
+                    (row.Favorite.ModifiedOnUtc ?? row.Favorite.CreatedAtUtc) > row.Source.ModifiedOnUtc) &&
+                    row.Favorite.PreferredPortionAmount > 0 &&
+                    row.Favorite.PreferredPortionAmount <= ProductUnitQuantity.MaxValue
+                    ? row.Favorite.PreferredPortionAmount : null,
                 row.Source.DefaultPortionAmount,
                 row.Source.UserId.Value) {
                 ImageUrls = row.Source.Images.OrderBy(image => image.Position).Select(image => image.ImageUrl).ToList(),

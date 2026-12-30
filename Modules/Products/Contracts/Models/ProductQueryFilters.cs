@@ -9,4 +9,5 @@ public sealed record ProductQueryFilters(
     double? CaloriesTo = null,
     bool? HasImage = null) {
     public ProductCatalogLanguage Language { get; init; }
+    public bool FavoritesOnly { get; init; }
 }

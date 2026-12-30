@@ -51,6 +51,8 @@ public static class ProductHttpResponseMappings {
             ) {
                 UsdaFdcId = model.UsdaFdcId,
                 MeasurementRevision = model.MeasurementRevision,
+                LastPortionAmount = model.LastPortionAmount,
+                PreferredPortionAmount = model.PreferredPortionAmount,
                 UnknownNutrients = model.UnknownNutrients,
                 Revision = model.Revision,
                 Images = model.Images.Select(image => new ProductImageHttpResponse(image.ImageAssetId, image.ImageUrl)).ToList(),

@@ -6673,12 +6673,22 @@
                     "isOwnedByCurrentUser": {
                         "type": "boolean"
                     },
+                    "lastPortionAmount": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "measurementRevision": {
                         "format": "int32",
                         "type": "integer"
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "preferredPortionAmount": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "productType": {
                         "type": "string"
@@ -44502,6 +44512,22 @@
                         "in": "query",
                         "name": "HasImage",
                         "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "FavoritesOnly",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "RepeatPortionsOnly",
+                        "schema": {
+                            "default": false,
                             "type": "boolean"
                         }
                     },

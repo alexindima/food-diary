@@ -30,6 +30,8 @@ export type ProductOverviewQuery = {
     includePublic?: boolean;
     recentLimit?: number;
     favoriteLimit?: number;
+    favoritesOnly?: boolean;
+    repeatPortionsOnly?: boolean;
 };
 
 @Service()
@@ -89,6 +91,8 @@ export class ProductService {
                     includePublic,
                     recentLimit,
                     favoriteLimit,
+                    favoritesOnly: query.favoritesOnly,
+                    repeatPortionsOnly: query.repeatPortionsOnly,
                     ...this.toProductFilters(filters),
                 },
                 'body',

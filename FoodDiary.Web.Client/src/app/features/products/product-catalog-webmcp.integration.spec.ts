@@ -114,7 +114,7 @@ describe('Product catalog WebMCP route', () => {
             dirty: false,
             actions: { setFiltersAsync: true, openEntityAsync: true, fillDraft: false },
             data: {
-                filterFields: ['search', 'page', 'onlyMine', 'types', 'caloriesFrom', 'caloriesTo', 'hasImage'],
+                filterFields: ['search', 'page', 'onlyMine', 'favoritesOnly', 'types', 'caloriesFrom', 'caloriesTo', 'hasImage'],
                 items: [{ id: previousProduct.id, name: PREVIOUS_RESULT, unit: MeasurementUnit.G }],
                 page: 1,
                 totalItems: 1,
@@ -161,8 +161,10 @@ describe('Product catalog WebMCP route', () => {
         await screen.setFiltersAsync({ search: 'Pear' });
         harness.detectChanges();
         expect(filtered.observed).toBe(true);
-        expect(harness.routeNativeElement?.querySelector('fd-product-list-groups')).toBeNull();
-        expect(harness.routeNativeElement?.querySelector('fd-skeleton-card')).toBeInstanceOf(Element);
+        expect(harness.routeNativeElement?.querySelector('.product-list__content[inert] fd-product-catalog')?.textContent).toContain(
+            PREVIOUS_RESULT,
+        );
+        expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeNull();
         expect(registry.read()?.data).toMatchObject({ filters: { search: 'Pear' }, loading: true });
         await expect(screen.openEntityAsync(previousProduct.id)).rejects.toThrow('ID is not in the current product list');
         expect(getById).not.toHaveBeenCalled();

@@ -1,0 +1,109 @@
+<fd-ui-card class="product-catalog">
+    <div class="product-catalog__header fd-ui-meta-text" aria-hidden="true">
+        <span>{{ 'PRODUCT_LIST.FAVORITE_UNNAMED' | translate }}</span>
+        <span class="product-catalog__unit">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+        <span class="product-catalog__nutrients">
+            @for (column of columns; track column.field) {
+                <span class="fd-inline-center fd-gap-xxs">
+                    <fd-ui-icon size="sm" [name]="column.icon" [style.color]="column.color" />
+                    {{ `NUTRIENTS.${column.label}` | translate }}
+                </span>
+            }
+        </span>
+    </div>
+
+    @if (loading()) {
+        <div aria-hidden="true">
+            @for (index of placeholders; track index) {
+                <div class="product-catalog__placeholder">
+                    <div class="product-catalog__body">
+                        <div class="product-catalog__identity">
+                            <fd-skeleton variant="rect" width="var(--thumb)" height="var(--thumb)" />
+                            <div class="fd-stack fd-gap-xxs">
+                                <fd-skeleton width="80%" />
+                                <fd-skeleton height="var(--fd-text-body-xs-size)" width="52%" />
+                            </div>
+                        </div>
+                        <fd-skeleton width="70%" />
+                        <fd-skeleton width="95%" />
+                    </div>
+                    <fd-skeleton variant="circle" height="var(--fd-size-control-xs)" />
+                    <fd-skeleton variant="circle" height="var(--fd-size-control-compact)" />
+                </div>
+            }
+        </div>
+    } @else {
+        <ul class="product-catalog__list">
+            @for (row of rows(); track row.product.id) {
+                @let product = row.product;
+                <li class="product-catalog__row">
+                    <!-- This grid of image, title and nutrient columns is one action, independent of the two kit buttons. -->
+                    <button type="button" class="product-catalog__body product-catalog__open" (click)="openProduct.emit(product)">
+                        <span class="product-catalog__identity">
+                            <fd-product-thumbnail [item]="row.item" />
+                            <span class="product-catalog__text">
+                                <strong class="product-catalog__name">{{ product.name }}</strong>
+                                <span
+                                    class="product-catalog__detail fd-ui-meta-text"
+                                    [class.product-catalog__detail--brand]="product.brand"
+                                >
+                                    <fd-ui-icon
+                                        name="person"
+                                        size="sm"
+                                        aria-hidden="true"
+                                        [style.display]="product.isOwnedByCurrentUser ? null : 'none'"
+                                    />
+                                    {{ row.detail || (row.detailKey | translate) }}
+                                </span>
+                            </span>
+                        </span>
+
+                        <span class="product-catalog__calories">
+                            <strong class="product-catalog__calories-value">{{ row.calories ?? '—' }}</strong>
+                            <span class="product-catalog__kcal">&nbsp;{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+                            <span class="product-catalog__basis fd-ui-text-muted" [class.product-catalog__basis--piece]="row.perPiece">
+                                / {{ row.amount }} {{ `GENERAL.UNITS.${product.baseUnit}` | translate }}
+                            </span>
+                        </span>
+
+                        <span class="product-catalog__nutrients">
+                            @for (nutrient of row.nutrients; track nutrient.field) {
+                                <span class="product-catalog__nutrient" [class.product-catalog__fiber]="nutrient.field === 'fiberPerBase'">
+                                    <span class="fd-visually-hidden-focusable">{{ `NUTRIENTS.${nutrient.label}` | translate }}</span>
+                                    <b class="product-catalog__short" aria-hidden="true" [style.color]="nutrient.color">
+                                        {{ `NUTRITION_EDITOR.${nutrient.label}` | translate }}
+                                    </b>
+                                    {{ nutrient.value ?? '—' }}
+                                    <span class="product-catalog__grams fd-ui-text-muted" [hidden]="nutrient.value === null">{{
+                                        'GENERAL.UNITS.G' | translate
+                                    }}</span>
+                                </span>
+                            }
+                        </span>
+                    </button>
+                    <fd-ui-button
+                        class="product-catalog__favorite fd-favorite-button"
+                        variant="secondary"
+                        fill="text"
+                        [class.fd-favorite-button--active]="product.isFavorite"
+                        [icon]="product.isFavorite ? 'star' : 'star_border'"
+                        [fdUiHint]="row.favoriteLabel | translate"
+                        [ariaLabel]="`${(row.favoriteLabel | translate)}, ${product.name}`"
+                        [ariaPressed]="!!product.isFavorite"
+                        [loading]="row.saving"
+                        (click)="favoriteToggle.emit(product)"
+                    />
+                    <fd-ui-button
+                        class="product-catalog__add"
+                        appearance="card-action"
+                        icon="add"
+                        ariaHasPopup="dialog"
+                        [fdUiHint]="'PRODUCT_CARD.ADD_TO_MEAL' | translate"
+                        [ariaLabel]="`${('PRODUCT_CARD.ADD_TO_MEAL' | translate)}, ${product.name}`"
+                        (click)="addToMeal.emit(product)"
+                    />
+                </li>
+            }
+        </ul>
+    }
+</fd-ui-card>

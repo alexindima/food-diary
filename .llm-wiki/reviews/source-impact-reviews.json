@@ -89,14 +89,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "448d4db1953d3b206a7055ffd969eea1ea06d1f49568c7bf81d30bbe2b3deb6a",
-          "reviewReason": "The generated Angular recipes client supports the optional includeDraft parameter. Diary and plan use the active version and the editor requests its draft. The frontend boundaries and development commands stay current."
+          "sha256": "da95329944d654cc07ea3e416eb20cd015d2d311d348f0799d1159b5deb49636",
+          "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
+          "sha256": "81a18bd78704cc36f50edb9d65915cb9d3b7d451031d82d275652d7eaf75b45f",
+          "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The generated Angular recipes client supports the optional includeDraft parameter. Diary and plan use the active version and the editor requests its draft. The frontend boundaries and development commands stay current.",
+      "reason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate.",
       "baseRef": "HEAD",
-      "gitHead": "0d5db599307ccbb989aa7ed8ae0a0b11447e4d29",
-      "reviewedAtUtc": "2026-12-30T02:51:05.6165887Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:32:04.8199433Z"
     },
     {
       "pageId": "module.mail-services",
@@ -212,6 +217,11 @@
       "pageSha256": "196c55b777c88d8d8f3f1eb9014ea5e6284a7c73368b2df80d55865d11f8b75e",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "aca260edbfc306e4e695c40d01874b6ab217dfa0abb042a42f554bea13ac9511",
+          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
+        },
+        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "5ac96bc58d73d2e97f020ba4bf1ae44c317613f15385867f9e1834371408d041",
           "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
@@ -222,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
+      "reason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed.",
       "baseRef": "HEAD",
-      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
-      "reviewedAtUtc": "2026-12-30T01:12:28.8379909Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:41:06.8961208Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -234,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "6858f4e932ed32efc1063edae539c42aa041d42acaa3e3a0e8a2f3b574e2ca91",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "fa93492b9b9c215c9af8bfdbdc95cd67849260873f69ff1c394258a06b842df5",
+          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "cb67431c20aa537cf527e358a761a708bfaf671e82cef4d71f0c7eba801d14c2",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "d9b027418a946ee317fbb41b0e3457667519579e5d12aa1fc2d86b16986b5929",
+          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:04.8531443Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:41:10.5336991Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -313,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "83016250906710976ce257ba71bfebda32c5154fb709c7d3269137f9419b9dc2",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "0aa18b400588ee54bd9eab62e54f380ed69418875bf1d32bd939b08517263365",
+          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -322,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:06.3209343Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:41:07.6349777Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -395,15 +405,20 @@
       "pageSha256": "1a2f8d0bc9769bfa773c52687d9483e34347428eaa3c8e5b2cfc45dc342c66a4",
       "sources": [
         {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "d9b027418a946ee317fbb41b0e3457667519579e5d12aa1fc2d86b16986b5929",
+          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
+        },
+        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "1fe666f16c6c71282030ad0db2965d7baf44175f6864bc5de35dac0b08bdb959",
-          "reviewReason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed."
+          "sha256": "5cabf6de17321c0d5d00e4ecc8c7728b3e9bfc5909f55d0003691c50258cd6a9",
+          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
         }
       ],
-      "reason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed.",
+      "reason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed.",
       "baseRef": "HEAD",
       "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:40:17.7771371Z"
+      "reviewedAtUtc": "2026-12-30T04:41:08.5176182Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -458,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "173e1ecdd5b7f2bcc707ae5de06b57ea425e7eb82f7823f7ae2c2b7624c7a3ea",
-          "reviewReason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed."
+          "sha256": "317b4562dd5f885d43adc571054af56427f8578a0cabf0c8347db5f1ae7c4789",
+          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
         },
         {
           "path": "docker-compose.yml",
@@ -482,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed.",
+      "reason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed.",
       "baseRef": "HEAD",
       "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:40:18.3832231Z"
+      "reviewedAtUtc": "2026-12-30T04:41:11.0393689Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -494,8 +509,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "186d305616edf7b5c7e5a15a57375655cde01798bac4fc816714428607b4280f",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "e0c95178697ad4ccf6afc8f73b1cca6d3b0f4e00902ef28dbac56b6e5cb7d1d4",
+          "reviewReason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -503,10 +518,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:08.4994328Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:41:12.3968570Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -592,20 +607,25 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "5f09d179dda381f1034dc3bf1ba14f11c0b1a12cd33ae8f7d042f75f32c26633",
-          "reviewReason": "The recipes GET by id accepts optional includeDraft defaulting to true. Existing callers retain their previous response. Both snapshots and the scoped SDK capture the additive option. The contract workflow remains applicable."
+          "sha256": "679c1ade6f5d232697c16d5b9cfcb471b20cf0b4e86d42a62f0768eb75cf851b",
+          "reviewReason": "The product overview adds optional query filters and two optional nullable amounts to ProductHttpResponse. Existing clients can omit the filters and ignore the additional values. The reviewed compatibility checks and baseline procedure still apply."
         }
       ],
-      "reason": "The recipes GET by id accepts optional includeDraft defaulting to true. Existing callers retain their previous response. Both snapshots and the scoped SDK capture the additive option. The contract workflow remains applicable.",
+      "reason": "The product overview adds optional query filters and two optional nullable amounts to ProductHttpResponse. Existing clients can omit the filters and ignore the additional values. The reviewed compatibility checks and baseline procedure still apply.",
       "baseRef": "HEAD",
-      "gitHead": "0d5db599307ccbb989aa7ed8ae0a0b11447e4d29",
-      "reviewedAtUtc": "2026-12-30T02:51:07.5110997Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:32:29.4785443Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
       "pagePath": ".llm-wiki/workflows/architecture-health-review.md",
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
+        {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "aca260edbfc306e4e695c40d01874b6ab217dfa0abb042a42f554bea13ac9511",
+          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
+        },
         {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "e06f7fda483b1778045c087e78f96d8bdbd66e6d444744e06148c743526e75e2",
@@ -617,10 +637,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
+      "reason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed.",
       "baseRef": "HEAD",
-      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
-      "reviewedAtUtc": "2026-12-30T01:12:30.8735015Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:41:09.1148770Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1529,8 +1549,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "186d305616edf7b5c7e5a15a57375655cde01798bac4fc816714428607b4280f",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "e0c95178697ad4ccf6afc8f73b1cca6d3b0f4e00902ef28dbac56b6e5cb7d1d4",
+          "reviewReason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1553,10 +1573,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:11.9337981Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:41:13.0093663Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1762,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "173e1ecdd5b7f2bcc707ae5de06b57ea425e7eb82f7823f7ae2c2b7624c7a3ea",
-          "reviewReason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed."
+          "sha256": "317b4562dd5f885d43adc571054af56427f8578a0cabf0c8347db5f1ae7c4789",
+          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1776,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed.",
+      "reason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed.",
       "baseRef": "HEAD",
       "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:40:19.0484441Z"
+      "reviewedAtUtc": "2026-12-30T04:41:11.6787656Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2060,8 +2080,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "186d305616edf7b5c7e5a15a57375655cde01798bac4fc816714428607b4280f",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "e0c95178697ad4ccf6afc8f73b1cca6d3b0f4e00902ef28dbac56b6e5cb7d1d4",
+          "reviewReason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply."
         },
         {
           "path": "AGENTS.md",
@@ -2069,10 +2089,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:09.7962369Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:41:13.5014377Z"
     },
     {
       "pageId": "workflow.evals",

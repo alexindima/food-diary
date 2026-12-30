@@ -29,6 +29,8 @@ public sealed record ProductHttpResponse(
     bool IsFavorite,
     Guid? FavoriteProductId) {
     public int MeasurementRevision { get; init; }
+    public double? LastPortionAmount { get; init; }
+    public double? PreferredPortionAmount { get; init; }
     public int? UsdaFdcId { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public string? Revision { get; init; }

@@ -45,6 +45,7 @@ import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../shared/platform/browser-window.service';
 import { ViewportService } from '../../shared/platform/viewport.service';
+import { NutritionDataInvalidationService } from '../../shared/state/nutrition-data-invalidation.service';
 import { QuickMealService } from '../meals/contracts/quick-meal';
 import { USDA_PRODUCT_LINK } from '../usda/contracts/usda-product-link';
 import { FavoriteProductService } from './api/favorite-product.service';
@@ -75,7 +76,7 @@ const PAGE_SIZE = 10;
 const REQUESTED_PAGE = 5;
 const LAST_AVAILABLE_PAGE = 2;
 const CATALOG_ITEM = makeProduct('olive-oil', 'Olive oil');
-const RECENT_ITEM = makeProduct('peanut-butter', 'Peanut butter');
+const RECENT_ITEM = { ...makeProduct('peanut-butter', 'Peanut butter'), lastPortionAmount: 75 };
 const COFFEE_ITEM = makeProduct('filter-coffee', 'Filter coffee');
 const SCANNED_BARCODE = '4006381333931';
 const FILTER_MIN_CALORIES = 40;
@@ -193,7 +194,16 @@ function boundaryProviders(addToMeal: QuickMealService['addProduct']): Provider[
     return [
         { provide: APP_SEARCH_DEBOUNCE_MS, useValue: 0 },
         { provide: ViewportService, useValue: { isMobile: signal(false) } },
-        { provide: QuickMealService, useValue: { addProduct: addToMeal } },
+        {
+            provide: QuickMealService,
+            useValue: {
+                addProduct: addToMeal,
+                addProductWithUndo: (product: Product, amount: number): boolean => {
+                    addToMeal(product, amount);
+                    return true;
+                },
+            },
+        },
         { provide: USDA_PRODUCT_LINK, useValue: { getFoodDetail: vi.fn(), linkProduct: vi.fn(), unlinkProduct: vi.fn() } },
     ];
 }
@@ -296,14 +306,14 @@ describe('Routed product catalog state', () => {
         const { products } = configureCatalog();
         const harness = await RouterTestingHarness.create('/products?search=olive&onlyMine=true&campaign=summer');
         const router = TestBed.inject(Router);
-        await waitForCatalogAsync(harness, 'PRODUCT_LIST.SEARCH_RESULTS');
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
         const host = catalogRoot(harness);
         expect(searchInput(harness).value).toBe('olive');
-        expect(host.querySelector('.active-filters__chip')).not.toBeNull();
+        expect(host.querySelector('button[value="mine"][aria-checked="true"]')).toBeInstanceOf(HTMLButtonElement);
         expect(host.textContent).not.toContain(RECENT_ITEM.name);
         expect(requiredItem(products.queryOverview.mock.calls, 0)[0].includePublic).toBe(false);
 
-        button(host, '.active-filters__reset button').click();
+        button(host, 'button[value="all"]').click();
         await vi.waitFor(() => {
             expect(router.parseUrl(router.url).queryParams).toEqual({ search: 'olive', campaign: 'summer' });
         });
@@ -315,7 +325,7 @@ describe('Routed product catalog state', () => {
 
         expect(searchInput(harness).value).toBe('');
         expect(host.querySelector('.active-filters__chip')).toBeNull();
-        expect(host.textContent).toContain('PRODUCT_LIST.ALL_PRODUCTS');
+        expect(host.querySelector('button[value="all"][aria-checked="true"]')).toBeInstanceOf(HTMLButtonElement);
         expect(products.queryOverview.mock.lastCall?.[0].includePublic).toBe(true);
     });
 
@@ -376,15 +386,18 @@ describe('Routed catalog pagination', () => {
 });
 
 describe('Routed catalog quick meal actions', () => {
-    it('adds a recent product to the meal draft from its separate add action', async () => {
+    it('repeats the last measured portion without a second confirmation', async () => {
         const { addToMeal, openDialog } = configureCatalog();
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
-        expect(host.querySelector('.recent-products__open')?.textContent).toContain(RECENT_ITEM.name);
+        expect(host.querySelector('.recent-products__item')?.textContent).toContain(RECENT_ITEM.name);
 
-        button(host, '.recent-products__item fd-ui-button button').click();
+        button(host, '.recent-products__item').click();
 
-        expect(addToMeal).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: RECENT_ITEM.id, name: RECENT_ITEM.name }));
+        expect(addToMeal).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ id: RECENT_ITEM.id, name: RECENT_ITEM.name }),
+            RECENT_ITEM.lastPortionAmount,
+        );
         expect(openDialog).not.toHaveBeenCalled();
     });
 });
@@ -405,7 +418,7 @@ describe('Routed catalog advanced filters', () => {
             throw new Error('Product filters dialog did not open');
         }
         button(dialog, 'button[aria-label="PRODUCT_MANAGE.PRODUCT_TYPE_OPTIONS.FRUIT"]').click();
-        dialogButton(dialog, 'PRODUCT_LIST.FILTER_MY_PRODUCTS').click();
+        expect(dialog.textContent).not.toContain('PRODUCT_LIST.FILTER_MY_PRODUCTS');
         dialogButton(dialog, 'PRODUCT_LIST.FILTER_IMAGE_WITH').click();
         setFilterNumber(dialog, 'PRODUCT_LIST.FILTER_CALORIES_FROM', FILTER_MAX_CALORIES);
         setFilterNumber(dialog, 'PRODUCT_LIST.FILTER_CALORIES_TO', FILTER_MIN_CALORIES);
@@ -421,7 +434,6 @@ describe('Routed catalog advanced filters', () => {
             expect(router.parseUrl(router.url).queryParams).toEqual({
                 search: 'olive',
                 campaign: 'summer',
-                onlyMine: 'true',
                 types: ProductType.Fruit,
                 caloriesFrom: String(FILTER_MIN_CALORIES),
                 caloriesTo: String(FILTER_MAX_CALORIES),
@@ -484,9 +496,7 @@ describe('Routed catalog filter ownership', () => {
         expect(router.parseUrl(router.url).queryParams).toEqual(filters);
         expect(products.query).not.toHaveBeenCalled();
 
-        const changed = openCatalogFilters(harness);
-        dialogButton(changed, 'PRODUCT_LIST.FILTER_MY_PRODUCTS').click();
-        dialogButton(changed, 'PRODUCT_LIST.FILTER_APPLY_BUTTON').click();
+        button(catalogRoot(harness), 'button[value="mine"]').click();
         await vi.waitFor(() => {
             expect(router.parseUrl(router.url).queryParams).toEqual({ ...filters, onlyMine: 'true' });
             expect(products.query).toHaveBeenCalledExactlyOnceWith(
@@ -521,7 +531,7 @@ function openCatalogFilters(harness: RouterTestingHarness): HTMLElement {
 }
 
 function favoriteCount(host: HTMLElement): string | undefined {
-    return host.querySelector('.product-list__favorites-trigger .fd-ui-button__label')?.textContent.trim();
+    return host.querySelector('button[value="favorites"]')?.textContent.trim().split(' ').at(-1);
 }
 
 function setFilterNumber(dialog: HTMLElement, label: string, value: number): void {
@@ -590,8 +600,8 @@ describe('Routed catalog favorite removal', () => {
         removeFavorite.mockReturnValueOnce(request).mockReturnValueOnce(of(void 0));
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
-        const remove = button(host, 'button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]');
-        const count = button(host, '.product-list__favorites-trigger button');
+        const remove = button(host, 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]');
+        const count = button(host, 'button[value="favorites"]');
 
         remove.click();
         harness.detectChanges();
@@ -608,7 +618,7 @@ describe('Routed catalog favorite removal', () => {
         expect(removeFavorite).toHaveBeenCalledTimes(2);
         expect(removeFavorite).toHaveBeenLastCalledWith(favoriteId);
         expect(lookupFavorites).not.toHaveBeenCalled();
-        expect(host.querySelector('button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toBeNull();
+        expect(host.querySelector('button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toBeNull();
         expect(count.textContent).toContain('0');
         expect(host.textContent).toContain(COFFEE_ITEM.name);
     });
@@ -642,12 +652,12 @@ describe('Routed catalog stale and pending favorite state', () => {
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
 
-        button(host, 'fd-product-card button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
+        button(host, '.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
         harness.detectChanges();
 
         expect(lookupFavorites).toHaveBeenCalledOnce();
         expect(removeFavorite).not.toHaveBeenCalled();
-        expect(host.querySelectorAll('fd-product-card button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toHaveLength(1);
+        expect(host.querySelectorAll('.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toHaveLength(1);
         expect(favoriteCount(host)).toBe('1');
         expect(showError).not.toHaveBeenCalled();
     });
@@ -672,7 +682,7 @@ describe('Routed catalog stale and pending favorite state', () => {
         removeFavorite.mockReturnValueOnce(request);
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
-        const star = button(host, 'button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]');
+        const star = button(host, 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]');
 
         star.click();
         star.click();
@@ -683,7 +693,7 @@ describe('Routed catalog stale and pending favorite state', () => {
         request.complete();
         harness.detectChanges();
 
-        expect(host.querySelector('button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toBeNull();
+        expect(host.querySelector('button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toBeNull();
         expect(favoriteCount(host)).toBe('0');
     });
 });
@@ -743,7 +753,7 @@ describe('Rendered catalog favorites picker', () => {
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
         const picker = openFavoritesPicker(harness);
-        const removeSelector = 'button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]';
+        const removeSelector = 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]';
 
         button(picker, removeSelector).click();
         TestBed.tick();
@@ -876,7 +886,7 @@ describe('Catalog favorites search and removal', () => {
         if (!(input instanceof HTMLInputElement)) {
             throw new Error('Expected a real favorites search input');
         }
-        const remove = button(picker, 'fd-favorite-product-row button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]');
+        const remove = button(picker, 'fd-favorite-product-row button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]');
         expect(remove.disabled).toBe(false);
         expect(picker.textContent).toContain(favorite.productName);
         vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
@@ -930,7 +940,7 @@ describe('Catalog favorite count freshness', () => {
             of({ allProducts: page([CATALOG_ITEM]), recentItems: [RECENT_ITEM], favoriteItems: [], favoriteTotalCount: 2 }),
         );
 
-        button(host, '.recent-products__open').click();
+        button(host, '.product-catalog__open').click();
         await vi.dynamicImportSettled();
         await vi.waitFor(() => {
             harness.detectChanges();
@@ -953,7 +963,7 @@ describe('Catalog favorite load recovery', () => {
         readFavorites.mockReturnValueOnce(throwError(() => new Error('Favorites temporarily unavailable')));
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
-        const detailButton = button(host, '.recent-products__open');
+        const detailButton = button(host, '.product-catalog__open');
 
         detailButton.click();
         await vi.dynamicImportSettled();
@@ -1050,7 +1060,7 @@ describe('Catalog favorite row presentation', () => {
         expect(row.querySelector('.favorite-row__media fd-ui-icon')).not.toBeNull();
         expect(row.querySelector('strong')?.textContent.trim()).toBe('Pantry oil');
 
-        button(picker, 'button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
+        button(picker, 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
         TestBed.tick();
         dialogButton(picker, 'PRODUCT_FAVORITES.UNDO').click();
         TestBed.tick();
@@ -1097,7 +1107,7 @@ describe('Catalog favorite undo pagination', () => {
         expect(readFavorites).toHaveBeenLastCalledWith(2, PAGE_SIZE, '');
         expect(picker.querySelector('fd-favorite-product-row strong')?.textContent.trim()).toBe(firstOnSecondPage.productName);
 
-        button(picker, 'button[aria-label="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
+        button(picker, 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
         TestBed.tick();
         expect(removeFavorite).toHaveBeenCalledExactlyOnceWith(originalId);
         dialogButton(picker, 'PRODUCT_FAVORITES.UNDO').click();
@@ -1312,10 +1322,10 @@ describe('Retried catalog search and filter navigation', () => {
         const router = TestBed.inject(Router);
         await waitForCatalogAsync(harness, CATALOG_ITEM.name);
 
-        button(catalogRoot(harness), '.active-filters__reset button').click();
+        button(catalogRoot(harness), 'button[value="all"]').click();
         await waitForCatalogNavigationErrorAsync(harness);
         expect(router.parseUrl(router.url).queryParams).toEqual({ onlyMine: 'true', campaign: 'summer' });
-        expect(catalogRoot(harness).querySelector('.active-filters__chip')).not.toBeNull();
+        expect(catalogRoot(harness).querySelector('button[value="mine"][aria-checked="true"]')).toBeInstanceOf(HTMLButtonElement);
         expect(products.query).not.toHaveBeenCalled();
 
         button(catalogRoot(harness), 'fd-error-state button').click();
@@ -1327,7 +1337,7 @@ describe('Retried catalog search and filter navigation', () => {
             expect.objectContaining({ includePublic: false }),
         );
 
-        button(catalogRoot(harness), '.active-filters__reset button').click();
+        button(catalogRoot(harness), 'button[value="all"]').click();
         await waitForCatalogAsync(harness, RECENT_ITEM.name);
         expect(router.parseUrl(router.url).queryParams).toEqual({ campaign: 'summer' });
         expect(catalogRoot(harness).querySelector('.active-filters__chip')).toBeNull();
@@ -1401,7 +1411,7 @@ describe('Catalog deletion and route ownership', () => {
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
 
-        button(host, '.recent-products__open').click();
+        button(host, '.product-catalog__open').click();
         await vi.dynamicImportSettled();
         await vi.waitFor(() => {
             expect(showError).toHaveBeenCalledExactlyOnceWith('PRODUCT_LIST.DELETE_ERROR');
@@ -1413,7 +1423,7 @@ describe('Catalog deletion and route ownership', () => {
         products.queryOverview.mockReturnValueOnce(
             of({ allProducts: page([COFFEE_ITEM]), recentItems: [], favoriteItems: [], favoriteTotalCount: 0 }),
         );
-        button(host, '.recent-products__open').click();
+        button(host, '.product-catalog__open').click();
         await vi.dynamicImportSettled();
         await waitForCatalogAsync(harness, COFFEE_ITEM.name);
 
@@ -1428,7 +1438,7 @@ describe('Catalog deletion and route ownership', () => {
         products.deleteById.mockReturnValueOnce(deletion);
         openDialog.mockReturnValueOnce({ afterClosed: () => of(new ProductDetailActionResult(RECENT_ITEM.id, 'Delete')) });
         const harness = await RouterTestingHarness.create('/products');
-        button(catalogRoot(harness), '.recent-products__open').click();
+        button(catalogRoot(harness), '.product-catalog__open').click();
         await vi.dynamicImportSettled();
         await vi.waitFor(() => {
             expect(products.deleteById).toHaveBeenCalledExactlyOnceWith(RECENT_ITEM.id);
@@ -1451,7 +1461,7 @@ describe('Catalog deletion and route ownership', () => {
         products.queryOverview.mockReturnValueOnce(
             of({ allProducts: page([COFFEE_ITEM]), recentItems: [], favoriteItems: [], favoriteTotalCount: 0 }),
         );
-        button(catalogRoot(harness), '.recent-products__open').click();
+        button(catalogRoot(harness), '.product-catalog__open').click();
         await vi.waitFor(() => {
             expect(deletion.observed).toBe(true);
         });
@@ -1471,7 +1481,7 @@ it('ignores a deletion failure delivered while the router leaves the catalog', a
     openDialog.mockReturnValueOnce({ afterClosed: () => of(new ProductDetailActionResult(RECENT_ITEM.id, 'Delete')) });
     const harness = await RouterTestingHarness.create('/products');
     const catalog = catalogRoot(harness);
-    button(catalog, '.recent-products__open').click();
+    button(catalog, '.product-catalog__open').click();
     await vi.waitFor(() => {
         expect(products.deleteById).toHaveBeenCalledExactlyOnceWith(RECENT_ITEM.id);
         expect(deletion.observed).toBe(true);
@@ -1503,8 +1513,8 @@ describe('Creating a product from the catalog', () => {
         {
             empty: false,
             source: 'header',
-            selector: 'button[aria-label="PRODUCT_LIST.ADD_PRODUCT_BUTTON"]',
-            label: 'PRODUCT_LIST.ADD_PRODUCT_BUTTON',
+            selector: '[data-tour-id="product-list-actions"] button',
+            label: 'PRODUCT_LIST.CREATE_PRODUCT',
         },
         {
             empty: true,
@@ -1542,7 +1552,80 @@ describe('Creating a product from the catalog', () => {
     });
 });
 
+describe('Catalog scope and repeat portions', () => {
+    it('refreshes favorites when an earlier add finishes after the user switches tabs', async () => {
+        const { products, addFavorite } = configureCatalog();
+        const pending = new Subject<FavoriteProduct>();
+        addFavorite.mockReturnValue(pending);
+        const harness = await RouterTestingHarness.create('/products');
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
+        button(catalogRoot(harness), '.product-catalog__favorite button').click();
+        products.queryOverview.mockReturnValueOnce(
+            of({
+                allProducts: page([COFFEE_ITEM]),
+                favoriteItems: [],
+                recentItems: [],
+                favoriteTotalCount: 1,
+            }),
+        );
+        button(catalogRoot(harness), 'button[value="favorites"]').click();
+        await waitForCatalogAsync(harness, COFFEE_ITEM.name);
+        pending.next(favoriteFor(CATALOG_ITEM));
+        pending.complete();
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
+        expect(products.queryOverview.mock.lastCall?.[0].favoritesOnly).toBe(true);
+    });
+
+    it('keeps the search while switching from saved to personal products without external results', async () => {
+        const { products, lookup } = configureCatalog();
+        const harness = await RouterTestingHarness.create('/products?search=oat&favoritesOnly=true');
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
+        expect(products.queryOverview.mock.lastCall?.[0]).toMatchObject({
+            favoritesOnly: true,
+            repeatPortionsOnly: true,
+            filters: { search: 'oat' },
+        });
+        button(catalogRoot(harness), 'button[value="mine"]').click();
+        await vi.waitFor(() => {
+            expect(products.query).toHaveBeenCalledOnce();
+        });
+        const router = TestBed.inject(Router);
+        expect(router.parseUrl(router.url).queryParams).toEqual({ search: 'oat', onlyMine: 'true' });
+        await harness.navigateByUrl('/products?search=oat&hasImage=true');
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
+        expect(lookup).not.toHaveBeenCalled();
+    });
+
+    it('refreshes the portion history after saving a meal on the open catalog', async () => {
+        const { products } = configureCatalog();
+        const harness = await RouterTestingHarness.create('/products');
+        await waitForCatalogAsync(harness, RECENT_ITEM.name);
+        products.queryOverview.mockReturnValueOnce(
+            of({
+                allProducts: page([CATALOG_ITEM]),
+                recentItems: [{ ...RECENT_ITEM, name: 'Fresh serving' }],
+                favoriteTotalCount: 0,
+                favoriteItems: [],
+            }),
+        );
+        TestBed.inject(NutritionDataInvalidationService).reportMealMutation();
+        await waitForCatalogAsync(harness, 'Fresh serving');
+        expect(catalogRoot(harness).textContent).not.toContain(RECENT_ITEM.name);
+    });
+});
+
 describe('Catalog external suggestions', () => {
+    it('does not show an empty state alongside external results', async () => {
+        const { products, lookup } = configureCatalog();
+        products.queryOverview.mockReturnValueOnce(
+            of({ allProducts: page([]), recentItems: [], favoriteItems: [], favoriteTotalCount: 0 }),
+        );
+        lookup.mockReturnValue(of([{ barcode: SCANNED_BARCODE, name: 'Oat flakes' }]));
+        const harness = await RouterTestingHarness.create('/products?search=oat');
+        await waitForCatalogAsync(harness, 'Oat flakes');
+        expect(catalogRoot(harness).querySelector('fd-product-list-empty-state')).toBeNull();
+    });
+
     it('keeps the same external query mounted while the catalog changes page', async () => {
         const { products, lookup } = configureCatalog();
         const suggestion = { barcode: SCANNED_BARCODE, name: 'Oat flakes' };
@@ -1612,7 +1695,7 @@ describe('Product dialog actions', () => {
         const close = vi.fn<() => void>();
         openDialog.mockReturnValueOnce({ afterClosed: () => closed, close });
         const harness = await RouterTestingHarness.create('/products');
-        button(catalogRoot(harness), '.recent-products__open').click();
+        button(catalogRoot(harness), '.product-catalog__open').click();
         await vi.waitFor(() => {
             expect(openDialog).toHaveBeenCalledOnce();
             expect(closed.observed).toBe(true);
@@ -1632,7 +1715,7 @@ describe('Product dialog actions', () => {
     it('abandons an open request when the catalog is destroyed before the detail component loads', async () => {
         const { openDialog, navigateToEdit } = configureCatalog();
         const harness = await RouterTestingHarness.create('/products');
-        button(catalogRoot(harness), '.recent-products__open').click();
+        button(catalogRoot(harness), '.product-catalog__open').click();
         harness.fixture.destroy();
         await import('./components/detail/product-detail/product-detail');
         await waitForAsyncTasksAsync();
@@ -1668,10 +1751,10 @@ describe('Catalog product gallery details', () => {
             visibility: ProductVisibility.Public,
         };
         products.queryOverview.mockReturnValueOnce(
-            of({ allProducts: page([]), recentItems: [product], favoriteItems: [], favoriteTotalCount: 0 }),
+            of({ allProducts: page([product]), recentItems: [product], favoriteItems: [], favoriteTotalCount: 0 }),
         );
         const harness = await RouterTestingHarness.create('/products');
-        button(catalogRoot(harness), '.recent-products__open').click();
+        button(catalogRoot(harness), '.product-catalog__open').click();
         const detail = await vi.waitFor(() => {
             const opened = document.querySelector('fd-product-detail');
             if (!(opened instanceof HTMLElement)) {
@@ -1708,10 +1791,10 @@ describe('Product catalog owned dialogs on route departure', () => {
     it('closes the current product details and leaves an independent dialog open', async () => {
         const { navigateToEdit } = configureRealCatalogDialogs();
         const harness = await RouterTestingHarness.create('/products');
-        button(catalogRoot(harness), '.recent-products__open').click();
+        button(catalogRoot(harness), '.product-catalog__open').click();
         const detail = await vi.waitFor(() => {
             const opened = document.querySelector('fd-product-detail');
-            expect(opened?.querySelector('h2')?.textContent).toContain(RECENT_ITEM.name);
+            expect(opened?.querySelector('h2')?.textContent).toContain(CATALOG_ITEM.name);
             return opened;
         });
         const independent = TestBed.inject(FdUiDialogService).open(IndependentDialogComponent, { closeOnNavigation: false });

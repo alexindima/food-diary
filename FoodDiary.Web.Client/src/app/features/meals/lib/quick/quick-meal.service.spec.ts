@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +11,7 @@ import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '.
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
 import { MEAL_FEEDBACK_TOAST_KEY } from '../../../../shared/notifications/meal-feedback.config';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { MealService } from '../../api/meal.service';
@@ -94,6 +95,7 @@ beforeEach(() => {
                 provide: TranslateService,
                 useValue: {
                     instant: vi.fn((key: string) => key),
+                    getCurrentLang: (): string => 'en',
                 },
             },
         ],
@@ -182,6 +184,81 @@ describe('QuickMealService preview translations', () => {
         service.removeItem('product-product-1');
         service.syncPreview([product], [recipe], initial);
         expect(service.items()).toEqual([expect.objectContaining({ recipe })]);
+    });
+});
+
+describe('QuickMealService portion undo', () => {
+    const dismiss = vi.fn();
+    let toast: FdUiToastRef;
+
+    beforeEach(() => {
+        dismiss.mockClear();
+        toast = new FdUiToastRef(dismiss);
+        toastService.success.mockReturnValue(toast);
+    });
+
+    it('undoes just the latest merged portion, even when rapid taps share a toast', () => {
+        service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
+        service.addProductWithUndo(product, DEFAULT_PORTION_AMOUNT);
+        expect(toastService.success).toHaveBeenLastCalledWith(
+            'PRODUCT_LIST.PORTION_ADDED',
+            expect.objectContaining({ key: 'quick-meal-portion', action: 'PRODUCT_LIST.PORTION_UNDO' }),
+        );
+        expect(service.items()[0]?.amount).toBe(CUSTOM_PRODUCT_AMOUNT + DEFAULT_PORTION_AMOUNT);
+        toast.notifyAction();
+        expect(service.items()[0]?.amount).toBe(CUSTOM_PRODUCT_AMOUNT);
+    });
+
+    it('removes only the newly added product and keeps the draft details', () => {
+        service.addRecipe(recipe);
+        service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
+        service.updateDetails({ comment: 'Latest note' });
+        toast.notifyAction();
+        expect(service.items()).toEqual([expect.objectContaining({ recipe })]);
+        expect(service.details().comment).toBe('Latest note');
+    });
+
+    it('cannot replace a subsequent edit with an earlier draft', () => {
+        service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
+        const current = requiredItem(service.items(), 0);
+        service.updateItem(current.key, { ...current, amount: DEFAULT_PORTION_AMOUNT });
+        expect(dismiss).toHaveBeenCalledOnce();
+        toast.notifyAction();
+        expect(service.items()[0]?.amount).toBe(DEFAULT_PORTION_AMOUNT);
+    });
+
+    it('invalidates undo before dispatching a save and never restores a submitted amount', () => {
+        const pending = new Subject<Meal>();
+        mealService.create.mockReturnValueOnce(pending);
+        service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
+        service.saveDraft();
+        expect(dismiss).toHaveBeenCalledOnce();
+        toast.notifyAction();
+        expect(service.items()[0]?.amount).toBe(CUSTOM_PRODUCT_AMOUNT);
+        const next = new FdUiToastRef(dismiss);
+        toastService.success.mockReturnValue(next);
+        service.addProductWithUndo(product, DEFAULT_PORTION_AMOUNT);
+        pending.next(createdMeal);
+        next.notifyAction();
+        expect(service.items()[0]?.amount).toBe(DEFAULT_PORTION_AMOUNT);
+    });
+
+    it('cannot restore another user’s portions after a session change', () => {
+        service.addProduct(product);
+        service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
+        sessionEvents.notifySessionEnded();
+        toast.notifyAction();
+        expect(service.items()).toEqual([]);
+    });
+
+    it('never silently replaces an invalid or overflowing amount with the default portion', () => {
+        expect(service.addProductWithUndo(product, Number.NaN)).toBe(false);
+        expect(service.addProductWithUndo(product, 0)).toBe(false);
+        expect(service.items()).toEqual([]);
+        expect(service.addProductWithUndo(product, MAXIMUM_CONSUMED_QUANTITY)).toBe(true);
+        expect(service.addProductWithUndo(product, 1)).toBe(false);
+        expect(service.items()[0]?.amount).toBe(MAXIMUM_CONSUMED_QUANTITY);
+        expect(toastService.error).toHaveBeenLastCalledWith('MEAL_MANAGE.MAX_AMOUNT_ERROR');
     });
 });
 

@@ -13,4 +13,6 @@ public sealed record GetProductsOverviewHttpQuery(
     [MaxLength(PresentationQueryLimits.MaximumCsvFilterLength)] string? ProductTypes = null,
     [OpenApiNumericRange(0)] double? CaloriesFrom = null,
     [OpenApiNumericRange(0)] double? CaloriesTo = null,
-    bool? HasImage = null);
+    bool? HasImage = null,
+    bool FavoritesOnly = false,
+    bool RepeatPortionsOnly = false);

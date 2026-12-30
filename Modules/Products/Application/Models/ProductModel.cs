@@ -33,6 +33,8 @@ public sealed record ProductModel(
     bool IsFavorite,
     Guid? FavoriteProductId) {
     public int MeasurementRevision { get; init; }
+    public double? LastPortionAmount { get; init; }
+    public double? PreferredPortionAmount { get; init; }
     public IReadOnlyList<ProductImageModel> Images { get; init; } = [];
     public string? UsdaEnglishName { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }

@@ -30,6 +30,9 @@ export type Product = {
     baseUnit: MeasurementUnit;
     baseAmount: number;
     defaultPortionAmount: number;
+    /** Quantities in baseUnit, when the overview can safely reuse the measurement. */
+    lastPortionAmount?: number | null;
+    preferredPortionAmount?: number | null;
     caloriesPerBase: number;
     proteinsPerBase: number;
     fatsPerBase: number;

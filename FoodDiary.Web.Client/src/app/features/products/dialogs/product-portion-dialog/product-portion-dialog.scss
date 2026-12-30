@@ -1,0 +1,42 @@
+.portion__product {
+    overflow-wrap: anywhere;
+
+    fd-product-thumbnail {
+        flex: none;
+        width: var(--fd-size-control-xxl);
+        height: var(--fd-size-control-xxl);
+        border-radius: var(--fd-radius-md);
+    }
+}
+
+.portion__adjust {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+
+    fd-ui-input {
+        text-align: center;
+    }
+}
+
+.portion__summary {
+    container-type: inline-size;
+    border-radius: var(--fd-radius-md);
+    padding: var(--fd-space-sm);
+    background: var(--fd-bg-surface-muted);
+    text-align: center;
+}
+
+.portion__macros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+
+    dd {
+        margin: 0;
+    }
+
+    @container (width < 20rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
