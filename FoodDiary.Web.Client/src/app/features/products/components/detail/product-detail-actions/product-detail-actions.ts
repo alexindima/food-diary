@@ -11,6 +11,7 @@ import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailActionsComponent {
+    public readonly canChangeVisibility = input(false);
     public readonly canModify = input.required<boolean>();
     public readonly warningMessage = input.required<string | null>();
     public readonly isDuplicateInProgress = input.required<boolean>();

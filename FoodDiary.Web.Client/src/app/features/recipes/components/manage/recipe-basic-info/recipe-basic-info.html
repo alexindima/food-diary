@@ -1,49 +1,54 @@
 @let recipeForm = form(); @let errors = fieldErrors();
 <fd-ui-card class="recipe-basic-info__card">
-    <div class="intro fd-grid fd-gap-md">
-        <div class="recipe-basic-info__image">
-            @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
-                <fd-image-gallery-editor
-                    [tile]="true"
-                    [compact]="true"
-                    [keepPrivate]="true"
-                    [photos]="photos()"
-                    [cover]="photos()[0] ?? null"
-                    (photosChange)="setPhotos($event)"
-                    (coverChange)="setCover($event)"
-                    (uploadingChange)="photosUploading.emit($event)"
-                />
-            }
+    <div class="fd-stack fd-gap-md">
+        <div class="intro__heading fd-row fd-gap-xs">
+            <fd-ui-icon name="restaurant_menu" size="sm" />
+            <h2 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.EDITOR.MAIN' | translate }}</h2>
+            <span class="photo-count fd-ui-body-sm fd-ui-text-muted" aria-live="polite" aria-atomic="true">{{
+                'RECIPE_MANAGE.EDITOR.PHOTO_COUNT' | translate: { count: photos().length, max: photoLimit }
+            }}</span>
         </div>
-
-        <div class="intro__form fd-grid fd-gap-sm">
+        @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
+            <fd-image-gallery-editor
+                [tile]="true"
+                [strip]="true"
+                [keepPrivate]="true"
+                [photos]="photos()"
+                [cover]="photos()[0] ?? null"
+                (photosChange)="setPhotos($event)"
+                (coverChange)="setCover($event)"
+                (uploadingChange)="photosUploading.emit($event)"
+            />
+        }
+        <div class="intro__form fd-grid fd-gap-md">
             <fd-ui-input
                 class="name"
                 [formField]="recipeForm.name"
                 [label]="'RECIPE_MANAGE.NAME' | translate"
                 [placeholder]="'RECIPE_MANAGE.NAME_PLACEHOLDER' | translate"
                 [error]="errors.name"
-            /><fd-ui-select
+            />
+            <fd-ui-select
                 class="category"
                 [options]="categoryOptions()"
                 [formField]="recipeForm.category"
                 [label]="'RECIPE_MANAGE.CATEGORY' | translate"
             />
-            <div class="time">
-                <fd-ui-input
-                    type="number"
-                    [formField]="recipeForm.prepTime"
-                    [step]="1"
-                    [label]="'RECIPE_MANAGE.EDITOR.PREP_MIN' | translate"
-                    [error]="errors.prepTime"
-                /><fd-ui-input
-                    type="number"
-                    [formField]="recipeForm.cookTime"
-                    [step]="1"
-                    [label]="'RECIPE_MANAGE.EDITOR.COOK_MIN' | translate"
-                    [error]="errors.cookTime"
-                />
-            </div>
+
+            <fd-ui-input
+                type="number"
+                [formField]="recipeForm.prepTime"
+                [step]="1"
+                [label]="'RECIPE_MANAGE.EDITOR.PREP_MIN' | translate"
+                [error]="errors.prepTime"
+            />
+            <fd-ui-input
+                type="number"
+                [formField]="recipeForm.cookTime"
+                [step]="1"
+                [label]="'RECIPE_MANAGE.EDITOR.COOK_MIN' | translate"
+                [error]="errors.cookTime"
+            />
         </div>
     </div>
     <p class="fd-ui-text-muted fd-ui-body-sm" [hidden]="recipeForm.visibility().value() !== 'Public'">

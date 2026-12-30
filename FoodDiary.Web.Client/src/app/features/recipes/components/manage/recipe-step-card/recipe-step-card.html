@@ -1,5 +1,5 @@
 <div class="recipe-step-card" [class.is-expanded]="isExpanded()">
-    <div class="recipe-step-card__header fd-row fd-justify-between fd-gap-md">
+    <div class="recipe-step-card__header fd-row fd-gap-sm">
         <div class="recipe-step-card__header-left fd-row fd-gap-xs">
             <span class="step-number fd-ui-body-sm" cdkDragHandle aria-hidden="true" [hidden]="isExpanded()">{{ stepIndex() + 1 }}</span>
             <span
@@ -28,6 +28,13 @@
                 </span>
             }
         </div>
+        <span
+            class="photo-count fd-ui-body-sm fd-ui-text-muted"
+            aria-live="polite"
+            aria-atomic="true"
+            [hidden]="!isExpanded() && !photos().length"
+            >{{ 'RECIPE_MANAGE.EDITOR.PHOTO_COUNT' | translate: { count: photos().length, max: photoLimit } }}</span
+        >
         <div class="recipe-step-card__header-actions fd-row fd-gap-xxs">
             <fd-ui-button
                 type="button"
@@ -91,35 +98,33 @@
             <p class="step-error fd-ui-caption" role="alert" [hidden]="!descriptionError()">{{ descriptionError() }}</p>
         </div>
     } @else {
-        <div class="recipe-step-card__content">
-            <div class="recipe-step-card__image">
-                <fd-image-gallery-editor
-                    [keepPrivate]="true"
-                    [tile]="true"
-                    [compact]="true"
-                    [photos]="photos()"
-                    [cover]="photos()[0] ?? null"
-                    (photosChange)="onPhotosChange($event)"
-                    (coverChange)="onCoverChange($event)"
-                    (uploadingChange)="onUploadingChange($event)"
-                />
-            </div>
-            <div class="recipe-step-card__description">
-                <fd-ui-textarea
-                    [fdUiFocusWhen]="focusDescription()"
-                    [value]="step().description.value"
-                    [maxLength]="descriptionMaxLength"
-                    [rows]="3"
-                    [stretch]="true"
-                    [required]="!optional()"
-                    [label]="'RECIPE_MANAGE.STEP_DESCRIPTION' | translate"
-                    [placeholder]="'RECIPE_MANAGE.STEP_DESCRIPTION_PLACEHOLDER' | translate"
-                    [error]="descriptionError()"
-                    (fdUiFocused)="focusHandled.emit()"
-                    (valueChange)="onStepDescriptionInput($event)"
-                    (focusout)="fieldBlur.emit({ field: 'description' })"
-                />
-            </div>
+        <div class="recipe-step-card__content fd-stack fd-gap-sm">
+            <fd-ui-textarea
+                class="recipe-step-card__description"
+                [fdUiFocusWhen]="focusDescription()"
+                [value]="step().description.value"
+                [maxLength]="descriptionMaxLength"
+                [rows]="3"
+                [stretch]="true"
+                [required]="!optional()"
+                [label]="'RECIPE_MANAGE.STEP_DESCRIPTION' | translate"
+                [placeholder]="'RECIPE_MANAGE.STEP_DESCRIPTION_PLACEHOLDER' | translate"
+                [error]="descriptionError()"
+                (fdUiFocused)="focusHandled.emit()"
+                (valueChange)="onStepDescriptionInput($event)"
+                (focusout)="fieldBlur.emit({ field: 'description' })"
+            />
+
+            <fd-image-gallery-editor
+                [keepPrivate]="true"
+                [tile]="true"
+                [strip]="true"
+                [photos]="photos()"
+                [cover]="photos()[0] ?? null"
+                (photosChange)="onPhotosChange($event)"
+                (coverChange)="onCoverChange($event)"
+                (uploadingChange)="onUploadingChange($event)"
+            />
         </div>
     }
     <div class="recipe-step-card__tags fd-row fd-wrap fd-gap-xs">

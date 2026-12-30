@@ -3,7 +3,7 @@
 
     @if (form(); as signalForm) {
         @if (usePlainEditor()) {
-            <div class="nutrition-editor__plain-grid fd-grid fd-gap-md">
+            <div class="nutrition-editor__plain-grid fd-grid fd-gap-md" [class.nutrition-editor__plain-grid--paired]="pairedFields()">
                 @for (field of fields; track field.key) {
                     <fd-ui-input
                         floatLabel="always"
@@ -121,7 +121,11 @@
                 />
             </div>
         }
-        <div class="nutrition-editor__macro-bar fd-row" aria-hidden="true" [hidden]="hideEmptyMacroBar() && macroBarState().isEmpty">
+        <div
+            class="nutrition-editor__macro-bar fd-row"
+            aria-hidden="true"
+            [hidden]="!showMacroBar() || (hideEmptyMacroBar() && macroBarState().isEmpty)"
+        >
             @for (segment of macroBarState().segments; track segment.key) {
                 <span
                     class="nutrition-editor__macro-bar-segment"

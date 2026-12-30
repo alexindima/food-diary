@@ -1,12 +1,12 @@
 <div class="product-ai-dialog__status" role="status" [hidden]="!statusKey() && !notices().length && !reviewHint()">
     @if (statusKey(); as status) {
-        <p class="fd-ui-helper-text">{{ status | translate }}</p>
+        <p class="fd-ui-helper-text" [class.fd-visually-hidden-focusable]="reviewHint() !== null">{{ status | translate }}</p>
     }
-    @for (notice of notices(); track notice) {
+    @for (notice of notices(); track $index) {
         <p class="fd-ui-helper-text">{{ notice | translate }}</p>
     }
     @if (reviewHint(); as hint) {
-        <p class="fd-ui-helper-text">{{ hint | translate }}</p>
+        <p class="fd-ui-notice-surface fd-ui-notice-surface--warning fd-ui-body-sm">{{ hint | translate }}</p>
     }
 </div>
 <ng-content />

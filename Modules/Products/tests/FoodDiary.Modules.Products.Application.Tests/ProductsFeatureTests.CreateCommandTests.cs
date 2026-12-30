@@ -123,14 +123,16 @@ public partial class ProductsFeatureTests {
         Assert.Null(repository.LastAddedProduct);
     }
 
-    [Fact]
-    public async Task CreateProductCommandHandler_WithInvalidBaseUnit_ReturnsValidationFailure() {
+    [Theory]
+    [InlineData("Cup")]
+    [InlineData("999")]
+    public async Task CreateProductCommandHandler_WithInvalidBaseUnit_ReturnsValidationFailure(string baseUnit) {
         var user = User.Create("create-product-invalid-unit@example.com", "hash");
         var repository = new NoopProductRepository();
         var handler = new CreateProductCommandHandler(repository, new StubUserRepository(user), AllowImageAssetAccessService.Instance);
 
         Result<ProductModel> result = await handler.Handle(
-            CreateProductCommand(user.Id.Value, baseUnit: "Cup"),
+            CreateProductCommand(user.Id.Value, baseUnit: baseUnit),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -138,14 +140,16 @@ public partial class ProductsFeatureTests {
         Assert.Null(repository.LastAddedProduct);
     }
 
-    [Fact]
-    public async Task CreateProductCommandHandler_WithInvalidVisibility_ReturnsValidationFailure() {
+    [Theory]
+    [InlineData("Shared")]
+    [InlineData("999")]
+    public async Task CreateProductCommandHandler_WithInvalidVisibility_ReturnsValidationFailure(string visibility) {
         var user = User.Create("create-product-invalid-visibility@example.com", "hash");
         var repository = new NoopProductRepository();
         var handler = new CreateProductCommandHandler(repository, new StubUserRepository(user), AllowImageAssetAccessService.Instance);
 
         Result<ProductModel> result = await handler.Handle(
-            CreateProductCommand(user.Id.Value, visibility: "Shared"),
+            CreateProductCommand(user.Id.Value, visibility: visibility),
             CancellationToken.None);
 
         ResultAssert.Failure(result);

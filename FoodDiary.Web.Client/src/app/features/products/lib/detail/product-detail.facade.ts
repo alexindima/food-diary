@@ -94,11 +94,15 @@ export class ProductDetailFacade {
 
         this.isDuplicateInProgress.set(true);
         this.productService
-            .duplicate(product.id)
+            .getById(product.id)
             .pipe(take(1), takeUntilDestroyed(this.destroyRef))
             .subscribe({
-                next: duplicated => {
-                    this.dialogRef.close(new ProductDetailActionResult(duplicated.id, 'Duplicate', this.hasFavoriteChanged()));
+                next: source => {
+                    if (source === null) {
+                        this.isDuplicateInProgress.set(false);
+                        return;
+                    }
+                    this.dialogRef.close(new ProductDetailActionResult(source.id, 'Duplicate', this.hasFavoriteChanged(), source));
                 },
                 error: () => {
                     this.isDuplicateInProgress.set(false);

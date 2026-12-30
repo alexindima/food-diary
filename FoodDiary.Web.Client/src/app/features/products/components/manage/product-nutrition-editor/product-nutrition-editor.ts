@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
+import { FdUiPieChartComponent } from 'fd-ui-kit/pie-chart/fd-ui-pie-chart';
 import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
 import {
@@ -15,6 +16,9 @@ import {
     type NutritionEditorWarning,
     type NutritionMacroState,
 } from '../../../../../components/shared/nutrition-editor/nutrition-editor';
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
+import { getLocalizedNumberFormatter } from '../../../../../shared/i18n/localized-number-formatter';
 import { DEFAULT_CALORIE_MISMATCH_THRESHOLD, DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../../../shared/lib/nutrition.constants';
 import { calculateCalorieMismatchWarning, calculateMacroBarState } from '../../../../../shared/lib/nutrition-form.utils';
 import { MeasurementUnit } from '../../../../../shared/models/product.data';
@@ -24,11 +28,17 @@ import {
     getProductMaxNutritionDisplayForUnit,
 } from '../../../lib/product-manage.constants';
 import type { NutritionMode, ProductFormValues } from '../product-manage-lib/product-manage-form.types';
+import { productPortionPreview } from './product-portion-preview';
+
+const PORTION_DIGITS = 3;
 
 @Component({
     selector: 'fd-product-nutrition-editor',
     imports: [
         TranslatePipe,
+        FdUiIconComponent,
+        FdUiPieChartComponent,
+        LocalizedNumberPipe,
         FdUiHintDirective,
         FdUiCardComponent,
         FdUiButtonComponent,
@@ -43,13 +53,24 @@ export class ProductNutritionEditorComponent {
     private readonly translateService = inject(TranslateService);
     private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
 
-    private readonly language = toSignal(this.translateService.onLangChange, {
-        initialValue: null,
+    protected readonly language = injectCurrentLanguage();
+    protected readonly preview = computed(() => productPortionPreview(this.form()().value(), this.nutritionMode()));
+    protected readonly segments = computed(() => {
+        this.language();
+        const { macros } = this.preview();
+        if (macros.some(macro => macro.amount === null)) {
+            return [];
+        }
+        return macros.map(macro => ({
+            label: this.translateService.instant(macro.label),
+            value: (macro.amount ?? 0) * macro.factor,
+            color: `var(--fd-color-nutrition-${macro.key})`,
+        }));
     });
 
     public readonly form = input.required<FieldTree<ProductFormValues>>();
     public readonly nutritionMode = model.required<NutritionMode>();
-    public readonly recognitionDisabled = input(false);
+    public readonly amountChange = output<number>();
     protected readonly maxCalories = computed(() =>
         this.getAllowedNutritionMax(getProductMaxCaloriesPerBaseForUnit(this.form().baseUnit().value())),
     );
@@ -85,7 +106,11 @@ export class ProductNutritionEditorComponent {
         };
     });
 
-    public readonly openAiRecognition = output();
+    protected adjustServing(next: number | null): void {
+        if (next !== null) {
+            this.amountChange.emit(next);
+        }
+    }
 
     protected readonly caloriesError = computed(() => {
         this.language();
@@ -103,6 +128,8 @@ export class ProductNutritionEditorComponent {
     private buildNutritionModeOptions(): Array<FdUiSegmentedToggleOption<NutritionMode>> {
         const baseUnit = this.form().baseUnit().value();
         const amount = this.getDefaultBaseAmount(baseUnit);
+        const portion = this.preview().amount;
+        const formatted = portion === null ? '' : getLocalizedNumberFormatter(this.language(), 0, PORTION_DIGITS).format(portion);
         const unitLabel = this.translateService.instant(`GENERAL.UNITS.${baseUnit}`);
 
         return [
@@ -115,7 +142,9 @@ export class ProductNutritionEditorComponent {
             },
             {
                 value: 'portion',
-                label: this.translateService.instant('PRODUCT_MANAGE.NUTRITION_MODE.PORTION'),
+                label:
+                    this.translateService.instant('PRODUCT_MANAGE.NUTRITION_MODE.PORTION') +
+                    (formatted.length > 0 ? ` ${formatted} ${unitLabel}` : ''),
             },
         ];
     }
@@ -152,6 +181,9 @@ export class ProductNutritionEditorComponent {
             return { kind: 'text', messageKey: 'PRODUCT_MANAGE.NUTRITION_WARNINGS.PORTION_LIMIT' };
         }
 
+        if (form.proteinsPerBase().value() === null || form.carbsPerBase().value() === null || form.fatsPerBase().value() === null) {
+            return null;
+        }
         const warning = calculateCalorieMismatchWarning({
             calories,
             proteins,
@@ -202,6 +234,19 @@ export class ProductNutritionEditorComponent {
             return null;
         }
 
+        if (this.nutritionMode() === 'portion') {
+            const unit = this.form().baseUnit().value();
+            const max = this.getCurrentPortionNutritionMax(
+                field === this.form().caloriesPerBase
+                    ? getProductMaxCaloriesPerBaseForUnit(unit)
+                    : getProductMaxNutrientPerBaseForUnit(unit),
+            );
+            if (this.getNumberValue(field().value()) > max) {
+                return this.translateService.instant('PRODUCT_MANAGE.LIMIT', {
+                    max: getLocalizedNumberFormatter(this.language(), 0, PORTION_DIGITS).format(max),
+                });
+            }
+        }
         return resolveSignalFormFieldError(field, this.validationErrors, this.translateService);
     }
 }

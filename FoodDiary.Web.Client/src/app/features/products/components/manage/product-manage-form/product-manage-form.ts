@@ -13,7 +13,7 @@ import {
     untracked,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { form, maxLength, min, required, validate } from '@angular/forms/signals';
+import { disabled, form, maxLength, min, required, validate } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
@@ -33,10 +33,9 @@ import { NavigationService } from '../../../../../services/navigation.service';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../../shared/development/development-tools';
 import type { UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
 import { translatedMessage } from '../../../../../shared/i18n/translated-message';
-import { scaleNutrientInput } from '../../../../../shared/lib/nutrition-form.utils';
 import { patchSignalFormModel } from '../../../../../shared/lib/signal-form-model.utils';
 import { getRecordProperty, getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
-import { MeasurementUnit, type Product } from '../../../../../shared/models/product.data';
+import { MeasurementUnit, type Product, ProductVisibility } from '../../../../../shared/models/product.data';
 import { type UsdaFoodId, usdaFoodId } from '../../../../../shared/models/semantics/usda-food-id';
 import type { UsdaFoodDetail } from '../../../../../shared/models/usda.data';
 import { LocalizedTourDefinitionService } from '../../../../../shared/tours/localized-tour-definition.service';
@@ -53,6 +52,8 @@ import {
     buildResetNutritionPatch,
     buildSourceProductPrefillPatch,
     buildUsdaFoodDetailPrefillPatch,
+    clearImportedFields,
+    scaleImportedNutrition,
 } from '../../../lib/manage/product-nutrition-prefill.mapper';
 import {
     getProductMaxAmountForUnit,
@@ -90,6 +91,7 @@ import type {
 import { PRODUCT_MANAGE_TOUR } from '../product-manage-lib/product-manage-tour';
 import type { ProductNameSuggestion } from '../product-manage-lib/product-name-search.types';
 import { ProductNutritionEditorComponent } from '../product-nutrition-editor/product-nutrition-editor';
+import { ProductVisibilityComponent } from '../product-visibility/product-visibility';
 
 @Component({
     selector: 'fd-product-manage-form',
@@ -105,6 +107,7 @@ import { ProductNutritionEditorComponent } from '../product-nutrition-editor/pro
         PageHeaderComponent,
         ProductBasicInfoComponent,
         ProductNutritionEditorComponent,
+        ProductVisibilityComponent,
         ErrorStateComponent,
     ],
     templateUrl: './product-manage-form.html',
@@ -124,6 +127,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
     private readonly externalFoodFacade = inject(ProductExternalFoodFacade);
 
     public readonly product = input<Product | null>(null);
+    protected readonly visibilityOnly = computed(() => (this.product()?.usageCount ?? 0) > 0);
     public readonly prefill = input<ProductManagePrefill | null>(null);
     public readonly mode = input<ProductManageMode>('page');
     public readonly saved = output<Product>();
@@ -136,11 +140,24 @@ export class ProductManageFormComponent implements UnsavedEditor {
     });
     protected readonly photoImportLimitReached = signal(false);
     private appliedPrefillKey: string | null = null;
+    private importedFields: Partial<ProductFormValues> = {};
+    private unitDecisionPending = false;
     private readonly externalPrefill = signal<ExternalPrefillRequest | undefined>(undefined);
     private readonly externalPrefillResource = rxResource({
         params: this.externalPrefill,
         stream: ({ params, abortSignal }) => this.readExternalPrefill(params, abortSignal),
     });
+    private readonly currentBarcodeRequest = computed(() => {
+        const request = this.externalPrefill();
+        return request?.source === 'barcode' && this.product() === null && request.barcode === this.productFormModel().barcode;
+    });
+    protected readonly barcodeLookupLoading = computed(() => this.currentBarcodeRequest() && this.externalPrefillResource.isLoading());
+    protected readonly barcodeLookupFailed = computed(
+        () => this.currentBarcodeRequest() && this.externalPrefillResource.status() === 'error',
+    );
+    protected readonly barcodeNotFound = computed(
+        () => this.currentBarcodeRequest() && this.externalPrefillResource.hasValue() && !this.externalPrefillResource.value(),
+    );
     protected readonly hasUsdaDetailError = computed(() => {
         const request = this.externalPrefill();
         return this.externalPrefillResource.status() === 'error' && request?.source === 'usda' && this.matchesUsdaSelection(request);
@@ -153,7 +170,11 @@ export class ProductManageFormComponent implements UnsavedEditor {
     protected readonly productFormModel = signal<ProductFormValues>(createProductForm());
     protected readonly hasMixedLegacyGallery = computed(() => {
         const gallery = this.productFormModel().images;
-        return gallery?.some(photo => photo.kind === 'remote') === true && gallery.some(photo => photo.assetId !== null);
+        return (
+            !this.visibilityOnly() &&
+            gallery?.some(photo => photo.kind === 'remote') === true &&
+            gallery.some(photo => photo.assetId !== null)
+        );
     });
     private readonly submitProductFormAsync = async (): Promise<void> => {
         await this.onSubmitAsync();
@@ -161,6 +182,19 @@ export class ProductManageFormComponent implements UnsavedEditor {
     protected readonly productForm = form(
         this.productFormModel,
         path => {
+            const visibilityOnly = { when: this.visibilityOnly };
+            disabled(path.name, visibilityOnly);
+            disabled(path.barcode, visibilityOnly);
+            disabled(path.brand, visibilityOnly);
+            disabled(path.description, visibilityOnly);
+            disabled(path.comment, visibilityOnly);
+            disabled(path.productType, visibilityOnly);
+            disabled(path.baseUnit, visibilityOnly);
+            disabled(path.baseAmount, visibilityOnly);
+            disabled(path.defaultPortionAmount, visibilityOnly);
+            for (const field of PRODUCT_NUTRITION_FIELDS) {
+                disabled(path[field], visibilityOnly);
+            }
             required(path.name);
             validate(path.name, ({ value }) => (value().trim().length === 0 ? { kind: 'required' } : undefined));
             maxLength(path.name, PRODUCT_NAME_MAX_LENGTH);
@@ -204,10 +238,14 @@ export class ProductManageFormComponent implements UnsavedEditor {
     private previousBaseUnit = this.productFormModel().baseUnit;
     private nutritionPortionBasis: number | null = null;
     private confirmedNavigation = false;
+    private mutationCommitted = false;
     private leaveDecision: Promise<boolean> | null = null;
 
     public constructor() {
-        this.nameSearch.bindProduct(this.product);
+        this.nameSearch.bindProduct(
+            this.product,
+            computed(() => this.productForm.name().value()),
+        );
         const requireNewEditor = (): void => {
             if (this.product() !== null || this.isSubmitting() || this.isDeleting() || this.photosUploading()) {
                 throw new DevelopmentToolError('A ready NEW product editor is required.');
@@ -248,10 +286,12 @@ export class ProductManageFormComponent implements UnsavedEditor {
             clearDraft: () => {
                 requireNewEditor();
                 this.nutritionMode = 'base';
+                this.clearSource();
                 this.productForm().reset(createProductForm());
             },
         });
         this.productManageFacade.committed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.mutationCommitted = true;
             this.productForm().reset(this.productFormModel());
         });
         this.bindFormEffects();
@@ -314,14 +354,22 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     private applyPrefillIfNeeded(prefill: ProductManagePrefill | null): void {
-        const source = this.resolvePrefillSource(prefill);
+        const source = prefill === null ? null : this.resolvePrefillSource(prefill);
         if (source === null || source.key === this.appliedPrefillKey || this.productForm().dirty()) {
             return;
         }
 
         this.appliedPrefillKey = source.key;
+        if ('copyFrom' in source) {
+            this.populateCopy(source.copyFrom);
+            return;
+        }
         if ('offProduct' in source) {
             this.prefillFromOffProduct(source.offProduct);
+            return;
+        }
+        if ('initialName' in source) {
+            this.patchProductForm({ name: source.initialName });
             return;
         }
 
@@ -329,9 +377,9 @@ export class ProductManageFormComponent implements UnsavedEditor {
         this.lookupOpenFoodFacts(source.barcode);
     }
 
-    private resolvePrefillSource(prefill: ProductManagePrefill | null): ResolvedProductPrefill | null {
-        if (prefill === null) {
-            return null;
+    private resolvePrefillSource(prefill: ProductManagePrefill): ResolvedProductPrefill | null {
+        if (prefill.copyFrom !== undefined) {
+            return { key: `copy:${prefill.copyFrom.id}`, copyFrom: prefill.copyFrom };
         }
 
         const offProduct = prefill.offProduct;
@@ -340,12 +388,16 @@ export class ProductManageFormComponent implements UnsavedEditor {
         }
 
         const barcode = prefill.barcode?.trim();
-        return barcode === undefined || barcode.length === 0 ? null : { key: `barcode:${barcode}`, barcode };
+        if (barcode !== undefined && barcode.length > 0) {
+            return { key: `barcode:${barcode}`, barcode };
+        }
+        const initialName = prefill.initialName?.trim() ?? '';
+        return initialName.length === 0 ? null : { key: `name:${initialName}`, initialName };
     }
 
     protected readonly canShowDeleteButton = computed(() => {
         const currentProduct = this.product();
-        return currentProduct?.isOwnedByCurrentUser === true;
+        return currentProduct?.isOwnedByCurrentUser === true && !this.visibilityOnly();
     });
     protected readonly manageHeaderState = computed<ProductManageHeaderState>(() => {
         const isEdit = this.product() !== null;
@@ -358,9 +410,13 @@ export class ProductManageFormComponent implements UnsavedEditor {
     });
 
     protected openBarcodeScanner(): void {
+        if (this.visibilityOnly()) {
+            return;
+        }
+        const product = this.product();
         const dialog = this.fdDialogService.open<BarcodeScannerComponent, null, string | null>(BarcodeScannerComponent, { size: 'lg' });
         this.afterEditorDialogClosed(dialog).subscribe(barcode => {
-            if (barcode === null || barcode === undefined || barcode.length === 0) {
+            if (barcode === null || barcode === undefined || barcode.length === 0 || this.product() !== product) {
                 return;
             }
             if (barcode.length > PRODUCT_BARCODE_MAX_LENGTH) {
@@ -368,19 +424,23 @@ export class ProductManageFormComponent implements UnsavedEditor {
                 return;
             }
             this.barcodeScanRejected.set(false);
-            this.setBarcodeFromUserAction(barcode);
-            this.lookupOpenFoodFacts(barcode);
+            this.lookupBarcode(barcode);
         });
     }
 
-    private setBarcodeFromUserAction(barcode: string): void {
+    protected lookupBarcode(value: string): void {
+        const barcode = value.trim();
+        if (barcode.length === 0 || barcode.length > PRODUCT_BARCODE_MAX_LENGTH || this.visibilityOnly()) {
+            return;
+        }
         this.productForm.barcode().value.set(barcode);
         this.productForm.barcode().markAsDirty();
+        this.lookupOpenFoodFacts(barcode);
     }
 
     private lookupOpenFoodFacts(barcode: string): void {
         if (this.product() === null) {
-            this.externalPrefillResource.set(undefined);
+            this.clearSource();
             this.externalPrefill.set({ source: 'barcode', barcode });
         }
     }
@@ -391,7 +451,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
         }
     }
 
-    private readExternalPrefill(request: ExternalPrefillRequest, abortSignal: AbortSignal): Observable<void> {
+    private readExternalPrefill(request: ExternalPrefillRequest, abortSignal: AbortSignal): Observable<boolean> {
         if (request.source === 'barcode') {
             return this.externalFoodFacade.searchByBarcode(request.barcode).pipe(
                 map(offProduct => {
@@ -402,8 +462,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
                         this.product() === null &&
                         this.productFormModel().barcode === request.barcode
                     ) {
-                        this.patchProductForm(buildOpenFoodFactsLookupPatch(this.productFormModel(), offProduct));
+                        this.synchronizePortionNutrition();
+                        this.applyImportedFields(buildOpenFoodFactsLookupPatch(this.productFormModel(), offProduct));
                     }
+                    return offProduct !== null;
                 }),
             );
         }
@@ -413,6 +475,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
                 if (!abortSignal.aborted && this.externalPrefill() === request && this.matchesUsdaSelection(request)) {
                     this.prefillFromUsdaFoodDetail(detail, request.name, request.unit);
                 }
+                return true;
             }),
         );
     }
@@ -422,43 +485,59 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     private prefillFromOffProduct(offProduct: OpenFoodFactsProduct | ProductNameSuggestion): void {
+        this.clearSource();
         const patch = buildSourceProductPrefillPatch(offProduct);
         if (this.productFormModel().baseUnit !== MeasurementUnit.G && PRODUCT_NUTRITION_FIELDS.some(field => patch[field] !== undefined)) {
-            this.resetMeasurementBasis(MeasurementUnit.G);
+            this.applyMeasurementBasis(MeasurementUnit.G);
         }
-        this.patchProductForm(patch);
+        if (this.productFormModel().images !== undefined) {
+            delete patch.imageUrl;
+        }
+        this.applyImportedFields({ barcode: null, ...patch });
+    }
+
+    private clearSource(): void {
+        this.synchronizePortionNutrition();
+        this.externalPrefill.set(undefined);
+        this.externalPrefillResource.set(undefined);
+        this.patchProductForm(clearImportedFields(this.productFormModel(), this.importedFields, this.nutritionPortionBasis));
+        this.importedFields = {};
+    }
+
+    private applyImportedFields(patch: Partial<ProductFormValues>): void {
+        this.importedFields = { ...this.importedFields, ...patch };
+        this.patchProductForm(scaleImportedNutrition(patch, this.nutritionPortionBasis));
     }
 
     private prefillFromUsdaFoodDetail(detail: UsdaFoodDetail, selectedName: string, selectedUnit: ProductFormValues['baseUnit']): void {
         this.synchronizePortionNutrition();
         const draft = this.productFormModel();
         const imported = buildUsdaFoodDetailPrefillPatch(detail);
-        const identity = { name: draft.name === selectedName ? imported.name : draft.name, usdaFdcId: imported.usdaFdcId };
+        const identity = { ...(draft.name === selectedName && { name: imported.name }), usdaFdcId: imported.usdaFdcId };
         if (
             draft.baseUnit !== imported.baseUnit &&
             (draft.baseUnit !== selectedUnit || PRODUCT_NUTRITION_FIELDS.some(field => draft[field] !== null))
         ) {
             // A USDA amount per 100 g cannot fill a volume or piece draft the user has started editing.
-            this.patchProductForm(identity);
+            this.applyImportedFields(identity);
             return;
         }
 
         if (draft.baseUnit !== imported.baseUnit) {
-            this.resetMeasurementBasis(imported.baseUnit);
+            this.applyMeasurementBasis(imported.baseUnit);
         }
-        const factor = (this.nutritionPortionBasis ?? imported.baseAmount) / imported.baseAmount;
         const nutrients: Partial<ProductFormValues> = {};
         for (const field of PRODUCT_NUTRITION_FIELDS) {
             const amount = imported[field];
             if (amount !== undefined && draft[field] === null) {
-                nutrients[field] = scaleNutrientInput(amount, factor);
+                nutrients[field] = amount;
             }
         }
-        this.patchProductForm({ ...identity, baseUnit: imported.baseUnit, baseAmount: imported.baseAmount, ...nutrients });
+        this.applyImportedFields({ ...identity, baseUnit: imported.baseUnit, baseAmount: imported.baseAmount, ...nutrients });
     }
 
     protected openAiRecognitionDialog(): void {
-        if (this.photosUploading() || !this.ensurePremiumAccess()) {
+        if (this.visibilityOnly() || this.photosUploading() || !this.ensurePremiumAccess()) {
             return;
         }
 
@@ -494,14 +573,14 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     protected async onCancelAsync(): Promise<void> {
+        if (!(await this.canLeaveAsync())) {
+            return;
+        }
         if (this.mode() === 'dialog') {
             this.cancelled.emit();
             return;
         }
 
-        if (!(await this.canLeaveAsync())) {
-            return;
-        }
         this.confirmedNavigation = true;
         try {
             await this.navigationService.navigateToProductListAsync();
@@ -516,6 +595,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
         if (
             currentProduct === null ||
             !currentProduct.isOwnedByCurrentUser ||
+            this.visibilityOnly() ||
             this.isDeleting() ||
             this.isSubmitting() ||
             this.photosUploading()
@@ -534,6 +614,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
             cancelLabel: this.translateService.instant('CONFIRM_DELETE.CANCEL'),
         };
 
+        this.mutationCommitted = false;
         this.isDeleting.set(true);
         this.clearGlobalError();
         this.photoImportLimitReached.set(false);
@@ -547,23 +628,33 @@ export class ProductManageFormComponent implements UnsavedEditor {
         }
     }
 
+    private readonly saveBlocked = computed(
+        () =>
+            this.isSubmitting() ||
+            this.isDeleting() ||
+            this.photosUploading() ||
+            this.hasMixedLegacyGallery() ||
+            this.barcodeLookupLoading(),
+    );
+
     protected async onSubmitAsync(): Promise<Product | null> {
-        if (this.isSubmitting() || this.isDeleting() || this.photosUploading() || this.hasMixedLegacyGallery()) {
+        if (this.saveBlocked() || this.unitDecisionPending) {
             return null;
         }
 
         this.synchronizePortionNutrition();
         this.productForm().markAsTouched();
 
-        if (this.productForm().invalid() || this.hasCurrentPortionNutritionWarning()) {
+        if (this.productForm().invalid() || (!this.visibilityOnly() && this.hasCurrentPortionNutritionWarning())) {
             return null;
         }
 
+        this.mutationCommitted = false;
         this.isSubmitting.set(true);
         this.photoImportLimitReached.set(false);
         const currentValues = this.productFormModel();
-        const productData = buildProductData(currentValues, this.nutritionMode);
-        const product = this.product() ?? null;
+        const product = this.product();
+        const productData = buildProductData(currentValues, this.nutritionMode, product ?? this.prefill()?.copyFrom);
         const nextUsdaFdcId = currentValues.usdaFdcId;
 
         try {
@@ -571,7 +662,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
                 product,
                 productData,
                 this.shouldSkipPostSaveRedirect(),
-                async savedProduct => this.syncUsdaLinkAsync(savedProduct, nextUsdaFdcId, savedProduct.usdaFdcId ?? null),
+                this.visibilityOnly()
+                    ? undefined
+                    : async (savedProduct: Product): Promise<void> =>
+                          this.syncUsdaLinkAsync(savedProduct, nextUsdaFdcId, savedProduct.usdaFdcId ?? null),
             );
             this.handleSubmitResult(result);
             return result.product;
@@ -581,9 +675,62 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     protected resetMeasurementBasis(unit: ProductFormValues['baseUnit']): void {
+        const draft = this.productFormModel();
+        if (this.visibilityOnly() || this.unitDecisionPending || unit === draft.baseUnit) {
+            return;
+        }
+        if (
+            draft.defaultPortionAmount !== getDefaultProductBaseAmount(draft.baseUnit) ||
+            PRODUCT_NUTRITION_FIELDS.some(field => draft[field] !== null)
+        ) {
+            void this.confirmUnitChangeAsync(unit);
+            return;
+        }
+        this.applyMeasurementBasis(unit);
+        this.productForm.baseUnit().markAsDirty();
+    }
+
+    private async confirmUnitChangeAsync(unit: MeasurementUnit): Promise<void> {
+        const product = this.product();
+        this.unitDecisionPending = true;
+        try {
+            const confirmed = await this.productManageFacade.confirmDiscardChangesAsync({
+                title: this.translateService.instant('PRODUCT_MANAGE.UNIT_CHANGE_TITLE'),
+                message: this.translateService.instant('PRODUCT_MANAGE.UNIT_CHANGE_MESSAGE'),
+                confirmLabel: this.translateService.instant('PRODUCT_MANAGE.UNIT_CHANGE_CONFIRM'),
+                cancelLabel: this.translateService.instant('COMMON.CANCEL'),
+                confirmIcon: 'swap_horiz',
+            });
+            if (confirmed && this.product() === product && !this.destroyRef.destroyed) {
+                this.applyMeasurementBasis(unit);
+                this.productForm.baseUnit().markAsDirty();
+            }
+        } finally {
+            this.unitDecisionPending = false;
+        }
+    }
+
+    protected applyPreset(amount: number): void {
+        const draft = this.productFormModel();
+        if (
+            this.visibilityOnly() ||
+            !Number.isFinite(amount) ||
+            amount < PRODUCT_MIN_AMOUNT ||
+            amount > getProductMaxAmountForUnit(draft.baseUnit) ||
+            amount === draft.defaultPortionAmount
+        ) {
+            return;
+        }
+        this.productForm.defaultPortionAmount().value.set(amount);
+        this.productForm.defaultPortionAmount().markAsDirty();
+        this.synchronizePortionNutrition(amount);
+    }
+
+    private applyMeasurementBasis(unit: MeasurementUnit): void {
         // A new dimension has no implicit conversion for the old portion or any of its nutrient values.
         const baseAmount = getDefaultProductBaseAmount(unit);
         this.previousBaseUnit = unit;
+        this.importedFields = { ...this.importedFields, ...buildResetNutritionPatch() };
         this.nutritionPortionBasis = this.nutritionMode === 'portion' ? baseAmount : null;
         this.patchProductForm({ baseUnit: unit, baseAmount, defaultPortionAmount: baseAmount, ...buildResetNutritionPatch() });
     }
@@ -615,13 +762,17 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     protected onNameSuggestionSelected(suggestion: ProductNameSuggestion): void {
+        if (this.visibilityOnly()) {
+            return;
+        }
         if (suggestion.source === 'usda') {
             const fdcId = suggestion.usdaFdcId;
             if (fdcId === null || fdcId === undefined) {
                 return;
             }
 
-            this.patchProductForm({
+            this.clearSource();
+            this.applyImportedFields({
                 name: suggestion.name,
                 barcode: null,
                 brand: null,
@@ -629,7 +780,6 @@ export class ProductManageFormComponent implements UnsavedEditor {
             });
             this.patchProductForm(buildResetNutritionPatch());
             this.nameSearch.setSelectedSuggestion(suggestion);
-            this.externalPrefillResource.set(undefined);
             this.externalPrefill.set({
                 source: 'usda',
                 fdcId: usdaFoodId(fdcId),
@@ -640,10 +790,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
             return;
         }
 
-        this.externalPrefill.set(undefined);
-        this.externalPrefillResource.set(undefined);
         this.prefillFromOffProduct(suggestion);
-        this.productForm.usdaFdcId().value.set(null);
         this.nameSearch.setSelectedSuggestion(suggestion);
     }
 
@@ -656,20 +803,49 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 
     private populateForm(product: Product): void {
+        this.importedFields = buildProductFormPatch(product);
+        this.externalPrefill.set(undefined);
+        this.externalPrefillResource.set(undefined);
         this.photoImportLimitReached.set(false);
-        this.productFormModel.set({ ...createProductForm(), ...buildProductFormPatch(product) });
+        this.productForm().reset({ ...createProductForm(), ...this.importedFields });
         this.nutritionMode = 'base';
         this.nutritionPortionBasis = null;
+    }
+
+    private populateCopy(product: Product): void {
+        this.populateForm(product);
+        const draft = this.productFormModel();
+        const name = this.translateService.instant('PRODUCT_MANAGE.COPY_NAME', { name: product.name });
+        this.productFormModel.set({
+            ...draft,
+            name: name.slice(0, PRODUCT_NAME_MAX_LENGTH),
+            visibility: ProductVisibility.Private,
+            usdaFdcId: null,
+            ...(!product.isOwnedByCurrentUser && { imageUrl: null, images: undefined, comment: null }),
+        });
+        this.productForm().markAsDirty();
     }
 
     private applyAiResult(result: ProductAiRecognitionResult): void {
         this.externalPrefill.set(undefined);
         this.externalPrefillResource.set(undefined);
         const values = this.productFormModel();
-        const existing = values.images ?? (values.imageUrl !== null && (values.imageUrl.url?.length ?? 0) > 0 ? [values.imageUrl] : []);
-        const ids = new Set([...existing, ...(result.images ?? [])].map(image => image.assetId ?? image.url));
+        const existing = values.images ?? (values.imageUrl !== null && values.imageUrl.kind !== 'empty' ? [values.imageUrl] : []);
+        const ids = new Set(
+            [...existing, ...(result.images ?? []), ...(result.image !== null ? [result.image] : [])].map(
+                image => image.assetId ?? image.url,
+            ),
+        );
         const fits = ids.size <= PRODUCT_MAX_PHOTOS;
-        this.patchProductForm(buildAiResultPatch(values, fits ? result : { ...result, image: null, images: undefined }));
+        const patch = buildAiResultPatch(values, fits ? result : { ...result, image: null, images: undefined });
+        this.patchProductForm(patch);
+        this.importedFields = {
+            ...patch,
+            brand: result.brand,
+            name: result.name,
+            baseAmount: patch.defaultPortionAmount,
+            imageUrl: result.image ?? undefined,
+        };
         this.photoImportLimitReached.set(!fits);
         this.productForm().markAsDirty();
         this.nutritionMode = 'portion';
@@ -696,10 +872,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
                 this.handleSubmitError(result.error);
             } else if (getRecordProperty(result.error, 'status') === HttpStatusCode.Conflict) {
                 this.setGlobalError('PRODUCT_MANAGE.USDA_REVISION_CONFLICT');
-                return;
             } else {
                 this.setGlobalError('PRODUCT_MANAGE.USDA_SYNC_ERROR');
             }
+            return;
         }
         if (result.product !== null && this.mode() === 'dialog') {
             this.saved.emit(result.product);
@@ -733,10 +909,13 @@ export class ProductManageFormComponent implements UnsavedEditor {
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.
     public async canLeaveAsync(): Promise<boolean> {
+        if (this.isSubmitting()) {
+            return this.mutationCommitted;
+        }
         if (this.confirmedNavigation || !this.hasUnsavedChanges()) {
             return true;
         }
-        if (this.isSubmitting() || this.isDeleting() || this.photosUploading()) {
+        if (this.isDeleting() || this.photosUploading()) {
             return false;
         }
         this.leaveDecision ??= this.confirmDiscardChangesAsync().finally(() => {
@@ -808,7 +987,11 @@ export class ProductManageFormComponent implements UnsavedEditor {
     }
 }
 
-type ResolvedProductPrefill = { key: string; offProduct: OpenFoodFactsProduct } | { key: string; barcode: string };
+type ResolvedProductPrefill =
+    | { key: string; offProduct: OpenFoodFactsProduct }
+    | { key: string; barcode: string }
+    | { key: string; initialName: string }
+    | { key: string; copyFrom: Product };
 
 type ExternalPrefillRequest = { source: 'barcode'; barcode: string } | UsdaPrefillRequest;
 

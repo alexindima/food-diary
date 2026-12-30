@@ -12,6 +12,11 @@
                 {{ 'PRODUCT_DETAIL.DELETE_BUTTON' | translate }}
             </fd-ui-button>
         } @else {
+            @if (canChangeVisibility()) {
+                <fd-ui-button variant="secondary" fill="outline" icon="visibility" (click)="edit.emit()">
+                    {{ 'PRODUCT_MANAGE.VISIBILITY' | translate }}
+                </fd-ui-button>
+            }
             <fd-ui-button
                 size="md"
                 variant="secondary"

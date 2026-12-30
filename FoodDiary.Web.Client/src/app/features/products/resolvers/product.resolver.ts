@@ -19,7 +19,7 @@ export const productResolver: ResolveFn<Product | null> = route => {
 
     return productService.getById(entityId<'product'>(productId)).pipe(
         map(product => {
-            if (product === null || !product.isOwnedByCurrentUser || product.usageCount > 0) {
+            if (product?.isOwnedByCurrentUser !== true) {
                 void navigationService.navigateToProductListAsync();
                 return null;
             }

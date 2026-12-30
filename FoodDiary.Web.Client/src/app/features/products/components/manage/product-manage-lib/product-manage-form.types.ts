@@ -1,5 +1,5 @@
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
-import type { MeasurementUnit, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
+import type { MeasurementUnit, Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
 import type { OpenFoodFactsProduct } from '../../../models/open-food-facts.data';
 
 export type ProductFormValues = {
@@ -29,6 +29,8 @@ export type NutritionMode = 'base' | 'portion';
 export type ProductManageMode = 'page' | 'dialog';
 
 export type ProductManagePrefill = {
+    initialName?: string;
+    copyFrom?: Product;
     barcode?: string | null;
     offProduct?: OpenFoodFactsProduct | null;
 };

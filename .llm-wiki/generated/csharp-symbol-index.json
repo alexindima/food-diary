@@ -28062,7 +28062,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Products/Application/Commands/DuplicateProduct/DuplicateProductCommandHandler.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "DuplicateProductCommandValidator",
@@ -28167,7 +28167,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Application/Common/ProductCommandValidation.cs",
-      "line": 8
+      "line": 7
     },
     {
       "name": "ProductEnumFilterParser",

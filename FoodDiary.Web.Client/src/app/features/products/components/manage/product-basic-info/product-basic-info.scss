@@ -1,107 +1,67 @@
-@use 'variables' as variables;
-
 :host {
-    display: contents;
+    display: grid;
+    min-width: 0;
 }
-
-.product-manage__card {
-    overflow: hidden;
-}
-
-.product-manage__hero {
-    --fd-product-input-height: var(--fd-size-control-lg);
-    --fd-product-input-subscript: var(--fd-size-form-field-subscript-height);
-    --fd-product-image-size: calc(
-        (var(--fd-product-input-height) + var(--fd-product-input-subscript)) * 3 + var(--fd-space-lg) + var(--fd-space-lg)
-    );
-    grid-template-columns: var(--fd-product-image-size) minmax(0, 1fr);
-    grid-template-rows: repeat(4, minmax(0, auto));
-    align-items: stretch;
-}
-
-.product-manage__image {
-    grid-row: 1 / span 4;
-    width: var(--fd-product-image-size);
-    height: auto;
-    aspect-ratio: auto;
-    align-self: start;
-    justify-self: start;
-
-    > fd-image-gallery-editor {
-        display: block;
-        width: 100%;
+.product-manage {
+    &__title {
+        align-items: center;
+        color: var(--fd-color-primary-600);
+        h2 {
+            margin: 0;
+            color: var(--fd-color-text);
+            line-height: 1.3;
+            font-weight: var(--fd-text-card-title-weight);
+            font-size: var(--fd-text-card-title-size);
+        }
+        span {
+            margin-inline-start: auto;
+            color: var(--fd-color-text-muted);
+        }
     }
-}
-
-.product-manage__basic-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    @media #{variables.$media-mobile} {
-        grid-template-columns: 1fr;
+    &__identity-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        > fd-ui-input,
+        > fd-ui-autocomplete,
+        > fd-ui-select {
+            min-width: 0;
+        }
+        &--name {
+            grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        }
+        fd-ui-autocomplete:only-child {
+            grid-column: 1/-1;
+        }
     }
-}
-
-.product-manage__field--full {
-    grid-column: 1 / -1;
-}
-
-.product-manage__serving-part {
-    flex: 1;
-    min-width: 200px;
-}
-
-@media #{variables.$media-mobile} {
-    .product-manage__hero {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-    }
-
-    .product-manage__image {
-        width: 100%;
-        height: auto;
-        aspect-ratio: auto;
-        justify-self: start;
-    }
-}
-
-@media #{variables.$media-mobile} {
-    .product-manage__image {
-        grid-row: auto;
-        grid-column: auto;
-    }
-}
-
-.product-manage__identity-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    @media #{variables.$media-mobile} {
-        grid-template-columns: 1fr;
-    }
-}
-
-// Native details provides disclosure semantics; the UI kit has no disclosure primitive.
-.product-manage__additional {
-    border-top: var(--fd-border-default);
-    padding-top: var(--fd-space-md);
-
-    summary {
-        cursor: pointer;
+    &__match,
+    &__status {
         color: var(--fd-color-text-muted);
+        overflow-wrap: anywhere;
     }
-
-    &[open] summary {
-        margin-bottom: var(--fd-space-lg);
+    &__serving,
+    &__additional {
+        border-top: var(--fd-border-muted);
+        padding-top: var(--fd-space-md);
     }
-}
-
-.product-manage__portion-hint {
-    margin: 0;
-}
-
-.product-manage__serving-row {
-    padding-top: var(--fd-space-md);
-    align-items: flex-start;
-}
-
-.product-manage__description {
-    justify-content: flex-end;
+    &__additional {
+        summary {
+            list-style: none;
+            cursor: pointer;
+            align-items: center;
+            font-weight: var(--fd-text-card-title-weight);
+            min-height: var(--fd-size-control-compact);
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        summary fd-ui-icon:last-child {
+            margin-inline-start: auto;
+        }
+        &[open] summary {
+            margin-block-end: var(--fd-space-lg);
+        }
+        &[open] summary :where(fd-ui-icon:last-child) {
+            transform: rotate(180deg);
+        }
+    }
 }

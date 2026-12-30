@@ -964,6 +964,22 @@ describe('RecipeManageComponent recognition preview', () => {
 });
 
 describe('RecipeManageComponent pasted recipe draft', () => {
+    it('keeps a step photo changed while the import preview is open and resumes blur validation', async () => {
+        const { component } = await setupComponentAsync();
+        const photo = imageSelection('/recent.jpg', 'recent');
+        previewImport.mockClear();
+        component['onImportTextChange']('Pancakes\nSteps:\n1. Cook on pan');
+        const pending = component['applyImportDraftAsync']();
+        expect(previewImport).toHaveBeenCalledOnce();
+        component['onStepPhotosChange']({ stepIndex: 0, value: [photo] });
+        await pending;
+
+        expect(component['recipeFormModel']().name).not.toBe('Pancakes');
+        expect(requiredItem(component['steps'], 0).images).toEqual([photo]);
+        component['onStepFieldBlur']({ stepIndex: 0, field: 'description' });
+        expect(requiredItem(component['steps'], 0).descriptionTouched).toBe(true);
+    });
+
     it('applies pasted recipe text to draft fields', async () => {
         const { component } = await setupComponentAsync();
 

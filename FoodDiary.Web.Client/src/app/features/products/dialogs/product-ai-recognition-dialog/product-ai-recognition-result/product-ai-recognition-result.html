@@ -1,4 +1,8 @@
 <div class="product-ai-dialog__summary fd-stack fd-gap-md">
+    <h3 class="product-ai-dialog__values-heading fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+        <fd-ui-icon name="auto_awesome" size="sm" />
+        {{ 'PRODUCT_AI_DIALOG.REVIEW_VALUES' | translate }}
+    </h3>
     <div class="product-ai-dialog__items fd-stack fd-gap-sm" [style.display]="fromLabel() ? 'none' : null">
         <div class="product-ai-dialog__items-label fd-ui-caption">{{ 'PRODUCT_AI_DIALOG.ITEMS_LABEL' | translate }}</div>
         <div class="product-ai-dialog__items-list fd-row fd-wrap fd-gap-xs">
@@ -12,7 +16,6 @@
             {{ 'PRODUCT_AI_DIALOG.MULTIPLE_ITEMS_NOTE' | translate }}
         </div>
     }
-
     <div class="product-ai-dialog__form-grid fd-grid fd-gap-md">
         <fd-ui-input
             [formField]="form().name"
@@ -21,79 +24,43 @@
         />
         <fd-ui-input [formField]="form().brand" [label]="'PRODUCT_MANAGE.BRAND' | translate" />
         <p class="product-ai-dialog__basis-label fd-ui-helper-text">{{ 'PRODUCT_AI_DIALOG.BASIS_LABEL' | translate }}</p>
-        <div class="product-ai-dialog__portion-grid fd-grid fd-gap-md">
+        <fd-ui-input
+            type="number"
+            floatLabel="always"
+            [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
+            [localizedNumber]="true"
+            [formField]="form().portionAmount"
+            [label]="'PRODUCT_AI_DIALOG.PORTION_AMOUNT' | translate"
+        />
+        <fd-ui-select [formField]="form().baseUnit" [label]="'PRODUCT_AI_DIALOG.PORTION_UNIT' | translate" [options]="unitOptions()" />
+    </div>
+    <div class="product-ai-dialog__nutrition-grid fd-grid fd-gap-md">
+        @for (field of nutrients; track field.key) {
             <fd-ui-input
                 type="number"
-                [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
+                floatLabel="always"
+                [prefixIcon]="field.icon"
+                [prefixIconColor]="field.color"
+                [suffixText]="field.unit | translate"
                 [localizedNumber]="true"
-                [formField]="form().portionAmount"
-                [label]="'PRODUCT_AI_DIALOG.PORTION_AMOUNT' | translate"
+                [formField]="form()[field.key]"
+                [label]="field.label | translate"
             />
-            <fd-ui-select [formField]="form().baseUnit" [label]="'PRODUCT_AI_DIALOG.PORTION_UNIT' | translate" [options]="unitOptions()" />
+        }
+    </div>
+    @if (!isValid()) {
+        <p role="alert" class="fd-ui-helper-text">{{ 'PRODUCT_AI_DIALOG.INVALID_RESULT' | translate }}</p>
+    }
+    @if (hasExistingData()) {
+        <div class="fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+            <input
+                #replaceChoice
+                type="checkbox"
+                id="product-ai-replace"
+                [checked]="replacementAccepted()"
+                (change)="replacementAccepted.set(replaceChoice.checked)"
+            />
+            <label for="product-ai-replace">{{ 'PRODUCT_AI_DIALOG.CONFIRM_REPLACE' | translate }}</label>
         </div>
-    </div>
-
-    <div class="product-ai-dialog__nutrition-grid fd-grid fd-gap-md">
-        <fd-ui-input
-            type="number"
-            [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
-            [localizedNumber]="true"
-            [formField]="form().caloriesPerBase"
-            [label]="'PRODUCT_MANAGE.CALORIES' | translate"
-        />
-        <fd-ui-input
-            type="number"
-            [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
-            [localizedNumber]="true"
-            [formField]="form().proteinsPerBase"
-            [label]="'NUTRITION_EDITOR.FIELD_LABELS.PROTEINS' | translate"
-        />
-        <fd-ui-input
-            type="number"
-            [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
-            [localizedNumber]="true"
-            [formField]="form().fatsPerBase"
-            [label]="'NUTRITION_EDITOR.FIELD_LABELS.FATS' | translate"
-        />
-        <fd-ui-input
-            type="number"
-            [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
-            [localizedNumber]="true"
-            [formField]="form().carbsPerBase"
-            [label]="'NUTRITION_EDITOR.FIELD_LABELS.CARBS' | translate"
-        />
-        <fd-ui-input
-            type="number"
-            [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
-            [localizedNumber]="true"
-            [formField]="form().fiberPerBase"
-            [label]="'PRODUCT_MANAGE.FIBER' | translate"
-        />
-        <fd-ui-input
-            type="number"
-            [placeholder]="'PRODUCT_AI_DIALOG.UNKNOWN' | translate"
-            [localizedNumber]="true"
-            [formField]="form().alcoholPerBase"
-            [label]="'PRODUCT_MANAGE.ALCOHOL' | translate"
-        />
-    </div>
+    }
 </div>
-@if (!isValid()) {
-    <p role="alert" class="fd-ui-helper-text">{{ 'PRODUCT_AI_DIALOG.INVALID_RESULT' | translate }}</p>
-}
-<div class="product-ai-dialog__choice">
-    <input #coverChoice type="checkbox" id="product-ai-cover" [checked]="useAsCover()" (change)="useAsCover.set(coverChoice.checked)" />
-    <label for="product-ai-cover">{{ 'PRODUCT_AI_DIALOG.USE_AS_COVER' | translate }}</label>
-</div>
-@if (hasExistingData()) {
-    <div class="product-ai-dialog__choice">
-        <input
-            #replaceChoice
-            type="checkbox"
-            id="product-ai-replace"
-            [checked]="replacementAccepted()"
-            (change)="replacementAccepted.set(replaceChoice.checked)"
-        />
-        <label for="product-ai-replace">{{ 'PRODUCT_AI_DIALOG.CONFIRM_REPLACE' | translate }}</label>
-    </div>
-}

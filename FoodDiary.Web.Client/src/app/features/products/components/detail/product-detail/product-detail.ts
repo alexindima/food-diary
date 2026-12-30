@@ -99,7 +99,7 @@ export class ProductDetailComponent {
     }
 
     protected onEdit(): void {
-        if (!this.canModify) {
+        if (!this.product.isOwnedByCurrentUser) {
             return;
         }
         this.productDetailFacade.edit(this.product);

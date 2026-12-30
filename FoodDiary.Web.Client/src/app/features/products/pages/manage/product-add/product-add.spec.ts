@@ -80,6 +80,18 @@ describe('ProductAddComponent prefill', () => {
 });
 
 describe('Product Add with restored browser history', () => {
+    it('uses the barcode from the initial search when a copy in browser history is incomplete', () => {
+        const { host, searchByBarcode } = renderFromHistory({ copyFrom: { id: 'incomplete' }, initialBarcode: '0012345678901' });
+        expect(editorInput(host, 'input[aria-label="PRODUCT_MANAGE.BARCODE"]').value).toBe('0012345678901');
+        expect(searchByBarcode).toHaveBeenCalledExactlyOnceWith('0012345678901');
+    });
+
+    it('restores the name the user already entered in the product search', () => {
+        const { host, searchByBarcode } = renderFromHistory({ initialName: '  Sourdough ' });
+        expect(editorInput(host, 'fd-ui-autocomplete input').value).toBe('Sourdough');
+        expect(searchByBarcode).not.toHaveBeenCalled();
+    });
+
     it('keeps a barcode and known zero nutrition, and requires the user to supply the missing name', async () => {
         const entry = { ...createOpenFoodFactsProduct(), name: '', caloriesPer100G: 0 };
         const { editor, host, searchByBarcode, submitProduct } = renderFromHistory({ offProduct: entry });
@@ -174,7 +186,6 @@ function renderFromHistory(
         imports: [ProductAddComponent],
         providers: [
             provideRouter([]),
-            ...(activeRouter === undefined ? [] : [{ provide: Router, useValue: activeRouter }]),
             provideTranslateTesting(),
             { provide: ProductService, useValue: { searchSuggestions: vi.fn().mockReturnValue(of([])) } },
             { provide: ProductExternalFoodFacade, useValue: { searchByBarcode } },
@@ -188,6 +199,9 @@ function renderFromHistory(
         ],
     }).overrideComponent(ProductManageFormComponent, { remove: { providers: [ProductManageFacade] } });
 
+    if (activeRouter !== undefined) {
+        Object.assign(TestBed.inject(Router), activeRouter);
+    }
     const location = TestBed.inject(Location);
     const path = location.path();
     const previousState = location.getState();

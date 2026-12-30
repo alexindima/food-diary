@@ -86,11 +86,20 @@ public class ProductsValidatorTests {
         result.ShouldHaveValidationErrorFor(command => command.ImageUrl);
     }
 
-    [Fact]
-    public async Task CreateProduct_WithInvalidUnit_HasError() {
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("999")]
+    public async Task CreateProduct_WithInvalidUnit_HasError(string baseUnit) {
         TestValidationResult<CreateProductCommand> result = await new CreateProductCommandValidator().TestValidateAsync(
-            ValidCreateProduct() with { BaseUnit = "invalid" });
-        result.ShouldHaveValidationErrorFor(c => c.BaseUnit);
+            ValidCreateProduct() with { BaseUnit = baseUnit });
+        result.ShouldHaveValidationErrorFor(c => c.BaseUnit).WithErrorCode("Validation.Invalid");
+    }
+
+    [Fact]
+    public async Task CreateProduct_WithUndefinedNumericVisibility_HasError() {
+        TestValidationResult<CreateProductCommand> result = await new CreateProductCommandValidator().TestValidateAsync(
+            ValidCreateProduct() with { Visibility = "999" });
+        result.ShouldHaveValidationErrorFor(c => c.Visibility).WithErrorCode("Validation.Invalid");
     }
 
     [Fact]
@@ -344,8 +353,10 @@ public class ProductsValidatorTests {
 
     [Theory]
     [InlineData("invalid", "Other", "Private", "BaseUnit")]
+    [InlineData("999", "Other", "Private", "BaseUnit")]
     [InlineData("g", "invalid", "Private", "ProductType")]
     [InlineData("g", "Other", "invalid", "Visibility")]
+    [InlineData("g", "Other", "999", "Visibility")]
     public async Task UpdateProduct_WithInvalidEnumValue_HasValidationError(
         string baseUnit,
         string productType,

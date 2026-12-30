@@ -7137,6 +7137,57 @@ async function mockRecipeGalleryImageContentAsync(
     }
 }
 
+const RECIPE_GALLERY_LIMIT = 5;
+
+async function openRecipeSectionAsync(page: Page, width: number, section: 'Steps' | 'Ingredients' | 'Review'): Promise<void> {
+    if (width === MEAL_EDIT_MOBILE_WIDTH) {
+        const tab = page.locator('fd-recipe-manage .phone-tabs').getByRole('radio', { name: section, exact: true });
+        await tab.click();
+        await expect(tab).toBeChecked();
+    }
+}
+
+async function verifyEmptyRecipeGalleryAsync(owner: Locator): Promise<void> {
+    await expect(owner.locator('.photo-count')).toBeVisible();
+    await expect(owner.locator('.photo-count')).toHaveText('Photos · 0 of 5');
+    const gallery = owner.locator('fd-image-gallery-editor');
+    await expect(gallery.getByRole('button', { name: 'Add photos', exact: true })).toBeVisible();
+    await expect(gallery.locator('.recognition-photos__item, .recognition-photos__empty')).toHaveCount(0);
+}
+
+async function verifyFullRecipeGalleryAsync(owner: Locator): Promise<void> {
+    await expect(owner.locator('.photo-count')).toBeVisible();
+    await expect(owner.locator('.photo-count')).toHaveText('Photos · 5 of 5');
+    const gallery = owner.locator('fd-image-gallery-editor');
+    const photos = gallery.locator('.recognition-photos__item');
+    await expect(photos).toHaveCount(RECIPE_GALLERY_LIMIT);
+    await expect(gallery.locator('.recognition-photos__empty, input[type="file"]')).toHaveCount(0);
+    await expect(photos.first().locator('.recognition-photos__cover-label')).toBeVisible();
+    await expect(gallery.locator('.recognition-photos__cover-label:visible')).toHaveCount(1);
+    await expect(gallery.locator('.recognition-photos__preview img:visible')).toHaveCount(RECIPE_GALLERY_LIMIT);
+    const rows = await photos.evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBe(1);
+    expect(await gallery.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+}
+
+async function verifyAutomaticRecipeNutritionAsync(page: Page, calories: string): Promise<void> {
+    const editor = page.locator('fd-recipe-nutrition-editor');
+    await expect(editor.getByRole('button').filter({ hasText: 'From ingredients' })).toBeVisible();
+    await expect(editor.locator('input')).toHaveCount(0);
+    await expect(editor.getByRole('radio', { name: 'Per serving', exact: true })).toBeChecked();
+    await expect(editor.locator('.nutrition-summary__center strong')).toHaveText(calories);
+    await expect(editor.getByRole('term')).toHaveText(['Proteins', 'Fats', 'Carbs', 'Fiber']);
+}
+
+async function verifyManualRecipeInputsAsync(page: Page): Promise<void> {
+    const editor = page.locator('fd-recipe-nutrition-editor');
+    await editor.getByRole('button').filter({ hasText: 'From ingredients' }).click();
+    await page.getByRole('menuitem', { name: 'Manual', exact: true }).click();
+    const inputs = editor.locator('fd-ui-input input');
+    await expect(inputs).toHaveCount(PRODUCT_NUTRIENT_FIELD_COUNT);
+    await expect(inputs.first()).toBeEditable();
+}
+
 test.describe('recipe editor gallery', () => {
     for (const width of MEAL_DIALOG_VIEWPORTS) {
         test(`compact nutrition and five saved photos at ${width}px`, async ({ page }, testInfo) => {
@@ -7144,28 +7195,35 @@ test.describe('recipe editor gallery', () => {
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
             await page.goto('/recipes/add');
-            const gallery = page.locator('fd-recipe-basic-info fd-image-gallery-editor');
-            await expect(gallery).toBeVisible();
-            await expect(gallery.locator('.recognition-photos__empty')).toHaveCount(0);
-            await expect(page.locator('fd-recipe-nutrition-editor fd-ui-input input')).toHaveCount(PRODUCT_NUTRIENT_FIELD_COUNT);
-            await expect(page.locator('fd-recipe-nutrition-editor fd-ui-input input').first()).toHaveAttribute('readonly', '');
+            const basics = page.locator('fd-recipe-basic-info');
+            await verifyEmptyRecipeGalleryAsync(basics);
+            await verifyAutomaticRecipeNutritionAsync(page, '—');
             expect(await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth)).toBe(true);
             await page.screenshot({ path: testInfo.outputPath(`recipe-create-${width}.png`) });
+            await verifyManualRecipeInputsAsync(page);
             const recipe = createRecipeRedesignFixtures().recipe;
-            const images = Array.from({ length: RECENT_SHORTCUT_COUNT }, (_, index) => ({
+            const images = Array.from({ length: RECIPE_GALLERY_LIMIT }, (_, index) => ({
                 imageAssetId: fixtureUuid(`photo-${index}`),
                 imageUrl: TEST_IMAGE_URLS[index % TEST_IMAGE_URLS.length],
             }));
             await mockRecipeGalleryImageContentAsync(page, images);
-            await page.route('**/api/v1/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48**', async route =>
-                route.fulfill({ json: { ...recipe, images, steps: [], isOwnedByCurrentUser: true, usageCount: 0 } }),
-            );
+            const ingredient = {
+                id: fixtureUuid('gallery-ingredient'),
+                productId: fixtureUuid('gallery-rice'),
+                productName: 'Rice',
+                productBaseUnit: 'G',
+                productBaseAmount: 100,
+                productCaloriesPerBase: 320,
+                amount: 200,
+            };
+            const steps = [{ id: fixtureUuid('gallery-step'), stepNumber: 1, instruction: 'Cook the rice.', ingredients: [ingredient] }];
+            await mockRecipeDetailAsync(page, { ...recipe, ...images[0], images, steps });
             await page.goto('/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48/edit');
-            await expect(gallery.locator('.recognition-photos__item')).toHaveCount(RECENT_SHORTCUT_COUNT);
-            await expect(gallery.locator('.recognition-photos__empty')).toHaveCount(0);
+            await verifyFullRecipeGalleryAsync(basics);
+            await verifyAutomaticRecipeNutritionAsync(page, '320');
             expect(await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth)).toBe(true);
-            await expect(page.locator('fd-recipe-nutrition-editor fd-ui-input input')).toHaveCount(PRODUCT_NUTRIENT_FIELD_COUNT);
             await page.screenshot({ path: testInfo.outputPath(`recipe-edit-gallery-${width}.png`) });
+            await verifyManualRecipeInputsAsync(page);
         });
     }
 });
@@ -7204,23 +7262,43 @@ test.describe('recipe text ingredients', () => {
                 await route.fulfill({ json: recipe });
             });
             await page.goto('/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48/edit');
-            const card = page.locator('fd-recipe-step-card').first();
+            await openRecipeSectionAsync(page, width, 'Ingredients');
+            const card = page.locator('fd-recipe-ingredients .recipe-ingredient');
             await expect(card.locator('.recipe-ingredient__name input')).toHaveValue('Salt');
             await expect(card.locator('.recipe-ingredient__amount input')).toHaveValue('to taste');
             await expect(page.locator('fd-recipe-nutrition-editor')).toContainText('Ingredients with incomplete nutrition data: 1.');
-            await expect(page.locator('fd-recipe-nutrition-editor input').first()).toHaveValue('');
-            await expect(page.locator('fd-recipe-nutrition-editor input').first()).toHaveAttribute('placeholder', '—');
+            await verifyAutomaticRecipeNutritionAsync(page, '—');
             await card.locator('.recipe-ingredient__name input').fill('Tomatoes');
             await card.locator('.recipe-ingredient__amount input').fill('2 pieces');
             await card.scrollIntoViewIfNeeded();
             expect(await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth)).toBe(true);
             await page.screenshot({ path: testInfo.outputPath(`text-ingredients-${width}.png`) });
-            await page.locator('.recipe-manage__actions-panel button[type="submit"]').click();
+            await openRecipeSectionAsync(page, width, 'Review');
+            await page.getByRole('button', { name: 'Save changes', exact: true }).click();
             await expect.poll(() => saved).not.toBeNull();
             expect(saved).toMatchObject({ steps: [{ ingredients: [{ textName: 'Tomatoes', amountText: '2 pieces', amount: 0 }] }] });
         });
     }
 });
+
+async function verifySecondStepIngredientAsync(page: Page, width: number, second: Locator): Promise<void> {
+    await openRecipeSectionAsync(page, width, 'Ingredients');
+    const rows = page.locator('fd-recipe-ingredients');
+    await expect(rows.last().locator('.recipe-ingredient')).toHaveCount(0);
+    await page.locator('fd-recipe-steps-list').getByRole('button', { name: 'Text', exact: true }).click();
+    const pepper = rows.first().locator('.recipe-ingredient__name input');
+    await pepper.fill('Pepper');
+    await openRecipeSectionAsync(page, width, 'Steps');
+    await second.getByRole('button', { name: 'Pepper' }).click();
+    await expect(second.locator('.step-tag:visible')).toHaveText('Pepper');
+    await openRecipeSectionAsync(page, width, 'Ingredients');
+    await expect(rows.last().locator('.recipe-ingredient')).toHaveCount(1);
+    await expect(rows.last().locator('.recipe-ingredient__name input')).toHaveValue('Pepper');
+    await rows.last().getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(rows.last().locator('.recipe-ingredient')).toHaveCount(0);
+    await openRecipeSectionAsync(page, width, 'Steps');
+    await expect(second.locator('.step-tag:visible')).toHaveCount(0);
+}
 
 test.describe('recipe step galleries', () => {
     for (const width of MEAL_DIALOG_VIEWPORTS) {
@@ -7229,7 +7307,7 @@ test.describe('recipe step galleries', () => {
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
             const recipe = createRecipeRedesignFixtures().recipe;
-            const images = Array.from({ length: RECENT_SHORTCUT_COUNT }, (_, index) => ({
+            const images = Array.from({ length: RECIPE_GALLERY_LIMIT }, (_, index) => ({
                 imageAssetId: fixtureUuid(`step-photo-${index}`),
                 imageUrl: TEST_IMAGE_URLS[index % TEST_IMAGE_URLS.length],
             }));
@@ -7267,27 +7345,27 @@ test.describe('recipe step galleries', () => {
                 route.fulfill({ json: { ...recipe, steps, isOwnedByCurrentUser: true, usageCount: 0 } }),
             );
             await page.goto('/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48/edit');
+            await openRecipeSectionAsync(page, width, 'Steps');
             const cards = page.locator('fd-recipe-step-card');
             await expect(cards).toHaveCount(steps.length);
-            await expect(cards.first().locator('.recognition-photos__item')).toHaveCount(RECENT_SHORTCUT_COUNT);
+            await expect(cards.first().locator('.recipe-step-card__summary')).toBeVisible();
+            await expect(cards.first().locator('.photo-count')).toHaveText('Photos · 5 of 5');
+            await cards.first().getByRole('button', { name: 'Toggle step', exact: true }).click();
+            await verifyFullRecipeGalleryAsync(cards.first());
             await expect(cards.last().locator('.recipe-step-card__content')).toHaveCount(0);
-            await expect(cards.first().locator('fd-ui-select')).toHaveCount(1);
+            await expect(cards.first().locator('.step-tag:visible')).toHaveText('Rice');
             await cards.first().scrollIntoViewIfNeeded();
             expect(await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth)).toBe(true);
             await page.screenshot({ path: testInfo.outputPath(`recipe-steps-${width}.png`) });
             await cards.last().getByRole('button', { name: 'Toggle step', exact: true }).click();
-            await expect(cards.last().locator('fd-image-gallery-editor')).toBeVisible();
+            await verifyEmptyRecipeGalleryAsync(cards.last());
             await cards.last().scrollIntoViewIfNeeded();
-            await expect(cards.last().locator('.recipe-ingredient')).toHaveCount(0);
-            await cards.last().getByRole('button', { name: 'Add ingredient', exact: true }).click();
-            await expect(cards.last().locator('.recipe-ingredient')).toHaveCount(1);
-            await cards.last().getByRole('button', { name: 'Delete', exact: true }).click();
-            await expect(cards.last().locator('.recipe-ingredient')).toHaveCount(0);
+            await verifySecondStepIngredientAsync(page, width, cards.last());
             await page.screenshot({ path: testInfo.outputPath(`recipe-empty-step-${width}.png`) });
             await cards.first().getByRole('button', { name: 'Toggle step', exact: true }).click();
             await expect(cards.first().locator('.recipe-step-card__summary')).toBeVisible();
             await cards.first().getByRole('button', { name: 'Toggle step', exact: true }).click();
-            await expect(cards.first().locator('.recognition-photos__item')).toHaveCount(RECENT_SHORTCUT_COUNT);
+            await verifyFullRecipeGalleryAsync(cards.first());
             await page.getByRole('button', { name: 'Add step', exact: true }).click();
             await expect(cards).toHaveCount(steps.length + 1);
             await expect(cards.last().locator('textarea')).toBeFocused();

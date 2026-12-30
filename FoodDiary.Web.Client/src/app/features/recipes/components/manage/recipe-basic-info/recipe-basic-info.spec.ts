@@ -3,7 +3,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, required } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { type Observable, of } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
@@ -15,6 +16,30 @@ import { createRecipeFormValue } from '../recipe-manage-lib/recipe-manage-form.m
 import { RecipeBasicInfoComponent } from './recipe-basic-info';
 
 describe('RecipeBasicInfoComponent', () => {
+    it('counts the current photos and offers a single add slot until the five-photo limit', async () => {
+        const { fixture, formModel } = setupComponent();
+        const translations = TestBed.inject(TranslateService);
+        translations.setTranslation('en', { RECIPE_MANAGE: { EDITOR: { PHOTO_COUNT: 'Photos · {{count}} of {{max}}' } } });
+        await firstValueFrom(translations.use('en'));
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const count = (): string | undefined => host.querySelector('.photo-count')?.textContent.trim();
+        const gallery = fixture.debugElement.query(By.directive(ImageGalleryEditorComponent)).injector.get(ImageGalleryEditorComponent);
+        expect(count()).toBe('Photos · 0 of 5');
+        expect(host.querySelector('.recognition-photos--strip input[type="file"][multiple]')).toBeInstanceOf(HTMLInputElement);
+        const photos = Array.from({ length: 5 }, (_, index) => imageSelection(`/${index}.jpg`, `photo-${index}`));
+        gallery.photos.set(photos);
+        fixture.detectChanges();
+        expect(count()).toBe('Photos · 5 of 5');
+        expect(host.querySelectorAll('.recognition-photos__preview')).toHaveLength(photos.length);
+        expect(host.querySelector('.recognition-photos__empty, input[type="file"]')).toBeNull();
+        gallery.photos.set(photos.slice(1));
+        fixture.detectChanges();
+        expect(count()).toBe('Photos · 4 of 5');
+        expect(formModel().imageUrl).toEqual(photos[1]);
+        expect(host.querySelectorAll('.recognition-photos__empty')).toHaveLength(1);
+    });
+
     it('keeps the cover and photo order in sync when photos are added, reordered and removed', () => {
         const { fixture, formModel } = setupComponent();
         const gallery = fixture.debugElement.query(By.directive(ImageGalleryEditorComponent))

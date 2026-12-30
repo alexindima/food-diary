@@ -59,6 +59,8 @@ export class NutritionEditorComponent {
     public readonly readonly = input(false);
     public readonly emptyPlaceholder = input('0');
     public readonly appearance = input<'tinted' | 'plain'>('tinted');
+    public readonly pairedFields = input(false);
+    public readonly showMacroBar = input(true);
     public readonly hideEmptyMacroBar = input(false);
     public readonly caloriesError = input<string | null>(null);
     public readonly fieldErrors = input<NutritionEditorFieldErrors>({});

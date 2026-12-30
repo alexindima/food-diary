@@ -272,6 +272,10 @@ public partial class ProductsFeatureTests {
         Assert.Equal(original.ImageUrl, repository.LastAddedProduct.ImageUrl);
         Assert.Equal(original.ImageAssetId, repository.LastAddedProduct.ImageAssetId);
         Assert.Equal(user.Id, repository.LastAddedProduct.UserId);
+        Assert.Equal(visibility, original.Visibility);
+        Assert.Equal(Visibility.Private, repository.LastAddedProduct.Visibility);
+        Assert.Equal(nameof(Visibility.Private), result.Value.Visibility);
+        Assert.Equal(0, result.Value.UsageCount);
         Assert.True(result.Value.IsOwnedByCurrentUser);
     }
 
@@ -309,6 +313,9 @@ public partial class ProductsFeatureTests {
         Assert.NotNull(repository.LastAddedProduct);
         Assert.Null(repository.LastAddedProduct.Comment);
         Assert.Null(repository.LastAddedProduct.ImageAssetId);
+        Assert.Equal(Visibility.Public, original.Visibility);
+        Assert.Equal(Visibility.Private, repository.LastAddedProduct.Visibility);
+        Assert.Equal(nameof(Visibility.Private), result.Value.Visibility);
         Assert.Equal(managed ? null : original.ImageUrl, repository.LastAddedProduct.ImageUrl);
         Assert.Equal(repository.LastAddedProduct.ImageUrl, result.Value.ImageUrl);
         Assert.Null(result.Value.Comment);

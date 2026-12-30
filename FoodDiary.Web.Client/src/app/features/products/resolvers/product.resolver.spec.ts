@@ -53,13 +53,13 @@ describe('productResolver', () => {
         expect(navSpy.navigateToProductListAsync).toHaveBeenCalled();
     });
 
-    it('should navigate to product list when product is already used', () => {
+    it('allows the owner to change visibility of a used product', () => {
         productServiceSpy.getById.mockReturnValue(of({ ...mockProduct, usageCount: 1 }));
 
         const resolved = resolveProductRoute('product-1');
 
-        expect(resolved).toBeNull();
-        expect(navSpy.navigateToProductListAsync).toHaveBeenCalled();
+        expect(resolved).toMatchObject({ usageCount: 1 });
+        expect(navSpy.navigateToProductListAsync).not.toHaveBeenCalled();
     });
 
     it('should navigate to product list when product is not owned by current user', () => {

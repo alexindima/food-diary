@@ -1,0 +1,77 @@
+@if (reviewing()) {
+    <header class="review-heading fd-row fd-align-center fd-gap-xs">
+        <fd-ui-icon name="image" size="sm" />
+        <h3 class="fd-ui-card-title">{{ 'PRODUCT_AI_DIALOG.REVIEW_PHOTOS' | translate }}</h3>
+        <span class="fd-ui-caption" aria-live="polite" [hidden]="editing()">
+            {{ 'PRODUCT_AI_DIALOG.REVIEW_POSITION' | translate: position() }}
+        </span>
+        <fd-ui-button
+            type="button"
+            appearance="plain-icon"
+            variant="secondary"
+            fill="text"
+            [icon]="editing() ? 'arrow_back' : 'edit'"
+            [ariaLabel]="(editing() ? 'PRODUCT_AI_DIALOG.REVIEW_VIEW_PHOTOS' : 'PRODUCT_AI_DIALOG.REVIEW_EDIT_PHOTOS') | translate"
+            [disabled]="uploading()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="toggleEditing()"
+        />
+    </header>
+    @if (!editing()) {
+        @if (activeUrl(); as url) {
+            <fd-ui-button
+                #previewTrigger
+                class="source-photo"
+                type="button"
+                fill="text"
+                ariaHasPopup="dialog"
+                [ariaLabel]="'PUBLIC_RECIPES.ENLARGE' | translate"
+                (click)="preview(previewTrigger)"
+            >
+                <img alt="" [src]="url" (error)="failures.markFailed(url)" />
+                <span class="source-photo__zoom"><fd-ui-icon name="zoom_in" size="sm" /></span>
+            </fd-ui-button>
+        } @else {
+            <div class="source-photo source-photo--unavailable fd-ui-body-sm">{{ 'PRODUCT_AI_DIALOG.REVIEW_UNAVAILABLE' | translate }}</div>
+        }
+        <div class="source-strip" [hidden]="photos().length < 2">
+            @for (item of thumbnails(); track item.photo.assetId ?? item.photo.url) {
+                <fd-ui-button
+                    type="button"
+                    class="source-strip__photo"
+                    fill="text"
+                    [class.source-strip__photo--selected]="selected() === item.photo"
+                    [ariaPressed]="selected() === item.photo"
+                    [ariaLabel]="'PRODUCT_AI_DIALOG.REVIEW_SELECT' | translate: { index: $index + 1 }"
+                    (click)="selected.set(item.photo)"
+                >
+                    <img alt="" [hidden]="item.url === null" [attr.src]="item.url" (error)="failures.markFailed(item.url)" />
+                    <span [hidden]="item.url !== null"><fd-ui-icon name="image" size="sm" /></span>
+                    <span class="source-strip__selected" [hidden]="selected() !== item.photo"><fd-ui-icon name="check" size="sm" /></span>
+                </fd-ui-button>
+            }
+        </div>
+        <!-- Keep both review checkboxes directly focusable and clickable on the native control. -->
+        <div class="fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+            <input
+                #coverChoice
+                type="checkbox"
+                id="product-ai-cover"
+                [checked]="requestedCover() === selected()"
+                (change)="coverRequested.emit(coverChoice.checked ? selected() : null)"
+            />
+            <label for="product-ai-cover">{{ 'PRODUCT_AI_DIALOG.USE_AS_COVER' | translate }}</label>
+        </div>
+        <div class="cover-summary fd-row fd-align-center fd-gap-xs fd-ui-caption" aria-live="polite">
+            <fd-ui-icon name="check_circle" size="sm" />
+            <span [hidden]="coverNumber() > 0">
+                {{ (hasOriginalPhotos() ? 'PRODUCT_AI_DIALOG.REVIEW_KEEP' : 'PRODUCT_AI_DIALOG.REVIEW_FIRST') | translate }}
+            </span>
+            <span [hidden]="coverNumber() === 0"
+                >{{ 'PRODUCT_AI_DIALOG.COVER_SELECTED' | translate }} · {{ 'PRODUCT_AI_DIALOG.PHOTO' | translate }}
+                {{ coverNumber() }}</span
+            >
+        </div>
+    }
+}
+<div [hidden]="!editing()"><ng-content /></div>

@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 284,
+    "componentsWithoutDirectSpecs": 286,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -7880,6 +7880,50 @@
       "specPath": null
     },
     {
+      "class": "ProductRecognitionReviewComponent",
+      "selector": "fd-product-recognition-review",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-recognition-review.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-recognition-review.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-recognition-review.scss"
+      ],
+      "inputs": [
+        {
+          "name": "photos",
+          "type": "readonly ImageSelection[]",
+          "required": true
+        },
+        {
+          "name": "reviewing",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "uploading",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasOriginalPhotos",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "requestedCover",
+          "type": "ImageSelection | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "coverRequested",
+          "type": "ImageSelection | null"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "ProductThumbnailComponent",
       "selector": "fd-product-thumbnail",
       "feature": "products",
@@ -7892,6 +7936,23 @@
         {
           "name": "item",
           "type": "ProductCardViewModel",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ProductVisibilityComponent",
+      "selector": "fd-product-visibility",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-visibility/product-visibility.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-visibility/product-visibility.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "form",
+          "type": "FieldTree<ProductFormValues>",
           "required": true
         }
       ],

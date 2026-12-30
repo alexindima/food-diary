@@ -1,115 +1,66 @@
 @use 'variables' as variables;
-
 .product-manage {
-    --fd-bg-page: var(--fd-bg-body);
     margin: 0 auto;
-    box-sizing: border-box;
-    position: relative;
-    padding: 0;
-
-    @media #{variables.$media-desktop} {
-        --fd-layout-page-content-max-width: 100%;
-        max-width: 100%;
+    &__header fd-ui-button[hidden] {
+        display: none;
     }
-
     &__header {
         margin-bottom: 0;
     }
-
-    &__delete-button {
-        margin-inline-end: var(--fd-space-lg);
-        &--icon {
-            width: var(--fd-size-control-md);
-            min-width: var(--fd-size-control-md);
-            display: inline-flex;
-        }
-    }
-
-    &__form {
-        padding: 0;
-    }
-
-    &__grid {
-        min-width: 0;
+    &__form,
+    &__fieldset {
         margin: 0;
         padding: 0;
         border: 0;
-        grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+        min-width: 0;
+    }
+    &__form {
+        container-type: inline-size;
+    }
+    &__grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
         align-items: stretch;
-
-        @media #{variables.$media-desktop} {
-            grid-template-columns: 1fr;
-        }
-
-        @media #{variables.$media-tablet} {
-            grid-template-columns: 1fr;
-        }
     }
-
-    &__actions-panel {
-        width: 100%;
+    &__secondary {
+        min-width: 0;
     }
-
-    &__sticky-stack {
-        position: sticky;
-        top: calc(var(--fd-space-xl) + var(--fd-space-xs));
-
-        @media #{variables.$media-mobile} {
-            position: static;
-        }
+    fd-product-nutrition-editor {
+        flex: 1;
     }
-
-    &__summary-calories {
-        margin: 0;
-        color: var(--fd-color-text);
-
-        strong {
-            font-size: var(--fd-text-card-title-size);
-            line-height: var(--fd-text-card-title-line-height);
-            font-weight: var(--fd-text-card-title-weight);
-        }
+    &__locked {
+        background: var(--fd-bg-surface-raised);
+        padding: var(--fd-space-lg);
+        border-radius: var(--fd-radius-lg);
+        overflow-wrap: anywhere;
     }
-
     &__footer-actions {
         align-items: center;
-        width: 100%;
+        flex-wrap: wrap;
     }
-
-    &__action-button {
-        min-width: 0;
-        flex: 1 1 auto;
+    fd-product-visibility {
+        margin-inline-end: auto;
     }
-
-    &__cancel-button {
-        flex: 0 0 auto;
-    }
-
     &__footer-error {
-        width: 100%;
-        text-align: left;
-        color: var(--fd-color-danger);
+        display: block;
+        margin-top: var(--fd-space-sm);
     }
-
-    @media #{variables.$media-tablet} {
+    @container (max-width: 46rem) {
+        &__grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @container (max-width: 32rem) {
         &__cancel-button {
             display: none;
         }
-    }
-
-    @media #{variables.$media-mobile} {
-        &__action-button {
-            width: 100%;
-        }
-
         &__footer-actions {
-            flex-direction: column;
-            align-items: stretch;
+            row-gap: var(--fd-space-md);
+            justify-content: flex-end;
         }
     }
-}
-
-.product-manage__grid,
-.product-manage__column,
-.product-manage__sticky-stack {
-    gap: var(--fd-space-page-card-gap);
+    @media #{variables.$media-mobile} {
+        &__tool-label {
+            display: none;
+        }
+    }
 }

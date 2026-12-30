@@ -46,6 +46,7 @@
 
     <fd-product-detail-actions
         [canModify]="canModify"
+        [canChangeVisibility]="product.isOwnedByCurrentUser"
         [warningMessage]="warningMessage"
         [isDuplicateInProgress]="isDuplicateInProgress()"
         (addToMeal)="addToMeal()"

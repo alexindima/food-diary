@@ -1,33 +1,32 @@
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Domain.Primitives;
-using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Products.Domain.Entities;
 
 namespace FoodDiary.Modules.Products.Application.Common;
 
 internal static class ProductCommandValidation {
     public static bool BeValidUnit(string? unit) =>
-        unit is not null && SharedEnumValueParser.CanParse<MeasurementUnit>(unit);
+        ProductCommandParsers.TryParseDefined<MeasurementUnit>(unit, out _);
 
     public static bool BeValidVisibility(string? visibility) =>
-        visibility is not null && SharedEnumValueParser.CanParse<Visibility>(visibility);
+        ProductCommandParsers.TryParseDefined<Visibility>(visibility, out _);
 
     public static bool BeValidProductType(string? productType) =>
-        productType is not null && SharedEnumValueParser.CanParseDefined<ProductType>(productType);
+        ProductCommandParsers.TryParseDefined<ProductType>(productType, out _);
 
     public static bool BeCanonicalBaseAmount(string? unit, double amount) =>
-        !SharedEnumValueParser.TryParse(unit, out MeasurementUnit parsedUnit) ||
+        !ProductCommandParsers.TryParseDefined(unit, out MeasurementUnit parsedUnit) ||
         Product.IsCanonicalBaseAmount(parsedUnit, amount);
 
     public static bool BeWithinDefaultPortionLimit(string? unit, double amount) =>
-        !SharedEnumValueParser.TryParse(unit, out MeasurementUnit parsedUnit) ||
+        !ProductCommandParsers.TryParseDefined(unit, out MeasurementUnit parsedUnit) ||
         amount <= Product.GetMaxDefaultPortionAmount(parsedUnit);
 
     public static bool BeWithinCaloriesLimit(string? unit, double amount) =>
-        !SharedEnumValueParser.TryParse(unit, out MeasurementUnit parsedUnit) ||
+        !ProductCommandParsers.TryParseDefined(unit, out MeasurementUnit parsedUnit) ||
         amount <= Product.GetMaxCaloriesPerBase(parsedUnit);
 
     public static bool BeWithinNutrientLimit(string? unit, double amount) =>
-        !SharedEnumValueParser.TryParse(unit, out MeasurementUnit parsedUnit) ||
+        !ProductCommandParsers.TryParseDefined(unit, out MeasurementUnit parsedUnit) ||
         amount <= Product.GetMaxNutrientPerBase(parsedUnit);
 }

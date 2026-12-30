@@ -1,0 +1,17 @@
+<fd-ui-button
+    type="button"
+    fill="text"
+    variant="secondary"
+    [icon]="isPrivate() ? 'lock' : 'public'"
+    [fdUiMenuTrigger]="options"
+    [ariaLabel]="`${('PRODUCT_MANAGE.VISIBILITY' | translate)} · ${(label() | translate)}`"
+>
+    {{ label() | translate }}
+</fd-ui-button>
+<fd-ui-menu #options>
+    @for (choice of choices; track choice.value) {
+        <fd-ui-menu-item (itemClick)="choose(choice.value)"
+            >{{ choice.label | translate }}{{ choice.value === selected() ? ' ✓' : '' }}</fd-ui-menu-item
+        >
+    }
+</fd-ui-menu>

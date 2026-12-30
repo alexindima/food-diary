@@ -7,7 +7,10 @@ import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } fro
 import { FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective } from 'fd-ui-kit/menu';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 
-import { ImageGalleryEditorComponent } from '../../../../../components/shared/image-gallery-editor/image-gallery-editor';
+import {
+    IMAGE_GALLERY_MAX_PHOTOS,
+    ImageGalleryEditorComponent,
+} from '../../../../../components/shared/image-gallery-editor/image-gallery-editor';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import type { IngredientFormValues, StepFormValues } from '../recipe-manage-lib/recipe-manage.types';
@@ -86,10 +89,11 @@ export class RecipeStepCardComponent {
     public readonly stepPhotosChange = output<ImageSelection[]>();
     public readonly photosUploading = output<boolean>();
     protected readonly uploading = signal(false);
+    protected readonly photoLimit = IMAGE_GALLERY_MAX_PHOTOS;
     protected readonly photos = computed(() => {
         const step = this.step();
         const image = step.imageUrl.value;
-        return step.images ?? (image !== null && (image.url?.length ?? 0) > 0 ? [image] : []);
+        return step.images ?? (image !== null && (image.kind === 'legacy-asset-only' || (image.url?.length ?? 0) > 0) ? [image] : []);
     });
     public readonly stepDescriptionChange = output<string>();
     protected readonly isStepTitleEditing = signal(false);

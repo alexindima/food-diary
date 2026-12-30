@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
-import { MeasurementUnit, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
+import { MeasurementUnit, ProductType } from '../../../../../shared/models/product.data';
 import {
     getProductMaxAmountForUnit,
     PRODUCT_BRAND_MAX_LENGTH,
@@ -56,14 +56,15 @@ describe('ProductBasicInfoComponent additional fields', () => {
         expect(details?.open).toBe(true);
     });
 
-    it('keeps the collapsed summary in sync with visibility', () => {
+    it('offers presets in the selected measurement unit', () => {
         const productForm = createProductSignalForm();
         setRequiredInputs(productForm);
         fixture.detectChanges();
-        for (const visibility of Object.values(ProductVisibility)) {
-            productForm.visibility().value.set(visibility);
-            expect(component['selectedVisibilityLabel']()).toBe(`PRODUCT_MANAGE.VISIBILITY_OPTIONS.${visibility.toUpperCase()}`);
-        }
+        expect(component['presets']().join(', ')).toBe('30, 50, 75, 100');
+        productForm.baseUnit().value.set(MeasurementUnit.PCS);
+        expect(component['presets']().join(', ')).toBe('1, 2, 3, 4');
+        productForm.baseUnit().value.set(MeasurementUnit.ML);
+        expect(component['presets']().join(', ')).toBe('100, 150, 200, 250');
     });
 });
 
@@ -74,7 +75,6 @@ describe('ProductBasicInfoComponent options', () => {
 
         expect(component['unitOptions']().map(option => option.value)).toEqual(Object.values(MeasurementUnit));
         expect(component['productTypeOptions']().map(option => option.value)).toEqual(Object.values(ProductType));
-        expect(component['visibilityOptions']().map(option => option.value)).toEqual(Object.values(ProductVisibility));
     });
 
     it('rebuilds select options when language changes', () => {

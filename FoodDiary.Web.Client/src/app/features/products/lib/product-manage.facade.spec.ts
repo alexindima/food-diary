@@ -18,6 +18,12 @@ import {
 } from '../../../shared/models/product.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { ProductService } from '../api/product.service';
+import {
+    buildProductData,
+    buildProductFormPatch,
+    createProductForm,
+} from '../components/manage/product-manage-lib/product-manage-form.mapper';
+import { productUpdate } from './manage/product-update';
 import { ProductManageFacade } from './product-manage.facade';
 
 const product: Product = {
@@ -69,6 +75,63 @@ const request: CreateProductRequest = {
     alcoholPerBase: 0,
     visibility: ProductVisibility.Private,
 };
+
+describe('productUpdate', () => {
+    it('keeps the stored nutrients and legacy measurement basis on an unrelated edit', () => {
+        const source: Product = {
+            ...product,
+            revision: 'v1',
+            baseAmount: 30,
+            caloriesPerBase: 128.12345,
+            proteinsPerBase: 2.67891,
+            unknownNutrients: ['alcoholPerBase'],
+        };
+        const model = { ...createProductForm(), ...buildProductFormPatch(source), description: 'New notes' };
+        expect(productUpdate(source, buildProductData(model, 'base', source))).toEqual({
+            expectedRevision: 'v1',
+            description: 'New notes',
+        });
+    });
+
+    it('preserves zero when a previously unknown nutrient is filled in', () => {
+        expect(
+            productUpdate({ ...product, revision: 'v1', unknownNutrients: ['alcoholPerBase'] }, { ...request, unknownNutrients: [] }),
+        ).toEqual({
+            expectedRevision: 'v1',
+            unknownNutrients: [],
+            alcoholPerBase: 0,
+        });
+    });
+
+    it('treats a cleared zero as missing without writing a placeholder amount', () => {
+        expect(productUpdate({ ...product, revision: 'v1' }, { ...request, unknownNutrients: ['alcoholPerBase'] })).toEqual({
+            expectedRevision: 'v1',
+            unknownNutrients: ['alcoholPerBase'],
+        });
+    });
+
+    it('sends the new order and cover together', () => {
+        const images = ['front', 'back'].map(imageAssetId => ({ imageAssetId, imageUrl: `https://example.test/${imageAssetId}` }));
+        const original = { ...product, revision: 'v2', images, imageAssetId: entityId<'image-asset'>('front') };
+        expect(productUpdate(original, { ...request, imageAssetIds: ['back', 'front'], imageAssetId: 'back' })).toEqual({
+            expectedRevision: 'v2',
+            imageAssetIds: ['back', 'front'],
+            imageAssetId: 'back',
+        });
+    });
+
+    it('only sends visibility and the original revision when the product is in use', () => {
+        expect(
+            productUpdate(
+                { ...product, revision: 'v3', usageCount: 1 },
+                { ...request, visibility: ProductVisibility.Public, name: 'Ignore this' },
+            ),
+        ).toEqual({
+            expectedRevision: 'v3',
+            visibility: ProductVisibility.Public,
+        });
+    });
+});
 
 @Component({
     template: '',
@@ -160,7 +223,7 @@ describe('ProductManageFacade partial-save retry', () => {
         expect(initial).toEqual({ product, error: syncError });
         expect(retry).toEqual({ product, error: null });
         expect(productService.create).toHaveBeenCalledOnce();
-        expect(productService.update).toHaveBeenCalledWith(product.id, expect.objectContaining(editedRequest));
+        expect(productService.update).toHaveBeenCalledWith(product.id, { expectedRevision: undefined, name: editedRequest.name });
         expect(afterSave).toHaveBeenCalledTimes(2);
 
         await facade.submitProductAsync(null, request, true);
@@ -278,16 +341,8 @@ describe('ProductManageFacade submit', () => {
     });
 
     it('should update product on submit when editing existing product', async () => {
-        const result = await facade.submitProductAsync(product, request, true);
-
-        expect(productService.update).toHaveBeenCalledWith(
-            'p1',
-            expect.objectContaining({
-                name: 'Test product',
-                clearBarcode: true,
-                clearBrand: true,
-            }),
-        );
+        const result = await facade.submitProductAsync(product, { ...request, name: 'New' }, true);
+        expect(productService.update).toHaveBeenCalledWith('p1', { expectedRevision: undefined, name: 'New' });
         expect(result.product).toEqual(product);
         expect(result.error).toBeNull();
     });
@@ -412,7 +467,21 @@ describe('Product management decision boundaries', () => {
         expect(navigationService.navigateToPremiumAccessAsync).toHaveBeenCalledTimes(confirmed === true ? 1 : 0);
     });
     it('explicitly clears nullable fields when editing', async () => {
-        await facade.submitProductAsync(product, request, true);
+        await facade.submitProductAsync(
+            {
+                ...product,
+                brand: 'A',
+                barcode: '1234',
+                description: 'old',
+                comment: 'old',
+                category: 'Fruit',
+                productType: ProductType.Other,
+                imageUrl: 'old',
+                imageAssetId: entityId<'image-asset'>('asset'),
+            },
+            request,
+            true,
+        );
         expect(productService.update).toHaveBeenCalledWith(
             product.id,
             expect.objectContaining({

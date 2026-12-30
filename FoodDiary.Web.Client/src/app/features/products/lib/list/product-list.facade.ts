@@ -62,6 +62,7 @@ import {
 } from '../../dialogs/product-favorites-picker/product-favorites-picker';
 import { ProductPortionDialogComponent, type ProductPortionDialogData } from '../../dialogs/product-portion-dialog/product-portion-dialog';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
+import { productSearchSeed } from '../manage/product-search-seed';
 import { OpenFoodFactsSearch } from './open-food-facts-search';
 import { getProductListActiveFilterCount, resolveProductListFilterChanges } from './product-list.state';
 import { productFilterChips, removeProductFilter, resetProductFilters } from './product-list-filter-chips';
@@ -286,7 +287,14 @@ export class ProductListFacade {
     }
 
     public onAddProductClick(): void {
-        void this.navigationService.navigateToProductAddAsync();
+        const { initialName, initialBarcode } = productSearchSeed(this.searchValue());
+        if (initialName === undefined && initialBarcode === undefined) {
+            void this.navigationService.navigateToProductAddAsync();
+            return;
+        }
+        void this.navigationService.navigateToProductAddAsync({
+            state: initialBarcode !== undefined ? { barcode: initialBarcode } : { initialName },
+        });
     }
 
     public openBarcodeScanner(): void {
@@ -656,7 +664,11 @@ export class ProductListFacade {
             return false;
         }
 
-        if (result.action === 'Edit' || result.action === 'Duplicate') {
+        if (result.action === 'Duplicate') {
+            await this.navigationService.navigateToProductAddAsync({ state: { copyFrom: result.copyFrom ?? product } });
+            return false;
+        }
+        if (result.action === 'Edit') {
             await this.navigationService.navigateToProductEditAsync(result.id);
             return false;
         }

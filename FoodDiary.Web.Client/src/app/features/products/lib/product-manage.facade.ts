@@ -11,10 +11,11 @@ import {
 } from '../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import { NavigationService } from '../../../services/navigation.service';
 import { getNumberProperty, getRecordProperty } from '../../../shared/lib/unknown-value.utils';
-import type { CreateProductRequest, Product, UpdateProductRequest } from '../../../shared/models/product.data';
+import type { CreateProductRequest, Product } from '../../../shared/models/product.data';
 import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
 import { EditorDialogsService } from '../../../shared/ui/editor-dialogs.service';
 import { ProductService } from '../api/product.service';
+import { productUpdate } from './manage/product-update';
 import type { ProductDeleteResult } from './product-manage.types';
 
 @Injectable()
@@ -78,9 +79,7 @@ export class ProductManageFacade {
             const targetProduct = this.resolveProductForSave(product);
             const isEdit = targetProduct !== null;
             const savedProduct = isEdit
-                ? await firstValueFrom(
-                      this.productService.update(targetProduct.id, this.buildUpdateProductRequest(targetProduct, productData)),
-                  )
+                ? await firstValueFrom(this.productService.update(targetProduct.id, productUpdate(targetProduct, productData)))
                 : await firstValueFrom(this.productService.create(productData));
 
             this.savedProductForRetry = this.destroyRef.destroyed ? null : { original: product, saved: savedProduct };
@@ -132,21 +131,5 @@ export class ProductManageFacade {
             error: getRecordProperty(error, 'error') ?? error,
             status: getNumberProperty(error, 'status') ?? 0,
         });
-    }
-
-    private buildUpdateProductRequest(product: Product, productData: CreateProductRequest): UpdateProductRequest {
-        return {
-            ...productData,
-            expectedRevision: product.revision ?? undefined,
-            clearBarcode: productData.barcode === null,
-            clearBrand: productData.brand === null,
-            clearCategory: productData.category === null,
-            clearDescription: productData.description === null,
-            clearComment: productData.comment === null,
-            clearImageUrl: productData.imageUrl === null,
-            // A URL-only cover has no asset to clear. The clear flag would also remove its URL.
-            clearImageAssetId:
-                productData.imageAssetId === null && ((productData.imageUrl ?? null) === null || (product.imageAssetId ?? null) !== null),
-        };
     }
 }

@@ -12,7 +12,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { ProductManageFormComponent } from '../../components/manage/product-manage-form/product-manage-form';
 import { ProductExternalFoodFacade } from '../../lib/manage/product-external-food.facade';
 import { ProductManageFacade } from '../../lib/product-manage.facade';
-import { ProductAddDialogComponent } from './product-add-dialog';
+import { productAddDialogClosePredicate, ProductAddDialogComponent, type ProductAddDialogData } from './product-add-dialog';
 
 const PRODUCT_CALORIES = 120;
 const PRODUCT_PROTEINS = 12;
@@ -56,7 +56,24 @@ describe('ProductAddDialogComponent with initial product', () => {
     });
 });
 
-function setupComponent(initialProduct?: Product): void {
+describe('ProductAddDialogComponent dismissal and prefill', () => {
+    it('reuses the initial search name and guards repeated system dismissal', async () => {
+        setupComponent({ initialName: 'Coffee' });
+        expect(editor['productFormModel']().name).toBe('Coffee');
+        const leave = vi.spyOn(editor, 'canLeaveAsync').mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        expect(productAddDialogClosePredicate(undefined, {}, fixture.componentInstance)).toBe(false);
+        expect(productAddDialogClosePredicate(undefined, {}, fixture.componentInstance)).toBe(false);
+        await fixture.whenStable();
+        expect(leave).toHaveBeenCalledOnce();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+        expect(productAddDialogClosePredicate(undefined, {}, fixture.componentInstance)).toBe(false);
+        await fixture.whenStable();
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(null);
+        expect(productAddDialogClosePredicate(null, {}, fixture.componentInstance)).toBe(true);
+    });
+});
+
+function setupComponent(initialProduct?: Product | ProductAddDialogData): void {
     dialogRef = {
         close: vi.fn(),
     };

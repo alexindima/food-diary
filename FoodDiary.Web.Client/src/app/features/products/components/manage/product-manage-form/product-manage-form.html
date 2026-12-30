@@ -3,11 +3,35 @@
         class="product-manage__header"
         [attr.inert]="isSubmitting() || isDeleting() ? '' : null"
         [title]="manageHeaderState().titleKey | translate"
-        [subtitle]="(product() ? 'PRODUCT_MANAGE.EDIT_SUBTITLE' : 'PRODUCT_MANAGE.CREATE_SUBTITLE') | translate"
         [backVisible]="true"
         [backAriaLabel]="'PRODUCT_MANAGE.CANCEL_BUTTON' | translate"
         (back)="onCancelAsync()"
     >
+        <fd-ui-button
+            type="button"
+            icon="qr_code_scanner"
+            fill="outline"
+            variant="secondary"
+            [hidden]="visibilityOnly()"
+            [ariaLabel]="'PRODUCT_MANAGE.SCAN_BARCODE' | translate"
+            (click)="openBarcodeScanner()"
+        >
+            <span class="product-manage__tool-label">{{ 'PRODUCT_MANAGE.BARCODE' | translate }}</span>
+        </fd-ui-button>
+        <fd-ui-button
+            type="button"
+            class="product-manage__ai"
+            fdPageHeaderPinned
+            icon="document_scanner"
+            variant="secondary"
+            [hidden]="visibilityOnly()"
+            [disabled]="photosUploading()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            [ariaLabel]="'PRODUCT_MANAGE.LABEL_ACTION' | translate"
+            (click)="openAiRecognitionDialog()"
+        >
+            <span class="product-manage__tool-label">{{ 'PRODUCT_MANAGE.LABEL_ACTION' | translate }}</span>
+        </fd-ui-button>
         <fd-ui-button
             class="product-manage__tour-action"
             data-tour-id="product-manage-tour-help"
@@ -15,6 +39,7 @@
             variant="secondary"
             fill="outline"
             icon="help_outline"
+            [hidden]="visibilityOnly()"
             [ariaLabel]="'PRODUCT_MANAGE.START_TOUR' | translate"
             [fdUiHint]="'PRODUCT_MANAGE.START_TOUR' | translate"
             (click)="startProductManageTour()"
@@ -30,91 +55,94 @@
             [attr.aria-busy]="isSubmitting() || isDeleting()"
         >
             <fieldset
-                class="product-manage__grid fd-grid"
+                class="product-manage__fieldset fd-stack fd-gap-lg"
                 [disabled]="isSubmitting() || isDeleting()"
                 [attr.inert]="isSubmitting() || isDeleting() ? '' : null"
                 [attr.aria-label]="manageHeaderState().titleKey | translate"
             >
-                <div class="product-manage__column product-manage__column--primary fd-stack">
-                    <fd-product-basic-info
-                        [form]="productForm"
-                        [photoOwnerId]="photoOwnerId()"
-                        [expandAdditional]="!!product()?.comment?.trim()"
-                        [nameOptions]="nameSearch.options()"
-                        [isNameSearchLoading]="nameSearch.isLoading()"
-                        [barcodeScanRejected]="barcodeScanRejected()"
-                        (photosUploading)="photosUploading.set($event)"
-                        (openBarcodeScanner)="openBarcodeScanner()"
-                        (openAiRecognition)="openAiRecognitionDialog()"
-                        (nameQueryChange)="onNameQueryChange($event)"
-                        (nameSuggestionSelected)="onNameSuggestionSelected($event)"
-                        (unitSelected)="resetMeasurementBasis($event)"
-                    />
-                </div>
-
-                <div class="product-manage__column product-manage__column--secondary fd-stack">
-                    <div class="product-manage__sticky-stack fd-stack">
-                        @if (hasUsdaDetailError()) {
-                            <fd-error-state messageKey="PRODUCT_MANAGE.USDA_DETAIL_LOAD_ERROR" (retry)="retryUsdaDetail()" />
-                        }
-                        <fd-product-nutrition-editor
+                @if (visibilityOnly()) {
+                    <div class="product-manage__locked fd-stack fd-gap-sm">
+                        <strong>{{ product()?.name }}</strong>
+                        <span>{{ 'PRODUCT_MANAGE.VISIBILITY_ONLY' | translate }}</span>
+                    </div>
+                } @else {
+                    <div class="product-manage__grid fd-grid fd-gap-lg">
+                        <fd-product-basic-info
                             [form]="productForm"
-                            [nutritionMode]="nutritionMode"
-                            [recognitionDisabled]="photosUploading()"
-                            (nutritionModeChange)="onNutritionModeChange($event)"
-                            (openAiRecognition)="openAiRecognitionDialog()"
+                            [photoOwnerId]="photoOwnerId()"
+                            [expandAdditional]="!!product()?.comment?.trim()"
+                            [nameOptions]="nameSearch.options()"
+                            [existingName]="nameSearch.match()?.name ?? null"
+                            [isNameSearchLoading]="nameSearch.isLoading()"
+                            [barcodeScanRejected]="barcodeScanRejected()"
+                            [barcodeLookupLoading]="barcodeLookupLoading()"
+                            [barcodeLookupFailed]="barcodeLookupFailed()"
+                            [barcodeNotFound]="barcodeNotFound()"
+                            (photosUploading)="photosUploading.set($event)"
+                            (barcodeLookup)="lookupBarcode($event)"
+                            (amountChange)="applyPreset($event)"
+                            (nameQueryChange)="onNameQueryChange($event)"
+                            (nameSuggestionSelected)="onNameSuggestionSelected($event)"
+                            (unitSelected)="resetMeasurementBasis($event)"
                         />
-
-                        <div class="product-manage__actions-panel" data-tour-id="product-manage-actions">
-                            @let mixedGalleryError = 'PRODUCT_MANAGE.MIXED_LEGACY_GALLERY' | translate;
-                            <div class="product-manage__footer-actions fd-row fd-gap-md">
-                                @if (canShowDeleteButton()) {
-                                    <fd-ui-button
-                                        type="button"
-                                        class="product-manage__delete-button product-manage__delete-button--icon"
-                                        variant="danger"
-                                        fill="outline"
-                                        icon="delete"
-                                        [fdUiHint]="'PRODUCT_MANAGE.DELETE_BUTTON' | translate"
-                                        [ariaLabel]="'PRODUCT_MANAGE.DELETE_BUTTON' | translate"
-                                        [disabled]="photosUploading()"
-                                        [loading]="isDeleting()"
-                                        (click)="onDeleteProductAsync()"
-                                    />
-                                }
-                                <fd-ui-button
-                                    type="button"
-                                    class="product-manage__cancel-button"
-                                    fill="outline"
-                                    variant="secondary"
-                                    icon="arrow_back"
-                                    (click)="onCancelAsync()"
-                                >
-                                    {{ 'PRODUCT_MANAGE.CANCEL_BUTTON' | translate }}
-                                </fd-ui-button>
-                                <fd-ui-button
-                                    type="submit"
-                                    class="product-manage__action-button"
-                                    appearance="brand-action"
-                                    [icon]="manageHeaderState().submitIcon"
-                                    [fullWidth]="true"
-                                    [disabled]="hasMixedLegacyGallery()"
-                                    [disabledReason]="mixedGalleryError"
-                                    [loading]="isSubmitting() || isDeleting() || photosUploading()"
-                                >
-                                    {{ manageHeaderState().submitLabelKey | translate }}
-                                </fd-ui-button>
-                            </div>
-                            @if (hasMixedLegacyGallery() ? mixedGalleryError : globalError(); as error) {
-                                <fd-ui-form-error class="product-manage__footer-error" [error]="error" />
-                            } @else if (photoImportLimitReached()) {
-                                <fd-ui-form-error
-                                    class="product-manage__footer-error"
-                                    [error]="'PRODUCT_MANAGE.PHOTO_IMPORT_LIMIT' | translate"
-                                />
+                        <div class="product-manage__secondary fd-stack fd-gap-sm">
+                            @if (hasUsdaDetailError()) {
+                                <fd-error-state messageKey="PRODUCT_MANAGE.USDA_DETAIL_LOAD_ERROR" (retry)="retryUsdaDetail()" />
                             }
+                            <fd-product-nutrition-editor
+                                [form]="productForm"
+                                [nutritionMode]="nutritionMode"
+                                (amountChange)="applyPreset($event)"
+                                (nutritionModeChange)="onNutritionModeChange($event)"
+                            />
                         </div>
                     </div>
+                }
+
+                <div class="product-manage__actions-panel" data-tour-id="product-manage-actions">
+                    @let mixedGalleryError = 'PRODUCT_MANAGE.MIXED_LEGACY_GALLERY' | translate;
+                    <div class="product-manage__footer-actions fd-row fd-gap-sm">
+                        <fd-product-visibility [form]="productForm" />
+                        @if (canShowDeleteButton()) {
+                            <fd-ui-button
+                                type="button"
+                                class="product-manage__delete-button product-manage__delete-button--icon"
+                                variant="danger"
+                                fill="outline"
+                                icon="delete"
+                                [fdUiHint]="'PRODUCT_MANAGE.DELETE_BUTTON' | translate"
+                                [ariaLabel]="'PRODUCT_MANAGE.DELETE_BUTTON' | translate"
+                                [disabled]="photosUploading()"
+                                [loading]="isDeleting()"
+                                (click)="onDeleteProductAsync()"
+                            />
+                        }
+                        <fd-ui-button
+                            type="button"
+                            class="product-manage__cancel-button"
+                            fill="outline"
+                            variant="secondary"
+                            (click)="onCancelAsync()"
+                        >
+                            {{ 'PRODUCT_MANAGE.CANCEL_BUTTON' | translate }}
+                        </fd-ui-button>
+                        <fd-ui-button
+                            type="submit"
+                            class="product-manage__action-button"
+                            appearance="brand-action"
+                            [icon]="manageHeaderState().submitIcon"
+                            [disabled]="hasMixedLegacyGallery()"
+                            [disabledReason]="mixedGalleryError"
+                            [loading]="isSubmitting() || isDeleting() || photosUploading() || barcodeLookupLoading()"
+                        >
+                            {{ manageHeaderState().submitLabelKey | translate }}
+                        </fd-ui-button>
+                    </div>
+                    @if (hasMixedLegacyGallery() ? mixedGalleryError : globalError(); as error) {
+                        <fd-ui-form-error class="product-manage__footer-error" [error]="error" />
+                    } @else if (photoImportLimitReached()) {
+                        <fd-ui-form-error class="product-manage__footer-error" [error]="'PRODUCT_MANAGE.PHOTO_IMPORT_LIMIT' | translate" />
+                    }
                 </div>
             </fieldset>
         </form>

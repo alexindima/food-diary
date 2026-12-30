@@ -1,9 +1,16 @@
 import { DEFAULT_NUTRITION_BASE_AMOUNT, KJ_TO_KCAL_FACTOR } from '../../../../shared/lib/nutrition.constants';
+import { scaleNutrientInput } from '../../../../shared/lib/nutrition-form.utils';
 import { USDA_NUTRIENT_IDS } from '../../../../shared/lib/usda-nutrient.constants';
 import { imageSelection } from '../../../../shared/models/image-upload.data';
 import { MeasurementUnit, type ProductSearchSuggestion } from '../../../../shared/models/product.data';
 import type { Micronutrient, UsdaFoodDetail } from '../../../../shared/models/usda.data';
-import { buildResetNutritionPatch, roundProductNutrientValue } from '../../components/manage/product-manage-lib/product-manage-form.mapper';
+import {
+    buildResetNutritionPatch,
+    getDefaultProductBaseAmount,
+    PRODUCT_NUTRITION_FIELDS,
+    roundProductNutrientValue,
+    sameNutrientAmount,
+} from '../../components/manage/product-manage-lib/product-manage-form.mapper';
 import type { ProductFormValues } from '../../components/manage/product-manage-lib/product-manage-form.types';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
 
@@ -79,6 +86,56 @@ export function buildUsdaFoodDetailPrefillPatch(detail: UsdaFoodDetail): UsdaFoo
 }
 
 export { buildResetNutritionPatch };
+
+// A catalog value is per 100 g. A recognized label or an existing product may use a different basis.
+export function scaleImportedNutrition(patch: Partial<ProductFormValues>, portionBasis: number | null): Partial<ProductFormValues> {
+    const sourceBasis = patch.baseAmount ?? DEFAULT_NUTRITION_BASE_AMOUNT;
+    const targetBasis = portionBasis ?? getDefaultProductBaseAmount(patch.baseUnit ?? MeasurementUnit.G);
+    if (sourceBasis === targetBasis) {
+        return patch;
+    }
+    const scaled = { ...patch };
+    for (const field of PRODUCT_NUTRITION_FIELDS) {
+        const amount = patch[field];
+        if (amount !== undefined && amount !== null) {
+            scaled[field] = scaleNutrientInput(amount, targetBasis / sourceBasis);
+        }
+    }
+    return scaled;
+}
+
+export function clearImportedFields(
+    draft: ProductFormValues,
+    source: Partial<ProductFormValues>,
+    portionBasis: number | null,
+): Partial<ProductFormValues> {
+    const previous = scaleImportedNutrition(source, portionBasis);
+    const patch: Partial<ProductFormValues> = { usdaFdcId: null };
+    if (previous.name === draft.name) {
+        patch.name = '';
+    }
+    if (previous.brand === draft.brand) {
+        patch.brand = null;
+    }
+    if (previous.imageUrl?.kind === 'remote' && previous.imageUrl.url === draft.imageUrl?.url && draft.images === undefined) {
+        patch.imageUrl = null;
+    }
+    clearUneditedNutrients(draft, previous, patch);
+    return patch;
+}
+
+function clearUneditedNutrients(draft: ProductFormValues, previous: Partial<ProductFormValues>, patch: Partial<ProductFormValues>): void {
+    if (draft.baseUnit !== (previous.baseUnit ?? MeasurementUnit.G)) {
+        return;
+    }
+    for (const field of PRODUCT_NUTRITION_FIELDS) {
+        const current = draft[field];
+        const imported = previous[field];
+        if (imported !== undefined && imported !== null && current !== null && sameNutrientAmount(current, imported)) {
+            patch[field] = null;
+        }
+    }
+}
 
 function applyNutritionSourcePatch(
     patch: Partial<ProductFormValues>,

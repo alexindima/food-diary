@@ -1,4 +1,8 @@
-<div class="recognition-photos recognition-photos--editor" [class.recognition-photos--compact]="compact()">
+<div
+    class="recognition-photos recognition-photos--editor"
+    [class.recognition-photos--compact]="compact()"
+    [class.recognition-photos--strip]="strip()"
+>
     <div class="recognition-photos__strip">
         @let gallery = previewGallery();
         @for (photo of photos(); track photo.assetId ?? photo.url) {
@@ -18,7 +22,14 @@
                     />
                     <span aria-hidden="true" [hidden]="thumbnail !== null"><fd-ui-icon name="image" /></span>
                 </fd-ui-button>
-                <span class="recognition-photos__cover-label" [hidden]="!$first">{{ 'PRODUCT_AI_DIALOG.COVER_SELECTED' | translate }}</span>
+                <span
+                    class="recognition-photos__cover-label"
+                    [hidden]="!$first"
+                    [attr.aria-label]="'PRODUCT_AI_DIALOG.COVER_SELECTED' | translate"
+                >
+                    <span [hidden]="!strip()"><fd-ui-icon name="star" /></span>
+                    <span [hidden]="strip()">{{ 'PRODUCT_AI_DIALOG.COVER_SELECTED' | translate }}</span>
+                </span>
                 <fd-ui-menu #photoMenu>
                     @if (thumbnail !== null) {
                         <fd-ui-menu-item (itemClick)="preview(photoTrigger, thumbnail.initialIndex, gallery.images)">
@@ -67,6 +78,10 @@
                 (batchUploading)="uploading.set($event)"
                 (hasErrorChange)="hasUploadError.set($event)"
             />
+            <div class="recognition-photos__guidance" [hidden]="!strip() || photos().length > 0">
+                <strong>{{ 'PRODUCT_AI_DIALOG.ADD_PHOTOS' | translate }}</strong>
+                <span>{{ 'PRODUCT_AI_DIALOG.IMAGE_DESCRIPTION' | translate }}</span>
+            </div>
             @for (slot of emptySlots(); track slot) {
                 <fd-ui-button
                     class="recognition-photos__empty"
@@ -76,7 +91,8 @@
                     [disabled]="disabled() || uploading()"
                     [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                     (click)="uploader.openFilePicker()"
-                    >+</fd-ui-button
+                    ><span [hidden]="!strip()"><fd-ui-icon name="add_photo_alternate" /></span
+                    ><span [hidden]="strip()">+</span></fd-ui-button
                 >
             }
         }

@@ -1,3 +1,4 @@
+using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Products.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Products.Application.Mappings;
@@ -71,7 +72,7 @@ public sealed class DuplicateProductCommandHandler(
             isOwnedByCurrentUser ? original.Comment : null,
             isOwnedByCurrentUser || original.ImageAssetId is null ? original.ImageUrl : null,
             imageAssetId: isOwnedByCurrentUser ? original.ImageAssetId : null,
-            original.Visibility,
+            visibility: Visibility.Private,
             unknownNutrients: original.UnknownNutrients);
 
         if (isOwnedByCurrentUser && original.Images.Count > 0) {

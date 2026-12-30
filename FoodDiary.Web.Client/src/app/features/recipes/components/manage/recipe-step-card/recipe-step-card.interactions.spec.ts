@@ -145,6 +145,29 @@ it('updates the empty description of the same collapsed step when the language c
 });
 
 describe('Recipe step photo actions', () => {
+    it('counts an existing asset without a URL and preserves its preview when a new photo is added', async () => {
+        const legacy = imageSelection(null, 'original-asset');
+        const added = imageSelection('/second.jpg', 'second-asset');
+        const fixture = stepFixture({ imageUrl: { value: legacy, error: null } });
+        const root = fixture.nativeElement as HTMLElement;
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', { RECIPE_MANAGE: { EDITOR: { PHOTO_COUNT: 'Фото · {{count}} из {{max}}' } } });
+        await firstValueFrom(translate.use('ru'));
+        fixture.detectChanges();
+        const count = (): string => element(root, '.photo-count', HTMLElement).textContent.trim();
+        expect(count()).toBe('Фото · 1 из 5');
+        expect(visibleStepPhotoUrls(root)).toEqual([stepPhotoPreview('original-asset')]);
+        expect(root.querySelectorAll('.recognition-photos--strip .recognition-photos__empty')).toHaveLength(1);
+        fixture.componentRef.setInput('step', { ...fixture.componentInstance.step(), images: [legacy, added] });
+        fixture.detectChanges();
+        expect(count()).toBe('Фото · 2 из 5');
+        expect(visibleStepPhotoUrls(root)).toEqual([stepPhotoPreview('original-asset'), stepPhotoPreview('second-asset')]);
+        fixture.componentRef.setInput('isExpanded', false);
+        fixture.detectChanges();
+        expect(count()).toBe('Фото · 2 из 5');
+        expect(root.querySelector('fd-image-gallery-editor')).toBeNull();
+    });
+
     it('removes a URL-only photo from a legacy step and leaves its empty gallery editable', () => {
         const legacy = imageSelection('https://example.test/legacy.jpg', null);
         const fixture = stepFixture({ imageUrl: { value: legacy, error: null } });

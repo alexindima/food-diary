@@ -188,6 +188,11 @@ describe('product nutrition precision', () => {
 });
 
 describe('product nutrition prefill mapping', () => {
+    it('removes unrelated barcode and USDA identities when recognition replaces a product', () => {
+        const draft = { ...createProductForm(), barcode: PRODUCT.barcode ?? null, usdaFdcId: PRODUCT.usdaFdcId ?? null };
+        expect(buildAiResultPatch(draft, recognitionWithPhotos(null, []))).toMatchObject({ barcode: null, usdaFdcId: null });
+    });
+
     it('should build AI result patch while preserving existing optional values when AI leaves them empty', () => {
         const image: ImageSelection = imageSelection('https://example.test/current.png', 'current-asset');
         const form = {
@@ -212,6 +217,8 @@ describe('product nutrition prefill mapping', () => {
 
         expect(buildAiResultPatch(form, aiResult)).toEqual({
             name: 'Existing name',
+            barcode: null,
+            usdaFdcId: null,
             description: 'Existing description',
             brand: form.brand,
             imageUrl: image,
@@ -249,6 +256,22 @@ describe('product nutrition prefill mapping', () => {
 });
 
 describe('product gallery mapping', () => {
+    it('chooses the first recognition photo when the saved product only had an empty selection', () => {
+        const draft = { ...createProductForm(), ...buildProductFormPatch({ ...PRODUCT, imageUrl: null, imageAssetId: null }) };
+        const photo = imageSelection('/label.jpg', 'label');
+        const patch = buildAiResultPatch(draft, recognitionWithPhotos(null, [photo]));
+        expect(patch.imageUrl).toEqual(photo);
+        expect(patch.images).toEqual([photo]);
+    });
+
+    it('recognizes the same photo by asset ID after a link refresh', () => {
+        const old = imageSelection('/old.jpg', 'same');
+        const refreshed = imageSelection('/new.jpg', 'same');
+        const values = { ...createProductForm(), imageUrl: old, images: [old] };
+        const patch = buildAiResultPatch(values, recognitionWithPhotos(refreshed, [refreshed]));
+        expect(patch.images).toEqual([refreshed]);
+    });
+
     it('imports every recognition photo while retaining existing photos and selected cover', () => {
         const existing = imageSelection('/existing.jpg', 'existing');
         const cover = imageSelection('/cover.jpg', 'cover');

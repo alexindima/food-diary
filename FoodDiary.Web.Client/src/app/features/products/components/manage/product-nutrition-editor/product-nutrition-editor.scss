@@ -1,44 +1,69 @@
 :host {
-    display: contents;
-}
-
-.product-manage__card {
-    overflow: hidden;
-}
-
-.product-manage__card--nutrition {
-    container-type: inline-size;
-}
-
-.product-manage__nutrition-toggle {
-    width: 100%;
-    margin-bottom: var(--fd-space-sm);
-}
-
-.product-manage__ai {
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    padding-bottom: var(--fd-space-md);
-    border-bottom: var(--fd-border-subtle);
-}
-
-.product-manage__ai-text {
-    flex: 1;
+    display: grid;
     min-width: 0;
 }
-
-.product-manage__ai-title {
-    color: var(--fd-color-text-strong);
+.product-manage__card {
+    container-type: inline-size;
 }
-
-.product-manage__ai-subtitle {
+.product-manage__nutrition h2 {
+    margin: 0;
+    color: var(--fd-color-text);
+    line-height: 1.3;
+    font-weight: var(--fd-text-card-title-weight);
+    font-size: var(--fd-text-card-title-size);
+    fd-ui-icon {
+        color: var(--fd-color-primary-600);
+    }
+}
+.product-manage__nutrition-toggle {
+    width: 100%;
+}
+.portion {
+    padding: var(--fd-space-md);
+    border-radius: var(--fd-radius-card);
+    background: linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--fd-color-primary) 9%, var(--fd-bg-surface-raised)),
+        color-mix(in srgb, var(--fd-color-primary) 4%, var(--fd-bg-surface-raised))
+    );
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fd-text-body-sm-size);
     color: var(--fd-color-text-muted);
+    > div:first-child strong {
+        margin-inline-end: auto;
+    }
+    strong {
+        color: var(--fd-color-text);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+    &__values {
+        grid-template-columns: minmax(5rem, 32%) minmax(0, 1fr);
+        div.fd-row {
+            flex-wrap: wrap;
+        }
+        div.fd-row strong {
+            margin-inline-start: auto;
+        }
+    }
+    &__kcal {
+        display: grid;
+        text-align: center;
+        font-size: var(--fd-text-body-xs-size);
+        strong {
+            font-size: var(--fd-text-section-title-size);
+        }
+    }
+    &__dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+    }
 }
-
-@container (max-width: 22rem) {
-    .product-manage__ai {
-        align-items: stretch;
-        flex-direction: column;
+@container (max-width:23rem) {
+    .portion {
+        padding: var(--fd-space-sm);
+    }
+    .portion__values {
+        gap: var(--fd-space-sm);
     }
 }

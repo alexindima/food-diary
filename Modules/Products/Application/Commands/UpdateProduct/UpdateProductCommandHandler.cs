@@ -101,7 +101,7 @@ public sealed class UpdateProductCommandHandler(
             }
         }
 
-        return Result.Success(product.ToModel(isOwnedByCurrentUser: true));
+        return Result.Success(product.ToModel(usageCount, isOwnedByCurrentUser: true));
     }
 
     // Visibility does not alter historical meal/recipe quantities or nutrition.

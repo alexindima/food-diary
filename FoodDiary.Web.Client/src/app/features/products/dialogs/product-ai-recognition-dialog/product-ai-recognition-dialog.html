@@ -1,4 +1,4 @@
-<fd-ui-dialog [title]="historyOpen() ? undefined : ('PRODUCT_AI_DIALOG.TITLE' | translate)" [closeAriaLabel]="'COMMON.CLOSE' | translate">
+<fd-ui-dialog [title]="historyOpen() ? undefined : (titleKey() | translate)" [closeAriaLabel]="'COMMON.CLOSE' | translate">
     @if (historyOpen()) {
         <header fdUiDialogHeader class="product-ai-dialog__history-header">
             <fd-ui-button
@@ -57,17 +57,26 @@
                 >{{ 'AI_RECOGNITION.SHOW_RECENT' | translate }}
                 <span [style.display]="recognitionCount() > 0 ? null : 'none'">· {{ recognitionCount() }}</span>
             </fd-ui-button>
-            <div class="product-ai-dialog__input-layout">
-                <fd-image-gallery-editor
+            <div class="product-ai-dialog__input-layout" [class.product-ai-dialog__input-layout--review]="hasResult()">
+                <fd-product-recognition-review
                     [photos]="photos()"
-                    [disabled]="isBusy()"
-                    [photoEditsLocked]="isBusy"
-                    [scanning]="isBusy()"
-                    [cover]="cover()"
-                    [(uploading)]="photoUploading"
-                    (photosChange)="onPhotosChanged($event)"
-                    (coverChange)="onCoverChanged($event)"
-                />
+                    [reviewing]="hasResult()"
+                    [uploading]="photoUploading()"
+                    [hasOriginalPhotos]="hasOriginalPhotos"
+                    [requestedCover]="requestedCover()"
+                    (coverRequested)="onReviewCoverChanged($event)"
+                >
+                    <fd-image-gallery-editor
+                        [photos]="editorPhotos()"
+                        [disabled]="isBusy()"
+                        [photoEditsLocked]="isBusy"
+                        [scanning]="isBusy()"
+                        [cover]="cover()"
+                        [(uploading)]="photoUploading"
+                        (photosChange)="onPhotosChanged($event)"
+                        (coverChange)="onCoverChanged($event)"
+                    />
+                </fd-product-recognition-review>
                 <div class="product-ai-dialog__guidance fd-stack fd-gap-md">
                     <div class="fd-stack fd-gap-md" [style.display]="hasResult() ? 'none' : null">
                         <p class="fd-ui-helper-text product-ai-dialog__note">{{ 'PRODUCT_AI_DIALOG.PHOTOS_HINT' | translate }}</p>
@@ -79,6 +88,16 @@
                             [autosize]="true"
                         />
                     </div>
+                    @if (hasResult()) {
+                        <fd-product-ai-recognition-result
+                            [form]="resultForm"
+                            [fromLabel]="productLabel() !== null"
+                            [itemNames]="itemNames()"
+                            [isValid]="isResultValid()"
+                            [hasExistingData]="hasExistingData"
+                            [(replacementAccepted)]="replacementAccepted"
+                        />
+                    }
                     <fd-product-ai-recognition-status
                         [statusKey]="statusKey()"
                         [notices]="notices()"
@@ -94,17 +113,6 @@
                     </fd-product-ai-recognition-status>
                 </div>
             </div>
-            @if (hasResult()) {
-                <fd-product-ai-recognition-result
-                    [form]="resultForm"
-                    [fromLabel]="productLabel() !== null"
-                    [itemNames]="itemNames()"
-                    [isValid]="isResultValid()"
-                    [hasExistingData]="hasExistingData"
-                    [(useAsCover)]="useAsCover"
-                    [(replacementAccepted)]="replacementAccepted"
-                />
-            }
         }
     </div>
 

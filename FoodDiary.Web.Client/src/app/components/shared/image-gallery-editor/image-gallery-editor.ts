@@ -13,7 +13,8 @@ import { injectImagePreviews } from '../../../shared/lib/image-owner-preview';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
 import { ImageUploadFieldComponent } from '../image-upload-field/image-upload-field';
 
-const MAX_PHOTOS = 5;
+export const IMAGE_GALLERY_MAX_PHOTOS = 5;
+
 @Component({
     selector: 'fd-image-gallery-editor',
     imports: [
@@ -32,6 +33,7 @@ const MAX_PHOTOS = 5;
 export class ImageGalleryEditorComponent {
     private readonly dialogService = inject(FdUiDialogService);
     public readonly compact = input(false);
+    public readonly strip = input(false);
     public readonly tile = input(false);
     public readonly keepPrivate = input(false);
     public readonly photos = model.required<ImageSelection[]>();
@@ -81,18 +83,23 @@ export class ImageGalleryEditorComponent {
     }
 
     protected readonly emptySlots = computed(() =>
-        this.photos().length > 0
-            ? Array.from({ length: Math.min(MAX_PHOTOS - 1, MAX_PHOTOS - this.photos().length) }, (_, index) => index)
-            : [],
+        this.strip() && this.photos().length > 0
+            ? [0]
+            : this.photos().length > 0
+              ? Array.from(
+                    { length: Math.min(IMAGE_GALLERY_MAX_PHOTOS - 1, IMAGE_GALLERY_MAX_PHOTOS - this.photos().length) },
+                    (_, index) => index,
+                )
+              : [],
     );
 
-    protected readonly maxPhotos = MAX_PHOTOS;
+    protected readonly maxPhotos = IMAGE_GALLERY_MAX_PHOTOS;
     protected readonly hasUploadError = signal(false);
     protected addBatch(photos: ImageSelection[]): void {
         if (photos.length === 0) {
             return;
         }
-        this.photos.set([...this.photos(), ...photos].slice(0, MAX_PHOTOS));
+        this.photos.set([...this.photos(), ...photos].slice(0, IMAGE_GALLERY_MAX_PHOTOS));
     }
 
     protected chooseCover(photo: ImageSelection): void {

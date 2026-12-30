@@ -17,11 +17,12 @@ import { ProductService } from '../../../api/product.service';
 import { ProductNameSearchFacade } from '../../../lib/manage/product-name-search.facade';
 import { createProductForm } from '../product-manage-lib/product-manage-form.mapper';
 import type { ProductNameAutocompleteOption, ProductNameSuggestion } from '../product-manage-lib/product-name-search.types';
+import { ProductVisibilityComponent } from '../product-visibility/product-visibility';
 import { ProductBasicInfoComponent } from './product-basic-info';
 
 it('preserves a saved product name and sends an actual catalogue selection from the name field', async () => {
     stubScrollIntoView();
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false, addListener: vi.fn(), removeListener: vi.fn() }));
     onTestFinished(() => {
         vi.unstubAllGlobals();
     });
@@ -72,7 +73,7 @@ it('preserves a saved product name and sends an actual catalogue selection from 
     expect(input.getAttribute('aria-expanded')).toBe('false');
 });
 
-it('keeps the visibility summary and selector in sync after a choice and a locale change', async () => {
+it('updates the footer visibility control after a choice and a locale change', async () => {
     const { fixture } = renderNameSearch();
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', { PRODUCT_MANAGE: { VISIBILITY_OPTIONS: { PRIVATE: 'Private', PUBLIC: 'Public' } } });
@@ -81,35 +82,23 @@ it('keeps the visibility summary and selector in sync after a choice and a local
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const summary = host.querySelector<HTMLElement>('.product-manage__additional summary');
-    const select = host.querySelector<HTMLButtonElement>('.product-manage__additional button[aria-haspopup="listbox"]');
-    if (summary === null || select === null) {
-        throw new Error('Expected the product visibility summary and selector');
-    }
-    expect(summary.textContent).toContain('Private');
-    summary.click();
-    expect(summary.closest('details')?.open).toBe(true);
-    select.click();
+    const select = host.querySelector<HTMLButtonElement>('fd-product-visibility button');
+    expect(select?.textContent).toContain('Private');
+    select?.click();
     fixture.detectChanges();
-    const publicOption = Array.from(document.querySelectorAll<HTMLButtonElement>('button[role="option"]')).find(
-        option => option.textContent.trim() === 'Public',
+    const publicOption = Array.from(document.querySelectorAll<HTMLButtonElement>('fd-ui-menu-item button')).find(button =>
+        button.textContent.includes('Public'),
     );
-    if (publicOption === undefined) {
-        throw new Error('Expected the public visibility option');
-    }
-    publicOption.click();
+    expect(publicOption).toBeDefined();
+    publicOption?.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.draft().visibility).toBe(ProductVisibility.Public);
-    expect(summary.textContent).toContain('Public');
-    expect(select.textContent).toContain('Public');
+    expect(select?.textContent).toContain('Public');
 
     await firstValueFrom(translate.use('ru'));
     fixture.detectChanges();
     expect(fixture.componentInstance.draft().visibility).toBe(ProductVisibility.Public);
-    expect(select.textContent).toContain('Публичный');
-    summary.click();
-    expect(summary.closest('details')?.open).toBe(false);
-    expect(summary.textContent).toContain('Публичный');
+    expect(select?.textContent).toContain('Публичный');
 });
 
 it('keeps the saved gallery and pristine form when the picker rejects a non-image file', async () => {
@@ -146,10 +135,11 @@ it('keeps the saved gallery and pristine form when the picker rejects a non-imag
 });
 
 @Component({
-    imports: [ProductBasicInfoComponent],
+    imports: [ProductBasicInfoComponent, ProductVisibilityComponent],
     providers: [ProductNameSearchFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
+        <fd-product-visibility [form]="fields" />
         <fd-product-basic-info
             [form]="fields"
             [nameOptions]="search.options()"
@@ -224,7 +214,7 @@ type ProductNameSearchFixture = {
 
 function renderNameSearch(): ProductNameSearchFixture {
     stubScrollIntoView();
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false, addListener: vi.fn(), removeListener: vi.fn() }));
     onTestFinished(() => {
         vi.unstubAllGlobals();
     });

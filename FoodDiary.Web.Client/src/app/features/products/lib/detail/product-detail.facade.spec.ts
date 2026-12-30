@@ -27,7 +27,7 @@ const QUALITY_SCORE_GREEN = 80;
 const DEFAULT_PORTION_AMOUNT = 100;
 
 let facade: ProductDetailFacade;
-let productService: { duplicate: ReturnType<typeof vi.fn> };
+let productService: { getById: ReturnType<typeof vi.fn> };
 let favoriteProductService: {
     isFavorite: ReturnType<typeof vi.fn>;
     add: ReturnType<typeof vi.fn>;
@@ -39,7 +39,7 @@ let dialogService: { open: ReturnType<typeof vi.fn> };
 
 beforeEach(() => {
     productService = {
-        duplicate: vi.fn(),
+        getById: vi.fn(),
     };
     favoriteProductService = {
         isFavorite: vi.fn(),
@@ -54,7 +54,7 @@ beforeEach(() => {
         open: vi.fn(),
     };
 
-    productService.duplicate.mockReturnValue(of(createProduct({ id: entityId<'product'>('duplicated-product') })));
+    productService.getById.mockReturnValue(of(createProduct({ id: entityId<'product'>('duplicated-product') })));
     favoriteProductService.isFavorite.mockReturnValue(of(false));
     favoriteProductService.add.mockReturnValue(of(createFavoriteProduct()));
     favoriteProductService.remove.mockReturnValue(of(null));
@@ -184,18 +184,24 @@ describe('ProductDetailFacade dialog actions', () => {
 });
 
 describe('ProductDetailFacade duplicate', () => {
-    it('duplicates product and closes with duplicated product id', () => {
+    it('loads the full product for an unsaved private draft', () => {
         const product = createProduct();
 
         facade.duplicate(product);
 
-        expect(productService.duplicate).toHaveBeenCalledWith('product-1');
-        expect(dialogRef.close).toHaveBeenCalledWith(new ProductDetailActionResult('duplicated-product', 'Duplicate', false));
+        expect(productService.getById).toHaveBeenCalledWith('product-1');
+        expect(dialogRef.close).toHaveBeenCalledWith(
+            expect.objectContaining({
+                id: 'duplicated-product',
+                action: 'Duplicate',
+                copyFrom: createProduct({ id: entityId<'product'>('duplicated-product') }),
+            }),
+        );
         expect(facade.isDuplicateInProgress()).toBe(true);
     });
 
     it('releases duplicate loading state when duplicate request fails', () => {
-        productService.duplicate.mockReturnValueOnce(throwError(() => new Error('Duplicate failed')));
+        productService.getById.mockReturnValueOnce(throwError(() => new Error('Duplicate failed')));
 
         facade.duplicate(createProduct());
 
@@ -277,10 +283,10 @@ describe('Product detail pending requests', () => {
     });
     it('cancels duplication when the dialog scope is destroyed', () => {
         const pending = new Subject<Product>();
-        productService.duplicate.mockReturnValue(pending);
+        productService.getById.mockReturnValue(pending);
         facade.duplicate(createProduct());
         facade.duplicate(createProduct());
-        expect(productService.duplicate).toHaveBeenCalledTimes(1);
+        expect(productService.getById).toHaveBeenCalledTimes(1);
         TestBed.resetTestingModule();
         expect(pending.observed).toBe(false);
         pending.next(createProduct());

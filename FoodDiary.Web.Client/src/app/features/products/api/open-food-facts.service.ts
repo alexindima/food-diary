@@ -1,11 +1,13 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { catchError, map, type Observable } from 'rxjs';
+import { HTTP_STATUS } from 'fd-api/http-status';
+import { catchError, map, type Observable, of } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { OpenFoodFactsSdk } from '../../../shared/api/sdk/generated/api/open-food-facts.service';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import { requireSdkFields, sdkOptional } from '../../../shared/api/sdk/sdk-response';
-import { fallbackApiError, rethrowApiError } from '../../../shared/lib/api-error.utils';
+import { rethrowApiError } from '../../../shared/lib/api-error.utils';
 import type { OpenFoodFactsProduct } from '../models/open-food-facts.data';
 import { OPEN_FOOD_FACTS_SEARCH_LIMIT } from './product-api.tokens';
 
@@ -20,7 +22,11 @@ export class OpenFoodFactsService {
     public searchByBarcode(barcode: string): Observable<OpenFoodFactsProduct | null> {
         return this.sdk.client.getOpenFoodFactsProductsByBarcode({ version: this.sdk.version, barcode }).pipe(
             map(value => sdkOptional(value, item => requireSdkFields(item, ['barcode', 'name']))),
-            catchError((error: unknown) => fallbackApiError('Open Food Facts lookup error', error, null)),
+            catchError((error: unknown) =>
+                error instanceof HttpErrorResponse && error.status === HTTP_STATUS.NotFound
+                    ? of(null)
+                    : rethrowApiError('Open Food Facts lookup error', error),
+            ),
         );
     }
 
@@ -33,4 +39,3 @@ export class OpenFoodFactsService {
             );
     }
 }
-import { HttpClient } from '@angular/common/http';

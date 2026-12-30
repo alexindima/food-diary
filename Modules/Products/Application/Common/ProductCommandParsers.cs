@@ -7,8 +7,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Products.Application.Common;
 
 internal static class ProductCommandParsers {
+    public static bool TryParseDefined<TEnum>(string? value, out TEnum parsed) where TEnum : struct, Enum =>
+        SharedEnumValueParser.TryParse(value, out parsed) && Enum.IsDefined(parsed);
+
     public static Result<MeasurementUnit> ParseRequiredBaseUnit(string value, string propertyName) =>
-        SharedEnumValueParser.ParseRequired<MeasurementUnit>(
+        ParseRequiredEnum<MeasurementUnit>(
             value,
             propertyName,
             "Unknown measurement unit value.");
@@ -20,7 +23,7 @@ internal static class ProductCommandParsers {
             "Unknown measurement unit value.");
 
     public static Result<Visibility> ParseRequiredVisibility(string value, string propertyName) =>
-        SharedEnumValueParser.ParseRequired<Visibility>(
+        ParseRequiredEnum<Visibility>(
             value,
             propertyName,
             "Unknown visibility value.");
@@ -31,42 +34,29 @@ internal static class ProductCommandParsers {
             propertyName,
             "Unknown visibility value.");
 
-    public static Result<ProductType> ParseRequiredProductType(string value, string propertyName) {
-        Result<ProductType> productTypeResult = SharedEnumValueParser.ParseRequired<ProductType>(
-            value,
-            propertyName,
-            "Unknown product type value.");
-        if (productTypeResult.IsFailure) {
-            return productTypeResult;
-        }
+    public static Result<ProductType> ParseRequiredProductType(string value, string propertyName) =>
+        ParseRequiredEnum<ProductType>(value, propertyName, "Unknown product type value.");
 
-        return Enum.IsDefined(productTypeResult.Value)
-            ? productTypeResult
-            : Result.Failure<ProductType>(
-                Errors.Validation.Invalid(propertyName, "Unknown product type value."));
-    }
+    public static Result<ProductType?> ParseOptionalProductType(string? value, string propertyName) =>
+        ParseOptionalEnum<ProductType>(value, propertyName, "Unknown product type value.");
 
-    public static Result<ProductType?> ParseOptionalProductType(string? value, string propertyName) {
-        Result<ProductType?> productTypeResult = ParseOptionalEnum<ProductType>(
-            value,
-            propertyName,
-            "Unknown product type value.");
-        if (productTypeResult.IsFailure) {
-            return productTypeResult;
-        }
-
-        return productTypeResult.Value.HasValue && !Enum.IsDefined(productTypeResult.Value.Value)
-            ? Result.Failure<ProductType?>(
-                Errors.Validation.Invalid(propertyName, "Unknown product type value."))
-            : productTypeResult;
-    }
+    private static Result<TEnum> ParseRequiredEnum<TEnum>(string value, string propertyName, string errorMessage)
+        where TEnum : struct, Enum =>
+        TryParseDefined(value, out TEnum parsed)
+            ? Result.Success(parsed)
+            : Result.Failure<TEnum>(Errors.Validation.Invalid(propertyName, errorMessage));
 
     private static Result<TEnum?> ParseOptionalEnum<TEnum>(
         string? value,
         string propertyName,
         string errorMessage)
-        where TEnum : struct, Enum =>
-        string.IsNullOrWhiteSpace(value)
-            ? Result.Success<TEnum?>(value: null)
-            : SharedEnumValueParser.ParseOptional<TEnum>(value, propertyName, errorMessage);
+        where TEnum : struct, Enum {
+        if (string.IsNullOrWhiteSpace(value)) {
+            return Result.Success<TEnum?>(value: null);
+        }
+
+        return TryParseDefined(value, out TEnum parsed)
+            ? Result.Success<TEnum?>(parsed)
+            : Result.Failure<TEnum?>(Errors.Validation.Invalid(propertyName, errorMessage));
+    }
 }

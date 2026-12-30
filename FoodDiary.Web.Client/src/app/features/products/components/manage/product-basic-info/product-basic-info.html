@@ -1,18 +1,60 @@
 @let errors = fieldErrors();
-
+@let unit = `GENERAL.UNITS.${form().baseUnit().value()}` | translate;
+<ng-template #brand>
+    <fd-ui-input
+        [formField]="form().brand"
+        [label]="'PRODUCT_MANAGE.BRAND' | translate"
+        [error]="errors.brand"
+        [maximumLength]="brandMaxLength"
+    />
+</ng-template>
+<ng-template #identity>
+    <div class="product-manage__identity-row fd-grid fd-gap-md">
+        <fd-ui-select
+            [formField]="form().productType"
+            [label]="'PRODUCT_MANAGE.PRODUCT_TYPE' | translate"
+            [options]="productTypeOptions()"
+            [error]="errors.productType"
+        />
+        <fd-ui-input
+            [suffixButtonIcon]="canLookup() ? 'search' : ''"
+            [formField]="form().barcode"
+            [label]="'PRODUCT_MANAGE.BARCODE' | translate"
+            [error]="errors.barcode"
+            [maximumLength]="barcodeMaxLength"
+            [suffixButtonAriaLabel]="'PRODUCT_MANAGE.FIND_BARCODE' | translate"
+            (suffixButtonClicked)="barcodeLookup.emit(barcode())"
+        />
+    </div>
+</ng-template>
 <fd-ui-card
     class="product-manage__card product-manage__card--basic"
     appearance="entry"
     tone="editor-white"
     density="default"
-    headerAlign="start"
     data-tour-id="product-manage-basic"
-    [title]="'PRODUCT_MANAGE.BASIC_INFO' | translate"
 >
-    <div class="product-manage__hero fd-grid fd-gap-lg">
-        <div class="product-manage__hero-field fd-stack fd-gap-xs">
+    <div class="product-manage__fields fd-stack fd-gap-md">
+        <div class="product-manage__title fd-row fd-gap-sm">
+            <fd-ui-icon name="inventory_2" />
+            <h2>{{ 'PRODUCT_MANAGE.BASIC_INFO' | translate }}</h2>
+            <span class="fd-ui-body-sm">{{
+                'PRODUCT_MANAGE.PHOTO_COUNT' | translate: { count: productPhotos().length, max: photoLimit }
+            }}</span>
+        </div>
+        @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
+            <fd-image-gallery-editor
+                [tile]="true"
+                [strip]="true"
+                [photos]="productPhotos()"
+                [cover]="form().imageUrl().value()"
+                (photosChange)="setPhotos($event)"
+                (coverChange)="setCover($event)"
+                (uploadingChange)="photosUploading.emit($event)"
+            />
+        }
+        <div class="product-manage__identity-row product-manage__identity-row--name fd-grid fd-gap-md">
             <fd-ui-autocomplete
-                size="lg"
                 [formField]="form().name"
                 [label]="'PRODUCT_MANAGE.NAME' | translate"
                 [placeholder]="'PRODUCT_MANAGE.NAME_PLACEHOLDER' | translate"
@@ -26,118 +68,78 @@
                 (queryChange)="nameQueryChange.emit($event)"
                 (optionSelected)="onNameOptionSelected($event)"
             />
+            <ng-container [ngTemplateOutlet]="mobile() ? null : brand" />
         </div>
-        <div class="product-manage__hero-field fd-stack fd-gap-xs">
-            <fd-ui-input
-                size="lg"
-                [formField]="form().brand"
-                [label]="'PRODUCT_MANAGE.BRAND' | translate"
-                [placeholder]="'PRODUCT_MANAGE.BRAND_PLACEHOLDER' | translate"
-                [error]="errors.brand"
-                [maximumLength]="brandMaxLength"
-            />
+        <div class="fd-ui-body-sm product-manage__match" role="status" [hidden]="!existingName()">
+            {{ 'PRODUCT_MANAGE.EXISTING_PRODUCT' | translate: { name: existingName() } }}
         </div>
-        <div class="product-manage__identity-row fd-grid fd-gap-md">
-            <div class="product-manage__hero-field fd-stack fd-gap-xs">
-                <fd-ui-select
-                    size="lg"
-                    [formField]="form().productType"
-                    [label]="'PRODUCT_MANAGE.PRODUCT_TYPE' | translate"
-                    [placeholder]="'PRODUCT_MANAGE.PRODUCT_TYPE_PLACEHOLDER' | translate"
-                    [options]="productTypeOptions()"
-                    [error]="errors.productType"
-                />
+        <ng-container [ngTemplateOutlet]="mobile() ? null : identity" />
+        <div class="fd-ui-body-sm product-manage__status" role="status" [hidden]="!lookupMessage()">
+            {{ lookupMessage() | translate: { maxLength: barcodeMaxLength } }}
+        </div>
+        <div class="product-manage__serving fd-stack fd-gap-md">
+            <div class="product-manage__title fd-row fd-gap-sm">
+                <fd-ui-icon name="restaurant" />
+                <h2>{{ 'PRODUCT_MANAGE.DIARY_PORTION' | translate }}</h2>
             </div>
-            <div class="product-manage__hero-field fd-stack fd-gap-xs">
+            <div class="product-manage__identity-row product-manage__serving-row fd-grid fd-gap-md">
                 <fd-ui-input
-                    size="lg"
-                    suffixButtonIcon="qr_code_scanner"
-                    [formField]="form().barcode"
-                    [label]="'PRODUCT_MANAGE.BARCODE' | translate"
-                    [placeholder]="'PRODUCT_MANAGE.BARCODE_PLACEHOLDER' | translate"
-                    [error]="errors.barcode"
-                    [maximumLength]="barcodeMaxLength"
-                    [suffixButtonAriaLabel]="'PRODUCT_MANAGE.SCAN_BARCODE' | translate"
-                    (suffixButtonClicked)="openBarcodeScanner.emit()"
-                />
-                @if (barcodeScanRejected()) {
-                    <fd-ui-form-error [error]="'PRODUCT_MANAGE.SCAN_BARCODE_TOO_LONG' | translate: { maxLength: barcodeMaxLength }" />
-                }
-            </div>
-        </div>
-        <div class="product-manage__hero-field product-manage__description fd-stack fd-gap-xs">
-            <fd-ui-textarea
-                [formField]="form().description"
-                [label]="'PRODUCT_MANAGE.DESCRIPTION' | translate"
-                [placeholder]="'PRODUCT_MANAGE.DESCRIPTION_PLACEHOLDER' | translate"
-                [error]="errors.description"
-                [maximumLength]="descriptionMaxLength"
-                [rows]="2"
-                [autosize]="true"
-            />
-        </div>
-        <div class="product-manage__image fd-row">
-            @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
-                <fd-image-gallery-editor
-                    [photos]="productPhotos()"
-                    [cover]="form().imageUrl().value()"
-                    (photosChange)="setPhotos($event)"
-                    (coverChange)="setCover($event)"
-                    (uploadingChange)="photosUploading.emit($event)"
-                />
-            }
-        </div>
-    </div>
-    <div class="product-manage__basic-grid fd-grid fd-gap-lg">
-        <div class="product-manage__serving-row product-manage__field--full fd-row fd-wrap fd-gap-lg">
-            <div class="product-manage__serving-part fd-stack fd-gap-xs">
-                <fd-ui-input
-                    size="lg"
                     type="number"
                     [localizedNumber]="true"
                     [formField]="form().defaultPortionAmount"
-                    [label]="'PRODUCT_MANAGE.DEFAULT_PORTION_AMOUNT' | translate"
-                    [placeholder]="'PRODUCT_MANAGE.DEFAULT_PORTION_PLACEHOLDER' | translate"
+                    [suffixText]="unit"
+                    [label]="'PRODUCT_MANAGE.MY_PORTION' | translate"
                     [error]="errors.defaultPortionAmount"
                     [maximum]="maxAmount()"
                 />
-                <p class="product-manage__portion-hint fd-ui-helper-text">{{ 'PRODUCT_MANAGE.DEFAULT_PORTION_HINT' | translate }}</p>
-            </div>
-            <div class="product-manage__serving-part fd-stack fd-gap-xs">
                 <fd-ui-select
-                    size="lg"
-                    [formField]="form().baseUnit"
-                    [label]="'PRODUCT_MANAGE.DEFAULT_SERVING_UNIT' | translate"
+                    #unitPicker
+                    [value]="form().baseUnit().value()"
+                    [label]="'PRODUCT_MANAGE.SHORT_UNIT' | translate"
                     [options]="unitOptions()"
                     [error]="errors.baseUnit"
-                    (optionSelected)="unitSelected.emit($event.value)"
+                    (optionSelected)="unitPicker.value.set(form().baseUnit().value()); unitSelected.emit($event.value)"
                 />
+            </div>
+            <div class="fd-row fd-wrap fd-gap-xs">
+                @for (preset of presets(); track preset) {
+                    <fd-ui-button
+                        type="button"
+                        size="sm"
+                        [variant]="form().defaultPortionAmount().value() === preset ? 'primary' : 'secondary'"
+                        [fill]="form().defaultPortionAmount().value() === preset ? 'solid' : 'outline'"
+                        (click)="amountChange.emit(preset)"
+                        >{{ preset }} {{ unit }}</fd-ui-button
+                    >
+                }
             </div>
         </div>
-    </div>
-    <details class="product-manage__additional" data-tour-id="product-manage-tracking" [open]="additionalOpen()">
-        <summary class="fd-ui-body-sm">{{ 'PRODUCT_MANAGE.ADDITIONAL' | translate }} · {{ selectedVisibilityLabel() }}</summary>
-        <div class="product-manage__basic-grid fd-grid fd-gap-lg">
-            <div class="product-manage__field product-manage__field--full fd-stack fd-gap-xs">
-                <fd-ui-select
-                    size="lg"
-                    [formField]="form().visibility"
-                    [label]="'PRODUCT_MANAGE.VISIBILITY' | translate"
-                    [options]="visibilityOptions()"
-                    [error]="errors.visibility"
+        <details class="product-manage__additional" data-tour-id="product-manage-tracking" [open]="additionalOpen()">
+            <summary class="fd-ui-body-sm fd-row fd-gap-sm">
+                <fd-ui-icon name="tune" />
+                {{ (mobile() ? 'PRODUCT_MANAGE.EXTRA_MOBILE' : 'PRODUCT_MANAGE.EXTRA') | translate }}
+                <fd-ui-icon name="expand_more" />
+            </summary>
+            <div class="fd-stack fd-gap-md">
+                <ng-container [ngTemplateOutlet]="mobile() ? brand : null" />
+                <ng-container [ngTemplateOutlet]="mobile() ? identity : null" />
+                <fd-ui-textarea
+                    [formField]="form().description"
+                    [label]="'PRODUCT_MANAGE.DESCRIPTION' | translate"
+                    [error]="errors.description"
+                    [maximumLength]="descriptionMaxLength"
+                    [rows]="2"
+                    [autosize]="true"
                 />
-            </div>
-            <div class="product-manage__field product-manage__field--full fd-stack fd-gap-xs">
                 <fd-ui-textarea
                     [formField]="form().comment"
                     [label]="'PRODUCT_MANAGE.COMMENT' | translate"
-                    [placeholder]="'PRODUCT_MANAGE.COMMENT_PLACEHOLDER' | translate"
                     [error]="errors.comment"
                     [maximumLength]="commentMaxLength"
-                    [rows]="3"
+                    [rows]="2"
                     [autosize]="true"
                 />
             </div>
-        </div>
-    </details>
+        </details>
+    </div>
 </fd-ui-card>

@@ -10,7 +10,12 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { type FdUiTab, FdUiTabsComponent } from 'fd-ui-kit/tabs/fd-ui-tabs';
 import { finalize } from 'rxjs';
 
-import { ProductAddDialogComponent } from '../../../features/products/contracts/product-add-dialog';
+import {
+    productAddDialogClosePredicate,
+    ProductAddDialogComponent,
+    type ProductAddDialogData,
+    productSearchSeed,
+} from '../../../features/products/contracts/product-add-dialog';
 import { ProductListDialogComponent } from '../../../features/products/contracts/product-list-dialog';
 import { RecipeSelectDialogComponent } from '../../../features/recipes/contracts/recipe-select-dialog';
 import type { Product } from '../../models/product.data';
@@ -99,10 +104,12 @@ export class ItemSelectDialogComponent {
 
     protected onCreateAction(): void {
         if (this.activeTab() === 'Product') {
-            const creation = this.fdDialogService.open<ProductAddDialogComponent, Product | null, Product | null>(
+            const creation = this.fdDialogService.open<ProductAddDialogComponent, ProductAddDialogData, Product | null>(
                 ProductAddDialogComponent,
                 {
                     preset: 'fullscreen',
+                    data: productSearchSeed(this.textQuery()),
+                    closePredicate: productAddDialogClosePredicate,
                     ariaLabel: this.translateService.instant('PRODUCT_MANAGE.ADD_TITLE'),
                 },
             );

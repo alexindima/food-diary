@@ -80,7 +80,7 @@ const mockFdDialogService = {
 };
 
 const mockProductService = {
-    duplicate: vi.fn().mockReturnValue(of({ ...mockProduct, id: entityId<'product'>('2'), name: 'Test Product (Copy)' })),
+    getById: vi.fn().mockReturnValue(of({ ...mockProduct, id: entityId<'product'>('2'), name: 'Test Product (Copy)' })),
 };
 
 const mockFavoriteProductService = {
@@ -116,7 +116,7 @@ async function createComponentAsync(product: Product = mockProduct): Promise<Pro
 beforeEach(async () => {
     vi.clearAllMocks();
     mockConfirmDialogRef.afterClosed.mockReturnValue(of(true));
-    mockProductService.duplicate.mockReturnValue(of({ ...mockProduct, id: entityId<'product'>('2'), name: 'Test Product (Copy)' }));
+    mockProductService.getById.mockReturnValue(of({ ...mockProduct, id: entityId<'product'>('2'), name: 'Test Product (Copy)' }));
     mockFavoriteProductService.isFavorite.mockReturnValue(of(false));
     mockFavoriteProductService.add.mockReturnValue(of(mockFavoriteProduct));
     mockFavoriteProductService.remove.mockReturnValue(of(void 0));
@@ -211,14 +211,14 @@ describe('ProductDetailComponent disabled states', () => {
         expect(usedComponent['warningMessage']).toBe('PRODUCT_DETAIL.WARNING_MESSAGE');
     });
 
-    it('should not emit edit when edit is disabled', async () => {
+    it('allows the owner of a used product to edit visibility', async () => {
         const usedProduct: Product = { ...mockProduct, usageCount: USED_PRODUCT_USAGE_COUNT };
 
         vi.clearAllMocks();
         const usedComponent = await createComponentAsync(usedProduct);
 
         usedComponent['onEdit']();
-        expect(mockDialogRef.close).not.toHaveBeenCalled();
+        expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ action: 'Edit' }));
     });
 
     it('should not emit delete when delete is disabled', async () => {
@@ -236,12 +236,12 @@ describe('ProductDetailComponent duplicate flow', () => {
     it('should handle duplicate', () => {
         component['onDuplicate']();
 
-        expect(mockProductService.duplicate).toHaveBeenCalledWith('1');
+        expect(mockProductService.getById).toHaveBeenCalledWith('1');
         expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: '2', action: 'Duplicate' }));
     });
 
     it('should ignore duplicate while request is in progress', () => {
-        mockProductService.duplicate.mockReturnValueOnce(throwError(() => new Error('duplicate failed')));
+        mockProductService.getById.mockReturnValueOnce(throwError(() => new Error('duplicate failed')));
 
         component['onDuplicate']();
         expect(component['isDuplicateInProgress']()).toBe(false);
@@ -249,7 +249,7 @@ describe('ProductDetailComponent duplicate flow', () => {
         component['isDuplicateInProgress'].set(true);
         component['onDuplicate']();
 
-        expect(mockProductService.duplicate).toHaveBeenCalledTimes(1);
+        expect(mockProductService.getById).toHaveBeenCalledTimes(1);
     });
 });
 

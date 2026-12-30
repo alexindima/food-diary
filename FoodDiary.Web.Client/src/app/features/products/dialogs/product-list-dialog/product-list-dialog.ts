@@ -25,7 +25,12 @@ import type { Product } from '../../../../shared/models/product.data';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
 import { ProductListBaseComponent } from '../../components/list/product-list-base/product-list-base';
 import { ProductListFacade } from '../../lib/list/product-list.facade';
-import { ProductAddDialogComponent } from '../product-add-dialog/product-add-dialog';
+import { productSearchSeed } from '../../lib/manage/product-search-seed';
+import {
+    productAddDialogClosePredicate,
+    ProductAddDialogComponent,
+    type ProductAddDialogData,
+} from '../product-add-dialog/product-add-dialog';
 import type { ProductSelectItemViewModel } from './product-list-dialog.types';
 import { ProductListDialogContentComponent } from './product-list-dialog-content';
 
@@ -73,10 +78,15 @@ export class ProductListDialogComponent extends ProductListBaseComponent {
     }
 
     protected override onAddProductClick(): void {
-        const creation = this.fdDialogService.open<ProductAddDialogComponent, Product | null, Product | null>(ProductAddDialogComponent, {
-            preset: 'fullscreen',
-            ariaLabel: this.translateService.instant('PRODUCT_MANAGE.ADD_TITLE'),
-        });
+        const creation = this.fdDialogService.open<ProductAddDialogComponent, ProductAddDialogData, Product | null>(
+            ProductAddDialogComponent,
+            {
+                preset: 'fullscreen',
+                data: productSearchSeed(this.searchValue()),
+                closePredicate: productAddDialogClosePredicate,
+                ariaLabel: this.translateService.instant('PRODUCT_MANAGE.ADD_TITLE'),
+            },
+        );
         let receivedResult = false;
         creation
             .afterClosed()

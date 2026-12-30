@@ -1,4 +1,4 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,10 +14,11 @@ const DEBOUNCE_MS = 20;
 const USDA_FDC_ID = 12345;
 
 let facade: ProductNameSearchFacade;
-let productService: { searchSuggestions: ReturnType<typeof vi.fn> };
+let productService: { query: ReturnType<typeof vi.fn>; searchSuggestions: ReturnType<typeof vi.fn> };
 
 beforeEach(() => {
     productService = {
+        query: vi.fn().mockReturnValue(of({ data: [] })),
         searchSuggestions: vi.fn().mockReturnValue(of([])),
     };
 
@@ -32,6 +33,20 @@ beforeEach(() => {
     facade = TestBed.inject(ProductNameSearchFacade);
 });
 
+describe('ProductNameSearchFacade catalogue', () => {
+    it('checks the catalogue for an exact name without treating it as an imported suggestion', async () => {
+        const name = signal('  Apples ');
+        productService.query.mockReturnValue(of({ data: [{ name: 'Dried apples' }, { name: 'APPLES' }] }));
+        facade.bindProduct(signal(null), name);
+        await settleSearchAsync();
+        expect(facade.match()?.name).toBe('APPLES');
+        expect(productService.searchSuggestions).not.toHaveBeenCalled();
+        name.set('Ap');
+        await settleSearchAsync();
+        expect(facade.match()).toBeNull();
+        expect(productService.query).toHaveBeenCalledTimes(1);
+    });
+});
 describe('ProductNameSearchFacade search', () => {
     it('clears options and skips API request when query is shorter than the minimum length', async () => {
         facade.search('ap');

@@ -5,6 +5,7 @@ using FoodDiary.Modules.Images.Application.Abstractions.Common;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Results;
 using FoodDiary.Modules.Products.Application.Commands.UpdateProduct;
+using FoodDiary.Modules.Products.Application.Mappings;
 using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -345,8 +346,10 @@ public partial class ProductsFeatureTests {
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
     }
 
-    [Fact]
-    public async Task UpdateProductCommandHandler_WithInvalidBaseUnit_ReturnsValidationFailure() {
+    [Theory]
+    [InlineData("Cup")]
+    [InlineData("999")]
+    public async Task UpdateProductCommandHandler_WithInvalidBaseUnit_ReturnsValidationFailure(string baseUnit) {
         var user = User.Create("update-product-invalid-unit@example.com", "hash");
         var handler = new UpdateProductCommandHandler(
             new NoopProductRepository(),
@@ -357,7 +360,7 @@ public partial class ProductsFeatureTests {
             ProductTransactionRunner);
 
         Result<ProductModel> result = await handler.Handle(
-            CreateUpdateProductCommand(user.Id.Value, ProductId.New().Value, baseUnit: "Cup"),
+            CreateUpdateProductCommand(user.Id.Value, ProductId.New().Value, baseUnit: baseUnit),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -365,8 +368,10 @@ public partial class ProductsFeatureTests {
         Assert.Contains("BaseUnit", result.Error.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task UpdateProductCommandHandler_WithInvalidVisibility_ReturnsValidationFailure() {
+    [Theory]
+    [InlineData("Hidden")]
+    [InlineData("999")]
+    public async Task UpdateProductCommandHandler_WithInvalidVisibility_ReturnsValidationFailure(string visibility) {
         var user = User.Create("update-product-invalid-visibility@example.com", "hash");
         var handler = new UpdateProductCommandHandler(
             new NoopProductRepository(),
@@ -377,7 +382,7 @@ public partial class ProductsFeatureTests {
             ProductTransactionRunner);
 
         Result<ProductModel> result = await handler.Handle(
-            CreateUpdateProductCommand(user.Id.Value, ProductId.New().Value, visibility: "Hidden"),
+            CreateUpdateProductCommand(user.Id.Value, ProductId.New().Value, visibility: visibility),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -562,6 +567,70 @@ public partial class ProductsFeatureTests {
         Assert.Equal("Product.NotAccessible", result.Error.Code);
     }
 
+    [Fact]
+    public async Task UpdateProductCommandHandler_RenamePreservesPreciseNutritionAndRejectsStaleEdits() {
+        var user = User.Create("product-rename@example.test", "hash");
+        var product = Product.Create(user.Id, "Original", MeasurementUnit.Ml, 100, 125.75,
+            53.125, 3.234, 2.345, 4.567, 0, 0, unknownNutrients: ProductNutrient.Fiber);
+        ProductModel original = product.ToModel(isOwnedByCurrentUser: true);
+        var repository = new SingleProductRepository(product);
+        var handler = new UpdateProductCommandHandler(repository, repository, new RecordingCleanupService(),
+            new StubUserRepository(user), AllowImageAssetAccessService.Instance, ProductTransactionRunner);
+        UpdateProductCommand rename = CreateUpdateProductCommand(user.Id.Value, product.Id.Value, name: "Renamed") with {
+            ExpectedRevision = original.Revision,
+        };
+
+        ProductModel updated = ResultAssert.Success(await handler.Handle(rename, CancellationToken.None));
+
+        Assert.Equal("Renamed", updated.Name);
+        Assert.NotEqual(original.Revision, updated.Revision, StringComparer.Ordinal);
+        Assert.Equal(original.MeasurementRevision, updated.MeasurementRevision);
+        Assert.Equal(nameof(MeasurementUnit.Ml), updated.BaseUnit);
+        Assert.Equal(100, updated.BaseAmount);
+        Assert.Equal(125.75, updated.DefaultPortionAmount);
+        Assert.Equal(53.125, updated.CaloriesPerBase);
+        Assert.Equal(3.234, updated.ProteinsPerBase);
+        Assert.Equal(2.345, updated.FatsPerBase);
+        Assert.Equal(4.567, updated.CarbsPerBase);
+        Assert.Equal(["fiberPerBase"], updated.UnknownNutrients);
+
+        Result<ProductModel> stale = await handler.Handle(rename with { Name = "Stale", CaloriesPerBase = 50 }, CancellationToken.None);
+        ResultAssert.Failure(stale);
+        Assert.Equal("Product.RevisionConflict", stale.Error.Code);
+        Assert.Equal("Renamed", product.Name);
+        Assert.Equal(53.125, product.CaloriesPerBase);
+        Assert.Equal(updated.Revision, product.ToModel(isOwnedByCurrentUser: true).Revision);
+    }
+
+    [Fact]
+    public async Task UpdateProductCommandHandler_PartialNutritionDistinguishesKnownZeroFromUnknown() {
+        var user = User.Create("product-partial@example.test", "hash");
+        var product = Product.Create(user.Id, "Original", MeasurementUnit.G, 100, 75, 156.75, 0, 4.25, 23.75, 0, 0,
+            unknownNutrients: ProductNutrient.Proteins | ProductNutrient.Fiber);
+        var repository = new SingleProductRepository(product);
+        var handler = new UpdateProductCommandHandler(repository, repository, new RecordingCleanupService(),
+            new StubUserRepository(user), AllowImageAssetAccessService.Instance, ProductTransactionRunner);
+        UpdateProductCommand edit = CreateUpdateProductCommand(user.Id.Value, product.Id.Value);
+
+        ProductModel knownZero = ResultAssert.Success(await handler.Handle(edit with {
+            ExpectedRevision = product.ToModel(isOwnedByCurrentUser: true).Revision,
+            ProteinsPerBase = 0,
+        }, CancellationToken.None));
+        Assert.Equal(["fiberPerBase"], knownZero.UnknownNutrients);
+        Assert.Equal(0, knownZero.ProteinsPerBase);
+        Assert.Equal(4.25, knownZero.FatsPerBase);
+
+        ProductModel cleared = ResultAssert.Success(await handler.Handle(edit with {
+            ExpectedRevision = knownZero.Revision,
+            UnknownNutrients = ["fatsPerBase", "fiberPerBase"],
+        }, CancellationToken.None));
+        Assert.Equal(ProductNutrient.Fats | ProductNutrient.Fiber, product.UnknownNutrients);
+        Assert.Equal(0, cleared.FatsPerBase);
+        Assert.Equal(156.75, cleared.CaloriesPerBase);
+        Assert.Equal(23.75, cleared.CarbsPerBase);
+        Assert.Equal(knownZero.MeasurementRevision + 1, cleared.MeasurementRevision);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -580,7 +649,8 @@ public partial class ProductsFeatureTests {
             fiberPerBase: 2.4,
             alcoholPerBase: 0,
             visibility: Visibility.Private);
-        SetProductUsageCollections(product, mealItemsCount: 0, recipeIngredientsCount: 1);
+        SetProductUsageCollections(product, mealItemsCount: 2, recipeIngredientsCount: 1);
+        string? originalRevision = product.ToModel(isOwnedByCurrentUser: true).Revision;
         var repository = new SingleProductRepository(product);
         var cleanup = new RecordingCleanupService();
         var handler = new UpdateProductCommandHandler(
@@ -592,12 +662,18 @@ public partial class ProductsFeatureTests {
             ProductTransactionRunner);
 
         UpdateProductCommand command = CreateUpdateProductCommand(user.Id.Value, product.Id.Value,
-            name: visibilityOnly ? null : "Updated") with { Visibility = nameof(Visibility.Public), };
+            name: visibilityOnly ? null : "Updated") with {
+            Visibility = nameof(Visibility.Public),
+            ExpectedRevision = originalRevision,
+        };
         Result<ProductModel> result = await handler.Handle(command, CancellationToken.None);
 
         if (visibilityOnly) {
             ResultAssert.Success(result);
             Assert.Equal(Visibility.Public, product.Visibility);
+            Assert.Equal(3, result.Value.UsageCount);
+            Assert.NotEqual(originalRevision, result.Value.Revision, StringComparer.Ordinal);
+            Assert.Equal(product.ToModel(isOwnedByCurrentUser: true).Revision, result.Value.Revision);
             Assert.True(repository.UpdateCalled);
             Assert.Equal("Apple", product.Name);
             Assert.Equal(52, product.CaloriesPerBase);

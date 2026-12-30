@@ -41,6 +41,7 @@ import {
 import { ProductAiRecognitionResultComponent } from './product-ai-recognition-result/product-ai-recognition-result';
 import { ProductAiRecognitionStatusComponent } from './product-ai-recognition-status';
 import { ProductRecognitionPhotosComponent } from './product-recognition-photos/product-recognition-photos';
+import { ProductRecognitionReviewComponent } from './product-recognition-review';
 
 @Component({
     selector: 'fd-product-ai-recognition-dialog',
@@ -55,6 +56,7 @@ import { ProductRecognitionPhotosComponent } from './product-recognition-photos/
         FdUiButtonComponent,
         FdUiTextareaComponent,
         ProductRecognitionPhotosComponent,
+        ProductRecognitionReviewComponent,
         ProductAiRecognitionResultComponent,
         ProductAiRecognitionActionsComponent,
         ProductAiRecognitionStatusComponent,
@@ -95,9 +97,19 @@ export class ProductAiRecognitionDialogComponent {
         ),
     );
     private readonly defaultCover = computed(() => this.photos()[0] ?? null);
+    protected readonly hasOriginalPhotos = this.photos().length > 0;
     protected readonly cover = signal<ImageSelection | null>(this.defaultCover());
+    protected readonly requestedCover = computed(() => (this.useAsCover() ? this.cover() : null));
+    protected readonly editorPhotos = computed(() => {
+        const cover = this.requestedCover();
+        const photos = this.photos();
+        return cover === null || photos[0] === cover ? photos : [cover, ...photos.filter(photo => photo !== cover)];
+    });
     protected readonly productLabel = signal<ProductLabel | null>(null);
     protected readonly hasResult = computed(() => this.productLabel() !== null || this.nutrition() !== null);
+    protected readonly titleKey = computed(() =>
+        this.productLabel() !== null ? 'PRODUCT_AI_DIALOG.REVIEW_TITLE' : 'PRODUCT_AI_DIALOG.TITLE',
+    );
     private readonly uploadedAssetIds = computed(() =>
         this.photos()
             .map(({ assetId }) => assetId)
@@ -189,8 +201,10 @@ export class ProductAiRecognitionDialogComponent {
         const primaryAssetId = this.primaryAnalysisAssetId();
         this.primaryAnalysisAssetId.set(uploadedAssetIds.find(assetId => assetId === primaryAssetId) ?? uploadedAssetIds.at(0) ?? null);
         const cover = this.cover();
-        if (cover === null || !photos.some(photo => (photo.assetId ?? photo.url) === (cover.assetId ?? cover.url))) {
-            this.cover.set(null);
+        const matchingCover =
+            cover === null ? null : (photos.find(photo => (photo.assetId ?? photo.url) === (cover.assetId ?? cover.url)) ?? null);
+        this.cover.set(matchingCover);
+        if (matchingCover === null) {
             this.useAsCover.set(false);
         }
         this.analysisSubscription?.unsubscribe();
@@ -212,6 +226,12 @@ export class ProductAiRecognitionDialogComponent {
             this.photos.update(photos => [photo, ...photos.filter(item => (item.assetId ?? item.url) !== photoKey)]);
         }
         this.cover.set(photo);
+        this.useAsCover.set(photo !== null);
+    }
+
+    protected onReviewCoverChanged(photo: ImageSelection | null): void {
+        // The review strip keeps the source order even when a new cover is requested.
+        this.cover.set(photo ?? this.defaultCover());
         this.useAsCover.set(photo !== null);
     }
 

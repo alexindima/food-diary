@@ -64,7 +64,7 @@ fd-nutrition-editor-messages {
 }
 
 @container (max-width: 350px) {
-    .nutrition-editor__plain-grid .nutrition-editor__input--calories {
+    .nutrition-editor__plain-grid:where(:not(.nutrition-editor__plain-grid--paired)) .nutrition-editor__input--calories {
         grid-column: 1 / -1;
     }
 }

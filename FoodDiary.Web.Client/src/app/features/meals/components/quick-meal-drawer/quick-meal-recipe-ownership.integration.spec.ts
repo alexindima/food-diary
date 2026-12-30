@@ -243,7 +243,10 @@ async function removeTextIngredientAndSaveAsync(harness: RouterTestingHarness, h
     button(requiredElement(salt ?? null, 'text ingredient row'), 'COMMON.DELETE').click();
     harness.detectChanges();
     expect(editorHost.querySelectorAll('.recipe-ingredient')).toHaveLength(1);
-    requiredElement(editorHost.querySelector<HTMLButtonElement>('fd-recipe-manage button[type="submit"]'), 'recipe Save').click();
+    requiredElement(
+        editorHost.querySelector<HTMLButtonElement>('fd-recipe-manage .desktop-actions fd-ui-button[appearance="brand-action"] button'),
+        'recipe Save',
+    ).click();
 
     const write = await vi.waitFor(() => http.expectOne(matches('PATCH', `${RECIPES_PATH}/${MIXED_RECIPE.id}`)));
     expect(write.request.params.get('expectedRevision')).toBe('recipe-opened-in-editor');

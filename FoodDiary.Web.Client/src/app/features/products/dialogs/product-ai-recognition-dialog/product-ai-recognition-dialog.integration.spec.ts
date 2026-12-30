@@ -29,6 +29,120 @@ import { ProductAiRecognitionFacade } from '../../lib/product-ai-recognition.fac
 import { ProductAiRecognitionDialogComponent } from './product-ai-recognition-dialog';
 import type { ProductAiDialogData, ProductAiRecognitionResult } from './product-ai-recognition-dialog.types';
 
+const RECOGNIZED_LABEL: FoodVisionResponse = {
+    items: [],
+    productLabel: {
+        name: 'Granola',
+        brand: null,
+        baseAmount: 100,
+        baseUnit: 'g',
+        calories: 420,
+        protein: 10,
+        fat: 16,
+        carbs: 59,
+        fiber: null,
+        alcohol: null,
+        notes: null,
+    },
+};
+
+it.each([false, true])('compares five source photos and corrects a label with a requested cover change of %s', async changeCover => {
+    const gallery = ['front', 'back', 'label', 'barcode', 'ingredients'].map(id => imageSelection(`/${id}.jpg`, id));
+    const wizard = await openWizardAsync({ initialPhotos: gallery });
+    wizard.analyzeFoodImage.mockReturnValue(of(RECOGNIZED_LABEL));
+    action(wizard.host, 'PRODUCT_AI_DIALOG.ANALYZE').click();
+    wizard.detectChanges();
+
+    expect(wizard.analyzeFoodImage).toHaveBeenCalledExactlyOnceWith({
+        imageAssetId: 'front',
+        additionalImageAssetIds: ['back', 'label', 'barcode', 'ingredients'],
+        isProductLabel: true,
+        description: null,
+    });
+    const strip = wizard.host.querySelectorAll<HTMLButtonElement>('.source-strip__photo button');
+    const labelIndex = 2;
+    const lastIndex = 4;
+    expect(strip).toHaveLength(gallery.length);
+    requiredItem(strip, labelIndex).click();
+    wizard.detectChanges();
+    expect(requiredItem(strip, labelIndex).getAttribute('aria-pressed')).toBe('true');
+    expect(requiredElement(wizard.host, '.source-photo img', HTMLImageElement).getAttribute('src')).toBe('/label.jpg');
+    const cover = requiredElement(wizard.host, '#product-ai-cover', HTMLInputElement);
+    expect(cover.checked).toBe(false);
+    expect(wizard.host.querySelector('.cover-summary > span:not([hidden])')?.textContent).toContain('PRODUCT_AI_DIALOG.REVIEW_KEEP');
+    if (changeCover) {
+        cover.click();
+        wizard.detectChanges();
+        expect(cover.checked).toBe(true);
+    }
+    const fields = wizard.host.querySelectorAll<HTMLInputElement>('.product-ai-dialog__nutrition-grid input');
+    const fiberIndex = 4;
+    const fiber = requiredItem(fields, fiberIndex);
+    expect(fiber.value).toBe('');
+    fiber.value = '7,5';
+    fiber.dispatchEvent(new Event('input', { bubbles: true }));
+    requiredItem(strip, lastIndex).click();
+    wizard.detectChanges();
+    expect(cover.checked).toBe(false);
+    expect(requiredElement(wizard.host, '.source-photo img', HTMLImageElement).getAttribute('src')).toBe('/ingredients.jpg');
+    action(wizard.host, 'PRODUCT_AI_DIALOG.APPLY').click();
+    expect(wizard.closed).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+            image: changeCover ? gallery.at(labelIndex) : null,
+            images: gallery,
+            fiberPerBase: 7.5,
+            alcoholPerBase: null,
+        }),
+    );
+    expect(wizard.analyzeFoodImage).toHaveBeenCalledOnce();
+});
+
+it('cancels a proposed cover after visiting the photo editor without changing the original order', async () => {
+    const gallery = [imageSelection('/front.jpg', 'front'), imageSelection('/label.jpg', 'label')];
+    const wizard = await openWizardAsync({ initialPhotos: gallery });
+    wizard.analyzeFoodImage.mockReturnValue(of(RECOGNIZED_LABEL));
+    action(wizard.host, 'PRODUCT_AI_DIALOG.ANALYZE').click();
+    wizard.detectChanges();
+    const strip = wizard.host.querySelectorAll<HTMLButtonElement>('.source-strip__photo button');
+    requiredItem(strip, 1).click();
+    wizard.detectChanges();
+    requiredElement(wizard.host, '#product-ai-cover', HTMLInputElement).click();
+    wizard.detectChanges();
+    openReviewPhotoEditor(wizard);
+    expect(recognitionPhotoUrls(wizard).map(url => new URL(url).pathname)).toEqual(['/label.jpg', '/front.jpg']);
+    requiredElement(wizard.host, '.review-heading button', HTMLButtonElement).click();
+    wizard.detectChanges();
+    const cover = requiredElement(wizard.host, '#product-ai-cover', HTMLInputElement);
+    expect(cover.checked).toBe(true);
+    cover.click();
+    wizard.detectChanges();
+    action(wizard.host, 'PRODUCT_AI_DIALOG.APPLY').click();
+    expect(wizard.closed).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ image: null, images: gallery }));
+});
+
+it('opens the selected label in the viewer and skips missing images without removing them from the product', async () => {
+    const gallery = [imageSelection('/front.jpg', 'front'), imageSelection(null, 'legacy'), imageSelection('/label.jpg', 'label')];
+    const wizard = await openWizardAsync({ initialPhotos: gallery });
+    wizard.analyzeFoodImage.mockReturnValue(of(RECOGNIZED_LABEL));
+    action(wizard.host, 'PRODUCT_AI_DIALOG.ANALYZE').click();
+    wizard.detectChanges();
+    const strip = wizard.host.querySelectorAll<HTMLButtonElement>('.source-strip__photo button');
+    requiredItem(strip, 1).click();
+    wizard.detectChanges();
+    expect(wizard.host.querySelector('.source-photo--unavailable')?.textContent).toContain('PRODUCT_AI_DIALOG.REVIEW_UNAVAILABLE');
+    const labelIndex = 2;
+    requiredItem(strip, labelIndex).click();
+    wizard.detectChanges();
+    requiredElement(wizard.host, '.source-photo button', HTMLButtonElement).click();
+    await vi.waitFor(() => {
+        expect(document.querySelector('.fd-ui-image-preview-dialog__image')?.getAttribute('src')).toBe('/label.jpg');
+    });
+    expect(document.querySelectorAll('.fd-ui-image-preview-dialog__thumbnail')).toHaveLength(2);
+    requiredElement(document.body, 'fd-ui-image-preview-dialog .fd-ui-dialog__close-button', HTMLButtonElement).click();
+    action(wizard.host, 'PRODUCT_AI_DIALOG.APPLY').click();
+    expect(wizard.closed).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ image: null, images: gallery }));
+});
+
 it('opens with a blank description and waits for a photo when no draft was supplied', () => {
     const recognitionCount = vi.fn<ProductAiRecognitionFacade['recognitionCount']>().mockReturnValue(of(0));
     TestBed.configureTestingModule({
@@ -873,6 +987,7 @@ it.each(['before redraw', 'during upload'] as const)('keeps Apply from omitting 
         createUrl.mockRestore();
         revokeUrl.mockRestore();
     });
+    openReviewPhotoEditor(wizard);
     const picker = requiredElement(wizard.host, 'fd-image-upload-field input[type="file"]', HTMLInputElement);
     const openPicker = vi.spyOn(picker, 'click');
     requiredElement(wizard.host, '.recognition-photos__empty button', HTMLButtonElement).click();
@@ -961,6 +1076,7 @@ it('keeps the reviewed product and primary photo when an additional photo upload
         revokeUrl.mockRestore();
     });
 
+    openReviewPhotoEditor(wizard);
     requiredElement(wizard.host, '.recognition-photos__empty button', HTMLButtonElement).click();
     const picker = requiredElement(wizard.host, 'fd-image-upload-field input[type="file"]', HTMLInputElement);
     const file = new File(['oat ingredients'], 'ingredients.png', { type: 'image/png' });
@@ -1250,6 +1366,7 @@ it('recovers the saved product label when another history entry is no longer ava
     expect(status().textContent).toContain('PRODUCT_AI_DIALOG.STATUS_DONE');
     expect(status().textContent).not.toContain('PRODUCT_AI_DIALOG.ERROR_GENERIC');
     expect(host.querySelector('.recognition-photos__preview img')?.getAttribute('src')).toBe(SAVED_OAT_LABEL.imageUrl);
+    expect(host.querySelector('.cover-summary > span:not([hidden])')?.textContent).toContain('PRODUCT_AI_DIALOG.REVIEW_FIRST');
     flushProductHistoryPage(http, 1, [SAVED_OAT_LABEL], 1);
     const apply = action(host, 'PRODUCT_AI_DIALOG.APPLY');
     expect(apply.disabled).toBe(false);
@@ -1416,6 +1533,12 @@ function chooseRecognitionPhotoAction(wizard: RecognitionWizard, index: number, 
 
 function recognitionPhotoUrls(wizard: RecognitionWizard): string[] {
     return Array.from(wizard.host.querySelectorAll<HTMLImageElement>('.recognition-photos__preview img'), preview => preview.src);
+}
+
+function openReviewPhotoEditor(wizard: RecognitionWizard): void {
+    requiredElement(wizard.host, '.review-heading button', HTMLButtonElement).click();
+    wizard.detectChanges();
+    expect(requiredElement(wizard.host, 'fd-image-gallery-editor', HTMLElement).closest('[hidden]')).toBeNull();
 }
 
 function action(dialog: HTMLElement, label: string, selector = '.product-ai-dialog__footer button'): HTMLButtonElement {

@@ -18,6 +18,8 @@ import { createProductForm } from '../product-manage-lib/product-manage-form.map
 import type { ProductFormValues } from '../product-manage-lib/product-manage-form.types';
 import { ProductNutritionEditorComponent } from './product-nutrition-editor';
 
+const FAT_KCAL = 90;
+const CARB_KCAL = 20;
 const PIECE_BASE_AMOUNT = 1;
 const PRODUCT_CALORIES = 10;
 const PRODUCT_PROTEINS = 20;
@@ -57,7 +59,7 @@ describe('ProductNutritionEditorComponent options', () => {
         translate.use('ru');
         fixture.detectChanges();
 
-        expect(component['nutritionModeOptions']().map(option => option.label)).toEqual(['На 100 г', 'На порцию']);
+        expect(component['nutritionModeOptions']().map(option => option.label)).toEqual(['На 100 г', 'На порцию 100 г']);
         const toggle = (fixture.nativeElement as HTMLElement).querySelector('fd-ui-segmented-toggle');
         expect(toggle?.textContent).toContain('На 100 г');
         expect(toggle?.textContent).toContain('На порцию');
@@ -75,7 +77,7 @@ describe('ProductNutritionEditorComponent options', () => {
             },
             {
                 value: 'portion',
-                label: 'PRODUCT_MANAGE.NUTRITION_MODE.PORTION',
+                label: 'PRODUCT_MANAGE.NUTRITION_MODE.PORTION 100 GENERAL.UNITS.G',
             },
         ]);
     });
@@ -95,6 +97,27 @@ describe('ProductNutritionEditorComponent options', () => {
     });
 });
 
+describe('ProductNutritionEditorComponent preview', () => {
+    it('scales the calories once and does not treat missing macros as zero', () => {
+        const fields = createProductSignalForm({
+            ...createProductForm(),
+            defaultPortionAmount: 50,
+            caloriesPerBase: 200,
+            proteinsPerBase: 0,
+            fatsPerBase: 10,
+            carbsPerBase: null,
+        });
+        setRequiredInputs(fields);
+        fixture.detectChanges();
+        expect(component['preview']()).toMatchObject({ calories: 100, macros: [{ amount: 0 }, { amount: 5 }, { amount: null }] });
+        expect(component['segments']()).toEqual([]);
+        const perPortion = createProductSignalForm({ ...fields().value(), caloriesPerBase: 100, carbsPerBase: 5 });
+        setRequiredInputs(perPortion, 'portion');
+        fixture.detectChanges();
+        expect(component['preview']()).toMatchObject({ calories: 100, less: 45, more: 55 });
+        expect(component['segments']().map(row => row.value)).toEqual([0, FAT_KCAL, CARB_KCAL]);
+    });
+});
 describe('ProductNutritionEditorComponent nutrition signals', () => {
     it('derives current warnings and macro distribution before another render', () => {
         const productForm = createProductSignalForm({

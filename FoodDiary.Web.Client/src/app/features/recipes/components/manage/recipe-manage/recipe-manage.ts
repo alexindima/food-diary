@@ -139,6 +139,7 @@ export class RecipeManageComponent implements UnsavedEditor {
         );
     });
     private confirmedNavigation = false;
+    private importPreviewOpen = false;
     private leaveDecision: Promise<boolean> | null = null;
     private readonly stepFormManager: RecipeStepFormManager;
     private readonly nutritionFormManager: RecipeNutritionFormManager;
@@ -210,7 +211,6 @@ export class RecipeManageComponent implements UnsavedEditor {
         validate(path.cookedWeightGrams, ({ value }) =>
             value() === null || Number.isFinite(value()) ? undefined : { kind: 'invalidNumber' },
         );
-        required(path.manualCalories);
         for (const field of ['manualCalories', 'manualProteins', 'manualFats', 'manualCarbs', 'manualFiber', 'manualAlcohol'] as const) {
             const limit = field === 'manualCalories' ? MANUAL_NUTRITION_MAX_CALORIES : MANUAL_NUTRITION_MAX_NUTRIENT;
             hidden(path[field], { when: ({ valueOf }) => valueOf(path.calculateNutritionAutomatically) });
@@ -227,6 +227,8 @@ export class RecipeManageComponent implements UnsavedEditor {
                 return total > limit ? { kind: 'recipeTotalMax', max: limit } : undefined;
             });
         }
+        // Angular treats NaN as empty. Report malformed input before the required-field error.
+        required(path.manualCalories);
     });
     protected readonly hasMixedLegacyGallery = computed(() => {
         const { images, steps } = this.recipeFormModel();
@@ -444,6 +446,10 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
 
     protected onStepFieldBlur(event: StepFieldBlurEvent): void {
+        // Moving focus into the preview must not invalidate its draft with a touched-only change.
+        if (this.importPreviewOpen) {
+            return;
+        }
         if (event.field === 'description') {
             this.patchStep(event.stepIndex, { descriptionTouched: true });
         } else {
@@ -746,14 +752,28 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
 
     private async confirmImportAsync(draft: Partial<RecipeFormValues>): Promise<Partial<RecipeFormValues> | null> {
-        if (this.anyPhotosUploading() || !this.isImportPanelVisible() || this.isSubmitting() || this.checkingLanguage()) {
+        if (
+            this.importPreviewOpen ||
+            this.anyPhotosUploading() ||
+            !this.isImportPanelVisible() ||
+            this.isSubmitting() ||
+            this.checkingLanguage()
+        ) {
             return null;
         }
         const current = this.recipeFormModel();
-        const confirmed = await this.previewImport(draft, current);
-        return this.destroyRef.destroyed || this.recipeFormModel() !== current || this.anyPhotosUploading() || !this.isImportPanelVisible()
-            ? null
-            : confirmed;
+        this.importPreviewOpen = true;
+        try {
+            const confirmed = await this.previewImport(draft, current);
+            return this.destroyRef.destroyed ||
+                this.recipeFormModel() !== current ||
+                this.anyPhotosUploading() ||
+                !this.isImportPanelVisible()
+                ? null
+                : confirmed;
+        } finally {
+            this.importPreviewOpen = false;
+        }
     }
     protected async applyRecognizedDraftAsync(draft: RecipeImportResult): Promise<void> {
         this.recognitionReviewKeys.set([]);

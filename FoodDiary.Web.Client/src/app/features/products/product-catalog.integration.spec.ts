@@ -2038,10 +2038,7 @@ describe('Product editor legacy cover on the real route', () => {
         const productId = 'be88a541-baa1-4731-9b17-a45da75d6fb3';
         const legacyCover = 'https://images.example.test/external-olive-oil.jpg';
         const loaded = {
-            ...makeProduct(productId, 'Imported olive oil'),
-            productType: ProductType.Other,
-            createdAt: '2026-05-01T00:00:00Z',
-            usageCount: 0,
+            ...editableProductResponse(productId, 'Imported olive oil'),
             imageUrl: legacyCover,
             imageAssetId: null,
             images: [],
@@ -2053,27 +2050,15 @@ describe('Product editor legacy cover on the real route', () => {
         const harness = await opening;
         const editor = catalogRoot(harness);
         expect(editor.querySelector('fd-image-gallery-editor img')?.getAttribute('src')).toBe(legacyCover);
-        const description = editor.querySelector<HTMLTextAreaElement>('.product-manage__description textarea');
-        if (description === null) {
-            throw new Error('Expected the editable product description');
-        }
         const updatedDescription = 'Use this oil for roasting';
-        description.value = updatedDescription;
-        description.dispatchEvent(new Event('input', { bubbles: true }));
+        enterProductDescription(editor, updatedDescription);
         harness.detectChanges();
         const submit = button(editor, 'button[type="submit"]');
         expect(submit.disabled).toBe(false);
         submit.click();
 
         const update = await vi.waitFor(() => http.expectOne({ method: 'PATCH', url: endpoint }));
-        expect(update.request.body).toMatchObject({
-            description: updatedDescription,
-            imageUrl: legacyCover,
-            clearImageUrl: false,
-            imageAssetId: null,
-            clearImageAssetId: false,
-        });
-        expect(update.request.body).not.toHaveProperty('imageAssetIds');
+        expect(update.request.body).toStrictEqual({ expectedRevision: loaded.revision, description: updatedDescription });
         update.flush({
             ...loaded,
             description: updatedDescription,
@@ -2145,14 +2130,9 @@ describe('Product editor gallery ownership across browser history', () => {
         harness.detectChanges();
         const host = catalogRoot(harness);
         expect(host.querySelector('fd-product-manage-form')).toBe(editor);
-        const renderedImages = productEditorGalleryUrls(host);
-        const description = host.querySelector<HTMLTextAreaElement>('.product-manage__description textarea');
-        if (description === null) {
-            throw new Error('Expected the older product’s description input');
-        }
+        expect(productEditorGalleryUrls(host)).toEqual(expectedImages);
         const updatedDescription = 'Use this vinegar in salad dressing';
-        description.value = updatedDescription;
-        description.dispatchEvent(new Event('input', { bubbles: true }));
+        enterProductDescription(host, updatedDescription);
         harness.detectChanges();
         const submit = button(host, 'button[type="submit"]');
         expect(submit.disabled).toBe(false);
@@ -2160,14 +2140,14 @@ describe('Product editor gallery ownership across browser history', () => {
         submit.click();
 
         const update = await vi.waitFor(() => http.expectOne({ method: 'PATCH', url: olderEndpoint }));
-        expect.soft(renderedImages).toEqual(expectedImages);
-        expect.soft(update.request.body).not.toHaveProperty('imageAssetIds');
-        expect(update.request.body).toMatchObject({ description: updatedDescription, imageUrl: cover, imageAssetId: null });
+        expect(update.request.body).toStrictEqual({ expectedRevision: older.revision, description: updatedDescription });
         update.flush({ ...older, description: updatedDescription });
         await vi.waitFor(() => {
             expect(navigateToProducts).toHaveBeenCalledTimes(2);
             expect(success).toHaveBeenCalledWith('PRODUCT_DETAIL.EDIT_SUCCESS');
         });
+        harness.detectChanges();
+        expect(productEditorGalleryUrls(host)).toEqual(expectedImages);
     });
 });
 
@@ -2191,7 +2171,32 @@ function configureProductEditorHistory(): Pick<CatalogFixture, 'navigateToProduc
 }
 
 function editableProductResponse(id: string, name: string): ProductHttpResponse {
-    return { ...makeProduct(id, name), productType: ProductType.Other, createdAt: '2026-05-01T00:00:00Z', usageCount: 0 };
+    return {
+        ...makeProduct(id, name),
+        productType: ProductType.Other,
+        createdAt: '2026-05-01T00:00:00Z',
+        usageCount: 0,
+        revision: `revision-${id}`,
+    };
+}
+
+function enterProductDescription(host: HTMLElement, value: string): void {
+    const details = host.querySelector('fd-product-basic-info details');
+    if (!(details instanceof HTMLDetailsElement)) {
+        throw new Error('Expected the additional product fields');
+    }
+    if (!details.open) {
+        details.querySelector('summary')?.click();
+    }
+    expect(details.open).toBe(true);
+    const description = Array.from(details.querySelectorAll('label')).find(
+        label => label.textContent.trim() === 'PRODUCT_MANAGE.DESCRIPTION',
+    )?.control;
+    if (!(description instanceof HTMLTextAreaElement)) {
+        throw new Error('Expected the editable product description');
+    }
+    description.value = value;
+    description.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 async function waitForProductEditReadAsync(http: HttpTestingController, id: string): Promise<TestRequest> {
@@ -2264,10 +2269,11 @@ it('keeps a photo chosen while history is resolving out of the replacement produ
     submit.click();
     const endpoint = `${environment.apiUrls.products}/${olderId}`;
     const update = await vi.waitFor(() => http.expectOne({ method: 'PATCH', url: endpoint }));
-    expect({ cancelled, displayedAfterOldResponse, body: update.request.body as unknown }).toMatchObject({
-        cancelled: true,
-        displayedAfterOldResponse: [olderCover.imageUrl],
-        body: { name: older.name, imageAssetIds: [olderCover.imageAssetId, freshPhoto.assetId] },
+    expect(cancelled).toBe(true);
+    expect(displayedAfterOldResponse).toEqual([olderCover.imageUrl]);
+    expect(update.request.body).toStrictEqual({
+        expectedRevision: older.revision,
+        imageAssetIds: [olderCover.imageAssetId, freshPhoto.assetId],
     });
     update.flush({ ...older, images: [...older.images, { imageAssetId: freshPhoto.assetId, imageUrl: freshPhoto.fileUrl }] });
     await vi.waitFor(() => {

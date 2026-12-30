@@ -69,13 +69,18 @@ describe('Open Food Facts failures and barcode lookup', () => {
         req.flush(null);
         expect(received).toBeNull();
     });
-    it('returns null when barcode lookup fails', () => {
+    it('returns null for a missing barcode', () => {
         let received: unknown;
         service.searchByBarcode('00123').subscribe(value => {
             received = value;
         });
-        httpMock.expectOne(`${BASE_URL}/products/00123`).flush({}, { status: 503, statusText: 'Unavailable' });
+        httpMock.expectOne(`${BASE_URL}/products/00123`).flush({}, { status: 404, statusText: 'Not found' });
         expect(received).toBeNull();
+    });
+    it('does not turn a temporary barcode lookup failure into a missing product', async () => {
+        const search = firstValueFrom(service.searchByBarcode('00123'));
+        httpMock.expectOne(`${BASE_URL}/products/00123`).flush({}, { status: 503, statusText: 'Unavailable' });
+        await expect(search).rejects.toMatchObject({ status: 503 });
     });
     it('propagates search failure and honors the explicit limit', async () => {
         const search = firstValueFrom(service.search('milk', 2));

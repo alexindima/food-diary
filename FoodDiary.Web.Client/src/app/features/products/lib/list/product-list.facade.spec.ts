@@ -252,6 +252,14 @@ describe('ProductListFacade product details', () => {
         expect(facade.favoriteTotalCount()).toBe(2);
     });
 
+    it('opens a prefilled add page for copies and leaves the original product alone', async () => {
+        const source = createProduct({ name: 'Full product' });
+        dialogService.open.mockReturnValue({ afterClosed: () => of(new ProductDetailActionResult(source.id, 'Duplicate', false, source)) });
+        await expect(facade.handleProductDetailsAsync(createProduct())).resolves.toBe(false);
+        expect(navigationService.navigateToProductAddAsync).toHaveBeenCalledExactlyOnceWith({ state: { copyFrom: source } });
+        expect(navigationService.navigateToProductEditAsync).not.toHaveBeenCalled();
+    });
+
     it('navigates to edit and does not report deletion for edit actions', async () => {
         dialogService.open.mockReturnValue({ afterClosed: () => of(new ProductDetailActionResult('product-1', 'Edit')) });
 

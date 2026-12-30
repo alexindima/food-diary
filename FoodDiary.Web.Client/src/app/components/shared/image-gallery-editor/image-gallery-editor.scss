@@ -146,3 +146,59 @@
     font-size: var(--fd-text-helper-size);
     pointer-events: none;
 }
+.recognition-photos--strip {
+    .recognition-photos__strip {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--fd-space-sm);
+    }
+    .recognition-photos__item:first-child {
+        grid-column: auto;
+    }
+    .recognition-photos__item::after {
+        border: var(--fd-border-muted);
+    }
+    .recognition-photos__item:where(:first-child)::after {
+        border: var(--fd-border-width-strong) solid var(--fd-color-primary-500);
+        opacity: 1;
+    }
+    .recognition-photos__cover-label:not([hidden]) {
+        display: grid;
+        place-items: center;
+        color: var(--fd-color-on-primary);
+        background: var(--fd-color-primary-600);
+        left: auto;
+        right: var(--fd-space-xs);
+        bottom: var(--fd-space-xs);
+        padding: var(--fd-space-xxs);
+        font-size: var(--fd-size-icon-sm);
+    }
+    .recognition-photos__empty {
+        color: var(--fd-color-primary-600);
+    }
+    .recognition-photos__strip > fd-image-upload-field {
+        grid-column: auto;
+        --image-preview-height: auto;
+        height: auto;
+    }
+    .recognition-photos__guidance:where(:not([hidden])) {
+        grid-column: 2 / -1;
+        align-self: center;
+        padding-inline-start: var(--fd-space-xs);
+        display: grid;
+        gap: var(--fd-space-xxs);
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-body-xs-size);
+        strong {
+            color: var(--fd-color-text);
+            font-size: var(--fd-text-body-sm-size);
+        }
+    }
+    .recognition-photos__strip > .recognition-photos__add {
+        grid-column: 1/-1;
+    }
+    @container (max-width: 340px) {
+        .recognition-photos__strip {
+            gap: var(--fd-space-xs);
+        }
+    }
+}

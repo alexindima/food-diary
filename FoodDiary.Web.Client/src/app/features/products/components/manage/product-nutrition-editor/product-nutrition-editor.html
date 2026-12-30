@@ -5,29 +5,17 @@
     density="default"
     headerAlign="start"
     data-tour-id="product-manage-nutrition"
-    [title]="'PRODUCT_MANAGE.NUTRITION_VALUE' | translate"
 >
-    <div class="product-manage__nutrition fd-stack fd-gap-lg">
-        <div class="product-manage__ai fd-row fd-gap-md">
-            <div class="product-manage__ai-text fd-stack fd-gap-xxs">
-                <div class="product-manage__ai-title">{{ 'PRODUCT_MANAGE.AI_TITLE' | translate }}</div>
-                <div class="product-manage__ai-subtitle">{{ 'PRODUCT_MANAGE.AI_SUBTITLE' | translate }}</div>
-            </div>
-            <fd-ui-button
-                type="button"
-                variant="secondary"
-                fill="outline"
-                icon="auto_awesome"
-                [disabled]="recognitionDisabled()"
-                [disabledReason]="recognitionDisabled() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (click)="openAiRecognition.emit()"
-            >
-                {{ 'PRODUCT_MANAGE.AI_BUTTON' | translate }}
-            </fd-ui-button>
-        </div>
+    @let serving = preview();
+    <div class="product-manage__nutrition fd-stack fd-gap-md">
+        <h2 class="fd-row fd-gap-xs fd-align-center">
+            <fd-ui-icon name="pie_chart_outline" /> {{ 'PRODUCT_MANAGE.NUTRITION_VALUE' | translate }}
+        </h2>
         <fd-nutrition-editor
             appearance="plain"
-            [hideEmptyMacroBar]="true"
+            emptyPlaceholder="—"
+            [pairedFields]="true"
+            [showMacroBar]="false"
             [form]="nutritionForm()"
             [macroState]="macroBarState()"
             [caloriesError]="caloriesError()"
@@ -48,5 +36,65 @@
                 [(selectedValue)]="nutritionMode"
             />
         </fd-nutrition-editor>
+        <section class="portion fd-stack fd-gap-sm">
+            <div class="fd-row fd-align-center fd-gap-xs">
+                <strong>{{
+                    (serving.amount === null ? 'PRODUCT_MANAGE.PREVIEW_EMPTY' : 'PRODUCT_MANAGE.PREVIEW_PORTION')
+                        | translate
+                            : {
+                                  amount: serving.amount | localizedNumber: language() : 0 : 3,
+                                  unit: `GENERAL.UNITS.${serving.unit}` | translate,
+                              }
+                }}</strong>
+                <fd-ui-button
+                    type="button"
+                    icon="remove"
+                    size="sm"
+                    variant="secondary"
+                    fill="outline"
+                    [ariaLabel]="'PRODUCT_MANAGE.LESS' | translate"
+                    [disabledReason]="'PRODUCT_MANAGE.AMOUNT_BOUNDARY' | translate"
+                    [disabled]="serving.less === null"
+                    (click)="adjustServing(serving.less)"
+                />
+                <fd-ui-button
+                    type="button"
+                    icon="add"
+                    size="sm"
+                    variant="secondary"
+                    fill="outline"
+                    [ariaLabel]="'PRODUCT_MANAGE.MORE' | translate"
+                    [disabledReason]="'PRODUCT_MANAGE.AMOUNT_BOUNDARY' | translate"
+                    [disabled]="serving.more === null"
+                    (click)="adjustServing(serving.more)"
+                />
+            </div>
+            <div class="portion__values fd-grid fd-align-center fd-gap-md">
+                <fd-ui-pie-chart
+                    [segments]="segments()"
+                    [compact]="true"
+                    [showLegend]="false"
+                    [title]="'PRODUCT_MANAGE.NUTRITION_VALUE' | translate"
+                    [emptyLabel]="'PRODUCT_MANAGE.NUTRITION_VALUE' | translate"
+                >
+                    <div class="portion__kcal">
+                        <strong>{{ (serving.calories | localizedNumber: language() : 0 : 1) || '—' }}</strong>
+                        <span [hidden]="serving.calories === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+                    </div>
+                </fd-ui-pie-chart>
+                <div class="fd-stack fd-gap-sm">
+                    @for (macro of serving.macros; track macro.key) {
+                        <div class="fd-row fd-align-center fd-gap-xs">
+                            <span class="portion__dot" [style.background-color]="`var(--fd-color-nutrition-${macro.key})`"></span>
+                            <span>{{ macro.label | translate }}</span>
+                            <strong
+                                >{{ (macro.amount | localizedNumber: language() : 0 : 2) || '—' }}
+                                <span [hidden]="macro.amount === null">{{ 'GENERAL.UNITS.G' | translate }}</span></strong
+                            >
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
     </div>
 </fd-ui-card>

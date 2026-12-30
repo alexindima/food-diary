@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3630,
-    "symbols": 1170,
+    "typescriptFiles": 3637,
+    "symbols": 1172,
     "routes": 124,
     "features": 48,
-    "specs": 1120,
+    "specs": 1122,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 725,
+      "Component": 727,
       "Directive": 25,
       "Facade": 112,
       "Other": 55,
@@ -1392,8 +1392,10 @@
         "ProductPortionDialogComponent",
         "ProductPortionHistoryComponent",
         "ProductPublicationService",
+        "ProductRecognitionReviewComponent",
         "ProductService",
         "ProductThumbnailComponent",
+        "ProductVisibilityComponent",
         "PublicProductDetailsFacade",
         "PublicProductGalleryComponent",
         "PublicProductPreviewComponent",
@@ -4291,7 +4293,7 @@
       "role": "Component",
       "selector": "fd-image-gallery-editor",
       "path": "FoodDiary.Web.Client/src/app/components/shared/image-gallery-editor/image-gallery-editor.ts",
-      "line": 32
+      "line": 33
     },
     {
       "name": "ImageUploadFieldComponent",
@@ -7063,7 +7065,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/api/open-food-facts.service.ts",
-      "line": 13
+      "line": 15
     },
     {
       "name": "ProductService",
@@ -7091,7 +7093,7 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-lib/product-detail.types.ts",
-      "line": 1
+      "line": 3
     },
     {
       "name": "ProductDetailSummaryComponent",
@@ -7182,21 +7184,28 @@
       "role": "Component",
       "selector": "fd-product-basic-info",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-basic-info/product-basic-info.ts",
-      "line": 53
+      "line": 69
     },
     {
       "name": "ProductManageFormComponent",
       "role": "Component",
       "selector": "fd-product-manage-form",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.ts",
-      "line": 115
+      "line": 118
     },
     {
       "name": "ProductNutritionEditorComponent",
       "role": "Component",
       "selector": "fd-product-nutrition-editor",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-nutrition-editor/product-nutrition-editor.ts",
-      "line": 42
+      "line": 52
+    },
+    {
+      "name": "ProductVisibilityComponent",
+      "role": "Component",
+      "selector": "fd-product-visibility",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-visibility/product-visibility.ts",
+      "line": 16
     },
     {
       "name": "PublicProductGalleryComponent",
@@ -7210,7 +7219,7 @@
       "role": "Component",
       "selector": "fd-product-add-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-add-dialog/product-add-dialog.ts",
-      "line": 17
+      "line": 24
     },
     {
       "name": "ProductAiRecognitionActionComponent",
@@ -7231,14 +7240,14 @@
       "role": "Component",
       "selector": "fd-product-ai-recognition-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.ts",
-      "line": 66
+      "line": 68
     },
     {
       "name": "ProductAiRecognitionResultComponent",
       "role": "Component",
       "selector": "fd-product-ai-recognition-result",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-result/product-ai-recognition-result.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "ProductAiRecognitionStatusComponent",
@@ -7246,6 +7255,13 @@
       "selector": "fd-product-ai-recognition-status",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-status.ts",
       "line": 12
+    },
+    {
+      "name": "ProductRecognitionReviewComponent",
+      "role": "Component",
+      "selector": "fd-product-recognition-review",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-recognition-review.ts",
+      "line": 20
     },
     {
       "name": "ProductFavoritesPickerComponent",
@@ -7266,7 +7282,7 @@
       "role": "Component",
       "selector": "fd-product-list-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog.ts",
-      "line": 49
+      "line": 54
     },
     {
       "name": "ProductPortionDialogComponent",
@@ -7322,7 +7338,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/list/product-list.facade.ts",
-      "line": 79
+      "line": 80
     },
     {
       "name": "ProductExternalFoodFacade",
@@ -7350,7 +7366,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/product-manage.facade.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "ProductPublicationService",
@@ -7392,7 +7408,7 @@
       "role": "Component",
       "selector": "fd-product-add",
       "path": "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-add/product-add.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "ProductEditComponent",
@@ -8120,7 +8136,7 @@
       "role": "Component",
       "selector": "fd-recipe-basic-info",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.ts",
-      "line": 25
+      "line": 37
     },
     {
       "name": "RecipeNotesComponent",
@@ -8197,7 +8213,7 @@
       "role": "Component",
       "selector": "fd-recipe-step-card",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-step-card/recipe-step-card.ts",
-      "line": 61
+      "line": 64
     },
     {
       "name": "RecipeStepsListComponent",
@@ -9793,7 +9809,7 @@
       "role": "Component",
       "selector": "fd-item-select-dialog",
       "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.ts",
-      "line": 37
+      "line": 42
     },
     {
       "name": "AiMealInputDraftService",
@@ -10892,8 +10908,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5801,
-      "russianProperties": 5801,
+      "englishProperties": 5835,
+      "russianProperties": 5835,
       "countsMatch": true
     },
     {

@@ -51,10 +51,12 @@ const ADD_RECIPE = '/recipes/add';
 const EDIT_RECIPE = '/recipes/recipe-editor-record/edit';
 const PAGE_SIZE = 10;
 const UPDATED_SERVINGS = 3;
+const MAX_GALLERY_PHOTOS = 5;
 const LAZY_ROUTE_TEST_TIMEOUT_MS = 15_000;
 const LAZY_DIALOG_READY_TIMEOUT_MS = 5_000;
 const LANGUAGE_DIALOG = 'fd-recipe-language-dialog';
 const PUBLICATION_DIALOG = 'fd-recipe-publication-dialog';
+const SAVE_RECIPE = '.desktop-actions fd-ui-button[appearance="brand-action"] button';
 const INITIAL_INSTRUCTIONS =
     'Heat the oil in a pan and add the chopped tomatoes with salt. Stir and cook until the sauce thickens, then pour in the water and let it simmer for ten minutes.';
 const REVISED_INSTRUCTIONS =
@@ -271,6 +273,7 @@ it('keeps the submitted recipe source locked when an earlier clipboard paste com
     const sourceWhileRecognizing = source.value;
 
     request.flush({ name: 'Recognized tomato soup', sourceUrl: submittedUrl, ingredients: [], steps: [INITIAL_INSTRUCTIONS] });
+    await confirmRecipeImportAsync(harness, '', 'Recognized tomato soup');
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(recipeName(harness).value).toBe('Recognized tomato soup');
@@ -335,8 +338,8 @@ it.each([
     }
 
     const targetStepIndex = addSecondStep ? 1 : 0;
-    const gallery = [...host.querySelectorAll('fd-recipe-step-card fd-image-gallery-editor')].at(targetStepIndex);
-    if (gallery === undefined) {
+    const gallery = expandedRecipeStep(harness, targetStepIndex).querySelector('fd-image-gallery-editor');
+    if (!(gallery instanceof HTMLElement)) {
         throw new Error('Expected the selected step photo gallery');
     }
     const input = gallery.querySelector('input[type="file"]');
@@ -388,12 +391,13 @@ it.each([
         busyAfterUpload: 'false',
         attachmentOnOriginalStep: recipePhotoPreviewUrl(assetId),
     });
+    expect(document.querySelector('fd-recipe-import-preview')).toBeNull();
     expect(apply.disabled).toBe(false);
     apply.click();
-    harness.detectChanges();
+    await confirmRecipeImportAsync(harness, originalName, importedName);
     expect(recipeName(harness).value).toBe(importedName);
     expect(host.querySelectorAll('fd-recipe-step-card')).toHaveLength(1);
-    expect(recipeTextarea(host, 'fd-recipe-step-card textarea').value).toBe(REVISED_INSTRUCTIONS);
+    expect(recipeTextarea(expandedRecipeStep(harness), 'textarea').value).toBe(REVISED_INSTRUCTIONS);
     expect(host.querySelector('fd-recipe-step-card img')).toBeNull();
 });
 
@@ -412,7 +416,7 @@ it('waits for a step photo before recognizing a replacement recipe from a link',
     const importedName = 'Roasted onion soup';
     typeText(openRecipeImportSource(harness), sourceUrl);
     typeText(recipeName(harness), originalName);
-    typeText(recipeTextarea(host, 'fd-recipe-step-card textarea'), INITIAL_INSTRUCTIONS);
+    typeText(recipeTextarea(expandedRecipeStep(harness), 'textarea'), INITIAL_INSTRUCTIONS);
     harness.detectChanges();
 
     const recognize = recipeTextButton(host, 'RECIPE_MANAGE.IMPORT.RECOGNIZE');
@@ -470,10 +474,11 @@ it('waits for a step photo before recognizing a replacement recipe from a link',
     expect(recognize.closest('fieldset')?.disabled).toBe(true);
     expect(recognize.closest('fieldset')?.hasAttribute('inert')).toBe(true);
     request.flush(draft);
+    await confirmRecipeImportAsync(harness, originalName, importedName);
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(recipeName(harness).value).toBe(importedName);
-        expect(recipeTextarea(host, 'fd-recipe-step-card textarea').value).toBe(REVISED_INSTRUCTIONS);
+        expect(recipeTextarea(expandedRecipeStep(harness), 'textarea').value).toBe(REVISED_INSTRUCTIONS);
         expect(host.querySelector('fd-recipe-step-card fd-image-gallery-editor img')).toBeNull();
     });
 });
@@ -840,7 +845,7 @@ it('shows Other for a legacy recipe with no category and saves the selected cate
     updateRecipe.mockReturnValueOnce(of({ ...stored, category: 'desserts' }));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
     const host = harness.routeNativeElement;
-    const category = getButton(host, 'fd-recipe-basic-info .recipe-basic-info__hero-field fd-ui-select button[aria-haspopup="listbox"]');
+    const category = getButton(host, 'fd-recipe-basic-info .category button[aria-haspopup="listbox"]');
 
     expect(category.textContent.trim()).toBe('RECIPE_CATEGORIES.other');
     category.click();
@@ -850,7 +855,7 @@ it('shows Other for a legacy recipe with no category and saves the selected cate
     harness.detectChanges();
 
     expect(category.textContent.trim()).toBe('RECIPE_CATEGORIES.desserts');
-    getButton(host, 'button[type="submit"]').click();
+    getButton(host, SAVE_RECIPE).click();
     await vi.waitFor(() => {
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining({ category: 'desserts' }), stored.revision);
     });
@@ -896,7 +901,7 @@ it('repairs a legacy recipe without steps and saves only after the required firs
     expect(host.querySelectorAll('fd-recipe-step-card')).toHaveLength(1);
     expect(host.querySelector('fd-recipe-step-card textarea')).toBe(description);
 
-    getButton(host, 'button[type="submit"]').click();
+    getButton(host, SAVE_RECIPE).click();
     harness.detectChanges();
     expect(recipeFieldError(description)).toBe('RECIPE_MANAGE.STEP_DESCRIPTION_REQUIRED');
     expect(updateRecipe).not.toHaveBeenCalled();
@@ -904,7 +909,7 @@ it('repairs a legacy recipe without steps and saves only after the required firs
     typeText(description, INITIAL_INSTRUCTIONS);
     harness.detectChanges();
     expect(recipeFieldError(description)).toBeNull();
-    getButton(host, 'button[type="submit"]').click();
+    getButton(host, SAVE_RECIPE).click();
     await vi.waitFor(() => {
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
             RECIPE.id,
@@ -930,7 +935,7 @@ it('keeps the selected language when saving a photo-led recipe with symbolic ins
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
     typeText(recipeName(harness), replacementName);
     harness.detectChanges();
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
 
     await vi.waitFor(() => {
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
@@ -980,7 +985,7 @@ it('reports native recipe validation errors through the registered editor until 
     readRecipe.mockReturnValueOnce(of(confirmedRecipe()));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
     const name = recipeName(harness);
-    const cookTime = recipeBasicInput(harness, 'RECIPE_MANAGE.COOK_TIME');
+    const cookTime = recipeBasicInput(harness, 'RECIPE_MANAGE.EDITOR.COOK_MIN');
 
     typeText(name, '');
     typeText(cookTime, '2.5');
@@ -994,7 +999,7 @@ it('reports native recipe validation errors through the registered editor until 
         validation: { stepsValid: true, cookTime: ['integer'] },
     });
     expect(invalidState).toHaveProperty('validation.name', expect.arrayContaining(['required']));
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     expect(updateRecipe).not.toHaveBeenCalled();
 
     typeText(name, RECIPE.name);
@@ -1031,7 +1036,7 @@ it('preserves the draft on publication cancel and converts only the private ingr
 
     typeText(recipeName(harness), draftName);
     selectPublicRecipeVisibility(harness);
-    const submit = getButton(harness.routeNativeElement, 'button[type="submit"]');
+    const submit = getButton(harness.routeNativeElement, SAVE_RECIPE);
     submit.click();
     replyWithRecipePublicationFoods(http, [privateFood, publicFood]);
     const cancel = await recipePublicationActionAsync(harness, 'COMMON.CANCEL');
@@ -1127,7 +1132,7 @@ it.each([
     });
 
     expect(router.url).toBe(EDIT_RECIPE);
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     replyWithRecipePublicationFoods(http, [{ ...privateFood, isOwnedByCurrentUser: true }, publicFood]);
     for (const bundle of http.match(request => request.method === 'GET' && request.url.startsWith('./assets/i18n/en/'))) {
         bundle.flush({ PRODUCT_AMOUNT_UNITS_SHORT: { G: 'g' } });
@@ -1140,9 +1145,7 @@ it.each([
     harness.detectChanges();
     expect(router.url).toBe(earlierUrl);
     expect(harness.routeNativeElement?.querySelector('fd-recipe-manage')).toBe(editor);
-    const fields = Array.from(harness.routeNativeElement?.querySelectorAll('fd-recipe-basic-info fd-ui-input') ?? []);
-    const displayedServings = fields.find(field => field.textContent.includes('RECIPE_MANAGE.SERVINGS'))?.querySelector('input');
-    expect(displayedServings?.value).toBe(String(servings));
+    expect(recipeServings(harness).value).toBe(String(servings));
     expect(action.isConnected).toBe(true);
     expect(action.disabled).toBe(false);
     expect(updateRecipe).not.toHaveBeenCalled();
@@ -1185,7 +1188,7 @@ it('keeps a public recipe draft when ingredient visibility cannot be checked and
 
     typeText(recipeName(harness), draftName);
     harness.detectChanges();
-    const submit = getButton(harness.routeNativeElement, 'button[type="submit"]');
+    const submit = getButton(harness.routeNativeElement, SAVE_RECIPE);
     submit.click();
     const failedLookup = http.expectOne(request => request.method === 'GET' && request.url.endsWith(`/api/v1/products/${publicFood.id}`));
     failedLookup.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
@@ -1238,7 +1241,7 @@ it('cancels the ingredient lookup when leaving a published recipe edit', async (
     });
     await harness.navigateByUrl(EDIT_RECIPE);
     expect(recipeName(harness).value).toBe(published.name);
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     const lookup = http.expectOne(request => request.method === 'GET' && request.url.endsWith(`/api/v1/products/${publicFood.id}`));
     for (const bundle of http.match(request => request.method === 'GET' && request.url.startsWith('./assets/i18n/en/'))) {
         bundle.flush({});
@@ -1277,7 +1280,7 @@ it('unlocks the reused recipe editor when Back cancels the previous ingredient l
     await harness.navigateByUrl(EDIT_RECIPE);
     const editor = harness.routeNativeElement?.querySelector('fd-recipe-manage');
     expect(recipeName(harness).value).toBe(published.name);
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     const lookup = http.expectOne(request => request.method === 'GET' && request.url.endsWith(`/api/v1/products/${publicFood.id}`));
     for (const bundle of http.match(request => request.method === 'GET' && request.url.startsWith('./assets/i18n/en/'))) {
         bundle.flush({});
@@ -1301,7 +1304,7 @@ it('unlocks the reused recipe editor when Back cancels the previous ingredient l
     expect(router.url).toBe(earlierUrl);
     expect(recipeName(harness).value).toBe(earlier.name);
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent ?? '').not.toContain('RECIPE_PUBLICATION.ERROR');
-    expect(getButton(harness.routeNativeElement, 'button[type="submit"]').disabled).toBe(false);
+    expect(getButton(harness.routeNativeElement, SAVE_RECIPE).disabled).toBe(false);
     expect(document.querySelector(PUBLICATION_DIALOG)).toBeNull();
     expect(updateRecipe).not.toHaveBeenCalled();
     http.verify();
@@ -1318,7 +1321,7 @@ it('keeps the destination open when an already submitted recipe edit finishes af
     const harness = await RouterTestingHarness.create(ADD_RECIPE);
     await harness.navigateByUrl(EDIT_RECIPE);
     expect(recipeName(harness).value).toBe(stored.name);
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     await vi.waitFor(() => {
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining({ name: stored.name }), stored.revision);
     });
@@ -1383,7 +1386,7 @@ it('closes the current ingredient picker when a pending browser Back opens anoth
         expect(pendingBack.observed).toBe(true);
     });
     expect(recipeName(harness).value).toBe(current.name);
-    expect(recipeIngredientInput(harness).value).toBe('Rice');
+    expect(recipeIngredientNames(harness)).toEqual(['Rice']);
     const picker = openRecipeIngredientPicker(harness);
 
     pendingBack.next(earlier);
@@ -1394,8 +1397,8 @@ it('closes the current ingredient picker when a pending browser Back opens anoth
     expect(recipeName(harness).value).toBe(earlier.name);
     expect({
         pickerOpen: picker.isConnected,
-        ingredient: recipeIngredientInput(harness).value,
-    }).toEqual({ pickerOpen: false, ingredient: 'Basil' });
+        ingredients: recipeIngredientNames(harness),
+    }).toEqual({ pickerOpen: false, ingredients: ['Basil'] });
 
     const replacementPicker = openRecipeIngredientPicker(harness);
     const search = replacementPicker.querySelector('fd-product-list-dialog input');
@@ -1408,7 +1411,7 @@ it('closes the current ingredient picker when a pending browser Back opens anoth
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(document.querySelector('fd-item-select-dialog')).toBeNull();
-        expect(recipeIngredientInput(harness).value).toBe('Mint');
+        expect(recipeIngredientNames(harness)).toEqual(['Mint']);
     });
     expect(updateRecipe).not.toHaveBeenCalled();
 });
@@ -1445,21 +1448,15 @@ it('keeps cover-only recipe and step photos after saving and reopening an unrela
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
 
     expectRecipeGalleryImage(harness, galleryImage, imageUrl);
+    expandedRecipeStep(harness);
     expectRecipeGalleryImage(harness, stepGalleryImage, stepImageUrl);
-    const label = [...(harness.routeNativeElement?.querySelectorAll('label') ?? [])].find(element =>
-        element.textContent.includes('RECIPE_MANAGE.SERVINGS'),
-    );
-    const servings = label?.control;
-    if (!(servings instanceof HTMLInputElement)) {
-        throw new Error('Expected the servings input on the recipe editor');
-    }
-    typeText(servings, String(UPDATED_SERVINGS));
+    typeText(recipeServings(harness), String(UPDATED_SERVINGS));
     harness.detectChanges();
     const router = TestBed.inject(Router);
     const returned = firstValueFrom(
         router.events.pipe(filter(event => event instanceof NavigationEnd && event.urlAfterRedirects === RECIPES)),
     );
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     await returned;
 
     expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
@@ -1473,6 +1470,7 @@ it('keeps cover-only recipe and step photos after saving and reopening an unrela
     expect(requiredItem(payload?.steps, 0).imageAssetIds).toBeUndefined();
     await harness.navigateByUrl(EDIT_RECIPE);
 
+    expandedRecipeStep(harness);
     expectRecipeGalleryImage(harness, galleryImage, imageUrl);
     expectRecipeGalleryImage(harness, stepGalleryImage, stepImageUrl);
     expect(stored.servings).toBe(UPDATED_SERVINGS);
@@ -1502,6 +1500,7 @@ it.each([
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('fd-recipe-manage')).toBe(editor);
     expect(recipeName(harness).value).toBe(earlier.name);
+    expandedRecipeStep(harness);
     expectRecipeGalleryImage(harness, 'fd-recipe-basic-info fd-image-gallery-editor img', recipePhotoPreviewUrl(cover.imageAssetId));
     expectRecipeGalleryImage(harness, 'fd-recipe-step-card fd-image-gallery-editor img', recipePhotoPreviewUrl(step.imageAssetId));
     const cancelled = confirmation.cancelled;
@@ -1519,7 +1518,7 @@ it.each([
                 `fd-image-gallery-editor img[src="${recipePhotoPreviewUrl(assetId)}"], fd-image-gallery-editor img[src="${fileUrl}"]`,
             )
             ?.getAttribute('src') ?? null;
-    const submit = getButton(harness.routeNativeElement, 'button[type="submit"]');
+    const submit = getButton(harness.routeNativeElement, SAVE_RECIPE);
     expect(submit.disabled).toBe(false);
     const currentInput = recipeGalleryFileInput(harness.routeNativeElement, owner);
     expect(currentInput).not.toBe(target);
@@ -1609,6 +1608,9 @@ async function openRecipeWithHeldGalleryUploadAsync(owner: string): Promise<Held
     if (!(editor instanceof HTMLElement)) {
         throw new Error('Expected the mounted recipe editor');
     }
+    if (owner === 'fd-recipe-step-card') {
+        expandedRecipeStep(harness);
+    }
     const target = recipeGalleryFileInput(harness.routeNativeElement, owner);
     expect(recipeName(harness).value).toBe(current.name);
     expectRecipeGalleryImage(harness, `${owner} fd-image-gallery-editor img`, recipePhotoPreviewUrl(currentPhoto.imageAssetId));
@@ -1641,7 +1643,7 @@ it('keeps an existing asset-only cover when the owner uploads an additional reci
         expect(gallery?.querySelector(`img[src="${recipePhotoPreviewUrl(assetId)}"]`)).toBeInstanceOf(HTMLImageElement);
     });
 
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     await vi.waitFor(() => {
         expect(updateRecipe).toHaveBeenCalledOnce();
     });
@@ -1669,6 +1671,9 @@ it.each([
     http.expectOne(request => request.url.startsWith('./assets/i18n/en/app.json?')).flush({});
     const current = owner === 'fd-recipe-basic-info' ? cover : step;
     const gallery = `${owner} fd-image-gallery-editor`;
+    if (owner === 'fd-recipe-step-card') {
+        expandedRecipeStep(harness);
+    }
     expectRecipeGalleryImage(harness, `${gallery} img`, current.imageUrl);
 
     const input = recipeGalleryFileInput(harness.routeNativeElement, owner);
@@ -1682,7 +1687,7 @@ it.each([
         expectRecipeGalleryImage(harness, `${gallery} img[src="${current.imageUrl}"]`, current.imageUrl);
     });
 
-    const submit = getButton(harness.routeNativeElement, 'button[type="submit"]');
+    const submit = getButton(harness.routeNativeElement, SAVE_RECIPE);
     const patch = recipePatch(legacy.id);
     submit.click();
     const attemptedSave = await vi.waitFor(() => {
@@ -1708,7 +1713,7 @@ it.each([
     recipeTextButton(document.querySelector('[role="menu"]'), 'IMAGE_UPLOAD_FIELD.REMOVE').click();
     harness.detectChanges();
 
-    expect(harness.routeNativeElement?.querySelector('[role="alert"]')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('[role="alert"]:not([hidden])')).toBeNull();
     expectRecipeGalleryImage(harness, `${gallery} img`, keepUrl);
     expect(harness.routeNativeElement?.querySelector(`${gallery} img[src="${removeUrl}"]`)).toBeNull();
     expect(submit.disabled).toBe(false);
@@ -1726,47 +1731,42 @@ it.each([
     }
 });
 
-it('saves reordered recipe and step galleries while preserving hydrated manual nutrition', async () => {
+it('saves five photos each for the recipe and step with new covers while preserving hydrated manual nutrition', async () => {
     const source = confirmedRecipe();
-    const cover = { imageAssetId: entityId<'image-asset'>('soup-front'), imageUrl: '/recipes/soup-front.jpg' };
-    const alternateCover = { imageAssetId: entityId<'image-asset'>('soup-back'), imageUrl: '/recipes/soup-back.jpg' };
-    const stepCover = { imageAssetId: entityId<'image-asset'>('stirring'), imageUrl: '/recipes/stirring.jpg' };
-    const alternateStep = { imageAssetId: entityId<'image-asset'>('serving'), imageUrl: '/recipes/serving.jpg' };
+    const dishPhotos = storedGallery('soup');
+    const stepPhotos = storedGallery('stirring');
     const stored: Recipe = {
         ...source,
-        ...cover,
-        images: [cover, alternateCover],
+        ...requiredItem(dishPhotos, 0),
+        images: dishPhotos,
         isNutritionAutoCalculated: false,
         manualCalories: 210,
         manualProteins: 9.5,
-        steps: [{ ...requiredItem(source.steps, 0), ...stepCover, images: [stepCover, alternateStep] }],
+        steps: [{ ...requiredItem(source.steps, 0), ...requiredItem(stepPhotos, 0), images: stepPhotos }],
     };
     readRecipe.mockReturnValueOnce(of(stored));
-    updateRecipe.mockReturnValueOnce(of(stored));
+    const transport = TestBed.runInInjectionContext(() => new RecipeService());
+    updateRecipe.mockImplementation((...args) => transport.update(...args));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
     const calories = recipeNutritionInput(harness, 'calories');
     expect(calories.readOnly).toBe(false);
     expect(calories.value).toBe('210');
 
-    chooseSecondGalleryPhoto(harness, 'fd-recipe-basic-info');
-    chooseSecondGalleryPhoto(harness, 'fd-recipe-step-card');
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    expandedRecipeStep(harness);
+    const dish = await addFifthPhotoAsCoverAsync(harness, 'fd-recipe-basic-info', dishPhotos, NEXT_RECIPE_PHOTO);
+    const step = await addFifthPhotoAsCoverAsync(harness, 'fd-recipe-step-card', stepPhotos, RECIPE_PHOTO);
+    expect(updateRecipe).not.toHaveBeenCalled();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
 
+    const http = TestBed.inject(HttpTestingController);
+    const write = await vi.waitFor(() => http.expectOne(recipePatch(stored.id)));
+    expect(write.request.params.get('expectedRevision')).toBe(stored.revision);
+    const draft = { ...dish, manualCalories: 210, manualProteins: 9.5, steps: [expect.objectContaining(step)] };
+    expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(stored.id, expect.objectContaining(draft), stored.revision);
+    expect(write.request.body).toMatchObject(draft);
+    write.flush(stored);
     await vi.waitFor(() => {
-        expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
-            stored.id,
-            expect.objectContaining({
-                ...alternateCover,
-                imageAssetIds: [alternateCover.imageAssetId, cover.imageAssetId],
-                manualCalories: 210,
-                manualProteins: 9.5,
-            }),
-            stored.revision,
-        );
-    });
-    expect(updateRecipe.mock.lastCall?.[1].steps[0]).toMatchObject({
-        ...alternateStep,
-        imageAssetIds: [alternateStep.imageAssetId, stepCover.imageAssetId],
+        expect(TestBed.inject(Router).url).toBe(RECIPES);
     });
 });
 
@@ -1797,10 +1797,7 @@ it('keeps known nutrition when a stored nested ingredient lacks calories', async
     );
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
 
-    const calories = recipeNutritionInput(harness, 'calories');
-    expect(calories.readOnly).toBe(true);
-    expect(calories.value).toBe('60');
-    expect(recipeNutritionInput(harness, 'proteins').value).toBe('15');
+    expectAutomaticNutrition(harness, '60', '15');
     expect(harness.routeNativeElement?.querySelector('fd-recipe-nutrition-editor [role="status"]')?.textContent).toContain(
         'NUTRITION_COMPLETENESS.PARTIAL',
     );
@@ -1830,12 +1827,8 @@ it('keeps known recipe nutrition when a stored product has zero base amount', as
     readRecipe.mockReturnValueOnce(of({ ...source, steps: [{ ...requiredItem(source.steps, 0), ingredients: [flour, legacyOil] }] }));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
 
-    const names = harness.routeNativeElement?.querySelectorAll<HTMLInputElement>('fd-recipe-step-card .recipe-ingredient__name input');
-    expect(Array.from(names ?? [], input => input.value)).toEqual(['Flour', 'Legacy oil']);
-    const calories = recipeNutritionInput(harness, 'calories');
-    expect(calories.readOnly).toBe(true);
-    expect(calories.value).toBe('60');
-    expect(recipeNutritionInput(harness, 'proteins').value).toBe('5');
+    expect(recipeIngredientNames(harness)).toEqual(['Flour', 'Legacy oil']);
+    expectAutomaticNutrition(harness, '60', '5');
 });
 
 it('saves a mixed stored ingredient as a nested recipe while keeping text as the first choice', async () => {
@@ -1869,13 +1862,10 @@ it('saves a mixed stored ingredient as a nested recipe while keeping text as the
     updateRecipe.mockReturnValueOnce(of(stored));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
 
-    const renderedNames = harness.routeNativeElement?.querySelectorAll<HTMLInputElement>(
-        'fd-recipe-step-card .recipe-ingredient__name input',
-    );
-    expect(Array.from(renderedNames ?? [], input => input.value)).toEqual(['Tomato sauce', 'Sea salt']);
+    expect(recipeIngredientNames(harness)).toEqual(['Tomato sauce', 'Sea salt']);
     typeText(recipeName(harness), 'Tomato soup with sauce');
     harness.detectChanges();
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
 
     await vi.waitFor(() => {
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
@@ -1904,8 +1894,7 @@ it('preserves a stored text ingredient with no amount and accepts explicit zero 
     updateRecipe.mockReturnValueOnce(of(stored));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
     const host = harness.routeNativeElement;
-    recipeTextButton(host, 'RECIPE_MANAGE.NUTRITION_MODE.MANUAL').click();
-    harness.detectChanges();
+    selectManualRecipeNutrition(harness);
 
     for (const nutrient of ['calories', 'proteins', 'fats', 'carbs', 'alcohol'] as const) {
         typeText(recipeNutritionInput(harness, nutrient), '');
@@ -1913,7 +1902,7 @@ it('preserves a stored text ingredient with no amount and accepts explicit zero 
     harness.detectChanges();
     const protein = recipeNutritionInput(harness, 'proteins');
     expect(protein.value).toBe('');
-    const submit = getButton(host, 'button[type="submit"]');
+    const submit = getButton(host, SAVE_RECIPE);
     submit.click();
     harness.detectChanges();
     expect(host?.textContent).toContain('PRODUCT_MANAGE.NUTRITION_ERRORS.MACROS_REQUIRED');
@@ -1936,13 +1925,13 @@ it('preserves a stored text ingredient with no amount and accepts explicit zero 
 });
 
 it.each(['calories', 'proteins'] as const)('keeps incomplete manual %s out of the save payload until corrected', async nutrient => {
+    stubScrollIntoView();
     const stored = confirmedRecipe();
     readRecipe.mockReturnValueOnce(of(stored));
     updateRecipe.mockReturnValueOnce(of(stored));
     const harness = await RouterTestingHarness.create(EDIT_RECIPE);
     const host = harness.routeNativeElement;
-    recipeTextButton(host, 'RECIPE_MANAGE.NUTRITION_MODE.MANUAL').click();
-    harness.detectChanges();
+    selectManualRecipeNutrition(harness);
     const calories = recipeNutritionInput(harness, 'calories');
     const protein = recipeNutritionInput(harness, 'proteins');
     const fat = recipeNutritionInput(harness, 'fats');
@@ -1957,7 +1946,7 @@ it.each(['calories', 'proteins'] as const)('keeps incomplete manual %s out of th
     harness.detectChanges();
     expect(incomplete.value).toBe('-');
     expect(fat.value).toBe('5');
-    const submit = getButton(host, 'button[type="submit"]');
+    const submit = getButton(host, SAVE_RECIPE);
     submit.click();
     await waitForAsyncTasksAsync();
     await harness.fixture.whenStable();
@@ -2010,16 +1999,9 @@ it('keeps the saved language choice for a servings edit after changing the edito
     getButton(harness.routeNativeElement, 'button[aria-label="RECIPE_MANAGE.TOUR.START_TOUR"]').click();
     expect(startTour).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'recipe-manage' }), { force: true });
 
-    const label = [...(harness.routeNativeElement?.querySelectorAll('label') ?? [])].find(element =>
-        element.textContent.includes('RECIPE_MANAGE.SERVINGS'),
-    );
-    const servings = label?.control;
-    if (!(servings instanceof HTMLInputElement)) {
-        throw new Error('Expected the servings input on the recipe editor');
-    }
-    typeText(servings, String(UPDATED_SERVINGS));
+    typeText(recipeServings(harness), String(UPDATED_SERVINGS));
     harness.detectChanges();
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
 
     await vi.waitFor(() => {
         expect(updateRecipe).toHaveBeenCalledExactlyOnceWith(
@@ -2052,16 +2034,10 @@ it('keeps the displayed English default for a legacy recipe with no language whe
     await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
     harness.detectChanges();
 
-    const summary = harness.routeNativeElement?.querySelector('fd-recipe-basic-info details summary');
-    if (!(summary instanceof HTMLElement)) {
-        throw new Error('Expected the advanced recipe settings');
-    }
-    summary.click();
-    harness.detectChanges();
-    const language = getButton(harness.routeNativeElement, 'fd-recipe-basic-info details fd-ui-select button[aria-haspopup="listbox"]');
+    const language = getButton(openRecipeNotes(harness), 'fd-ui-select button[aria-haspopup="listbox"]');
     expect(language.textContent).toContain('RECIPE_LANGUAGE.EN');
 
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     const keep = await recipeLanguageActionAsync(harness, 'RECIPE_LANGUAGE.KEEP');
     expect(updateRecipe).not.toHaveBeenCalled();
     keep.click();
@@ -2136,7 +2112,7 @@ it.each([
     const newName = 'Vegetable soup with herbs';
     typeText(recipeName(harness), newName);
     harness.detectChanges();
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     const write = await vi.waitFor(() => http.expectOne(recipePatch(earlierId)));
     expect(write.request.params.get('expectedRevision')).toBe(earlier.revision);
     expect(write.request.body as unknown).toMatchObject({
@@ -2188,7 +2164,7 @@ it('keeps the previous recipe language confirmation from saving after a pending 
         expect(pendingBack.observed).toBe(true);
     });
 
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     const keep = await recipeLanguageActionAsync(harness, 'RECIPE_LANGUAGE.KEEP');
     expect(keep.disabled).toBe(false);
     expect(updateRecipe).not.toHaveBeenCalled();
@@ -2241,7 +2217,7 @@ it('keeps a stale language confirmation from overwriting a different recipe with
         expect(readRecipe).toHaveBeenLastCalledWith(earlier.id, false);
         expect(pendingBack.observed).toBe(true);
     });
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     const keep = await recipeLanguageActionAsync(harness, 'RECIPE_LANGUAGE.KEEP');
     expect(keep.disabled).toBe(false);
 
@@ -2251,9 +2227,7 @@ it('keeps a stale language confirmation from overwriting a different recipe with
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('fd-recipe-manage')).toBe(editor);
     expect(router.url).toBe(earlierUrl);
-    const fields = Array.from(harness.routeNativeElement?.querySelectorAll('fd-recipe-basic-info fd-ui-input') ?? []);
-    const servings = fields.find(field => field.textContent.includes('RECIPE_MANAGE.SERVINGS'))?.querySelector('input');
-    expect(servings?.value).toBe(String(UPDATED_SERVINGS));
+    expect(recipeServings(harness).value).toBe(String(UPDATED_SERVINGS));
     expect(keep.isConnected).toBe(true);
     expect(updateRecipe).not.toHaveBeenCalled();
 
@@ -2275,17 +2249,14 @@ it('rechecks the language after rewriting a step and preserves the draft when th
     onTestFinished(() => {
         dialogs.closeAll();
     });
-    const input = harness.routeNativeElement?.querySelector('fd-recipe-step-card textarea');
-    if (!(input instanceof HTMLTextAreaElement)) {
-        throw new Error('Expected the native recipe step description');
-    }
+    const input = recipeTextarea(expandedRecipeStep(harness), 'textarea');
     const fields = input.closest('fieldset');
     if (fields === null) {
         throw new Error('Expected the editable recipe fieldset');
     }
     typeText(input, REVISED_INSTRUCTIONS);
     harness.detectChanges();
-    const submit = getButton(harness.routeNativeElement, 'button[type="submit"]');
+    const submit = getButton(harness.routeNativeElement, SAVE_RECIPE);
     submit.click();
 
     const back = await recipeLanguageActionAsync(harness, 'RECIPE_LANGUAGE.BACK');
@@ -2299,7 +2270,7 @@ it('rechecks the language after rewriting a step and preserves the draft when th
     expect(input.value).toBe(REVISED_INSTRUCTIONS);
     expect(updateRecipe).not.toHaveBeenCalled();
 
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     const change = await recipeLanguageActionAsync(harness, 'RECIPE_LANGUAGE.CHANGE');
     change.click();
     await vi.waitFor(() => {
@@ -2312,16 +2283,36 @@ it('rechecks the language after rewriting a step and preserves the draft when th
     expect(updateRecipe.mock.lastCall?.[1].steps[0]?.description).toBe(REVISED_INSTRUCTIONS);
 });
 
-function recipeIngredientInput(harness: RouterTestingHarness): HTMLInputElement {
-    const input = harness.routeNativeElement?.querySelector('.recipe-ingredient__name input');
-    if (!(input instanceof HTMLInputElement)) {
-        throw new Error('Expected the visible recipe ingredient input');
+function expandedRecipeStep(harness: RouterTestingHarness, index = 0): HTMLElement {
+    const step = harness.routeNativeElement?.querySelectorAll('fd-recipe-step-card').item(index);
+    if (!(step instanceof HTMLElement)) {
+        throw new Error(`Expected recipe step ${index + 1}`);
     }
-    return input;
+    const toggle = getButton(step, 'button[aria-label="RECIPE_MANAGE.TOGGLE_STEP"]');
+    if (toggle.getAttribute('aria-expanded') === 'false') {
+        toggle.click();
+        harness.detectChanges();
+    }
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    return step;
+}
+
+function recipeIngredientNames(harness: RouterTestingHarness): string[] {
+    const rows = harness.routeNativeElement?.querySelectorAll('fd-recipe-ingredients .recipe-ingredient') ?? [];
+    return Array.from(rows, row => {
+        const name = row.querySelector('button.linked-name > span:not(.food-icon), .recipe-ingredient__name input');
+        if (name instanceof HTMLInputElement) {
+            return name.value;
+        }
+        if (name instanceof HTMLSpanElement) {
+            return name.textContent.trim();
+        }
+        throw new Error('Expected a linked or editable ingredient name');
+    });
 }
 
 function openRecipeIngredientPicker(harness: RouterTestingHarness): HTMLElement {
-    recipeIngredientInput(harness).click();
+    getButton(harness.routeNativeElement, 'fd-recipe-ingredients button.linked-name').click();
     harness.detectChanges();
     const picker = document.querySelector('fd-item-select-dialog');
     if (!(picker instanceof HTMLElement)) {
@@ -2536,18 +2527,42 @@ function expectRecipeGalleryImage(harness: RouterTestingHarness, selector: strin
     expect(harness.routeNativeElement?.querySelector(selector)?.getAttribute('src')).toBe(expectedUrl);
 }
 
-function chooseSecondGalleryPhoto(harness: RouterTestingHarness, owner: string): void {
-    const photos = harness.routeNativeElement?.querySelectorAll<HTMLButtonElement>(
-        `${owner} fd-image-gallery-editor .recognition-photos__preview button`,
-    );
-    const second = photos?.[1];
-    if (second === undefined) {
-        throw new Error(`Expected two photos in ${owner}`);
+function storedGallery(prefix: string): StoredGalleryPhoto[] {
+    return Array.from({ length: MAX_GALLERY_PHOTOS - 1 }, (_, index) => ({
+        imageAssetId: entityId<'image-asset'>(`${prefix}-${index}`),
+        imageUrl: `/recipes/${prefix}-${index}.jpg`,
+    }));
+}
+
+async function addFifthPhotoAsCoverAsync(
+    harness: RouterTestingHarness,
+    owner: string,
+    stored: readonly StoredGalleryPhoto[],
+    upload: typeof RECIPE_PHOTO,
+): Promise<{ imageAssetId: string; imageUrl: string; imageAssetIds: string[] }> {
+    const gallery = harness.routeNativeElement?.querySelector(`${owner} fd-image-gallery-editor`);
+    if (!(gallery instanceof HTMLElement)) {
+        throw new Error(`Expected the gallery in ${owner}`);
     }
-    second.click();
+    const previews = (): Array<string | null> =>
+        Array.from(gallery.querySelectorAll('.recognition-photos__preview img'), image => image.getAttribute('src'));
+    const originalIds = stored.map(photo => photo.imageAssetId);
+    const input = recipeGalleryFileInput(harness.routeNativeElement, owner);
+    const { assetId, fileUrl, confirmation } = await holdRecipePhotoConfirmationAsync(input, upload);
+    confirmation.flush({ assetId, fileUrl });
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(previews()).toEqual([...originalIds, assetId].map(recipePhotoPreviewUrl));
+    });
+    expect(gallery.querySelector('input[type="file"]')).toBeNull();
+    getButton(gallery, `.recognition-photos__preview button:has(img[src="${recipePhotoPreviewUrl(assetId)}"])`).click();
     harness.detectChanges();
     recipeTextButton(document.querySelector('[role="menu"]'), 'PRODUCT_AI_DIALOG.CHOOSE_COVER').click();
     harness.detectChanges();
+    const imageAssetIds = [assetId, ...originalIds];
+    expect(previews()).toHaveLength(MAX_GALLERY_PHOTOS);
+    expect(previews()).toEqual(imageAssetIds.map(recipePhotoPreviewUrl));
+    return { imageAssetId: assetId, imageUrl: fileUrl, imageAssetIds };
 }
 
 async function goBackToRecipeAddAsync(harness: RouterTestingHarness, router: Router): Promise<void> {
@@ -2557,6 +2572,28 @@ async function goBackToRecipeAddAsync(harness: RouterTestingHarness, router: Rou
     TestBed.inject(Location).back();
     await returned;
     harness.detectChanges();
+}
+
+async function confirmRecipeImportAsync(harness: RouterTestingHarness, currentName: string, importedName: string): Promise<void> {
+    const dialog = await vi.waitFor(() => {
+        harness.detectChanges();
+        const preview = document.querySelector('fd-recipe-import-preview');
+        if (!(preview instanceof HTMLElement)) {
+            throw new Error('Expected the recipe import preview');
+        }
+        return preview;
+    });
+    expect(recipeName(harness).value).toBe(currentName);
+    expect(dialog.querySelector('h3')?.textContent.trim()).toBe(importedName);
+    if (currentName.length > 0) {
+        expect(dialog.textContent).toContain('RECIPE_MANAGE.IMPORT.REPLACES_STEPS');
+    }
+    recipeTextButton(dialog, 'RECIPE_MANAGE.IMPORT.CONFIRM_IMPORT').click();
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(dialog.isConnected).toBe(false);
+        expect(recipeName(harness).value).toBe(importedName);
+    });
 }
 
 function openRecipeImportSource(harness: RouterTestingHarness): HTMLInputElement {
@@ -2580,6 +2617,14 @@ function registerRecipeEditorScreen(): WebmcpScreenRegistry {
     return screens;
 }
 
+function recipeServings(harness: RouterTestingHarness): HTMLInputElement {
+    const input = harness.routeNativeElement?.querySelector('fd-recipe-yield input[aria-label="RECIPE_MANAGE.SERVINGS"]');
+    if (!(input instanceof HTMLInputElement)) {
+        throw new Error('Expected the servings input on the recipe editor');
+    }
+    return input;
+}
+
 function recipeBasicInput(harness: RouterTestingHarness, key: string): HTMLInputElement {
     const labels = harness.routeNativeElement?.querySelectorAll<HTMLLabelElement>('fd-recipe-basic-info label') ?? [];
     const label = [...labels].find(element => element.textContent.includes(key));
@@ -2595,14 +2640,19 @@ function recipeFieldError(input: HTMLInputElement | HTMLTextAreaElement): string
     return description === null ? null : (document.getElementById(description)?.textContent.trim() ?? null);
 }
 
-function selectPublicRecipeVisibility(harness: RouterTestingHarness): void {
-    const host = harness.routeNativeElement;
-    const section = host?.querySelector('fd-recipe-basic-info details');
+function openRecipeNotes(harness: RouterTestingHarness): HTMLDetailsElement {
+    const section = harness.routeNativeElement?.querySelector('fd-recipe-notes details');
     if (!(section instanceof HTMLDetailsElement)) {
         throw new Error('Expected the recipe advanced options');
     }
     section.querySelector('summary')?.click();
     harness.detectChanges();
+    expect(section.open).toBe(true);
+    return section;
+}
+
+function selectPublicRecipeVisibility(harness: RouterTestingHarness): void {
+    const section = openRecipeNotes(harness);
     const label = [...section.querySelectorAll('label')].find(element => element.textContent.includes('RECIPE_MANAGE.VISIBILITY'));
     const trigger = label?.control;
     if (!(trigger instanceof HTMLButtonElement)) {
@@ -2670,6 +2720,28 @@ function recipeTextButton(host: ParentNode | null, label: string): HTMLButtonEle
     return button;
 }
 
+function selectManualRecipeNutrition(harness: RouterTestingHarness): void {
+    const editor = harness.routeNativeElement?.querySelector('fd-recipe-nutrition-editor') ?? null;
+    const methods = getButton(editor, 'fd-ui-button[aria-haspopup="menu"] button');
+    expect(methods.textContent).toContain('RECIPE_MANAGE.NUTRITION_MODE.AUTO');
+    methods.click();
+    harness.detectChanges();
+    recipeTextButton(document.querySelector('[role="menu"]'), 'RECIPE_MANAGE.NUTRITION_MODE.MANUAL').click();
+    harness.detectChanges();
+}
+
+function expectAutomaticNutrition(harness: RouterTestingHarness, calories: string, proteins: string): void {
+    const editor = harness.routeNativeElement?.querySelector('fd-recipe-nutrition-editor');
+    if (!(editor instanceof HTMLElement)) {
+        throw new Error('Expected the recipe nutrition editor');
+    }
+    expect(editor.querySelector('fd-nutrition-editor')).toBeNull();
+    recipeTextButton(editor, 'RECIPE_MANAGE.NUTRITION_VIEW.TOTAL').click();
+    harness.detectChanges();
+    expect(editor.querySelector('.nutrition-summary__center strong')?.textContent).toBe(calories);
+    expect(editor.querySelector('[data-nutrient="PROTEINS"] + dd strong')?.textContent).toBe(`${proteins} GENERAL.UNITS.G`);
+}
+
 function recipeNutritionInput(
     harness: RouterTestingHarness,
     nutrient: 'calories' | 'proteins' | 'fats' | 'carbs' | 'alcohol',
@@ -2688,7 +2760,7 @@ async function openLocalizedRecipeAsync(url: string): Promise<RouterTestingHarne
 }
 
 function recipeName(harness: RouterTestingHarness): HTMLInputElement {
-    const name = harness.routeNativeElement?.querySelector('fd-recipe-basic-info input');
+    const name = harness.routeNativeElement?.querySelector('fd-recipe-basic-info .name input');
     if (!(name instanceof HTMLInputElement)) {
         throw new Error('Expected the rendered recipe name input');
     }
@@ -2742,7 +2814,7 @@ it('copies an in-use publication as a private draft and returns to the list with
         restored = event.state;
     });
     onTestFinished(off);
-    getButton(harness.routeNativeElement, '.recipe-manage__cancel-button button').click();
+    getButton(harness.routeNativeElement, 'fd-page-header button[aria-label="PRODUCT_MANAGE.CANCEL_BUTTON"]').click();
     await returned;
     expect(router.url).toBe(listUrl);
     expect(router.lastSuccessfulNavigation()?.trigger).toBe('popstate');
@@ -2776,7 +2848,7 @@ it('creates a new private recipe only on submit and keeps public text without re
     const harness = await RouterTestingHarness.create(`/recipes/${source.id}/copy?scope=favorites`);
     expect(recipeName(harness).value).toBe(source.name);
     expect(createRecipe).not.toHaveBeenCalled();
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     await vi.waitFor(() => {
         expect(TestBed.inject(Router).url).toBe('/recipes?scope=favorites');
     });
@@ -2826,7 +2898,7 @@ it('preserves the recipe query and scroll position after a normal edit', async (
     harness.detectChanges();
     expect(router.url).toBe(`${EDIT_RECIPE}?search=Tomato&sortBy=name`);
     const returned = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
-    getButton(harness.routeNativeElement, 'button[type="submit"]').click();
+    getButton(harness.routeNativeElement, SAVE_RECIPE).click();
     await returned;
     expect(router.url).toBe(listUrl);
     expect(router.lastSuccessfulNavigation()?.trigger).toBe('popstate');
