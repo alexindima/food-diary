@@ -17,8 +17,14 @@ import { type Recipe, RecipeVisibility } from '../../../shared/models/recipe.dat
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RecipeService } from '../api/recipe.service';
+import { prepareRecipeImport } from '../components/manage/recipe-manage-lib/recipe-import-merge';
 import type { IngredientFormValues } from '../components/manage/recipe-manage-lib/recipe-manage.types';
-import { createRecipeIngredientValue } from '../components/manage/recipe-manage-lib/recipe-manage-form.mapper';
+import {
+    buildRecipeDto,
+    createRecipeFormValue,
+    createRecipeIngredientValue,
+    createRecipeStepValue,
+} from '../components/manage/recipe-manage-lib/recipe-manage-form.mapper';
 import { type RecipeIngredientSelectionTarget, RecipeManageFacade, type RecipeStepsNutritionState } from './recipe-manage.facade';
 import { RecipeNavigationService } from './recipe-navigation.service';
 import { RecipePublicationService } from './recipe-publication.service';
@@ -93,6 +99,44 @@ describe('text ingredient selection', () => {
         expect(patchValue).toHaveBeenCalledWith(
             expect.objectContaining({ textName: 'Tomatoes', foodName: 'Tomatoes', productId: null, nestedRecipeId: null, amount: null }),
         );
+    });
+});
+
+describe('reimport after linking text in the editor', () => {
+    it.each(['', 'Mix'])('matches linked quantities once when the instructions are "%s"', description => {
+        const source = createRecipeIngredientValue({ textName: 'Flour', amountText: '150 г' });
+        const target = createIngredientSelectionTarget();
+        const product = { ...createNutritionProduct(), name: 'Wheat flour' };
+        facade.applyItemSelection(target, { type: 'Product', product }, source);
+        const current = {
+            ...createRecipeFormValue(),
+            steps: [{ ...createRecipeStepValue(), description: 'Bake', ingredients: [target.value] }],
+        };
+        const repeated = (): IngredientFormValues => createRecipeIngredientValue({ textName: 'flour', amountText: '150 g' });
+        const draft = { steps: [{ ...createRecipeStepValue(), description, ingredients: [repeated(), repeated()] }] };
+        const first = { ...current, ...prepareRecipeImport(draft, current).draft };
+        const second = { ...first, ...prepareRecipeImport(draft, first).draft };
+        const rows = second.steps.flatMap(step => step.ingredients);
+        expect(rows).toHaveLength(2);
+        expect(rows[0]).toBe(target.value);
+        expect(rows[1]).toMatchObject({ textName: 'flour', amountText: '150 g', productId: null });
+        const payload = buildRecipeDto(second, 'recipe', 1, value => value ?? 0);
+        expect(payload.steps[0]?.ingredients[0]).not.toHaveProperty('linkedFrom');
+    });
+
+    it('keeps an edited amount and a different quantity from the same source as distinct entries', () => {
+        const source = createRecipeIngredientValue({ textName: 'Flour', amountText: '150 g' });
+        const target = createIngredientSelectionTarget();
+        facade.applyItemSelection(target, { type: 'Product', product: createNutritionProduct() }, source);
+        const linked = { ...target.value, amount: INGREDIENT_AMOUNT };
+        const current = { ...createRecipeFormValue(), steps: [{ ...createRecipeStepValue(), ingredients: [linked] }] };
+        const other = createRecipeIngredientValue({ textName: 'Flour', amountText: '25 g' });
+        const steps = [
+            { ...createRecipeStepValue(), description: 'Dust', ingredients: [other] },
+            { ...createRecipeStepValue(), description: 'Mix', ingredients: [source] },
+        ];
+        const result = prepareRecipeImport({ steps }, current);
+        expect(result.draft.steps?.map(step => step.ingredients)).toEqual([[other], [linked]]);
     });
 });
 

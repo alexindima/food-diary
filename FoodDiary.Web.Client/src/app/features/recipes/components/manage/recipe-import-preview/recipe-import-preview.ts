@@ -76,7 +76,7 @@ export class RecipeImportPreviewComponent {
 
     protected async linkProductAsync(item: IngredientFormValues): Promise<void> {
         const amount = parseRecipeAmount(item.amountText ?? '');
-        if (amount === null) {
+        if (amount === null || typeof item.textName !== 'string') {
             return;
         }
         const picker = this.dialogs.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelection | null>(ItemSelectDialogComponent, {
@@ -92,7 +92,10 @@ export class RecipeImportPreviewComponent {
             return;
         }
         this.mismatch.set(null);
-        const linked = createRecipeIngredientValue({ food: selection.product, amount: amount.amount });
+        const linked: IngredientFormValues = {
+            ...createRecipeIngredientValue({ food: selection.product, amount: amount.amount }),
+            linkedFrom: { name: item.textName, amountText: item.amountText ?? null },
+        };
         this.steps.update(steps =>
             steps.map(step => ({
                 ...step,

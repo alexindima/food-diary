@@ -14,6 +14,7 @@ import { RecipeVisibility } from '../../../shared/models/recipe.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
 import { RecipeService } from '../api/recipe.service';
 import { RECIPE_MAX_COOKED_WEIGHT, RECIPE_MIN_COOKED_WEIGHT } from '../components/manage/recipe-manage-lib/recipe-manage-form.mapper';
+import { canWeighRecipe } from './recipe-weight';
 
 @Injectable()
 export class RecipeWeightFacade {
@@ -36,7 +37,7 @@ export class RecipeWeightFacade {
         if (recipe?.isOwnedByCurrentUser !== true || (recipe.revision?.trim() ?? '') === '' || recipe.id !== this.id) {
             return 'RECIPE_DETAIL.EDIT_UNAVAILABLE';
         }
-        return recipe.usageCount === 0 ? null : 'RECIPE_DETAIL.EDIT_IN_USE';
+        return canWeighRecipe(recipe) ? null : 'RECIPE_DETAIL.EDIT_IN_USE';
     });
     public readonly moderated = computed(
         () => this.recipe()?.visibility === RecipeVisibility.Public || Boolean(this.recipe()?.publicationStatus),

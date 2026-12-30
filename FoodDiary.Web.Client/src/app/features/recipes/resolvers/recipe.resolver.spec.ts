@@ -53,9 +53,18 @@ describe('recipeResolver', () => {
     });
 
     it.each([
-        { response: of({ ...recipe, usageCount: 1, steps: [{ ingredients: [{ kind: 'legacy' }] }] }), key: 'EDIT_IN_USE' },
+        { response: of({ ...recipe, usageCount: 1, steps: [{ ingredients: [{ kind: 'legacy' }] }] }), key: 'EDIT_INCOMPLETE' },
         { response: of(null), key: 'EDIT_UNAVAILABLE' },
         { response: of({ ...recipe, isOwnedByCurrentUser: false }), key: 'EDIT_UNAVAILABLE' },
+        {
+            response: of({
+                ...recipe,
+                revision: 'opaque',
+                steps: [{ ingredients: [{ kind: 'legacy', amount: 1, productId: null, textName: null, nestedRecipeId: null }] }],
+            }),
+            key: 'EDIT_INCOMPLETE',
+        },
+        { response: of({ ...recipe, revision: null, publicationStatus: 'Pending' }), key: 'EDIT_INCOMPLETE' },
         { response: throwError(() => new HttpErrorResponse({ status: HttpStatusCode.NotFound })), key: 'EDIT_UNAVAILABLE' },
         { response: throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Forbidden })), key: 'EDIT_UNAVAILABLE' },
         { response: throwError(() => new HttpErrorResponse({ status: 0 })), key: 'EDIT_LOAD_ERROR' },

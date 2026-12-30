@@ -38,6 +38,8 @@ export type StepFormValues = {
 export type IngredientFormValues = {
     textName?: string | null;
     amountText?: string | null;
+    // Retain the original text in the editor when a linked product has a different name or amount.
+    linkedFrom?: { name: string; amountText: string | null };
     amountTouched?: boolean;
     foodNameTouched?: boolean;
     food: Product | null;

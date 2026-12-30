@@ -59,7 +59,12 @@ public sealed class UpdateRecipeCommandHandler(
             if (publicationQueue is null || !await publicationQueue.CanApplyAsync(values.RecipeId, claim, cancellationToken)) {
                 return PublicationClaimExpired();
             }
-            if (RecipePublicationDraft.Capture(values.Recipe).HasSamePublicContent(command)) {
+            var original = RecipePublicationDraft.Capture(values.Recipe);
+            bool weightOnly = RecipeWeightPatch.MatchesProposal(values.Recipe, original, command);
+            if (weightOnly || original.HasSamePublicContent(command)) {
+                if (weightOnly) {
+                    values.Recipe.SetCookedWeight(command.CookedWeightGrams);
+                }
                 values.Recipe.ChangeVisibility(Visibility.Public);
                 await recipeWriteRepository.UpdateAsync(values.Recipe, cancellationToken);
                 if (!await publicationQueue.CompleteAsync(values.RecipeId, claim, cancellationToken)) {
@@ -80,6 +85,13 @@ public sealed class UpdateRecipeCommandHandler(
             values.Visibility != Visibility.Private && (publicationQueue.Enabled || current is not null) &&
             (values.Visibility == Visibility.Public || values.Recipe.Visibility == Visibility.Public || current is not null)) {
             return await StagePublicationAsync(command, values, gallery.Value, current, publicationQueue, cancellationToken);
+        }
+
+        if (current is null && RecipeWeightPatch.Matches(command, values.Recipe)) {
+            // Serving counts, ingredients, media and stored nutrition must remain exactly as read.
+            values.Recipe.SetCookedWeight(command.CookedWeightGrams);
+            await recipeWriteRepository.UpdateAsync(values.Recipe, cancellationToken);
+            return Result.Success(values.Recipe.ToModel(values.UsageCount, isOwnedByCurrentUser: true));
         }
 
         HashSet<ImageAssetId> detached = RecipeImageReferences.Collect(values.Recipe);
@@ -141,8 +153,12 @@ public sealed class UpdateRecipeCommandHandler(
 
         Recipe recipe = values.Recipe;
         var draft = RecipePublicationDraft.Capture(proposed, values.Steps);
+        RecipePublicationDraft original = existing ?? RecipePublicationDraft.Capture(recipe);
+        if (values.UsageCount > 0 && !RecipeWeightPatch.MatchesProposal(recipe, original, draft.Change)) {
+            return Result.Failure<RecipeModel>(RecipeErrors.Changed());
+        }
         bool unchanged = (existing is not null || recipe.Visibility == Visibility.Public) &&
-            draft.HasSamePublicContent(existing ?? RecipePublicationDraft.Capture(recipe));
+            draft.HasSamePublicContent(original);
 
         string? previousComment = recipe.Comment;
         recipe.UpdateIdentityChanges(new RecipeIdentityChanges(
@@ -170,7 +186,7 @@ public sealed class UpdateRecipeCommandHandler(
             state = state with { ChangeJson = changeJson };
         }
         return Result.Success(await RecipePublicationDraft.WithOwnerPreviewAsync(
-            recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state, values.UserId, previewReader, cancellationToken));
+            recipe.ToModel(values.UsageCount, isOwnedByCurrentUser: true), state, values.UserId, previewReader, cancellationToken));
     }
 
     private static async Task<Result> ApplyChangesAsync(

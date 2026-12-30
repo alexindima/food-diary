@@ -7,4 +7,5 @@ namespace FoodDiary.Modules.Recipes.Application.Queries.GetRecipeById;
 public record GetRecipeByIdQuery(
     Guid? UserId,
     Guid RecipeId,
-    bool IncludePublic) : IQuery<Result<RecipeModel>>, IUserRequest;
+    bool IncludePublic,
+    bool IncludeDraft = true) : IQuery<Result<RecipeModel>>, IUserRequest;

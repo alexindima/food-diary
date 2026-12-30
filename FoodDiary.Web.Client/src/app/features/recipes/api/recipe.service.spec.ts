@@ -140,6 +140,7 @@ describe('RecipeService reads', () => {
         const pending = firstValueFrom(service.getById(entityId<'recipe'>('r1')));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/r1` && r.method === 'GET');
+        expect(req.request.params.get('includeDraft')).toBe('false');
         expect(req.request.params.get('includePublic')).toBe('true');
         req.flush(MOCK_RECIPE);
         await expect(pending).resolves.toEqual(MOCK_RECIPE);
@@ -149,6 +150,7 @@ describe('RecipeService reads', () => {
         const pending = firstValueFrom(service.getById(entityId<'recipe'>('r1'), false));
 
         const req = httpMock.expectOne(r => r.url === `${BASE_URL}/r1` && r.method === 'GET');
+        expect(req.request.params.get('includeDraft')).toBe('false');
         expect(req.request.params.get('includePublic')).toBe('false');
         req.flush(MOCK_RECIPE);
         await expect(pending).resolves.toEqual(MOCK_RECIPE);
@@ -158,7 +160,10 @@ describe('RecipeService reads', () => {
         'preserves the publication status %s returned by the recipe API',
         async publicationStatus => {
             const result = firstValueFrom(service.getById(MOCK_RECIPE.id, false));
-            const request = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/${MOCK_RECIPE.id}?includePublic=false` });
+            const request = httpMock.expectOne({
+                method: 'GET',
+                url: `${BASE_URL}/${MOCK_RECIPE.id}?includePublic=false&includeDraft=false`,
+            });
             const response: RecipeHttpResponse = { ...PUBLICATION_RECIPE_RESPONSE, publicationStatus };
             request.flush(response);
 
@@ -168,7 +173,7 @@ describe('RecipeService reads', () => {
 
     it('returns an unavailable recipe for an unsupported publication status', async () => {
         const result = firstValueFrom(service.getById(MOCK_RECIPE.id, false));
-        const request = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/${MOCK_RECIPE.id}?includePublic=false` });
+        const request = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/${MOCK_RECIPE.id}?includePublic=false&includeDraft=false` });
         const response: RecipeHttpResponse = { ...PUBLICATION_RECIPE_RESPONSE, publicationStatus: 'Unknown' };
         request.flush(response);
 
@@ -185,7 +190,7 @@ describe('RecipeService reads', () => {
 
     it.each([HttpStatusCode.NotFound, HttpStatusCode.ServiceUnavailable])('preserves the failed editor read status %s', async status => {
         const pending = firstValueFrom(service.getForEdit(MOCK_RECIPE.id));
-        const request = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/${MOCK_RECIPE.id}?includePublic=false` });
+        const request = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/${MOCK_RECIPE.id}?includePublic=false&includeDraft=true` });
         request.flush('Read failed', { status, statusText: 'Read failed' });
         await expect(pending).rejects.toMatchObject({ status });
     });

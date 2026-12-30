@@ -15,7 +15,7 @@ fd-ui-icon {
     font-weight: var(--fd-text-section-title-weight);
 }
 .amounts {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(12rem, 1fr) minmax(13.5rem, 1.2fr);
     align-items: start;
     margin-block: var(--fd-space-md) var(--fd-space-sm);
 }
@@ -29,7 +29,7 @@ fd-ui-input {
 .error {
     color: var(--fd-color-danger);
 }
-@container (width < 23rem) {
+@container (width < 29rem) {
     .amounts {
         grid-template-columns: minmax(0, 1fr);
     }

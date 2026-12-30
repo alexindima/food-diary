@@ -128,6 +128,7 @@ export class RecipeManageFacade {
             foodGroup.patchValue({
                 textName: selection.name,
                 amountText: null,
+                linkedFrom: undefined,
                 foodName: selection.name,
                 food: null,
                 productId: null,
@@ -143,6 +144,10 @@ export class RecipeManageFacade {
             foodGroup.patchValue({
                 textName: null,
                 amountText: null,
+                linkedFrom:
+                    typeof previous?.textName === 'string'
+                        ? { name: previous.textName, amountText: previous.amountText ?? null }
+                        : previous?.linkedFrom,
                 food,
                 productId: food.id,
                 foodName: food.name,
@@ -158,6 +163,7 @@ export class RecipeManageFacade {
         foodGroup.patchValue({
             textName: null,
             amountText: null,
+            linkedFrom: undefined,
             food: null,
             productId: null,
             foodName: recipe.name,

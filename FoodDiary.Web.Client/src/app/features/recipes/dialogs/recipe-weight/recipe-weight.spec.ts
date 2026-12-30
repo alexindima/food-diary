@@ -78,7 +78,16 @@ describe('RecipeWeightDialogComponent', () => {
         expect(close).toHaveBeenCalledWith(true);
     });
 
-    it.each([{ usageCount: 1 }, { isOwnedByCurrentUser: false }, { revision: null }])(
+    it('allows weighing a planned dish without editing its steps or portions', async () => {
+        const { fixture, component, api, recipe } = setup({ usageCount: 1, cookedWeightGrams: null });
+        await fixture.whenStable();
+        component.grams.set(cookedGrams);
+        expect(component.perServing()).toBe(updatedPortion);
+        component.save();
+        expect(api.updateCookedWeight).toHaveBeenCalledExactlyOnceWith(recipe, cookedGrams, 'original');
+    });
+
+    it.each([{ usageCount: 1, publicationStatus: 'Pending' as const }, { isOwnedByCurrentUser: false }, { revision: null }])(
         'refuses a non-editable snapshot %o',
         async overrides => {
             const { fixture, component, api } = setup(overrides);

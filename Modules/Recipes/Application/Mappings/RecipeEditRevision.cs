@@ -10,6 +10,12 @@ public static class RecipeEditRevision {
     public static string GetEditRevision(this Recipe recipe) =>
         recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true).Revision!;
 
+    // A redacted reference has neither an accessible ID nor an authored text ingredient.
+    // Unknown nutrient values alone do not make a composition incomplete for editing.
+    internal static bool HasHiddenIngredients(this RecipeModel recipe) =>
+        recipe.Steps.Any(step => step.Ingredients.Any(item =>
+            item.ProductId is null && item.NestedRecipeId is null && string.IsNullOrWhiteSpace(item.TextName)));
+
     // Use one canonical editor representation for both SQL projections and staged writes.
     // Ignore mutable enrichment from the product catalog and derived nutrition.
     internal static RecipeModel WithEditRevision(this RecipeModel recipe) {
@@ -58,6 +64,8 @@ public static class RecipeEditRevision {
                 }),
             }),
         };
-        return recipe with { Revision = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state))) };
+        string revision = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state)));
+        // Invalidate legacy editor tokens for incomplete projections, including for scalar patches.
+        return recipe with { Revision = recipe.HasHiddenIngredients() ? $"{revision}.partial" : revision };
     }
 }

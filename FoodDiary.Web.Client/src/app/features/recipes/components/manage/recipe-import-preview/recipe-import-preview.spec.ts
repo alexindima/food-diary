@@ -85,7 +85,17 @@ describe('RecipeImportPreviewComponent', () => {
         click(host, '[fdUiDialogFooter] fd-ui-button:last-child button');
         expect(close).toHaveBeenCalledWith(
             expect.objectContaining({
-                steps: [expect.objectContaining({ ingredients: [expect.objectContaining({ productId: 'flour', amount: QUANTITY })] })],
+                steps: [
+                    expect.objectContaining({
+                        ingredients: [
+                            expect.objectContaining({
+                                productId: 'flour',
+                                amount: QUANTITY,
+                                linkedFrom: { name: 'Flour', amountText: '150 g' },
+                            }),
+                        ],
+                    }),
+                ],
             }),
         );
     });

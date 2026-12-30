@@ -8,7 +8,7 @@
     align-items: start;
 }
 .intro__form {
-    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.92fr) minmax(0, 1.08fr);
     align-items: start;
     min-width: 0;
 }
@@ -43,7 +43,7 @@ fd-ui-select,
     .time {
         display: grid;
         grid-column: 1/-1;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
         gap: var(--fd-space-sm);
     }
 }

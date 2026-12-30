@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "d11eadb85048ce98157ad9fff263871e24e3692d25f3d14d042881fec7fc8e35",
-          "reviewReason": "The user OpenAPI export adds optional recipeTotalGrams to meal items. The regenerated Angular response model and the meal mapper use the existing SDK pipeline and older diary items can omit the field. The documented client boundaries and generation procedure still apply."
+          "sha256": "448d4db1953d3b206a7055ffd969eea1ea06d1f49568c7bf81d30bbe2b3deb6a",
+          "reviewReason": "The generated Angular recipes client supports the optional includeDraft parameter. Diary and plan use the active version and the editor requests its draft. The frontend boundaries and development commands stay current."
         }
       ],
-      "reason": "The user OpenAPI export adds optional recipeTotalGrams to meal items. The regenerated Angular response model and the meal mapper use the existing SDK pipeline and older diary items can omit the field. The documented client boundaries and generation procedure still apply.",
+      "reason": "The generated Angular recipes client supports the optional includeDraft parameter. Diary and plan use the active version and the editor requests its draft. The frontend boundaries and development commands stay current.",
       "baseRef": "HEAD",
-      "gitHead": "a1fe3c9f18c34d51c354287ee57c91307fd91c77",
-      "reviewedAtUtc": "2026-12-30T02:19:31.9067442Z"
+      "gitHead": "0d5db599307ccbb989aa7ed8ae0a0b11447e4d29",
+      "reviewedAtUtc": "2026-12-30T02:51:05.6165887Z"
     },
     {
       "pageId": "module.mail-services",
@@ -597,14 +597,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "6a94d503675905654b1a2b87d209af1e79cbd15356efaeb100b07ce154cbf213",
-          "reviewReason": "The full API snapshot adds only optional nullable recipeTotalGrams to MealItemHttpResponse. Routes, request preconditions, response status codes and required fields are unchanged. The existing compatibility workflow covers this additive response property."
+          "sha256": "5f09d179dda381f1034dc3bf1ba14f11c0b1a12cd33ae8f7d042f75f32c26633",
+          "reviewReason": "The recipes GET by id accepts optional includeDraft defaulting to true. Existing callers retain their previous response. Both snapshots and the scoped SDK capture the additive option. The contract workflow remains applicable."
         }
       ],
-      "reason": "The full API snapshot adds only optional nullable recipeTotalGrams to MealItemHttpResponse. Routes, request preconditions, response status codes and required fields are unchanged. The existing compatibility workflow covers this additive response property.",
+      "reason": "The recipes GET by id accepts optional includeDraft defaulting to true. Existing callers retain their previous response. Both snapshots and the scoped SDK capture the additive option. The contract workflow remains applicable.",
       "baseRef": "HEAD",
-      "gitHead": "a1fe3c9f18c34d51c354287ee57c91307fd91c77",
-      "reviewedAtUtc": "2026-12-30T02:19:33.2715614Z"
+      "gitHead": "0d5db599307ccbb989aa7ed8ae0a0b11447e4d29",
+      "reviewedAtUtc": "2026-12-30T02:51:07.5110997Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

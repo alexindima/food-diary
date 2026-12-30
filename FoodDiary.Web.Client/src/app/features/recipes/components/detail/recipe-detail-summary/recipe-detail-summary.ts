@@ -6,6 +6,7 @@ import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import { resolveRussianPluralCategory } from '../../../../../shared/i18n/russian-plural.utils';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
+import { canWeighRecipe } from '../../../lib/recipe-weight';
 import type { RecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-nutrition.mapper';
 
 @Component({
@@ -16,6 +17,7 @@ import type { RecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-n
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeDetailSummaryComponent {
+    protected readonly canWeigh = computed(() => canWeighRecipe(this.recipe()));
     protected readonly locale = injectCurrentLanguage();
     public readonly recipe = input.required<Recipe>();
     public readonly weigh = output();

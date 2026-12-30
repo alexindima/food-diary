@@ -7,6 +7,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { catchError, filter, map, of, takeUntil } from 'rxjs';
 
 import type { Recipe } from '../../../shared/models/recipe.data';
+import { ingredientEditorSource } from '../../../shared/models/recipe-ingredient';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { RecipeService } from '../api/recipe.service';
 import { privateRecipeDraft } from '../lib/recipe-copy-draft';
@@ -53,6 +54,13 @@ export const recipeResolver: ResolveFn<Recipe> = route => {
         map(recipe => {
             if (recipe?.isOwnedByCurrentUser !== true) {
                 return fail();
+            }
+            // A full edit would replace the entire composition, including rows hidden by the server.
+            if (
+                recipe.steps.some(step => step.ingredients.some(item => ingredientEditorSource(item).kind === 'missing')) ||
+                (recipe.publicationStatus !== null && recipe.publicationStatus !== undefined && (recipe.revision?.trim() ?? '') === '')
+            ) {
+                return fail('RECIPE_DETAIL.EDIT_INCOMPLETE');
             }
             return recipe.usageCount === 0 ? recipe : offerCopy(recipe);
         }),

@@ -16,6 +16,7 @@ import { recipeNutrientPerServing } from '../../../../../../shared/lib/recipe-nu
 import { type Recipe, RecipeVisibility } from '../../../../../../shared/models/recipe.data';
 import { recipeCategoryKey } from '../../../../../../shared/models/recipe-category';
 import { recipeIllustration } from '../../../../lib/recipe-illustration';
+import { canWeighRecipe } from '../../../../lib/recipe-weight';
 
 @Component({
     selector: 'fd-recipe-library-card',
@@ -45,6 +46,18 @@ export class RecipeLibraryCardComponent {
     public readonly edit = output();
     public readonly weigh = output();
     public readonly createFrom = output();
+    protected readonly editActions = computed(() => {
+        const recipe = this.recipe();
+        const actions = [];
+        if (canWeighRecipe(recipe)) {
+            const label = (recipe.cookedWeightGrams ?? 0) > 0 ? 'RECIPE_MANAGE.QUICK_WEIGHT.EDIT' : 'RECIPE_MANAGE.QUICK_WEIGHT.ADD';
+            actions.push({ icon: 'scale', label, event: this.weigh });
+        }
+        if (recipe.isOwnedByCurrentUser && recipe.usageCount === 0) {
+            actions.push({ icon: 'edit', label: 'RECIPE_LIST.EDIT', event: this.edit });
+        }
+        return actions;
+    });
     protected readonly locale = injectCurrentLanguage();
     protected readonly gallery = injectRecipeGallery(this.recipe);
     protected readonly failed = linkedSignal({ source: this.gallery.displayImage, computation: () => false });

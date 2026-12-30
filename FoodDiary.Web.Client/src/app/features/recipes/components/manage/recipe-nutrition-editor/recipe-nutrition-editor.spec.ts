@@ -173,9 +173,14 @@ describe('Recipe nutrition preview', () => {
         fixture.detectChanges();
         expect(root.textContent).toContain('RECIPE_MANAGE.NUTRITION_VIEW.WEIGHT_NEEDED');
         expect(root.querySelector('.nutrition-summary')).toBeNull();
-        fixture.componentRef.setInput('cookedWeightGrams', 0);
-        fixture.detectChanges();
-        expect(root.textContent).toContain('RECIPE_MANAGE.NUTRITION_VIEW.WEIGHT_NEEDED');
+        const tooLight = 0.01;
+        const tooHeavy = 1_000_001;
+        for (const invalid of [0, tooLight, tooHeavy]) {
+            fixture.componentRef.setInput('cookedWeightGrams', invalid);
+            fixture.detectChanges();
+            expect(root.textContent).toContain('RECIPE_MANAGE.NUTRITION_VIEW.WEIGHT_NEEDED');
+            expect(root.querySelector('.nutrition-summary')).toBeNull();
+        }
     });
 
     it('distinguishes blank calories from an explicit zero and handles per-serving manual inputs', async () => {

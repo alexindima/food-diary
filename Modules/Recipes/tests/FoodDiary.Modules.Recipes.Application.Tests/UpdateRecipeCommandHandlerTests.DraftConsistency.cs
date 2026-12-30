@@ -149,6 +149,13 @@ public partial class UpdateRecipeCommandHandlerTests {
         var read = new GetRecipeByIdQueryHandler(overview, CreateUserRepository(author), new TestReadSnapshot(), queue, reader);
         var query = new GetRecipeByIdQuery(author.Id.Value, published.Id.Value, IncludePublic: false);
         RecipeModel reopened = ResultAssert.Success(await read.Handle(query, token));
+        RecipeModel active = ResultAssert.Success(await read.Handle(query with { IncludeDraft = false }, token));
+        Assert.Multiple(
+            () => Assert.Equal("Published step", Assert.Single(active.Steps).Instruction),
+            () => Assert.Equal(published.GetServingRevision(author.Id), active.ServingRevision),
+            () => Assert.NotEqual(reopened.ServingRevision, active.ServingRevision, StringComparer.Ordinal),
+            () => Assert.Equal(state.RevisionId, active.PublicationRevisionId),
+            () => Assert.Null(active.Revision));
         foreach (RecipeModel model in new[] { submitted, reopened }) {
             RecipeIngredientModel ingredient = Assert.Single(model.Steps[0].Ingredients);
             string unknown = Assert.Single(ingredient.UnknownNutrients!);
@@ -192,10 +199,39 @@ public partial class UpdateRecipeCommandHandlerTests {
         state = state with { ChangeJson = (stored with { Preview = submitted }).Serialize() };
         RecipeModel inaccessible = ResultAssert.Success(await read.Handle(query, token));
         Assert.Multiple(
+            () => Assert.Null(inaccessible.Revision),
+            () => Assert.Null(inaccessible.Steps[0].Ingredients[0].ProductId),
+            () => Assert.Null(inaccessible.Steps[0].Ingredients[0].ProductMeasurementRevision),
+            () => Assert.Null(inaccessible.Steps[0].Ingredients[0].ProductBaseUnit),
             () => Assert.Null(inaccessible.Steps[0].Ingredients[0].ProductName),
+            () => Assert.Null(inaccessible.Steps[1].Ingredients[1].NestedRecipeId),
+            () => Assert.Null(inaccessible.Steps[1].Ingredients[1].NestedRecipeRevision),
             () => Assert.Null(inaccessible.Steps[1].Ingredients[1].NestedRecipeName),
             () => Assert.Null(inaccessible.Steps[1].Ingredients[1].NestedRecipeTotalCalories),
             () => Assert.Equal(manual ? 500d : (double?)null, inaccessible.TotalCalories));
+
+        // The revoked reference exists only in the proposal. A previously issued token cannot
+        // be used to remove it by replacing all steps or promoting the proposal to private.
+        if (manual) {
+            measurements.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<ProductId>>(), author.Id, token)
+                .Returns(Task.FromResult<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>>(
+                    new Dictionary<ProductId, ProductMeasurementSnapshot>()));
+        } else {
+            recipes.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<RecipeId>>(), author.Id, token)
+                .Returns(Task.FromResult<IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem>>(
+                    new Dictionary<RecipeId, RecipeOverviewReadItem>()));
+        }
+        UpdateRecipeCommand replacement = change with {
+            ExpectedRevision = submitted.Revision!,
+            Steps = [CreateStep(1, "No references") with { Ingredients = [] }],
+        };
+        foreach (UpdateRecipeCommand patch in new[] { replacement, replacement with { Visibility = nameof(Visibility.Private) } }) {
+            Result<RecipeModel> blocked = await edit.Handle(patch, token);
+            ResultAssert.Failure(blocked);
+            Assert.Equal(RecipeErrors.Changed().Code, blocked.Error.Code);
+        }
+        await queue.Received(1).StageAsync(published.Id, author.Id, Arg.Any<string>(), Arg.Any<RecipeModerationContent>(), token);
+        await queue.DidNotReceive().CancelAsync(published.Id, token);
     }
 
     [Theory]
@@ -299,8 +335,23 @@ public partial class UpdateRecipeCommandHandlerTests {
         IProductMeasurementReadService lookup = Substitute.For<IProductMeasurementReadService>();
         lookup.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<ProductId>>(), author.Id, token)
             .Returns(Task.FromResult<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>>(products));
+        IProductNutritionReadService nutrition = Substitute.For<IProductNutritionReadService>();
+        nutrition.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<ProductId>>(), author.Id, token)
+            .Returns(Task.FromResult<IReadOnlyDictionary<ProductId, ProductNutritionSnapshot>>(
+                new Dictionary<ProductId, ProductNutritionSnapshot> {
+                    [product] = new ProductNutritionSnapshot(product, "Rice", ImageUrl: null, MeasurementUnit.G, 100,
+                        150, 5, 1, 32, 2, 0, ProductNutrient.None, MeasurementRevision: 1),
+                }));
+        IRecipeNutritionReadService servings = Substitute.For<IRecipeNutritionReadService>();
+        servings.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<RecipeId>>(), author.Id, token)
+            .Returns(Task.FromResult<IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot>>(
+                new Dictionary<RecipeId, RecipeNutritionSnapshot> {
+                    [nested] = new RecipeNutritionSnapshot(nested, "Sauce", ImageUrl: null, 1, 0, 0, 0, 0, 0, 0,
+                        ProductNutrient.None, nestedRevision),
+                }));
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(repository, new NoopImageAssetCleanupService(),
-            CreateUserRepository(author), AllowImageAssetAccessService.Instance, lookup, new AllowAllRecipeLookupService(), queue);
+            CreateUserRepository(author), AllowImageAssetAccessService.Instance, lookup, new AllowAllRecipeLookupService(), queue,
+            new RecipePublicationPreviewReader(nutrition, servings));
         UpdateRecipeCommand change = UpdateCommand(author.Id.Value, recipe.Id.Value, recipe, steps: [
             new RecipeStepInput(2, "Season", Title: null, ImageUrl: null, ImageAssetId: null, Ingredients: [
                 new RecipeIngredientInput(ProductId: null, NestedRecipeId: nested.Value, Amount: 1) { ExpectedRecipeRevision = nestedRevision },

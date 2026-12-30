@@ -12,6 +12,7 @@ using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Recipes.Application.Mappings;
+using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -50,7 +51,7 @@ internal static class UpdateRecipeValuePreparer {
         }
 
         int usageCount = await recipeRepository.GetUsageCountAsync(recipeId, userId, includePublic: false, cancellationToken);
-        if (usageCount > 0 && command.ApprovedPublication is null) {
+        if (usageCount > 0 && command.ApprovedPublication is null && !RecipeWeightPatch.Matches(command, recipe)) {
             return Result.Failure<UpdateRecipeValues>(
                 Errors.Validation.Invalid("RecipeId", "Recipe is already used and cannot be modified"));
         }
@@ -60,15 +61,36 @@ internal static class UpdateRecipeValuePreparer {
             return Result.Failure<UpdateRecipeValues>(visibilityResult.Error);
         }
 
-        RecipePublicationState? current = null;
+        RecipePublicationState? current = command.ApprovedPublication is null && publicationQueue is not null
+            ? await publicationQueue.GetCurrentAsync(recipeId, cancellationToken) : null;
+        if (usageCount > 0 && current is not null) {
+            // A partial edit would also resubmit the existing proposal, including unrelated changes.
+            return Result.Failure<UpdateRecipeValues>(RecipeErrors.Changed());
+        }
+        RecipeModel original = recipe.ToModel(usageCount, isOwnedByCurrentUser: true);
+        // Check the locked, fully loaded original. A caller can omit hidden rows in a replacement,
+        // and moderation can reconstruct all steps even from a request that omitted the collection.
+        if (original.HasHiddenIngredients() &&
+            (command.Steps is not null || command.ApprovedPublication is not null || current is not null ||
+             visibilityResult.Value == Visibility.Public ||
+             (recipe.Visibility == Visibility.Public && visibilityResult.Value != Visibility.Private && publicationQueue?.Enabled == true))) {
+            return Result.Failure<UpdateRecipeValues>(RecipeErrors.Changed());
+        }
+        RecipePublicationDraft? draft = null;
         bool restoreGallery = false;
         if (command.ApprovedPublication is null) {
-            current = publicationQueue is null ? null : await publicationQueue.GetCurrentAsync(recipeId, cancellationToken);
-            string? revision = RecipePublicationDraft.EditRevision(recipe.GetEditRevision(), current);
-            if (!string.Equals(command.ExpectedRevision, revision, StringComparison.Ordinal)) {
+            string? revision = RecipePublicationDraft.EditRevision(original.Revision, current);
+            if (revision is null || !string.Equals(command.ExpectedRevision, revision, StringComparison.Ordinal)) {
                 return Result.Failure<UpdateRecipeValues>(RecipeErrors.Changed());
             }
-            if (visibilityResult.Value == Visibility.Private && RecipePublicationDraft.Read(current?.ChangeJson) is { } draft) {
+            draft = RecipePublicationDraft.Read(current?.ChangeJson);
+            if (current is not null && (draft is null || draft.Change.UserId != userId.Value ||
+                draft.Change.RecipeId != recipeId.Value || draft.Preview.Id != recipeId.Value ||
+                !await RecipeIngredientAccessService.CanReadOriginalAsync(
+                    draft.Change.Steps ?? [], userId, productLookupService, recipeLookupService, cancellationToken))) {
+                return Result.Failure<UpdateRecipeValues>(RecipeErrors.Changed());
+            }
+            if (visibilityResult.Value == Visibility.Private && draft is not null) {
                 restoreGallery = command.ImageAssetIds is null;
                 command = draft.ApplyPrivatePatch(command);
             }
@@ -76,7 +98,7 @@ internal static class UpdateRecipeValuePreparer {
 
         if (visibilityResult.Value != Visibility.Private &&
             (visibilityResult.Value == Visibility.Public || recipe.Visibility == Visibility.Public || current is not null)) {
-            IReadOnlyList<RecipeStepInput>? steps = command.Steps ?? RecipePublicationDraft.Read(current?.ChangeJson)?.Change.Steps;
+            IReadOnlyList<RecipeStepInput>? steps = command.Steps ?? draft?.Change.Steps;
             if (steps?.Any(step => step.IsIngredientGroup()) ?? recipe.Steps.Any(step => step.Instruction.Length == 0)) {
                 return Result.Failure<UpdateRecipeValues>(
                     Errors.Validation.Invalid("Steps", "A public recipe requires cooking instructions."));

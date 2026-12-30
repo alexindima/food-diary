@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
 import type { RecipeImportResult } from '../../../../../shared/models/recipe-import.data';
+import { prepareRecipeImport } from './recipe-import-merge';
 import { buildRecipeDto, createRecipeFormValue } from './recipe-manage-form.mapper';
 import { mapRecognizedRecipe } from './recipe-recognition.mapper';
 
@@ -65,8 +66,8 @@ describe('recognized recipe mapping', () => {
         expect(draft.steps?.[0]?.ingredients.map(item => item.amountText)).toEqual(['180 г', '1½ зубчика', 'щепотка']);
         expect(draft.steps?.[0]?.ingredients.every(item => item.productId === null && item.amount === null)).toBe(true);
         expect(draft.steps?.slice(1).every(step => step.ingredients.length === 0)).toBe(true);
-        expect(draft.prepTime).toBeNull();
-        expect(draft.cookTime).toBeNull();
+        expect(draft).not.toHaveProperty('prepTime');
+        expect(draft).not.toHaveProperty('cookTime');
         expect(draft).not.toHaveProperty('servings');
         expect({ ...createRecipeFormValue(), ...draft }).toMatchObject({ servings: 1, calculateNutritionAutomatically: true });
     });
@@ -118,6 +119,33 @@ describe('recognized recipe mapping', () => {
         expect(draft.steps).toHaveLength(1);
         expect(draft.steps?.[0]?.description).toBe('');
         expect(draft.steps?.[0]?.ingredients).toHaveLength(salad.ingredients.length);
+    });
+});
+
+describe('recognized source metadata', () => {
+    it('preserves the user title, notes and timing while appending only new details from the source', () => {
+        const sourceUrl = 'https://example.test/salad';
+        const current = {
+            ...createRecipeFormValue(),
+            name: 'My salad',
+            prepTime: 10,
+            cookTime: 20,
+            comment: 'Family notes\r\n\r\nSource: https://example.test/salad',
+        };
+        const draft = mapRecognizedRecipe({ ...salad, sourceUrl, name: sourceUrl, authorNutrition: '200 kcal' }, 'Source', 'Author');
+        const merged = { ...current, ...prepareRecipeImport(draft, current).draft };
+        const repeated = { ...merged, ...prepareRecipeImport(draft, merged).draft };
+        expect(repeated).toMatchObject({
+            name: current.name,
+            prepTime: current.prepTime,
+            cookTime: current.cookTime,
+            comment: 'Family notes\r\n\r\nSource: https://example.test/salad\n\nAuthor: 200 kcal',
+        });
+        expect(buildRecipeDto(repeated, 'recipe', 1, value => value ?? 0)).toMatchObject({
+            prepTime: current.prepTime,
+            cookTime: current.cookTime,
+            comment: repeated.comment,
+        });
     });
 });
 

@@ -7797,7 +7797,7 @@
       "role": "Component",
       "selector": "fd-recipe-detail-summary",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail-summary/recipe-detail-summary.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "RecipeDetailComponent",
@@ -7839,7 +7839,7 @@
       "role": "Component",
       "selector": "fd-recipe-library-card",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.ts",
-      "line": 36
+      "line": 37
     },
     {
       "name": "RecipeListRecentComponent",
@@ -7909,7 +7909,7 @@
       "role": "Component",
       "selector": "fd-recipe-nutrition-breakdown",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-breakdown.ts",
-      "line": 27
+      "line": 28
     },
     {
       "name": "RecipeNutritionEditorComponent",
@@ -8189,7 +8189,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-weight.facade.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "RecipeContainerComponent",
@@ -9211,7 +9211,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
-      "line": 196
+      "line": 197
     },
     {
       "name": "RecommendationsSdk",
@@ -10618,16 +10618,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5765,
-      "russianProperties": 5765,
+      "englishProperties": 5766,
+      "russianProperties": 5766,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2254,
-      "russianProperties": 2254,
+      "englishProperties": 2255,
+      "russianProperties": 2255,
       "countsMatch": true
     },
     {

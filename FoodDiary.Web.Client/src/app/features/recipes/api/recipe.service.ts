@@ -52,16 +52,19 @@ export class RecipeService {
     }
 
     public getById(id: RecipeId, includePublic = true): Observable<Recipe | null> {
-        return this.fetchRecipe(id, includePublic).pipe(catchError((error: unknown) => fallbackApiError('Get recipe error', error, null)));
+        // Meal, plan and cooking flows use the active serving revision even for the owner.
+        return this.fetchRecipe(id, includePublic, false).pipe(
+            catchError((error: unknown) => fallbackApiError('Get recipe error', error, null)),
+        );
     }
 
     public getForEdit(id: RecipeId): Observable<Recipe | null> {
-        return this.fetchRecipe(id, false);
+        return this.fetchRecipe(id, false, true);
     }
 
-    private fetchRecipe(id: RecipeId, includePublic: boolean): Observable<Recipe | null> {
+    private fetchRecipe(id: RecipeId, includePublic: boolean, includeDraft: boolean): Observable<Recipe | null> {
         return this.sdk.client
-            .getRecipesById({ version: this.sdk.version, id, includePublic })
+            .getRecipesById({ version: this.sdk.version, id, includePublic, includeDraft })
             .pipe(map(value => sdkOptional(value, recipeFromSdk)));
     }
 

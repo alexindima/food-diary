@@ -144,7 +144,7 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 62 matching test files across 6 layers.
+Showing 30 of 64 matching test files across 6 layers.
 - [application] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/ApplicationDependencyInjectionTests.cs`
 - [domain] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Domain.Tests/RecipeCategoryTests.cs`
 - [presentation] `Modules/Recipes/tests/FoodDiary.Modules.Recipes.Presentation.Tests/CatalogRecipeHttpMappingsTests.cs`

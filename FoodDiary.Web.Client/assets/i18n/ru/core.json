@@ -971,6 +971,7 @@
         "ADD_FIRST_RECIPE_BUTTON": "Добавить первый рецепт"
     },
     "RECIPE_PUBLICATION": {
+        "ACTIVE_VERSION": "В дневнике и плане питания используется действующая версия рецепта.",
         "Pending": "На модерации",
         "NeedsReview": "Ожидает решения модератора",
         "ChangesRequested": "Требуются правки",

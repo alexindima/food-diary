@@ -100,6 +100,8 @@ public sealed class RecipeHttpMappingsTests {
             () => Assert.Equal(userId, byIdQuery.UserId),
             () => Assert.Equal(recipeId, byIdQuery.RecipeId),
             () => Assert.True(byIdQuery.IncludePublic),
+            () => Assert.True(byIdQuery.IncludeDraft),
+            () => Assert.False(recipeId.ToQuery(userId, includePublic: true, includeDraft: false).IncludeDraft),
             () => Assert.Equal(userId, exploreQuery.UserId),
             () => Assert.Equal(3, exploreQuery.Page),
             () => Assert.Equal(15, exploreQuery.Limit),

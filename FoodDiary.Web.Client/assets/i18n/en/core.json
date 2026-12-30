@@ -971,6 +971,7 @@
         "DELETE_ERROR": "Unable to delete the recipe. Please try again."
     },
     "RECIPE_PUBLICATION": {
+        "ACTIVE_VERSION": "The diary and meal plan use the current version of the recipe.",
         "Pending": "Under moderation",
         "NeedsReview": "Awaiting moderator review",
         "ChangesRequested": "Changes requested",

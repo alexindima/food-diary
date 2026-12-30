@@ -28284,7 +28284,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 63,
+      "line": 66,
       "publicMethod": "fetchRecipe",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -28296,7 +28296,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/recent",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 69,
+      "line": 72,
       "publicMethod": "getRecent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -28308,7 +28308,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/overview",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 86,
+      "line": 89,
       "publicMethod": "queryOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -28320,7 +28320,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 119,
+      "line": 122,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -28332,7 +28332,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 128,
+      "line": 131,
       "publicMethod": "fetchPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -28344,7 +28344,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 179,
+      "line": 182,
       "publicMethod": "patch",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -28356,7 +28356,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 186,
+      "line": 189,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -28368,7 +28368,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}/duplicate",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 193,
+      "line": 196,
       "publicMethod": "duplicate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -34940,6 +34940,7 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-publication-notice/recipe-publication-notice.html",
       "keys": [
+        "RECIPE_PUBLICATION.ACTIVE_VERSION",
         "RECIPE_PUBLICATION.REFRESH",
         "RECIPE_PUBLICATION.REFRESH_FAILED",
         "RECIPE_PUBLICATION.REPLACE_IMAGE"
@@ -35000,7 +35001,6 @@
         "RECIPE_DETAIL.MEAL_SHORT",
         "RECIPE_DETAIL.PER_SERVING",
         "RECIPE_LIST.COOK",
-        "RECIPE_LIST.EDIT",
         "RECIPE_LIST.SHOP"
       ]
     },
@@ -35205,6 +35205,7 @@
         "RECIPE_MANAGE.EDITOR.WEIGH",
         "RECIPE_MANAGE.EDITOR.WEIGHT",
         "RECIPE_MANAGE.EDITOR.YIELD",
+        "RECIPE_MANAGE.QUICK_WEIGHT.COUNT",
         "RECIPE_MANAGE.SERVINGS"
       ]
     },
@@ -54328,7 +54329,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.html",
-      "occurrences": 8,
+      "occurrences": 7,
       "inputsUsed": [
         "name",
         "size"
@@ -57435,7 +57436,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.html",
-      "occurrences": 6,
+      "occurrences": 5,
       "inputsUsed": [],
       "outputsHandled": [
         "itemClick"

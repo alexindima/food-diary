@@ -331,7 +331,7 @@ it('retries a publication refresh without replacing the open recipe snapshot aft
     const { fixture, host, http, addAll, close } = await renderDetailsAsync(submitted);
     const status = (): string | undefined => host.querySelector('fd-recipe-publication-notice [role="status"]')?.textContent;
     const cover = (): string | null | undefined => host.querySelector('fd-public-recipe-gallery .gallery-cover img')?.getAttribute('src');
-    const recipeUrl = `${environment.apiUrls.recipes}/${RECIPE_ID}?includePublic=false`;
+    const recipeUrl = `${environment.apiUrls.recipes}/${RECIPE_ID}?includePublic=false&includeDraft=false`;
     const failedMessage = 'RECIPE_PUBLICATION.REFRESH_FAILED';
 
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
@@ -342,6 +342,7 @@ it('retries a publication refresh without replacing the open recipe snapshot aft
     await waitForAsyncTasksAsync();
     fixture.detectChanges();
     expect(status()).toContain('RECIPE_PUBLICATION.ChangesRequested');
+    expect(status()).toContain('RECIPE_PUBLICATION.ACTIVE_VERSION');
     expect(status()).toContain(note);
     expect(cover()).toBe(oldPreview);
 

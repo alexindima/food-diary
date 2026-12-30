@@ -868,7 +868,8 @@
         "STEPS_COMPLETED": "{{done}} of {{total}} done",
         "GUIDED": "Step by step",
         "CHECKLIST": "All steps",
-        "COPY_INCOMPLETE": "Some ingredients are unavailable. This recipe cannot be copied without them."
+        "COPY_INCOMPLETE": "Some ingredients are unavailable. This recipe cannot be copied without them.",
+        "EDIT_INCOMPLETE": "Some ingredients are unavailable. Editing is disabled to keep the recipe intact."
     },
     "PRODUCT_DETAIL": {
         "BARCODE": "Barcode:",

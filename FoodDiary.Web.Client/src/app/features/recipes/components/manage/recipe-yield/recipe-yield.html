@@ -23,7 +23,13 @@
                 [ariaLabel]="'RECIPE_MANAGE.EDITOR.LESS' | translate"
                 (click)="adjust(-1)"
             />
-            <fd-ui-input type="number" [formField]="tree.servings" [step]="1" [ariaLabel]="'RECIPE_MANAGE.SERVINGS' | translate" />
+            <fd-ui-input
+                type="number"
+                [formField]="tree.servings"
+                [label]="'RECIPE_MANAGE.QUICK_WEIGHT.COUNT' | translate"
+                [step]="1"
+                [ariaLabel]="'RECIPE_MANAGE.SERVINGS' | translate"
+            />
             <fd-ui-button
                 type="button"
                 variant="secondary"

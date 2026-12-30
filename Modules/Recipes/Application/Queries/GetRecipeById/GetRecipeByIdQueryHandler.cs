@@ -43,10 +43,10 @@ public sealed class GetRecipeByIdQueryHandler(
         }
 
         return await snapshots.ExecuteAsync(SnapshotBudget,
-            token => ReadAsync(userIdResult.Value, recipeIdResult.Value, query.IncludePublic, token), cancellationToken);
+            token => ReadAsync(userIdResult.Value, recipeIdResult.Value, query.IncludePublic, query.IncludeDraft, token), cancellationToken);
     }
 
-    private async Task<Result<RecipeModel>> ReadAsync(UserId userId, RecipeId recipeId, bool includePublic, CancellationToken cancellationToken) {
+    private async Task<Result<RecipeModel>> ReadAsync(UserId userId, RecipeId recipeId, bool includePublic, bool includeDraft, CancellationToken cancellationToken) {
         IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipesById = await recipeOverviewReadService.GetByIdsWithUsageAsync(
             [recipeId],
             userId,
@@ -61,7 +61,10 @@ public sealed class GetRecipeByIdQueryHandler(
         RecipeModel model = recipe.ToModel();
         if (model.IsOwnedByCurrentUser && publicationQueue is not null) {
             RecipePublicationState? state = await publicationQueue.GetCurrentAsync(recipeId, cancellationToken);
-            model = await RecipePublicationDraft.WithOwnerPreviewAsync(model, state, userId, previewReader, cancellationToken);
+            // Diary and plan consumers must use the serving revision of the active recipe.
+            model = includeDraft
+                ? await RecipePublicationDraft.WithOwnerPreviewAsync(model, state, userId, previewReader, cancellationToken)
+                : RecipePublicationDraft.WithPublication(model, state, preview: null);
         }
         return Result.Success(model);
     }

@@ -19,13 +19,30 @@ export function prepareRecipeImport(draft: Partial<RecipeFormValues>, current: R
         draft: {
             ...draft,
             name: title.length > 0 ? title : current.name,
-            description: draft.description ?? current.description,
-            comment: draft.comment ?? current.comment,
+            description: (draft.description?.trim() ?? '') === '' ? current.description : draft.description,
+            comment: mergeImportNotes(current.comment, draft.comment),
             steps,
         },
         replacesSteps: useNewSteps && current.steps.some(hasContent),
         keepsIngredients: existing.length > 0,
     };
+}
+
+function mergeImportNotes(current: string | null, imported: string | null | undefined): string | null {
+    const existing = current?.trim() ?? '';
+    const notes = imported?.trim() ?? '';
+    if (notes === '') {
+        return current;
+    }
+    if (existing === '') {
+        return notes;
+    }
+    const known = `\n${existing.replaceAll('\r\n', '\n')}\n`;
+    const additions = notes
+        .replaceAll('\r\n', '\n')
+        .split('\n\n')
+        .filter(note => !known.includes(`\n${note}\n`));
+    return additions.length === 0 ? current : [current, ...additions].join('\n\n');
 }
 
 function hasContent(step: StepFormValues): boolean {
@@ -69,7 +86,8 @@ function ingredientMatcher(existing: IngredientFormValues[]): {
         if (item === undefined) {
             continue;
         }
-        const key = ingredientKey(item);
+        const key =
+            item.linkedFrom === undefined ? ingredientKey(item) : textIngredientKey(item.linkedFrom.name, item.linkedFrom.amountText);
         const positions = indices.get(key) ?? [];
         positions.push(i);
         indices.set(key, positions);
@@ -89,8 +107,13 @@ function ingredientMatcher(existing: IngredientFormValues[]): {
 
 function ingredientKey(item: IngredientFormValues): string {
     const name = (item.textName ?? item.foodName ?? '').trim().toLowerCase();
-    const text = item.amountText?.trim().toLowerCase() ?? '';
-    const amount = parseRecipeAmount(text);
-    const quantity = item.food === null ? amount : { amount: item.amount, unit: item.food.baseUnit };
-    return JSON.stringify([name, quantity ?? text, item.nestedRecipeId]);
+    if (item.food === null && item.nestedRecipeId === null) {
+        return textIngredientKey(name, item.amountText);
+    }
+    return JSON.stringify([name, { amount: item.amount, unit: item.food?.baseUnit }, item.nestedRecipeId]);
+}
+
+function textIngredientKey(name: string, amountText: string | null | undefined): string {
+    const text = amountText?.trim().toLowerCase() ?? '';
+    return JSON.stringify([name.trim().toLowerCase(), parseRecipeAmount(text) ?? text, null]);
 }

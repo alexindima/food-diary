@@ -74,6 +74,7 @@ export interface GetRecipesByIdRequestParams {
     id: string;
     version: string;
     includePublic?: boolean;
+    includeDraft?: boolean;
 }
 
 export interface GetRecipesByRecipeIdCommentsRequestParams {
@@ -533,6 +534,7 @@ export class RecipesSdk extends BaseService {
             throw new Error('Required parameter version was null or undefined when calling getRecipesById.');
         }
         const includePublic = requestParameters?.includePublic;
+        const includeDraft = requestParameters?.includeDraft;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -540,6 +542,14 @@ export class RecipesSdk extends BaseService {
             localVarQueryParameters,
             'includePublic',
             <any>includePublic,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'includeDraft',
+            <any>includeDraft,
             QueryParamStyle.Form,
             true,
         );

@@ -164,7 +164,7 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
         return WithPublication(current, state, preview);
     }
 
-    private static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state, RecipeModel? preview) {
+    internal static RecipeModel WithPublication(RecipeModel current, RecipePublicationState? state, RecipeModel? preview) {
         if (state is null || !current.IsOwnedByCurrentUser) {
             return current;
         }
@@ -177,7 +177,9 @@ internal sealed record RecipePublicationDraft(UpdateRecipeCommand Change, Recipe
             UsageCount = current.UsageCount,
             IsFavorite = current.IsFavorite,
             FavoriteRecipeId = current.FavoriteRecipeId,
-            Revision = preview is null ? null : EditRevision(current.Revision, state),
+            // Any edit to a proposal reconstructs its steps, even if the client sent only a scalar.
+            Revision = preview is null || current.HasHiddenIngredients() || preview.HasHiddenIngredients()
+                ? null : EditRevision(current.Revision, state),
             PublicationRevisionId = state.RevisionId,
             PublicationStatus = state.Status,
             PublicationReason = state.Reason,

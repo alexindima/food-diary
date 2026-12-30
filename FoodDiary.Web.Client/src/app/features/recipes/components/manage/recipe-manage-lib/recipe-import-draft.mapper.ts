@@ -46,12 +46,12 @@ export function parseRecipeImportDraft(input: RecipeImportDraftInput): RecipeImp
     }
 
     const hasTitle = lines[0] !== undefined && importHeading(lines[0], input.ingredientsLabel) === undefined;
-    const name = hasTitle ? (lines[0] ?? '') : sourceUrl;
+    const name = hasTitle ? (lines[0] ?? '') : '';
     const sections = splitImportSections(hasTitle ? lines.slice(1) : lines, input.ingredientsLabel);
-    return buildParsedDraft(input, sections, name, lines.length === 0);
+    return buildParsedDraft(input, sections, name);
 }
 
-function buildParsedDraft(input: RecipeImportDraftInput, sections: RecipeImportSections, name: string, empty: boolean): RecipeImportDraft {
+function buildParsedDraft(input: RecipeImportDraftInput, sections: RecipeImportSections, name: string): RecipeImportDraft {
     const sourceUrl = input.sourceUrl.trim();
     const ingredients = sections.ingredients.map(parseImportedIngredient);
     const plainInstructions = sections.steps.length === 0 && ingredients.length === 0;
@@ -61,7 +61,7 @@ function buildParsedDraft(input: RecipeImportDraftInput, sections: RecipeImportS
         name,
         description: !plainInstructions && sections.notes.length > 0 ? sections.notes.join('\n\n') : null,
         comment: sourceUrl.length > 0 ? `${input.sourceLabel}: ${sourceUrl}` : null,
-        steps: buildImportSteps(stepLines, empty ? sourceUrl : '', [...input.existingIngredients, ...ingredients]),
+        steps: buildImportSteps(stepLines, [...input.existingIngredients, ...ingredients]),
     };
 }
 
@@ -121,12 +121,8 @@ function parseImportedIngredient(line: string): IngredientFormValues {
     return createRecipeIngredientValue({ textName: text, amountText: null });
 }
 
-function buildImportSteps(
-    stepLines: readonly string[],
-    fallback: string,
-    existingIngredients: readonly IngredientFormValues[],
-): StepFormValues[] {
-    const lines = stepLines.length > 0 ? stepLines : [fallback];
+function buildImportSteps(stepLines: readonly string[], existingIngredients: readonly IngredientFormValues[]): StepFormValues[] {
+    const lines = stepLines.length > 0 ? stepLines : [''];
 
     return lines.map((line, index) => {
         const step = createRecipeStepValue();

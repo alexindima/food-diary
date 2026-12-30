@@ -24,11 +24,11 @@ export function mapRecognizedRecipe(result: RecipeImportResult, sourceLabel: str
         result.authorNutrition === null ? null : `${nutritionLabel}: ${result.authorNutrition}`,
     ].filter((note): note is string => note !== null);
     return {
-        name: result.name,
+        name: result.name.trim() === result.sourceUrl?.trim() ? '' : result.name,
         description: result.description,
         comment: notes.length > 0 ? notes.join('\n\n') : null,
-        prepTime: result.prepMinutes,
-        cookTime: result.cookMinutes === 0 ? null : result.cookMinutes,
+        ...(result.prepMinutes === null ? {} : { prepTime: result.prepMinutes }),
+        ...(result.cookMinutes === null ? {} : { cookTime: result.cookMinutes === 0 ? null : result.cookMinutes }),
         ...(hasServingCount(result.servings) ? { servings: result.servings } : {}),
         steps: recognizedSteps(result),
         ...manualNutritionFields(result),

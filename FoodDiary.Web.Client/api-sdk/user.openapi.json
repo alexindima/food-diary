@@ -46749,6 +46749,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "includeDraft",
+                        "schema": {
+                            "default": true,
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,

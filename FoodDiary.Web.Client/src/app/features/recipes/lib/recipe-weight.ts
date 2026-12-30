@@ -5,8 +5,17 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize } from 'rxjs';
 
+import type { Recipe } from '../../../shared/models/recipe.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
 import type { RecipeWeightDialogComponent } from '../dialogs/recipe-weight/recipe-weight';
+
+// Updating a used recipe is limited to its cooked weight, without replacing a pending proposal.
+export function canWeighRecipe(recipe: Recipe): boolean {
+    return (
+        recipe.isOwnedByCurrentUser &&
+        (recipe.usageCount === 0 || recipe.publicationStatus === null || recipe.publicationStatus === undefined)
+    );
+}
 
 export function injectRecipeWeight(onSaved: () => void): (id: RecipeId) => Promise<void> {
     const dialogs = inject(FdUiDialogService);

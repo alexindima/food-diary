@@ -51,8 +51,8 @@ public static class RecipeHttpQueryMappings {
     }
 
     extension(Guid id) {
-        public GetRecipeByIdQuery ToQuery(Guid userId, bool includePublic) {
-            return new GetRecipeByIdQuery(userId, id, includePublic);
+        public GetRecipeByIdQuery ToQuery(Guid userId, bool includePublic, bool includeDraft = true) {
+            return new GetRecipeByIdQuery(userId, id, includePublic, includeDraft);
         }
     }
 

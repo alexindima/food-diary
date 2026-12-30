@@ -6,12 +6,12 @@ import { prepareRecipeImport } from './recipe-import-merge';
 import type { IngredientFormValues, RecipeFormValues } from './recipe-manage.types';
 import { createRecipeFormValue, createRecipeIngredientValue, createRecipeStepValue } from './recipe-manage-form.mapper';
 
-function parse(text: string): Partial<RecipeFormValues> {
+function parse(text: string, sourceUrl = ''): Partial<RecipeFormValues> {
     const draft = parseRecipeImportDraft({
         text,
         existingIngredients: [],
         ingredientsLabel: 'Ingredients',
-        sourceUrl: '',
+        sourceUrl,
         sourceLabel: 'URL',
     });
     if (draft === null) {
@@ -47,6 +47,19 @@ function ingredients(draft: Partial<RecipeFormValues>): IngredientFormValues[] {
 }
 
 describe('prepareRecipeImport', () => {
+    it('retains the title and private notes when a list has a source but no title, even on reimport', () => {
+        const current = editor();
+        const source = parse('Ингредиенты:\nТворог 200 г', 'https://example.test/recipe');
+        const first = prepareRecipeImport(source, current);
+        const second = prepareRecipeImport(source, { ...current, ...first.draft });
+        expect(second.draft).toMatchObject({
+            name: current.name,
+            comment: 'Private source\n\nURL: https://example.test/recipe',
+        });
+        expect(second.replacesSteps).toBe(false);
+        expect(second.draft.steps?.[0]?.description).toBe('Mix');
+    });
+
     it('warns before replacing instructions, preserves existing ingredients once and leaves the editor alone', () => {
         const current = editor();
         const source = parse('Cake\nIngredients:\nFlour 50 g\nSteps:\nBake\nCool');

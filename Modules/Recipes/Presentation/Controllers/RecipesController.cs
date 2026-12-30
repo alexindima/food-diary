@@ -37,8 +37,9 @@ public sealed class RecipesController(ISender mediator) : AuthorizedController(m
     [HttpGet("{id:guid}")]
     [ProducesResponseType<RecipeHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> GetById(Guid id, [FromCurrentUser] Guid userId, [FromQuery] bool includePublic = true) =>
-        HandleOk(id.ToQuery(userId, includePublic), static value => value.ToHttpResponse());
+    public Task<IActionResult> GetById(Guid id, [FromCurrentUser] Guid userId, [FromQuery] bool includePublic = true,
+        [FromQuery] bool includeDraft = true) =>
+        HandleOk(id.ToQuery(userId, includePublic, includeDraft), static value => value.ToHttpResponse());
 
     [HttpPost]
     [EnableIdempotency(ReplayCommitted = true)]

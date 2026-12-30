@@ -12,6 +12,36 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Recipes.Application.Services;
 
 public static class RecipeIngredientAccessService {
+    // The stored proposal may contain references absent from both the live recipe and the new
+    // submission. Check visibility only here. Serving and unit changes can be corrected in the edit.
+    internal static async Task<bool> CanReadOriginalAsync(
+        IReadOnlyList<RecipeStepInput> steps,
+        UserId userId,
+        IProductMeasurementReadService products,
+        IRecipeLookupService recipes,
+        CancellationToken cancellationToken) {
+        Result<IReadOnlyList<ProductId>> productIds = ParseProductIds(steps);
+        Result<IReadOnlyList<RecipeId>> recipeIds = ParseNestedRecipeIds(steps);
+        if (productIds.IsFailure || recipeIds.IsFailure) {
+            return false;
+        }
+        if (productIds.Value.Count > 0) {
+            IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot> accessible =
+                await products.GetAccessibleByIdsAsync(productIds.Value, userId, cancellationToken);
+            if (!productIds.Value.All(accessible.ContainsKey)) {
+                return false;
+            }
+        }
+        if (recipeIds.Value.Count > 0) {
+            IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> accessible =
+                await recipes.GetAccessibleByIdsAsync(recipeIds.Value, userId, cancellationToken);
+            if (!recipeIds.Value.All(accessible.ContainsKey)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static async Task<Result> EnsureIngredientsAccessibleAsync(
         IReadOnlyList<RecipeStepInput> steps,
         RecipeId? recipeId,

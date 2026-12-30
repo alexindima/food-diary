@@ -41,6 +41,8 @@ public sealed class RecipePublicationPreviewReader(IProductNutritionReadService 
                 ? productSources.GetValueOrDefault(new ProductId(productId)) : null;
             RecipeNutritionSnapshot? nested = item.NestedRecipeId is { } recipeId
                 ? recipeSources.GetValueOrDefault(new RecipeId(recipeId)) : null;
+            bool canReadProduct = product is not null;
+            bool canReadRecipe = nested is not null;
             // Never reinterpret an old quantity against a new unit or serving. Keep the original
             // revision for the next save, and redact even previously stored names after access loss.
             if (product?.MatchesMeasurement(item.ProductMeasurementRevision ?? 0, item.ProductBaseUnit) == false) {
@@ -58,8 +60,10 @@ public sealed class RecipePublicationPreviewReader(IProductNutritionReadService 
                 nested?.Servings, nested is null ? null : new RecipeNutritionValues(nested.TotalCalories,
                     nested.TotalProteins, nested.TotalFats, nested.TotalCarbs, nested.TotalFiber, nested.TotalAlcohol)));
             return item with {
+                ProductId = canReadProduct ? item.ProductId : null,
+                ProductMeasurementRevision = canReadProduct ? item.ProductMeasurementRevision : null,
                 ProductName = product?.Name,
-                ProductBaseUnit = product?.BaseUnit.ToString() ?? item.ProductBaseUnit,
+                ProductBaseUnit = canReadProduct ? product?.BaseUnit.ToString() ?? item.ProductBaseUnit : null,
                 ProductBaseAmount = product?.BaseAmount,
                 ProductCaloriesPerBase = product?.CaloriesPerBase,
                 ProductProteinsPerBase = product?.ProteinsPerBase,
@@ -67,6 +71,8 @@ public sealed class RecipePublicationPreviewReader(IProductNutritionReadService 
                 ProductCarbsPerBase = product?.CarbsPerBase,
                 ProductFiberPerBase = product?.FiberPerBase,
                 ProductAlcoholPerBase = product?.AlcoholPerBase,
+                NestedRecipeId = canReadRecipe ? item.NestedRecipeId : null,
+                NestedRecipeRevision = canReadRecipe ? item.NestedRecipeRevision : null,
                 NestedRecipeName = nested?.Name,
                 NestedRecipeServings = nested?.Servings,
                 NestedRecipeTotalCalories = nested?.TotalCalories,

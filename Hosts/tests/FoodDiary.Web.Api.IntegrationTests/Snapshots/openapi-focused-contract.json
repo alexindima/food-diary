@@ -598,6 +598,13 @@
           ],
           "QueryParameters": [
             {
+              "Name": "includeDraft",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "true"
+            },
+            {
               "Name": "includePublic",
               "Location": "query",
               "Required": false,

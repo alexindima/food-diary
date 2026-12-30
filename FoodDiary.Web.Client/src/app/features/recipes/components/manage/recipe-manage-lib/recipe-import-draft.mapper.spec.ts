@@ -71,7 +71,7 @@ describe('parseRecipeImportDraft', () => {
         expect(draft.steps.map(step => step.description)).toEqual(['Mix batter', 'Cook']);
     });
 
-    it('uses the URL as title and creates a fallback step when text is empty', () => {
+    it('keeps a URL in the notes without turning it into a title or a cooking step', () => {
         const draft = getDraft({
             ...labels,
             text: '',
@@ -79,8 +79,9 @@ describe('parseRecipeImportDraft', () => {
             existingIngredients: [],
         });
 
-        expect(draft.name).toBe('https://example.test/recipe');
-        expect(draft.steps[0]?.description).toBe('https://example.test/recipe');
+        expect(draft.comment).toBe('Source: https://example.test/recipe');
+        expect(draft.name).toBe('');
+        expect(draft.steps[0]?.description).toBe('');
     });
 });
 

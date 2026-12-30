@@ -13,6 +13,7 @@ import {
     PROTEIN_CALORIES_PER_GRAM,
 } from '../../../../../shared/lib/nutrition.constants';
 import type { NutritionScaleMode, RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
+import { RECIPE_MAX_COOKED_WEIGHT, RECIPE_MIN_COOKED_WEIGHT } from '../recipe-manage-lib/recipe-manage-form.mapper';
 
 type NutritionView = NutritionScaleMode | 'hundred';
 const SHORT_CALORIES_LENGTH = 4;
@@ -44,7 +45,9 @@ export class RecipeNutritionBreakdownComponent {
         const total = this.inputScale() === 'portion' ? count : 1;
         if (this.view() === 'hundred') {
             const weight = this.cookedWeightGrams();
-            return weight !== null && Number.isFinite(weight) && weight > 0 ? (total * DEFAULT_NUTRITION_BASE_AMOUNT) / weight : null;
+            return weight !== null && Number.isFinite(weight) && weight >= RECIPE_MIN_COOKED_WEIGHT && weight <= RECIPE_MAX_COOKED_WEIGHT
+                ? (total * DEFAULT_NUTRITION_BASE_AMOUNT) / weight
+                : null;
         }
         return this.view() === 'portion' ? total / count : total;
     });
