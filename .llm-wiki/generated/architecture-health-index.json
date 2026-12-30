@@ -9875,6 +9875,11 @@
       ],
       "inputs": [
         {
+          "name": "isLoading",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "metric",
           "type": "'weight' | 'waist'",
           "required": true

@@ -1,8 +1,8 @@
 <fd-ui-dialog-shell size="md" [title]="'WAIST_HISTORY.ALL_ENTRIES_TITLE' | translate">
-    <div class="waist-history-page__entries waist-history-page__entries--dialog">
+    <div class="waist-history-page__entries">
         @for (item of items(); track item.entry.id) {
             <div class="waist-history-page__entry fd-grid fd-align-center">
-                <div class="waist-history-page__entry-date fd-row fd-align-center fd-gap-actions">
+                <div class="waist-history-page__entry-date fd-row fd-align-center">
                     <span class="fd-ui-caption">{{ item.dateLabel }}</span>
                     @if (item.isToday) {
                         <span class="waist-history-page__entry-today fd-ui-caption">{{ 'WAIST_HISTORY.TODAY' | translate }}</span>
@@ -26,7 +26,7 @@
                         {{ 'length' | measurementUnit | translate }}
                     }
                 </div>
-                <div class="waist-history-page__entry-actions fd-row fd-gap-actions fd-justify-end">
+                <div class="waist-history-page__entry-actions fd-row fd-gap-card-inline fd-justify-end">
                     <fd-ui-button
                         type="button"
                         appearance="muted-icon"
@@ -51,7 +51,7 @@
             </div>
         }
     </div>
-    <div class="fd-stack fd-gap-sm" aria-live="polite">
+    <div class="fd-stack fd-gap-card-section" aria-live="polite">
         @if (pager.message(); as message) {
             <div [attr.role]="pager.failed() ? 'alert' : 'status'">{{ message | translate }}</div>
         }

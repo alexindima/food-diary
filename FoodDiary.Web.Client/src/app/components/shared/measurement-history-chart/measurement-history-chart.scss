@@ -14,6 +14,7 @@
 }
 
 .summary {
+    min-height: var(--fd-size-control-sm);
     text-align: right;
 }
 
@@ -23,7 +24,7 @@
 
 .single {
     border-top: var(--fd-border-muted);
-    padding-block: var(--fd-space-sm) var(--fd-space-xs);
+    padding-block: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
     text-align: left;
 
     > div {
@@ -39,14 +40,14 @@
     color: var(--fd-color-primary-700);
     background: var(--fd-bg-brand-tint);
     border-radius: var(--fd-radius-md);
-    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     min-height: var(--fd-size-control-sm);
     font-size: var(--fd-text-body-sm-size);
     white-space: nowrap;
 }
 
 .stats {
-    padding-block: var(--fd-space-md) var(--fd-space-xs);
+    padding-block: var(--fd-space-card-group-gap) var(--fd-space-card-item-gap);
     border-top: var(--fd-border-muted);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -54,7 +55,7 @@
 
     > div {
         display: grid;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         align-content: space-between;
         overflow-wrap: anywhere;
 
@@ -63,16 +64,42 @@
         }
     }
 
+    fd-skeleton {
+        display: grid;
+        justify-items: center;
+    }
+
     span {
         font-size: var(--fd-text-caption-size);
         color: var(--fd-color-text-muted);
     }
 }
 
+// Reserve the same rows without loading the plot or rendering hidden skeletons.
+// Longer translations can still grow the empty state.
+.empty-state {
+    display: grid;
+    flex: 1;
+
+    .empty,
+    .reserve {
+        grid-area: 1 / 1;
+    }
+
+    .reserve {
+        visibility: hidden;
+
+        span,
+        strong {
+            min-height: 1lh;
+        }
+    }
+}
+
 .empty {
     flex: 1;
     min-height: 16rem;
-    padding-block: var(--fd-space-lg);
+    padding-block: var(--fd-space-card-wide-gap);
     text-align: center;
 
     svg {
@@ -93,10 +120,26 @@
     }
 }
 
-.skeleton-plot {
-    display: block;
-    min-height: 14rem;
-    flex: 1;
+.plot-frame {
+    display: grid;
+    flex: 1 1 auto;
+    container-type: inline-size;
+    padding-block: var(--fd-space-card-section-gap) var(--fd-space-card-axis-clearance);
+
+    // Use the plot's available width in both states, including one-column tablets.
+    &:empty::before {
+        content: '';
+    }
+
+    &:empty::before,
+    > fd-skeleton,
+    > fd-measurement-history-plot {
+        min-height: 180px;
+
+        @container (max-width: 29rem) {
+            min-height: 140px;
+        }
+    }
 }
 
 @container (max-width: 26rem) {
@@ -106,10 +149,10 @@
     }
 
     .stats {
-        padding-block: var(--fd-space-sm) var(--fd-space-xxs);
+        padding-block: var(--fd-space-card-section-gap) var(--fd-space-card-inline-gap);
 
         > div {
-            padding-inline: var(--fd-space-xxs);
+            padding-inline: var(--fd-space-card-inline-gap);
         }
     }
 
@@ -121,7 +164,8 @@
 
 .refresh {
     position: absolute;
-    inset: 50% auto auto 50%;
+    --refresh-center: 50%;
+    inset: var(--refresh-center) auto auto var(--refresh-center);
     z-index: 2;
     transform: translate(-50%, -50%);
 }
@@ -150,9 +194,5 @@
     .stats,
     .single {
         padding-block: var(--fd-space-card-content-gap) 0;
-    }
-
-    .skeleton-plot {
-        min-height: 11rem;
     }
 }

@@ -6,42 +6,39 @@
 }
 
 .overview {
-    --fd-space-card-padding-x: 0;
-    --fd-space-card-padding-y: 0;
-    --fd-card-density-default-padding-bottom: 0;
+    --fd-bg-card-surface: linear-gradient(108deg, transparent 40%, var(--fd-bg-brand-tint)), var(--fd-bg-surface-raised);
+    position: relative;
+    isolation: isolate;
 }
 
 .overview__content {
-    position: relative;
-    isolation: isolate;
+    --illustration-clearance: 36%;
+    --illustration-position: 6% 3.5% 7% auto;
+    --metric-separation: 4.5cqi;
     display: grid;
     grid-template-columns: 0.95fr 1fr 1fr;
-    padding: var(--fd-space-lg);
-    padding-inline-end: 36%;
-    border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
+    padding-inline-end: var(--illustration-clearance);
     color: var(--fd-color-text-muted);
-    background: linear-gradient(108deg, transparent 40%, var(--fd-bg-brand-tint)), var(--fd-bg-surface-raised);
     font-size: var(--fd-text-body-micro-size);
     line-height: var(--fd-text-caption-line-height);
-    overflow: hidden;
 
     &::before,
     &::after {
         content: '';
         position: absolute;
-        z-index: -1;
         pointer-events: none;
     }
 
     &::before {
         inset: 0 0 0 auto;
         width: 44%;
+        border-radius: var(--fd-radius-card);
         background: url('/assets/images/measurement-history/mountains.svg') center / 100% 100% no-repeat;
         mask-image: linear-gradient(90deg, transparent, currentColor 30%);
     }
 
     &::after {
-        inset: 6% 3.5% 7% auto;
+        inset: var(--illustration-position);
         width: 16%;
         background: url('/assets/images/weight-history/scale.svg') center / contain no-repeat;
     }
@@ -52,6 +49,7 @@
 }
 
 .overview__metric {
+    z-index: 1;
     display: grid;
     grid-template-rows: var(--fd-size-control-xs) var(--fd-size-control-lg) minmax(var(--fd-size-control-xs), auto);
     align-items: center;
@@ -59,7 +57,7 @@
 
     & + & {
         border-inline-start: var(--fd-border-muted);
-        padding-inline-start: 4.5cqi;
+        padding-inline-start: var(--metric-separation);
     }
 
     fd-skeleton {
@@ -67,11 +65,13 @@
     }
 
     fd-ui-button {
-        margin-inline-start: calc(-1 * var(--fd-space-xs));
+        --value-offset: calc(-1 * var(--fd-space-card-item-gap));
+        margin-inline-start: var(--value-offset);
     }
 
     .overview__set-goal {
-        margin-inline-start: calc(-1 * var(--fd-space-xxs));
+        --goal-offset: calc(-1 * var(--fd-space-card-inline-gap));
+        margin-inline-start: var(--goal-offset);
         height: var(--fd-text-title-md-size);
         display: flex;
         align-items: center;
@@ -134,8 +134,8 @@
 
 @container (max-width: 850px) {
     .overview__content {
-        padding: var(--fd-space-md);
-        padding-inline-end: 29%;
+        --illustration-clearance: 29%;
+        --metric-separation: var(--fd-space-card-wide-gap);
 
         &::before {
             width: 37%;
@@ -145,17 +145,14 @@
             right: 2%;
         }
     }
-
-    .overview__metric + .overview__metric {
-        padding-inline-start: var(--fd-space-lg);
-    }
 }
 
 @container (max-width: 665px) {
     .overview__content {
         grid-template-columns: 1.1fr 1fr;
-        row-gap: var(--fd-space-sm);
-        padding-inline-end: var(--fd-space-md);
+        row-gap: var(--fd-space-card-section-gap);
+        --illustration-clearance: 0;
+        --illustration-position: 3% 5% auto auto;
         font-size: var(--fd-text-helper-size);
 
         &::before {
@@ -166,7 +163,6 @@
         }
 
         &::after {
-            inset: 3% 5% auto auto;
             width: 29%;
             height: 44%;
         }
@@ -177,6 +173,10 @@
 
         &:first-child {
             grid-column: 1 / -1;
+
+            fd-skeleton {
+                max-width: 62%;
+            }
         }
 
         & + &:nth-child(2) {
@@ -185,7 +185,7 @@
         }
 
         & + &:last-child {
-            padding-inline-start: var(--fd-space-sm);
+            padding-inline-start: var(--fd-space-card-section-gap);
         }
     }
 
@@ -201,27 +201,20 @@
     .overview__unset {
         font-size: var(--fd-text-body-size);
     }
-}
 
-@media #{variables.$media-phone} {
-    .overview__content {
-        padding-block: var(--fd-space-card-inset-y);
-        padding-inline-start: var(--fd-space-card-inset-x);
-        row-gap: var(--fd-space-card-content-gap);
-    }
-
-    @container (max-width: 665px) {
-        .overview__content {
-            padding-inline-end: var(--fd-space-card-inset-x);
-        }
-    }
-
-    // Let the whole goal button fit inside the clipped illustration panel.
+    // Align the two lower metrics while allowing the transparent target to extend
+    // into the card inset. The content can grow if the translated text wraps.
     .overview__metric:has(.overview__set-goal) {
-        grid-template-rows: auto auto auto;
+        grid-template-rows: var(--fd-size-icon-md) 1fr var(--fd-size-control-compact);
 
         .overview__set-goal {
             height: auto;
         }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .overview__content {
+        row-gap: var(--fd-space-card-content-gap);
     }
 }

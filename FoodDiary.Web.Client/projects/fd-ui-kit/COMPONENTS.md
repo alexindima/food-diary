@@ -852,7 +852,7 @@ Segmented toggle control.
 - `fitContent?: boolean` (sizes the host to its segments for compact inline compositions)
 - `shrinkItems?: boolean`
 
-On a compact soft toggle, the host class `fd-ui-segmented-toggle-host--compact-surface` keeps the buttons at least 44px high below 768px. The visible track starts at 32px and the selected surface at 28px. The dashboard uses this for its three-day and seven-day choices.
+On a compact soft toggle, the host class `fd-ui-segmented-toggle-host--compact-surface` keeps the buttons at least 44px high below 768px. The visible track starts at 32px and the selected surface at 28px. The dashboard uses this for its three-day and seven-day choices. For compact soft toggles on touch screens of any width, including tablets, use `fd-ui-segmented-toggle-host--compact-touch` instead. It keeps the same compact surfaces and 44px targets while preserving the standard compact layout for mouse input.
 
 Set `--fd-segmented-toggle-surface-lift` on the host to move the track, selection and labels up together within the buttons. The default is zero. Keep the lift within the transparent inset so the whole surface stays inside the target.
 

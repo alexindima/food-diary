@@ -3,12 +3,12 @@
   "summary": {
     "components": 740,
     "componentsWithoutDirectSpecs": 287,
-    "inputs": 2530,
+    "inputs": 2531,
     "outputs": 808,
     "apiCalls": 384,
     "templatesWithTranslations": 558,
     "translationKeys": 3018,
-    "consumerEdges": 2088,
+    "consumerEdges": 2089,
     "consumedComponents": 524,
     "unconsumedComponents": 215
   },
@@ -23303,6 +23303,11 @@
         "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-period.scss"
       ],
       "inputs": [
+        {
+          "name": "isLoading",
+          "type": "",
+          "required": false
+        },
         {
           "name": "metric",
           "type": "'weight' | 'waist'",
@@ -64434,6 +64439,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.html",
       "occurrences": 1,
       "inputsUsed": [
+        "isLoading",
         "metric",
         "rangeField",
         "selectedRange"
@@ -67707,10 +67713,23 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.html",
-      "occurrences": 7,
+      "occurrences": 4,
       "inputsUsed": [
         "height",
         "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-period.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "height",
         "width"
       ],
       "outputsHandled": []

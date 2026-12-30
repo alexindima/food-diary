@@ -25,23 +25,18 @@
 
     &__entries {
         container-type: inline-size;
-        margin-top: var(--fd-space-md);
-        overflow: hidden;
+        max-height: min(60vh, 560px);
+        overflow-y: auto;
         border: var(--fd-border-subtle);
         border-radius: var(--fd-radius-md);
     }
 
-    &__entries--dialog {
-        max-height: min(60vh, 560px);
-        margin-top: 0;
-        overflow-y: auto;
-    }
-
     &__entry {
-        grid-template-columns: minmax(150px, 1.4fr) minmax(88px, 0.65fr) minmax(70px, auto) auto;
-        gap: var(--fd-space-sm);
+        grid-template-columns: minmax(0, 1fr) auto minmax(4.5rem, auto) auto;
+        gap: var(--fd-space-card-section-gap);
         min-height: var(--fd-size-control-sm);
-        padding: 0 var(--fd-space-xs);
+        padding-inline: var(--fd-space-card-item-gap);
+        overflow-wrap: anywhere;
         border-bottom: var(--fd-border-subtle);
 
         &:last-child {
@@ -55,6 +50,7 @@
 
     &__entry-date {
         flex-wrap: wrap;
+        gap: var(--fd-space-card-tight-gap) var(--fd-space-card-item-gap);
         min-width: 0;
         color: var(--fd-color-text-muted);
     }
@@ -67,7 +63,7 @@
 
     &__entry-today,
     &__entry-change {
-        padding: var(--fd-space-micro) var(--fd-space-xs);
+        padding: var(--fd-space-card-tight-gap) var(--fd-space-card-item-gap);
         border-radius: var(--fd-radius-sm);
     }
 
@@ -77,8 +73,6 @@
     }
 
     &__entry-change {
-        --entry-change-min-width: 48px;
-        min-width: var(--entry-change-min-width);
         color: var(--fd-color-text-muted);
         background: var(--fd-bg-control-surface-mixed);
         text-align: center;
@@ -94,20 +88,36 @@
         background: var(--fd-bg-danger-soft);
     }
 
-    &__entry-actions {
-        opacity: 1;
-    }
-
     @container (max-width: 28rem) {
         &__entry {
-            grid-template-columns: minmax(0, 1fr) auto auto;
-            gap: var(--fd-space-sm);
+            grid-template-columns: minmax(0, 1fr) auto minmax(4rem, auto) auto;
+            gap: var(--fd-space-card-tight-gap) var(--fd-space-card-action-gap);
+            padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+        }
+
+        &__entry-today,
+        &__entry-change {
+            padding-inline: var(--fd-space-card-inline-gap);
+        }
+    }
+
+    @container (max-width: 20rem) {
+        &__entry {
+            grid-template-columns: minmax(0, 1fr) minmax(4rem, auto) auto;
+        }
+
+        &__entry-date {
+            grid-column: 1 / 3;
+            column-gap: var(--fd-space-card-inline-gap);
+        }
+
+        &__entry-value {
+            text-align: left;
         }
 
         &__entry-actions {
-            grid-column: 1 / -1;
-            justify-content: flex-end;
-            opacity: 1;
+            grid-column: 3;
+            grid-row: 1 / 3;
         }
     }
 }

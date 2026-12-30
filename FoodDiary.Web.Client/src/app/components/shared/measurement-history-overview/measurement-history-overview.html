@@ -14,7 +14,7 @@
             @let unit = unitKey() | translate;
             @let noMeasurements = copy.noMeasurements | translate;
             <div class="overview__metric">
-                <span class="overview__label fd-row fd-align-center fd-gap-xs">
+                <span class="overview__label fd-row fd-align-center fd-gap-card-item">
                     <fd-ui-icon size="sm" [name]="copy.icon" />
                     {{ copy.latest | translate }}
                 </span>
@@ -26,14 +26,14 @@
             </div>
 
             <div class="overview__metric" [attr.data-tour-id]="copy.tourId">
-                <span class="overview__label fd-row fd-align-center fd-gap-xs">
+                <span class="overview__label fd-row fd-align-center fd-gap-card-item">
                     <fd-ui-icon name="track_changes" size="sm" />
                     {{ copy.goalTitle | translate }}
                 </span>
                 @if (target() === null) {
                     <strong class="overview__unset">{{ copy.unset | translate }}</strong>
                     <fd-ui-button class="overview__set-goal" type="button" size="sm" fill="text" (click)="configureGoal.emit()">
-                        <span class="fd-row fd-align-center fd-gap-xxs">
+                        <span class="fd-row fd-align-center fd-gap-card-inline">
                             {{ copy.set | translate }}
                             <fd-ui-icon name="chevron_right" size="sm" />
                         </span>
@@ -47,7 +47,7 @@
                         [ariaLabel]="`${(copy.edit | translate)} ${goal} ${unit}`"
                         (click)="configureGoal.emit()"
                     >
-                        <span class="overview__value fd-row fd-align-center fd-gap-xs">
+                        <span class="overview__value fd-row fd-align-center fd-gap-card-item">
                             <span
                                 >{{ goal }} <small>{{ unit }}</small></span
                             >
@@ -66,7 +66,7 @@
             </div>
 
             <div class="overview__metric">
-                <span class="overview__label overview__label--index fd-row fd-align-center fd-gap-xs">
+                <span class="overview__label overview__label--index fd-row fd-align-center fd-gap-card-item">
                     <fd-ui-icon name="accessibility_new" size="sm" />
                     {{ copy.index | translate }}
                 </span>
@@ -79,12 +79,12 @@
                     [fdUiHint]="indexHint"
                     [fdUiHintToggleOnClick]="true"
                 >
-                    <span class="overview__value fd-row fd-align-center fd-gap-xs">
+                    <span class="overview__value fd-row fd-align-center fd-gap-card-item">
                         {{ indexValue }}
                         <fd-ui-icon name="info_outline" size="sm" />
                     </span>
                 </fd-ui-button>
-                <span class="fd-row fd-wrap fd-gap-xxs">
+                <span class="fd-row fd-wrap fd-gap-card-inline">
                     {{ copy.height | translate }}
                     @for (part of height(); track part.unit) {
                         <span class="overview__height"
@@ -95,7 +95,7 @@
                     }
                 </span>
                 <ng-template #indexHint>
-                    <span class="fd-stack fd-gap-xxs">
+                    <span class="fd-stack fd-gap-card-inline">
                         <strong>{{ bodyIndex?.status.labelKey ?? copy.indexTitle | translate }}</strong>
                         {{ (bodyIndex ? copy.note : copy.missing) | translate }}
                         {{ metric() === 'waist' && bodyIndex ? (bodyIndex.status.descriptionKey | translate) : '' }}

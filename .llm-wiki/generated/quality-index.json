@@ -12250,19 +12250,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.ts",
-      "nonBlankLines": 86,
+      "nonBlankLines": 88,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.22
+      "structuralRiskScore": 3.26
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-period.ts",
-      "nonBlankLines": 49,
+      "nonBlankLines": 52,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.98
+      "structuralRiskScore": 1.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-plot.ts",

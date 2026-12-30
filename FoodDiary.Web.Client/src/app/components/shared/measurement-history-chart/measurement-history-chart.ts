@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -31,6 +32,7 @@ const FRACTION_DIGITS = 2;
         FdUiLoaderComponent,
         LocalizedNumberPipe,
         CalendarDatePipe,
+        NgTemplateOutlet,
         SkeletonComponent,
         MeasurementHistoryPeriodComponent,
         MeasurementHistoryPlotComponent,

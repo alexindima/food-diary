@@ -1,14 +1,12 @@
 :host {
     display: grid;
-    flex: 1 1 auto;
-    container-type: inline-size;
-    padding-block: var(--fd-space-sm) var(--fd-space-xl);
 }
 
 .plot {
+    --axis-start: calc(5ch + var(--fd-space-card-item-gap));
+    --axis-end: 3ch;
     position: relative;
-    min-height: 180px;
-    margin-inline: calc(5ch + var(--fd-space-xs)) 3ch;
+    margin-inline: var(--axis-start) var(--axis-end);
     color: var(--fd-color-text-muted);
     cursor: crosshair;
     touch-action: pan-y pinch-zoom;
@@ -30,13 +28,13 @@
 
     span {
         position: absolute;
-        right: calc(100% + var(--fd-space-xs));
+        right: calc(100% + var(--fd-space-card-item-gap));
         transform: translateY(-50%);
     }
 }
 
 .date {
-    top: calc(100% + var(--fd-space-xs));
+    top: calc(100% + var(--fd-space-card-item-gap));
     transform: translateX(-50%);
     white-space: nowrap;
 }
@@ -85,7 +83,7 @@ svg {
         transform: translate(-50%, -50%);
         color: var(--fd-color-text);
         background: var(--fd-bg-surface-raised);
-        padding-inline: var(--fd-space-xxs);
+        padding-inline: var(--fd-space-card-inline-gap);
         border-radius: var(--fd-radius-xs);
         white-space: nowrap;
     }
@@ -98,24 +96,23 @@ svg {
     border: var(--fd-surface-popover-border);
     background: var(--fd-surface-popover-background);
     box-shadow: var(--fd-surface-popover-shadow);
-    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     white-space: nowrap;
     text-align: center;
-    transform: translate(var(--shift), calc(-100% - var(--fd-space-sm)));
+    transform: translate(var(--shift), calc(-100% - var(--fd-space-card-section-gap)));
 
     strong {
         display: block;
     }
 
     &--below {
-        transform: translate(var(--shift), var(--fd-space-sm));
+        transform: translate(var(--shift), var(--fd-space-card-section-gap));
     }
 }
 
 @container (max-width: 29rem) {
     .plot {
-        margin-inline: calc(5ch + var(--fd-space-xxs)) 3ch;
-        min-height: 140px;
+        --axis-start: calc(5ch + var(--fd-space-card-inline-gap));
         font-size: var(--fd-text-helper-size);
     }
 

@@ -74,6 +74,10 @@ for (const { directory, recursive } of [
     { directory: 'components/shared/dashboard-widget-frame', recursive: true },
     { directory: 'components/shared/dashboard-widget-header', recursive: true },
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
+    { directory: 'components/shared/measurement-history', recursive: true },
+    { directory: 'components/shared/measurement-history-calendar', recursive: true },
+    { directory: 'components/shared/measurement-history-chart', recursive: true },
+    { directory: 'components/shared/measurement-history-overview', recursive: true },
     { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
     { directory: 'features/dashboard/components/cycle-summary-card', recursive: true },
     { directory: 'features/dashboard/components/daily-advice-card', recursive: true },
@@ -101,6 +105,8 @@ for (const { directory, recursive } of [
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
     { directory: 'features/shopping-lists', recursive: true },
     { directory: 'features/statistics', recursive: true },
+    { directory: 'features/waist-history', recursive: true },
+    { directory: 'features/weight-history', recursive: true },
     { directory: 'shared/ui/time-zone-picker', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
@@ -144,6 +150,42 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('measurement history scopes page, illustration, chart and calendar geometry to their owners', async () => {
+    const shared = join(app, 'components/shared');
+    const cases = [
+        ['measurement-history/_layout.scss', ['gap: var(--fd-space-page-card-gap);']],
+        [
+            'measurement-history-overview/measurement-history-overview.scss',
+            [
+                'padding-inline-end: var(--illustration-clearance);',
+                'inset: var(--illustration-position);',
+                'padding-inline-start: var(--metric-separation);',
+                'margin-inline-start: var(--value-offset);',
+                'margin-inline-start: var(--goal-offset);',
+            ],
+        ],
+        ['measurement-history-calendar/measurement-history-calendar.scss', ['gap: var(--calendar-gutter);']],
+        ['measurement-history-chart/measurement-history-chart.scss', ['inset: var(--refresh-center);']],
+        ['measurement-history-chart/measurement-history-plot.scss', ['margin-inline: var(--axis-start) var(--axis-end);']],
+        ['measurement-history-chart/measurement-history-period.scss', []],
+    ];
+    const forbidden = ['inset-inline-start: 3%;', '--fd-button-padding-x: var(--fd-space-sm);'];
+    const geometry = cases.flatMap(([, allowed]) => allowed);
+    for (const [file, allowed] of cases) {
+        const foreign = geometry.filter(value => !allowed.includes(value));
+        const filename = join(shared, file);
+        await checkSpacingCases(filename, allowed, [...foreign, ...forbidden]);
+        await checkTemplateSpacing(filename);
+    }
+    for (const metric of ['weight', 'waist']) {
+        const feature = join(app, `features/${metric}-history`);
+        const dialog = join(feature, `dialogs/${metric}-goal-history-dialog/${metric}-goal-history-dialog.scss`);
+        const page = join(feature, `pages/${metric}-history-page/${metric}-history-page.html`);
+        await checkSpacingCases(dialog, [], [...geometry, ...forbidden]);
+        assert.match(await readFile(page, 'utf8'), /\bfd-compact-cards\b/);
+    }
+});
 
 test('shopping list spacing keeps the outer gap and checkbox offsets local to their layouts', async () => {
     const pages = join(app, 'features/shopping-lists/pages');
@@ -514,7 +556,7 @@ test('card spacing is defined once without widget-specific theme aliases', async
     const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
     assert.doesNotMatch(
         tokens,
-        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|daily-advice|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee|advice|widget)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check)|(?:weight|waist)-trend|measurement-(?:chart|entry|panel)|tdee)-[\w-]+:/,
+        /(?:--fd-(?:space|size)-)?(?:meal-(?:entry|timeline)|day-summary|daily-advice|dashboard-(?:meal|setup|fasting|nutrition|cycle|measurement|tdee|advice|widget)|nutrition-(?:weekly-)?trend|hydration|cycle-(?:summary|quick-check)|(?:weight|waist)-(?:trend|history)|measurement-(?:chart|entry|history|panel)|tdee)-[\w-]+:/,
     );
 });
 

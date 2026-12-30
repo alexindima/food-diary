@@ -5,11 +5,11 @@
     &__item {
         display: flex;
         flex-direction: column;
-        gap: var(--fd-space-sm);
-        padding-block: var(--fd-space-md);
+        gap: var(--fd-space-card-section-gap);
+        padding-block: var(--fd-space-card-group-gap);
 
         &--active {
-            gap: var(--fd-space-md);
+            gap: var(--fd-space-card-group-gap);
         }
 
         &:first-child {
@@ -51,6 +51,6 @@
     &__values {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 }

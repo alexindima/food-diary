@@ -26,7 +26,8 @@ type Section = {
     variableHeight?: boolean;
     desktopOnly?: boolean;
 };
-type Scenario = { path: string; apiPath?: string; response?: object; sections: Section[] };
+type MeasuredMonth = { month: string; desktopDayHeight: number; touchDayHeight: number };
+type Scenario = { path: string; apiPath?: string; response?: object; sections: Section[]; history?: MeasuredMonth };
 type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
@@ -209,24 +210,9 @@ const scenarios: Scenario[] = [
             },
         ],
     },
-    {
-        path: '/weight-history',
-        apiPath: '/weight-entries/page-summary',
-        sections: [
-            { selector: 'fd-weight-history-overview-card', tolerance: 32 },
-            { selector: 'fd-measurement-history-chart', tolerance: 48 },
-            { selector: 'fd-measurement-history-calendar', tolerance: 48 },
-        ],
-    },
-    {
-        path: '/waist-history',
-        apiPath: '/waist-entries/page-summary',
-        sections: [
-            { selector: 'fd-waist-history-overview-card', tolerance: 32 },
-            { selector: 'fd-measurement-history-chart', tolerance: 48 },
-            { selector: 'fd-measurement-history-calendar', tolerance: 48 },
-        ],
-    },
+    // August fills six weeks. December distributes the same calendar height across five rows.
+    ...historyScenarios('weight', { month: '2026-08', desktopDayHeight: 40, touchDayHeight: 44 }),
+    ...historyScenarios('waist', { month: '2026-12', desktopDayHeight: 48.6, touchDayHeight: 53.4 }),
     {
         path: '/cycle-tracking',
         apiPath: '/cycles/current',
@@ -336,6 +322,57 @@ const scenarios: Scenario[] = [
     },
 ];
 
+function historyScenarios(metric: 'weight' | 'waist', history: MeasuredMonth): Scenario[] {
+    const { month } = history;
+    const path = `/${metric}-history`;
+    const apiPath = `/${metric}-entries/page-summary`;
+    const sections: Section[] = [
+        { selector: `fd-${metric}-history-overview-card`, tolerance: 32 },
+        { selector: 'fd-measurement-history-chart', tolerance: 48 },
+        { selector: 'fd-measurement-history-calendar', tolerance: 48 },
+    ];
+    const samples = [
+        { date: `${month}-18T00:00:00Z`, value: 78.5 },
+        { date: `${month}-19T00:00:00Z`, value: 78.2 },
+    ];
+    const entries = samples
+        .map(({ date, value }) => ({
+            date,
+            userId: FIXTURE_USER_ID,
+            id: fixtureUuid(`${metric}-${date}`),
+            revision: '1',
+            [metric === 'weight' ? 'weightKg' : 'circumferenceCm']: value,
+        }))
+        .reverse();
+    const summary = samples.map(({ date, value }) => ({
+        startDate: date,
+        endDate: date,
+        [metric === 'weight' ? 'averageWeightKg' : 'averageCircumferenceCm']: value,
+    }));
+    const goal = metric === 'weight' ? { desiredWeightKg: 75, startWeightKg: 79 } : { desiredWaistCm: 75, startWaistCm: 79 };
+    return [
+        { path, apiPath, sections },
+        {
+            path,
+            apiPath,
+            history,
+            response: {
+                entries,
+                latest: entries[0],
+                summary,
+                heightCm: 175,
+                goal: { ...goal, startedAtUtc: `${month}-17T00:00:00Z` },
+                goalHistory: [],
+            },
+            sections: [...sections, { selector: '.calendar__days' }, { selector: '.stats' }].map(({ selector }) => ({
+                selector,
+                tolerance: 1,
+                horizontalTolerance: 1,
+            })),
+        },
+    ];
+}
+
 function academyResponse(): object {
     const categories = ['NutritionBasics', 'Hydration', 'FoodQuality', 'CookingTips', 'MealTiming'];
     const articles = categories.map(category => ({
@@ -433,7 +470,11 @@ async function checkMealDraftAsync(body: Locator, initial: Bounds): Promise<void
     }
 }
 
-async function prepareSessionAsync(page: Page, path: string, uiStyle: string | null): Promise<void> {
+async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: string | null): Promise<void> {
+    const { path, history } = scenario;
+    if (history !== undefined) {
+        await page.clock.setFixedTime(new Date(`${history.month}-19T12:00:00Z`));
+    }
     if (path === '/dashboard') {
         await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
     }
@@ -442,6 +483,9 @@ async function prepareSessionAsync(page: Page, path: string, uiStyle: string | n
     if (uiStyle !== null) {
         session.user.uiStyle = uiStyle;
         session.user.dashboardLayout = { setupHintDismissed: true };
+    }
+    if (history !== undefined) {
+        session.user.language = 'ru';
     }
     if (path === '/cycle-tracking') {
         await page.route('**/api/v1/cycles/current/nutrition-summary?*', async route => route.fulfill({ status: 204 }));
@@ -455,6 +499,24 @@ async function prepareSessionAsync(page: Page, path: string, uiStyle: string | n
             });
         }
     }
+}
+
+async function holdScenarioResponseAsync(page: Page, scenario: Scenario, pending: Promise<void>): Promise<void> {
+    await page.route(/\/api\/v1\/(?:weight|waist)-entries\/latest(?:\?|$)/u, async route => {
+        await route.fulfill(createClientApiResponse(contract, 'GET', new URL(route.request().url()).pathname));
+    });
+    await page.route(
+        url => url.pathname === `/api/v1${scenario.apiPath ?? scenario.path}`,
+        async route => {
+            const path = new URL(route.request().url()).pathname;
+            const response =
+                scenario.response !== undefined
+                    ? jsonFixture(contract, 'GET', path, scenario.response)
+                    : createClientApiResponse(contract, 'GET', path);
+            await pending;
+            await route.fulfill(response);
+        },
+    );
 }
 
 async function checkAdvicePlaceholderAsync(skeleton: Locator): Promise<void> {
@@ -544,8 +606,40 @@ async function checkShoppingListsAsync(body: Locator, viewportWidth: number): Pr
     await expect(dialog.getByRole('button', { name: /На дачу/u, pressed: false })).toBeVisible();
 }
 
-async function checkLoadedCatalogAsync(page: Page, path: string, viewport: typeof mobileViewport, style: string | null): Promise<void> {
+async function checkHistoryAsync(body: Locator, width: number, style: string | null, history: MeasuredMonth): Promise<void> {
+    const desktop = width === desktopViewport.width;
+    const phone = width === mobileViewport.width;
+    const plot = await measureAsync(body, 'fd-measurement-history-plot [role="slider"]');
+    // The chart stretches to meet the calendar on desktop. The tablet straddles the plot's container breakpoint.
+    const expected = style === 'classic' ? { desktop: 184, tablet: 140, phone: 140 } : { desktop: 196, tablet: 180, phone: 140 };
+    const expectedHeight = desktop ? expected.desktop : phone ? expected.phone : expected.tablet;
+    expect(Math.abs(plot.height - expectedHeight), 'Chart drawing height').toBeLessThanOrEqual(1);
+    await expect(body.locator('.calendar__day--measured')).toHaveCount(2);
+    const grid = await measureAsync(body, '.calendar__days');
+    const day = await measureAsync(body, '.calendar__day--measured');
+    const gap = 3;
+    const weekdays = 7;
+    expect(day.width).toBeCloseTo((grid.width + gap) / weekdays - gap, 0);
+    expect(day.height).toBeCloseTo(desktop ? history.desktopDayHeight : history.touchDayHeight, 0);
+    if (!desktop) {
+        const minimumTarget = 40;
+        const periodOptions = 3;
+        const monthArrows = 2;
+        const buttons = body.locator('.calendar__month button, fd-measurement-history-period [role="radio"]');
+        await expect(buttons).toHaveCount(monthArrows + periodOptions);
+        for (const button of await buttons.all()) {
+            const target = await button.evaluate(element => Math.min(element.clientWidth, element.clientHeight));
+            expect(target, 'Period and month control target').toBeGreaterThanOrEqual(minimumTarget);
+        }
+    }
+}
+
+async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: typeof mobileViewport, style: string | null): Promise<void> {
     const body = page.locator('fd-page-body');
+    const { path, history } = scenario;
+    if (history !== undefined) {
+        await checkHistoryAsync(body, viewport.width, style, history);
+    }
     if (path === '/meal-plans') {
         await checkCatalogAsync(page, body, viewport, style);
     }
@@ -560,45 +654,37 @@ async function checkLoadedCatalogAsync(page: Page, path: string, viewport: typeo
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
 const layouts = scenarios.flatMap(scenario => {
-    const styles =
-        scenario.path === '/dashboard' ||
+    const includeTablet =
+        scenario.history !== undefined ||
+        scenario.path.startsWith('/lessons') ||
         scenario.path === '/statistics' ||
-        scenario.path === '/shopping-lists' ||
-        scenario.path === '/products' ||
-        scenario.path.startsWith('/meal-plans') ||
-        scenario.path.startsWith('/lessons')
+        scenario.path === '/shopping-lists';
+    const styles =
+        includeTablet || scenario.path === '/dashboard' || scenario.path === '/products' || scenario.path.startsWith('/meal-plans')
             ? ['modern', 'classic']
             : [null];
-    return styles.map(uiStyle => ({ scenario, uiStyle }));
+    const sizes = includeTablet ? viewportsWithTablet : scenario.path === '/dashboard' ? dashboardViewports : viewports;
+    return styles.flatMap(uiStyle => sizes.map(viewport => ({ scenario, uiStyle, viewport })));
 });
 
-for (const { scenario, uiStyle } of layouts) {
-    const includeTablet = scenario.path.startsWith('/lessons') || scenario.path === '/statistics' || scenario.path === '/shopping-lists';
-    const sizes = includeTablet ? viewportsWithTablet : scenario.path === '/dashboard' ? dashboardViewports : viewports;
-    for (const viewport of sizes) {
+for (const { scenario, uiStyle, viewport } of layouts) {
+    test.describe(() => {
+        if (scenario.history !== undefined) {
+            test.use({
+                timezoneId: 'UTC',
+                hasTouch: viewport.width !== desktopViewport.width,
+                deviceScaleFactor: viewport.width === mobileViewport.width ? 2 : 1,
+            });
+        }
         const suffix = uiStyle === null ? '' : ` (${uiStyle})`;
         test(`loading layout matches ${scenario.path} at ${viewport.width}px${suffix}`, async ({ page }) => {
             await page.setViewportSize(viewport);
-            await prepareSessionAsync(page, scenario.path, uiStyle);
+            await prepareSessionAsync(page, scenario, uiStyle);
             let release!: () => void;
             const pending = new Promise<void>(resolve => {
                 release = resolve;
             });
-            await page.route(/\/api\/v1\/(?:weight|waist)-entries\/latest(?:\?|$)/u, async route => {
-                await route.fulfill(createClientApiResponse(contract, 'GET', new URL(route.request().url()).pathname));
-            });
-            await page.route(
-                url => url.pathname === `/api/v1${scenario.apiPath ?? scenario.path}`,
-                async route => {
-                    const path = new URL(route.request().url()).pathname;
-                    const response =
-                        scenario.response !== undefined
-                            ? jsonFixture(contract, 'GET', path, scenario.response)
-                            : createClientApiResponse(contract, 'GET', path);
-                    await pending;
-                    await route.fulfill(response);
-                },
-            );
+            await holdScenarioResponseAsync(page, scenario, pending);
 
             const skeleton = page.locator(scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton');
             const body = page.locator('fd-page-body');
@@ -652,7 +738,7 @@ for (const { scenario, uiStyle } of layouts) {
             for (const { section, placeholder } of before) {
                 await checkSectionAsync(body, section, placeholder);
             }
-            await checkLoadedCatalogAsync(page, scenario.path, viewport, uiStyle);
+            await checkLoadedPageAsync(page, scenario, viewport, uiStyle);
         });
-    }
+    });
 }

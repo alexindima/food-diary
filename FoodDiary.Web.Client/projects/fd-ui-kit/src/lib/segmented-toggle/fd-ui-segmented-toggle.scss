@@ -179,9 +179,8 @@
     }
 }
 
-@media #{variables.$media-phone} {
-    :host(:where(.fd-ui-segmented-toggle-host--compact-surface))
-        .fd-ui-segmented-toggle--size-compact:where(.fd-ui-segmented-toggle--appearance-soft) {
+@mixin compact-surface($host-class) {
+    :host(:where(.#{$host-class})) .fd-ui-segmented-toggle--size-compact:where(.fd-ui-segmented-toggle--appearance-soft) {
         // Keep the native controls and focus rings in flow. Only inset the painted surfaces.
         position: relative;
         isolation: isolate;
@@ -230,4 +229,12 @@
             box-shadow: var(--fd-segmented-toggle-active-shadow);
         }
     }
+}
+
+@media #{variables.$media-phone} {
+    @include compact-surface(fd-ui-segmented-toggle-host--compact-surface);
+}
+
+@media (any-pointer: coarse) {
+    @include compact-surface(fd-ui-segmented-toggle-host--compact-touch);
 }

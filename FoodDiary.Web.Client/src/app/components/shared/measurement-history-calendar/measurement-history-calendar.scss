@@ -12,14 +12,14 @@
 }
 
 .calendar {
-    --calendar-gap: calc(var(--fd-space-xxs) - var(--fd-space-micro) / 2);
+    --calendar-gutter: calc(var(--fd-space-card-inline-gap) - var(--fd-space-card-tight-gap) / 2);
     --calendar-day-height: var(--fd-size-control-md);
     --fd-button-font-weight: var(--fd-font-weight-medium);
     --fd-button-font-size: var(--fd-text-body-xs-size);
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     container-type: inline-size;
     font-variant-numeric: tabular-nums;
     color: var(--fd-color-text);
@@ -43,8 +43,16 @@
     }
 
     &__month {
+        // Text-only arrows need a length for the button's coarse-pointer minimum.
+        --fd-button-min-width: var(--fd-size-control-sm);
         border-block-start: var(--fd-border-muted);
-        padding-block-start: var(--fd-space-xxs);
+        padding-block-start: var(--fd-space-card-inline-gap);
+
+        fd-skeleton {
+            min-block-size: var(--fd-size-control-sm);
+            display: grid;
+            align-items: center;
+        }
 
         h3 {
             margin: 0;
@@ -62,8 +70,8 @@
         grid-auto-rows: minmax(var(--calendar-day-height), 1fr);
 
         // Leave room for six weeks even when the current month needs only four or five.
-        min-block-size: calc(var(--fd-size-control-micro) + 6 * (var(--calendar-day-height) + var(--calendar-gap)));
-        gap: var(--calendar-gap);
+        min-block-size: calc(var(--fd-size-control-micro) + 6 * (var(--calendar-day-height) + var(--calendar-gutter)));
+        gap: var(--calendar-gutter);
         font-size: clamp(var(--fd-text-helper-size), 4cqi, var(--fd-text-caption-size));
         line-height: var(--fd-text-helper-line-height);
         color: var(--fd-color-text-muted);
@@ -89,7 +97,7 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: var(--fd-space-micro);
+        gap: var(--fd-space-card-tight-gap);
         min-inline-size: 0;
         padding: 0;
         border: 0;
@@ -132,7 +140,7 @@
             &::after {
                 content: '';
                 position: absolute;
-                inset-block-end: var(--fd-space-xxs);
+                inset-block-end: var(--fd-space-card-inline-gap);
                 inline-size: var(--fd-size-progress-height-sm);
                 aspect-ratio: 1;
                 border-radius: var(--fd-radius-pill);
@@ -155,7 +163,7 @@
 
     &__summary {
         border-block-start: var(--fd-border-muted);
-        padding-block-start: var(--fd-space-xs);
+        padding-block-start: var(--fd-space-card-item-gap);
         min-block-size: var(--fd-size-control-md);
         color: var(--fd-color-text-muted);
         font-size: clamp(var(--fd-text-helper-size), 4.2cqi, var(--fd-text-caption-size));
@@ -192,6 +200,7 @@
     @media (any-pointer: coarse) {
         --calendar-day-height: var(--fd-size-control-touch);
 
+        &__month fd-skeleton,
         &__heading,
         &__month {
             min-block-size: var(--fd-size-control-touch);
@@ -200,7 +209,7 @@
 
     @container (max-width: 17rem) {
         &__days {
-            --calendar-gap: var(--fd-space-micro);
+            --calendar-gutter: var(--fd-space-card-tight-gap);
         }
 
         &__title,

@@ -281,17 +281,22 @@ export default {
         },
         {
             files: [
+                'src/app/components/shared/measurement-history/**/*.scss',
+                'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
                 'src/app/features/shopping-lists/**/*.scss',
                 'src/app/features/statistics/**/*.scss',
+                'src/app/features/waist-history/**/*.scss',
+                'src/app/features/weight-history/**/*.scss',
             ],
             rules: cardSpacing([], true),
         },
         {
             // Only the page layouts and grids of peer cards use the outer gap.
             files: [
+                'src/app/components/shared/measurement-history/_layout.scss',
                 'src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.scss',
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
@@ -302,6 +307,29 @@ export default {
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // Keep the overview illustration clear of the metrics and align the editable values with their labels.
+            files: ['src/app/components/shared/measurement-history-overview/measurement-history-overview.scss'],
+            rules: cardSpacing(
+                ['--illustration-clearance', '--illustration-position', '--metric-separation', '--value-offset', '--goal-offset'],
+                true,
+            ),
+        },
+        {
+            // The calendar reserves six rows using the same gutter as the day grid.
+            files: ['src/app/components/shared/measurement-history-calendar/measurement-history-calendar.scss'],
+            rules: cardSpacing(['--calendar-gutter'], true),
+        },
+        {
+            // Center the refresh indicator over the current trend.
+            files: ['src/app/components/shared/measurement-history-chart/measurement-history-chart.scss'],
+            rules: cardSpacing(['--refresh-center'], true),
+        },
+        {
+            // Plot margins reserve space for axis labels in character units.
+            files: ['src/app/components/shared/measurement-history-chart/measurement-history-plot.scss'],
+            rules: cardSpacing(['--axis-start', '--axis-end'], true),
         },
         {
             // Position the loading placeholder over the trophy in the landscape illustration.

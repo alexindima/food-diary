@@ -1,35 +1,36 @@
 <fd-ui-card class="trend" [attr.aria-busy]="isRefreshing()">
+    <fd-measurement-history-period
+        [isLoading]="isLoading()"
+        [metric]="metric()"
+        [selectedRange]="selectedRange()"
+        [rangeField]="rangeField()"
+        (rangeChange)="rangeChange.emit($event)"
+    />
     @if (isLoading()) {
-        <div class="fd-row fd-justify-between fd-gap-sm">
-            <fd-skeleton width="8rem" />
-            <fd-skeleton width="9rem" height="var(--fd-size-control-sm)" />
+        <div class="summary">
+            <fd-skeleton width="4rem" height="var(--fd-size-control-sm)" />
         </div>
-        <fd-skeleton width="4rem" height="var(--fd-size-control-sm)" />
-        <fd-skeleton class="skeleton-plot" height="100%" variant="rect" />
+        <div class="plot-frame">
+            <fd-skeleton class="skeleton-plot" height="100%" variant="rect" />
+        </div>
         <div class="stats">
-            <fd-skeleton width="60%" />
-            <fd-skeleton width="60%" />
-            <fd-skeleton width="60%" />
+            <ng-container [ngTemplateOutlet]="stat" />
+            <ng-container [ngTemplateOutlet]="stat" />
+            <ng-container [ngTemplateOutlet]="stat" />
         </div>
     } @else {
-        <fd-measurement-history-period
-            [metric]="metric()"
-            [selectedRange]="selectedRange()"
-            [rangeField]="rangeField()"
-            (rangeChange)="rangeChange.emit($event)"
-        />
         @if (isRefreshing()) {
             <fd-ui-loader class="refresh" />
         }
         @let unit = (metric() === 'weight' ? measurements.weightUnitKey() : measurements.lengthUnitKey()) | translate;
         @if (hasError()) {
-            <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-sm">
+            <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-card-section">
                 <p role="alert">{{ 'MEASUREMENT_HISTORY.ERROR_LOAD_CHART' | translate }}</p>
                 <fd-ui-button (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
             </div>
         } @else if (trend(); as chart) {
-            <div class="summary fd-row fd-justify-between fd-gap-xs" aria-live="polite">
-                <strong class="change fd-row fd-gap-xxs">
+            <div class="summary fd-row fd-justify-between fd-gap-card-item" aria-live="polite">
+                <strong class="change fd-row fd-gap-card-inline">
                     @if (chart.delta !== null) {
                         <fd-ui-icon size="sm" [name]="chart.icon" />
                         {{ chart.delta > 0 ? '+' : '' }}{{ chart.delta | localizedNumber: locale() : 0 : 2 }} {{ unit }}
@@ -41,17 +42,19 @@
                     {{ periodLabel() }} · <span class="count">{{ countKey() | translate: { count: chart.points.length } }}</span>
                 </span>
             </div>
-            <fd-measurement-history-plot
-                [metric]="metric()"
-                [attr.inert]="isRefreshing() ? '' : null"
-                [trend]="chart"
-                [goalLabel]="goalLabel()"
-                [highlightedDate]="highlightedDate()"
-                (highlightDate)="highlightDate.emit($event)"
-            />
+            <div class="plot-frame">
+                <fd-measurement-history-plot
+                    [metric]="metric()"
+                    [attr.inert]="isRefreshing() ? '' : null"
+                    [trend]="chart"
+                    [goalLabel]="goalLabel()"
+                    [highlightedDate]="highlightedDate()"
+                    (highlightDate)="highlightDate.emit($event)"
+                />
+            </div>
             @if (chart.delta === null) {
-                <div class="single fd-row fd-justify-between fd-gap-sm">
-                    <div class="fd-stack fd-gap-xxs">
+                <div class="single fd-row fd-justify-between fd-gap-card-section">
+                    <div class="fd-stack fd-gap-card-inline">
                         <strong>{{ chart.points[0]?.label }}</strong>
                         <span class="fd-ui-caption fd-ui-text-muted">{{ 'MEASUREMENT_HISTORY.SINGLE_DESCRIPTION' | translate }}</span>
                     </div>
@@ -80,49 +83,65 @@
             }
         } @else {
             @let state = empty();
-            <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-sm" [attr.inert]="isRefreshing() ? '' : null">
-                <svg viewBox="0 0 80 75" width="80" height="75" aria-hidden="true">
-                    <rect
-                        x="5"
-                        y="13"
-                        width="66"
-                        height="54"
-                        rx="12"
-                        fill="currentColor"
-                        fill-opacity=".08"
-                        stroke="currentColor"
-                        stroke-opacity=".4"
-                        stroke-width="2"
-                    />
-                    <path d="M5 30h66M21 7v13M54 7v13" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-                    <g fill="currentColor">
-                        <circle cx="20" cy="42" r="5" />
-                        <circle cx="36" cy="42" r="3" opacity=".45" />
-                        <circle cx="20" cy="55" r="3" opacity=".45" />
-                        <circle cx="36" cy="55" r="3" opacity=".45" />
-                        <circle cx="59" cy="54" r="15" />
-                    </g>
-                    <path d="M59 47v14M52 54h14" class="plus" stroke-width="3" stroke-linecap="round" />
-                </svg>
-                <h3 class="fd-ui-card-title">{{ state.title | translate }}</h3>
-                <span class="fd-ui-caption fd-ui-text-muted" aria-live="polite">{{ periodLabel() }}</span>
-                <p class="fd-ui-body-sm fd-ui-text-muted" [hidden]="state.canShowLatest">
-                    {{ 'MEASUREMENT_HISTORY.EMPTY_DESCRIPTION' | translate }}
-                </p>
-                <p class="fd-ui-body-sm" [hidden]="state.value === null">
-                    <span [hidden]="!state.canShowLatest">{{ 'MEASUREMENT_HISTORY.LAST_MEASUREMENT' | translate }} · </span>
-                    {{ state.date | calendarDate: 'd MMMM y' : locale() }} ·
-                    <strong>{{ state.value | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
-                </p>
-                <fd-ui-button
-                    size="sm"
-                    [icon]="state.canShowLatest ? 'calendar_month' : 'add'"
-                    (click)="state.canShowLatest ? showLatest.emit() : addEntry.emit()"
-                    >{{
-                        (state.canShowLatest ? 'MEASUREMENT_HISTORY.SHOW_LATEST' : 'MEASUREMENT_HISTORY.QUICK_ADD') | translate
-                    }}</fd-ui-button
-                >
+            <div class="empty-state">
+                <div class="reserve fd-stack fd-gap-card-content" aria-hidden="true">
+                    <div class="summary"></div>
+                    <div class="plot-frame"></div>
+                    <div class="stats">
+                        <div><span></span><strong></strong></div>
+                    </div>
+                </div>
+                <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-card-section" [attr.inert]="isRefreshing() ? '' : null">
+                    <svg viewBox="0 0 80 75" width="80" height="75" aria-hidden="true">
+                        <rect
+                            x="5"
+                            y="13"
+                            width="66"
+                            height="54"
+                            rx="12"
+                            fill="currentColor"
+                            fill-opacity=".08"
+                            stroke="currentColor"
+                            stroke-opacity=".4"
+                            stroke-width="2"
+                        />
+                        <path d="M5 30h66M21 7v13M54 7v13" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                        <g fill="currentColor">
+                            <circle cx="20" cy="42" r="5" />
+                            <circle cx="36" cy="42" r="3" opacity=".45" />
+                            <circle cx="20" cy="55" r="3" opacity=".45" />
+                            <circle cx="36" cy="55" r="3" opacity=".45" />
+                            <circle cx="59" cy="54" r="15" />
+                        </g>
+                        <path d="M59 47v14M52 54h14" class="plus" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                    <h3 class="fd-ui-card-title">{{ state.title | translate }}</h3>
+                    <span class="fd-ui-caption fd-ui-text-muted" aria-live="polite">{{ periodLabel() }}</span>
+                    <p class="fd-ui-body-sm fd-ui-text-muted" [hidden]="state.canShowLatest">
+                        {{ 'MEASUREMENT_HISTORY.EMPTY_DESCRIPTION' | translate }}
+                    </p>
+                    <p class="fd-ui-body-sm" [hidden]="state.value === null">
+                        <span [hidden]="!state.canShowLatest">{{ 'MEASUREMENT_HISTORY.LAST_MEASUREMENT' | translate }} · </span>
+                        {{ state.date | calendarDate: 'd MMMM y' : locale() }} ·
+                        <strong>{{ state.value | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
+                    </p>
+                    <fd-ui-button
+                        size="sm"
+                        [icon]="state.canShowLatest ? 'calendar_month' : 'add'"
+                        (click)="state.canShowLatest ? showLatest.emit() : addEntry.emit()"
+                        >{{
+                            (state.canShowLatest ? 'MEASUREMENT_HISTORY.SHOW_LATEST' : 'MEASUREMENT_HISTORY.QUICK_ADD') | translate
+                        }}</fd-ui-button
+                    >
+                </div>
             </div>
         }
     }
 </fd-ui-card>
+
+<ng-template #stat>
+    <div>
+        <span><fd-skeleton width="65%" height="1lh" /></span>
+        <strong><fd-skeleton width="50%" height="1lh" /></strong>
+    </div>
+</ng-template>

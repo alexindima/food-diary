@@ -4371,14 +4371,14 @@
       "role": "Component",
       "selector": "fd-measurement-history-chart",
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.ts",
-      "line": 43
+      "line": 45
     },
     {
       "name": "MeasurementHistoryPeriodComponent",
       "role": "Component",
       "selector": "fd-measurement-history-period",
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-period.ts",
-      "line": 45
+      "line": 47
     },
     {
       "name": "MeasurementHistoryPlotComponent",

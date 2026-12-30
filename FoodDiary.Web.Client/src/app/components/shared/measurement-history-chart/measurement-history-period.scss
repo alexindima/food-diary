@@ -16,9 +16,23 @@
 .controls {
     width: min(100%, 19rem);
 
+    @media (any-pointer: coarse) {
+        min-height: var(--fd-size-control-touch);
+    }
+
+    @media #{variables.$media-phone} and (any-pointer: coarse) {
+        // Keep the former track border outside the touch target in both states.
+        box-sizing: content-box;
+        border-block: var(--fd-border-width) solid transparent;
+    }
+
+    fd-skeleton:first-child,
     fd-ui-segmented-toggle {
         min-width: 0;
         flex: 1;
+    }
+
+    fd-ui-segmented-toggle {
         --fd-segmented-toggle-active-background: var(--fd-bg-surface-raised);
         --fd-segmented-toggle-active-color: var(--fd-color-primary-700);
         --fd-segmented-toggle-active-shadow: var(--fd-shadow-sm);
@@ -26,22 +40,36 @@
 
     fd-ui-button {
         flex: 0 0 auto;
-        background: var(--fd-bg-brand-tint-subtle);
-        border-radius: var(--fd-radius-toggle);
+        position: relative;
+        isolation: isolate;
 
-        &.chosen {
+        &::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: var(--fd-bg-brand-tint-subtle);
+            border-radius: var(--fd-radius-toggle);
+
+            @media (any-pointer: coarse) {
+                height: var(--fd-size-control-sm);
+                margin-block: auto;
+            }
+        }
+
+        &.chosen::before {
             background: var(--fd-bg-brand-tint-strong);
         }
     }
 }
 
 .more-label {
-    padding-inline: var(--fd-space-xs) var(--fd-space-xxs);
+    padding-inline: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
 }
 
 fd-ui-date-range-input {
     display: block;
-    margin: var(--fd-space-md) 0 0 auto;
+    margin: var(--fd-space-card-group-gap) 0 0 auto;
     max-width: 26rem;
 }
 

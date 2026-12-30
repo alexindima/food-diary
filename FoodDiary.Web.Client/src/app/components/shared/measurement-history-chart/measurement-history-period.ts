@@ -13,6 +13,7 @@ import {
 import type { FdUiTab } from 'fd-ui-kit/tabs/fd-ui-tabs';
 
 import type { HistoryCustomRange, HistoryRange } from '../../../shared/lib/history-range.utils';
+import { SkeletonComponent } from '../skeleton/skeleton';
 
 const MEASUREMENT_HISTORY_RANGE_TABS: FdUiTab[] = [
     { value: 'week', labelKey: 'MEASUREMENT_HISTORY.RANGE_WEEK' },
@@ -36,6 +37,7 @@ const PRIMARY_RANGES = 3;
         FdUiMenuTriggerDirective,
         FdUiSegmentedToggleComponent,
         FormField,
+        SkeletonComponent,
         TranslatePipe,
     ],
     templateUrl: './measurement-history-period.html',
@@ -43,6 +45,7 @@ const PRIMARY_RANGES = 3;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MeasurementHistoryPeriodComponent {
+    public readonly isLoading = input(false);
     public readonly metric = input.required<'weight' | 'waist'>();
     public readonly selectedRange = input.required<HistoryRange>();
     public readonly rangeField = input.required<FieldTree<HistoryCustomRange | null>>();

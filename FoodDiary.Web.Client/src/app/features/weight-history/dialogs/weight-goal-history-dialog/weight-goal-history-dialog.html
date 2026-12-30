@@ -2,8 +2,8 @@
     <div class="weight-goal-history">
         @for (goal of goals(); track goal.id) {
             <article class="weight-goal-history__item" [class.weight-goal-history__item--active]="goal.status === 'Active'">
-                <header class="fd-stack fd-gap-xs">
-                    <div class="fd-row fd-wrap fd-justify-between fd-align-center fd-gap-actions">
+                <header class="fd-stack fd-gap-card-item">
+                    <div class="fd-row fd-wrap fd-justify-between fd-align-center fd-gap-card-item">
                         <div class="fd-ui-card-title">
                             <span>{{ 'WEIGHT_HISTORY.GOAL_TARGET_LABEL' | translate }}</span>
                             <strong class="weight-goal-history__target">
@@ -26,7 +26,7 @@
                     </div>
                 </header>
                 @if (goal.progress !== null) {
-                    <div class="fd-row fd-align-center fd-gap-actions">
+                    <div class="fd-row fd-align-center fd-gap-card-item">
                         <div
                             class="weight-goal-history__progress"
                             role="progressbar"
@@ -72,7 +72,7 @@
             </article>
         }
     </div>
-    <div class="fd-stack fd-gap-sm" aria-live="polite">
+    <div class="fd-stack fd-gap-card-section" aria-live="polite">
         @if (pagingMessage(); as message) {
             <div [attr.role]="pager.failed() ? 'alert' : 'status'">{{ message | translate }}</div>
         }

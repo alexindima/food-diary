@@ -22,8 +22,8 @@
             @let item = summary();
             @let edit = 'MEASUREMENT_HISTORY.EDIT' | translate;
             @let add = 'MEASUREMENT_HISTORY.QUICK_ADD' | translate;
-            <div class="calendar__heading fd-row fd-align-center fd-justify-between fd-gap-xxs">
-                <h2 class="calendar__title fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+            <div class="calendar__heading fd-row fd-align-center fd-justify-between fd-gap-card-inline">
+                <h2 class="calendar__title fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
                     <fd-ui-icon name="calendar_month" />
                     {{ 'MEASUREMENT_HISTORY.CALENDAR_TITLE' | translate }}
                 </h2>
@@ -82,19 +82,19 @@
                     </button>
                 }
             </div>
-            <div class="calendar__summary fd-row fd-align-center fd-justify-between fd-gap-xxs">
+            <div class="calendar__summary fd-row fd-align-center fd-justify-between fd-gap-card-inline">
                 @if (isRefreshing()) {
                     <fd-ui-loader />
                 } @else if (hasError()) {
                     <span role="alert">{{ 'MEASUREMENT_HISTORY.ERROR_LOAD_CALENDAR' | translate }}</span>
                     <fd-ui-button size="xs" fill="text" (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
                 } @else if (item) {
-                    <span class="calendar__date fd-row fd-align-center fd-gap-xxs">{{
+                    <span class="calendar__date fd-row fd-align-center fd-gap-card-inline">{{
                         item.date | calendarDate: dayPattern() : language()
                     }}</span>
                     <strong>{{ item.value }} {{ unit }}</strong>
                     <span
-                        class="calendar__delta fd-row fd-align-center fd-gap-xxs"
+                        class="calendar__delta fd-row fd-align-center fd-gap-card-inline"
                         [fdUiHint]="item.delta === null ? null : ('MEASUREMENT_HISTORY.CHANGE_HINT' | translate)"
                         [attr.tabindex]="item.delta === null ? null : 0"
                     >
