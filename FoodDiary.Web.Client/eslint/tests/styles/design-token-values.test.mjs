@@ -82,6 +82,7 @@ for (const { directory, recursive } of [
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
     { directory: 'features/profile/components/account-deletion-offer', recursive: true },
     { directory: 'features/profile/components/privacy-consent-row', recursive: true },
@@ -141,6 +142,26 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('gamification scopes the page gap to the habit path and the trophy offset to its skeleton', async () => {
+    const pages = join(app, 'features/gamification/pages');
+    const path = join(pages, 'gamification-page-sections/habit-path');
+    const page = join(pages, 'gamification-page/gamification-page');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const trophy = 'inset-inline-end: var(--trophy-inline-end);';
+    const rejected = ['inset-inline-end: 8%;', 'gap: var(--fd-space-gamification-shelf-gap);'];
+    await checkSpacingCases(join(path, 'gamification-habit-path.scss'), [outer], [trophy, ...rejected]);
+    await checkSpacingCases(join(path, 'gamification-skeleton.scss'), [trophy], [outer, ...rejected]);
+    await checkSpacingCases(join(path, 'gamification-badge-collection.scss'), [], [outer, trophy, ...rejected]);
+    await checkSpacingCases(`${page}.scss`, [], [outer, trophy, ...rejected]);
+    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+});
+
+test('gamification avoids primitive spacing in progress heights and medal scroll offsets', async () => {
+    const path = join(app, 'features/gamification/pages/gamification-page-sections/habit-path');
+    await checkTemplateSpacing(join(path, 'gamification-habit-path.scss'));
+    await checkTemplateSpacing(join(path, 'gamification-badge-collection.scss'));
+});
 
 test('goals scopes page gaps, glass offsets and the sheet safe area to their respective layouts', async () => {
     const page = join(app, 'features/goals/pages/goals-page');

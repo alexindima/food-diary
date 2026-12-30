@@ -2062,6 +2062,7 @@ $fd-theme-design-tokens: (
         --fd-space-card-inline-gap: var(--fd-space-xxs);
         --fd-space-card-action-gap: calc(var(--fd-space-card-inline-gap) + var(--fd-space-card-tight-gap));
         --fd-space-card-item-gap: var(--fd-space-xs);
+        --fd-space-card-group-gap: var(--fd-space-md);
         --fd-space-card-wide-gap: var(--fd-space-lg);
         --fd-space-card-relaxed-bottom: var(--fd-space-lg);
         --fd-space-card-section-gap: var(--fd-space-sm);

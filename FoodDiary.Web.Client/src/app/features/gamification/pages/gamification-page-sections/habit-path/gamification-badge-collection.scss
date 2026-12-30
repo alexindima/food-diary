@@ -5,13 +5,13 @@
 }
 
 .collection-heading {
-    margin: 0 0 var(--fd-space-sm);
+    margin: 0 0 var(--fd-space-card-section-gap);
 }
 
 .collection {
     --fd-space-card-content-gap: 0;
-    --fd-card-density-default-padding-bottom: var(--fd-space-xs);
-    --fd-space-card-padding-y: var(--fd-space-xs);
+    --fd-card-density-default-padding-bottom: var(--fd-space-card-item-gap);
+    --fd-space-card-padding-y: var(--fd-space-card-item-gap);
 }
 
 .shelf h3 {
@@ -43,8 +43,8 @@ header span,
     display: grid;
     align-items: center;
     grid-template-columns: 26% 1fr;
-    gap: var(--fd-space-sm);
-    padding: var(--fd-space-sm) 0;
+    gap: var(--fd-space-card-section-gap);
+    padding: var(--fd-space-card-section-gap) 0;
 }
 
 .shelf__medals {
@@ -62,8 +62,9 @@ header span,
     border: 0;
     border-radius: var(--fd-radius-md);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     background: transparent;
-    padding: var(--fd-space-xs) 0;
+    padding: var(--fd-space-card-item-gap) 0;
     font-family: inherit;
     color: var(--fd-color-text-muted);
 
@@ -76,8 +77,14 @@ header span,
     }
 
     &[aria-expanded='true'],
-    &:hover {
+    &:active {
         background: color-mix(in srgb, var(--tone) 10%, transparent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            background: color-mix(in srgb, var(--tone) 10%, transparent);
+        }
     }
 
     &:focus-visible {
@@ -144,19 +151,27 @@ header span,
 }
 
 .medal-details {
-    scroll-margin-block-end: var(--fd-space-sm);
+    scroll-margin-block-end: var(--fd-space-card-section-gap);
     display: flex;
     align-items: center;
     justify-content: space-between;
     border-radius: var(--fd-radius-md);
-    gap: var(--fd-space-sm);
-    padding: var(--fd-space-md);
-    margin-bottom: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
+    padding: var(--fd-space-card-group-gap);
+    margin-bottom: var(--fd-space-card-section-gap);
     background: var(--fd-bg-surface-muted);
     overflow-wrap: anywhere;
 
+    [role='status'] {
+        min-inline-size: 0;
+    }
+
+    fd-ui-button {
+        flex: none;
+    }
+
     p {
-        margin: var(--fd-space-xs) 0;
+        margin: var(--fd-space-card-item-gap) 0;
     }
 }
 
@@ -166,14 +181,15 @@ header span,
 
 @container awards (max-width: 610px) {
     @media #{variables.$media-phone-up} {
-        .collection {
-            --fd-space-card-padding-x: var(--fd-space-sm);
+        // Keep the six medal tracks in place when headings use the wider tablet inset.
+        .shelf__medals {
+            margin-inline: calc(var(--fd-space-card-section-gap) - var(--fd-space-card-padding-x));
         }
     }
 
     .shelf__row {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
 
         header {
             display: flex;
@@ -204,6 +220,6 @@ header span,
 
     .medal-details {
         padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
-        margin-bottom: var(--fd-space-card-content-gap);
+        margin-bottom: var(--fd-space-card-inset-y);
     }
 }

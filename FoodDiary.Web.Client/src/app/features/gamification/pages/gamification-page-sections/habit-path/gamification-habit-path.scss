@@ -14,9 +14,14 @@
 
 .habit-path__hero-card {
     --fd-space-card-padding-y: 0;
-    --fd-space-card-padding-x: 0;
     --fd-card-density-default-padding-bottom: 0;
     --fd-space-card-content-gap: 0;
+}
+
+// Let the artwork and divider reach the frame while content uses the same inset as the collection.
+.habit-path__hero,
+.habit-path__stats {
+    margin-inline: calc(0px - var(--fd-space-card-padding-x));
 }
 
 .habit-path__hero {
@@ -43,8 +48,9 @@
     align-content: center;
     min-height: 164px;
     width: 58%;
-    padding: var(--fd-space-lg) 0 var(--fd-space-lg) var(--fd-space-lg);
-    gap: var(--fd-space-sm);
+    padding-block: var(--fd-space-card-wide-gap);
+    padding-inline-start: var(--fd-space-card-padding-x);
+    gap: var(--fd-space-card-section-gap);
     color: var(--fd-color-text-muted);
     overflow-wrap: anywhere;
 
@@ -62,7 +68,7 @@
 }
 
 .habit-path__progress {
-    height: var(--fd-space-sm);
+    height: var(--fd-space-card-section-gap);
     overflow: hidden;
     background: color-mix(in srgb, var(--fd-color-primary-500) 14%, var(--fd-bg-surface-raised));
     border-radius: var(--fd-radius-pill);
@@ -80,7 +86,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--fd-space-xs) var(--fd-space-md);
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-group-gap);
     justify-content: space-between;
     color: var(--fd-color-text-muted);
 
@@ -90,14 +96,15 @@
 }
 
 .habit-path__stats {
-    padding: var(--fd-space-md) var(--fd-space-lg);
+    padding-block: var(--fd-space-card-group-gap);
+    padding-inline: var(--fd-space-card-padding-x);
     border-top: var(--fd-border-muted);
     justify-content: flex-start;
 
     span {
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 
     fd-ui-icon {
@@ -107,11 +114,22 @@
 
 .habit-path__record {
     border-inline-start: var(--fd-border-muted);
-    padding-inline-start: var(--fd-space-md);
+    padding-inline-start: var(--fd-space-card-group-gap);
 }
 
 .habit-path__total {
     margin-inline-start: auto;
+}
+
+// Keep all three stats on one line as the diary total enters the layout.
+@container awards (610px < width <= 660px) {
+    .habit-path__stats {
+        column-gap: var(--fd-space-card-item-gap);
+    }
+
+    .habit-path__record {
+        padding-inline-start: var(--fd-space-card-item-gap);
+    }
 }
 
 @container awards (max-width: 610px) {
@@ -122,7 +140,7 @@
     }
 
     .habit-path__next {
-        padding: var(--fd-space-md) 0 var(--fd-space-md) var(--fd-space-md);
+        padding-block: var(--fd-space-card-group-gap);
         width: 65%;
         min-height: 150px;
 
@@ -132,10 +150,10 @@
     }
 
     .habit-path__stats {
-        padding: var(--fd-space-sm) var(--fd-space-md);
+        padding-block: var(--fd-space-card-section-gap);
         justify-content: space-between;
         font-size: var(--fd-text-caption-size);
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 
     .habit-path__record {
@@ -149,14 +167,14 @@
 
     .habit-path__remaining {
         font-size: var(--fd-text-caption-size);
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
     }
 }
 
 @media #{variables.$media-phone} {
     .habit-path__next {
         min-height: var(--fd-size-section-state-compact-min-height);
-        padding: var(--fd-space-card-inset-y) 0 var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+        padding-block: var(--fd-space-card-inset-y);
         gap: var(--fd-space-card-heading-gap);
     }
 
@@ -165,6 +183,6 @@
     }
 
     .habit-path__stats {
-        padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+        padding-block: var(--fd-space-card-inset-y);
     }
 }

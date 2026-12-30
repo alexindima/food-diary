@@ -280,18 +280,24 @@ export default {
             rules: cardSpacing(['--fd-size-icon-md'], true),
         },
         {
-            files: ['src/app/features/goals/**/*.scss', 'src/app/features/statistics/**/*.scss'],
+            files: ['src/app/features/gamification/**/*.scss', 'src/app/features/goals/**/*.scss', 'src/app/features/statistics/**/*.scss'],
             rules: cardSpacing([], true),
         },
         {
             // Only the page layouts and grids of peer cards use the outer gap.
             files: [
+                'src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.scss',
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
                 'src/app/features/statistics/pages/statistics.scss',
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // Position the loading placeholder over the trophy in the landscape illustration.
+            files: ['src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.scss'],
+            rules: cardSpacing(['--trophy-inline-end'], true),
         },
         {
             // The recalculation sheet adds the device safe area to its bottom padding.
