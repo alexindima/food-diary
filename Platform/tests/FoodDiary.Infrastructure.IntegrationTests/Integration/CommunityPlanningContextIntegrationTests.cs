@@ -1,6 +1,8 @@
 using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.RecipeCommunity.Infrastructure;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Entities;
+using FoodDiary.ReadModel.Composition.Products;
 using FoodDiary.Modules.MealPlanning.Infrastructure;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
@@ -29,6 +31,7 @@ using FoodDiary.Modules.MealPlanning.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
@@ -42,10 +45,51 @@ public sealed class CommunityPlanningContextIntegrationTests(PostgresDatabaseFix
         using var planning = new MealPlanningDbContext(new DbContextOptionsBuilder<MealPlanningDbContext>()
             .UseNpgsql("Host=localhost;Database=model_only").Options);
         Type[] socialTypes = [typeof(RecipeComment), typeof(RecipeLike)];
-        Type[] planningTypes = [typeof(MealPlan), typeof(MealPlanDay), typeof(MealPlanMeal), typeof(ShoppingList), typeof(ShoppingListItem), typeof(ShoppingListItemSource)];
+        Type[] planningTypes = [typeof(MealPlan), typeof(MealPlanDay), typeof(MealPlanMeal), typeof(MealPlanProduct),
+            typeof(ShoppingList), typeof(ShoppingListItem), typeof(ShoppingListItemSource)];
         Assert.Equal(socialTypes.OrderBy(type => type.Name, StringComparer.Ordinal), social.Model.GetEntityTypes().Select(type => type.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
         Assert.Equal(planningTypes.OrderBy(type => type.Name, StringComparer.Ordinal), planning.Model.GetEntityTypes().Select(type => type.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
         Assert.All(social.Model.GetEntityTypes().Concat(planning.Model.GetEntityTypes()), entity => Assert.Equal(entity.ClrType.Name + "s", entity.GetTableName()));
+    }
+
+    [RequiresDockerFact]
+    public async Task PlannedProduct_RoundTripsInItsUnitAndProtectsTheSourceUntilPlanDeletion() {
+        await using FoodDiaryDbContext central = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create($"product-owner-{Guid.NewGuid():N}@example.com", "hash");
+        var planner = User.Create($"planner-{Guid.NewGuid():N}@example.com", "hash");
+        var product = Product.Create(owner.Id, "Milk", MeasurementUnit.Ml, 100, 250, 65, 3, 2, 5, 0, 0, visibility: Visibility.Public);
+        central.AddRange(owner, planner, product);
+        await central.SaveChangesAsync();
+        central.ChangeTracker.Clear();
+
+        await using ServiceProvider provider = CreateProvider(central);
+        var plan = MealPlan.CreateForUser(planner.Id, "Week", description: null, DietType.Balanced, 7, targetCaloriesPerDay: null);
+        MealPlanProduct entry = plan.AddDay(1).AddProduct(MealType.Breakfast, product.Id, 125.5);
+        await provider.GetRequiredService<IMealPlanWriteRepository>().AddAsync(plan);
+        await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+
+        MealPlanProduct saved = await central.MealPlanProducts.AsNoTracking().SingleAsync(item => item.Id == entry.Id);
+        var usage = new ProductUsageQuery(central);
+        var retention = new ProductUserPurgeRetentionReadService(central);
+        int overviewUsage = (await new ProductOverviewReadService(central).GetByIdsWithUsageAsync([product.Id], owner.Id))[product.Id].UsageCount;
+        Assert.Multiple(
+            () => Assert.Equal(MealType.Breakfast, saved.MealType),
+            () => Assert.Equal(product.Id, saved.ProductId),
+            () => Assert.Equal(125.5, saved.Amount),
+            () => Assert.Null(saved.ProductSnapshot),
+            () => Assert.Equal(1, overviewUsage));
+        Assert.Equal(1, await usage.GetUsageCountAsync(product.Id, owner.Id, includePublic: false));
+        Assert.Equal(0, await usage.GetUsageCountAsync(product.Id, planner.Id, includePublic: false));
+        Assert.Contains(product.Id, await retention.GetRetainedProductIdsAsync(owner.Id, CancellationToken.None));
+        PostgresException blocked = await Assert.ThrowsAsync<PostgresException>(() =>
+            central.Products.Where(item => item.Id == product.Id).ExecuteDeleteAsync());
+        Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, blocked.SqlState);
+
+        await central.MealPlans.Where(item => item.Id == plan.Id).ExecuteDeleteAsync();
+        Assert.False(await central.MealPlanProducts.AnyAsync(item => item.Id == entry.Id));
+        Assert.Equal(0, await usage.GetUsageCountAsync(product.Id, owner.Id));
+        Assert.Empty(await retention.GetRetainedProductIdsAsync(owner.Id, CancellationToken.None));
+        Assert.Equal(1, await central.Products.Where(item => item.Id == product.Id).ExecuteDeleteAsync());
     }
 
     [RequiresDockerFact]

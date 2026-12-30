@@ -1,8 +1,10 @@
 <div class="meal-plans-list fd-compact-cards" fdPageContainer>
     <fd-page-header [title]="'MEAL_PLANS.TITLE' | translate">
+        <fd-ui-button fdPageHeaderPinned variant="primary" icon="add" (click)="createPlan()">
+            {{ 'MEAL_PLANS.RECIPE.CREATE' | translate }}
+        </fd-ui-button>
         @if (activeId(); as id) {
             <fd-ui-button
-                fdPageHeaderPinned
                 variant="primary"
                 fill="text"
                 icon="calendar_month"

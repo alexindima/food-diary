@@ -76,29 +76,45 @@ internal sealed class ShoppingListIngredientAggregation {
             }
 
             double amount = GeneratedShoppingQuantity.Scale(ingredient.Amount, servings, recipe.Servings);
-            if (!GeneratedShoppingQuantity.IsValidSource(amount)) {
-                return ShoppingListErrors.InvalidGeneratedQuantity;
+            if (AddMeasured(ingredient, amount, out Item item) is { } error) {
+                return error;
             }
-            var key = ShoppingListIngredientKey.From(ingredient);
-            if (!_measured.TryGetValue(key, out Item? item)) {
-                if (_items.Count >= ShoppingListInputLimits.ItemsMaxCount) {
-                    return ShoppingListInputLimits.TooManyItems;
-                }
-                item = new Item(ingredient);
-                _measured.Add(key, item);
-                _items.Add(item);
-            }
-            item.Total += amount;
-            if (!double.IsFinite(item.Total) ||
-                (ingredient.BaseUnit.HasValue && !GeneratedShoppingQuantity.IsValidItem(GeneratedShoppingQuantity.Round(item.Total)))) {
-                return ShoppingListErrors.InvalidGeneratedQuantity;
-            }
-
             if (source is { } origin) {
                 item.Sources.Add(new ShoppingListCreationSource(
                     origin.Day.MealPlanId, origin.Meal.Id, recipe.Id, recipe.Name, origin.Day.DayNumber, origin.Meal.MealType.ToString(),
                     GeneratedShoppingQuantity.Round(amount), ingredient.BaseUnit));
             }
+        }
+        return null;
+    }
+
+    public Error? AddProduct(MealPlanProductSnapshot product, double amount, CancellationToken cancellationToken) {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!_budget.TryReserve(1)) {
+            return MealPlanErrors.TooManyIngredientUses;
+        }
+        var ingredient = new MealPlanRecipeIngredientSnapshot(product.Id, amount, product.Name, product.Unit, product.Category);
+        return AddMeasured(ingredient, amount, out _);
+    }
+
+    private Error? AddMeasured(MealPlanRecipeIngredientSnapshot ingredient, double amount, out Item item) {
+        item = null!;
+        if (!GeneratedShoppingQuantity.IsValidSource(amount)) {
+            return ShoppingListErrors.InvalidGeneratedQuantity;
+        }
+        var key = ShoppingListIngredientKey.From(ingredient);
+        if (!_measured.TryGetValue(key, out item!)) {
+            if (_items.Count >= ShoppingListInputLimits.ItemsMaxCount) {
+                return ShoppingListInputLimits.TooManyItems;
+            }
+            item = new Item(ingredient);
+            _measured.Add(key, item);
+            _items.Add(item);
+        }
+        item.Total += amount;
+        if (!double.IsFinite(item.Total) ||
+            (ingredient.BaseUnit.HasValue && !GeneratedShoppingQuantity.IsValidItem(GeneratedShoppingQuantity.Round(item.Total)))) {
+            return ShoppingListErrors.InvalidGeneratedQuantity;
         }
         return null;
     }

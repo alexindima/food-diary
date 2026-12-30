@@ -100,6 +100,10 @@ export class MealPlansListPageComponent {
         this.facade.loadPlans(type);
     }
 
+    protected createPlan(): void {
+        void this.router.navigate(['/meal-plans', 'new']);
+    }
+
     protected openPlan(id: MealPlanId): void {
         void this.router.navigate(['/meal-plans', id], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
     }

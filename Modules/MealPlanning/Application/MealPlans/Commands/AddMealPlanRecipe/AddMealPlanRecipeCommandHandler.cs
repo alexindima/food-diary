@@ -92,6 +92,14 @@ public sealed class AddMealPlanRecipeCommandHandler(
                 return error;
             }
         }
+        foreach (MealPlanProduct item in plan.Days.SelectMany(day => day.Products)) {
+            if (item.ProductSnapshot is not { } product) {
+                return MealPlanErrors.PersonalPlanChanged;
+            }
+            if (ingredients.AddProduct(product, item.Amount, cancellationToken) is { } error) {
+                return error;
+            }
+        }
         return null;
     }
 }

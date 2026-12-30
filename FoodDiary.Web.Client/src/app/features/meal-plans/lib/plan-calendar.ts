@@ -1,8 +1,8 @@
 import { toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
 import { roundNutrient } from '../../../shared/lib/nutrition-form.utils';
 import { MS_PER_DAY } from '../../../shared/lib/time.constants';
-import type { MealPlan, MealPlanMeal } from '../models/meal-plan.data';
-import type { MealPlanDiaryEntry } from './meal-plan-diary.facade';
+import type { MealPlan, MealPlanMeal, MealPlanProduct } from '../models/meal-plan.data';
+import type { MealPlanDiaryEntry, MealPlanProductDiaryEntry } from './meal-plan-diary.facade';
 import { buildMealPlanDetailView, type MealPlanMealViewModel } from './meal-plan-view.mapper';
 
 export const DAYS_IN_WEEK = 7;
@@ -63,7 +63,7 @@ export function currentNumber(plan: MealPlan, today: string): number {
 }
 
 export type NutritionKey = 'calories' | 'proteins' | 'fats' | 'carbs';
-export function totalOf(meals: readonly MealPlanMeal[], key: NutritionKey): number | null {
+export function totalOf(meals: ReadonlyArray<Pick<MealPlanMeal, NutritionKey>>, key: NutritionKey): number | null {
     let sum = 0;
     for (const meal of meals) {
         const value = meal[key];
@@ -106,6 +106,21 @@ function changedPortion(meal: MealPlanMeal, entry: MealPlanDiaryEntry | null): L
     const changedEnergy = calories !== null && (typeof meal.calories !== 'number' || Math.round(calories) !== Math.round(meal.calories));
     return changedEnergy || entry.servings !== meal.servings ? { servings: entry.servings, calories } : null;
 }
+export type MenuProduct = MealPlanProduct & { mealTypeKey: string; unitKey: string; entry: MealPlanProductDiaryEntry | null };
+
+export function menuProducts(
+    products: MealPlanProduct[] = [],
+    date = '',
+    log?: ReadonlyMap<string, MealPlanProductDiaryEntry>,
+): MenuProduct[] {
+    return products.map(product => ({
+        ...product,
+        entry: log?.get(`${product.id}@${product.productId}@${date}`) ?? null,
+        mealTypeKey: `MEAL_PLANS.MEAL_TYPE.${product.mealType.toUpperCase()}`,
+        unitKey: `GENERAL.UNITS.${product.unit}`,
+    }));
+}
+
 export type MenuDay = {
     number: number;
     date: string;
@@ -115,6 +130,7 @@ export type MenuDay = {
     today: boolean;
     dayOfMonth: string;
     meals: MenuMeal[];
+    products?: MenuProduct[];
     count: number;
     fullyLogged: boolean;
     hasUnavailableMeals: boolean;
@@ -123,24 +139,40 @@ export type MenuDay = {
 
 function summarizeDay(
     meals: MenuMeal[],
+    products: MenuProduct[],
     hasUnavailableMeals: boolean,
 ): Pick<MenuDay, 'count' | 'fullyLogged' | 'hasUnavailableMeals' | 'calories'> {
-    const count = meals.filter(meal => meal.entry !== null).length;
+    const items = [...meals, ...products];
+    const count = items.filter(item => item.entry !== null).length;
     return {
         count,
-        fullyLogged: !hasUnavailableMeals && count > 0 && count === meals.length,
+        fullyLogged: !hasUnavailableMeals && count > 0 && count === items.length,
         hasUnavailableMeals,
-        calories: hasUnavailableMeals ? null : totalOf(meals, 'calories'),
+        calories: hasUnavailableMeals ? null : totalOf(items, 'calories'),
     };
 }
 
-export function menuDays(plan: MealPlan, today: string, language: string, entries: readonly MealPlanDiaryEntry[]): MenuDay[] {
+export function menuDays(
+    plan: MealPlan,
+    today: string,
+    language: string,
+    entries: ReadonlyArray<MealPlanDiaryEntry | MealPlanProductDiaryEntry>,
+): MenuDay[] {
     const mapped = buildMealPlanDetailView(plan);
-    const log = new Map(entries.map(e => [`${e.planMealId}@${e.date}`, e]));
+    const log = new Map<string, MealPlanDiaryEntry>();
+    const productLog = new Map<string, MealPlanProductDiaryEntry>();
+    for (const entry of entries) {
+        if ('planProductId' in entry) {
+            productLog.set(`${entry.planProductId}@${entry.productId}@${entry.date}`, entry);
+        } else {
+            log.set(`${entry.planMealId}@${entry.date}`, entry);
+        }
+    }
     return Array.from({ length: plan.durationDays }, (_, idx) => {
         const number = idx + 1;
         const date = plan.isActive === true && typeof plan.startDate === 'string' ? shiftDay(plan.startDate, idx) : '';
         const day = mapped?.days.find(candidate => candidate.dayNumber === number);
+        const products = menuProducts(day?.products, date, productLog);
         const meals = (day?.meals ?? []).map((meal, i) => {
             const entry = log.get(`${meal.id}@${date}`) ?? null;
             return {
@@ -160,7 +192,8 @@ export function menuDays(plan: MealPlan, today: string, language: string, entrie
             caption: dateCaption(date, language, { weekday: 'long', day: 'numeric', month: 'short' }),
             today: date === today,
             meals,
-            ...summarizeDay(meals, day?.hasUnavailableMeals === true),
+            products,
+            ...summarizeDay(meals, products, day === undefined || day.hasUnavailableMeals === true),
         };
     });
 }

@@ -8,10 +8,12 @@
  * Do not edit the class manually.
  */
 import { MealPlanMealHttpResponse } from './meal-plan-meal-http-response';
+import { MealPlanProductHttpResponse } from './meal-plan-product-http-response';
 
 export interface MealPlanDayHttpResponse {
     dayNumber?: number;
     hasUnavailableMeals?: boolean;
     id?: string;
     meals?: Array<MealPlanMealHttpResponse>;
+    products?: Array<MealPlanProductHttpResponse>;
 }

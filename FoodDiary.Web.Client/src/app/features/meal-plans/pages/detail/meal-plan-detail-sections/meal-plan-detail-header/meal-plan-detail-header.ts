@@ -31,6 +31,7 @@ export class MealPlanDetailHeaderComponent {
     public readonly current = input<number | null>(null);
     public readonly total = input(0);
     public readonly saved = input(false);
+    public readonly createPlan = output();
     public readonly editDates = output();
     public readonly finishPlan = output();
     public readonly plan = input.required<MealPlanDetailHeaderViewModel>();

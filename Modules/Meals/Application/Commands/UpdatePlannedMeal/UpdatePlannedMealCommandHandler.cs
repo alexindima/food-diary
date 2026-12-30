@@ -36,7 +36,7 @@ public sealed class UpdatePlannedMealCommandHandler(
         if (meal is null) {
             return Result.Failure<PlannedMealEntry>(MealErrors.NotFound(command.MealId));
         }
-        if (meal.SourcePlanMealId is null || meal.Items.Count != 1 || meal.AiSessions.Count != 0 ||
+        if (meal.SourcePlanMealId is null || meal.Items.Count != 1 || !meal.Items.Single().IsRecipe || meal.AiSessions.Count != 0 ||
             !meal.IsNutritionAutoCalculated || !string.Equals(command.ExpectedRevision, meal.GetEditRevision(), StringComparison.Ordinal)) {
             return Result.Failure<PlannedMealEntry>(MealErrors.Changed());
         }

@@ -18,4 +18,5 @@ public sealed partial class FoodDiaryDbContext {
     public DbSet<MealPlan> MealPlans => Set<MealPlan>();
     public DbSet<MealPlanDay> MealPlanDays => Set<MealPlanDay>();
     public DbSet<MealPlanMeal> MealPlanMeals => Set<MealPlanMeal>();
+    public DbSet<MealPlanProduct> MealPlanProducts => Set<MealPlanProduct>();
 }

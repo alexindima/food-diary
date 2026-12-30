@@ -4,7 +4,9 @@ namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Requests;
 
 public sealed record CreatePersonalMealPlanHttpRequest(
     [Required, MaxLength(256)] string Name,
-    [Required, MinLength(1), MaxLength(28)] IReadOnlyList<PersonalPlanMealHttpRequest> Meals) {
+    [Required, MaxLength(28)] IReadOnlyList<PersonalPlanMealHttpRequest> Meals) {
+    [MaxLength(280)]
+    public IReadOnlyList<PersonalPlanProductHttpRequest>? Products { get; init; }
     [MaxLength(64)]
     public string? ExpectedRevision { get; init; }
 }

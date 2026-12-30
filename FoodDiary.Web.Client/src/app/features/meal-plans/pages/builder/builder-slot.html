@@ -1,0 +1,68 @@
+<fd-ui-card>
+    <section class="fd-stack fd-gap-sm" [attr.aria-label]="slot().label | translate">
+        <div class="fd-row fd-align-center fd-justify-between fd-gap-sm">
+            <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-xs">
+                <fd-ui-icon [name]="slot().icon" />{{ slot().label | translate }}
+            </h3>
+            <span class="fd-ui-caption-strong" [hidden]="slot().items.length === 0"
+                >{{ (slot().calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+            >
+        </div>
+        @for (item of slot().items; track item.key) {
+            @if (vm.fields[item.index]; as field) {
+                <div class="entry fd-grid fd-align-center fd-gap-xs">
+                    <div class="fd-stack fd-gap-xxs">
+                        <strong class="fd-ui-body-sm">{{ item.name }}</strong>
+                        <span class="fd-ui-caption fd-ui-text-muted"
+                            >{{ (item.nutrition.calories | localizedNumber: language() : 0 : 1) || '—' }}
+                            {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+                        >
+                    </div>
+                    <fd-ui-input
+                        type="number"
+                        [formField]="field.amount"
+                        [minimum]="item.product ? 0 : 1"
+                        [maximum]="item.product ? maxAmount : maxServings"
+                        [step]="item.product ? 'any' : 1"
+                        [selectOnFocus]="true"
+                        [label]="item.unit | translate"
+                        [ariaLabel]="`${item.name}, ${(item.unit | translate)}`"
+                        [error]="
+                            item.invalid
+                                ? ((item.product ? 'MEAL_PLANS.BUILDER.BAD_AMOUNT' : 'MEAL_PLANS.BUILDER.BAD_SERVINGS') | translate)
+                                : null
+                        "
+                    />
+                    <fd-ui-button
+                        size="sm"
+                        fill="text"
+                        variant="secondary"
+                        icon="close"
+                        [ariaLabel]="'MEAL_PLANS.BUILDER.REMOVE' | translate: { name: item.name }"
+                        (click)="vm.remove(item.index)"
+                    />
+                </div>
+            }
+        }
+        <div class="fd-row fd-gap-xs fd-wrap">
+            <fd-ui-button
+                size="sm"
+                variant="secondary"
+                fill="outline"
+                icon="add"
+                [disabled]="slot().productCount >= maxProducts"
+                [disabledReason]="'MEAL_PLANS.BUILDER.PRODUCT_LIMIT' | translate"
+                (click)="vm.pickAsync(slot().type, 'Product')"
+                >{{ 'MEAL_PLANS.BUILDER.PRODUCT' | translate }}</fd-ui-button
+            >
+            <fd-ui-button
+                size="sm"
+                variant="secondary"
+                fill="outline"
+                [icon]="slot().hasRecipe ? 'swap_horiz' : 'add'"
+                (click)="vm.pickAsync(slot().type, 'Recipe')"
+                >{{ (slot().hasRecipe ? 'MEAL_PLANS.BUILDER.REPLACE' : 'MEAL_PLANS.BUILDER.RECIPE') | translate }}</fd-ui-button
+            >
+        </div>
+    </section>
+</fd-ui-card>

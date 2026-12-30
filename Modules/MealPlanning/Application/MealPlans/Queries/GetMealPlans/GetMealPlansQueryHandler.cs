@@ -18,7 +18,7 @@ public sealed class GetMealPlansQueryHandler(
     ICurrentUserAccessService currentUserAccessService,
     IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetMealPlansQuery, Result<PagedResponse<MealPlanSummaryModel>>> {
-    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 3);
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 5);
 
     public async Task<Result<PagedResponse<MealPlanSummaryModel>>> Handle(
         GetMealPlansQuery query,

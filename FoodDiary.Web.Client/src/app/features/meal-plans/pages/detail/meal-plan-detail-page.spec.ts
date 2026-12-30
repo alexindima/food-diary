@@ -16,6 +16,7 @@ const TEST_PLAN_DURATION_DAYS = 7;
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealPlanFacade } from '../../lib/meal-plan.facade';
 import type { MealPlan } from '../../models/meal-plan.data';
@@ -112,6 +113,49 @@ describe('Meal plan schedule and shopping navigation', () => {
         component['shopping']();
         closed.next('');
         expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/shopping-lists']);
+    });
+});
+
+describe('Meal plan product diary access', () => {
+    it.each(['editable', 'noRevision', 'unavailable'])('opens a scheduled product in %s mode and refreshes its diary source', state => {
+        const sample = createMealPlan();
+        const product = {
+            id: entityId<'meal-plan-product'>('planned'),
+            productId: entityId<'product'>('rice'),
+            name: 'Rice',
+            mealType: plannedMealTypeFromStored('Lunch'),
+            unit: MeasurementUnit.G,
+            amount: 200,
+            baseAmount: 100,
+            measurementRevision: state === 'noRevision' ? undefined : 0,
+        };
+        const plan = {
+            ...sample,
+            isCurated: false,
+            isActive: true,
+            startDate: '2099-12-31',
+            days: [{ ...requiredItem(sample.days, 0), meals: [], products: [product] }],
+        };
+        const facade = createFacadeStub(plan);
+        const closed = new Subject<string>();
+        if (state === 'unavailable') {
+            facade.productDiary.mockReturnValue(throwError(() => new Error('offline')));
+        }
+        const component = createComponent(facade, plan.id, createRouterStub(), closed);
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        TestBed.tick();
+        const day = component['menu'].day();
+        const item = requiredItem(day?.products, 0);
+        component['productEntry'](item);
+        component['productEntry'](item);
+        expect(open).toHaveBeenCalledOnce();
+        expect(requiredItem(open.mock.calls, 0)[1]).toMatchObject({
+            data: { product: item, date: plan.startDate, caption: day?.caption, readonly: state !== 'editable' },
+        });
+        closed.next(state === 'editable' ? 'reloadDiary' : 'reloadPlan');
+        TestBed.tick();
+        expect(facade.productDiary).toHaveBeenCalledTimes(state === 'editable' ? 2 : 1);
+        expect(facade.retryPlan).toHaveBeenCalledTimes(state === 'editable' ? 0 : 1);
     });
 });
 
@@ -298,6 +342,7 @@ describe('MealPlanDetailPageComponent', () => {
 type FacadeStub = Pick<MealPlanFacade, 'actionErrorKey' | 'addingMealId' | 'hasDetailLoadError' | 'hasMealDraft'> & {
     addMealToDiary: ReturnType<typeof vi.fn>;
     diary: ReturnType<typeof vi.fn<MealPlanDiaryFacade['list']>>;
+    productDiary: ReturnType<typeof vi.fn<MealPlanDiaryFacade['listProducts']>>;
     pendingAction: ReturnType<typeof signal<'adopt' | 'delete' | null>>;
     deletePlan: ReturnType<typeof vi.fn<(id: string, onSuccess: () => void) => void>>;
     selectedPlan: ReturnType<typeof signal<MealPlan | null>>;
@@ -330,7 +375,7 @@ function createComponent<Result = boolean>(
             providers: [
                 PlanMenuFacade,
                 { provide: UserService, useValue: { user: signal(null) } },
-                { provide: MealPlanDiaryFacade, useValue: { list: facade.diary } },
+                { provide: MealPlanDiaryFacade, useValue: { list: facade.diary, listProducts: facade.productDiary } },
                 { provide: MealPlanFacade, useValue: facade },
             ],
         },
@@ -355,6 +400,7 @@ function createFacadeStub(plan: MealPlan | null): FacadeStub {
     return {
         addMealToDiary: vi.fn(),
         diary: vi.fn<MealPlanDiaryFacade['list']>().mockReturnValue(of([])),
+        productDiary: vi.fn<MealPlanDiaryFacade['listProducts']>().mockReturnValue(of([])),
         pendingAction: signal(null),
         deletePlan: vi.fn(),
         selectedPlan: signal(plan),

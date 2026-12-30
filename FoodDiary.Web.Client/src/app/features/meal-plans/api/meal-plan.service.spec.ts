@@ -37,6 +37,41 @@ afterEach(() => {
 });
 
 describe('MealPlanService revision handling', () => {
+    it('sends a products-only week through preview and decodes its original unit on reopen', async () => {
+        const item = { day: 2, mealType: 'Lunch', productId: 'milk', amount: 150, expectedUnit: 'ML', expectedRevision: 3 };
+        const draft = { name: 'Lunch', meals: [], products: [item] };
+        const milk = {
+            id: 'serving',
+            mealType: 'Lunch',
+            productId: 'milk',
+            name: 'Milk',
+            unit: 'Ml',
+            amount: 150,
+            calories: 90,
+            measurementRevision: 3,
+            baseAmount: 100,
+            caloriesPerBase: 60,
+            fatsPerBase: 0,
+            carbsPerBase: null,
+        };
+        const plan = {
+            ...createMealPlan(),
+            isCurated: false,
+            revision: 'b'.repeat(REVISION_LENGTH),
+            days: [{ id: 'day', dayNumber: 2, meals: [], products: [milk] }],
+        };
+        const preview = firstValueFrom(service.previewPersonal(draft));
+        const request = httpMock.expectOne(`${environment.apiUrls.mealPlans}/preview`);
+        expect(request.request.body).toEqual(draft);
+        request.flush({ plan, ingredients: [] });
+        const reviewed = await preview;
+        expect(reviewed.plan.days[0]?.products).toEqual([{ ...milk, unit: 'ML' }]);
+        const reopened = firstValueFrom(service.getById(PLAN_ID));
+        httpMock.expectOne(PLAN_URL).flush(plan);
+        const saved = await reopened;
+        expect(saved.days[0]?.products?.[0]).toMatchObject({ ...milk, unit: 'ML' });
+    });
+
     it('preserves errors from the preview and confirmation steps', async () => {
         const draft = { name: 'Soup', meals: [{ day: 1, mealType: 'Lunch', recipeId: 'soup', servings: 1 }] };
         const preview = firstValueFrom(service.previewPersonal(draft));

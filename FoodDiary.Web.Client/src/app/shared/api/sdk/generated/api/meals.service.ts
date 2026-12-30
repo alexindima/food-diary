@@ -20,6 +20,8 @@ import { CreateMealHttpRequest } from '../model/create-meal-http-request';
 
 import { CreatePlannedMealHttpRequest } from '../model/create-planned-meal-http-request';
 
+import { CreatePlannedProductHttpRequest } from '../model/create-planned-product-http-request';
+
 import { MealHttpResponse } from '../model/meal-http-response';
 
 import { MealHttpResponsePagedHttpResponse } from '../model/meal-http-response-paged-http-response';
@@ -27,6 +29,8 @@ import { MealHttpResponsePagedHttpResponse } from '../model/meal-http-response-p
 import { MealOverviewHttpResponse } from '../model/meal-overview-http-response';
 
 import { PlannedMealHttpResponse } from '../model/planned-meal-http-response';
+
+import { PlannedProductHttpResponse } from '../model/planned-product-http-response';
 
 import { RecognizedMealCreationHttpResponse } from '../model/recognized-meal-creation-http-response';
 
@@ -37,6 +41,8 @@ import { RepeatMealHttpRequest } from '../model/repeat-meal-http-request';
 import { UpdateMealHttpRequest } from '../model/update-meal-http-request';
 
 import { UpdatePlannedMealHttpRequest } from '../model/update-planned-meal-http-request';
+
+import { UpdatePlannedProductHttpRequest } from '../model/update-planned-product-http-request';
 
 import { BaseService } from '../api.base.service';
 import { Configuration } from '../configuration';
@@ -96,6 +102,13 @@ export interface GetMealsPlannedRequestParams {
     limit?: number;
 }
 
+export interface GetMealsPlannedProductsRequestParams {
+    version: string;
+    date?: string;
+    toDate?: string;
+    limit?: number;
+}
+
 export interface PatchMealsByIdRequestParams {
     id: string;
     expectedRevision: string;
@@ -108,6 +121,13 @@ export interface PatchMealsPlannedByIdRequestParams {
     expectedRevision: string;
     version: string;
     updatePlannedMealHttpRequest?: UpdatePlannedMealHttpRequest;
+}
+
+export interface PatchMealsPlannedProductsByIdRequestParams {
+    id: string;
+    expectedRevision: string;
+    version: string;
+    updatePlannedProductHttpRequest?: UpdatePlannedProductHttpRequest;
 }
 
 export interface PostMealsRequestParams {
@@ -130,6 +150,13 @@ export interface PostMealsPlannedRequestParams {
     /** Deduplicates retries of this POST request for 24 hours. */
     idempotencyKey?: string;
     createPlannedMealHttpRequest?: CreatePlannedMealHttpRequest;
+}
+
+export interface PostMealsPlannedProductsRequestParams {
+    version: string;
+    /** Deduplicates retries of this POST request for 24 hours. */
+    idempotencyKey?: string;
+    createPlannedProductHttpRequest?: CreatePlannedProductHttpRequest;
 }
 
 export interface PostMealsRecognitionsByOperationIdUndoRequestParams {
@@ -778,6 +805,95 @@ export class MealsSdk extends BaseService {
     }
 
     /**
+     * @endpoint get /api/v{version}/meals/planned/products
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getMealsPlannedProducts(
+        requestParameters: GetMealsPlannedProductsRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<Array<PlannedProductHttpResponse>>;
+    public getMealsPlannedProducts(
+        requestParameters: GetMealsPlannedProductsRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<Array<PlannedProductHttpResponse>>>;
+    public getMealsPlannedProducts(
+        requestParameters: GetMealsPlannedProductsRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<Array<PlannedProductHttpResponse>>>;
+    public getMealsPlannedProducts(
+        requestParameters: GetMealsPlannedProductsRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling getMealsPlannedProducts.');
+        }
+        const date = requestParameters?.date;
+        const toDate = requestParameters?.toDate;
+        const limit = requestParameters?.limit;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Date', <any>date, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ToDate', <any>toDate, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/meals/planned/products`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<PlannedProductHttpResponse>>('get', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
      * @endpoint patch /api/v{version}/meals/{id}
      * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -977,6 +1093,111 @@ export class MealsSdk extends BaseService {
         return this.httpClient.request<PlannedMealHttpResponse>('patch', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: updatePlannedMealHttpRequest,
+            params: localVarQueryParameters.toHttpParams(),
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint patch /api/v{version}/meals/planned/products/{id}
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public patchMealsPlannedProductsById(
+        requestParameters: PatchMealsPlannedProductsByIdRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<PlannedProductHttpResponse>;
+    public patchMealsPlannedProductsById(
+        requestParameters: PatchMealsPlannedProductsByIdRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<PlannedProductHttpResponse>>;
+    public patchMealsPlannedProductsById(
+        requestParameters: PatchMealsPlannedProductsByIdRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<PlannedProductHttpResponse>>;
+    public patchMealsPlannedProductsById(
+        requestParameters: PatchMealsPlannedProductsByIdRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling patchMealsPlannedProductsById.');
+        }
+        const expectedRevision = requestParameters?.expectedRevision;
+        if (expectedRevision === null || expectedRevision === undefined) {
+            throw new Error('Required parameter expectedRevision was null or undefined when calling patchMealsPlannedProductsById.');
+        }
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling patchMealsPlannedProductsById.');
+        }
+        const updatePlannedProductHttpRequest = requestParameters?.updatePlannedProductHttpRequest;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'expectedRevision',
+            <any>expectedRevision,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = ['application/*+json', 'application/json', 'text/json'];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/meals/planned/products/${this.configuration.encodeParam({ name: 'id', value: id, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: 'uuid' })}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<PlannedProductHttpResponse>('patch', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            body: updatePlannedProductHttpRequest,
             params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
@@ -1252,6 +1473,96 @@ export class MealsSdk extends BaseService {
         return this.httpClient.request<PlannedMealHttpResponse>('post', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             body: createPlannedMealHttpRequest,
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint post /api/v{version}/meals/planned/products
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public postMealsPlannedProducts(
+        requestParameters: PostMealsPlannedProductsRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<PlannedProductHttpResponse>;
+    public postMealsPlannedProducts(
+        requestParameters: PostMealsPlannedProductsRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<PlannedProductHttpResponse>>;
+    public postMealsPlannedProducts(
+        requestParameters: PostMealsPlannedProductsRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<PlannedProductHttpResponse>>;
+    public postMealsPlannedProducts(
+        requestParameters: PostMealsPlannedProductsRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling postMealsPlannedProducts.');
+        }
+        const idempotencyKey = requestParameters?.idempotencyKey;
+        const createPlannedProductHttpRequest = requestParameters?.createPlannedProductHttpRequest;
+
+        let localVarHeaders = this.defaultHeaders;
+        if (idempotencyKey !== undefined && idempotencyKey !== null) {
+            localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
+        }
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = ['application/*+json', 'application/json', 'text/json'];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/meals/planned/products`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<PlannedProductHttpResponse>('post', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            body: createPlannedProductHttpRequest,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

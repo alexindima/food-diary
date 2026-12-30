@@ -9,6 +9,7 @@ public sealed record MealPlanSummaryHttpResponse(
     double? TargetCaloriesPerDay,
     bool IsCurated,
     int TotalRecipes) {
+    public int TotalProducts { get; init; }
     public Guid? SourcePlanId { get; init; }
     public Guid? SavedPlanId { get; init; }
     public DateOnly? StartDate { get; init; }

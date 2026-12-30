@@ -1,4 +1,9 @@
 @for (day of displayed(); track day.number) {
+    @let diaryReady = !blocked() && !error();
+    @let total = day.meals.length + day.products.length;
+    @let draftBlocked = addingMealId() !== null || hasMealDraft();
+    @let diaryReason = error() ? 'MEAL_PLANS.UI.DIARY_ERROR' : 'DISABLED_HINTS.OPERATION_BUSY';
+    @let draftReason = hasMealDraft() ? 'MEAL_PLANS.FINISH_DRAFT' : 'DISABLED_HINTS.OPERATION_BUSY';
     <fd-ui-card>
         <div class="head">
             <h3 class="fd-ui-section-title">
@@ -8,17 +13,14 @@
                         : day.caption || ('MEAL_PLANS.DAY' | translate: { number: day.number })
                 }}
             </h3>
-            @if (error()) {
-                <fd-ui-button size="sm" icon="refresh" variant="secondary" fill="text" (click)="retry.emit()">{{
-                    'MEAL_PLANS.RETRY' | translate
-                }}</fd-ui-button>
-            } @else {
-                <span class="progress fd-ui-caption" [hidden]="!day.date || blocked() || day.hasUnavailableMeals"
-                    ><fd-ui-icon name="done_all" size="sm" [hidden]="!day.fullyLogged" />{{
-                        'MEAL_PLANS.UI.LOGGED' | translate: { count: day.count, total: day.meals.length }
-                    }}</span
-                >
-            }
+            <fd-ui-button size="sm" icon="refresh" variant="secondary" fill="text" [hidden]="!error()" (click)="retry.emit()">{{
+                'MEAL_PLANS.RETRY' | translate
+            }}</fd-ui-button>
+            <span class="progress fd-ui-caption" [hidden]="!diaryReady || !day.date || day.hasUnavailableMeals || !total"
+                ><fd-ui-icon name="done_all" size="sm" [hidden]="!day.fullyLogged" />{{
+                    'MEAL_PLANS.UI.LOGGED' | translate: { count: day.count, total }
+                }}</span
+            >
         </div>
         <p role="status" class="fd-ui-caption" [hidden]="!error()">{{ 'MEAL_PLANS.UI.DIARY_ERROR' | translate }}</p>
         <p class="fd-ui-caption" [hidden]="!day.hasUnavailableMeals">{{ 'MEAL_PLANS.UI.UNAVAILABLE_MEALS' | translate }}</p>
@@ -54,34 +56,77 @@
                         }
                     </span>
                 </button>
-                @if (day.date) {
-                    <fd-ui-button
-                        appearance="card-action"
-                        variant="secondary"
-                        size="sm"
-                        [class.done]="!!meal.entry"
-                        [icon]="meal.entry ? 'check' : 'add'"
-                        [ariaLabel]="`${((meal.entry ? 'MEAL_PLANS.UI.EDIT_ENTRY' : 'MEAL_PLANS.ADD_TO_DIARY') | translate)} ${meal.recipeName || ''}`"
-                        [disabled]="blocked() || error()"
-                        [disabledReason]="(error() ? 'MEAL_PLANS.UI.DIARY_ERROR' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
-                        (click)="openMeal.emit(meal)"
-                    />
-                } @else {
-                    <fd-ui-button
-                        appearance="card-action"
-                        variant="secondary"
-                        size="sm"
-                        icon="add"
-                        [loading]="addingMealId() === meal.id"
-                        [disabled]="addingMealId() !== null || hasMealDraft()"
-                        [disabledReason]="(hasMealDraft() ? 'MEAL_PLANS.FINISH_DRAFT' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
-                        (click)="addMeal.emit(meal)"
-                        ><span class="assist">{{ 'MEAL_PLANS.ADD_TO_DIARY' | translate }}</span></fd-ui-button
-                    >
-                }
+                @let action = (meal.entry ? 'MEAL_PLANS.UI.EDIT_ENTRY' : 'MEAL_PLANS.ADD_TO_DIARY') | translate;
+                <fd-ui-button
+                    appearance="card-action"
+                    variant="secondary"
+                    size="sm"
+                    [class.done]="!!meal.entry"
+                    [icon]="meal.entry ? 'check' : 'add'"
+                    [ariaLabel]="`${action} ${meal.recipeName || ''}`"
+                    [loading]="!day.date && addingMealId() === meal.id"
+                    [disabled]="day.date ? !diaryReady : draftBlocked"
+                    [disabledReason]="(day.date ? diaryReason : draftReason) | translate"
+                    (click)="day.date ? openMeal.emit(meal) : addMeal.emit(meal)"
+                    ><span class="assist">{{ action }}</span></fd-ui-button
+                >
             </div>
         } @empty {
-            <p class="fd-ui-caption" [hidden]="day.hasUnavailableMeals">{{ 'MEAL_PLANS.UI.EMPTY' | translate }}</p>
+            <p class="fd-ui-caption" [hidden]="day.hasUnavailableMeals || !!day.products.length">
+                {{ 'MEAL_PLANS.UI.EMPTY' | translate }}
+            </p>
+        }
+        @for (row of day.products; track row.product.id) {
+            @let product = row.product;
+            @let portion = `${(product.amount | localizedNumber: language() : 0 : 6)} ${(product.unitKey | translate)}`;
+            @let kcal = 'GENERAL.UNITS.KCAL' | translate;
+            @let energy = `${(product.calories | localizedNumber: language()) || '—'} ${kcal}`;
+            <div class="meal-plan-meal">
+                @if (day.date) {
+                    <button class="product" type="button" [disabled]="blocked()" (click)="openProduct.emit(product)">
+                        <span class="info">
+                            <span class="type fd-ui-caption">
+                                {{ product.mealTypeKey | translate }}<span [hidden]="!!row.comparison"> · {{ portion }}</span>
+                            </span>
+                            <strong>{{ product.name }}</strong>
+                            <span class="comparison fd-ui-caption" [hidden]="!row.comparison">
+                                <span>{{ 'MEAL_PLANS.UI.PLANNED' | translate }} · {{ portion }}</span>
+                                <span class="kcal">{{ energy }}</span>
+                                <span class="logged">{{
+                                    'MEAL_PLANS.UI.ACTUAL_AMOUNT'
+                                        | translate
+                                            : {
+                                                  amount: row.comparison?.amount | localizedNumber: language() : 0 : 6,
+                                                  unit: row.comparison?.unitKey ?? product.unitKey | translate,
+                                              }
+                                }}</span>
+                                <span class="kcal logged fd-ui-caption-strong">
+                                    {{ (row.comparison?.calories | localizedNumber: language()) || '—' }} {{ kcal }}
+                                </span>
+                            </span>
+                        </span>
+                        <span class="energy fd-ui-caption-strong" [hidden]="!!row.comparison">{{ energy }}</span>
+                    </button>
+                } @else {
+                    <div class="info">
+                        <span class="type fd-ui-caption">{{ product.mealTypeKey | translate }} · {{ portion }}</span>
+                        <strong>{{ product.name }}</strong>
+                    </div>
+                    <span class="energy fd-ui-caption-strong">{{ energy }}</span>
+                }
+                <fd-ui-button
+                    appearance="card-action"
+                    variant="secondary"
+                    size="sm"
+                    [class.done]="!!product.entry"
+                    [icon]="product.entry ? 'check' : 'add'"
+                    [ariaLabel]="`${((product.entry ? 'MEAL_PLANS.UI.EDIT_ENTRY' : 'MEAL_PLANS.ADD_TO_DIARY') | translate)} ${product.name}`"
+                    [loading]="!day.date && addingMealId() === product.id"
+                    [disabled]="day.date ? !diaryReady : blocked() || draftBlocked"
+                    [disabledReason]="(day.date ? diaryReason : draftReason) | translate"
+                    (click)="day.date ? openProduct.emit(product) : addProduct.emit(product)"
+                />
+            </div>
         }
         <fd-ui-button
             size="sm"

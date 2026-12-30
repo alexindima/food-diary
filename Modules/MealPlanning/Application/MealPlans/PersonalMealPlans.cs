@@ -18,12 +18,19 @@ internal static class PersonalMealPlans {
             return Result.Failure<MealPlan>(MealPlanErrors.NotFound(id.Value));
         }
 
-        // Adoption omits hidden recipes. Check the original first so no partial copy or schedule can be saved.
+        // Personal drafts preserve free days. Catalog plans and their copies must still cover every day.
+        bool personalWeek = saved is { SourcePlanId: null, IsCurated: false, DurationDays: PersonalPlanDraft.Days }
+            && saved.UserId == owner;
         if (plan.Days.Count != plan.DurationDays
-            || plan.Days.Any(day => day.Meals.Count == 0 || day.Meals.Any(meal => meal.RecipeSnapshot is null))) {
+            || plan.Days.All(IsEmpty)
+            || plan.Days.Any(day => (!personalWeek && IsEmpty(day))
+                || day.Meals.Any(meal => meal.RecipeSnapshot is null)
+                || day.Products.Any(item => item.ProductSnapshot is null))) {
             return Result.Failure<MealPlan>(MealPlanErrors.RecipeUnavailable);
         }
 
         return Result.Success(saved ?? await repository.AddAsync(plan.Adopt(owner), cancellationToken));
     }
+
+    private static bool IsEmpty(MealPlanDay day) => day.Meals.Count == 0 && day.Products.Count == 0;
 }

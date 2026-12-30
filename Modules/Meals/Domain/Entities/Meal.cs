@@ -20,7 +20,7 @@ public sealed class Meal : AggregateRoot<MealId> {
 
     public UserId UserId { get; private set; }
     public DateTime Date { get; private set; }
-    // Historical attribution only. Removing or rescheduling a plan must never remove a diary entry.
+    // Historical recipe or product row id. Removing or rescheduling a plan must never remove a diary entry.
     public Guid? SourcePlanMealId { get; private set; }
     public DateOnly? SourcePlanDate { get; private set; }
     public MealType? MealType { get; private set; }
@@ -84,12 +84,21 @@ public sealed class Meal : AggregateRoot<MealId> {
 
     public void AttributeToPlan(Guid planMealId, DateOnly day) {
         if (planMealId == Guid.Empty || day == default || SourcePlanMealId.HasValue ||
-            _items.Count != 1 || !_items[0].RecipeId.HasValue || _aiSessions.Count != 0) {
-            throw new InvalidOperationException("A plan entry requires one recipe and a specific plan day.");
+            _items.Count != 1 || (!_items[0].IsRecipe && !_items[0].IsProduct) || _aiSessions.Count != 0) {
+            throw new InvalidOperationException("A plan entry requires one recipe or product and a specific plan day.");
         }
 
         SourcePlanMealId = planMealId;
         SourcePlanDate = day;
+    }
+
+    public void UpdatePlannedProductQuantity(ProductUnitQuantity amount) {
+        if (SourcePlanMealId is null || _items.Count != 1 || !_items[0].IsProduct) {
+            throw new InvalidOperationException("Only a linked product can be corrected from the plan.");
+        }
+
+        // A correction of 0.000001 is meaningful in the plan editor.
+        _items[0].ApplyProductQuantity(amount, exact: true);
     }
 
     private void DetachPlan() {

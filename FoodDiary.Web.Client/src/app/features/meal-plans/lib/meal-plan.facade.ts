@@ -2,14 +2,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { finalize, type Observable, of, Subject, takeUntil } from 'rxjs';
+import { defer, finalize, type Observable, of, Subject, take, takeUntil } from 'rxjs';
 
+import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import { normalizeMealType } from '../../../shared/lib/meal-type.util';
-import type { MealPlanId, MealPlanMealId } from '../../../shared/models/semantics/entity-id';
+import type { MealPlanId } from '../../../shared/models/semantics/entity-id';
+import { MAXIMUM_CONSUMED_QUANTITY } from '../../../shared/models/semantics/meal-quantity';
 import { QuickMealService } from '../../meals/contracts/quick-meal';
+import { PRODUCT_LOOKUP } from '../../products/contracts/product-lookup';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanService } from '../api/meal-plan.service';
-import type { MealPlan, MealPlanMeal } from '../models/meal-plan.data';
+import type { MealPlan, MealPlanMeal, MealPlanProduct } from '../models/meal-plan.data';
 import { mealPlanErrorKey } from './meal-plan-errors';
 
 @Injectable()
@@ -17,9 +20,11 @@ export class MealPlanFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly service = inject(MealPlanService);
     private readonly recipeLookup = inject(RECIPE_LOOKUP);
+    private readonly productLookup = inject(PRODUCT_LOOKUP);
+    private readonly session = inject(SessionEventsService);
     private readonly quickMeal = inject(QuickMealService);
     public readonly hasMealDraft = this.quickMeal.hasItems;
-    public readonly addingMealId = signal<MealPlanMealId | null>(null);
+    public readonly addingMealId = signal<MealPlanMeal['id'] | MealPlanProduct['id'] | null>(null);
     private readonly selectedPlanId = signal<MealPlanId | null>(null);
     private readonly selectionChanged = new Subject<void>();
 
@@ -68,31 +73,74 @@ export class MealPlanFacade {
     }
 
     public addMealToDiary(meal: MealPlanMeal): void {
+        this.prepareDraft(
+            meal.id,
+            () => this.recipeLookup.getById(meal.recipeId),
+            'MEAL_PLANS.ERROR_ADD_MEAL',
+            recipe => {
+                this.quickMeal.addRecipe(recipe, meal.servings);
+                this.quickMeal.updateDetails({ mealType: normalizeMealType(meal.mealType) ?? 'OTHER' });
+            },
+        );
+    }
+
+    public addProductToDiary(item: MealPlanProduct, date: string): void {
+        this.prepareDraft(
+            item.id,
+            () => this.productLookup(item.productId),
+            'MEAL_PLANS.UI.RECIPE_UNAVAILABLE',
+            product => {
+                if (
+                    product.id !== item.productId ||
+                    product.baseUnit !== item.unit ||
+                    !Number.isFinite(item.amount) ||
+                    item.amount <= 0 ||
+                    item.amount > MAXIMUM_CONSUMED_QUANTITY
+                ) {
+                    this.actionErrorKey.set('NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
+                    return;
+                }
+                this.quickMeal.addProduct(product, item.amount);
+                this.quickMeal.updateDetails({
+                    mealType: normalizeMealType(item.mealType) ?? 'OTHER',
+                    ...(date.length > 0 ? { date } : {}),
+                });
+            },
+        );
+    }
+
+    private prepareDraft<T extends object>(
+        id: MealPlanMeal['id'] | MealPlanProduct['id'],
+        lookup: () => Observable<T | null>,
+        unavailable: string,
+        add: (item: T) => void,
+    ): void {
         if (this.addingMealId() !== null || this.hasMealDraft()) {
             return;
         }
-        this.addingMealId.set(meal.id);
+        this.addingMealId.set(id);
         this.actionErrorKey.set(null);
-        this.recipeLookup
-            .getById(meal.recipeId)
+        defer(lookup)
             .pipe(
+                take(1),
                 takeUntil(this.selectionChanged),
+                takeUntil(this.session.sessionEnded$),
+                takeUntil(this.session.authenticated$),
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
                     this.addingMealId.set(null);
                 }),
             )
             .subscribe({
-                next: recipe => {
-                    if (recipe === null || this.hasMealDraft()) {
-                        this.actionErrorKey.set('MEAL_PLANS.ERROR_ADD_MEAL');
+                next: item => {
+                    if (item === null || this.hasMealDraft()) {
+                        this.actionErrorKey.set(item === null ? unavailable : 'MEAL_PLANS.FINISH_DRAFT');
                         return;
                     }
-                    this.quickMeal.addRecipe(recipe, meal.servings);
-                    this.quickMeal.updateDetails({ mealType: normalizeMealType(meal.mealType) ?? 'OTHER' });
+                    add(item);
                 },
                 error: () => {
-                    this.actionErrorKey.set('MEAL_PLANS.ERROR_ADD_MEAL');
+                    this.actionErrorKey.set(unavailable);
                 },
             });
     }

@@ -5,12 +5,15 @@ import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import type { PageOf } from '../../../shared/models/page-of.data';
+import { MeasurementUnit } from '../../../shared/models/product.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { QuickMealService } from '../../meals/contracts/quick-meal';
+import { PRODUCT_LOOKUP } from '../../products/contracts/product-lookup';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanService } from '../api/meal-plan.service';
-import type { MealPlan, MealPlanMeal, MealPlanSummary } from '../models/meal-plan.data';
+import type { MealPlan, MealPlanMeal, MealPlanProduct, MealPlanSummary } from '../models/meal-plan.data';
 import { planDurationDaysFromStored, plannedMealTypeFromStored, plannedServingsFromStored } from '../models/meal-plan-values';
 import { MealPlanListFacade } from './list/meal-plan-list.facade';
 import { type MealPlanListQuery, mealPlanListQueryKey } from './list/meal-plan-list-query';
@@ -36,11 +39,14 @@ let facade: MealPlanFacade;
 let listFacade: MealPlanListFacade;
 let mealPlanService: MealPlanServiceMock;
 const recipeLookup = { getById: vi.fn() };
-const quickMeal = { hasItems: signal(false), addRecipe: vi.fn(), updateDetails: vi.fn() };
+const productLookup = vi.fn();
+const quickMeal = { hasItems: signal(false), addRecipe: vi.fn(), addProduct: vi.fn(), updateDetails: vi.fn() };
 
 beforeEach(() => {
     TestBed.resetTestingModule();
     recipeLookup.getById.mockReset().mockReturnValue(of({ id: 'recipe-1' }));
+    productLookup.mockReset();
+    quickMeal.addProduct.mockReset();
     quickMeal.hasItems.set(false);
     quickMeal.addRecipe.mockReset();
     quickMeal.updateDetails.mockReset();
@@ -71,6 +77,7 @@ beforeEach(() => {
             MealPlanListFacade,
             { provide: MealPlanService, useValue: mealPlanService },
             { provide: RECIPE_LOOKUP, useValue: recipeLookup },
+            { provide: PRODUCT_LOOKUP, useValue: productLookup },
             { provide: QuickMealService, useValue: quickMeal },
             { provide: MEAL_PLAN_LIST_QUERY_STATE, useValue: catalogueRoute },
         ],
@@ -256,6 +263,78 @@ describe('MealPlanFacade personal deletion', () => {
         expect(facade.actionErrorKey()).toBeNull();
         expect(onSuccess).toHaveBeenCalledOnce();
         await waitForAsync(() => facade.selectedPlan() === null);
+    });
+});
+
+describe('MealPlanFacade product drafts', () => {
+    const item: MealPlanProduct = {
+        id: entityId<'meal-plan-product'>('plan-milk'),
+        productId: entityId<'product'>('milk'),
+        name: 'Milk',
+        amount: 125.5,
+        unit: MeasurementUnit.ML,
+        mealType: plannedMealTypeFromStored('Snack'),
+    };
+    const milk = { id: item.productId, baseUnit: item.unit };
+    const date = '2028-02-29';
+
+    it('keeps fractional product amounts, meal type and scheduled date in a single draft', () => {
+        const pending = new Subject<typeof milk>();
+        productLookup.mockReturnValue(pending);
+        facade.addProductToDiary(item, date);
+        facade.addProductToDiary(item, date);
+        facade.addMealToDiary(createPlannedMeal());
+        expect(productLookup).toHaveBeenCalledExactlyOnceWith(item.productId);
+        expect(recipeLookup.getById).not.toHaveBeenCalled();
+        expect(facade.addingMealId()).toBe(item.id);
+        pending.next(milk);
+        expect(quickMeal.addProduct).toHaveBeenCalledExactlyOnceWith(milk, item.amount);
+        expect(quickMeal.updateDetails).toHaveBeenCalledExactlyOnceWith({ date, mealType: 'SNACK' });
+        expect(facade.addingMealId()).toBeNull();
+    });
+
+    it('leaves the draft date alone when the plan has no start date', () => {
+        productLookup.mockReturnValue(of(milk));
+        facade.addProductToDiary(item, '');
+        expect(quickMeal.updateDetails).toHaveBeenCalledExactlyOnceWith({ mealType: 'SNACK' });
+    });
+
+    it('does not replace a draft created before or during product lookup', () => {
+        const pending = new Subject<typeof milk>();
+        quickMeal.hasItems.set(true);
+        facade.addProductToDiary(item, date);
+        expect(productLookup).not.toHaveBeenCalled();
+        quickMeal.hasItems.set(false);
+        productLookup.mockReturnValue(pending);
+        facade.addProductToDiary(item, date);
+        quickMeal.hasItems.set(true);
+        pending.next(milk);
+        expect(facade.actionErrorKey()).toBe('MEAL_PLANS.FINISH_DRAFT');
+        expect(quickMeal.addProduct).not.toHaveBeenCalled();
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
+    });
+
+    it('does not transfer a pending product after a plan or session change', () => {
+        const pending = new Subject<typeof milk>();
+        productLookup.mockReturnValue(pending);
+        facade.addProductToDiary(item, date);
+        facade.loadPlan(entityId<'meal-plan'>('other'));
+        expect(pending.observed).toBe(false);
+        facade.addProductToDiary(item, date);
+        TestBed.inject(SessionEventsService).notifySessionEnded();
+        expect(pending.observed).toBe(false);
+        expect(facade.addingMealId()).toBeNull();
+        expect(quickMeal.addProduct).not.toHaveBeenCalled();
+    });
+
+    it('rejects inaccessible products and incompatible measurement units before creating a draft', () => {
+        productLookup.mockReturnValueOnce(of(null)).mockReturnValueOnce(of({ ...milk, baseUnit: MeasurementUnit.G }));
+        facade.addProductToDiary(item, date);
+        expect(facade.actionErrorKey()).toBe('MEAL_PLANS.UI.RECIPE_UNAVAILABLE');
+        facade.addProductToDiary(item, date);
+        expect(facade.actionErrorKey()).toBe('NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
+        expect(quickMeal.addProduct).not.toHaveBeenCalled();
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
     });
 });
 

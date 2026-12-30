@@ -126,6 +126,7 @@ export * from './marketing-attribution-summary-http-response';
 export * from './meal-plan-day-http-response';
 export * from './meal-plan-http-response';
 export * from './meal-plan-meal-http-response';
+export * from './meal-plan-product-http-response';
 export * from './meal-plan-summary-http-response';
 export * from './recipe-moderation-item';
 export * from './recipe-moderation-page';

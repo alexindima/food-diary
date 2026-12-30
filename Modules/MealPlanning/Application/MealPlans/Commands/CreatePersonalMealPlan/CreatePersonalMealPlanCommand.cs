@@ -8,5 +8,6 @@ namespace FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.CreatePe
 public sealed record CreatePersonalMealPlanCommand(
     Guid? UserId, string Name, IReadOnlyList<PersonalPlanMealInput> Meals, string? ExpectedRevision)
     : ICommand<Result<MealPlanModel>>, IUserRequest, ISerializableReplayableCommand {
+    public IReadOnlyList<PersonalPlanProductInput> Products { get; init; } = [];
     public AtomicOperation? Operation { get; init; }
 }

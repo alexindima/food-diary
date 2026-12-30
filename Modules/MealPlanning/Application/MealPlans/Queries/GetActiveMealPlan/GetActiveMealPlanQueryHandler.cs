@@ -22,7 +22,7 @@ public sealed class GetActiveMealPlanQueryHandler(
             return Result.Failure<MealPlanModel?>(access.Error);
         }
         MealPlanReadModel? plan = await snapshots.ExecuteAsync(
-            new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 2),
+            new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 4),
             token => repository.GetActiveReadModelAsync(access.Value, token), cancellationToken);
         return Result.Success(plan?.ToModel());
     }

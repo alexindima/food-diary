@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MeasurementUnit } from '../../../shared/models/product.data';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { PLANNED_MEAL_ACTIONS } from '../../meals/contracts/planned-meal-actions';
@@ -31,21 +32,47 @@ const entry: MealPlanDiaryEntry = {
     carbsPerServing: null,
 };
 
-describe('MealPlanDiaryFacade', () => {
-    const diary = {
-        list: vi.fn(() => of([entry])),
-        create: vi.fn(() => of(entry)),
-        update: vi.fn(() => of({ ...entry, servings: halfServing })),
-        remove: vi.fn(() => of(undefined)),
-    };
-    let service: MealPlanDiaryFacade;
+const productEntry = {
+    planProductId: entityId<'meal-plan-product'>('planned-milk'),
+    productId: entityId<'product'>('milk'),
+    mealId: entityId<'meal'>('diary-milk'),
+    date: calendarDate('2028-02-29'),
+    amount: 125.5,
+    unit: MeasurementUnit.ML,
+    revision: 'logged',
+    baseAmount: 100,
+    caloriesPerBase: 55,
+    proteinsPerBase: null,
+    fatsPerBase: 0,
+    carbsPerBase: null,
+};
+const product = {
+    id: productEntry.planProductId,
+    name: 'Milk',
+    unit: productEntry.unit,
+    mealType: meal.mealType,
+    productId: productEntry.productId,
+    amount: 200,
+    measurementRevision: 0,
+};
+const diary = {
+    listProducts: vi.fn(() => of([productEntry])),
+    createProduct: vi.fn(() => of(productEntry)),
+    updateProduct: vi.fn(() => of({ ...productEntry, amount: product.amount, revision: 'changed' })),
+    list: vi.fn(() => of([entry])),
+    create: vi.fn(() => of(entry)),
+    update: vi.fn(() => of({ ...entry, servings: halfServing })),
+    remove: vi.fn(() => of(undefined)),
+};
+let service: MealPlanDiaryFacade;
 
-    beforeEach(() => {
-        vi.clearAllMocks();
-        TestBed.configureTestingModule({ providers: [MealPlanDiaryFacade, { provide: PLANNED_MEAL_ACTIONS, useValue: diary }] });
-        service = TestBed.inject(MealPlanDiaryFacade);
-    });
+beforeEach(() => {
+    vi.clearAllMocks();
+    TestBed.configureTestingModule({ providers: [MealPlanDiaryFacade, { provide: PLANNED_MEAL_ACTIONS, useValue: diary }] });
+    service = TestBed.inject(MealPlanDiaryFacade);
+});
 
+describe('MealPlanDiaryFacade recipes', () => {
     it('records actual fractional servings and reloads them by day and plan row', async () => {
         await expect(firstValueFrom(service.save(meal, day, entry.servings))).resolves.toEqual(entry);
         expect(diary.create).toHaveBeenCalledWith({
@@ -79,5 +106,50 @@ describe('MealPlanDiaryFacade', () => {
         await expect(firstValueFrom(service.save({ ...meal, recipeServingRevision: null }, day, 1))).rejects.toThrow();
         await expect(firstValueFrom(service.save(meal, day, 0))).rejects.toThrow();
         expect(diary.create).not.toHaveBeenCalled();
+    });
+});
+
+describe('MealPlanDiaryFacade products', () => {
+    it('creates a linked product with the observed unit and allows the initial measurement revision', async () => {
+        await expect(firstValueFrom(service.saveProduct(product, day, productEntry.amount))).resolves.toEqual(productEntry);
+        expect(diary.createProduct).toHaveBeenCalledWith({
+            date: day,
+            planProductId: product.id,
+            productId: product.productId,
+            expectedUnit: product.unit,
+            expectedMeasurementRevision: 0,
+            amount: productEntry.amount,
+        });
+        await expect(firstValueFrom(service.listProducts('2028-02-01', day))).resolves.toEqual([productEntry]);
+        expect(diary.listProducts).toHaveBeenCalledWith('2028-02-01', day);
+    });
+
+    it('uses the diary snapshot and revision after the catalog measurement changes', async () => {
+        const changed = { ...product, unit: MeasurementUnit.PCS, measurementRevision: 1 };
+        const edited = await firstValueFrom(service.saveProduct(changed, day, product.amount, productEntry));
+        expect(diary.updateProduct).toHaveBeenCalledWith(productEntry, product.amount);
+        expect(diary.createProduct).not.toHaveBeenCalled();
+        await firstValueFrom(service.remove(edited));
+        expect(diary.remove).toHaveBeenCalledWith(edited);
+    });
+
+    it('never edits another occurrence or accepts missing measurement revisions and invalid quantities', async () => {
+        for (const mismatch of [
+            { planProductId: entityId<'meal-plan-product'>('other') },
+            { productId: entityId<'product'>('other') },
+            { date: calendarDate('2028-03-01') },
+        ]) {
+            await expect(
+                firstValueFrom(service.saveProduct(product, day, product.amount, { ...productEntry, ...mismatch })),
+            ).rejects.toThrow();
+        }
+        for (const amount of [0, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER]) {
+            await expect(firstValueFrom(service.saveProduct(product, day, amount))).rejects.toThrow();
+        }
+        await expect(
+            firstValueFrom(service.saveProduct({ ...product, measurementRevision: undefined }, day, product.amount)),
+        ).rejects.toThrow();
+        expect(diary.createProduct).not.toHaveBeenCalled();
+        expect(diary.updateProduct).not.toHaveBeenCalled();
     });
 });

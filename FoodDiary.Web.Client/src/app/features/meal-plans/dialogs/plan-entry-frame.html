@@ -1,0 +1,55 @@
+<fd-ui-dialog [title]="`${(mealTypeKey() | translate)} · ${data.caption}`" [dismissible]="!busy()">
+    <div class="fd-stack fd-gap-md">
+        <ng-content select=".dish" />
+        <div class="nutrition fd-ui-body-sm">
+            @for (item of nutrition(); track item.prefix) {
+                <span>
+                    {{ item.prefix ? (item.prefix | translate) : '' }}
+                    <strong>{{ item.value | localizedNumber: language() : 0 : 1 }} {{ item.unitKey | translate }}</strong></span
+                >
+            } @empty {
+                <span>— {{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+            }
+        </div>
+        @if (!data.readonly) {
+            @if (confirming()) {
+                <p>{{ 'MEAL_PLANS.UI.CONFIRM' | translate }}</p>
+            } @else {
+                <ng-content />
+                @if (entry()) {
+                    <div>
+                        <fd-ui-button
+                            variant="danger"
+                            size="sm"
+                            fill="text"
+                            [disabled]="busy()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="confirming.set(true)"
+                            >{{ 'MEAL_PLANS.UI.REMOVE' | translate }}</fd-ui-button
+                        >
+                    </div>
+                }
+            }
+        }
+    </div>
+    @if (!data.readonly) {
+        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+            <fd-ui-button
+                variant="secondary"
+                fill="outline"
+                [disabled]="busy()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="ref.close()"
+                >{{ 'MEAL_PLANS.UI.CANCEL' | translate }}</fd-ui-button><fd-ui-button
+                [variant]="confirming() ? 'danger' : 'primary'"
+                [loading]="busy()"
+                [disabled]="busy() || (!confirming() && invalid())"
+                [disabledReason]="(invalid() && !confirming() ? 'MEAL_PLANS.UI.BAD_AMOUNT' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
+                (click)="save()"
+                >{{
+                    (confirming() ? 'MEAL_PLANS.UI.REMOVE' : entry() ? 'MEAL_PLANS.UI.SAVE' : 'MEAL_PLANS.UI.ADD') | translate
+                }}</fd-ui-button
+            >
+        </div>
+    }
+</fd-ui-dialog>

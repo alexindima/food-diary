@@ -17,9 +17,9 @@ public sealed class PreviewShoppingListQueryHandler(
     ICurrentUserAccessService access,
     IReadSnapshotExecutor snapshots)
     : IQueryHandler<PreviewShoppingListQuery, Result<IReadOnlyList<PlannedIngredientModel>>> {
-    // The plan and its serving revisions use two queries before the bounded graph traversal.
+    // Plan, recipe servings, product references and visible products precede the bounded graph traversal.
     private static readonly ReadSnapshotBudget Budget = new(
-        TimeSpan.FromSeconds(15), MaximumQueries: 2 + ShoppingListIngredientAggregation.MaximumGraphQueries);
+        TimeSpan.FromSeconds(15), MaximumQueries: 4 + ShoppingListIngredientAggregation.MaximumGraphQueries);
 
     public async Task<Result<IReadOnlyList<PlannedIngredientModel>>> Handle(PreviewShoppingListQuery query, CancellationToken cancellationToken) {
         Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(query.UserId, access, cancellationToken);
@@ -53,6 +53,11 @@ public sealed class PreviewShoppingListQueryHandler(
         var ingredients = new ShoppingListIngredientAggregation();
         if (await ingredients.AddPreviewAsync(meals, reader, owner, cancellationToken) is { } error) {
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(error);
+        }
+        foreach (MealPlanProductReadModel product in days.SelectMany(day => day.Products.OrderBy(item => item.Id))) {
+            if (ingredients.AddProduct(product.Product, product.Amount, cancellationToken) is { } productError) {
+                return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(productError);
+            }
         }
         IReadOnlyList<ShoppingListCreationItem> items = ingredients.ToItems();
         if (items.Count == 0) {

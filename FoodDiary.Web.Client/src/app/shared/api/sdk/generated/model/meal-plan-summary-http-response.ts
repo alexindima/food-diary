@@ -24,5 +24,6 @@ export interface MealPlanSummaryHttpResponse {
     sourcePlanId?: string | null;
     startDate?: string | null;
     targetCaloriesPerDay?: number | null;
+    totalProducts?: number;
     totalRecipes?: number;
 }

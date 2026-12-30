@@ -29,6 +29,10 @@
                 [ariaLabel]="'MEAL_PLANS.UI.MANAGE' | translate"
             />
             <fd-ui-menu #planMenu="fdUiMenu">
+                <fd-ui-menu-item (itemClick)="createPlan.emit()">
+                    <fd-ui-icon name="add" size="sm" />
+                    <span>{{ 'MEAL_PLANS.RECIPE.CREATE' | translate }}</span>
+                </fd-ui-menu-item>
                 <fd-ui-menu-item (itemClick)="editDates.emit()">
                     <fd-ui-icon name="calendar_month" size="sm" />
                     <span>{{ 'MEAL_PLANS.UI.EDIT' | translate }}</span>

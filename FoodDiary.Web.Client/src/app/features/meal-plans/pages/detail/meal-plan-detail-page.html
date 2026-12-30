@@ -61,6 +61,7 @@
                     [total]="menu.days().length"
                     [plan]="plan.header"
                     [pendingAction]="facade.pendingAction()"
+                    (createPlan)="createPlan()"
                     (editDates)="schedule()"
                     (finishPlan)="schedule(true)"
                     (adoptPlan)="adopt()"
@@ -88,7 +89,9 @@
                             (addRecipe)="chooseRecipeAsync()"
                             (retry)="menu.reloadDiary()"
                             (addMeal)="addMealToDiary($event)"
+                            (addProduct)="facade.addProductToDiary($event, day.date)"
                             (openMeal)="entry($event)"
+                            (openProduct)="productEntry($event)"
                         />
                         <fd-plan-totals
                             [day]="day"

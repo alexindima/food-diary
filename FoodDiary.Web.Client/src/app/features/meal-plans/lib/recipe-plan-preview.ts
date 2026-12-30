@@ -82,7 +82,7 @@ function caloriesBefore(day: MealPlanDay | undefined, replace: boolean, mealType
     if (day?.hasUnavailableMeals === true) {
         return null;
     }
-    const retained = day?.meals.filter(meal => !replace || meal.mealType !== mealType) ?? [];
+    const retained = [...(day?.meals.filter(meal => !replace || meal.mealType !== mealType) ?? []), ...(day?.products ?? [])];
     return retained.length > 0 ? totalOf(retained, 'calories') : 0;
 }
 

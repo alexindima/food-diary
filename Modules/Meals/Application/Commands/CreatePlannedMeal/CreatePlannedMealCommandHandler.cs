@@ -1,6 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
-using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Application.Common;
@@ -41,18 +40,7 @@ public sealed class CreatePlannedMealCommandHandler(
         }
 
         TimeZoneInfo zone = await calendar.GetTimeZoneAsync(owner.Value, cancellationToken);
-        DateTime now = clock.GetUtcNow().UtcDateTime;
-        DateTime local = TimeZoneInfo.ConvertTimeFromUtc(now, zone);
-        var selected = command.Date.ToDateTime(TimeOnly.FromDateTime(local));
-        // A spring-forward gap on another date can make the current local time impossible.
-        if (zone.IsInvalidTime(selected)) {
-            selected = command.Date.ToDateTime(new TimeOnly(12, 0));
-        }
-        if (zone.IsInvalidTime(selected)) {
-            return Result.Failure<PlannedMealEntry>(Errors.Validation.Invalid(nameof(command.Date), "Invalid calendar date."));
-        }
-        DateTime instant = DateOnly.FromDateTime(local) == command.Date ? now : TimeZoneInfo.ConvertTimeToUtc(selected, zone);
-        if (LocalCalendar.DateAt(instant, zone) != command.Date) {
+        if (PlannedMealTime.Resolve(command.Date, clock.GetUtcNow().UtcDateTime, zone) is not { } instant) {
             return Result.Failure<PlannedMealEntry>(Errors.Validation.Invalid(nameof(command.Date), "Invalid calendar date."));
         }
         var meal = Meal.Create(owner.Value, instant, source.MealType);

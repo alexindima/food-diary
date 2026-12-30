@@ -1,0 +1,15 @@
+<div class="summary fd-grid fd-gap-xs">
+    @for (metric of metrics; track metric.key) {
+        <div class="fd-stack fd-gap-xxs">
+            <span class="fd-ui-caption fd-ui-text-muted">{{ metric.label | translate }}</span>
+            <strong class="fd-ui-body-sm"
+                >{{ (nutrition()[metric.key] | localizedNumber: language() : 0 : 1) || '—' }} {{ metric.unit | translate }}</strong
+            >
+        </div>
+    }
+</div>
+@if (goal(); as target) {
+    <span class="fd-ui-caption fd-ui-text-muted">{{
+        'MEAL_PLANS.BUILDER.TARGET' | translate: { value: target | localizedNumber: language() }
+    }}</span>
+}

@@ -748,7 +748,7 @@ describe('Meal plan diary entry handoff', () => {
         lookup.next(planned);
         lookup.complete();
         harness.detectChanges();
-        expect(detail.querySelector('[role="alert"]')?.textContent).toContain('MEAL_PLANS.ERROR_ADD_MEAL');
+        expect(detail.querySelector('[role="alert"]')?.textContent).toContain('MEAL_PLANS.FINISH_DRAFT');
         expect(add.disabled).toBe(true);
         expect(draft.items()).toMatchObject([{ recipe: existing }]);
         expect(draft.details()).toMatchObject({ comment: 'Keep my existing diary draft', mealType: 'DINNER' });

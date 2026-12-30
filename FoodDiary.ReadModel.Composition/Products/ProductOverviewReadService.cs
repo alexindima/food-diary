@@ -148,7 +148,10 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             product.AlcoholPerBase,
             product.MeasurementRevision,
             product.UnknownNutrients,
-            context.MealItems.AsNoTracking().Count(item => item.ProductId == product.Id) + context.RecipeIngredients.AsNoTracking().Count(ingredient => ingredient.ProductId == product.Id),
+            context.MealItems.AsNoTracking().Count(item => item.ProductId == product.Id) +
+                context.RecipeIngredients.AsNoTracking().Count(ingredient => ingredient.ProductId == product.Id) +
+                context.MealPlans.AsNoTracking().SelectMany(plan => plan.Days).SelectMany(day => day.Products)
+                    .Count(item => item.ProductId == product.Id),
             product.Visibility,
             product.CreatedOnUtc,
             product.UsdaFdcId,

@@ -14,6 +14,46 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FoodDiary.Web.Api.IntegrationTests;
 
 public sealed partial class HttpCreationReplayTests {
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PersonalWeek_SavesAndStartsOnlyTheSelectedDaysAsync(bool withRecipe) {
+        await using WebApplicationFactory<Program> host = WithCache(new LosingCompletionStore());
+        await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        using HttpClient client = Client(host, await CreateUserAsync(db));
+        using HttpClient other = Client(host, await CreateUserAsync(db));
+        Guid productId = await CreateAsync(client, "/api/v1/products", Product() with { Visibility = "Private" });
+        const string plans = "/api/v1/meal-plans";
+        var product = new PersonalPlanProductHttpRequest(3, "Lunch", productId, 75, "G", 0);
+        var draft = new CreatePersonalMealPlanHttpRequest("Flexible week", []) { Products = [product] };
+        using HttpResponseMessage forbidden = await other.PostAsJsonAsync($"{plans}/preview", draft);
+        await AssertConflictAsync(forbidden, "MealPlan.PersonalPlanChanged");
+        if (withRecipe) {
+            Guid recipeId = await CreateAsync(client, "/api/v1/recipes", Recipe(productId) with { Visibility = "Private" });
+            draft = draft with { Meals = [new PersonalPlanMealHttpRequest(3, "Lunch", recipeId, 1)] };
+        }
+        using HttpResponseMessage review = await client.PostAsJsonAsync($"{plans}/preview", draft);
+        Assert.Equal(HttpStatusCode.OK, review.StatusCode);
+        PersonalPlanPreviewHttpResponse? preview = await review.Content.ReadFromJsonAsync<PersonalPlanPreviewHttpResponse>();
+        Assert.NotNull(preview);
+        Assert.Equal(withRecipe ? 175 : 75, Assert.Single(preview.Ingredients).Amount);
+        Guid id = await CreateAsync(client, plans, draft with { ExpectedRevision = preview.Plan.Revision });
+        var date = new DateOnly(2028, 3, 1);
+        using HttpResponseMessage start = await client.PostAsJsonAsync($"{plans}/{id}/start", new StartMealPlanHttpRequest(date, "none"));
+        Assert.Equal(HttpStatusCode.OK, start.StatusCode);
+        MealPlanHttpResponse? active = await client.GetFromJsonAsync<MealPlanHttpResponse>($"{plans}/active");
+        Assert.NotNull(active);
+        Assert.Equal(date, active.StartDate);
+        Assert.Equal(7, active.Days.Count);
+        Assert.Empty(active.Days[0].Products);
+        Assert.Equal(withRecipe ? 1 : 0, active.Days[2].Meals.Count);
+        MealPlanProductHttpResponse saved = Assert.Single(active.Days[2].Products);
+        Assert.Equal(productId, saved.ProductId);
+        Assert.Equal(75, saved.Amount);
+        Assert.Equal(90, saved.Calories);
+    }
+
     [RequiresDockerFact]
     [WriteGuarantee("FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.CreatePersonalMealPlan.CreatePersonalMealPlanCommand")]
     public async Task PersonalPlan_RechecksPrivateRecipesAndReplaysOnlyOneConfirmedPlanAsync() {

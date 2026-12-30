@@ -1,4 +1,5 @@
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
@@ -15,6 +16,8 @@ public sealed class MealPlanDay : Entity<MealPlanDayId> {
 
     private readonly List<MealPlanMeal> _meals = [];
     public IReadOnlyCollection<MealPlanMeal> Meals => _meals.AsReadOnly();
+    private readonly List<MealPlanProduct> _products = [];
+    public IReadOnlyCollection<MealPlanProduct> Products => _products.AsReadOnly();
 
     private MealPlanDay() {
     }
@@ -35,6 +38,13 @@ public sealed class MealPlanDay : Entity<MealPlanDayId> {
         };
         day.SetCreated();
         return day;
+    }
+
+    public MealPlanProduct AddProduct(MealType mealType, ProductId productId, double amount) {
+        var product = MealPlanProduct.Create(Id, mealType, productId, amount);
+        _products.Add(product);
+        SetModified();
+        return product;
     }
 
     public MealPlanMeal AddMealWithServings(MealType mealType, RecipeId recipeId, PlannedServings servings) {

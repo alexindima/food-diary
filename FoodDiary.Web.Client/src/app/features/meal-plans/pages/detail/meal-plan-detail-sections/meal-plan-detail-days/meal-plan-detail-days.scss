@@ -6,6 +6,7 @@
 .head,
 .progress,
 .meal-plan-meal,
+.product,
 .recipe {
     display: flex;
     align-items: center;
@@ -33,6 +34,7 @@
         padding-bottom: 0;
     }
 }
+.product,
 .recipe {
     gap: var(--fd-space-md);
     text-align: left;
@@ -95,6 +97,7 @@ img {
     --fd-color-primary-700: var(--fd-color-nutrition-plot-proteins);
 }
 @container (max-width:30rem) {
+    .product,
     .recipe,
     .meal-plan-meal {
         gap: var(--fd-space-xs);
@@ -127,14 +130,14 @@ img {
     .recipe img {
         grid-row: span 2;
     }
-    .info:has(.comparison:not([hidden])) {
+    .recipe .info:has(:where(.comparison:not([hidden]))) {
         display: contents;
     }
     .comparison {
         grid-column: 1 / -1;
         text-wrap: balance;
     }
-    .energy {
+    .recipe .energy {
         grid-column: 2;
         max-width: none;
         color: var(--fd-color-text-muted);

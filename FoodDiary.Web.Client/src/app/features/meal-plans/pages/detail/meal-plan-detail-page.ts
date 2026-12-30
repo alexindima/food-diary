@@ -33,13 +33,15 @@ import { entityId, type MealPlanId, type RecipeId, type ShoppingListId } from '.
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { PlanDateDialogComponent, type PlanDateDialogData } from '../../dialogs/plan-date-dialog';
-import { PlanEntryDialogComponent, type PlanEntryDialogData, type PlanEntryDialogResult } from '../../dialogs/plan-entry-dialog';
+import { PlanEntryDialogComponent, type PlanEntryDialogData } from '../../dialogs/plan-entry-dialog';
+import type { PlanEntryDialogResult } from '../../dialogs/plan-entry-frame';
+import { PlanProductEntryDialogComponent, type PlanProductEntryDialogData } from '../../dialogs/plan-product-entry-dialog';
 import type { PlanRecipePickerComponent } from '../../dialogs/plan-recipe-picker';
 import { PlanShoppingDialogComponent, type PlanShoppingDialogData } from '../../dialogs/plan-shopping-dialog';
 import type { RecipePlanDialogComponent } from '../../dialogs/recipe-plan/recipe-plan-dialog';
 import { MealPlanFacade } from '../../lib/meal-plan.facade';
 import { buildMealPlanDetailView } from '../../lib/meal-plan-view.mapper';
-import type { MenuMeal } from '../../lib/plan-calendar';
+import type { MenuMeal, MenuProduct } from '../../lib/plan-calendar';
 import { PlanMenuFacade } from '../../lib/plan-menu.facade';
 import type { RecipePlanData, RecipePlanResult } from '../../lib/recipe-plan.facade';
 import type { MealPlanMeal } from '../../models/meal-plan.data';
@@ -182,6 +184,10 @@ export class MealPlanDetailPageComponent {
         this.facade.addMealToDiary(meal);
     }
 
+    protected createPlan(): void {
+        void this.router.navigate(['/meal-plans', 'new']);
+    }
+
     protected goBack(): void {
         void this.router.navigate(['/meal-plans'], { queryParams: { catalog: '1' }, queryParamsHandling: 'merge' });
     }
@@ -279,7 +285,35 @@ export class MealPlanDetailPageComponent {
             injector: this.injector,
             data,
         });
-        this.watch(dialog, plan.id, result => {
+        this.watchEntry(dialog, plan.id);
+    }
+
+    protected productEntry(product: MenuProduct): void {
+        const day = this.menu.day();
+        const plan = this.menu.plan();
+        if (plan === null || day === null || day.date.length === 0 || this.dismiss !== null || this.menu.busy()) {
+            return;
+        }
+        const revision = product.measurementRevision;
+        const missingRevision = revision === undefined || !Number.isSafeInteger(revision) || revision < 0;
+        const dialog = this.dialogs.open<PlanProductEntryDialogComponent, PlanProductEntryDialogData, PlanEntryDialogResult>(
+            PlanProductEntryDialogComponent,
+            {
+                preset: 'confirm',
+                injector: this.injector,
+                data: {
+                    product,
+                    date: day.date,
+                    caption: day.caption,
+                    readonly: this.menu.diaryError() || (missingRevision && product.entry === null),
+                },
+            },
+        );
+        this.watchEntry(dialog, plan.id);
+    }
+
+    private watchEntry<C>(dialog: FdUiDialogRef<C, PlanEntryDialogResult>, planId: MealPlanId): void {
+        this.watch(dialog, planId, result => {
             if (result === 'reloadPlan') {
                 this.facade.retryPlan();
                 return;

@@ -39,7 +39,7 @@ public sealed class GetMealPlanByIdQueryHandler(
 
         MealPlanId planId = planIdResult.Value;
         MealPlanModel? plan = await snapshots.ExecuteAsync(
-            new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 2),
+            new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 4),
             token => GetAccessibleByIdAsync(planId, userIdResult.Value, token), cancellationToken);
         if (plan is null) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.NotFound(query.PlanId));

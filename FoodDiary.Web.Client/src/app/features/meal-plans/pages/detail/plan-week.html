@@ -14,6 +14,7 @@
             <span class="energy">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
         </div>
         @for (day of rows(); track day.number) {
+            @let total = day.meals.length + (day.products?.length ?? 0);
             <button class="row" type="button" [class.current]="day.today" (click)="menu.pick(day.number)">
                 <strong class="name"
                     >{{ day.date ? `${day.weekday}, ${day.dayOfMonth}` : ('MEAL_PLANS.DAY' | translate: { number: day.number }) }}
@@ -22,12 +23,10 @@
                             name="done_all"
                             size="sm"
                             [decorative]="false"
-                            [ariaLabel]="'MEAL_PLANS.UI.LOGGED' | translate: { count: day.count, total: day.meals.length }"
+                            [ariaLabel]="'MEAL_PLANS.UI.LOGGED' | translate: { count: day.count, total }"
                         />
                     } @else if (day.count && !day.hasUnavailableMeals) {
-                        <span class="progress fd-ui-caption">{{
-                            'MEAL_PLANS.UI.PROGRESS' | translate: { count: day.count, total: day.meals.length }
-                        }}</span>
+                        <span class="progress fd-ui-caption">{{ 'MEAL_PLANS.UI.PROGRESS' | translate: { count: day.count, total } }}</span>
                     }
                     <span class="incomplete fd-ui-caption" [hidden]="!day.hasUnavailableMeals">{{
                         'MEAL_PLANS.UI.INCOMPLETE' | translate
@@ -38,7 +37,7 @@
                         @for (meal of cell; track meal.id) {
                             <span
                                 ><span class="type">{{ meal.mealTypeKey | translate }} · </span
-                                >{{ meal.recipeName || ('MEAL_PLANS.UI.UNAVAILABLE' | translate) }}</span
+                                >{{ meal.name || ('MEAL_PLANS.UI.UNAVAILABLE' | translate) }}</span
                             >
                         } @empty {
                             —

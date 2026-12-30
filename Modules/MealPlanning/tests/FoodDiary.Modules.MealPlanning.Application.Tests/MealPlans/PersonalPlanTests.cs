@@ -6,6 +6,7 @@ using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.PreviewPerson
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -126,6 +127,76 @@ public sealed class PersonalPlanTests {
         Result<PersonalPlanPreviewModel> result = await new PreviewPersonalMealPlanQueryHandler(_composition, _access, new Inline())
             .Handle(new PreviewPersonalMealPlanQuery(_owner, "Menu", _meals), CancellationToken.None);
         Assert.True(result.IsFailure);
+        Assert.Empty(_composition.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PersonalProducts_ScaleInOwnUnitAndSaveWithOrWithoutRecipe(bool withRecipe) {
+        var id = ProductId.New();
+        var product = new MealPlanProductSnapshot(id, "Milk", Category: null, MeasurementUnit.Ml, 200, 3, 120, 6, 4, Carbs: null);
+        _composition.GetVisibleProductsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), new UserId(_owner), CancellationToken.None)
+            .Returns(new Dictionary<Guid, MealPlanProductSnapshot> { [id.Value] = product });
+        PersonalPlanMealInput[] meals = withRecipe ? _meals : [];
+        PersonalPlanProductInput[] products = [new(1, "Lunch", id.Value, 150, "ML", 3), new(4, "Snack", id.Value, 50, "ML", 3)];
+        var preview = new PreviewPersonalMealPlanQuery(_owner, "Menu", meals) { Products = products };
+        PersonalPlanPreviewModel result = ResultAssert.Success(await new PreviewPersonalMealPlanQueryHandler(_composition, _access, new Inline())
+            .Handle(preview, CancellationToken.None));
+        MealPlanProductModel first = Assert.Single(result.Plan.Days[0].Products);
+        Assert.Equal(90, first.Calories);
+        Assert.Equal(4.5, first.Proteins);
+        Assert.Equal(3, first.Fats);
+        Assert.Null(first.Carbs);
+        Assert.Equal(200, Assert.Single(result.Ingredients, item => item.ProductId == id).Amount);
+        var command = new CreatePersonalMealPlanCommand(_owner, "Menu", meals, result.Plan.Revision) { Products = products };
+        MealPlanModel saved = ResultAssert.Success(await new CreatePersonalMealPlanCommandHandler(_plans, _composition, _access, new Inline())
+            .Handle(command, CancellationToken.None));
+        Assert.Equal(7, saved.Days.Count);
+        Assert.Equal(90, Assert.Single(saved.Days[0].Products).Calories);
+        Assert.Equal(50, Assert.Single(saved.Days[3].Products).Amount);
+        Assert.Equal(withRecipe ? 1 : 0, saved.Days[0].Meals.Count);
+        Assert.Empty(saved.Days[2].Products);
+    }
+
+    [Theory]
+    [InlineData("unit")]
+    [InlineData("nutrition")]
+    [InlineData("hidden")]
+    [InlineData("revision")]
+    public async Task ChangedProductCannotBeSavedFromEarlierPreview(string change) {
+        var id = ProductId.New();
+        var product = new MealPlanProductSnapshot(id, "Pear", Category: null, MeasurementUnit.G, 100, 1, 50, 1, 0, 12);
+        var catalog = new Dictionary<Guid, MealPlanProductSnapshot> { [id.Value] = product };
+        _composition.GetVisibleProductsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), new UserId(_owner), CancellationToken.None)
+            .Returns(catalog);
+        PersonalPlanProductInput[] items = [new(2, "Lunch", id.Value, 75, "G", 1)];
+        PersonalPlanPreviewModel preview = ResultAssert.Success(await new PreviewPersonalMealPlanQueryHandler(_composition, _access, new Inline())
+            .Handle(new PreviewPersonalMealPlanQuery(_owner, "Menu", []) { Products = items }, CancellationToken.None));
+        switch (change) {
+            case "unit": catalog[id.Value] = product with { Unit = MeasurementUnit.Pcs }; break;
+            case "nutrition": catalog[id.Value] = product with { Calories = 60 }; break;
+            case "hidden": catalog.Clear(); break;
+            case "revision": catalog[id.Value] = product with { MeasurementRevision = 2 }; break;
+        }
+        var command = new CreatePersonalMealPlanCommand(_owner, "Menu", [], preview.Plan.Revision) { Products = items };
+        ResultAssert.Failure(await new CreatePersonalMealPlanCommandHandler(_plans, _composition, _access, new Inline())
+            .Handle(command, CancellationToken.None), "MealPlan.PersonalPlanChanged");
+        Assert.Empty(_plans.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Products_RejectEmptyDuplicateOrInvalidAmountsBeforeReading() {
+        var item = new PersonalPlanProductInput(1, "Lunch", Guid.NewGuid(), 1, "G", 1);
+        PersonalPlanProductInput[][] invalid = [
+            [], [item, item], [item with { Amount = double.NaN }], [item with { Amount = 0 }], [item with { Amount = 100001 }],
+            [.. Enumerable.Range(0, 11).Select(_ => item with { ProductId = Guid.NewGuid() })],
+        ];
+        foreach (PersonalPlanProductInput[] products in invalid) {
+            ResultAssert.Failure(await new PreviewPersonalMealPlanQueryHandler(_composition, _access, new Inline())
+                .Handle(new PreviewPersonalMealPlanQuery(_owner, "Menu", []) { Products = products }, CancellationToken.None),
+                "MealPlan.InvalidPersonalPlan");
+        }
         Assert.Empty(_composition.ReceivedCalls());
     }
 

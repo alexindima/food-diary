@@ -34,6 +34,9 @@
         "entity:FavoriteProduct",
         "entity:Meal",
         "entity:MealItem",
+        "entity:MealPlan",
+        "entity:MealPlanDay",
+        "entity:MealPlanProduct",
         "entity:Product",
         "entity:Recipe",
         "entity:RecipeIngredient",
@@ -41,7 +44,7 @@
         "entity:ShoppingList",
         "entity:ShoppingListItem"
       ],
-      "reason": "No-tracking scalar product IDs owned by the exact purged user and referenced by foreign recipes, meals, favorites or shopping lists. Runs after recipe retention so dependencies of transferred recipes are retained. Shared caller transaction, unchanged visibility, no writes or entity results. ADR 0054."
+      "reason": "No-tracking scalar product IDs owned by the exact purged user and referenced by foreign recipes, meals, meal plans, favorites or shopping lists. Runs after recipe retention so dependencies of transferred recipes are retained. Shared caller transaction, unchanged visibility, no writes or entity results. ADR 0054."
     },
     "Modules/Products/Infrastructure/Services/ProductLookupService.cs": {
       "module": "Products",
@@ -226,10 +229,12 @@
         "call:MealPlanIngredientGraph.Expand",
         "call:MealPlanRecipeIngredientSnapshot.ParsePublicUnit",
         "entity:MealPlan",
+        "entity:MealPlanDay",
+        "entity:MealPlanProduct",
         "entity:Product",
         "entity:Recipe"
       ],
-      "reason": "Viewer-scoped no-tracking recipe roots, reachable nested recipe batches and ingredient product joins; inaccessible recipe branches are excluded and inaccessible products retain only author-published descriptions. Immutable snapshots are assembled and nested servings are scaled after projection. MealPlanning owns aggregate hydration and writes. ParsePublicUnit and Expand operate on detached values and bounded recipe nodes without mutating any entity."
+      "reason": "Viewer-scoped projections load recipes, nested ingredients and personal plan products. Only owned or public products supply snapshots. Hidden direct products mark the day incomplete. Recipe ingredients may retain an author-published description. ParsePublicUnit and Expand operate on detached values and bounded recipe nodes. MealPlanning owns aggregate hydration and writes."
     },
     "Modules/MealPlanning/Infrastructure/ModuleRegistration.cs": {
       "module": "MealPlanning",
@@ -1105,7 +1110,7 @@
         "context:SaveChangesAsync"
       ],
       "reason": "Owner context delegates saving to EF and maps only public.ShoppingListItems PK_ShoppingListItems unique violations to concurrency conflicts for client-assigned item IDs. The shared unit of work retains transaction and rollback ownership.",
-      "technicalSourceSha256": "4b6867e727eac5a5a0a97d2da54bfbac75e65f4f90bb10bb0463d274d7aec400"
+      "technicalSourceSha256": "662d29199ee71f04693eca464a7eb107c950162452f07473d22c3334d8b456b7"
     },
     "Modules/MealPlanning/Infrastructure/Persistence/MealPlans/EfMealPlanCatalogTransactionRunner.cs": {
       "module": "MealPlanning",
@@ -1120,11 +1125,15 @@
       "capabilities": [
         "call:MealPlanIngredientBudget.TryReserve",
         "call:MealPlanMeal.SetRecipeSnapshot",
+        "call:MealPlanProduct.SetProductSnapshot",
         "entity:MealPlan",
+        "entity:MealPlanDay",
+        "entity:MealPlanProduct",
+        "entity:MealPlanProductSnapshot",
         "tracked:MealPlan",
         "write:MealPlan"
       ],
-      "reason": "Own MealPlan set only. The ingredient budget limits work over detached recipe projections before snapshot updates."
+      "reason": "MealPlanning loads day and product references through its own MealPlan set. The composition reader supplies visible product and recipe snapshots for hydration and card totals. The ingredient budget limits work over detached recipe projections."
     },
     "Modules/MealPlanning/Infrastructure/Persistence/ShoppingLists/ShoppingListRepository.cs": {
       "module": "MealPlanning",
@@ -1993,7 +2002,7 @@
         "entity:Meal",
         "entity:MealPlan"
       ],
-      "reason": "Resolve one scheduled recipe for the current user and read bounded diary entries with their original editor revisions."
+      "reason": "Resolve one scheduled recipe or product for the current user and read bounded diary entries with their original editor revisions."
     },
     "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs": {
       "module": "ReadModelComposition",
@@ -2031,19 +2040,25 @@
       "module": "ReadModelComposition",
       "capabilities": [
         "entity:MealItem",
+        "entity:MealPlan",
+        "entity:MealPlanDay",
+        "entity:MealPlanProduct",
         "entity:Product",
         "entity:RecipeIngredient"
       ],
-      "reason": "Read-only product overview SQL with owner/public visibility, private comment masking, paging and correlated meal/recipe usage counts. No aggregate materialization."
+      "reason": "Read-only product overview SQL with owner/public visibility, private comment masking, paging and correlated usage counts across meals, recipes and meal plans. No aggregate materialization."
     },
     "FoodDiary.ReadModel.Composition/Products/ProductUsageQuery.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
         "entity:MealItem",
+        "entity:MealPlan",
+        "entity:MealPlanDay",
+        "entity:MealPlanProduct",
         "entity:Product",
         "entity:RecipeIngredient"
       ],
-      "reason": "Scalar usage count with unchanged owner/public authorization and correlated meal/recipe counts; scoped shared context participates in caller serializable mutation transaction."
+      "reason": "Scalar usage count across meals, recipes and meal plans with unchanged owner/public authorization. The scoped shared context participates in the caller's serializable mutation transaction."
     },
     "Modules/Products/Infrastructure/ProductsModuleRegistration.cs": {
       "module": "Products",

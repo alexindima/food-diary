@@ -8,9 +8,11 @@
  * Do not edit the class manually.
  */
 import { PersonalPlanMealHttpRequest } from './personal-plan-meal-http-request';
+import { PersonalPlanProductHttpRequest } from './personal-plan-product-http-request';
 
 export interface CreatePersonalMealPlanHttpRequest {
     expectedRevision?: string | null;
     meals?: Array<PersonalPlanMealHttpRequest>;
     name?: string;
+    products?: Array<PersonalPlanProductHttpRequest> | null;
 }

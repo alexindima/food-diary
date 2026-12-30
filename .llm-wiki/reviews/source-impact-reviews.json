@@ -84,19 +84,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "494ea78a346baca5397398d8b2a6846b20265375913bb0071639024fcd6d18fd",
-          "reviewReason": "Compared the admin OpenAPI snapshots. Four meal-plan response schemas gain fields including scheduleRevision, recipeServingRevision and hasUnavailableMeals. Routes and replacement requests are unchanged. The editor still sends the loaded revision as expectedRevision through the generated client."
+          "sha256": "6aabcec1ad74edaa5b1d1e3f9e23544d6aa1e140e268caf285190ff6fc58ae31",
+          "reviewReason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "acaf78957698a98bdf6c0e12d46fed593cc3cfb052410984eea70706b123c33a",
-          "reviewReason": "The personal meal-plan endpoint is in the user OpenAPI scope and the regenerated MealPlansSdk. MealPlanService sends the original revisions and reuses one action key. The existing SDK ownership and retry guidance still applies. The generation check, 34 SDK tests and repeated-subscription test passed."
+          "sha256": "5f87971dc3d82b0446b48afbb8a81f557010b60cf41e78dc90aa32ada206647f",
+          "reviewReason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved."
         }
       ],
-      "reason": "The personal meal-plan endpoint is in the user OpenAPI scope and the regenerated MealPlansSdk. MealPlanService sends the original revisions and reuses one action key. The existing SDK ownership and retry guidance still applies. The generation check, 34 SDK tests and repeated-subscription test passed.",
+      "reason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:52:48.1122862Z"
+      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
+      "reviewedAtUtc": "2026-12-30T01:12:37.7466371Z"
     },
     {
       "pageId": "module.mail-services",
@@ -136,8 +136,8 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
-          "reviewReason": "The module map describes the pilot admission floor, bounded rotating sweeps and deletion while preserving the established WeeklyCheckIn ownership. Claims stay in persistence and owner operations route through the application."
+          "sha256": "e06f7fda483b1778045c087e78f96d8bdbd66e6d444744e06148c743526e75e2",
+          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
@@ -160,10 +160,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "The module map describes the pilot admission floor, bounded rotating sweeps and deletion while preserving the established WeeklyCheckIn ownership. Claims stay in persistence and owner operations route through the application.",
-      "baseRef": "b2dd7603b4",
-      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
-      "reviewedAtUtc": "2026-12-27T21:31:55.1999633Z"
+      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
+      "baseRef": "HEAD",
+      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
+      "reviewedAtUtc": "2026-12-30T01:12:26.2677125Z"
     },
     {
       "pageId": "system.architecture",
@@ -177,8 +177,8 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
-          "reviewReason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries."
+          "sha256": "e06f7fda483b1778045c087e78f96d8bdbd66e6d444744e06148c743526e75e2",
+          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -197,14 +197,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "d87d4dc604d850bc4e23d12e27e9eb443d45caef392ce368836fd700d64fd4bc",
-          "reviewReason": "WeeklyCheckIn consumes the Usda nutrient read contract, with registration in JobManager and matching test references. The matrix exposes the same expected production references to the guardrails. Ownership and dependency direction remain as documented."
+          "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
+          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "WeeklyCheckIn consumes the Usda nutrient read contract, with registration in JobManager and matching test references. The matrix exposes the same expected production references to the guardrails. Ownership and dependency direction remain as documented.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T11:30:35.418924Z"
+      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
+      "baseRef": "HEAD",
+      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
+      "reviewedAtUtc": "2026-12-30T01:12:27.6345248Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -212,25 +212,20 @@
       "pageSha256": "196c55b777c88d8d8f3f1eb9014ea5e6284a7c73368b2df80d55865d11f8b75e",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "99a403bd77580244f3d62f17d36b4d811c95ced66e5985675d518b3d8d98639d",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
-        },
-        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "5ac96bc58d73d2e97f020ba4bf1ae44c317613f15385867f9e1834371408d041",
           "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "d87d4dc604d850bc4e23d12e27e9eb443d45caef392ce368836fd700d64fd4bc",
-          "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
+          "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
+          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:03.1479104Z"
+      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
+      "reviewedAtUtc": "2026-12-30T01:12:28.8379909Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -442,8 +437,8 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
-          "reviewReason": "The merged weekly manifest and graph were processed by the catalog and reviewed against project references. Existing catalog navigation still applies."
+          "sha256": "e06f7fda483b1778045c087e78f96d8bdbd66e6d444744e06148c743526e75e2",
+          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -456,10 +451,10 @@
           "reviewReason": "The meal and weekly application inventory includes the WeeklyCheckIn to Usda contract edge. The local Angular host settings do not add a workspace project. Catalog ownership and lookup instructions remain current."
         }
       ],
-      "reason": "The meal and weekly application inventory includes the WeeklyCheckIn to Usda contract edge. The local Angular host settings do not add a workspace project. Catalog ownership and lookup instructions remain current.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:20.3144136Z"
+      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
+      "baseRef": "HEAD",
+      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
+      "reviewedAtUtc": "2026-12-30T01:12:29.8253379Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -597,19 +592,19 @@
       "sources": [
         {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "30175eb0755893e2cb82b1d3f497c47f27eca72df8b4db2e9e82a8daf8e63fcb",
-          "reviewReason": "The full contract adds POST meal-plans/{id}/meals and two request schemas. The governance matrix records an optional idempotency key with a durable receipt. The existing snapshot comparison rules still apply. Swagger and PostgreSQL tests cover the new operation, replay, conflicts and owner access."
+          "sha256": "801288e8749de56946c2384a762483f580490499f5638251f7caf44abc411bd6",
+          "reviewReason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "b4c49af45c39fe003c27402da14bf11c342434b4eac35cca4eff228c1a3fffc8",
-          "reviewReason": "The full contract adds POST meal-plans/{id}/meals and two request schemas. The governance matrix records an optional idempotency key with a durable receipt. The existing snapshot comparison rules still apply. Swagger and PostgreSQL tests cover the new operation, replay, conflicts and owner access."
+          "sha256": "59951a6cf23fdfee1d431ecd1d3c1c1fe066836ee664fe696068014e1e920b9f",
+          "reviewReason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved."
         }
       ],
-      "reason": "The full contract adds POST meal-plans/{id}/meals and two request schemas. The governance matrix records an optional idempotency key with a durable receipt. The existing snapshot comparison rules still apply. Swagger and PostgreSQL tests cover the new operation, replay, conflicts and owner access.",
+      "reason": "The user and admin plan models expose product rows, units, quantities and nutrition. Planned product creation follows the existing optional idempotency policy and the unique owner, day and plan row constraint. Corrections and deletion require the observed diary revision. Existing recipe operations and generated client boundaries are preserved.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:52:49.4652589Z"
+      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
+      "reviewedAtUtc": "2026-12-30T01:12:41.7810946Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -617,25 +612,20 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "99a403bd77580244f3d62f17d36b4d811c95ced66e5985675d518b3d8d98639d",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
-        },
-        {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
-          "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
+          "sha256": "e06f7fda483b1778045c087e78f96d8bdbd66e6d444744e06148c743526e75e2",
+          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "d87d4dc604d850bc4e23d12e27e9eb443d45caef392ce368836fd700d64fd4bc",
-          "reviewReason": "The matrix now shares expected production references and includes the Usda contract for weekly analysis and test consumers. The matching health report preserves the documented review of drift, candidates and test coverage."
+          "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
+          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:09.1368425Z"
+      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
+      "reviewedAtUtc": "2026-12-30T01:12:30.8735015Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

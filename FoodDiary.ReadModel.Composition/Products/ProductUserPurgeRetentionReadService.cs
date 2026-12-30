@@ -13,6 +13,8 @@ public sealed class ProductUserPurgeRetentionReadService(ICompositionReadContext
             .Where(product =>
                 context.RecipeIngredients.AsNoTracking().Any(ingredient => ingredient.ProductId == product.Id && ingredient.RecipeStep.Recipe.UserId != sourceUserId) ||
                 context.MealItems.AsNoTracking().Any(item => item.ProductId == product.Id && item.Meal.UserId != sourceUserId) ||
+                context.MealPlans.AsNoTracking().Where(plan => plan.UserId != sourceUserId).SelectMany(plan => plan.Days)
+                    .SelectMany(day => day.Products).Any(item => item.ProductId == product.Id) ||
                 context.FavoriteProducts.AsNoTracking().Any(favorite => favorite.ProductId == product.Id && favorite.UserId != sourceUserId) ||
                 context.ShoppingLists.AsNoTracking().Where(list => list.UserId != sourceUserId).SelectMany(list => list.Items)
                     .Any(item => item.ProductId == product.Id))

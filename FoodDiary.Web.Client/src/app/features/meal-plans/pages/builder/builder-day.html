@@ -1,0 +1,43 @@
+<fd-ui-card>
+    <div class="fd-stack fd-gap-sm">
+        <div role="group" class="days fd-grid fd-gap-xxs" [attr.aria-label]="'MEAL_PLANS.RECIPE.DAYS' | translate">
+            @for (day of vm.days(); track day.number) {
+                <fd-ui-button
+                    fullWidth
+                    size="sm"
+                    [variant]="vm.day() === day.number ? 'primary' : 'secondary'"
+                    [fill]="vm.day() === day.number ? 'solid' : 'outline'"
+                    [ariaLabel]="
+                        (day.invalid ? 'MEAL_PLANS.BUILDER.CHECK' : day.filled ? 'MEAL_PLANS.BUILDER.FILLED' : 'MEAL_PLANS.DAY')
+                            | translate: { number: day.number, day: day.number }
+                    "
+                    [ariaPressed]="vm.day() === day.number"
+                    (click)="vm.day.set(day.number)"
+                >
+                    <span class="number" [class.filled]="day.filled" [class.invalid]="day.invalid">{{ day.number }}</span>
+                </fd-ui-button>
+            }
+        </div>
+        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-sm">
+            <h2 class="fd-ui-title-sm">{{ 'MEAL_PLANS.DAY' | translate: { number: vm.day() } }}</h2>
+            <fd-ui-button
+                size="sm"
+                fill="text"
+                variant="secondary"
+                icon="content_copy"
+                fdUiMenuAlign="end"
+                [hidden]="!vm.canCopy()"
+                [fdUiMenuTrigger]="choices"
+                >{{ 'MEAL_PLANS.BUILDER.COPY' | translate }}</fd-ui-button
+            >
+        </div>
+        <fd-ui-menu #choices="fdUiMenu">
+            @for (day of vm.copyTargets(); track day.number) {
+                <fd-ui-menu-item (itemClick)="vm.copy(day.number)">{{
+                    'MEAL_PLANS.DAY' | translate: { number: day.number }
+                }}</fd-ui-menu-item>
+            }
+        </fd-ui-menu>
+        <fd-builder-nutrition [nutrition]="vm.nutrition()" [goal]="vm.goal()" />
+    </div>
+</fd-ui-card>

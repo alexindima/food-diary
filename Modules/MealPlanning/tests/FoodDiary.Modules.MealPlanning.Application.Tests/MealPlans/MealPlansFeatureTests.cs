@@ -185,6 +185,27 @@ public partial class MealPlansFeatureTests {
     }
 
     [Fact]
+    public async Task GenerateShoppingList_PersonalPlanCombinesDirectProductsWithRecipeIngredients() {
+        var owner = UserId.New();
+        var plan = MealPlan.CreateForUser(owner, "Menu", description: null, DietType.Balanced, 7, targetCaloriesPerDay: null);
+        MealPlanDay day = plan.AddDay(1);
+        var milk = new MealPlanProductSnapshot(ProductId.New(), "Milk", Category: null, MeasurementUnit.Ml, 100, 1, 60, 3, 3, 5);
+        var porridge = new MealPlanRecipeSnapshot(RecipeId.New(), "Porridge", 2,
+            [new MealPlanRecipeIngredientSnapshot(milk.Id, 300, milk.Name, milk.Unit, milk.Category)]);
+        day.AddMeal(MealType.Breakfast, porridge.Id, 1).SetRecipeSnapshot(porridge);
+        day.AddProduct(MealType.Snack, milk.Id, 125).SetProductSnapshot(milk);
+        var handler = new GenerateShoppingListCommandHandler(new StubMealPlanRepository(plan),
+            new RecordingShoppingListRepository(), CreateCurrentUserAccessService(), new InlineCatalogTransaction());
+
+        ShoppingListModel list = ResultAssert.Success(await handler.Handle(
+            new GenerateShoppingListCommand(owner.Value, plan.Id.Value), CancellationToken.None));
+        ShoppingListItemModel item = Assert.Single(list.Items);
+        Assert.Equal(milk.Id.Value, item.ProductId);
+        Assert.Equal(275, item.Amount);
+        Assert.Equal(nameof(MeasurementUnit.Ml), item.Unit);
+    }
+
+    [Fact]
     public async Task GenerateShoppingList_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new GenerateShoppingListCommandHandler(
             new StubMealPlanRepository(plan: null),

@@ -4408,6 +4408,12 @@
                             "$ref": "#/components/schemas/MealPlanMealHttpResponse"
                         },
                         "type": "array"
+                    },
+                    "products": {
+                        "items": {
+                            "$ref": "#/components/schemas/MealPlanProductHttpResponse"
+                        },
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -4539,6 +4545,81 @@
                 },
                 "type": "object"
             },
+            "MealPlanProductHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "amount": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "baseAmount": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "calories": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "caloriesPerBase": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "carbs": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "carbsPerBase": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "fats": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "fatsPerBase": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "mealType": {
+                        "type": "string"
+                    },
+                    "measurementRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "proteins": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "proteinsPerBase": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "unit": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "MealPlanSummaryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -4604,6 +4685,10 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "totalProducts": {
+                        "format": "int32",
+                        "type": "integer"
                     },
                     "totalRecipes": {
                         "format": "int32",

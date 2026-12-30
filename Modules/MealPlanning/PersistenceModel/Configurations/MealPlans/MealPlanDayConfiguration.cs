@@ -24,5 +24,13 @@ internal sealed class MealPlanDayConfiguration : IEntityTypeConfiguration<MealPl
 
         builder.Navigation(e => e.Meals)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasMany(e => e.Products)
+            .WithOne(product => product.Day)
+            .HasForeignKey(product => product.MealPlanDayId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(e => e.Products)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

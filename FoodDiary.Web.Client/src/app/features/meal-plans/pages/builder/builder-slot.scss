@@ -1,0 +1,19 @@
+:host {
+    display: grid;
+    min-width: 0;
+}
+
+h3 {
+    margin: 0;
+
+    fd-ui-icon {
+        color: var(--fd-color-primary-600);
+    }
+}
+
+.entry {
+    grid-template-columns: minmax(0, 1fr) minmax(6rem, 30%) auto;
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-sm);
+    overflow-wrap: anywhere;
+}

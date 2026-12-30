@@ -13,6 +13,8 @@ using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.MealPlanning.Infrastructure.Persistence.MealPlans;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -27,6 +29,79 @@ namespace FoodDiary.Modules.MealPlanning.Infrastructure.IntegrationTests;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class PersonalMealPlanIntegrationTests(PostgresDatabaseFixture fixture) {
+    [RequiresDockerFact]
+    public async Task PersonalProducts_CardsAndDetailsUseVisibleAmountsAndGuardHiddenReferencesAsync() {
+        await using FoodDiaryDbContext db = await fixture.CreateDbContextAsync();
+        var owner = User.Create("product-week@example.test", "hash");
+        var author = User.Create("product-author@example.test", "hash");
+        var oats = Product.Create(owner.Id, "Oats", MeasurementUnit.G, 100, 100, 120, 3, 1, 20, 2, 0,
+            visibility: Visibility.Private, unknownNutrients: ProductNutrient.Carbs);
+        var milk = Product.Create(author.Id, "Milk", MeasurementUnit.Ml, 100, 100, 40, 3, 1, 5, 0, 0);
+        var recipe = Recipe.Create(owner.Id, "Fruit salad", 2);
+        recipe.SetManualNutrition(100, 1, 0, 24, 2, 0);
+        var week = MealPlan.CreateForUser(owner.Id, "My week", description: null, DietType.Balanced, 7, targetCaloriesPerDay: null);
+        for (int number = 1; number <= 7; number++) {
+            MealPlanDay day = week.AddDay(number);
+            day.AddProduct(MealType.Breakfast, oats.Id, 50);
+            if (number == 3) {
+                day.AddProduct(MealType.Breakfast, milk.Id, 50);
+                day.AddMeal(MealType.Breakfast, recipe.Id, 1);
+            }
+        }
+        week.Start(new DateOnly(2028, 3, 1));
+        db.AddRange(owner, author, oats, milk, recipe, week);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var reader = new MealPlanCompositionReader(db);
+        var repository = new MealPlanRepository(db.MealPlans, reader);
+
+        Assert.Null(await reader.GetReadModelByIdAsync(week.Id, author.Id));
+        MealPlanReadModel? active = await repository.GetActiveReadModelAsync(owner.Id);
+        Assert.NotNull(active);
+        MealPlanProductReadModel first = Assert.Single(active.Days[0].Products);
+        MealPlanSummaryReadModel card = Assert.Single((await repository.GetPageSummaryReadModelsAsync(
+            owner.Id, dietType: null, 1, 10, isCurated: false)).Items);
+        Assert.Multiple(
+            () => Assert.Equal(oats.Id, first.Product.Id),
+            () => Assert.Equal(50, first.Amount),
+            () => Assert.Null(first.Product.Carbs),
+            () => Assert.Equal(3, first.Product.Proteins),
+            () => Assert.Equal(2, active.Days[2].Products.Count),
+            () => Assert.False(active.Days[2].HasUnavailableMeals),
+            () => Assert.Equal(2, card.TotalProducts),
+            () => Assert.Equal(1, card.TotalRecipes),
+            () => Assert.Equal(1, card.MealsPerDay),
+            () => Assert.Equal(70, card.AverageCaloriesPerDay),
+            () => Assert.Empty(db.ChangeTracker.Entries()));
+
+        MealPlan? range = await repository.GetShoppingDaysAsync(week.Id, owner.Id, 3, 3, CancellationToken.None);
+        Assert.NotNull(range);
+        MealPlanDay selected = Assert.Single(range.Days);
+        Assert.Equal(2, selected.Products.Count);
+        Assert.All(selected.Products, item => Assert.NotNull(item.ProductSnapshot));
+
+        Product shared = await db.Products.AsTracking().SingleAsync(product => product.Id == milk.Id);
+        shared.ChangeVisibility(Visibility.Private);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        MealPlanReadModel? detail = await repository.GetReadModelByIdAsync(week.Id, owner.Id);
+        Assert.NotNull(detail);
+        MealPlanProductReadModel remaining = Assert.Single(detail.Days[2].Products);
+        MealPlanSummaryReadModel changed = Assert.Single((await repository.GetPageSummaryReadModelsAsync(
+            owner.Id, dietType: null, 1, 10, isCurated: false)).Items);
+        Assert.Multiple(
+            () => Assert.Equal(oats.Id, remaining.Product.Id),
+            () => Assert.True(detail.Days[2].HasUnavailableMeals),
+            () => Assert.False(detail.Days[0].HasUnavailableMeals),
+            () => Assert.Equal(1, changed.TotalProducts),
+            () => Assert.Null(changed.AverageCaloriesPerDay),
+            () => Assert.Null(changed.MealsPerDay));
+        MealPlan? saved = await repository.GetPersonalAsync(week.Id, owner.Id, bySource: false, includeDays: true, CancellationToken.None);
+        Assert.NotNull(saved);
+        MealPlanProduct unavailable = Assert.Single(saved.Days.SelectMany(day => day.Products), item => item.ProductId == milk.Id);
+        Assert.Null(unavailable.ProductSnapshot);
+    }
+
     [RequiresDockerFact]
     public async Task CatalogCards_FilterAndPageBySavedContentWithoutChangingTemplateIdentityOrOrder() {
         await using FoodDiaryDbContext db = await fixture.CreateDbContextAsync();

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { MeasurementUnit } from '../../../shared/models/product.data';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { MealPlan, MealPlanMeal } from '../models/meal-plan.data';
 import { planDayNumber, planDurationDays, plannedMealTypeFromStored, plannedServings } from '../models/meal-plan-values';
-import { currentNumber, dateSpan, DAYS_IN_WEEK, imageFor, menuDays, servingLabel, shiftDay, totalOf } from './plan-calendar';
+import { currentNumber, dateSpan, DAYS_IN_WEEK, imageFor, type MenuDay, menuDays, servingLabel, shiftDay, totalOf } from './plan-calendar';
 
 const firstDay = '2028-02-28';
 const leapDay = '2028-02-29';
@@ -34,6 +35,79 @@ const plan: MealPlan = {
         },
     ],
 };
+
+describe('Products in a personal week', () => {
+    const productEntry = {
+        planProductId: entityId<'meal-plan-product'>('planned-milk'),
+        productId: entityId<'product'>('milk'),
+        mealId: entityId<'meal'>('diary-milk'),
+        date: calendarDate('2028-02-29'),
+        amount: 125.5,
+        unit: MeasurementUnit.ML,
+        revision: 'logged',
+        baseAmount: 100,
+        caloriesPerBase: 55,
+        proteinsPerBase: null,
+        fatsPerBase: 0,
+        carbsPerBase: null,
+    };
+    const milk = {
+        id: productEntry.planProductId,
+        name: 'Milk',
+        unit: productEntry.unit,
+        mealType: meal.mealType,
+        productId: productEntry.productId,
+        amount: 200,
+        calories: 110,
+    };
+    const snack = { id: entityId<'meal-plan-day'>('snack'), dayNumber: planDayNumber(2), meals: [], products: [milk] };
+    it('matches the product, date and plan row separately for repeat uses', () => {
+        const dinner = { ...milk, id: entityId<'meal-plan-product'>('dinner-milk') };
+        const repeated = { ...plan, days: [{ ...snack, products: [milk, dinner] }] };
+        const days = menuDays(repeated, leapDay, 'ru', [
+            productEntry,
+            { ...productEntry, planProductId: dinner.id, date: calendarDate(firstDay) },
+            { ...productEntry, planProductId: dinner.id, productId: entityId<'product'>('other') },
+        ]);
+        expect(days[1]).toMatchObject({
+            count: 1,
+            fullyLogged: false,
+            products: [{ entry: productEntry, amount: milk.amount }, { entry: null }],
+        });
+        expect(menuDays({ ...repeated, isActive: false }, leapDay, 'ru', [productEntry])[1]?.count).toBe(0);
+    });
+    it('counts products without changing planned nutrition or marking incomplete days as done', () => {
+        const day = (overrides: Partial<MealPlan['days'][number]>): MenuDay | undefined =>
+            menuDays({ ...plan, days: [{ ...snack, ...overrides }] }, leapDay, 'ru', [productEntry])[1];
+        expect(day({})).toMatchObject({ count: 1, fullyLogged: true, calories: milk.calories });
+        expect(day({ meals: [meal] })).toMatchObject({ count: 1, fullyLogged: false });
+        expect(day({ hasUnavailableMeals: true })).toMatchObject({ count: 1, fullyLogged: false, calories: null });
+    });
+
+    it('keeps product-only days visible and includes products in mixed meals without inventing unknown nutrition', () => {
+        const product = {
+            id: entityId<'meal-plan-product'>('planned-product'),
+            name: 'Milk',
+            productId: entityId<'product'>('milk'),
+            amount: 150,
+            unit: MeasurementUnit.ML,
+            mealType: meal.mealType,
+            calories: 90,
+            proteins: 4.5,
+            fats: null,
+        };
+        const day = { id: entityId<'meal-plan-day'>('mixed'), dayNumber: planDayNumber(1), meals: [meal], products: [product] };
+        const days = menuDays({ ...plan, days: [day, { ...day, dayNumber: planDayNumber(2), meals: [] }] }, firstDay, 'ru', []);
+        const mixedCalories = 590;
+        const mixedProtein = 28.5;
+        expect(days[0]?.calories).toBe(mixedCalories);
+        expect(days[1]?.calories).toBe(product.calories);
+        expect(days[1]?.products?.[0]).toMatchObject({ name: 'Milk', unitKey: 'GENERAL.UNITS.ML', amount: 150 });
+        expect(totalOf([meal, product], 'proteins')).toBe(mixedProtein);
+        expect(totalOf([meal, product], 'fats')).toBeNull();
+        expect(days[2]?.calories).toBeNull();
+    });
+});
 
 describe('Meal plan calendar', () => {
     it('avoids five-digit calendar years and keeps fractional servings localized', () => {

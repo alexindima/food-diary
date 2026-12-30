@@ -15,6 +15,22 @@ namespace FoodDiary.Modules.Meals.Application.Services;
 
 internal static class MealManualItemAppender {
     public static Result Replace(Meal meal, IReadOnlyList<MealItemInput> items) {
+        // The diary editor submits the whole list. A quantity correction to the same planned
+        // product must retain both the plan link and the measurement recorded on that line.
+        if (meal.SourcePlanMealId.HasValue && meal.Items.Count == 1 && items is [var requested] &&
+            meal.Items.Single() is { ProductId: { } productId, SnapshotUnit: { } unit } recorded &&
+            recorded.Origin == MealItemOrigin.Manual && recorded.SourceAiItemId is null && recorded.HasNutritionSnapshot &&
+            requested.ProductId == productId.Value && requested.RecipeId is null && IsManual(requested) &&
+            requested.ExpectedProductRevision == recorded.SnapshotProductRevision &&
+            string.Equals(requested.ExpectedProductUnit, unit, StringComparison.OrdinalIgnoreCase)) {
+            Result validation = MealItemValidator.Validate(requested);
+            if (validation.IsFailure) {
+                return validation;
+            }
+            meal.UpdatePlannedProductQuantity(ProductUnitQuantity.FromUnits(requested.Amount));
+            return Result.Success();
+        }
+
         // The HTTP input has no row ID. Match unchanged manual lines once each, including duplicates.
         // Only rows loaded from this meal are eligible, never data supplied by the client.
         var retained = meal.Items

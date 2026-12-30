@@ -72,6 +72,16 @@ public sealed class GenerateShoppingListCommandHandler(
             }
         }
 
+        foreach (MealPlanDay day in plan.Days.Where(day => range.Contains(day.DayNumber)).OrderBy(day => day.DayNumber)) {
+            foreach (MealPlanProduct item in day.Products.OrderBy(item => item.Id.Value)) {
+                if (item.ProductSnapshot is not { } product) {
+                    return Result.Failure<ShoppingListModel>(MealPlanErrors.RecipeUnavailable);
+                }
+                if (ingredients.AddProduct(product, item.Amount, cancellationToken) is { } error) {
+                    return Result.Failure<ShoppingListModel>(error);
+                }
+            }
+        }
         IReadOnlyList<ShoppingListCreationItem> items = ingredients.ToItems();
         if (items.Count == 0) {
             return Result.Failure<ShoppingListModel>(ShoppingPlanRange.Empty);

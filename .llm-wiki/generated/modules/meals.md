@@ -90,6 +90,9 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - `GET /api/v{version:apiVersion}/meals/planned`
 - `POST /api/v{version:apiVersion}/meals/planned`
 - `PATCH /api/v{version:apiVersion}/meals/planned/{id:guid}`
+- `GET /api/v{version:apiVersion}/meals/planned/products`
+- `POST /api/v{version:apiVersion}/meals/planned/products`
+- `PATCH /api/v{version:apiVersion}/meals/planned/products/{id:guid}`
 - `DELETE /api/v{version:apiVersion}/meals/planned/{id:guid}`
 
 ## Boundary Health
@@ -98,22 +101,23 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 58
+- Public contract files: 60
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 58
+- Public contract types: 60
 - Interfaces: 16
 - DTO/read-model/projection types: 12
 - Enums: 5
 - Exported repository-shaped contracts: 6
-- Contracts referencing domain entities: 4
+- Contracts referencing domain entities: 5
 - `IMealReadRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealReadRepository.cs`
 - `IMealRecognitionReceiptRepository` references `Meal`, `MealRecognitionReceipt` in `Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs`
 - `IMealWriteRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealWriteRepository.cs`
 - `PlannedMealEntry` references `Meal`, `MealItem` in `Modules/Meals/Application.Abstractions/Models/PlannedMealEntry.cs`
+- `PlannedProductEntry` references `Meal`, `MealItem` in `Modules/Meals/Application.Abstractions/Models/PlannedProductEntry.cs`
 - `class MealErrors`
 - `class MealModelFactory`
 - `class MealRecognitionOperationKey`
@@ -144,13 +148,13 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - `record GetMealsQuery`
 - `record IsMealRecognitionReservedQuery`
 - `record MealAiItemModel`
-- ... 28 more type(s)
+- ... 30 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 43 matching test files across 5 layers.
+Showing 30 of 44 matching test files across 5 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MealSnapshotConcurrencyTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/CreateMealCommandValidatorTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/CopiedMealNutritionTests.cs`
@@ -180,7 +184,7 @@ Showing 30 of 43 matching test files across 5 layers.
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/MealRecognitionReceiptTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.PlannedMeals.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/RecipeSnapshotCompatibilityTests.cs`
-- [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.ReadQueryTests.cs`
+- [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.PlannedProducts.cs`
 
 ## Working Rule
 

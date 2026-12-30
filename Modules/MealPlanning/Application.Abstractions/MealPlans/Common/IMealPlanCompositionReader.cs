@@ -15,6 +15,9 @@ public interface IMealPlanCompositionReader {
     Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetVisibleRecipeSummariesAsync(
         IReadOnlyCollection<RecipeId> ids, UserId userId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<Guid, MealPlanProductSnapshot>> GetVisibleProductsAsync(
+        IReadOnlyCollection<Guid> ids, UserId userId, CancellationToken cancellationToken);
+
     Task<MealPlanReadModel?> GetReadModelByIdAsync(MealPlanId id, UserId? viewerId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetPublicRecipeSummariesAsync(

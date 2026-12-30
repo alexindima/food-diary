@@ -18,7 +18,10 @@ public sealed class ProductUsageQuery(ICompositionReadContext context) : IProduc
             .Where(p => p.Id == id && (includePublic
                 ? p.UserId == userId || p.Visibility == Visibility.Public
                 : p.UserId == userId))
-            .Select(p => context.MealItems.AsNoTracking().Count(item => item.ProductId == p.Id) + context.RecipeIngredients.AsNoTracking().Count(ingredient => ingredient.ProductId == p.Id))
+            .Select(p => context.MealItems.AsNoTracking().Count(item => item.ProductId == p.Id) +
+                context.RecipeIngredients.AsNoTracking().Count(ingredient => ingredient.ProductId == p.Id) +
+                context.MealPlans.AsNoTracking().SelectMany(plan => plan.Days).SelectMany(day => day.Products)
+                    .Count(item => item.ProductId == p.Id))
             .SingleOrDefaultAsync(cancellationToken);
 
 }

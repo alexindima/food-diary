@@ -4,5 +4,6 @@ public sealed record MealPlanDayReadModel(
     Guid Id,
     int DayNumber,
     IReadOnlyList<MealPlanMealReadModel> Meals) {
+    public IReadOnlyList<MealPlanProductReadModel> Products { get; init; } = [];
     public bool HasUnavailableMeals { get; init; }
 }

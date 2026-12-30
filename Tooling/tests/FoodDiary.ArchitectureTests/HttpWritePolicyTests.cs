@@ -29,6 +29,7 @@ public sealed class HttpWritePolicyTests {
         ["HydrationEntriesController.CreateFromOperation"] = ("HydrationOperationReceipt", "UserId,OperationId", null),
         ["MealRecognitionsController.CreateFromRecognition"] = ("MealRecognitionReceipt", "UserId,RecognitionId", null),
         ["PlannedMealsController.Create"] = ("Meal", "UserId,SourcePlanDate,SourcePlanMealId", "\"SourcePlanMealId\" IS NOT NULL"),
+        ["PlannedMealsController.CreateProduct"] = ("Meal", "UserId,SourcePlanDate,SourcePlanMealId", "\"SourcePlanMealId\" IS NOT NULL"),
         ["MarketingAttributionController.Create"] = ("MarketingAttributionEvent", "Id", null),
         ["MarketingAttributionController.CreateSignup"] = ("MarketingAttributionEvent", "Id", null),
     };
@@ -131,6 +132,7 @@ public sealed class HttpWritePolicyTests {
         ["FastingController.End"] = ["expectedSessionId", "expectedDurationRevision"],
         ["WaistEntriesController.Update"] = ["expectedRevision"],
         ["PlannedMealsController.Update"] = ["expectedRevision"],
+        ["PlannedMealsController.UpdateProduct"] = ["expectedRevision"],
         ["WeightEntriesController.Update"] = ["expectedRevision"],
         ["FastingController.UpdateCheckIn"] = ["expectedSessionId", "expectedCheckInCount"],
         ["FastingController.ExtendDuration"] = ["expectedSessionId", "expectedDurationRevision"],

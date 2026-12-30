@@ -174,12 +174,14 @@ public sealed class MealItem : Entity<MealItemId> {
             Known(ProductNutrient.Carbs, SnapshotCarbsPerBase));
     }
 
-    public void UpdateProductQuantity(ProductUnitQuantity amount) {
+    public void UpdateProductQuantity(ProductUnitQuantity amount) => ApplyProductQuantity(amount, exact: false);
+
+    internal void ApplyProductQuantity(ProductUnitQuantity amount, bool exact) {
         ArgumentNullException.ThrowIfNull(amount);
         if (!ProductId.HasValue || RecipeId.HasValue) {
             throw new InvalidOperationException("Product quantity can be applied only to a product meal item.");
         }
-        ApplyAmount(amount.Value);
+        ApplyAmount(amount.Value, exact);
     }
 
     public void UpdateRecipeServings(RecipeServingQuantity servings) {
@@ -190,8 +192,8 @@ public sealed class MealItem : Entity<MealItemId> {
         ApplyAmount(servings.Value);
     }
 
-    private void ApplyAmount(double normalizedAmount) {
-        if (Math.Abs(Amount - normalizedAmount) <= ComparisonEpsilon) {
+    private void ApplyAmount(double normalizedAmount, bool exact = false) {
+        if (Math.Abs(Amount - normalizedAmount) <= (exact ? 0 : ComparisonEpsilon)) {
             return;
         }
 

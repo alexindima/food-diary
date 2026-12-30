@@ -6,22 +6,22 @@ aggregate boundary through `IShoppingListCreationService`, never its repository.
 
 - Application owns use cases, validation and mappings with canonical assembly and folder namespaces. Keep single-operation reads in their handlers.
 - Application.Abstractions owns the two areas' repository ports, errors and read models.
-- Domain owns MealPlan, MealPlanDay, MealPlanMeal, ShoppingList, its items/sources,
+- Domain owns MealPlan, MealPlanDay, MealPlanMeal, MealPlanProduct, ShoppingList, its items/sources,
   their IDs, events and enum with canonical project and folder namespaces. MealPlanId and
   MealPlanMealId are module-owned source-provenance IDs.
 - Infrastructure owns both repositories and complete `AddMealPlanningModule` DI.
   `AddMealPlanningPersistence` registers owner persistence and ordered user purge without application handlers; JobManager composes it through its production service registration.
-- PersistenceModel owns all six mappings; shared DbContext explicitly applies
+- PersistenceModel owns all seven mappings. The shared DbContext explicitly applies
   them. Historical migrations and the model snapshot remain central.
 - HTTP controllers live in Presentation/MealPlans/Controllers and Presentation/ShoppingLists/Controllers.
 
 Preserve user scoping, cancellation, request transaction ownership, tracked update
 semantics, CreatedOnUtc ordering and source-aware item projections. Generation
 aggregates by ProductId, scales servings, rounds amounts ToEven and creates a new
-list on every invocation; it does not merge into an existing list. Preserve Product
-SetNull, Recipe Restrict, list/item/source cascade and scalar source IDs without
-MealPlan/Recipe foreign keys.
-Account purge deletes owned meal plans and their recipe references before recipe cleanup; curated plans and other users' plans are preserved. Users retains the coordinated transaction.
+list on every invocation. Preserve Product SetNull for shopping items and Restrict
+for planned products and recipes. Keep list/item/source cascade and scalar source
+IDs without MealPlan/Recipe foreign keys.
+Account purge deletes owned meal plans and their recipe and product references before catalog cleanup. Curated plans and other users' plans are preserved. Users retains the coordinated transaction.
 
 The ShoppingList-to-User relationship is deliberately one-way: preserve scalar
 `UserId` and schema-equivalent `HasOne<User>().WithMany()`;

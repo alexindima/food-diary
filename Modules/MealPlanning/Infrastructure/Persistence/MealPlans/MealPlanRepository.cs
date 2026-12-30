@@ -5,6 +5,7 @@ using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
@@ -54,20 +55,28 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
                 SavedPlanId = row.Content.IsCurated ? (MealPlanId?)null : row.Content.Id,
                 row.Content.StartDate,
                 ScheduleModified = row.Content.ModifiedOnUtc,
-                Days = row.Content.Days.OrderBy(day => day.DayNumber).Select(day => day.Meals
-                    .OrderBy(meal => meal.MealType).ThenBy(meal => meal.Id)
-                    .Select(meal => new { meal.RecipeId, meal.Servings }).ToList()).ToList(),
+                Days = row.Content.Days.OrderBy(day => day.DayNumber).Select(day => new {
+                    day.Id,
+                    Meals = day.Meals.OrderBy(meal => meal.MealType).ThenBy(meal => meal.Id)
+                        .Select(meal => new { meal.MealType, meal.RecipeId, meal.Servings }).ToList(),
+                }).ToList(),
             })
             .AsSingleQuery()
             .ToListAsync(cancellationToken);
-        RecipeId[] ids = [.. rows.SelectMany(row => row.Days).SelectMany(day => day).Select(meal => meal.RecipeId).Distinct()];
+        RecipeId[] ids = [.. rows.SelectMany(row => row.Days).SelectMany(day => day.Meals).Select(meal => meal.RecipeId).Distinct()];
         IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> recipes =
             await composition.GetCardRecipesAsync(ids, userId, cancellationToken);
+        ILookup<MealPlanDayId, CardProduct> productsByDay = await GetCardProductsAsync(
+            [.. rows.Where(row => row.SavedPlanId.HasValue).Select(row => row.SavedPlanId!.Value).Distinct()], userId, cancellationToken);
         var items = new List<MealPlanSummaryReadModel>(rows.Count);
         foreach (var row in rows) {
-            var meals = row.Days.SelectMany(day => day).ToArray();
-            int[] counts = [.. row.Days.Select(day => day.Count).Distinct()];
-            bool complete = row.Days.Count == row.DurationDays && counts.All(count => count > 0);
+            var meals = row.Days.SelectMany(day => day.Meals).ToArray();
+            CardProduct[] products = [.. row.Days.SelectMany(day => productsByDay[day.Id])];
+            // Products accompanying a recipe or one another share the same meal slot.
+            int[] counts = [.. row.Days.Select(day => day.Meals.Count + productsByDay[day.Id]
+                .Select(item => item.MealType).Except(day.Meals.Select(meal => meal.MealType)).Count()).Distinct()];
+            bool complete = row.Days.Count == row.DurationDays && counts.All(count => count > 0)
+                && products.All(item => item.Snapshot is not null);
             double? totalCalories = complete ? 0 : null;
             string? image = null;
             foreach (var meal in meals) {
@@ -76,6 +85,9 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
                 totalCalories += recipe?.TotalCalories is { } calories
                     ? Math.Round(calories * ((double)meal.Servings / Math.Max(1, recipe.Servings)), 1, MidpointRounding.ToEven)
                     : null;
+            }
+            foreach (CardProduct item in products) {
+                totalCalories += item.Snapshot?.Scale(item.Snapshot.Calories, item.Amount);
             }
             items.Add(new MealPlanSummaryReadModel(row.Id.Value, row.Name, row.Description, row.DietType.ToString(),
                 row.DurationDays, row.TargetCaloriesPerDay, row.IsCurated, meals.Select(meal => meal.RecipeId).Distinct().Count()) {
@@ -86,10 +98,28 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
                 AverageCaloriesPerDay = totalCalories.HasValue
                     ? Math.Round(totalCalories.Value / row.DurationDays, 1, MidpointRounding.ToEven) : null,
                 CoverImageUrl = image,
+                TotalProducts = products.Where(item => item.Snapshot is not null).Select(item => item.Snapshot!.Id).Distinct().Count(),
                 MealsPerDay = complete && counts.Length == 1 ? counts[0] : null,
             });
         }
         return (items, total);
+    }
+
+    private sealed record CardProduct(MealPlanDayId DayId, MealType MealType, double Amount, MealPlanProductSnapshot? Snapshot);
+
+    private async Task<ILookup<MealPlanDayId, CardProduct>> GetCardProductsAsync(
+        MealPlanId[] ids, UserId userId, CancellationToken cancellationToken) {
+        if (ids.Length == 0) { return Array.Empty<CardProduct>().ToLookup(item => item.DayId); }
+        // Fetch one bounded page of product references separately to avoid a meal/product cross join.
+        var rows = await plans.AsNoTracking().Where(plan => plan.UserId == userId && Enumerable.Contains(ids, plan.Id))
+            .SelectMany(plan => plan.Days).SelectMany(day => day.Products)
+            .OrderBy(item => item.MealType).ThenBy(item => item.Id)
+            .Select(item => new { item.MealPlanDayId, item.MealType, item.Amount, item.ProductId })
+            .ToListAsync(cancellationToken);
+        IReadOnlyDictionary<Guid, MealPlanProductSnapshot> visible = await composition.GetVisibleProductsAsync(
+            [.. rows.Select(item => item.ProductId.Value).Distinct()], userId, cancellationToken);
+        return rows.ToLookup(item => item.MealPlanDayId, item => new CardProduct(
+            item.MealPlanDayId, item.MealType, item.Amount, visible.GetValueOrDefault(item.ProductId.Value)));
     }
 
     public Task<MealPlan> AddAsync(MealPlan plan, CancellationToken cancellationToken = default) {
@@ -110,11 +140,13 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
         IQueryable<MealPlan> query = plans.AsTracking().Where(plan => plan.UserId == owner && !plan.IsCurated);
         query = bySource ? query.Where(plan => plan.SourcePlanId == id) : query.Where(plan => plan.Id == id);
         if (includeDays) {
-            query = query.Include(plan => plan.Days).ThenInclude(day => day.Meals).AsSingleQuery();
+            query = query.Include(plan => plan.Days).ThenInclude(day => day.Meals)
+                .Include(plan => plan.Days).ThenInclude(day => day.Products).AsSplitQuery();
         }
         MealPlan? plan = await query.SingleOrDefaultAsync(cancellationToken);
         if (plan is not null && includeDays) {
             await LoadVisibleRecipesAsync(plan, owner, cancellationToken);
+            await LoadProductsAsync(plan.Days, owner, cancellationToken);
         }
         return plan;
     }
@@ -152,13 +184,13 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
 
         if (includeDays) {
             query = query
-                .Include(p => p.Days)
-                    .ThenInclude(d => d.Meals)
+                .Include(p => p.Days).ThenInclude(d => d.Meals)
+                .Include(p => p.Days).ThenInclude(d => d.Products)
                 .AsSplitQuery();
         }
 
         MealPlan? result = await query.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-        if (includeDays && result is not null) { await LoadRecipeSnapshotsAsync(result, result.UserId, cancellationToken); }
+        if (includeDays && result is not null) { await LoadSnapshotsAsync(result, result.UserId, cancellationToken); }
         return result;
     }
 
@@ -202,9 +234,11 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
         MealPlan? plan = await plans.AsNoTracking()
             .Where(plan => plan.Id == id && (plan.IsCurated || plan.UserId == userId))
             .Include(plan => plan.Days.Where(day => day.DayNumber >= firstDay && day.DayNumber <= lastDay))
-            .ThenInclude(day => day.Meals).AsSingleQuery().SingleOrDefaultAsync(cancellationToken);
+            .ThenInclude(day => day.Meals)
+            .Include(plan => plan.Days.Where(day => day.DayNumber >= firstDay && day.DayNumber <= lastDay))
+            .ThenInclude(day => day.Products).AsSplitQuery().SingleOrDefaultAsync(cancellationToken);
         if (plan is not null) {
-            await LoadRecipeSnapshotsAsync(plan, userId, cancellationToken);
+            await LoadSnapshotsAsync(plan, userId, cancellationToken);
         }
         return plan;
     }
@@ -253,14 +287,16 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
     public async Task<IReadOnlyList<MealPlan>> GetByUserAsync(
         UserId userId,
         CancellationToken cancellationToken = default) {
-        return await plans
+        List<MealPlan> result = await plans
             .AsNoTracking()
-            .Include(p => p.Days)
-                .ThenInclude(d => d.Meals)
+            .Include(p => p.Days).ThenInclude(d => d.Meals)
+            .Include(p => p.Days).ThenInclude(d => d.Products)
             .Where(p => p.UserId == userId)
             .OrderByDescending(p => p.CreatedOnUtc)
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
+        await LoadProductsAsync(result.SelectMany(plan => plan.Days), userId, cancellationToken);
+        return result;
     }
 
     public async Task<IReadOnlyList<MealPlanSummaryReadModel>> GetByUserSummaryReadModelsAsync(
@@ -286,7 +322,9 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
                 .SelectMany(day => day.Meals)
                 .Select(meal => meal.RecipeId)
                 .Distinct()
-                .Count()));
+                .Count()) {
+            TotalProducts = plan.Days.SelectMany(day => day.Products).Select(item => item.ProductId).Distinct().Count(),
+        });
 
     private async Task<MealPlan?> GetFilteredByIdAsync(
         MealPlanId id,
@@ -300,17 +338,30 @@ internal sealed class MealPlanRepository(DbSet<MealPlan> plans, IMealPlanComposi
 
         if (includeDays) {
             query = query
-                .Include(plan => plan.Days)
-                    .ThenInclude(day => day.Meals)
+                .Include(plan => plan.Days).ThenInclude(day => day.Meals)
+                .Include(plan => plan.Days).ThenInclude(day => day.Products)
                 .AsSplitQuery();
         }
 
         MealPlan? result = await query.FirstOrDefaultAsync(plan => plan.Id == id, cancellationToken);
-        if (includeDays && result is not null) { await LoadRecipeSnapshotsAsync(result, viewerId, cancellationToken); }
+        if (includeDays && result is not null) { await LoadSnapshotsAsync(result, viewerId, cancellationToken); }
         return result;
     }
 
-    private async Task LoadRecipeSnapshotsAsync(MealPlan plan, UserId? viewerId, CancellationToken cancellationToken) {
+    private async Task LoadProductsAsync(IEnumerable<MealPlanDay> days, UserId viewerId, CancellationToken cancellationToken) {
+        MealPlanProduct[] products = [.. days.SelectMany(day => day.Products)];
+        if (products.Length == 0) { return; }
+        IReadOnlyDictionary<Guid, MealPlanProductSnapshot> visible = await composition.GetVisibleProductsAsync(
+            [.. products.Select(item => item.ProductId.Value).Distinct()], viewerId, cancellationToken);
+        foreach (MealPlanProduct product in products) {
+            product.SetProductSnapshot(visible.GetValueOrDefault(product.ProductId.Value));
+        }
+    }
+
+    private async Task LoadSnapshotsAsync(MealPlan plan, UserId? viewerId, CancellationToken cancellationToken) {
+        if (viewerId.HasValue) {
+            await LoadProductsAsync(plan.Days, viewerId.Value, cancellationToken);
+        }
         MealPlanMeal[] meals = [.. plan.Days.SelectMany(day => day.Meals)];
         RecipeId[] ids = [.. meals.Select(meal => meal.RecipeId).Distinct()];
         if (ids.Length == 0) { return; }

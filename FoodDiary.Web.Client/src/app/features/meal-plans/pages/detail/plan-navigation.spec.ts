@@ -7,6 +7,7 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { UserService } from '../../../../shared/api/user.service';
+import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealPlanFacade } from '../../lib/meal-plan.facade';
@@ -71,6 +72,7 @@ function render(
     menu: PlanMenuFacade;
     host: HTMLElement;
     list: Mock<MealPlanDiaryFacade['list']>;
+    listProducts: Mock<MealPlanDiaryFacade['listProducts']>;
     refreshPlan: () => void;
     updateAsync: () => Promise<void>;
 } {
@@ -86,13 +88,14 @@ function render(
         days: menuDays,
     };
     const list = vi.fn<MealPlanDiaryFacade['list']>().mockReturnValue(of([logged]));
+    const listProducts = vi.fn<MealPlanDiaryFacade['listProducts']>().mockReturnValue(of([]));
     const selectedPlan = signal(plan);
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
             PlanMenuFacade,
             { provide: MealPlanFacade, useValue: { selectedPlan } },
-            { provide: MealPlanDiaryFacade, useValue: { list } },
+            { provide: MealPlanDiaryFacade, useValue: { list, listProducts } },
             { provide: UserService, useValue: { user: signal(null) } },
         ],
     });
@@ -115,12 +118,57 @@ function render(
         menu,
         host,
         list,
+        listProducts,
         updateAsync,
         refreshPlan: (): void => {
             selectedPlan.set({ ...plan });
         },
     };
 }
+
+describe('Meal plan product progress', () => {
+    it('includes products alongside recipes in both day and week progress', async () => {
+        const product = {
+            id: entityId<'meal-plan-product'>('milk'),
+            productId: entityId<'product'>('milk'),
+            mealType: meal.mealType,
+            name: 'Milk',
+            amount: 125,
+            unit: MeasurementUnit.ML,
+            calories: 75,
+        };
+        const { menu, host, listProducts, updateAsync } = render(secondDay, [
+            singleMealDay(1, firstWeekCalories),
+            { ...singleMealDay(secondDay, firstWeekCalories), products: [product] },
+        ]);
+        await updateAsync();
+        expect(host.querySelector('.name .progress')?.textContent).toContain('1 из 2');
+        expect(host.querySelector('.count:not([hidden])')?.textContent).toContain('1 из 3');
+        listProducts.mockReturnValue(
+            of([
+                {
+                    planProductId: product.id,
+                    productId: product.productId,
+                    date: logged.date,
+                    mealId: entityId<'meal'>('drink'),
+                    revision: 'original',
+                    amount: product.amount,
+                    unit: product.unit,
+                    baseAmount: 100,
+                    caloriesPerBase: 60,
+                    proteinsPerBase: null,
+                    fatsPerBase: null,
+                    carbsPerBase: null,
+                },
+            ]),
+        );
+        menu.reloadDiary();
+        await updateAsync();
+        expect(host.querySelector('.name .progress')).toBeNull();
+        expect(host.querySelector('.name fd-ui-icon')?.textContent).toContain('done_all');
+        expect(host.querySelector('.count:not([hidden])')?.textContent).toContain('2 из 3');
+    });
+});
 
 describe('Meal plan overview', () => {
     it('retries a failed diary read without leaving the visible week', async () => {

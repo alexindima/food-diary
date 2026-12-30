@@ -38,6 +38,10 @@ const routes: Routes = [
         loadComponent: async () => import('./pages/list/meal-plans-list-page').then(m => m.MealPlansListPageComponent),
     },
     {
+        path: 'new',
+        loadComponent: async () => import('./pages/builder/meal-plan-builder-page').then(m => m.MealPlanBuilderPageComponent),
+    },
+    {
         path: ':id',
         providers: [MealPlanDiaryFacade, ...MEAL_PLAN_PROVIDERS],
         loadComponent: async () => import('./pages/detail/meal-plan-detail-page').then(m => m.MealPlanDetailPageComponent),

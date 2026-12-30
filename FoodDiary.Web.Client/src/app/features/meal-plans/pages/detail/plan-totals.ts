@@ -27,7 +27,9 @@ export class PlanTotalsComponent {
     protected readonly language = injectCurrentLanguage();
     protected readonly macros = computed(() => {
         const day = this.day();
-        return day.hasUnavailableMeals ? [] : MACROS.map(macro => ({ ...macro, value: totalOf(day.meals, macro.key) }));
+        return day.hasUnavailableMeals
+            ? []
+            : MACROS.map(macro => ({ ...macro, value: totalOf([...day.meals, ...(day.products ?? [])], macro.key) }));
     });
     protected readonly complete = computed(() => {
         const macros = this.macros();

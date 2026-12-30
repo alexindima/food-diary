@@ -133,6 +133,60 @@ public partial class MealPlansFeatureTests {
         Assert.Equal(current.ScheduleRevision, repository.AddedPlan?.ToModel().ScheduleRevision);
     }
 
+    [Fact]
+    public async Task Start_PersonalWeekWithFreeDays_KeepsMealOnItsOriginalDayAsync() {
+        var owner = UserId.New();
+        var saved = MealPlan.CreateForUser(owner, "My week", description: null, DietType.Balanced, 7, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Oats", 1, []);
+        for (int number = 1; number <= 7; number++) {
+            MealPlanDay day = saved.AddDay(number);
+            if (number == 4) {
+                day.AddMeal(MealType.Breakfast, recipe.Id, 1).SetRecipeSnapshot(recipe);
+            }
+        }
+        var repository = new StubMealPlanRepository(plan: null);
+        await repository.AddAsync(saved, CancellationToken.None);
+        var handler = new StartMealPlanCommandHandler(repository, CreateCurrentUserAccessService(), new InlineCatalogTransaction());
+        var date = new DateOnly(2028, 3, 1);
+
+        MealPlanModel active = ResultAssert.Success(await handler.Handle(
+            new StartMealPlanCommand(owner.Value, saved.Id.Value, date, MealPlanScheduleRevision.None), CancellationToken.None));
+
+        MealPlanDayModel occupied = Assert.Single(active.Days, day => day.Meals.Count > 0);
+        MealPlanMealModel meal = Assert.Single(occupied.Meals);
+        Assert.Multiple(
+            () => Assert.Equal(date, saved.StartDate),
+            () => Assert.Equal(saved.Id.Value, active.Id),
+            () => Assert.Equal(7, active.Days.Count),
+            () => Assert.Equal(4, occupied.DayNumber),
+            () => Assert.Equal(recipe.Id.Value, meal.RecipeId));
+    }
+
+    [Theory]
+    [InlineData("missing-day")]
+    [InlineData("no-meals")]
+    [InlineData("hidden-recipe")]
+    [InlineData("catalog-copy")]
+    public async Task Start_IncompleteWeek_DoesNotReplaceActiveScheduleAsync(string problem) {
+        var owner = UserId.New();
+        MealPlan week = problem is "catalog-copy"
+            ? MealPlan.CreateCurated("Catalog", description: null, DietType.Balanced, 7, targetCaloriesPerDay: null)
+            : MealPlan.CreateForUser(owner, "My week", description: null, DietType.Balanced, 7, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Oats", 1, []);
+        int days = problem is "missing-day" ? 6 : 7;
+        for (int number = 1; number <= days; number++) {
+            MealPlanDay day = week.AddDay(number);
+            if (number == 1 && problem is not "no-meals") {
+                day.AddMeal(MealType.Breakfast, recipe.Id, 1).SetRecipeSnapshot(recipe);
+            }
+            if (number == 2 && problem is "hidden-recipe") {
+                day.AddMeal(MealType.Dinner, RecipeId.New(), 1);
+            }
+        }
+        MealPlan saved = week.IsCurated ? week.Adopt(owner) : week;
+        await AssertCannotStartAsync(saved, owner);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -144,6 +198,10 @@ public partial class MealPlansFeatureTests {
         if (hasEmptyDay) {
             saved.AddDay(2);
         }
+        await AssertCannotStartAsync(saved, owner);
+    }
+
+    private static async Task AssertCannotStartAsync(MealPlan saved, UserId owner) {
         string revision = new('a', 64);
         IMealPlanWriteRepository repository = Substitute.For<IMealPlanWriteRepository>();
         repository.GetActiveScheduleRevisionAsync(owner, Arg.Any<CancellationToken>()).Returns(revision);

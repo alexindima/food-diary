@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261229020817_AddNutritionAssistant";
+        public override string LastMigrationId => "20261229224627_PlanIndividualProducts";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -3493,6 +3493,42 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("RecipeId");
 
                     b.ToTable("MealPlanMeals");
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans.MealPlanProduct", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Amount")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MealPlanDayId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MealType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MealPlanDayId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("MealPlanProducts", t =>
+                        {
+                            t.HasCheckConstraint("CK_MealPlanProducts_Amount", "\"Amount\" > 0 AND \"Amount\" <= 100000");
+                        });
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping.ShoppingList", b =>
@@ -7095,6 +7131,23 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Navigation("Day");
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans.MealPlanProduct", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans.MealPlanDay", "Day")
+                        .WithMany("Products")
+                        .HasForeignKey("MealPlanDayId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FoodDiary.Modules.Products.Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Day");
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping.ShoppingList", b =>
                 {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
@@ -7730,6 +7783,8 @@ namespace FoodDiary.Infrastructure.Migrations
             modelBuilder.Entity("FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans.MealPlanDay", b =>
                 {
                     b.Navigation("Meals");
+
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping.ShoppingList", b =>

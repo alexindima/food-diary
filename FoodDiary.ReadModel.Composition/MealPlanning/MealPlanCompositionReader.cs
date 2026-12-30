@@ -86,13 +86,16 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
         };
 
         if (viewerId is { } owner) {
+            if (plan.UserId == owner.Value) {
+                plan = await WithProductsAsync(plan, owner, cancellationToken);
+            }
             RecipeId[] ids = [.. plan.Days.SelectMany(day => day.Meals).Where(meal => meal.RecipeAccessible)
                 .Select(meal => new RecipeId(meal.RecipeId)).Distinct()];
             IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> recipes =
                 await GetVisibleRecipeSummariesAsync(ids, owner, cancellationToken);
             return plan with {
                 Days = [.. plan.Days.Select(day => day with {
-                    HasUnavailableMeals = day.Meals.Any(meal => !recipes.ContainsKey(new RecipeId(meal.RecipeId))),
+                    HasUnavailableMeals = day.HasUnavailableMeals || day.Meals.Any(meal => !recipes.ContainsKey(new RecipeId(meal.RecipeId))),
                     Meals = [.. day.Meals.Where(meal => recipes.ContainsKey(new RecipeId(meal.RecipeId)))
                         .Select(meal => WithNutrition(meal, recipes[new RecipeId(meal.RecipeId)]))],
                 })],
@@ -105,6 +108,51 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             CatalogRevision = viewerId is null && plan.UserId is null ? CatalogMealPlanRevision.Compute(plan) : null,
             Days = [.. plan.Days.Select(day => day with { Meals = [.. day.Meals.Where(meal => meal.RecipeAccessible)] })],
         };
+    }
+
+    private async Task<MealPlanReadModel> WithProductsAsync(
+        MealPlanReadModel plan, UserId owner, CancellationToken cancellationToken) {
+        // Read this sibling collection once within the caller's snapshot, without multiplying meals by products.
+        var id = new MealPlanId(plan.Id);
+        var rows = await context.MealPlans.AsNoTracking()
+            .Where(item => item.Id == id && item.UserId == owner)
+            .SelectMany(item => item.Days).SelectMany(day => day.Products)
+            .OrderBy(item => item.MealType).ThenBy(item => item.Id)
+            .Select(item => new { item.Id, item.MealPlanDayId, item.MealType, item.ProductId, item.Amount })
+            .ToListAsync(cancellationToken);
+        if (rows.Count == 0) { return plan; }
+
+        IReadOnlyDictionary<Guid, MealPlanProductSnapshot> products = await GetVisibleProductsAsync(
+            [.. rows.Select(item => item.ProductId.Value).Distinct()], owner, cancellationToken);
+        var byDay = rows.ToLookup(item => item.MealPlanDayId.Value);
+        return plan with {
+            Days = [.. plan.Days.Select(day => day with {
+                HasUnavailableMeals = byDay[day.Id].Any(item => !products.ContainsKey(item.ProductId.Value)),
+                Products = [.. byDay[day.Id].Where(item => products.ContainsKey(item.ProductId.Value))
+                    .Select(item => new MealPlanProductReadModel(
+                        item.Id.Value, item.MealType.ToString(), item.Amount, products[item.ProductId.Value]))],
+            })],
+        };
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, MealPlanProductSnapshot>> GetVisibleProductsAsync(
+        IReadOnlyCollection<Guid> ids, UserId userId, CancellationToken cancellationToken) {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (ids.Count == 0) { return new Dictionary<Guid, MealPlanProductSnapshot>(); }
+        ProductId[] requested = [.. ids.Select(id => new ProductId(id))];
+        return await context.Products.AsNoTracking()
+            .Where(product => Enumerable.Contains(requested, product.Id)
+                && (product.UserId == userId || product.Visibility == Visibility.Public))
+            .Select(product => new {
+                product.Id, product.Name, product.Category, product.BaseUnit, product.BaseAmount, product.MeasurementRevision,
+                product.UnknownNutrients, product.CaloriesPerBase, product.ProteinsPerBase, product.FatsPerBase, product.CarbsPerBase,
+            })
+            .ToDictionaryAsync(product => product.Id.Value, product => new MealPlanProductSnapshot(
+                product.Id, product.Name, product.Category, product.BaseUnit, product.BaseAmount, product.MeasurementRevision,
+                product.UnknownNutrients.HasFlag(ProductNutrient.Calories) ? null : product.CaloriesPerBase,
+                product.UnknownNutrients.HasFlag(ProductNutrient.Proteins) ? null : product.ProteinsPerBase,
+                product.UnknownNutrients.HasFlag(ProductNutrient.Fats) ? null : product.FatsPerBase,
+                product.UnknownNutrients.HasFlag(ProductNutrient.Carbs) ? null : product.CarbsPerBase), cancellationToken);
     }
 
     private static MealPlanMealReadModel WithNutrition(MealPlanMealReadModel meal, MealPlanRecipeSnapshot recipe) =>

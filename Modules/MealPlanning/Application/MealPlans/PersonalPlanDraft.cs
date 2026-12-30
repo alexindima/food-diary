@@ -17,10 +17,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.MealPlanning.Application.MealPlans;
 
 internal sealed record PersonalPlanDraft(
-    UserId Owner, PersonalPlanPreviewModel Preview, IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> Recipes) {
-    private const int Days = 7;
+    UserId Owner, PersonalPlanPreviewModel Preview, IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> Recipes,
+    IReadOnlyDictionary<Guid, MealPlanProductSnapshot> Products) {
+    internal const int Days = 7;
     public static ReadSnapshotBudget SnapshotBudget { get; } =
-        new(TimeSpan.FromSeconds(15), MaximumQueries: 3 + (2 * MealPlanIngredientGraph.MaximumLevels));
+        new(TimeSpan.FromSeconds(15), MaximumQueries: 4 + (2 * MealPlanIngredientGraph.MaximumLevels));
 
     public static MealType? ResolveMealType(string? value) => value switch {
         "Breakfast" => MealType.Breakfast,
@@ -30,21 +31,39 @@ internal sealed record PersonalPlanDraft(
         _ => null,
     };
 
-    public static bool IsValid(string? name, IReadOnlyList<PersonalPlanMealInput>? meals) =>
-        !string.IsNullOrWhiteSpace(name) && name.Length <= 256 && meals is { Count: > 0 and <= 28 } &&
+    public static bool IsValid(string? name, IReadOnlyList<PersonalPlanMealInput>? meals,
+        IReadOnlyList<PersonalPlanProductInput>? products) =>
+        !string.IsNullOrWhiteSpace(name) && name.Length <= 256 && meals is { Count: <= 28 } &&
+        products is { Count: <= 280 } && meals.Count + products.Count > 0 &&
+        products.All(item => item is { Day: >= 1 and <= Days, Amount: > 0 and <= MealPlanProduct.MaximumAmount, ExpectedRevision: >= 0 } &&
+            ResolveMealType(item.MealType).HasValue && item.ProductId != Guid.Empty && !string.IsNullOrWhiteSpace(item.ExpectedUnit)) &&
+        products.GroupBy(item => (item.Day, item.MealType)).All(group => group.Count() <= 10 &&
+            group.Select(item => item.ProductId).Distinct().Count() == group.Count()) &&
         meals.All(meal => meal is { Day: >= 1 and <= Days, Servings: >= 1 and <= 100 } &&
             ResolveMealType(meal.MealType).HasValue && meal.RecipeId != Guid.Empty) &&
         meals.Select(meal => (meal.Day, meal.MealType)).Distinct().Count() == meals.Count;
 
     // Both callers own a bounded snapshot or a serializable transaction over all reads.
     public static async Task<Result<PersonalPlanDraft>> BuildAsync(
-        Guid? userId, string name, IReadOnlyList<PersonalPlanMealInput> meals,
+        Guid? userId, string name, IReadOnlyList<PersonalPlanMealInput> meals, IReadOnlyList<PersonalPlanProductInput> products,
         ICurrentUserAccessService access, IMealPlanCompositionReader composition, CancellationToken cancellationToken) {
-        if (!IsValid(name, meals)) {
+        if (!IsValid(name, meals, products)) {
             return Result.Failure<PersonalPlanDraft>(MealPlanErrors.InvalidPersonalPlan);
         }
         Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(userId, access, cancellationToken);
         if (owner.IsFailure) { return CurrentUserAccessResolver.ToFailure<PersonalPlanDraft>(owner); }
+
+        Guid[] productIds = [.. products.Select(item => item.ProductId).Distinct()];
+        IReadOnlyDictionary<Guid, MealPlanProductSnapshot> visibleProducts = productIds.Length == 0
+            ? new Dictionary<Guid, MealPlanProductSnapshot>()
+            : await composition.GetVisibleProductsAsync(productIds, owner.Value, cancellationToken);
+        foreach (PersonalPlanProductInput item in products) {
+            if (!visibleProducts.TryGetValue(item.ProductId, out MealPlanProductSnapshot? product) ||
+                item.ExpectedRevision != product.MeasurementRevision ||
+                !string.Equals(item.ExpectedUnit, product.Unit.ToString(), StringComparison.OrdinalIgnoreCase)) {
+                return Result.Failure<PersonalPlanDraft>(MealPlanErrors.PersonalPlanChanged);
+            }
+        }
 
         RecipeId[] requested = [.. meals.Select(meal => new RecipeId(meal.RecipeId)).Distinct()];
         IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> available =
@@ -83,7 +102,14 @@ internal sealed record PersonalPlanDraft(
                     RecipeImageUrl = recipe.ImageUrl,
                 });
             }
-            days.Add(new MealPlanDayReadModel(Guid.NewGuid(), number, slots));
+            MealPlanProductReadModel[] items = [.. products.Where(item => item.Day == number)
+                .Select(item => new MealPlanProductReadModel(Guid.NewGuid(), item.MealType, item.Amount, visibleProducts[item.ProductId]))];
+            days.Add(new MealPlanDayReadModel(Guid.NewGuid(), number, slots) { Products = items });
+        }
+        foreach (MealPlanProductReadModel item in days.SelectMany(day => day.Products)) {
+            if (ingredients.AddProduct(item.Product, item.Amount, cancellationToken) is { } error) {
+                return Result.Failure<PersonalPlanDraft>(error);
+            }
         }
         var plan = new MealPlanReadModel(Guid.NewGuid(), owner.Value.Value, name.Trim(), Description: null,
             nameof(DietType.Balanced), Days, TargetCaloriesPerDay: null, IsCurated: false, days);
@@ -91,13 +117,15 @@ internal sealed record PersonalPlanDraft(
         // Include the full visible composition, even if a substitution does not change the calories.
         // Generated aggregate and day IDs must not invalidate a preview on the next request.
         byte[] state = JsonSerializer.SerializeToUtf8Bytes(new {
-            version = 2,
+            version = 3,
             owner = owner.Value.Value,
             plan.Name,
             meals,
+            products,
+            snapshots = productIds.Select(id => visibleProducts[id]),
             recipes = requested.Select(id => recipes[id]),
         });
         MealPlanModel model = plan.ToModel() with { Revision = Convert.ToHexStringLower(SHA256.HashData(state)) };
-        return Result.Success(new PersonalPlanDraft(owner.Value, new PersonalPlanPreviewModel(model, ingredients.ToItems()), recipes));
+        return Result.Success(new PersonalPlanDraft(owner.Value, new PersonalPlanPreviewModel(model, ingredients.ToItems()), recipes, visibleProducts));
     }
 }

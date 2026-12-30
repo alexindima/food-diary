@@ -41,6 +41,33 @@ public sealed class PlannedMealsController(ISender mediator) : AuthorizedControl
         [FromBody] UpdatePlannedMealHttpRequest request) =>
         HandleOk(request.ToCommand(userId, id, expectedRevision), static entry => entry.ToHttpResponse());
 
+    [HttpGet("products")]
+    [ProducesResponseType<IReadOnlyList<PlannedProductHttpResponse>>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    public Task<IActionResult> GetProducts([FromCurrentUser] Guid userId, [FromQuery] GetPlannedMealsHttpQuery query) =>
+        HandleOk(query.ToProductQuery(userId), static entries => entries.Select(entry => entry.ToHttpResponse()).ToList());
+
+    [HttpPost("products")]
+    [EnableIdempotency]
+    [ProducesResponseType<PlannedProductHttpResponse>(StatusCodes.Status201Created)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> CreateProduct([FromCurrentUser] Guid userId, [FromBody] CreatePlannedProductHttpRequest request) =>
+        HandleCreated(request.ToCommand(userId), static entry => entry.ToHttpResponse());
+
+    [HttpPatch("products/{id:guid}")]
+    [ProducesResponseType<PlannedProductHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> UpdateProduct(
+        Guid id,
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] string expectedRevision,
+        [FromBody] UpdatePlannedProductHttpRequest request) =>
+        HandleOk(request.ToCommand(userId, id, expectedRevision), static entry => entry.ToHttpResponse());
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]

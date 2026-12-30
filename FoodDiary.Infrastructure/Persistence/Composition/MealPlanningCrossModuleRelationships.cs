@@ -20,6 +20,11 @@ internal static class MealPlanningCrossModuleRelationships {
             .HasForeignKey(e => e.RecipeId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        modelBuilder.Entity<MealPlanProduct>().HasOne<Product>()
+            .WithMany()
+            .HasForeignKey(e => e.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<ShoppingList>().HasOne<User>()
             .WithMany()
             .HasForeignKey(e => e.UserId)

@@ -25,7 +25,7 @@ public sealed class CreatePersonalMealPlanCommandHandler(
             return Result.Failure<MealPlanModel>(MealPlanErrors.PersonalPlanChanged);
         }
         Result<PersonalPlanDraft> draft = await PersonalPlanDraft.BuildAsync(
-            command.UserId, command.Name, command.Meals, access, composition, cancellationToken);
+            command.UserId, command.Name, command.Meals, command.Products, access, composition, cancellationToken);
         if (draft.IsFailure) { return Result.Failure<MealPlanModel>(draft.Error); }
         MealPlanModel model = draft.Value.Preview.Plan;
         if (!string.Equals(command.ExpectedRevision, model.Revision, StringComparison.Ordinal)) {
@@ -35,6 +35,13 @@ public sealed class CreatePersonalMealPlanCommandHandler(
             PlanDurationDays.FromDays(model.DurationDays), targetCaloriesPerDay: null);
         foreach (MealPlanDayModel source in model.Days) {
             MealPlanDay day = plan.AddTypedDay(PlanDayNumber.FromIndex(source.DayNumber));
+            foreach (MealPlanProductModel item in source.Products) {
+                if (PersonalPlanDraft.ResolveMealType(item.MealType) is not { } productType) {
+                    return Result.Failure<MealPlanModel>(MealPlanErrors.InvalidPersonalPlan);
+                }
+                MealPlanProductSnapshot product = draft.Value.Products[item.ProductId];
+                day.AddProduct(productType, product.Id, item.Amount).SetProductSnapshot(product);
+            }
             foreach (MealPlanMealModel meal in source.Meals) {
                 if (PersonalPlanDraft.ResolveMealType(meal.MealType) is not { } type) {
                     return Result.Failure<MealPlanModel>(MealPlanErrors.InvalidPersonalPlan);

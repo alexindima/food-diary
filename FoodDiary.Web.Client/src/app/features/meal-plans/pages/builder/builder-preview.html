@@ -1,0 +1,42 @@
+<div class="fd-stack fd-gap-page-card">
+    <fd-ui-card>
+        <div class="fd-stack fd-gap-xs">
+            <h2 class="fd-ui-title-md">{{ preview().plan.name }}</h2>
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'MEAL_PLANS.RECIPE.START_LATER' | translate }}</span>
+        </div>
+    </fd-ui-card>
+    @for (day of days(); track day.number) {
+        <fd-ui-card>
+            <div class="fd-stack fd-gap-sm">
+                <h3 class="fd-ui-section-title">{{ 'MEAL_PLANS.DAY' | translate: { number: day.number } }}</h3>
+                @for (item of day.items; track item.id) {
+                    <div class="fd-row fd-gap-xs fd-justify-between fd-align-center fd-ui-body-sm">
+                        <span
+                            ><span class="fd-ui-text-muted">{{ item.label | translate }} · </span>{{ item.name }}</span
+                        >
+                        <strong>{{ item.amount | localizedNumber: language() : 0 : 6 }} {{ item.unit | translate }}</strong>
+                    </div>
+                }
+                <fd-builder-nutrition [nutrition]="day.nutrition" />
+            </div>
+        </fd-ui-card>
+    }
+    <div class="fd-row fd-justify-end fd-gap-xs fd-wrap">
+        <fd-ui-button
+            variant="secondary"
+            fill="outline"
+            [disabled]="vm.busy()"
+            [disabledReason]="'MEAL_PLANS.ACTION_PENDING' | translate"
+            (click)="vm.back()"
+            >{{ 'MEAL_PLANS.BUILDER.EDIT' | translate }}</fd-ui-button
+        >
+        <fd-ui-button
+            icon="check"
+            [loading]="vm.plan.busy()"
+            [disabled]="vm.busy()"
+            [disabledReason]="'MEAL_PLANS.ACTION_PENDING' | translate"
+            (click)="vm.confirm()"
+            >{{ 'MEAL_PLANS.RECIPE.CREATE' | translate }}</fd-ui-button
+        >
+    </div>
+</div>

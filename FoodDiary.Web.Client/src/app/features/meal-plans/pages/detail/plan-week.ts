@@ -28,10 +28,20 @@ export class PlanWeekComponent {
         return days.length > 0 ? calories / days.length : null;
     });
     protected readonly columns = computed(() => {
-        const types = new Set(this.menu.visible().flatMap(d => d.meals.map(meal => meal.mealTypeKey)));
+        const types = new Set(this.menu.visible().flatMap(d => [...d.meals, ...(d.products ?? [])].map(meal => meal.mealTypeKey)));
         return ['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER', 'OTHER'].map(key => `MEAL_PLANS.MEAL_TYPE.${key}`).filter(key => types.has(key));
     });
     protected readonly rows = computed(() =>
-        this.menu.visible().map(day => ({ ...day, cells: this.columns().map(key => day.meals.filter(meal => meal.mealTypeKey === key)) })),
+        this.menu.visible().map(day => ({
+            ...day,
+            cells: this.columns().map(key => [
+                ...day.meals
+                    .filter(meal => meal.mealTypeKey === key)
+                    .map(meal => ({ id: meal.id, mealTypeKey: key, name: meal.recipeName })),
+                ...(day.products ?? [])
+                    .filter(item => item.mealTypeKey === key)
+                    .map(item => ({ id: item.id, mealTypeKey: key, name: item.name })),
+            ]),
+        })),
     );
 }

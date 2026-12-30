@@ -12,7 +12,7 @@ public sealed class PreviewPersonalMealPlanQueryHandler(
     : IQueryHandler<PreviewPersonalMealPlanQuery, Result<PersonalPlanPreviewModel>> {
     public async Task<Result<PersonalPlanPreviewModel>> Handle(PreviewPersonalMealPlanQuery query, CancellationToken cancellationToken) {
         Result<PersonalPlanDraft> draft = await snapshots.ExecuteAsync(PersonalPlanDraft.SnapshotBudget,
-            token => PersonalPlanDraft.BuildAsync(query.UserId, query.Name, query.Meals, access, composition, token), cancellationToken);
+            token => PersonalPlanDraft.BuildAsync(query.UserId, query.Name, query.Meals, query.Products, access, composition, token), cancellationToken);
         return draft.IsFailure ? Result.Failure<PersonalPlanPreviewModel>(draft.Error) : Result.Success(draft.Value.Preview);
     }
 }

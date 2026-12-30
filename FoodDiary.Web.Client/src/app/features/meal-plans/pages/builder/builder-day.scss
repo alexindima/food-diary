@@ -1,0 +1,31 @@
+.days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+h2 {
+    margin: 0;
+}
+
+.number {
+    position: relative;
+
+    &.filled::after {
+        content: '';
+        position: absolute;
+        bottom: calc(-1 * var(--fd-space-xxs));
+        left: 50%;
+        width: var(--fd-space-xxs);
+        height: var(--fd-space-xxs);
+        border-radius: var(--fd-radius-pill);
+        background: currentColor;
+        transform: translateX(-50%);
+    }
+
+    &.invalid::after {
+        content: '!';
+        background: none;
+        left: 100%;
+        top: 0;
+        transform: none;
+    }
+}

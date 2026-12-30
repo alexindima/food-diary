@@ -85,8 +85,13 @@ export class MealPlanListContentComponent {
         return this.plans().map(plan => {
             const savedId = savedPlanId(plan);
             const active = plan.isActive === true || (savedId !== null && savedId === activeId);
-            const count = plan.mealsPerDay ?? plan.totalRecipes;
-            const label = typeof plan.mealsPerDay === 'number' ? 'MEAL_PLANS.CATALOG_UI.MEALS' : 'MEAL_PLANS.RECIPES';
+            const count = plan.mealsPerDay ?? plan.totalRecipes + (plan.totalProducts ?? 0);
+            const label =
+                typeof plan.mealsPerDay === 'number'
+                    ? 'MEAL_PLANS.CATALOG_UI.MEALS'
+                    : (plan.totalProducts ?? 0) > 0
+                      ? 'MEAL_PLANS.FOODS'
+                      : 'MEAL_PLANS.RECIPES';
             return {
                 ...plan,
                 ...cardCover(plan, failed),

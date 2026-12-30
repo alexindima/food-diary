@@ -1,0 +1,53 @@
+<div fdPageContainer class="fd-compact-cards">
+    <fd-page-header
+        [title]="(vm.plan.preview() ? 'MEAL_PLANS.BUILDER.REVIEW' : 'MEAL_PLANS.RECIPE.CREATE_TITLE') | translate"
+        [backVisible]="!vm.busy()"
+        [backAriaLabel]="(vm.plan.preview() ? 'MEAL_PLANS.BUILDER.EDIT' : 'MEAL_PLANS.BACK') | translate"
+        (back)="vm.back()"
+    />
+    <fd-page-body>
+        @if (vm.plan.preview(); as preview) {
+            <fd-builder-preview [preview]="preview" />
+        } @else {
+            <fd-ui-card>
+                <div class="fd-stack fd-gap-sm">
+                    <div class="overview fd-grid fd-gap-sm fd-align-center">
+                        <fd-ui-input
+                            floatLabel="always"
+                            [formField]="vm.nameField"
+                            [maximumLength]="nameLimit"
+                            [label]="'MEAL_PLANS.RECIPE.NAME' | translate"
+                            [placeholder]="'MEAL_PLANS.RECIPE_STATUS.DEFAULT_NAME' | translate"
+                            [attr.inert]="vm.busy() ? '' : null"
+                        />
+                        <fd-ui-button
+                            fullWidth
+                            icon="checklist"
+                            [loading]="vm.plan.busy()"
+                            [disabled]="!vm.draft() || vm.busy()"
+                            [disabledReason]="
+                                (vm.invalidDay() ? 'MEAL_PLANS.BUILDER.CHECK' : 'MEAL_PLANS.BUILDER.EMPTY')
+                                    | translate: { day: vm.invalidDay() }
+                            "
+                            (click)="vm.review()"
+                            >{{ 'MEAL_PLANS.BUILDER.REVIEW' | translate }}</fd-ui-button
+                        >
+                    </div>
+                    <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'MEAL_PLANS.BUILDER.HINT' | translate }}</span>
+                    <span role="alert" [hidden]="!vm.plan.failed()">{{ 'MEAL_PLANS.BUILDER.ERROR' | translate }}</span>
+                    <span role="alert" [hidden]="!vm.invalidDay()">{{
+                        'MEAL_PLANS.BUILDER.CHECK' | translate: { day: vm.invalidDay() }
+                    }}</span>
+                </div>
+            </fd-ui-card>
+            <div class="fd-stack fd-gap-page-card" [attr.inert]="vm.busy() ? '' : null">
+                <fd-builder-day />
+                <div class="slots fd-grid fd-gap-page-card">
+                    @for (slot of vm.slots(); track slot.type) {
+                        <fd-builder-slot [slot]="slot" />
+                    }
+                </div>
+            </div>
+        }
+    </fd-page-body>
+</div>

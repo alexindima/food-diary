@@ -1,0 +1,30 @@
+<fd-plan-entry-frame
+    #frame
+    [mealTypeKey]="product.mealTypeKey"
+    [entry]="product.entry"
+    [nutrition]="nutrition()"
+    [invalid]="validAmount() === null"
+    [saveEntry]="save"
+>
+    <div class="dish">
+        <div>
+            <h3 class="fd-ui-section-title">{{ product.name }}</h3>
+            <p class="fd-ui-caption">
+                {{ 'MEAL_PLANS.UI.PLANNED' | translate }} · {{ product.amount | localizedNumber: language() : 0 : 6 }}
+                {{ product.unitKey | translate }}
+            </p>
+        </div>
+    </div>
+    <fd-ui-input
+        type="number"
+        step="any"
+        [formField]="amountField"
+        [localizedNumber]="true"
+        [selectOnFocus]="true"
+        [controlReadonly]="frame.busy()"
+        [minimum]="0"
+        [maximum]="max"
+        [label]="`${('MEAL_PLANS.UI.AMOUNT' | translate)}, ${(unitKey | translate)}`"
+        [error]="validAmount() === null ? ('MEAL_PLANS.UI.BAD_AMOUNT' | translate) : null"
+    />
+</fd-plan-entry-frame>

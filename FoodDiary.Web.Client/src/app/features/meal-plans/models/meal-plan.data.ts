@@ -1,4 +1,5 @@
-import type { MealPlanDayId, MealPlanId, MealPlanMealId, RecipeId } from '../../../shared/models/semantics/entity-id';
+import type { MeasurementUnit } from '../../../shared/models/product.data';
+import type { EntityId, MealPlanDayId, MealPlanId, MealPlanMealId, ProductId, RecipeId } from '../../../shared/models/semantics/entity-id';
 import type { PlanDayNumber, PlanDurationDays, PlannedMealType, PlannedServings } from './meal-plan-values';
 type PlanSchedule = {
     scheduleRevision?: string | null;
@@ -20,6 +21,7 @@ export type MealPlanSummary = PlanSchedule & {
     targetCaloriesPerDay?: number | null;
     isCurated: boolean;
     totalRecipes: number;
+    totalProducts?: number;
 };
 
 export type MealPlan = PlanSchedule & {
@@ -39,6 +41,26 @@ export type MealPlanDay = {
     dayNumber: PlanDayNumber;
     hasUnavailableMeals?: boolean;
     meals: MealPlanMeal[];
+    products?: MealPlanProduct[];
+};
+
+export type MealPlanProduct = {
+    id: EntityId<'meal-plan-product'>;
+    mealType: PlannedMealType;
+    productId: ProductId;
+    name: string;
+    amount: number;
+    unit: MeasurementUnit;
+    measurementRevision?: number;
+    baseAmount?: number;
+    caloriesPerBase?: number | null;
+    proteinsPerBase?: number | null;
+    fatsPerBase?: number | null;
+    carbsPerBase?: number | null;
+    calories?: number | null;
+    proteins?: number | null;
+    fats?: number | null;
+    carbs?: number | null;
 };
 
 export type MealPlanMeal = {

@@ -46,7 +46,7 @@ public sealed class DeleteMealCommandHandler(
             return Result.Failure(MealErrors.NotFound(command.MealId));
         }
 
-        // Only an untouched single-recipe entry can be removed from the plan shortcut.
+        // Only an untouched single-item entry can be removed from the plan shortcut.
         // Deleting anything the plan editor cannot display must go through the diary.
         if (command.ExpectedPlanEntryRevision is { } expected &&
             (meal.SourcePlanMealId is null || meal.Items.Count != 1 || meal.AiSessions.Count != 0 ||

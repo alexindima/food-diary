@@ -30,9 +30,14 @@ public static class MealPlanHttpMappings {
         new(userId, planId, request.ExpectedScheduleRevision);
 
     extension(CreatePersonalMealPlanHttpRequest request) {
-        public PreviewPersonalMealPlanQuery ToPreviewQuery(Guid userId) => new(userId, request.Name, request.ToMeals());
+        public PreviewPersonalMealPlanQuery ToPreviewQuery(Guid userId) => new(userId, request.Name, request.ToMeals()) { Products = request.ToProducts() };
         public CreatePersonalMealPlanCommand ToCreateCommand(Guid userId) =>
-            new(userId, request.Name, request.ToMeals(), request.ExpectedRevision);
+            new(userId, request.Name, request.ToMeals(), request.ExpectedRevision) { Products = request.ToProducts() };
+
+        private PersonalPlanProductInput[] ToProducts() =>
+            [.. (request.Products ?? []).Select(item => item is null
+                ? new PersonalPlanProductInput(0, string.Empty, Guid.Empty, 0, string.Empty, 0)
+                : new PersonalPlanProductInput(item.Day, item.MealType, item.ProductId, item.Amount, item.ExpectedUnit, item.ExpectedRevision))];
 
         private PersonalPlanMealInput[] ToMeals() =>
             [.. request.Meals.Select(meal => meal is null
@@ -76,6 +81,7 @@ public static class MealPlanHttpMappings {
                     ScheduleRevision = model.ScheduleRevision,
                     AverageCaloriesPerDay = model.AverageCaloriesPerDay,
                     CoverImageUrl = model.CoverImageUrl,
+                    TotalProducts = model.TotalProducts,
                     MealsPerDay = model.MealsPerDay,
                 };
     }
@@ -99,6 +105,9 @@ public static class MealPlanHttpMappings {
         private MealPlanDayHttpResponse ToHttpResponse() =>
                 new(day.Id, day.DayNumber,
                     day.Meals.Select(m => m.ToHttpResponse()).ToList()) {
+                    Products = [.. day.Products.Select(p => new MealPlanProductHttpResponse(
+                        p.Id, p.MealType, p.ProductId, p.Name, p.Amount, p.Unit, p.Calories, p.Proteins, p.Fats, p.Carbs,
+                        p.MeasurementRevision, p.BaseAmount, p.CaloriesPerBase, p.ProteinsPerBase, p.FatsPerBase, p.CarbsPerBase))],
                     HasUnavailableMeals = day.HasUnavailableMeals,
                 };
     }

@@ -1,0 +1,26 @@
+:host {
+    display: block;
+}
+
+.overview {
+    grid-template-columns: minmax(0, 1fr) auto;
+    container-type: inline-size;
+
+    @container (max-width: 30rem) {
+        > fd-ui-input,
+        > fd-ui-button {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+.slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    container-type: inline-size;
+
+    @container (max-width: 43rem) {
+        > fd-builder-slot {
+            grid-column: 1 / -1;
+        }
+    }
+}
