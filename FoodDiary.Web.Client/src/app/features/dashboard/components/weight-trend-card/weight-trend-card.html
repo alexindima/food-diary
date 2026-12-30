@@ -23,14 +23,14 @@
         />
     }
     <div class="weight-trend-card__overview" [attr.inert]="entryOpen() ? '' : null">
-        <div class="fd-card-action-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
-            <h3 class="weight-trend-card__heading fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+        <div class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
+            <h3 class="weight-trend-card__heading fd-ui-card-title fd-row fd-align-center">
                 <fd-ui-icon [name]="iconName()" />
                 {{ name }}
             </h3>
             @let historyLabel = 'WEIGHT_TREND_CARD.HISTORY' | translate;
             <a
-                class="weight-trend-card__history fd-inline-center fd-gap-xxs"
+                class="weight-trend-card__history fd-inline-center"
                 [routerLink]="isLoading() ? null : actionRoute()"
                 [queryParams]="{ date: day() }"
                 [info]="historyOrigin()"
@@ -43,9 +43,9 @@
             </a>
         </div>
         @if (current !== null) {
-            <div class="weight-trend-card__metrics fd-row fd-align-end fd-justify-between fd-gap-sm">
+            <div class="weight-trend-card__metrics fd-row fd-align-end fd-justify-between">
                 <div class="fd-min-w-0" [class.weight-trend-card__reading]="!showChart()">
-                    <div class="fd-row fd-align-baseline fd-gap-xs">
+                    <div class="weight-trend-card__quantity fd-row fd-align-baseline">
                         <span class="weight-trend-card__value fd-ui-metric-hero">{{ current | localizedNumber: locale() : 0 : 1 }}</span>
                         <span class="weight-trend-card__unit fd-ui-metric-unit fd-ui-text-muted">{{ unit }}</span>
                     </div>
@@ -57,7 +57,7 @@
                 @if (showChart()) {
                     <div class="weight-trend-card__balance">
                         @let delta = formattedChangeValue();
-                        <div class="fd-row fd-align-center fd-gap-xxs">
+                        <div class="weight-trend-card__change fd-row fd-align-center">
                             <fd-ui-icon [hidden]="!delta" [name]="(change() ?? 0) > 0 ? 'trending_up' : 'trending_down'" />
                             <span class="weight-trend-card__delta">{{
                                 delta ? `${delta} ${unit}` : ('WEIGHT_TREND_CARD.NO_CHANGE' | translate)
@@ -82,7 +82,7 @@
                     [accent]="accentColor()"
                 />
             } @else {
-                <div class="weight-trend-card__sparse fd-row fd-align-center fd-gap-sm">
+                <div class="weight-trend-card__sparse fd-row fd-align-center">
                     <svg class="weight-trend-card__calendar" viewBox="0 0 56 52" fill="none" aria-hidden="true">
                         <rect x="8" y="9" width="44" height="40" rx="8" fill="currentColor" opacity=".08" />
                         <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -94,7 +94,7 @@
                             <path d="M25 26h.1M36 26h.1M14 36h.1M25 36h.1" stroke-width="3.5" stroke-opacity=".35" />
                         </g>
                     </svg>
-                    <div class="fd-stack fd-gap-xxs">
+                    <div class="weight-trend-card__copy fd-stack">
                         <strong>{{
                             (measurementCount() ? 'WEIGHT_TREND_CARD.ONE_RECENT_MEASUREMENT' : 'WEIGHT_TREND_CARD.NO_RECENT_MEASUREMENTS')
                                 | translate
@@ -104,18 +104,18 @@
                 </div>
             }
         } @else {
-            <div class="weight-trend-card__empty fd-row fd-align-center fd-gap-md">
+            <div class="weight-trend-card__empty fd-row fd-align-center">
                 <div class="weight-trend-card__illustration" aria-hidden="true"></div>
-                <div class="fd-stack fd-gap-xxs">
+                <div class="weight-trend-card__copy fd-stack">
                     <strong>{{ 'WEIGHT_TREND_CARD.EMPTY_TITLE' | translate }}</strong>
                     <span class="fd-ui-body-sm fd-ui-text-muted">{{ emptyStateKey() | translate }}</span>
                 </div>
             </div>
         }
-        <div class="weight-trend-card__footer fd-row fd-align-center fd-gap-xs fd-wrap">
+        <div class="weight-trend-card__footer fd-row fd-align-center fd-wrap">
             @if (goal !== null) {
                 <span
-                    class="weight-trend-card__goal fd-inline-center fd-gap-xs fd-ui-caption fd-ui-text-muted"
+                    class="weight-trend-card__goal fd-inline-center fd-ui-caption fd-ui-text-muted"
                     [class.weight-trend-card__goal--visible]="bounds.showGoal"
                 >
                     <fd-ui-icon name="track_changes" [hidden]="bounds.showGoal" />
@@ -128,8 +128,8 @@
                 class="weight-trend-card__action"
                 size="sm"
                 iconSize="sm"
-                [fill]="empty ? 'outline' : 'text'"
-                [appearance]="empty ? 'compact-action' : 'default'"
+                fill="outline"
+                appearance="compact-action"
                 [icon]="hasEntry() ? 'edit' : 'add'"
                 [ariaLabel]="empty ? `${entryLabel} · ${name}` : (actionKey() | translate)"
                 [disabled]="isLoading()"

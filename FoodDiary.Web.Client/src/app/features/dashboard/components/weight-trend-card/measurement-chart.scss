@@ -5,7 +5,7 @@
 
 .measurement-chart__plot {
     position: relative;
-    margin-inline: var(--fd-space-xxs);
+    margin-inline: var(--fd-space-card-inline-gap);
     color: var(--accent);
     cursor: crosshair;
     touch-action: pan-y;
@@ -20,7 +20,8 @@
     &::before {
         content: '';
         position: absolute;
-        inset: 0 0 50%;
+        inset: 0;
+        height: 50%;
         border-block: var(--fd-border-subtle);
     }
 }
@@ -51,6 +52,7 @@ input {
 }
 
 .measurement-chart__cursor {
+    --marker-diameter: 10px;
     z-index: 2;
 
     &::after {
@@ -58,8 +60,8 @@ input {
         position: absolute;
         left: var(--x);
         top: var(--y);
-        width: 10px;
-        height: 10px;
+        width: var(--marker-diameter);
+        aspect-ratio: 1;
         transform: translate(-50%, -50%);
         border-radius: 50%;
         border: var(--fd-border-width-strong) solid var(--fd-bg-surface);
@@ -80,12 +82,12 @@ input {
 .measurement-chart__tooltip {
     position: absolute;
     left: var(--x);
-    bottom: calc(100% - var(--y) + 10px);
+    bottom: calc(100% - var(--y) + var(--marker-diameter));
     width: max-content;
     max-width: 100%;
     transform: translateX(calc(-1 * var(--x)));
     border-radius: var(--fd-radius-sm);
-    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     background: var(--fd-color-text);
     color: var(--fd-bg-surface);
     font-size: var(--fd-text-helper-size);
@@ -94,14 +96,14 @@ input {
 
     &--below {
         bottom: auto;
-        top: calc(var(--y) + 10px);
+        top: calc(var(--y) + var(--marker-diameter));
     }
 }
 
 .measurement-chart__dates {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
     text-align: center;
     font-size: var(--fd-text-helper-size);
     line-height: 1.25;

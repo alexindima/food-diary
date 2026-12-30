@@ -1,2 +1,19 @@
 // Header, stepper, save action and two lines for validation before the first measurement.
 $first-entry-height: calc(3 * var(--fd-size-control-touch) + var(--fd-size-control-compact) + 3 * var(--fd-space-card-heading-gap));
+
+@mixin overview {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 15.5rem;
+}
+
+@mixin first-measurement {
+    flex: 1;
+    gap: var(--fd-space-card-content-gap);
+}
+
+@mixin illustration {
+    flex: none;
+    width: min(26%, 5rem);
+    aspect-ratio: 160 / 132;
+}

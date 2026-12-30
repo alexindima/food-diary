@@ -1,0 +1,86 @@
+@use 'variables' as variables;
+@use '../../../components/weight-trend-card/measurement-layout' as layout;
+@use '../dashboard-block/skeleton-panel' as skeleton;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.measurement {
+    @include skeleton.panel;
+}
+
+.overview {
+    @include layout.overview;
+}
+
+.heading {
+    min-height: var(--fd-size-control-compact);
+}
+
+.first-measurement {
+    @include layout.first-measurement;
+}
+
+.illustration {
+    @include layout.illustration;
+}
+
+.copy {
+    display: grid;
+    gap: var(--fd-space-card-inline-gap);
+    min-width: 0;
+    visibility: hidden;
+
+    fd-skeleton {
+        visibility: visible;
+    }
+
+    strong,
+    .title {
+        grid-area: 1 / 1;
+        align-self: center;
+    }
+
+    span,
+    .hint {
+        grid-area: 2 / 1;
+    }
+}
+
+.action {
+    align-self: end;
+    margin-top: var(--fd-space-card-content-gap);
+    height: var(--fd-size-control-sm);
+
+    fd-skeleton {
+        height: 100%;
+    }
+}
+
+@media (any-pointer: coarse) {
+    .heading,
+    .action {
+        min-height: var(--fd-size-control-touch);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .measurement {
+        padding-block: var(--fd-space-card-action-top) var(--fd-space-card-action-bottom);
+    }
+
+    .overview {
+        min-block-size: layout.$first-entry-height;
+    }
+
+    .heading,
+    .action {
+        height: var(--fd-size-control-touch);
+    }
+
+    .action fd-skeleton {
+        height: var(--fd-size-control-compact);
+    }
+}

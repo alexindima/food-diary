@@ -201,7 +201,11 @@ export default {
             ),
         },
         {
-            files: ['src/app/features/dashboard/components/cycle-summary-card/**/*.scss'],
+            files: [
+                'src/app/features/dashboard/components/cycle-summary-card/**/*.scss',
+                'src/app/features/dashboard/components/weight-trend-card/**/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/*.scss',
+            ],
             rules: cardSpacing([], true),
         },
         {

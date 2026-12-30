@@ -5,10 +5,17 @@ import { WeightTrendCardComponent } from '../../../components/weight-trend-card/
 import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardWeightTrendPoint } from '../../dashboard-lib/dashboard-view.types';
 import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
+import { DashboardMeasurementSkeletonComponent } from './dashboard-measurement-skeleton';
 
 @Component({
     selector: 'fd-dashboard-trend-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, WeightTrendCardComponent],
+    imports: [
+        DashboardBlockContentDirective,
+        DashboardBlockComponent,
+        DashboardCardShellComponent,
+        DashboardMeasurementSkeletonComponent,
+        WeightTrendCardComponent,
+    ],
     templateUrl: './dashboard-trend-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

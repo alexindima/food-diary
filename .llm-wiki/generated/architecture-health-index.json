@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 131,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 259,
+    "componentsWithoutDirectSpecs": 260,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -3499,7 +3499,13 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.scss"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "loadingTemplate",
+          "type": "TemplateRef<unknown>",
+          "required": false
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -3836,6 +3842,25 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.scss"
       ],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DashboardMeasurementSkeletonComponent",
+      "selector": "fd-dashboard-measurement-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "emptyStateKey",
+          "type": "string",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },

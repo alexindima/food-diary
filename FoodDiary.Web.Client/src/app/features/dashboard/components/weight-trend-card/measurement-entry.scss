@@ -5,7 +5,8 @@
 }
 .measurement-entry {
     text-align: center;
-    padding-block: var(--fd-space-xs);
+    gap: var(--fd-space-card-section-gap);
+    padding-block: var(--fd-space-card-item-gap);
     @media #{variables.$media-phone} {
         padding-block: 0;
         gap: var(--fd-space-card-heading-gap);
@@ -13,7 +14,11 @@
             --fd-button-height: var(--fd-size-control-compact);
         }
     }
+    &__stepper {
+        gap: var(--fd-space-card-section-gap);
+    }
     &__amount {
+        gap: var(--fd-space-card-item-gap);
         color: var(--fd-color-text-muted);
     }
     &__feedback {
@@ -29,7 +34,7 @@
         width: 6.5ch;
         max-width: 100%;
         min-width: 0;
-        padding: var(--fd-space-xxs) 0;
+        padding: var(--fd-space-card-inline-gap) 0;
         text-align: center;
         color: var(--fd-color-text);
         background: transparent;

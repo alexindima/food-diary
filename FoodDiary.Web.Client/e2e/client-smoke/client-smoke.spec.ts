@@ -3199,16 +3199,16 @@ test.describe('water goal navigation', () => {
     }
 });
 
-async function expectCompactCycleActionAsync(action: Locator): Promise<void> {
+async function expectCompactCardActionAsync(action: Locator): Promise<void> {
     await expect(action).toHaveCSS('height', '44px');
     await expect(action.locator('.fd-ui-button__content')).toHaveCSS('height', '36px');
 }
 
-async function cyclePanelBoundsAsync(card: Locator): Promise<{ height: number; headingTop: number }> {
+async function dashboardPanelBoundsAsync(card: Locator): Promise<{ height: number; headingTop: number }> {
     return card.locator('h3:visible').evaluate(heading => {
-        const frame = heading.closest('.cycle-summary-card')?.getBoundingClientRect();
+        const frame = heading.closest('.cycle-summary-card, .weight-trend-card')?.getBoundingClientRect();
         if (frame === undefined) {
-            throw new Error('Expected a cycle card around the visible heading');
+            throw new Error('Expected a dashboard card around the visible heading');
         }
         return { height: frame.height, headingTop: heading.getBoundingClientRect().top - frame.top };
     });
@@ -3233,7 +3233,7 @@ for (const width of [DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
                 const inset = mobile ? `${DASHBOARD_CARD_INSET[uiStyle]}px` : '12px';
                 await expect(card).toHaveCSS('padding-left', inset);
                 if (mobile) {
-                    await expectCompactCycleActionAsync(setup);
+                    await expectCompactCardActionAsync(setup);
                 }
 
                 const snapshot = { ...createDashboardSnapshot(), currentCycle: configuredCycle() };
@@ -3250,25 +3250,25 @@ for (const width of [DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
                 await expect(card).toHaveCSS('padding-left', inset);
                 await expect(card.locator('.cycle-summary-card__overview')).toHaveCSS('height', '256px');
                 if (mobile) {
-                    await expectCompactCycleActionAsync(log);
+                    await expectCompactCardActionAsync(log);
                 }
-                const overview = await cyclePanelBoundsAsync(card);
+                const overview = await dashboardPanelBoundsAsync(card);
                 await log.click();
                 const editor = card.locator('fd-cycle-quick-check');
                 await expect(editor.getByRole('button', { name: 'Period start' })).toBeVisible();
                 await expect(editor.locator('fd-ui-chip-select')).toBeVisible();
-                const opened = await cyclePanelBoundsAsync(card);
+                const opened = await dashboardPanelBoundsAsync(card);
                 expect(opened.height).toBeCloseTo(overview.height, 0);
                 expect(Math.abs(opened.headingTop - overview.headingTop)).toBeLessThanOrEqual(1);
                 for (const panel of [editor, editor.locator('.cycle-check__fields')]) {
                     expect(await panel.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
                 }
                 if (mobile) {
-                    await expectCompactCycleActionAsync(editor.getByRole('button', { name: 'Save', exact: true }));
+                    await expectCompactCardActionAsync(editor.getByRole('button', { name: 'Save', exact: true }));
                 }
                 await editor.getByRole('button', { name: 'Close' }).click();
                 await expect(log).toBeFocused();
-                const closed = await cyclePanelBoundsAsync(card);
+                const closed = await dashboardPanelBoundsAsync(card);
                 expect(closed.height).toBeCloseTo(overview.height, 0);
                 expect(closed.headingTop).toBeCloseTo(overview.headingTop, 0);
             });
@@ -4412,6 +4412,90 @@ const DASHBOARD_MEASUREMENTS = {
     weight: { field: 'weightKg', average: 'averageWeightKg', goal: 'desiredWeightKg', initial: 78.7, adjusted: 78.2 },
     waist: { field: 'circumferenceCm', average: 'averageCircumferenceCm', goal: 'desiredWaistCm', initial: 81.5, adjusted: 81.1 },
 };
+
+const PHONE_MEASUREMENT_HEIGHTS = {
+    modern: { empty: 186, populated: 254 },
+    classic: { empty: 196, populated: 264 },
+};
+const DESKTOP_MEASUREMENT_HEIGHT = 274;
+
+async function expectMeasurementLayoutAsync(card: Locator, mobile: boolean, height: number): Promise<void> {
+    const action = card.locator('.weight-trend-card__action button');
+    await expect(action).toBeEnabled();
+    if (mobile) {
+        await expectCompactCardActionAsync(action);
+    }
+    const overview = await dashboardPanelBoundsAsync(card);
+    expect(Math.abs(overview.height - height)).toBeLessThanOrEqual(1);
+    await action.click();
+    const editor = card.locator('fd-measurement-panel');
+    await expect(editor.locator('.measurement-entry input')).toBeVisible();
+    const opened = await dashboardPanelBoundsAsync(card);
+    expect(opened.height).toBeCloseTo(overview.height, 0);
+    expect(Math.abs(opened.headingTop - overview.headingTop)).toBeLessThanOrEqual(1);
+    const overflow = await editor.evaluate(el => Math.max(el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight));
+    expect(overflow).toBeLessThanOrEqual(1);
+    if (mobile) {
+        await expectCompactCardActionAsync(editor.locator('button[type="submit"]'));
+    }
+    await editor.locator('.measurement-panel__close button').click();
+    await expect(action).toBeFocused();
+    const closed = await dashboardPanelBoundsAsync(card);
+    expect(closed.height).toBeCloseTo(overview.height, 0);
+    expect(closed.headingTop).toBeCloseTo(overview.headingTop, 0);
+}
+
+for (const width of [DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
+    test.describe(`dashboard measurement layout at ${width}px`, () => {
+        const mobile = width < DASHBOARD_DESKTOP_START;
+        test.use({ timezoneId: 'UTC', isMobile: mobile, hasTouch: mobile, viewport: { width, height: 900 } });
+        for (const uiStyle of ['modern', 'classic'] as const) {
+            for (const state of ['empty', 'populated'] as const) {
+                test(`keeps ${uiStyle} ${state} weight and waist cards stable during entry`, async ({ page }) => {
+                    await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
+                    const user = { ...createUser(), uiStyle };
+                    const session = await installClientAuthApiAsync(page, user);
+                    session.authenticated = true;
+                    const snapshot = createDashboardRegressionSnapshot();
+                    for (const kind of ['weight', 'waist'] as const) {
+                        const metric = DASHBOARD_MEASUREMENTS[kind];
+                        if (state === 'empty') {
+                            snapshot[kind] = { latest: null, previous: null, [metric.goal]: null };
+                            snapshot[`${kind}Trend`] = [];
+                        } else {
+                            const entry = {
+                                id: fixtureUuid(`dashboard-${kind}`),
+                                userId: user.id,
+                                date: MEASUREMENT_DATE,
+                                revision: '1',
+                                [metric.field]: kind === 'weight' ? DASHBOARD_WEIGHT_END : DASHBOARD_WAIST_END,
+                            };
+                            await page.route(`**/api/v1/${kind}-entries**`, async route =>
+                                route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), [entry])),
+                            );
+                        }
+                    }
+                    await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
+                    await page.goto('/dashboard');
+                    await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                    const height = mobile ? PHONE_MEASUREMENT_HEIGHTS[uiStyle][state] : DESKTOP_MEASUREMENT_HEIGHT;
+                    for (const kind of ['weight', 'length']) {
+                        const card = page.locator(`.weight-trend-card[data-measurement-kind="${kind}"]`);
+                        await expect(
+                            card.locator(state === 'empty' ? '.weight-trend-card__empty' : '.weight-trend-card__chart'),
+                        ).toBeVisible();
+                        await card.scrollIntoViewIfNeeded();
+                        await page.evaluate(async () => {
+                            await document.fonts.ready;
+                        });
+                        await expect(card).toHaveCSS('padding-left', mobile ? `${DASHBOARD_CARD_INSET[uiStyle]}px` : '12px');
+                        await expectMeasurementLayoutAsync(card, mobile, height);
+                    }
+                });
+            }
+        }
+    });
+}
 
 async function mockDashboardMeasurementsAsync(page: Page, kind: DashboardMeasurement, populated: boolean): Promise<unknown[]> {
     const snapshot = createDashboardRegressionSnapshot();

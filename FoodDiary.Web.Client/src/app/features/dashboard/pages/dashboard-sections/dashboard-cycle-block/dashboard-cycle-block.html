@@ -1,5 +1,8 @@
 @if (shouldRender()) {
-    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="blockToggle.emit()">
+    <ng-template #loading>
+        <fd-dashboard-cycle-skeleton data-skeleton="cycle" />
+    </ng-template>
+    <fd-dashboard-block class="dashboard__block" [state]="state()" [loadingTemplate]="loading" (blockActivated)="blockToggle.emit()">
         <ng-template>
             <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()">
                 <fd-cycle-summary-card

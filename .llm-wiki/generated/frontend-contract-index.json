@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 705,
-    "componentsWithoutDirectSpecs": 259,
-    "inputs": 2465,
+    "components": 706,
+    "componentsWithoutDirectSpecs": 260,
+    "inputs": 2467,
     "outputs": 796,
     "apiCalls": 383,
-    "templatesWithTranslations": 525,
+    "templatesWithTranslations": 526,
     "translationKeys": 2926,
-    "consumerEdges": 1990,
-    "consumedComponents": 493,
+    "consumerEdges": 1992,
+    "consumedComponents": 494,
     "unconsumedComponents": 211
   },
   "components": [
@@ -4263,7 +4263,13 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.scss"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "loadingTemplate",
+          "type": "TemplateRef<unknown>",
+          "required": false
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -4657,6 +4663,25 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.scss"
       ],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DashboardMeasurementSkeletonComponent",
+      "selector": "fd-dashboard-measurement-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "emptyStateKey",
+          "type": "string",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },
@@ -32143,6 +32168,13 @@
     },
     {
       "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.html",
+      "keys": [
+        "WEIGHT_TREND_CARD.EMPTY_TITLE"
+      ]
+    },
+    {
+      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
       "keys": [
         "DASHBOARD.ACTIONS.OPEN_DATE_PICKER",
@@ -39600,7 +39632,9 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-block.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loadingTemplate"
+      ],
       "outputsHandled": []
     },
     {
@@ -39670,7 +39704,9 @@
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loadingTemplate"
+      ],
       "outputsHandled": []
     },
     {
@@ -39790,7 +39826,7 @@
       "selector": "fd-dashboard-cycle-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-block.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -39902,6 +39938,18 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.html",
       "occurrences": 1,
       "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "DashboardMeasurementSkeletonComponent",
+      "selector": "fd-dashboard-measurement-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "emptyStateKey"
+      ],
       "outputsHandled": []
     },
     {
@@ -65304,6 +65352,20 @@
       "occurrences": 8,
       "inputsUsed": [
         "borderRadius",
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.html",
+      "occurrences": 6,
+      "inputsUsed": [
         "height",
         "variant",
         "width"

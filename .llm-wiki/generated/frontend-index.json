@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3567,
-    "symbols": 1133,
+    "typescriptFiles": 3568,
+    "symbols": 1134,
     "routes": 124,
     "features": 48,
     "specs": 1107,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 693,
+      "Component": 694,
       "Directive": 24,
       "Facade": 110,
       "Other": 53,
@@ -705,6 +705,7 @@
         "DashboardMealsSkeletonComponent",
         "DashboardMeasurementFacade",
         "DashboardMeasurementOrigin",
+        "DashboardMeasurementSkeletonComponent",
         "DashboardNutritionBlockComponent",
         "DashboardNutritionDialogFacade",
         "DashboardNutritionSkeletonComponent",
@@ -5426,14 +5427,14 @@
       "role": "Component",
       "selector": "fd-dashboard-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.ts",
-      "line": 35
+      "line": 34
     },
     {
       "name": "DashboardCycleBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-cycle-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-block.ts",
-      "line": 16
+      "line": 23
     },
     {
       "name": "DashboardCycleSkeletonComponent",
@@ -5520,11 +5521,18 @@
       "line": 16
     },
     {
+      "name": "DashboardMeasurementSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-measurement-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.ts",
+      "line": 13
+    },
+    {
       "name": "DashboardTrendBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-trend-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.ts",
-      "line": 16
+      "line": 23
     },
     {
       "name": "DashboardComponent",

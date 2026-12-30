@@ -1,7 +1,7 @@
 @let block = state();
 @if (block.initialLoading) {
-    @if (block.blockId === 'cycle') {
-        <fd-dashboard-cycle-skeleton data-skeleton="cycle" />
+    @if (loadingTemplate(); as loading) {
+        <ng-container [ngTemplateOutlet]="loading" />
     } @else {
         <fd-dashboard-block-skeleton [kind]="block.blockId" [attr.data-skeleton]="block.blockId" />
     }

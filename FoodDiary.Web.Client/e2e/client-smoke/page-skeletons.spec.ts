@@ -119,6 +119,8 @@ const scenarios: Scenario[] = [
         path: '/dashboard',
         response: {
             ...createDashboardSnapshot(),
+            weight: { latest: null, previous: null, desiredWeightKg: null },
+            waist: { latest: null, previous: null, desiredWaistCm: null },
             // A real empty week still has selectable dates and the day's four nutrient controls.
             weeklyCalories: Array.from({ length: 7 }, (_, index) => ({
                 date: `2026-04-${dashboardWeekStart + index}T00:00:00.000Z`,
@@ -133,6 +135,18 @@ const scenarios: Scenario[] = [
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
             { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 12 },
             { selector: 'fd-dashboard-meals-block', placeholderSelector: '[data-skeleton="meals"]', tolerance: 24, heightTolerance: 1 },
+            {
+                selector: '.weight-trend-card[data-measurement-kind="weight"]',
+                placeholderSelector: '[data-skeleton="weight"] .measurement',
+                tolerance: 48,
+                heightTolerance: 1,
+            },
+            {
+                selector: '.weight-trend-card[data-measurement-kind="length"]',
+                placeholderSelector: '[data-skeleton="waist"] .measurement',
+                tolerance: 48,
+                heightTolerance: 1,
+            },
             { selector: '.cycle-summary-card', placeholderSelector: '[data-skeleton="cycle"] .cycle', tolerance: 48, heightTolerance: 1 },
             {
                 selector: 'fd-dashboard-hydration-block',
@@ -414,6 +428,15 @@ async function prepareSessionAsync(page: Page, path: string, uiStyle: string | n
     }
 }
 
+async function checkMeasurementHeadingsAsync(skeleton: Locator): Promise<void> {
+    for (const kind of ['weight', 'waist']) {
+        const heading = skeleton.locator(`[data-skeleton="${kind}"] .measurement .heading .fd-skeleton`);
+        await expect(heading).toHaveCount(2);
+        await expect(heading.first()).toBeVisible();
+        await expect(heading.last()).toBeVisible();
+    }
+}
+
 async function checkCatalogAsync(page: Page, body: Locator, viewport: typeof mobileViewport, uiStyle: string | null): Promise<void> {
     if (viewport.width === mobileViewport.width) {
         await page.setViewportSize({ width: 320, height: viewport.height });
@@ -483,6 +506,7 @@ for (const { scenario, uiStyle } of layouts) {
                 await checkWidthAsync(page);
                 if (scenario.path === '/dashboard') {
                     quickAdd = await startMealDraftAsync(body);
+                    await checkMeasurementHeadingsAsync(skeleton);
                     const meals = skeleton.locator('[data-skeleton="meals"]');
                     const label = await measureAsync(meals, '.meal > fd-skeleton:nth-child(2)');
                     const list = await measureAsync(meals, '.meals');

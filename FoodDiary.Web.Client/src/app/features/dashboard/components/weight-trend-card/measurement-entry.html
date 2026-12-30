@@ -1,8 +1,8 @@
-<form class="measurement-entry fd-stack fd-gap-sm" method="post" [formRoot]="form" (submit)="submit($event)">
+<form class="measurement-entry fd-stack" method="post" [formRoot]="form" (submit)="submit($event)">
     <span class="measurement-entry__caption fd-ui-caption fd-ui-text-muted">{{
         (editing() ? 'WEIGHT_TREND_CARD.EDIT_ENTRY' : 'WEIGHT_TREND_CARD.NEW_ENTRY') | translate
     }}</span>
-    <div class="fd-row fd-align-center fd-justify-center fd-gap-sm">
+    <div class="measurement-entry__stepper fd-row fd-align-center fd-justify-center">
         <fd-ui-button
             type="button"
             icon="remove"
@@ -14,7 +14,7 @@
             [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
             (click)="step(-1)"
         />
-        <div class="measurement-entry__amount fd-row fd-align-baseline fd-gap-xs fd-min-w-0">
+        <div class="measurement-entry__amount fd-row fd-align-baseline fd-min-w-0">
             <!-- As in hydration-portion, fd-ui-input has no centered, underline-only metric appearance. -->
             <input
                 #amountInput

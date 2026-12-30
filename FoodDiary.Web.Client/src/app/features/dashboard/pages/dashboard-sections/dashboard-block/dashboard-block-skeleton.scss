@@ -3,7 +3,6 @@
 @use '../../../components/hydration-card/hydration-layout' as hydration;
 @use '../../../components/dashboard-fasting-card/fasting-layout' as fasting;
 @use '../../../components/tdee-insight-card/tdee-layout' as tdee;
-@use '../../../components/weight-trend-card/measurement-layout' as measurement;
 
 :host {
     display: block;
@@ -46,13 +45,5 @@
 
     :host([data-skeleton='tdee']) .metric {
         height: tdee.$phone-height;
-    }
-
-    :host([data-skeleton='weight']) .metric,
-    :host([data-skeleton='waist']) .metric {
-        box-sizing: content-box;
-        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-action-bottom);
-        gap: var(--fd-space-card-content-gap);
-        height: measurement.$first-entry-height;
     }
 }

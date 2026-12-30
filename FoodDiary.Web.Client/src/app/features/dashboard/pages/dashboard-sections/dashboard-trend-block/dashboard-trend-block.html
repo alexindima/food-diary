@@ -1,5 +1,8 @@
 @if (shouldRender()) {
-    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="activate()">
+    <ng-template #loading>
+        <fd-dashboard-measurement-skeleton [attr.data-skeleton]="state().blockId" [emptyStateKey]="emptyStateKey()" />
+    </ng-template>
+    <fd-dashboard-block class="dashboard__block" [state]="state()" [loadingTemplate]="loading" (blockActivated)="activate()">
         <ng-template>
             <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
                 <fd-weight-trend-card
