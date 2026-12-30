@@ -29,7 +29,7 @@
             [label]="'STATISTICS.CUSTOM_RANGE_TO_LABEL' | translate"
             (manualInputInvalidChange)="invalidEnd.set($event)"
         />
-        <div class="actions fd-row fd-gap-xs">
+        <div class="actions fd-row fd-gap-card-item">
             <fd-ui-button fill="outline" variant="secondary" (click)="editing.set(false)">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
             <fd-ui-button
                 [disabled]="error() !== null"

@@ -1,9 +1,11 @@
 <fd-ui-card>
+    <div class="nutrients__header">
+        <h2 class="fd-row fd-align-center fd-gap-card-item">
+            <fd-ui-icon name="restaurant" size="sm" />{{ 'STATISTICS.PANELS.NUTRIENTS' | translate }}
+        </h2>
+        <span>{{ 'STATISTICS.PANELS.AVERAGE_AND_GOAL' | translate }}</span>
+    </div>
     @if (loading()) {
-        <div class="nutrients__header">
-            <fd-skeleton height="var(--fd-text-card-title-size)" />
-            <fd-skeleton height="var(--fd-text-helper-size)" />
-        </div>
         <div class="nutrients">
             @for (nutrient of nutrients; track nutrient.key) {
                 <div class="nutrients__item">
@@ -12,23 +14,20 @@
                         <fd-skeleton height="var(--fd-text-body-nano-size)" />
                     </div>
                     <fd-skeleton height="var(--fd-size-progress-height-md)" />
-                    <fd-skeleton width="65%" height="var(--fd-text-helper-size)" />
+                    <div class="nutrients__amount">
+                        <fd-skeleton width="65%" height="1lh" />
+                        <fd-skeleton width="86%" height="1lh" />
+                    </div>
                 </div>
             }
         </div>
     } @else {
         @let unit = 'GENERAL.UNITS.G' | translate;
-        <div class="nutrients__header">
-            <h2 class="fd-row fd-align-center fd-gap-xs">
-                <fd-ui-icon name="restaurant" size="sm" />{{ 'STATISTICS.PANELS.NUTRIENTS' | translate }}
-            </h2>
-            <span>{{ 'STATISTICS.PANELS.AVERAGE_AND_GOAL' | translate }}</span>
-        </div>
         <div class="nutrients">
             @for (row of rows(); track row.key) {
                 <div class="nutrients__item" [attr.data-nutrient]="row.key" [style.--nutrient]="row.color">
                     <div class="nutrients__reading">
-                        <span class="fd-row fd-align-center fd-gap-xxs"
+                        <span class="fd-row fd-align-center fd-gap-card-inline"
                             ><fd-ui-icon size="sm" [name]="row.icon" />{{ row.title | translate }}</span
                         >
                         <strong class="nutrients__percent">{{ row.meter.percent }}</strong>

@@ -1,23 +1,20 @@
 <fd-ui-card data-tour-id="statistics-trend">
+    <fd-statistics-trend-controls
+        [loading]="loading()"
+        [data]="data()"
+        (modeChange)="modeChange.emit($event)"
+        (metricChange)="metricChange.emit($event)"
+        (back)="back.emit()"
+    />
     @if (loading()) {
-        <div class="fd-row fd-justify-between">
-            <fd-skeleton width="32%" /><fd-skeleton width="35%" height="var(--trend-header-height)" variant="rect" />
-        </div>
-        <fd-skeleton variant="rect" height="var(--trend-filter-height)" />
-        <div class="legend"><fd-skeleton width="70%" /></div>
+        <div class="legend"><fd-skeleton /></div>
         <fd-skeleton class="selection-placeholder" variant="rect" height="var(--trend-selection-height)" />
         <fd-skeleton variant="rect" height="var(--trend-plot-height)" />
         <div class="summaries">
-            <div><fd-skeleton width="60%" /><fd-skeleton width="30%" /></div>
-            <div><fd-skeleton width="60%" /><fd-skeleton width="30%" /></div>
+            <div><fd-skeleton height="1lh" /><fd-skeleton height="1lh" /></div>
+            <div><fd-skeleton height="1lh" /><fd-skeleton height="1lh" /></div>
         </div>
     } @else {
-        <fd-statistics-trend-controls
-            [data]="data()"
-            (modeChange)="modeChange.emit($event)"
-            (metricChange)="metricChange.emit($event)"
-            (back)="back.emit()"
-        />
         @let combo = data().metric === 'macros';
         @let aggregate = data().grain !== 'day';
         <div class="legend" [class.legend--line]="data().mode === 'line'" [class.legend--combo]="combo">

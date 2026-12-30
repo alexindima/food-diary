@@ -2,8 +2,28 @@
 
 :host {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     container-type: inline-size;
+    --trend-metric-height: var(--fd-size-control-sm);
+
+    @media (any-pointer: coarse) {
+        --trend-metric-height: var(--fd-size-control-touch);
+    }
+}
+
+.trend-header-placeholder {
+    display: grid;
+    grid-template-columns: 32% 35%;
+    align-items: center;
+    justify-content: space-between;
+    --trend-header-height: calc(var(--trend-metric-height) + 2 * var(--fd-space-card-tight-gap));
+    @media #{variables.$media-phone} {
+        --trend-header-height: calc(var(--fd-size-control-touch) + 2 * var(--fd-space-card-tight-gap));
+    }
+}
+
+.trend-filter-placeholder {
+    --trend-filter-height: var(--trend-metric-height);
 }
 
 .trend-title {
@@ -15,7 +35,7 @@
     display: grid;
     grid-template-columns: auto auto auto;
     align-items: center;
-    column-gap: var(--fd-space-xs);
+    column-gap: var(--fd-space-card-item-gap);
     fd-ui-icon {
         color: var(--fd-color-primary-500);
     }
@@ -28,7 +48,7 @@
 
 .trend-modes,
 .trend-metrics {
-    gap: var(--fd-space-micro);
+    gap: var(--fd-space-card-tight-gap);
     --fd-button-ghost-text-default: var(--fd-color-text-muted);
     --fd-button-font-size: var(--fd-text-caption-size);
     --fd-button-border-radius: var(--fd-radius-sm);
@@ -52,7 +72,7 @@
     display: flex;
     flex: none;
     background: var(--fd-bg-brand-tint);
-    padding: var(--fd-space-micro);
+    padding: var(--fd-space-card-tight-gap);
     border-radius: var(--fd-radius-md);
     fd-ui-button {
         min-width: var(--fd-size-control-sm);
@@ -73,6 +93,10 @@
 }
 
 @container (width < 550px) {
+    .trend-filter-placeholder {
+        --trend-filter-height: calc(2 * var(--trend-metric-height) + var(--fd-space-card-tight-gap));
+    }
+
     .trend-metrics {
         display: flex;
         flex-wrap: wrap;
@@ -89,10 +113,8 @@
     .trend-modes {
         --fd-button-label-display: none;
         --fd-button-gap: 0;
-        fd-ui-button {
-            min-width: var(--fd-size-control-touch);
-            justify-content: center;
-        }
+        --fd-button-min-width: var(--fd-size-control-touch);
+        --fd-button-icon-size: var(--fd-size-icon-lg);
     }
     .trend-back {
         --fd-button-font-size: var(--fd-text-caption-size);

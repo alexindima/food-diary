@@ -4,7 +4,7 @@
 }
 fd-ui-segmented-toggle {
     min-width: 0;
-    --fd-segmented-toggle-padding-inline: var(--fd-space-xxs);
+    --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
     --fd-segmented-toggle-active-background: var(--fd-bg-surface-raised);
     --fd-segmented-toggle-active-color: var(--fd-color-primary-700);
     --fd-segmented-toggle-active-shadow: var(--fd-shadow-sm);
@@ -13,15 +13,15 @@ fd-ui-segmented-toggle {
     display: grid;
     align-items: start;
     grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-    gap: var(--fd-space-sm);
-    margin-top: var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap);
+    margin-top: var(--fd-space-card-content-gap);
     fd-ui-date-input {
         min-width: 0;
     }
 }
 .error {
     color: var(--fd-color-danger-700);
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
 }
 @container (max-width: 34rem) {
     fd-ui-segmented-toggle {
@@ -29,7 +29,7 @@ fd-ui-segmented-toggle {
     }
     .dates {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     .actions {
         grid-column: 1/-1;

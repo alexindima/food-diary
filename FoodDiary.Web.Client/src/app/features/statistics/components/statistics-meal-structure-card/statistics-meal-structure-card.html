@@ -1,15 +1,22 @@
 <fd-ui-card>
     <div class="detail">
         @if (loading()) {
-            <fd-skeleton width="75%" height="2rem" />
-            <fd-skeleton width="46%" height="2rem" />
-            <fd-skeleton width="69%" />
+            <div class="detail__header">
+                <fd-skeleton height="var(--fd-text-card-title-size)" />
+            </div>
+            <div class="detail__summary">
+                <fd-skeleton width="46%" height="var(--fd-text-metric-md-size)" />
+                <fd-skeleton width="69%" />
+            </div>
             <div class="detail__placeholder">
                 @for (width of ['91%', '95%', '84%', '98%', '86%']; track width) {
                     <fd-skeleton [width]="width" />
                 }
             </div>
-            <fd-skeleton height="2.5rem" />
+            <fd-skeleton
+                variant="rect"
+                height="calc(var(--toggle-height) + 2 * (var(--fd-space-segmented-toggle-padding) + var(--fd-border-width)))"
+            />
         } @else {
             @let report = data();
             @let info = detail();

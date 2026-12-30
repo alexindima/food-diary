@@ -1,5 +1,3 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
     min-height: 100%;
@@ -16,13 +14,7 @@
 .trends {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-md);
-}
-@media #{variables.$media-phone-up} {
-    .layout {
-        --fd-space-card-padding-x: var(--fd-space-md);
-        --fd-space-card-padding-y: var(--fd-space-md);
-    }
+    gap: var(--fd-space-page-card-gap);
 }
 .navigator {
     justify-content: space-between;
@@ -34,7 +26,7 @@
     display: none;
 }
 .trends {
-    grid-template-columns: minmax(0, 1.85fr) minmax(20rem, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
 }
 .report {
     position: relative;
@@ -44,7 +36,7 @@
     inset: 0;
     display: flex;
     justify-content: center;
-    padding-top: var(--fd-space-lg);
+    padding-top: var(--fd-space-card-wide-gap);
     background: color-mix(in srgb, var(--fd-bg-page) 62%, transparent);
     fd-ui-loader {
         height: max-content;
@@ -61,15 +53,5 @@
     }
     .compact-period {
         display: block;
-    }
-    .layout,
-    .trends {
-        gap: var(--fd-space-sm);
-    }
-}
-@media #{variables.$media-phone} {
-    .layout,
-    .trends {
-        gap: var(--fd-space-page-card-gap);
     }
 }

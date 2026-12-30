@@ -6,7 +6,7 @@ import { statisticsBucketFixture, statisticsReportFixture } from '../../testing/
 import { StatisticsDietStabilityCardComponent } from './statistics-diet-stability-card';
 
 const NUTRIENT_COUNT = 4;
-const PLACEHOLDERS_PER_NUTRIENT = 4;
+const PLACEHOLDERS_PER_NUTRIENT = 5;
 
 function setup(): { root: HTMLElement; fixture: ComponentFixture<StatisticsDietStabilityCardComponent> } {
     TestBed.configureTestingModule({ imports: [StatisticsDietStabilityCardComponent], providers: [provideTranslateTesting()] });
@@ -85,6 +85,7 @@ describe('StatisticsDietStabilityCardComponent', () => {
         fixture.componentRef.setInput('loading', true);
         fixture.detectChanges();
         const slots = root.querySelectorAll('.nutrients__item');
+        expect(root.querySelector('.nutrients__header')?.textContent).toContain('STATISTICS.PANELS.NUTRIENTS');
         expect(slots).toHaveLength(NUTRIENT_COUNT);
         for (const slot of slots) {
             expect(slot.querySelectorAll('fd-skeleton')).toHaveLength(PLACEHOLDERS_PER_NUTRIENT);

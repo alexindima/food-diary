@@ -2,7 +2,7 @@
     display: flex;
     align-items: center;
     min-height: var(--trend-selection-height);
-    padding: var(--fd-space-xs) var(--fd-space-xxs);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
     background: var(--fd-bg-brand-tint);
     border-radius: var(--fd-radius-md);
     color: var(--fd-color-text-muted);
@@ -21,7 +21,7 @@
     grid-auto-flow: column;
     grid-template-rows: auto auto;
     justify-items: center;
-    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     line-height: 1.35;
 
     > div {
@@ -29,7 +29,7 @@
         grid-row: span 2;
         grid-template-rows: subgrid;
         min-width: 0;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         align-content: start;
         overflow-wrap: anywhere;
     }
@@ -38,7 +38,7 @@
     strong {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     strong {
@@ -49,8 +49,8 @@
 
     i {
         flex: none;
-        width: var(--fd-space-xs);
-        height: var(--fd-space-xs);
+        width: var(--fd-space-card-item-gap);
+        height: var(--fd-space-card-item-gap);
         border-radius: 25%;
         background: var(--fd-color-text-muted);
     }
@@ -83,7 +83,7 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: var(--fd-space-xxs) var(--fd-space-md);
+        gap: var(--fd-space-card-inline-gap) var(--fd-space-card-section-gap);
         strong {
             white-space: nowrap;
         }
@@ -93,7 +93,7 @@
 @container (width < 280px) {
     .selection__grams strong {
         font-size: var(--fd-text-helper-size);
-        gap: var(--fd-space-micro);
+        gap: var(--fd-space-card-tight-gap);
     }
 }
 
@@ -107,6 +107,6 @@
     }
 
     .selection__grams {
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
     }
 }

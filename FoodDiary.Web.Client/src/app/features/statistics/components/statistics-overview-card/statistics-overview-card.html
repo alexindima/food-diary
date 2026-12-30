@@ -1,4 +1,4 @@
-<fd-ui-card class="overview">
+<fd-ui-card class="overview" density="profile">
     <div class="overview__content">
         <svg class="overview__landscape" aria-hidden="true" focusable="false" viewBox="0 0 660 172" preserveAspectRatio="xMaxYMax meet">
             <g fill="var(--fd-color-amber-300)">
@@ -40,9 +40,9 @@
             @if (loading()) {
                 @for (width of ['58%', '63%', '51%']; track width) {
                     <div class="overview__item">
-                        <fd-skeleton [width]="width" />
-                        <fd-skeleton width="65%" height="var(--fd-text-display-sm-size)" />
-                        <fd-skeleton width="76%" height="var(--fd-text-helper-size)" />
+                        <fd-skeleton height="1lh" [width]="width" />
+                        <fd-skeleton class="overview__value" width="65%" height="1lh" />
+                        <fd-skeleton class="overview__note" width="76%" height="1lh" />
                     </div>
                 }
             } @else {
@@ -51,14 +51,14 @@
                 @let span = data().overall;
                 <div class="overview__item">
                     <span>{{ info.label | translate: { metric: info.metric | translate } }}</span>
-                    <strong
+                    <strong class="overview__value"
                         >{{ info.value }} <small [hidden]="span.tracked === 0">{{ unit }}</small></strong
                     >
                     <span class="overview__note">{{ info.valueNote | translate: { count: span.tracked, total: span.days } }}</span>
                 </div>
                 <div class="overview__item">
                     <span>{{ 'STATISTICS.PANELS.AVERAGE_TARGET' | translate }}</span>
-                    <strong
+                    <strong class="overview__value"
                         >{{ info.goal }} <small [hidden]="info.goalMissing">{{ unit }}</small></strong
                     >
                     <span class="overview__note">{{ info.goalNote | translate: { delta: info.delta, unit } }}</span>
@@ -66,7 +66,7 @@
                 @if (info.previous; as previous) {
                     <div class="overview__item">
                         <span>{{ 'STATISTICS.TREND.COMPARE' | translate }}</span>
-                        <strong
+                        <strong class="overview__value"
                             >{{ previous.value }} <small>{{ unit }}</small></strong
                         >
                         <span class="overview__note">{{ previous.dates }}</span>
@@ -74,7 +74,7 @@
                 } @else {
                     <div class="overview__item">
                         <span>{{ 'STATISTICS.PANELS.RECORDED' | translate }}</span>
-                        <strong
+                        <strong class="overview__value"
                             >{{ span.tracked }} <small>{{ 'STATISTICS.PANELS.OF_DAYS' | translate: { total: span.days } }}</small></strong
                         >
                         <span class="overview__note">{{ 'STATISTICS.PANELS.COVERAGE' | translate: { percent: info.coverage } }}</span>

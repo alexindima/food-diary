@@ -13,7 +13,7 @@
     <div class="matrix" [class.matrix--line]="data().mode === 'line'">
         @for (row of macros(); track row.key) {
             <div class="macros">
-                <span class="fd-row fd-align-center fd-gap-xs"
+                <span class="fd-row fd-align-center fd-gap-card-item"
                     ><i aria-hidden="true" [style.background]="row.color"></i>{{ row.label | translate }}</span
                 >
                 <span class="amount"

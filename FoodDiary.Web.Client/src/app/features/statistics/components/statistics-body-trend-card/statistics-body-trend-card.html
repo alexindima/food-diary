@@ -2,10 +2,10 @@
     @for (row of rows(); track row.key) {
         <fd-ui-card [attr.data-measure]="row.key" [style.--tone]="row.color">
             @if (loading()) {
-                <div class="summary">
-                    <fd-skeleton width="36%" />
-                    <fd-skeleton width="45%" height="var(--fd-text-metric-md-size)" />
-                    <fd-skeleton width="55%" height="var(--fd-text-helper-size)" />
+                <div class="summary summary--loading">
+                    <fd-skeleton width="36%" height="1lh" />
+                    <fd-skeleton width="45%" height="1lh" />
+                    <fd-skeleton width="55%" height="1lh" />
                 </div>
             } @else {
                 @let unit = row.unit | translate;

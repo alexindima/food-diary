@@ -1,5 +1,6 @@
 import { expect, type Locator, test } from '@playwright/test';
 
+import { userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
@@ -76,6 +77,64 @@ async function verifyTrendNavigationAsync(panel: Locator, comparison: Locator, w
 }
 
 test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' });
+
+test.describe('statistics touch layout', () => {
+    const phone = { width: 590, height: viewportHeight };
+    const tablet = { width: 769, height: viewportHeight };
+    const touchSize = 44;
+    test.use({ hasTouch: true, isMobile: true, viewport: phone });
+
+    for (const uiStyle of ['modern', 'classic'] as const) {
+        test(`matches the loaded filters and keeps both chart modes tappable in ${uiStyle}`, async ({ page }) => {
+            const session = await installClientAuthApiAsync(page, userFixture({ uiStyle }));
+            session.authenticated = true;
+            const path = '/api/v1/statistics/summary';
+            const response = jsonFixture(contract, 'GET', path, summary);
+            let release!: () => void;
+            const pending = new Promise<void>(resolve => {
+                release = resolve;
+            });
+            await page.route(
+                url => url.pathname === path,
+                async route => {
+                    await pending;
+                    await route.fulfill(response);
+                },
+            );
+
+            const placeholder = page.locator('fd-page-skeleton .trend-filter-placeholder');
+            let reservedHeight: number;
+            try {
+                await page.goto('/statistics?range=custom&dateFrom=2025-12-01&dateTo=2025-12-07&nutritionTab=protein');
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                await expect(placeholder).toBeVisible();
+                reservedHeight = await placeholder.evaluate(node => node.getBoundingClientRect().height);
+            } finally {
+                release();
+            }
+            const metrics = page.locator('.report .trend-metrics');
+            await expect(metrics).toBeVisible();
+            expect(await metrics.evaluate(node => node.getBoundingClientRect().height)).toBeCloseTo(reservedHeight);
+
+            // With the sidebar open, the chart only has room for icons.
+            await page.setViewportSize(tablet);
+            const segments = page.locator('.report .trend-modes fd-ui-button');
+            await expect(segments).toHaveCount(2);
+            for (const segment of await segments.all()) {
+                const button = segment.getByRole('button');
+                const width = await segment.evaluate(node => node.getBoundingClientRect().width);
+                const bounds = await button.boundingBox();
+                expect(bounds?.width).toBeGreaterThanOrEqual(touchSize);
+                expect(bounds?.height).toBeGreaterThanOrEqual(touchSize);
+                expect(bounds?.width).toBeCloseTo(width);
+            }
+            await segments.last().tap({ position: { x: 3, y: touchSize / 2 } });
+            await expect(segments.last().getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+            await segments.first().tap();
+            await expect(segments.first().getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+        });
+    }
+});
 
 test('statistics compares periods with aligned bars or a separate line and keeps gaps in the previous period', async ({ page }) => {
     const session = await installClientAuthApiAsync(page);

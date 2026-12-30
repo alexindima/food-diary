@@ -280,6 +280,18 @@ export default {
             rules: cardSpacing(['--fd-size-icon-md'], true),
         },
         {
+            files: ['src/app/features/statistics/**/*.scss'],
+            rules: cardSpacing([], true),
+        },
+        {
+            // Only the report and measurement grids lay out peer cards.
+            files: [
+                'src/app/features/statistics/pages/statistics.scss',
+                'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
+            ],
+            rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],
             rules: {
                 'declaration-property-value-disallowed-list': {

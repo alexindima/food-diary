@@ -96,6 +96,7 @@ for (const { directory, recursive } of [
     { directory: 'features/profile/pages/user-manage-sections/locale-choices', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
+    { directory: 'features/statistics', recursive: true },
     { directory: 'shared/ui/time-zone-picker', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
@@ -139,6 +140,19 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('statistics limits page gaps to the report and body measurement grids', async () => {
+    const statistics = join(app, 'features/statistics');
+    const page = join(statistics, 'pages/statistics');
+    const measures = join(statistics, 'components/statistics-body-trend-card/statistics-body-trend-card.scss');
+    const trend = join(statistics, 'components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.scss');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const rejected = ['--fd-space-card-padding-x: var(--fd-space-md);', 'inset-block: var(--fd-space-xs);'];
+    await checkSpacingCases(`${page}.scss`, [outer], rejected);
+    await checkSpacingCases(measures, [outer], rejected);
+    await checkSpacingCases(trend, ['gap: var(--fd-space-card-content-gap);'], [outer, ...rejected]);
+    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+});
 
 test('privacy settings limit page and illustration offsets to their respective layouts', async () => {
     const page = join(app, 'features/profile/pages/privacy-settings/privacy-settings');
