@@ -36,7 +36,7 @@ import { NutritionDataInvalidationService } from '../../../../shared/state/nutri
 import { MealService } from '../../api/meal.service';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../manage/meal-manage.config';
 import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from '../meal-date-input.utils';
-import { QUICK_MEAL_DEFAULT_ITEM_AMOUNT } from './quick-meal.config';
+import { QUICK_MEAL_DEFAULT_ITEM_AMOUNT, resolveQuickProductAmount } from './quick-meal.config';
 import {
     QUICK_MEAL_SESSION_KEY,
     type QuickMealDetails,
@@ -127,38 +127,27 @@ export class QuickMealService {
         });
     }
 
-    public addProduct(product: Product, preferredAmount?: number): void {
-        if (product.id.length > 0) {
-            this.addProductToDraft(product, this.resolveProductAmount(product, preferredAmount));
-        }
+    public addProduct(product: Product, amount?: number): boolean {
+        return (
+            product.id.length > 0 &&
+            this.upsertItem({ key: quickProductKey(product), type: 'product', product, amount: resolveQuickProductAmount(product, amount) })
+        );
     }
 
     public addProductWithUndo(product: Product, amount: number): boolean {
-        if (product.id.length === 0) {
-            return false;
-        }
+        return this.addProduct(product, amount);
+    }
+
+    private validAmount(amount: number, existing = 0): boolean {
         if (!Number.isFinite(amount) || amount <= 0) {
             this.toastService.error(this.translateService.instant('FORM_ERRORS.INVALID_NUMBER'));
             return false;
         }
-        const key = quickProductKey(product);
-        const existing = this.itemsSignal().find(item => item.key === key);
-        if ((existing?.amount ?? 0) + amount > MAXIMUM_CONSUMED_QUANTITY) {
+        if (existing + amount > MAXIMUM_CONSUMED_QUANTITY) {
             this.toastService.error(this.translateService.instant('MEAL_MANAGE.MAX_AMOUNT_ERROR', { max: MAXIMUM_CONSUMED_QUANTITY }));
             return false;
         }
-        this.addProductToDraft(product, amount);
         return true;
-    }
-
-    private addProductToDraft(product: Product, amount: number): void {
-        const key = quickProductKey(product);
-        this.upsertItem({
-            key,
-            type: 'product',
-            product,
-            amount,
-        });
     }
 
     private offerUndo(kind: UndoKind): void {
@@ -204,18 +193,8 @@ export class QuickMealService {
         this.persistDraft();
     }
 
-    public addRecipe(recipe: Recipe, servings = QUICK_MEAL_DEFAULT_ITEM_AMOUNT): void {
-        if (recipe.id.length === 0) {
-            return;
-        }
-
-        const key = quickRecipeKey(recipe);
-        this.upsertItem({
-            key,
-            type: 'recipe',
-            recipe,
-            amount: Number.isFinite(servings) && servings > 0 ? servings : QUICK_MEAL_DEFAULT_ITEM_AMOUNT,
-        });
+    public addRecipe(recipe: Recipe, servings = QUICK_MEAL_DEFAULT_ITEM_AMOUNT): boolean {
+        return recipe.id.length > 0 && this.upsertItem({ key: quickRecipeKey(recipe), type: 'recipe', recipe, amount: servings });
     }
 
     public removeItem(key: string): void {
@@ -241,11 +220,14 @@ export class QuickMealService {
             return key;
         }
 
-        const flashId = ++this.nextFlashId;
         const updated = items.filter(current => current.key !== key);
         const nextKey = item.type === 'recipe' ? quickRecipeKey(item.recipe) : quickProductKey(item.product);
         const existingIndex = updated.findIndex(current => current.key === nextKey);
         const existing = updated[existingIndex];
+        if (!this.validAmount(item.amount, existing?.amount)) {
+            return key;
+        }
+        const flashId = ++this.nextFlashId;
         if (existing !== undefined) {
             updated[existingIndex] = {
                 ...existing,
@@ -306,8 +288,7 @@ export class QuickMealService {
             return;
         }
 
-        if (items.some(item => item.amount > MAXIMUM_CONSUMED_QUANTITY)) {
-            this.toastService.error(this.translateService.instant('MEAL_MANAGE.MAX_AMOUNT_ERROR', { max: MAXIMUM_CONSUMED_QUANTITY }));
+        if (!items.every(item => this.validAmount(item.amount))) {
             return;
         }
 
@@ -451,49 +432,32 @@ export class QuickMealService {
         });
     }
 
-    private resolveProductAmount(product: Product, preferredAmount?: number): number {
-        if (preferredAmount !== undefined && Number.isFinite(preferredAmount) && preferredAmount > 0) {
-            return preferredAmount;
+    private upsertItem(item: QuickMealItem): boolean {
+        const items = this.itemsSignal();
+        const index = items.findIndex(current => current.key === item.key);
+        const existing = items[index];
+        if (!this.validAmount(item.amount, existing?.amount)) {
+            return false;
         }
-
-        if (Number.isFinite(product.defaultPortionAmount) && product.defaultPortionAmount > 0) {
-            return product.defaultPortionAmount;
-        }
-
-        if (Number.isFinite(product.baseAmount) && product.baseAmount > 0) {
-            return product.baseAmount;
-        }
-
-        return QUICK_MEAL_DEFAULT_ITEM_AMOUNT;
-    }
-
-    private refreshDetailsForFirstItem(): void {
-        if (this.itemsSignal().length === 0) {
+        this.offerUndo('add');
+        if (items.length === 0) {
             this.detailsSignal.set(this.createDefaultDetails());
         }
-    }
-
-    private upsertItem(newItem: QuickMealItem): void {
-        this.offerUndo('add');
-        this.refreshDetailsForFirstItem();
-        this.itemsSignal.update(items => {
-            const flashId = ++this.nextFlashId;
-            const existingIndex = items.findIndex(item => item.key === newItem.key);
-            const existing = items[existingIndex];
-            if (existing !== undefined) {
-                const updated = [...items];
-                const merged = { ...existing, amount: existing.amount + newItem.amount, flashId };
-                updated[existingIndex] = merged;
-                const submitted = this.submittedAmounts.get(existing);
-                if (submitted !== undefined) {
-                    this.submittedAmounts.set(merged, submitted);
-                }
-                return updated;
+        const flashId = ++this.nextFlashId;
+        if (existing === undefined) {
+            this.itemsSignal.set([...items, { ...item, flashId }]);
+        } else {
+            const merged = { ...existing, amount: existing.amount + item.amount, flashId };
+            const submitted = this.submittedAmounts.get(existing);
+            if (submitted !== undefined) {
+                this.submittedAmounts.set(merged, submitted);
             }
-
-            return [...items, { ...newItem, flashId }];
-        });
+            const updated = [...items];
+            updated[index] = merged;
+            this.itemsSignal.set(updated);
+        }
         this.persistDraft();
+        return true;
     }
 
     private removeSubmittedAmounts(): void {

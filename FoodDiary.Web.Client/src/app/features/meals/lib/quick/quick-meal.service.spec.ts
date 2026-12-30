@@ -820,14 +820,67 @@ describe('QuickMealService draft boundaries', () => {
         service.saveDraft();
         expect(mealService.create).toHaveBeenCalledTimes(1);
     });
-    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('falls back from invalid preferred amount %s', amount => {
-        service.addProduct(product, amount);
-        expect(requiredItem(service.items(), 0).amount).toBe(DEFAULT_PORTION_AMOUNT);
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('does not substitute a default for an explicit invalid amount %s', amount => {
+        expect(service.addProduct(product, amount)).toBe(false);
+        expect(service.addRecipe(recipe, amount)).toBe(false);
+        expect(service.items()).toEqual([]);
+        expect(toastService.error).toHaveBeenLastCalledWith('FORM_ERRORS.INVALID_NUMBER');
+        expect(storageValue()).toBeNull();
+        expect(service.undoKind()).toBeNull();
     });
     it('ignores sources with empty IDs', () => {
         service.addProduct({ ...product, id: entityId<'product'>('') });
         service.addRecipe({ ...recipe, id: entityId<'recipe'>('') });
         expect(service.hasItems()).toBe(false);
+    });
+});
+
+describe('QuickMealService quantity limits', () => {
+    it.each(['product', 'recipe'])('refuses an overflowing %s addition before it changes storage or undo', kind => {
+        const add = (amount: number): boolean =>
+            kind === 'product' ? service.addProduct(product, amount) : service.addRecipe(recipe, amount);
+        expect(add(MAXIMUM_CONSUMED_QUANTITY + 1)).toBe(false);
+        expect(service.items()).toEqual([]);
+        expect(add(MAXIMUM_CONSUMED_QUANTITY)).toBe(true);
+        service.updateDetails({ comment: 'Keep my note' });
+        const saved = storageValue();
+        expect(add(1)).toBe(false);
+        expect(storageValue()).toBe(saved);
+        expect(toastService.error).toHaveBeenLastCalledWith('MEAL_MANAGE.MAX_AMOUNT_ERROR');
+        expect(service.details().comment).toBe('Keep my note');
+        service.undoLast();
+        expect(service.items()).toEqual([]);
+    });
+
+    it('rejects merging into a full row and restores both source rows after a reload', () => {
+        service.addProduct(product, MAXIMUM_CONSUMED_QUANTITY);
+        service.addRecipe(recipe);
+        service.updateDetails({ mealType: 'LUNCH', time: '13:24', comment: 'Before editing' });
+        const original = service.items();
+        const oldKey = requiredItem(original, 1).key;
+        const replacement = { ...requiredItem(original, 0), amount: 1 };
+        expect(service.updateItem(oldKey, replacement)).toBe(oldKey);
+        expect(service.items()).toBe(original);
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('MEAL_MANAGE.MAX_AMOUNT_ERROR');
+        reloadDraft();
+        expect(service.items()).toMatchObject([
+            { amount: MAXIMUM_CONSUMED_QUANTITY, product },
+            { amount: 1, recipe },
+        ]);
+        expect(service.details()).toMatchObject({ mealType: 'LUNCH', time: '13:24', comment: 'Before editing' });
+    });
+
+    it('validates replacement quantities without adding the original row to its own limit', () => {
+        service.addRecipe(recipe, MAXIMUM_CONSUMED_QUANTITY);
+        const original = requiredItem(service.items(), 0);
+        service.updateItem(original.key, { ...original, amount: 0 });
+        service.updateItem(original.key, { ...original, amount: MAXIMUM_CONSUMED_QUANTITY + 1 });
+        expect(service.items()[0]).toBe(original);
+        expect(toastService.error).toHaveBeenCalledTimes(2);
+        service.updateItem(original.key, { ...original, amount: MAXIMUM_CONSUMED_QUANTITY - 1 });
+        expect(service.items()[0]?.amount).toBe(MAXIMUM_CONSUMED_QUANTITY - 1);
+        service.addRecipe(recipe);
+        expect(service.items()[0]?.amount).toBe(MAXIMUM_CONSUMED_QUANTITY);
     });
 });
 
@@ -855,6 +908,16 @@ describe('QuickMealService pending draft replacements', () => {
 });
 
 describe('QuickMealService portion defaults and preview actions', () => {
+    it.each([
+        { preferred: 85, last: 110, explicit: 90, expected: 90 },
+        { preferred: 85, last: 110, explicit: undefined, expected: 85 },
+        { preferred: null, last: 110, explicit: undefined, expected: 110 },
+        { preferred: Number.NaN, last: 0, explicit: undefined, expected: DEFAULT_PORTION_AMOUNT },
+    ])('resolves a product portion from $explicit, $preferred and $last', ({ preferred, last, explicit, expected }) => {
+        service.addProduct({ ...product, preferredPortionAmount: preferred, lastPortionAmount: last }, explicit);
+        expect(requiredItem(service.items(), 0).amount).toBe(expected);
+    });
+
     it('uses an explicit serving amount before the product default', () => {
         service.addProduct(product, CUSTOM_PRODUCT_AMOUNT);
         expect(requiredItem(service.items(), 0).amount).toBe(CUSTOM_PRODUCT_AMOUNT);

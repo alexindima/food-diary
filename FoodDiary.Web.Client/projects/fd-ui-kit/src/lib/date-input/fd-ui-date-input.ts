@@ -24,9 +24,10 @@ import { map, of } from 'rxjs';
 
 import { CurrentLocalDayService } from '../calendar/current-local-day.service';
 import { FdUiCalendarComponent } from '../calendar/fd-ui-calendar';
-import { fdUiFormatDateInputValue, fdUiParseLocalDate, fdUiStartOfLocalDay } from '../date/fd-ui-date.utils';
+import { fdUiAddLocalDays, fdUiFormatDateInputValue, fdUiParseLocalDate, fdUiStartOfLocalDay } from '../date/fd-ui-date.utils';
 import { fdUiLocalizedDateHint, fdUiParseLocalizedDate } from '../date/fd-ui-localized-date.utils';
 import { consumePickerEscape, hasLeftPicker } from '../date/fd-ui-picker-events';
+import { FD_UI_PICKER_OVERLAY } from '../date/fd-ui-picker-overlay';
 import { injectFdUiControlFocus } from '../form/fd-ui-control-focus';
 import { injectFdUiFieldError } from '../form-error/fd-ui-signal-field-error';
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
@@ -54,6 +55,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
     public readonly focus = injectFdUiControlFocus();
     private pickerTrigger: HTMLButtonElement | null = null;
+    protected readonly pickerOverlay = FD_UI_PICKER_OVERLAY;
     protected readonly language = toSignal(this.translateService?.onLangChange.pipe(map(event => event.lang)) ?? of(this.locale), {
         initialValue: this.translateService?.getCurrentLang() ?? this.locale,
     });
@@ -67,6 +69,7 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
     public readonly pickerAriaLabel = input<string>();
     public readonly placeholder = input<string>();
     public readonly todayLabel = input<string>();
+    public readonly yesterdayLabel = input<string>();
     public readonly error = input<string | null>();
     public readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
     public readonly invalidDateLabel = input<string>();
@@ -140,6 +143,11 @@ export class FdUiDateInputComponent implements FormValueControl<string | Date | 
         const todayLabel = this.todayLabel();
         if (todayLabel !== undefined && value.getTime() === this.today().getTime()) {
             return todayLabel;
+        }
+
+        const yesterdayLabel = this.yesterdayLabel();
+        if (yesterdayLabel !== undefined && value.getTime() === fdUiAddLocalDays(this.today(), -1).getTime()) {
+            return yesterdayLabel;
         }
 
         return new Intl.DateTimeFormat(this.language(), {

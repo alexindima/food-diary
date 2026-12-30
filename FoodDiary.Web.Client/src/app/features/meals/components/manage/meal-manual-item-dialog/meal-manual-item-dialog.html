@@ -43,6 +43,12 @@
             [placeholder]="amountPlaceholderKey() | translate"
             [error]="amountError()"
         />
+        @if (portion(); as portionView) {
+            <span class="meal-manual-item-dialog__portion fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
+                {{ portionView.servings | localizedNumber: language() : 0 : 3 }} {{ portionView.key | translate }} ×
+                {{ portionView.grams | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}
+            </span>
+        }
     </div>
 
     <div fdUiDialogFooter class="meal-manual-item-dialog__footer fd-ui-actions fd-ui-actions--end">

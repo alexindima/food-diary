@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { fdUiAddLocalDays } from 'fd-ui-kit/date/fd-ui-date.utils';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
@@ -14,12 +15,14 @@ import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
+import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import type { Meal } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import type { RecipeLookup } from '../../../../shared/models/recipe-lookup.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { MealService } from '../../api/meal.service';
 import { QuickMealService } from '../../lib/quick/quick-meal.service';
 import { QuickMealDrawerComponent } from './quick-meal-drawer';
@@ -76,6 +79,27 @@ const CREATED: Meal = {
     items: [],
     aiSessions: [],
 };
+
+describe('Quick meal panel', () => {
+    it('keeps an older date identifiable across midnight and distinguishes missing protein from zero', async () => {
+        await renderDrawerAsync();
+        const draft = TestBed.inject(QuickMealService);
+        draft.clear();
+        draft.addProduct({ ...PRODUCT, proteinsPerBase: 0, unknownNutrients: ['proteinsPerBase'], fatsPerBase: 0 });
+        const today = TestBed.inject(CurrentLocalDayService).today();
+        const date = formatDateInputValue(fdUiAddLocalDays(today, -1));
+        draft.updateDetails({ date });
+        const panel = TestBed.createComponent(QuickMealPanelComponent);
+        panel.detectChanges();
+        const host = panel.nativeElement as HTMLElement;
+        expect(host.querySelector('.draft-panel__count--dated')?.textContent).toContain('QUICK_MEAL.YESTERDAY');
+        expect(host.querySelector('.draft-panel__macros')?.textContent).toMatch(/QUICK_MEAL.PROTEIN\s*—/);
+        expect(host.querySelector('.draft-panel__macros')?.textContent).toMatch(/QUICK_MEAL.FAT\s*0/);
+        draft.updateDetails({ date: '2020-05-11' });
+        panel.detectChanges();
+        expect(host.querySelector('.draft-panel__date')?.textContent).toContain('2020');
+    });
+});
 
 describe('Quick meal product quantities in a mixed draft', () => {
     it('edits a product in its units while retaining the recipe servings in the same draft', async () => {

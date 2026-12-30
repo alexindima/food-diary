@@ -1,6 +1,9 @@
-import { inject, Injectable } from '@angular/core';
-import { firstValueFrom, type Observable } from 'rxjs';
+import { DestroyRef, inject, Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, merge, type Observable, takeUntil } from 'rxjs';
 
+import { AuthService } from '../../../services/auth.service';
+import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -16,6 +19,14 @@ export class PublicRecipesFacade {
     private readonly recipes = inject(RecipeService);
     private readonly favorites = inject(FavoriteRecipeService);
     private readonly quickMeal = inject(QuickMealService);
+    private readonly auth = inject(AuthService);
+    private readonly session = inject(SessionEventsService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly sessionChanged = merge(
+        this.session.sessionEnded$,
+        this.session.authenticated$,
+        this.session.localSessionInvalidating$,
+    );
 
     public query(filters: PublicRecipeFilters): Observable<PageOf<PublicRecipe>> {
         return this.api.query(filters);
@@ -34,10 +45,19 @@ export class PublicRecipesFacade {
     }
 
     public async addToDiaryAsync(id: RecipeId, servings = 1): Promise<void> {
-        const recipe = await firstValueFrom(this.recipes.getById(id));
-        if (recipe === null) {
+        const owner = this.auth.getUserId();
+        if (owner === null) {
+            throw new Error('Session required');
+        }
+        const recipe = await firstValueFrom(
+            this.recipes.getById(id).pipe(takeUntil(this.sessionChanged), takeUntilDestroyed(this.destroyRef)),
+            { defaultValue: null },
+        );
+        if (this.destroyRef.destroyed || recipe?.id !== id || this.auth.getUserId() !== owner) {
             throw new Error('Recipe unavailable');
         }
-        this.quickMeal.addRecipe(recipe, servings);
+        if (!this.quickMeal.addRecipe(recipe, servings)) {
+            throw new Error('Recipe amount rejected');
+        }
     }
 }

@@ -89,8 +89,9 @@ export class ProductDetailComponent {
     }
 
     protected addToMeal(): void {
-        this.quickMeal.addProduct(this.product);
-        this.close();
+        if (this.quickMeal.addProduct(this.product)) {
+            this.close();
+        }
     }
 
     protected close(): void {

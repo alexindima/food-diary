@@ -37,7 +37,8 @@ import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { getDateInputValue } from '../../lib/meal-date-input.utils';
 import { type QuickMealItem, QuickMealService, quickProductKey, quickRecipeKey } from '../../lib/quick/quick-meal.service';
 import { quickMealItemNutrition } from '../../lib/quick/quick-meal-nutrition';
-import { recipeServingsFromInput } from '../../lib/recipe-serving/recipe-display-amount';
+import { recipeServingsFromInput, servingUnitKey } from '../../lib/recipe-serving/recipe-display-amount';
+import { RecipeServingWeightService } from '../../lib/recipe-serving/recipe-serving-weight.service';
 import type { MealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
 import { createMealItemValue } from '../manage/meal-manage-lib/meal-manage-form.mapper';
 import { buildMealTypeSelectOptions } from '../manage/meal-manage-lib/meal-manage-options.mapper';
@@ -56,7 +57,8 @@ type QuickMealItemView = {
     amount: number;
     unitKey: string;
     trackingKey: string;
-    calories: number;
+    calories: number | null;
+    grams: number | null;
 };
 
 type QuickMealToggleView = {
@@ -65,7 +67,7 @@ type QuickMealToggleView = {
 };
 
 type QuickMealEditOperation = {
-    item: QuickMealItem;
+    item: QuickMealItem | null;
     dialogRef?:
         | FdUiDialogRef<MealManualItemDialogComponent, MealManualItemDialogResult | null>
         | FdUiDialogRef<ProductPortionDialogComponent, number>;
@@ -103,6 +105,7 @@ export class QuickMealDrawerComponent {
     private readonly injector = inject(Injector);
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly mealManageFacade = inject(MealManageFacade);
+    private readonly recipeWeight = inject(RecipeServingWeightService);
     private readonly editActions = viewChildren<FdUiButtonComponent>('editAction');
     protected readonly commentLimit = MEAL_MANAGE_COMMENT_LIMIT;
     private confirmation?: FdUiDialogRef<FdUiConfirmDialogComponent, boolean>;
@@ -160,6 +163,7 @@ export class QuickMealDrawerComponent {
             item,
             imageUrl: quickMealImage(item),
             calories: quickMealItemNutrition(item).calories,
+            grams: this.recipeGrams(item),
             name: this.itemName(item),
             amount: item.amount,
             unitKey: this.unitKeyFor(item),
@@ -188,12 +192,17 @@ export class QuickMealDrawerComponent {
                 }
 
                 const edit = this.activeEdit;
-                if (edit !== undefined && !items.includes(edit.item)) {
+                if (edit !== undefined && edit.item !== null && !items.includes(edit.item)) {
                     this.cancelEdit();
                 }
                 hadItems = hasItems;
             });
         });
+    }
+
+    private recipeGrams(item: QuickMealItem): number | null {
+        const mass = item.type === 'recipe' ? this.recipeWeight.availableServingMass(item.recipe) : null;
+        return mass?.kind === 'known' ? mass.gramsPerServing * item.amount : null;
     }
 
     private itemName(item: QuickMealItem): string {
@@ -205,8 +214,7 @@ export class QuickMealDrawerComponent {
             return `GENERAL.UNITS.${item.product.baseUnit}`;
         }
 
-        const category = new Intl.PluralRules(this.language(), { maximumFractionDigits: 1 }).select(item.amount);
-        return `QUICK_MEAL.SERVINGS_${category.toUpperCase()}`;
+        return servingUnitKey(item.amount, this.language());
     }
 
     protected updateDate(value: string | Date | null): void {
@@ -241,13 +249,19 @@ export class QuickMealDrawerComponent {
         this.quickService.updateDetails({ postMealSatietyLevel: value });
     }
 
-    protected edit(item: QuickMealItem): void {
-        if (this.activeEdit !== undefined || this.isSaving() || !this.items().includes(item)) {
+    protected edit(item: QuickMealItem | null): void {
+        if (
+            this.activeEdit !== undefined ||
+            this.isSaving() ||
+            !this.allowEditAndSave() ||
+            !this.hasItems() ||
+            (item !== null && !this.items().includes(item))
+        ) {
             return;
         }
         const operation: QuickMealEditOperation = { item };
         this.activeEdit = operation;
-        this.editingItemKey.set(item.key);
+        this.editingItemKey.set(item?.key ?? 'add');
         void this.openEditDialogAsync(operation);
     }
 
@@ -283,7 +297,7 @@ export class QuickMealDrawerComponent {
     }
 
     protected remove(key: string): void {
-        if (this.activeEdit?.item.key === key) {
+        if (this.activeEdit?.item?.key === key) {
             this.cancelEdit();
         }
         this.quickService.removeItem(key);
@@ -345,9 +359,10 @@ export class QuickMealDrawerComponent {
     }
 
     private async openEditDialogAsync(operation: QuickMealEditOperation): Promise<void> {
-        let focusKey = operation.item.key;
+        const items = this.items();
+        let focusKey = operation.item?.key;
         try {
-            const dialogItem = await this.createDialogItemAsync(operation.item);
+            const dialogItem = operation.item === null ? createMealItemValue() : await this.createDialogItemAsync(operation.item);
             if (!this.isCurrentEdit(operation)) {
                 return;
             }
@@ -360,16 +375,34 @@ export class QuickMealDrawerComponent {
             if (result === null || result === undefined || !this.isCurrentEdit(operation)) {
                 return;
             }
-            focusKey = this.quickService.updateItem(operation.item.key, this.toQuickMealItem(result));
+            focusKey = this.applySelection(operation.item, items, this.toQuickMealItem(result));
         } finally {
             if (this.activeEdit === operation) {
                 this.activeEdit = undefined;
                 this.editingItemKey.set(null);
-                if (operation.dialogRef !== undefined) {
+                if (focusKey !== undefined && operation.dialogRef !== undefined) {
                     this.restoreEditFocusAfterRender(focusKey);
                 }
             }
         }
+    }
+
+    private applySelection(
+        original: QuickMealItem | null,
+        initialItems: readonly QuickMealItem[],
+        next: QuickMealItem,
+    ): string | undefined {
+        if (original !== null) {
+            return this.quickService.updateItem(original.key, next);
+        }
+        if (this.items() === initialItems) {
+            if (next.type === 'product') {
+                this.quickService.addProductWithUndo(next.product, next.amount);
+            } else {
+                this.quickService.addRecipe(next.recipe, next.amount);
+            }
+        }
+        return undefined;
     }
 
     private restoreEditFocusAfterRender(key: string): void {
@@ -387,7 +420,12 @@ export class QuickMealDrawerComponent {
     }
 
     private isCurrentEdit(operation: QuickMealEditOperation): boolean {
-        return this.activeEdit === operation && !this.destroyRef.destroyed && !this.isSaving() && this.items().includes(operation.item);
+        return (
+            this.activeEdit === operation &&
+            !this.destroyRef.destroyed &&
+            !this.isSaving() &&
+            (operation.item === null ? this.hasItems() : this.items().includes(operation.item))
+        );
     }
 
     private cancelEdit(): void {

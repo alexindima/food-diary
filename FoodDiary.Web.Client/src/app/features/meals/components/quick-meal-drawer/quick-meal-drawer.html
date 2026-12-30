@@ -94,6 +94,7 @@
             <fd-ui-date-input
                 [label]="'MEAL_DETAILS.DATE' | translate"
                 [todayLabel]="'QUICK_MEAL.TODAY' | translate"
+                [yesterdayLabel]="'QUICK_MEAL.YESTERDAY' | translate"
                 [value]="details().date"
                 (valueChange)="updateDate($event)"
             />
@@ -157,9 +158,9 @@
                 icon="add"
                 size="sm"
                 [hidden]="isInline()"
-                [disabled]="isSaving()"
-                [disabledReason]="'QUICK_MEAL.SAVING' | translate"
-                (click)="dialog?.close()"
+                [disabled]="!allowEditAndSave() || isSaving() || editingItemKey() !== null"
+                [disabledReason]="(isSaving() ? 'QUICK_MEAL.SAVING' : 'COMMON.LOADING') | translate"
+                (click)="edit(null)"
                 >{{ 'QUICK_MEAL.ADD_MORE' | translate }}</fd-ui-button
             >
         </div>
@@ -181,8 +182,10 @@
                         <span class="quick-meal__name">{{ itemView.name }}</span>
                     </fd-ui-button>
                     <span class="quick-meal__kcal"
-                        >{{ itemView.calories | localizedNumber: language() }}
-                        <span class="fd-ui-text-muted">{{ 'GENERAL.UNITS.KCAL' | translate }}</span></span
+                        >{{ (itemView.calories | localizedNumber: language()) || '—' }}
+                        <span class="fd-ui-text-muted" [hidden]="itemView.calories === null">{{
+                            'GENERAL.UNITS.KCAL' | translate
+                        }}</span></span
                     >
                     <fd-ui-button
                         class="quick-meal__portion"
@@ -194,8 +197,11 @@
                         (click)="editPortion(itemView.item)"
                     >
                         <span class="quick-meal__meta"
-                            >{{ itemView.amount | localizedNumber: language() : 0 : 3 }} {{ itemView.unitKey | translate }}</span
-                        >
+                            >{{ itemView.amount | localizedNumber: language() : 0 : 3 }} {{ itemView.unitKey | translate }}
+                            <span class="quick-meal__grams" [hidden]="itemView.grams === null"
+                                >{{ itemView.grams | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</span
+                            >
+                        </span>
                         <fd-ui-icon name="edit" />
                     </fd-ui-button>
                     <fd-ui-button

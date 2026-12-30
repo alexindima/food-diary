@@ -3,7 +3,7 @@
   "summary": {
     "components": 736,
     "componentsWithoutDirectSpecs": 283,
-    "inputs": 2512,
+    "inputs": 2513,
     "outputs": 807,
     "apiCalls": 383,
     "templatesWithTranslations": 554,
@@ -8878,6 +8878,11 @@
         },
         {
           "name": "todayLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "yesterdayLabel",
           "type": "string",
           "required": false
         },
@@ -34113,6 +34118,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.html",
       "keys": [
         "COMMON.CLOSE",
+        "GENERAL.UNITS.G",
         "MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE",
         "MEAL_MANAGE.MANUAL_ITEM_DIALOG_TITLE",
         "MEAL_MANAGE.MANUAL_ITEM_SAVE_DISABLED",
@@ -34145,6 +34151,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
       "keys": [
         "COMMON.LOADING",
+        "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
         "HEADER.MEAL",
         "MEAL_DETAILS.DATE",
@@ -34169,7 +34176,8 @@
         "QUICK_MEAL.SAVING",
         "QUICK_MEAL.TITLE",
         "QUICK_MEAL.TODAY",
-        "QUICK_MEAL.UNDO"
+        "QUICK_MEAL.UNDO",
+        "QUICK_MEAL.YESTERDAY"
       ]
     },
     {
@@ -34181,7 +34189,6 @@
         "QUICK_MEAL.DRAFT",
         "QUICK_MEAL.OPEN",
         "QUICK_MEAL.TITLE",
-        "QUICK_MEAL.TODAY",
         "QUICK_MEAL.UNDO"
       ]
     },
@@ -34193,7 +34200,6 @@
         "GENERAL.UNITS.KCAL",
         "QUICK_MEAL.BALANCE_RETRY",
         "QUICK_MEAL.COMPOSITION",
-        "QUICK_MEAL.ITEM_CALORIES",
         "QUICK_MEAL.OVER"
       ]
     },
@@ -51196,7 +51202,8 @@
       "inputsUsed": [
         "label",
         "todayLabel",
-        "value"
+        "value",
+        "yesterdayLabel"
       ],
       "outputsHandled": [
         "valueChange"

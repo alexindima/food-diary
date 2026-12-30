@@ -42,15 +42,9 @@
             </button>
 
             <ng-template
-                cdkConnectedOverlay
-                cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+                [cdkConnectedOverlay]="pickerOverlay"
                 [cdkConnectedOverlayOrigin]="origin"
                 [cdkConnectedOverlayOpen]="isOpen()"
-                [cdkConnectedOverlayHasBackdrop]="true"
-                [cdkConnectedOverlayPositions]="[
-                    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 8 },
-                    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -8 },
-                ]"
                 (backdropClick)="closeTimePicker()"
                 (detach)="closeTimePicker()"
                 (overlayKeydown)="onOverlayKeydown($event)"

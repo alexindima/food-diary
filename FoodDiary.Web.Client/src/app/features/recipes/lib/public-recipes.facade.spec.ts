@@ -1,7 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { AuthService } from '../../../services/auth.service';
+import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import { type Recipe, RecipeVisibility } from '../../../shared/models/recipe.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -16,12 +19,16 @@ const api = { query: vi.fn(), getCategories: vi.fn() };
 const recipes = { getById: vi.fn() };
 const favorites = { add: vi.fn(), isFavorite: vi.fn() };
 const quickMeal = { addRecipe: vi.fn() };
+const owner = signal<string | null>('owner');
 let facade: PublicRecipesFacade;
 beforeEach(() => {
     vi.resetAllMocks();
+    owner.set('owner');
+    quickMeal.addRecipe.mockReturnValue(true);
     TestBed.configureTestingModule({
         providers: [
             PublicRecipesFacade,
+            { provide: AuthService, useValue: { getUserId: owner } },
             { provide: PublicRecipeService, useValue: api },
             { provide: RecipeService, useValue: recipes },
             { provide: FavoriteRecipeService, useValue: favorites },
@@ -97,4 +104,32 @@ it('propagates recipe lookup errors without opening the quick meal flow', async 
     recipes.getById.mockReturnValue(throwError(() => new Error('Offline')));
     await expect(facade.addToDiaryAsync(entityId<'recipe'>('recipe'))).rejects.toThrow('Offline');
     expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+});
+
+it.each(['notifySessionEnded', 'notifyAuthenticated', 'notifyLocalSessionInvalidating'] as const)(
+    'cancels a pending diary lookup on %s',
+    async event => {
+        const response = new Subject<Recipe>();
+        recipes.getById.mockReturnValue(response);
+        const adding = facade.addToDiaryAsync(entityId<'recipe'>('recipe'));
+        expect(response.observed).toBe(true);
+        TestBed.inject(SessionEventsService)[event]();
+        expect(response.observed).toBe(false);
+        await expect(adding).rejects.toThrow('Recipe unavailable');
+        expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+    },
+);
+
+it('rejects a resolved lookup when the owner changes before the continuation', async () => {
+    recipes.getById.mockReturnValue(of({ id: 'recipe' }));
+    const adding = facade.addToDiaryAsync(entityId<'recipe'>('recipe'));
+    owner.set('second-owner');
+    await expect(adding).rejects.toThrow('Recipe unavailable');
+    expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+});
+
+it('never claims a refused serving count was added to the draft', async () => {
+    recipes.getById.mockReturnValue(of({ id: 'recipe' }));
+    quickMeal.addRecipe.mockReturnValue(false);
+    await expect(facade.addToDiaryAsync(entityId<'recipe'>('recipe'))).rejects.toThrow('Recipe amount rejected');
 });

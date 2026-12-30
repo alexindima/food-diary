@@ -11,9 +11,7 @@ import { NutritionDataInvalidationService } from '../../../../shared/state/nutri
 import { DAILY_NUTRITION } from '../../../statistics/contracts/daily-nutrition';
 import { isExistingMealLocalDateTime } from '../meal-date-input.utils';
 import { QuickMealService } from './quick-meal.service';
-import { hasQuickMealBalanceData, type QuickMealNutrition, quickMealNutrition } from './quick-meal-nutrition';
-
-type Remaining = Omit<QuickMealNutrition, 'fiber'>;
+import { hasQuickMealBalanceData, type QuickMealBalance, quickMealDisplayNutrition } from './quick-meal-nutrition';
 
 @Injectable()
 export class QuickMealBalanceFacade {
@@ -43,7 +41,9 @@ export class QuickMealBalanceFacade {
         const calendar = this.calendar();
         return calendar === null ? date : formatDateInputValue(dateInProfileZone(calendar, new Date(`${date}T${time}`).getTime()));
     });
-    private readonly canRead = computed(() => this.profile() !== null && this.draft.items().every(hasQuickMealBalanceData));
+    public readonly totals = computed(() => quickMealDisplayNutrition(this.draft.items()));
+    public readonly complete = computed(() => hasQuickMealBalanceData(this.totals()));
+    private readonly canRead = computed(() => this.profile() !== null && this.complete());
     private readonly balance = rxResource({
         params: () => {
             const day = this.day();
@@ -67,15 +67,15 @@ export class QuickMealBalanceFacade {
             (this.bootstrap.hasValue() && !this.bootstrap.value()) ||
             this.balance.error() !== undefined,
     );
-    public readonly remaining = computed<Remaining | null>(() => {
+    public readonly remaining = computed<QuickMealBalance | null>(() => {
         if (!this.canRead() || this.loading() || !this.balance.hasValue()) {
             return null;
         }
         const balance = this.balance.value();
-        if (balance === null) {
+        const meal = this.totals();
+        if (balance === null || !hasQuickMealBalanceData(meal)) {
             return null;
         }
-        const meal = quickMealNutrition(this.draft.items());
         return {
             calories: roundNutrient(balance.calories - meal.calories),
             proteins: roundNutrient(balance.protein - meal.proteins),

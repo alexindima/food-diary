@@ -73,11 +73,26 @@
     --fd-button-secondary-border-default: transparent;
     --fd-button-secondary-text-default: var(--fd-color-primary);
     --fd-button-min-width: 6rem;
+    --fd-button-label-display: inline-flex;
     --fd-button-border-radius: var(--fd-radius-sm);
     fd-ui-icon {
+        align-self: center;
         margin-inline-start: var(--fd-space-xxs);
     }
     --fd-button-gap: var(--fd-space-xxs);
+}
+.quick-meal__meta {
+    align-self: center;
+}
+.quick-meal__grams:not([hidden]) {
+    display: block;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-xs-size);
+    line-height: var(--fd-text-body-xs-line-height);
+}
+.quick-meal__portion:has(.quick-meal__grams:not([hidden])) {
+    --fd-button-height: var(--fd-size-control-lg);
+    --fd-button-height-explicit: auto;
 }
 .quick-meal__item-action--danger {
     --fd-button-secondary-text-text-default: var(--fd-color-text-muted);

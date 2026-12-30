@@ -12,29 +12,33 @@ export class RecipeServingWeightService {
     private readonly cache = new Map<Recipe['id'], { recipeKey: string; mass: ServingMassResult; revision: number }>();
     private observationRevision = 0;
 
-    public loadServingMass(recipe: Recipe): Observable<ServingMassResult> {
+    /** Read existing weights without starting a lookup for every row in the draft. */
+    public availableServingMass(recipe: Recipe): ServingMassResult | null {
         // A saved entry must never inherit a later yield, including a cached one.
         if (recipe.snapshotTotalGrams !== undefined) {
             const grams = recipe.snapshotTotalGrams;
-            return of(servingMassFromObservation(grams !== null && recipe.servings > 0 ? grams / recipe.servings : null));
+            return servingMassFromObservation(grams !== null && recipe.servings > 0 ? grams / recipe.servings : null);
         }
-
         if (recipe.id.length === 0) {
-            return of(UNKNOWN_SERVING_MASS);
+            return UNKNOWN_SERVING_MASS;
         }
-
-        const recipeKey = this.recipeWeightKey(recipe);
         const cached = this.cache.get(recipe.id);
-        if (cached?.recipeKey === recipeKey) {
-            return of(cached.mass);
+        if (cached?.recipeKey === this.recipeWeightKey(recipe)) {
+            return cached.mass;
         }
+        const grams = this.calculateRecipeWeight(recipe);
+        return grams !== null && recipe.servings > 0 ? servingMassFromObservation(grams / recipe.servings) : null;
+    }
 
-        const immediateWeight = this.calculateRecipeWeight(recipe);
-        if (immediateWeight !== null && immediateWeight > 0 && recipe.servings > 0) {
-            const mass = servingMassFromObservation(immediateWeight / recipe.servings);
-            this.storeServingMass(recipe.id, recipeKey, mass, ++this.observationRevision);
-            return of(mass);
+    public loadServingMass(recipe: Recipe): Observable<ServingMassResult> {
+        const available = this.availableServingMass(recipe);
+        if (available !== null) {
+            if (available.kind === 'known' && recipe.snapshotTotalGrams === undefined && this.cache.get(recipe.id)?.mass !== available) {
+                this.storeServingMass(recipe.id, this.recipeWeightKey(recipe), available, ++this.observationRevision);
+            }
+            return of(available);
         }
+        const recipeKey = this.recipeWeightKey(recipe);
 
         return defer(() => {
             const revision = ++this.observationRevision;

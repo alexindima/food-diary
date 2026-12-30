@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3626,
+    "typescriptFiles": 3628,
     "symbols": 1169,
     "routes": 124,
     "features": 48,
-    "specs": 1118,
+    "specs": 1119,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -2231,7 +2231,7 @@
       "role": "Component",
       "selector": "fd-ui-date-input",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
-      "line": 46
+      "line": 47
     },
     {
       "name": "FdUiDatePickerButtonComponent",
@@ -2693,7 +2693,7 @@
       "role": "Component",
       "selector": "fd-ui-time-input",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/time-input/fd-ui-time-input.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "FdUiToastHostComponent",
@@ -6620,7 +6620,7 @@
       "role": "Component",
       "selector": "fd-meal-manual-item-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.ts",
-      "line": 54
+      "line": 63
     },
     {
       "name": "MealNutritionSidebarComponent",
@@ -6641,21 +6641,21 @@
       "role": "Component",
       "selector": "fd-quick-meal-drawer",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.ts",
-      "line": 95
+      "line": 97
     },
     {
       "name": "QuickMealPanelComponent",
       "role": "Component",
       "selector": "fd-quick-meal-panel",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.ts",
-      "line": 28
+      "line": 29
     },
     {
       "name": "QuickMealSummaryComponent",
       "role": "Component",
       "selector": "fd-quick-meal-summary",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.ts",
-      "line": 23
+      "line": 22
     },
     {
       "name": "MealFavoritesPickerComponent",
@@ -6767,7 +6767,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.ts",
-      "line": 19
+      "line": 17
     },
     {
       "name": "QuickMealService",
@@ -8384,7 +8384,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/public-recipes.facade.ts",
-      "line": 14
+      "line": 17
     },
     {
       "name": "RecipeClipboardSuggestion",
@@ -10891,8 +10891,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2291,
-      "russianProperties": 2291,
+      "englishProperties": 2292,
+      "russianProperties": 2292,
       "countsMatch": true
     },
     {

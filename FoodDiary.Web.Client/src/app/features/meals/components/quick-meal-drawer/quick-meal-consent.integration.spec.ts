@@ -118,7 +118,25 @@ describe('Quick meal recipe serving limit', () => {
 });
 
 describe('Quick meal combined quantity limit', () => {
-    it('keeps an overflowing combined quantity editable instead of submitting it', async () => {
+    it('adds the preferred portion from the product detail over its last or default amount', async () => {
+        const { fixture, http, showError } = await renderDrawerAsync();
+        const draft = TestBed.inject(QuickMealService);
+        draft.clear();
+        const preferred = 75;
+        TestBed.inject(FdUiDialogService).open(ProductDetailComponent, {
+            data: { ...PRODUCT, preferredPortionAmount: preferred, lastPortionAmount: 125 },
+        });
+        const favorite = await expectRequestAsync(http, 'GET', `/api/v1/favorite-products/check/${PRODUCT.id}`);
+        favorite.flush(false);
+        TestBed.tick();
+        const details = requiredElement(document.querySelector<HTMLElement>('fd-product-detail'), 'the product details');
+        dialogButton(details, 'PRODUCT_CARD.ADD_TO_MEAL').click();
+        fixture.detectChanges();
+        expect(draft.items()).toMatchObject([{ amount: preferred, product: { id: PRODUCT.id } }]);
+        expect(showError).not.toHaveBeenCalled();
+    });
+
+    it('rejects an overflowing addition and keeps the original amount ready to save', async () => {
         const { fixture, http, host, showError } = await renderDrawerAsync();
         const save = requiredElement(host.querySelector<HTMLButtonElement>('button[aria-label="QUICK_MEAL.SAVE_ARIA"]'), 'Quick Meal Save');
         await changeQuickMealAmountAsync(fixture, host, MAXIMUM_CONSUMED_QUANTITY);
@@ -132,22 +150,15 @@ describe('Quick meal combined quantity limit', () => {
         dialogButton(details, 'PRODUCT_CARD.ADD_TO_MEAL').click();
         fixture.detectChanges();
 
-        const overflow = MAXIMUM_CONSUMED_QUANTITY + PRODUCT.defaultPortionAmount;
         expect(host.querySelectorAll('.quick-meal__item')).toHaveLength(1);
-        expect(host.querySelector('.quick-meal__meta')?.textContent).toContain(overflow.toLocaleString('en'));
-
-        save.click();
-        const attemptedWrites = http.match(matches('POST', MEALS_PATH)).map((request): unknown => {
-            const body: unknown = request.request.body;
-            request.flush({ error: 'Validation.Invalid' }, { status: HttpStatusCode.BadRequest, statusText: 'Bad Request' });
-            return body;
-        });
-        expect(attemptedWrites).toEqual([]);
+        expect(host.querySelector('.quick-meal__meta')?.textContent).toContain(MAXIMUM_CONSUMED_QUANTITY.toLocaleString('en'));
+        http.expectNone(matches('POST', MEALS_PATH));
         expect(showError).toHaveBeenCalledExactlyOnceWith('MEAL_MANAGE.MAX_AMOUNT_ERROR');
         expect(host.querySelector('.quick-meal__name')?.textContent.trim()).toBe(PRODUCT.name);
         expect(save.disabled).toBe(false);
 
-        await changeQuickMealAmountAsync(fixture, host, MAXIMUM_CONSUMED_QUANTITY);
+        requiredElement(details.querySelector<HTMLButtonElement>('button[aria-label="COMMON.CLOSE"]'), 'close product').click();
+        TestBed.tick();
         save.click();
         const submitted = http.expectOne(matches('POST', MEALS_PATH));
         expect(submitted.request.body).toMatchObject({

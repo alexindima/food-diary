@@ -1,6 +1,6 @@
 @let undo = draft.undoKind();
 @if (visible() && (draft.hasItems() || undo)) {
-    <div class="draft-panel" role="region" [class.draft-panel--undo]="undo" [attr.aria-label]="'QUICK_MEAL.TITLE' | translate">
+    <div class="draft-panel" role="region" [attr.aria-label]="'QUICK_MEAL.TITLE' | translate">
         @if (draft.hasItems()) {
             @let details = draft.details();
             <!-- This dialog trigger contains a responsive grid of photos, meal details and nutrients. -->
@@ -14,20 +14,26 @@
                 <span class="draft-panel__meal">
                     <strong>{{ mealTypeKey() | translate }}</strong>
                     <span class="draft-panel__badge">{{ 'QUICK_MEAL.DRAFT' | translate }}</span>
-                    <span class="draft-panel__count"
-                        ><span class="draft-panel__when">{{ dateLabel() ?? ('QUICK_MEAL.TODAY' | translate) }}, {{ details.time }} </span>·
-                        {{ draft.items().length }} {{ itemsLabel() | translate }}</span
-                    >
+                    @let date = dateLabel();
+                    <span class="draft-panel__count" [class.draft-panel__count--dated]="!date.today">
+                        <span class="draft-panel__date">{{ date.text ?? (date.key | translate) }}</span><span class="draft-panel__time"
+                            >, {{ details.time }}
+                        </span>
+                        <span class="draft-panel__items">· {{ draft.items().length }} {{ itemsLabel() | translate }}</span>
+                    </span>
                 </span>
                 <span class="draft-panel__kcal"
-                    ><strong>{{ totals().calories | localizedNumber: language() }}</strong> {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+                    ><strong>{{ (totals().calories | localizedNumber: language()) || '—' }}</strong>
+                    <span [hidden]="totals().calories === null"> {{ 'GENERAL.UNITS.KCAL' | translate }}</span></span
                 >
                 <span class="draft-panel__macros" aria-live="polite" aria-atomic="true">
                     @for (macro of macros; track macro.key) {
                         <span
                             ><b [class]="macro.key">{{ macro.short | translate }}</b>
-                            {{ totals()[macro.key] | localizedNumber: language() : 0 : 1
-                            }}<span class="draft-panel__unit"> {{ 'GENERAL.UNITS.G' | translate }}</span></span
+                            {{ (totals()[macro.key] | localizedNumber: language() : 0 : 1) || '—'
+                            }}<span class="draft-panel__unit" [hidden]="totals()[macro.key] === null">
+                                {{ 'GENERAL.UNITS.G' | translate }}</span
+                            ></span
                         >
                     }
                 </span>
@@ -47,6 +53,7 @@
                 fill="text"
                 icon="undo"
                 class="draft-panel__undo"
+                [class.draft-panel__undo--compact]="draft.hasItems()"
                 [ariaLabel]="'QUICK_MEAL.UNDO' | translate"
                 (click)="draft.undoLast()"
             >

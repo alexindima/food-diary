@@ -1,15 +1,15 @@
-@let kcal = totals().calories | localizedNumber: language();
+@let kcal = (totals().calories | localizedNumber: language()) || '—';
 <div class="meal-balance">
     <fd-ui-pie-chart
         [segments]="segments()"
         [compact]="true"
         [showLegend]="false"
-        [title]="'QUICK_MEAL.ITEM_CALORIES' | translate: { amount: kcal }"
+        [title]="(totals().calories === null ? 'QUICK_MEAL.COMPOSITION' : 'QUICK_MEAL.ITEM_CALORIES') | translate: { amount: kcal }"
         [emptyLabel]="'QUICK_MEAL.COMPOSITION' | translate"
     >
         <div class="meal-balance__energy">
             <strong>{{ kcal }}</strong>
-            <span>{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+            <span [hidden]="totals().calories === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
         </div>
     </fd-ui-pie-chart>
     <div class="meal-balance__stats">
@@ -20,8 +20,8 @@
                         ><fd-ui-icon [class]="macro.key" [name]="macro.icon" />{{ macro.label | translate }}</span
                     >
                     <strong
-                        >{{ totals()[macro.key] | localizedNumber: language() : 0 : 1 }}
-                        <small>{{ 'GENERAL.UNITS.G' | translate }}</small></strong
+                        >{{ (totals()[macro.key] | localizedNumber: language() : 0 : 1) || '—' }}
+                        <small [hidden]="totals()[macro.key] === null">{{ 'GENERAL.UNITS.G' | translate }}</small></strong
                     >
                 </div>
             }

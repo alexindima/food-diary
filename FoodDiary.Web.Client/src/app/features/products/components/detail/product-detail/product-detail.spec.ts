@@ -96,7 +96,7 @@ async function createComponentAsync(product: Product = mockProduct): Promise<Pro
             imports: [ProductDetailComponent],
             providers: [
                 provideTranslateTesting(),
-                { provide: QuickMealService, useValue: { addProduct: vi.fn() } },
+                { provide: QuickMealService, useValue: { addProduct: vi.fn().mockReturnValue(true) } },
                 { provide: FD_UI_DIALOG_DATA, useValue: product },
                 { provide: FdUiDialogRef, useValue: mockDialogRef },
                 { provide: FdUiDialogService, useValue: mockFdDialogService },
@@ -155,6 +155,13 @@ describe('ProductDetailComponent summary state', () => {
 });
 
 describe('ProductDetailComponent actions', () => {
+    it('keeps the product open if its amount cannot be added to the draft', () => {
+        const add = vi.spyOn(TestBed.inject(QuickMealService), 'addProduct').mockReturnValue(false);
+        component['addToMeal']();
+        expect(add).toHaveBeenCalledExactlyOnceWith(mockProduct);
+        expect(mockDialogRef.close).not.toHaveBeenCalled();
+    });
+
     it('should emit edit action', () => {
         component['onEdit']();
 

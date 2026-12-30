@@ -9,6 +9,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
 import { MealSourceType } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
@@ -64,6 +65,8 @@ const recipe: Recipe = {
 };
 
 type QuickMealServiceMock = {
+    addProductWithUndo: ReturnType<typeof vi.fn>;
+    addRecipe: ReturnType<typeof vi.fn>;
     clear: ReturnType<typeof vi.fn>;
     clearWithUndo: ReturnType<typeof vi.fn>;
     undoKind: QuickMealService['undoKind'];
@@ -113,6 +116,7 @@ describe('QuickMealDrawerComponent state', () => {
         { amount: 5, category: 'MANY', label: 'порций', formatted: '5' },
         { amount: 21, category: 'ONE', label: 'порция', formatted: '21' },
         { amount: 1.5, category: 'OTHER', label: 'порции', formatted: '1,5' },
+        { amount: 1.02, category: 'OTHER', label: 'порции', formatted: '1,02' },
     ])('localizes recipe amount and serving category: $amount', async ({ amount, category, label, formatted }) => {
         const { component, fixture } = await setupComponentAsync([{ key: 'recipe-1', type: 'recipe', recipe, amount }]);
         const translate = TestBed.inject(TranslateService);
@@ -169,6 +173,58 @@ describe('QuickMealDrawerComponent state', () => {
 
         expect(component['isCollapsed']()).toBe(false);
         expect(component['isDetailsExpanded']()).toBe(false);
+    });
+});
+
+describe('QuickMealDrawerComponent adding more food', () => {
+    it('shows the weight next to servings only when the yield is known', async () => {
+        const { component, fixture } = await setupComponentAsync([
+            { ...createRecipeDraftItem(), type: 'recipe', recipe: { ...recipe, cookedWeightGrams: 600 } },
+        ]);
+        expect(requiredItem(component['itemViews'](), 0).grams).toBe(RECIPE_GRAMS);
+        expect((fixture.nativeElement as HTMLElement).querySelector('.quick-meal__grams')?.textContent).toContain('300 GENERAL.UNITS.G');
+    });
+
+    it('adds a product without replacing the existing meal or saving it', async () => {
+        const { fixture, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        mockEditDialogResult({
+            sourceType: MealSourceType.Product,
+            product,
+            recipe: null,
+            amount: PRODUCT_AMOUNT,
+            recipeMass: UNKNOWN_SERVING_MASS,
+        });
+        const add = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find(button =>
+            button.textContent.includes('QUICK_MEAL.ADD_MORE'),
+        );
+        if (!(add instanceof HTMLButtonElement)) {
+            throw new Error('Expected the add more button');
+        }
+        add.click();
+        await flushPromisesAsync();
+        expect(quickService.addProductWithUndo).toHaveBeenCalledExactlyOnceWith(product, PRODUCT_AMOUNT);
+        expect(quickService.updateItem).not.toHaveBeenCalled();
+        expect(quickService.saveDraft).not.toHaveBeenCalled();
+    });
+
+    it('converts the grams from the add dialog into servings without replacing a row', async () => {
+        const { component, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        mockEditDialogResult(createRecipeDialogResult(RECIPE_GRAMS));
+        component['edit'](null);
+        await flushPromisesAsync();
+        expect(quickService.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe, RECIPE_SERVINGS);
+        expect(quickService.updateItem).not.toHaveBeenCalled();
+    });
+
+    it('ignores a late addition after the draft changed', async () => {
+        const { component, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        const closed = new Subject<MealManualItemDialogResult>();
+        TestBed.inject(FdUiDialogService).open = vi.fn().mockReturnValue({ afterClosed: () => closed, close: vi.fn() });
+        component['edit'](null);
+        quickService.items.set([createRecipeDraftItem()]);
+        closed.next(createRecipeDialogResult(RECIPE_GRAMS));
+        await flushPromisesAsync();
+        expect(quickService.addRecipe).not.toHaveBeenCalled();
     });
 });
 
@@ -591,6 +647,7 @@ async function setupComponentAsync(items: QuickMealItem[]): Promise<{
                 provideTranslateTesting(),
                 { provide: QuickMealService, useValue: quickService },
                 { provide: MealManageFacade, useValue: mealManageFacade },
+                { provide: RecipeLookupService, useValue: { getById: vi.fn() } },
                 {
                     provide: FdUiDialogService,
                     useValue: {
@@ -615,6 +672,8 @@ async function setupComponentAsync(items: QuickMealItem[]): Promise<{
 function createQuickMealServiceMock(items: QuickMealItem[]): QuickMealServiceMock {
     const itemSignal = signal(items);
     return {
+        addRecipe: vi.fn(),
+        addProductWithUndo: vi.fn(),
         clear: vi.fn(() => {
             itemSignal.set([]);
         }),

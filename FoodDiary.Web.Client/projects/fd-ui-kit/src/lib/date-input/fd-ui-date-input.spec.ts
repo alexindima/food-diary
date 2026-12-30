@@ -634,6 +634,39 @@ function registerLocalDayTests(): void {
             expect(component['displayMonth']()).toBe(selectedMonth);
             expect(component.value()).toBeNull();
         });
+
+        it('switches from today to a localized yesterday and then the calendar date without modifying the model', () => {
+            TestBed.inject(TranslateService).use('ru').subscribe();
+            fixture.componentRef.setInput('value', MARCH_DATE_STRING);
+            fixture.componentRef.setInput('todayLabel', 'Сегодня');
+            fixture.componentRef.setInput('yesterdayLabel', 'Вчера');
+            const control = requireInputElement('input');
+
+            resumeOnDay(TEST_DAY);
+            expect(control.value).toBe('Сегодня');
+            resumeOnDay(TEST_DAY + 1);
+            expect(control.value).toBe('Вчера');
+            fixture.componentRef.setInput('yesterdayLabel', 'Yesterday');
+            fixture.detectChanges();
+            expect(control.value).toBe('Yesterday');
+            resumeOnDay(TEST_DAY + 2);
+            expect(control.value).toBe('15.03.2025');
+            expect(component.value()).toBe(MARCH_DATE_STRING);
+        });
+
+        it('supports yesterday independently across a year boundary and keeps manual input editable', () => {
+            vi.setSystemTime(new Date(TEST_YEAR, 0, 1));
+            document.dispatchEvent(new Event('visibilitychange'));
+            fixture.componentRef.setInput('value', '2024-12-31');
+            fixture.componentRef.setInput('yesterdayLabel', 'Yesterday');
+            fixture.detectChanges();
+            const control = requireInputElement('input');
+            expect(control.value).toBe('Yesterday');
+
+            fixture.componentRef.setInput('allowManualInput', true);
+            fixture.detectChanges();
+            expect(control.value).toBe('2024-12-31');
+        });
     });
 }
 

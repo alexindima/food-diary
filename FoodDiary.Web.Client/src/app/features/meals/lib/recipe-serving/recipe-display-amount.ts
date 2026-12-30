@@ -10,6 +10,11 @@ import {
     recipeServingMass,
 } from '../../../../shared/models/semantics/recipe-quantity';
 
+export function servingUnitKey(servings: number, language: string): string {
+    const category = new Intl.PluralRules(language, { maximumFractionDigits: 3 }).select(servings);
+    return `QUICK_MEAL.SERVINGS_${category.toUpperCase()}`;
+}
+
 export type ServingMassResult = { kind: 'known'; gramsPerServing: RecipeServingMass } | { kind: 'unknown' };
 export const UNKNOWN_SERVING_MASS: ServingMassResult = { kind: 'unknown' };
 

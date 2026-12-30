@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, injec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { fdUiAddLocalDays, fdUiParseLocalDate } from 'fd-ui-kit/date/fd-ui-date.utils';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -12,7 +13,7 @@ import { normalizeMealType } from '../../../../shared/lib/meal-type.util';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { getDateInputValue } from '../../lib/meal-date-input.utils';
 import { QuickMealService } from '../../lib/quick/quick-meal.service';
-import { quickMealNutrition } from '../../lib/quick/quick-meal-nutrition';
+import { quickMealDisplayNutrition } from '../../lib/quick/quick-meal-nutrition';
 import { QUICK_MACROS, quickMealImage } from './quick-meal-display';
 import { QuickMealDrawerComponent } from './quick-meal-drawer';
 
@@ -34,7 +35,7 @@ export class QuickMealPanelComponent {
     protected readonly language = injectCurrentLanguage();
     protected readonly macros = QUICK_MACROS;
     protected readonly mealTypeKey = computed(() => `MEAL_TYPES.${normalizeMealType(this.draft.details().mealType) ?? 'OTHER'}`);
-    protected readonly totals = computed(() => quickMealNutrition(this.draft.items()));
+    protected readonly totals = computed(() => quickMealDisplayNutrition(this.draft.items()));
     protected readonly images = computed(() =>
         this.draft
             .items()
@@ -47,11 +48,20 @@ export class QuickMealPanelComponent {
     );
     protected readonly dateLabel = computed(() => {
         const date = this.draft.details().date;
-        if (date === getDateInputValue(this.today())) {
-            return null;
+        const today = this.today();
+        if (date === getDateInputValue(today)) {
+            return { key: 'QUICK_MEAL.TODAY', text: null, today: true };
         }
-        const local = new Date(`${date}T12:00`);
-        return Number.isFinite(local.getTime()) ? local.toLocaleDateString(this.language(), { day: 'numeric', month: 'short' }) : date;
+        if (date === getDateInputValue(fdUiAddLocalDays(today, -1))) {
+            return { key: 'QUICK_MEAL.YESTERDAY', text: null, today: false };
+        }
+        const local = fdUiParseLocalDate(date);
+        const text = local?.toLocaleDateString(this.language(), {
+            day: 'numeric',
+            month: 'short',
+            year: local.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+        });
+        return { key: '', text: text ?? date, today: false };
     });
     private editor?: FdUiDialogRef<QuickMealDrawerComponent>;
 

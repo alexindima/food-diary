@@ -479,9 +479,12 @@ The calendar popup is a named modal dialog. It uses `pickerAriaLabel`, then `lab
 - `label?: string`
 - `placeholder?: string`
 - `todayLabel?: string` (optional localized text displayed when the selected value is the local current date)
+- `yesterdayLabel?: string` (optional localized text for the previous local calendar day)
 - `error?: string | null`
 - `required?: boolean`
 - `size?: 'sm' | 'md' | 'lg'`
+
+The read-only field updates relative labels when the local day changes. Manual input continues to show the editable date. Both date and time pickers adjust their position to stay inside the viewport when a field sits near an edge.
 
 #### `fd-ui-time-input`
 

@@ -1728,6 +1728,7 @@
         "DRAFT": "Draft",
         "OPEN": "Open",
         "TODAY": "Today",
+        "YESTERDAY": "Yesterday",
         "PROTEIN": "P",
         "FAT": "F",
         "CARB": "C",

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
+import { fdUiAddLocalDays } from '../date/fd-ui-date.utils';
 import { FdUiDateInputComponent } from './fd-ui-date-input';
 
 const meta: Meta<FdUiDateInputComponent> = {
@@ -10,6 +11,7 @@ const meta: Meta<FdUiDateInputComponent> = {
         label: { control: 'text' },
         placeholder: { control: 'text' },
         todayLabel: { control: 'text' },
+        yesterdayLabel: { control: 'text' },
         error: { control: 'text' },
         required: { control: 'boolean' },
         allowYearSelection: { control: 'boolean' },
@@ -39,6 +41,15 @@ export const TodayLabel: Story = {
         label: 'Date',
         todayLabel: 'Today',
         value: new Date(),
+    },
+};
+
+export const YesterdayLabel: Story = {
+    args: {
+        label: 'Date',
+        todayLabel: 'Today',
+        yesterdayLabel: 'Yesterday',
+        value: fdUiAddLocalDays(new Date(), -1),
     },
 };
 

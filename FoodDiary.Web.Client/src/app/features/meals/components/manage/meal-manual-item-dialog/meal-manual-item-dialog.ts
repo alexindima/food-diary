@@ -14,12 +14,20 @@ import { map } from 'rxjs';
 
 import { ItemSelectDialogComponent } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog';
 import type { ItemSelection } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import { MealSourceType } from '../../../../../shared/models/meal.data';
 import type { Product } from '../../../../../shared/models/product.data';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY, recipeServings } from '../../../../../shared/models/semantics/meal-quantity';
 import { acceptCurrentResourceResult } from '../../../../../shared/state/resource-result';
-import { displayRecipeServings, type ServingMassResult, UNKNOWN_SERVING_MASS } from '../../../lib/recipe-serving/recipe-display-amount';
+import { resolveQuickProductAmount } from '../../../lib/quick/quick-meal.config';
+import {
+    displayRecipeServings,
+    type ServingMassResult,
+    servingUnitKey,
+    UNKNOWN_SERVING_MASS,
+} from '../../../lib/recipe-serving/recipe-display-amount';
 import { RecipeServingWeightService } from '../../../lib/recipe-serving/recipe-serving-weight.service';
 import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
 
@@ -40,6 +48,7 @@ export type MealManualItemDialogResult = SelectedMealSource & { amount: number; 
     imports: [
         FormField,
         TranslatePipe,
+        LocalizedNumberPipe,
         FdUiButtonComponent,
         FdUiDialogComponent,
         FdUiDialogFooterDirective,
@@ -61,6 +70,7 @@ export class MealManualItemDialogComponent {
         max: () => ({ key: 'MEAL_MANAGE.MAX_AMOUNT_ERROR', params: { max: this.maximumAmount() } }),
     };
 
+    protected readonly language = injectCurrentLanguage();
     protected readonly showPicker = signal(this.data.item.product === null && this.data.item.recipe === null);
     private readonly recipeMass = signal<ServingMassResult>(this.data.item.recipeMass);
     private readonly requestedRecipe = signal<{ recipe: Recipe } | undefined>(undefined);
@@ -102,6 +112,16 @@ export class MealManualItemDialogComponent {
         required(path);
         min(path, MIN_AMOUNT);
         max(path, () => this.maximumAmount());
+    });
+
+    protected readonly portion = computed(() => {
+        const mass = this.recipeMass();
+        const amount = this.amountModel();
+        if (amount === null || mass.kind !== 'known' || this.showPicker() || this.recipe() === null || this.amount().invalid()) {
+            return null;
+        }
+        const servings = amount / mass.gramsPerServing;
+        return { servings, key: servingUnitKey(servings, this.language()), grams: mass.gramsPerServing };
     });
 
     protected readonly sourceActionLabelKey = computed(() =>
@@ -186,7 +206,7 @@ export class MealManualItemDialogComponent {
             this.sourceType.set(MealSourceType.Product);
             this.product.set(selection.product);
             this.recipe.set(null);
-            this.amount().value.set(this.resolveProductAmount(selection.product));
+            this.amount().value.set(resolveQuickProductAmount(selection.product));
             return;
         }
 
@@ -215,17 +235,5 @@ export class MealManualItemDialogComponent {
 
     protected cancel(): void {
         this.dialogRef.close(null);
-    }
-
-    private resolveProductAmount(product: Product): number {
-        if (Number.isFinite(product.defaultPortionAmount) && product.defaultPortionAmount > 0) {
-            return product.defaultPortionAmount;
-        }
-
-        if (Number.isFinite(product.baseAmount) && product.baseAmount > 0) {
-            return product.baseAmount;
-        }
-
-        return 1;
     }
 }

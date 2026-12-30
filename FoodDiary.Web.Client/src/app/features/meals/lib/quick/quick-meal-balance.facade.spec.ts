@@ -14,7 +14,12 @@ import { NutritionDataInvalidationService } from '../../../../shared/state/nutri
 import { DAILY_NUTRITION, type DailyBalance, type DailyNutrition } from '../../../statistics/contracts/daily-nutrition';
 import { type QuickMealItem, QuickMealService } from './quick-meal.service';
 import { QuickMealBalanceFacade } from './quick-meal-balance.facade';
-import { hasQuickMealBalanceData, quickMealItemNutrition, quickMealNutrition } from './quick-meal-nutrition';
+import {
+    hasQuickMealBalanceData,
+    quickMealDisplayBalance,
+    quickMealDisplayNutrition,
+    quickMealItemNutrition,
+} from './quick-meal-nutrition';
 
 const drink: Product = {
     id: entityId<'product'>('drink'),
@@ -96,26 +101,83 @@ describe('Quick meal nutrition', () => {
     it('uses the actual product base and fractional servings even for a recipe with a cooked weight', () => {
         expect(quickMealItemNutrition(milk)).toEqual({ calories: 75, proteins: 4, fats: 3, carbs: 6, fiber: 0 });
         expect(quickMealItemNutrition(porridge)).toEqual({ calories: 450, proteins: 15, fats: 12, carbs: 60, fiber: 6 });
-        expect(quickMealNutrition([milk, porridge])).toEqual({ calories: 525, proteins: 19, fats: 15, carbs: 66, fiber: 6 });
+        expect(quickMealDisplayNutrition([milk, porridge])).toEqual({ calories: 525, proteins: 19, fats: 15, carbs: 66, fiber: 6 });
     });
 
-    it('rounds the final sum once and excludes invalid bases', () => {
+    it('rounds the final sum once and distinguishes invalid bases from an empty meal', () => {
         const tiny = { ...milk, amount: 0.01 };
-        expect(quickMealNutrition([tiny, { ...tiny, key: 'second' }])).toMatchObject({ calories: 0.01 });
-        expect(
-            quickMealNutrition([
-                { ...milk, product: { ...drink, baseAmount: 0 } },
-                { ...porridge, recipe: { ...bowl, servings: 0 } },
-            ]),
-        ).toEqual(quickMealNutrition([]));
+        expect(quickMealDisplayNutrition([tiny, { ...tiny, key: 'second' }])).toMatchObject({ calories: 0.01 });
+        expect(quickMealDisplayNutrition([])).toEqual({ calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0 });
+        expect(quickMealItemNutrition({ ...milk, product: { ...drink, baseAmount: 0 } }).calories).toBeNull();
+        expect(quickMealItemNutrition({ ...porridge, recipe: { ...bowl, servings: 0 } }).calories).toBeNull();
     });
 
-    it('keeps known zeroes and ignores missing fiber when projecting only calories and macros', () => {
-        expect(hasQuickMealBalanceData({ ...milk, product: { ...drink, proteinsPerBase: 0, unknownNutrients: ['fiberPerBase'] } })).toBe(
-            true,
-        );
-        expect(hasQuickMealBalanceData({ ...porridge, recipe: { ...bowl, totalCarbs: null } })).toBe(false);
-        expect(hasQuickMealBalanceData({ ...porridge, recipe: { ...bowl, unknownNutrients: ['fatsPerBase'] } })).toBe(false);
+    it('keeps known zeroes and masks only unknown fields across all rows', () => {
+        const knownZero = quickMealItemNutrition({
+            ...milk,
+            product: { ...drink, proteinsPerBase: 0, unknownNutrients: ['fiberPerBase'] },
+        });
+        expect(knownZero).toMatchObject({ proteins: 0, fiber: null });
+        expect(hasQuickMealBalanceData(knownZero)).toBe(true);
+        const missingProtein: QuickMealItem = { ...milk, product: { ...drink, proteinsPerBase: 0, unknownNutrients: ['proteinsPerBase'] } };
+        const missingFatAndCarbs = {
+            ...porridge,
+            recipe: { ...bowl, totalCarbs: null, missingIngredientCount: 1, unknownNutrients: ['fatsPerBase'] },
+        };
+        const total = quickMealDisplayNutrition([missingProtein, missingFatAndCarbs]);
+        expect(total).toEqual({ calories: 525, proteins: null, fats: null, carbs: null, fiber: 6 });
+        expect(quickMealDisplayNutrition([missingFatAndCarbs, missingProtein])).toEqual(total);
+        expect(hasQuickMealBalanceData(total)).toBe(false);
+    });
+
+    it('does not invent calorie values for partial recipes or older snapshots without named missing fields', () => {
+        expect(quickMealItemNutrition({ ...porridge, recipe: { ...bowl, unknownNutrients: ['caloriesPerBase'] } })).toMatchObject({
+            calories: null,
+            proteins: 15,
+        });
+        expect(quickMealItemNutrition({ ...porridge, recipe: { ...bowl, missingIngredientCount: 1 } })).toEqual({
+            calories: null,
+            proteins: null,
+            fats: null,
+            carbs: null,
+            fiber: null,
+        });
+    });
+
+    it('rounds signed display values symmetrically and never marks a displayed zero as over target', () => {
+        expect(quickMealDisplayBalance({ calories: -0.5, proteins: -0.04, fats: -0.05, carbs: 0.05 })).toEqual({
+            calories: -1,
+            proteins: 0,
+            fats: -0.1,
+            carbs: 0.1,
+        });
+        expect(quickMealDisplayBalance({ calories: 0.5, proteins: -0.01, fats: 0, carbs: 0.04 })).toEqual({
+            calories: 1,
+            proteins: 0,
+            fats: 0,
+            carbs: 0,
+        });
+        expect(quickMealDisplayBalance({ calories: -0.49, proteins: 0, fats: 0, carbs: 0 }).calories).toBe(0);
+    });
+});
+
+describe('QuickMealBalanceFacade nutrition completeness', () => {
+    it('keeps the forecast for incomplete fiber or alcohol data and hides it when a macro is missing', async () => {
+        const { facade, items, readDay } = new BalanceFixture();
+        items.set([
+            milk,
+            { ...porridge, recipe: { ...bowl, missingIngredientCount: 1, unknownNutrients: ['fiberPerBase', 'alcoholPerBase'] } },
+        ]);
+        await settleAsync();
+        expect(facade.totals().fiber).toBeNull();
+        expect(facade.complete()).toBe(true);
+        expect(facade.remaining()).toEqual(afterBreakfast);
+        items.set([milk, { ...porridge, recipe: { ...bowl, missingIngredientCount: 1, unknownNutrients: ['proteinsPerBase'] } }]);
+        await settleAsync();
+        expect(facade.totals().proteins).toBeNull();
+        expect(facade.complete()).toBe(false);
+        expect(facade.remaining()).toBeNull();
+        expect(readDay).toHaveBeenCalledOnce();
     });
 });
 

@@ -107,6 +107,25 @@ describe('MealManualItemDialogComponent selection', () => {
         expect(component['amountModel']()).toBe(PRODUCT_DEFAULT_PORTION_AMOUNT);
         expect(component['sourceType']()).toBe(MealSourceType.Product);
     });
+});
+
+describe('MealManualItemDialogComponent portion selection', () => {
+    it('prefers the saved portion in the picker just as in the product catalogue', async () => {
+        const { component } = await setupComponentAsync();
+        const product = { ...createProduct(), preferredPortionAmount: 177, lastPortionAmount: 155 };
+        component['onProductSelected'](product);
+        expect(component['amountModel']()).toBe(product.preferredPortionAmount);
+    });
+
+    it('updates the recipe serving count while editing grams and clears it when switching to a product', async () => {
+        const { component } = await setupComponentAsync();
+        component['onRecipeSelected'](createRecipe());
+        TestBed.tick();
+        component['amount']().value.set(RECIPE_SERVING_WEIGHT / 2);
+        expect(component['portion']()?.servings).toBe(0.5);
+        component['onProductSelected'](createProduct());
+        expect(component['portion']()).toBeNull();
+    });
 
     it('should apply selected recipe serving weight', async () => {
         const recipe = createRecipe();

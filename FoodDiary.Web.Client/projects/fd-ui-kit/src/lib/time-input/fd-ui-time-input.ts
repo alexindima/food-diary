@@ -16,6 +16,7 @@ import {
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 
 import { hasLeftPicker } from '../date/fd-ui-picker-events';
+import { FD_UI_PICKER_OVERLAY } from '../date/fd-ui-picker-overlay';
 import { injectFdUiControlFocus } from '../form/fd-ui-control-focus';
 import { injectFdUiFieldError } from '../form-error/fd-ui-signal-field-error';
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
@@ -40,6 +41,7 @@ let uniqueId = 0;
 })
 export class FdUiTimeInputComponent implements FormValueControl<string | null> {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    protected readonly pickerOverlay = FD_UI_PICKER_OVERLAY;
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public Signal Forms focus contract.
     public readonly focus = injectFdUiControlFocus();
