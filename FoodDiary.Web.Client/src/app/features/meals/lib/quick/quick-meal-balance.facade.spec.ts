@@ -74,7 +74,11 @@ class BalanceFixture {
     public readonly owner = signal<string | null>('owner');
     public readonly user = signal<{ id: string; timeZoneId: string | null } | null>({ id: 'owner', timeZoneId: null });
     public readonly items = signal<QuickMealItem[]>([milk, porridge]);
-    public readonly details = signal({ date: '2026-12-30', time: '08:30', comment: '' });
+    public readonly details = signal<{ date: string; time: string; comment: string; original?: Date }>({
+        date: '2026-12-30',
+        time: '08:30',
+        comment: '',
+    });
     public readonly readDay = vi.fn<DailyNutrition>().mockReturnValue(of(balance));
     public readonly getInfoSilently = vi.fn().mockReturnValue(of(null));
     public readonly facade: QuickMealBalanceFacade;
@@ -98,6 +102,10 @@ class BalanceFixture {
 }
 
 describe('Quick meal nutrition', () => {
+    it('masks stored recipe carbs without erasing known protein', () => {
+        const portion = { ...porridge, recipe: { ...bowl, unknownNutrients: ['carbsPerBase'] } };
+        expect(quickMealItemNutrition(portion)).toMatchObject({ carbs: null, proteins: 15 });
+    });
     it('uses the actual product base and fractional servings even for a recipe with a cooked weight', () => {
         expect(quickMealItemNutrition(milk)).toEqual({ calories: 75, proteins: 4, fats: 3, carbs: 6, fiber: 0 });
         expect(quickMealItemNutrition(porridge)).toEqual({ calories: 450, proteins: 15, fats: 12, carbs: 60, fiber: 6 });
@@ -205,6 +213,24 @@ describe('QuickMealBalanceFacade nutrition completeness', () => {
     });
 });
 
+describe('QuickMealBalanceFacade recorded date', () => {
+    it.each([
+        { zone: 'Europe/Berlin', day: '2026-12-31' },
+        { zone: 'America/New_York', day: '2026-12-30' },
+    ])('uses the original instant in $zone only while the local date and time still describe it', async ({ zone, day }) => {
+        const { details, readDay, user } = new BalanceFixture();
+        const original = new Date('2026-12-30T23:30:00Z');
+        const fields = { date: formatDateInputValue(original), time: formatTimeInputValue(original), original, comment: '' };
+        user.set({ id: 'owner', timeZoneId: zone });
+        details.set(fields);
+        await settleAsync();
+        expect(readDay).toHaveBeenLastCalledWith(new Date(`${day}T00:00`), zone);
+        const next = new Date('2027-01-03T12:45:00Z');
+        details.set({ ...fields, date: formatDateInputValue(next), time: formatTimeInputValue(next) });
+        await settleAsync();
+        expect(readDay).toHaveBeenLastCalledWith(new Date('2027-01-03T00:00'), zone);
+    });
+});
 describe('QuickMealBalanceFacade', () => {
     it('keeps signed excess, recalculates edits locally and refreshes for changed targets or diary entries', async () => {
         const { facade, details, readDay, items, user, invalidation } = new BalanceFixture();
@@ -263,7 +289,9 @@ describe('QuickMealBalanceFacade', () => {
         await settleAsync();
         expect(readDay).toHaveBeenCalledWith(new Date('2026-12-31T00:00'), 'Europe/Berlin');
     });
+});
 
+describe('QuickMealBalanceFacade profile availability', () => {
     it('does not load anonymously, leak previous account targets, or fabricate goals when unavailable', async () => {
         const { facade, owner, readDay, getInfoSilently, user } = new BalanceFixture(null);
         await settleAsync();
@@ -278,6 +306,10 @@ describe('QuickMealBalanceFacade', () => {
         expect(getInfoSilently).toHaveBeenCalledOnce();
         expect(readDay).toHaveBeenCalledOnce();
         expect(facade.failed()).toBe(true);
+        facade.refresh();
+        await settleAsync();
+        expect(getInfoSilently).toHaveBeenCalledTimes(2);
+        expect(readDay).toHaveBeenCalledOnce();
         readDay.mockReturnValueOnce(throwError(() => new Error('offline')));
         user.set({ id: 'second', timeZoneId: null });
         await settleAsync();

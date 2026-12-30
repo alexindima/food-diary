@@ -1,4 +1,5 @@
 import { roundNutrient, roundToEven } from '../../../shared/lib/nutrition-form.utils';
+import { requiredAt } from '../../../shared/lib/required-at';
 import { DAYS_OF_WEEK, type GoalsResponse } from '../../../shared/models/goals.data';
 import type { Recipe } from '../../../shared/models/recipe.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
@@ -47,8 +48,8 @@ export function plannedNutrition(recipe: Recipe | null, count: number): Nutritio
 function calorieGoal(goals: GoalsResponse | null, date: string, plan: MealPlan | null): number | null {
     if (date.length > 0 && goals?.calorieCyclingEnabled === true) {
         const offset = (new Date(date).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
-        const day = DAYS_OF_WEEK[offset];
-        const target = day === undefined ? null : goals[day.key];
+        const day = requiredAt(DAYS_OF_WEEK, offset);
+        const target = goals[day.key];
         if (typeof target === 'number' && target > 0) {
             return target;
         }

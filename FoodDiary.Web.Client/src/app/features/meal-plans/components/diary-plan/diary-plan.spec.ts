@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -20,8 +21,15 @@ import {
 } from '../../../meals/contracts/planned-meal-actions';
 import { RECIPE_LOOKUP } from '../../../recipes/contracts/recipe-lookup';
 import { MealPlanService } from '../../api/meal-plan.service';
+import { DiaryPlanFacade } from '../../lib/diary-plan.facade';
 import type { MealPlan } from '../../models/meal-plan.data';
-import { planDayNumber, planDurationDays, plannedMealTypeFromStored, plannedServings } from '../../models/meal-plan-values';
+import {
+    planDayNumber,
+    planDurationDays,
+    planDurationDaysFromStored,
+    plannedMealTypeFromStored,
+    plannedServings,
+} from '../../models/meal-plan-values';
 import { DiaryPlanComponent } from './diary-plan';
 
 const TODAY = calendarDate('2028-02-29');
@@ -108,7 +116,7 @@ type Harness = {
     settleAsync: () => Promise<void>;
 };
 
-function setup(): Harness {
+function setup(withDiary = true): Harness {
     const user = signal<User | null>({ id: 'owner' });
     const actions = {
         list: vi.fn<PlannedMealActions['list']>().mockReturnValue(of([])),
@@ -124,7 +132,7 @@ function setup(): Harness {
             provideTranslateTesting(),
             { provide: UserService, useValue: { user } },
             { provide: MealPlanService, useValue: { getActive } },
-            { provide: PLANNED_MEAL_ACTIONS, useValue: actions },
+            ...(withDiary ? [{ provide: PLANNED_MEAL_ACTIONS, useValue: actions }] : []),
             { provide: RECIPE_LOOKUP, useValue: { getById: (): Observable<null> => of(null) } },
             { provide: FdUiToastService, useValue: { success: vi.fn(), error: vi.fn() } },
             {
@@ -165,6 +173,52 @@ function setup(): Harness {
 function button(host: ParentNode, selector: string, index = 0): HTMLButtonElement {
     return requiredItem(host.querySelectorAll<HTMLButtonElement>(`${selector} button`), index);
 }
+
+describe('Diary meal plan availability', () => {
+    it('does not fetch a plan or access skipped items when diary actions are unavailable', async () => {
+        const view = setup(false);
+        const facade = view.fixture.debugElement.injector.get(DiaryPlanFacade);
+        const read = vi.spyOn(TestBed.inject(BrowserStorageService), 'getJson');
+        const remove = vi.spyOn(TestBed.inject(BrowserStorageService), 'removeItem');
+        await view.settleAsync();
+        expect(facade.caption()).toBe('');
+        expect(facade.pending()).toEqual([]);
+        facade.restore();
+        expect(read).not.toHaveBeenCalled();
+        expect(remove).not.toHaveBeenCalled();
+        expect(view.getActive).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { ...PLAN, days: [] },
+        { ...PLAN, durationDays: planDurationDaysFromStored(0) },
+    ])('hides entries for a missing or inconsistent scheduled day', async plan => {
+        const view = setup();
+        view.getActive.mockReturnValue(of(plan));
+        await view.settleAsync();
+        expect(view.host.textContent.trim()).toBe('');
+        expect(view.fixture.debugElement.injector.get(DiaryPlanFacade).caption()).toBe('');
+    });
+
+    it('reads only product entries on a recipe-free day', async () => {
+        const view = setup();
+        view.getActive.mockReturnValue(of({ ...PLAN, days: [{ ...requiredItem(PLAN.days, 0), meals: [] }] }));
+        await view.settleAsync();
+        expect(view.actions.list).not.toHaveBeenCalled();
+        expect(view.actions.listProducts).toHaveBeenCalledExactlyOnceWith(TODAY, undefined);
+        expect(view.host.textContent).toContain('Milk');
+    });
+
+    it('shows unnamed legacy meals last, after known meal types', async () => {
+        const view = setup();
+        const legacy = { ...RECIPE, recipeName: null, mealType: plannedMealTypeFromStored('Unknown') };
+        view.getActive.mockReturnValue(of({ ...PLAN, days: [{ ...requiredItem(PLAN.days, 0), meals: [legacy] }] }));
+        await view.settleAsync();
+        const rows = view.host.querySelectorAll('.details');
+        expect(requiredItem(rows, 0).textContent).toContain('Milk');
+        expect(requiredItem(rows, 1).textContent).toContain('MEAL_PLANS.UI.UNAVAILABLE');
+    });
+});
 
 describe('Diary meal plan selection', () => {
     it('waits for a profile and skips log reads for inactive schedules and dates outside the plan', async () => {
@@ -218,6 +272,33 @@ describe('Diary meal plan selection', () => {
         await view.settleAsync();
         expect(view.actions.listProducts).toHaveBeenCalledTimes(2);
         expect(view.host.textContent.trim()).toBe('');
+    });
+});
+
+describe('Diary plan forecasts and previews', () => {
+    it('shows the exact calorie goal and the projected excess without a negative sign', async () => {
+        const view = setup();
+        view.fixture.componentRef.setInput('remainingCalories', RECIPE.calories);
+        await view.settleAsync();
+        expect(view.host.textContent).toContain('MEAL_PLANS.DIARY.GOAL');
+        view.fixture.componentRef.setInput('remainingCalories', RECIPE.calories - 1);
+        await view.settleAsync();
+        expect(view.host.textContent).toContain('MEAL_PLANS.DIARY.OVER');
+        expect(view.host.querySelector('.desktop strong')?.textContent).toBe('1 GENERAL.UNITS.KCAL');
+    });
+
+    it('ignores a stale skip or preview after sign-out', async () => {
+        const view = setup();
+        await view.settleAsync();
+        const facade = view.fixture.debugElement.injector.get(DiaryPlanFacade);
+        const item = requiredItem(facade.pending(), 0);
+        const write = vi.spyOn(TestBed.inject(BrowserStorageService), 'setJson');
+        view.user.set(null);
+        await view.settleAsync();
+        facade.skip(item);
+        view.fixture.componentInstance['preview'](item);
+        expect(write).not.toHaveBeenCalled();
+        expect(document.querySelector('fd-plan-product-entry-dialog')).toBeNull();
     });
 });
 
@@ -295,6 +376,29 @@ describe('Diary plan actions', () => {
 });
 
 describe('Diary plan confirmation', () => {
+    it('reloads a changed plan without reporting a diary mutation on measurement conflict', async () => {
+        const view = setup();
+        view.actions.createProduct.mockReturnValue(
+            throwError(
+                () =>
+                    new HttpErrorResponse({
+                        status: HttpStatusCode.Conflict,
+                        error: { code: 'Product.MeasurementConflict' },
+                    }),
+            ),
+        );
+        await view.settleAsync();
+        button(view.host, '.record').click();
+        await view.settleAsync();
+        view.getActive.mockReturnValue(of(null));
+        button(document, 'fd-plan-product-entry-dialog [fdUiDialogFooter]', 1).click();
+        await view.settleAsync();
+        expect(view.getActive).toHaveBeenCalledTimes(2);
+        expect(view.host.textContent.trim()).toBe('');
+        expect(view.recorded).not.toHaveBeenCalled();
+        expect(view.invalidation.mealsVersion()).toBe(0);
+    });
+
     it('waits for confirmed recipe portions and refreshes the day once after saving', async () => {
         const view = setup();
         await view.settleAsync();

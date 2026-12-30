@@ -63,6 +63,22 @@ describe('MealFavoritesPickerComponent', () => {
 });
 
 function registerSearchRecoveryTest(): void {
+    it('reloads the current favorites page when an outdated meal cannot be repeated', () => {
+        repeat.mockImplementationOnce((_item: FavoriteMeal, _type: string, refresh: () => void) => {
+            refresh();
+            return of(false);
+        });
+        const component = TestBed.createComponent(MealFavoritesPickerComponent).componentInstance;
+        TestBed.tick();
+        api.getPage.mockReturnValueOnce(of({ data: [], totalItems: 0 }));
+        component['add'](favorite);
+        TestBed.tick();
+        expect(api.getPage).toHaveBeenCalledTimes(2);
+        expect(api.getPage).toHaveBeenLastCalledWith(1, PAGE_SIZE, '');
+        expect(component['facade'].total()).toBe(0);
+        expect(ref.close).not.toHaveBeenCalled();
+    });
+
     it('retries a failed favorite-meal search and shows the full list after clearing it', async () => {
         api.getPage
             .mockReturnValueOnce(of({ data: [favorite], totalItems: 1 }))

@@ -89,6 +89,10 @@ describe('MealCardComponent diary row', () => {
         fixture.componentRef.setInput('timeZoneId', 'Europe/Moscow');
         fixture.detectChanges();
         expect(el.querySelector('.stamp')?.textContent).toBe('00:30');
+        fixture.componentRef.setInput('showDate', true);
+        fixture.detectChanges();
+        expect(el.querySelector('.stamp')?.textContent).toMatch(/Mar 1.*00:30/);
+        fixture.componentRef.setInput('showDate', false);
         expect(el.querySelector('.name')?.textContent).toBe('Toast');
         expect(el.querySelector('.calories strong')?.textContent).toBe('650');
         expect(Array.from(el.querySelectorAll('.nutrients span'), item => item.textContent.trim())).toEqual([

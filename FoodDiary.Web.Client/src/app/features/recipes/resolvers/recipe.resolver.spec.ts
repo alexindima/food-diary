@@ -54,6 +54,10 @@ describe('recipeResolver', () => {
 
     it.each([
         { response: of({ ...recipe, usageCount: 1, steps: [{ ingredients: [{ kind: 'legacy' }] }] }), key: 'EDIT_INCOMPLETE' },
+        {
+            response: of({ ...recipe, usageCount: 1, steps: [{ ingredients: [{ kind: 'legacy', textName: 'Salt' }] }] }),
+            key: 'EDIT_IN_USE',
+        },
         { response: of(null), key: 'EDIT_UNAVAILABLE' },
         { response: of({ ...recipe, isOwnedByCurrentUser: false }), key: 'EDIT_UNAVAILABLE' },
         {

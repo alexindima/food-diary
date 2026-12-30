@@ -114,7 +114,7 @@ export class DiaryPlanFacade {
         const day = this.day();
         return day === null
             ? []
-            : [...day.meals, ...(day.products ?? [])]
+            : [...day.meals, ...day.products]
                   .filter(item => item.entry === null)
                   .sort((left, right) => mealOrder(left) - mealOrder(right))
                   .map(toItem);
@@ -135,7 +135,10 @@ export class DiaryPlanFacade {
         const stored = key === null ? null : this.storage.getJson('local', key);
         return new Set<string>(Array.isArray(stored) ? stored.filter((value: unknown): value is string => typeof value === 'string') : []);
     });
-    public readonly pending = computed(() => this.items().filter(item => !this.skipped().has(item.key)));
+    public readonly pending = computed(() => {
+        const skipped = this.skipped();
+        return this.items().filter(item => !skipped.has(item.key));
+    });
     public readonly skippedCount = computed(() => this.items().length - this.pending().length);
 
     public bind(date: Signal<string>): void {

@@ -47,6 +47,14 @@ beforeEach(() => {
     component = fixture.componentInstance;
 });
 
+it('emits only an explicit serving change', () => {
+    const amounts: number[] = [];
+    component.amountChange.subscribe(value => amounts.push(value));
+    component['adjustServing'](null);
+    component['adjustServing'](PORTION_AMOUNT);
+    expect(amounts).toEqual([PORTION_AMOUNT]);
+});
+
 describe('ProductNutritionEditorComponent options', () => {
     it('refreshes translated options when the language changes', () => {
         setRequiredInputs();

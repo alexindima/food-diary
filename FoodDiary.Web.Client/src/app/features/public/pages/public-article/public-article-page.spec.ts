@@ -12,8 +12,12 @@ import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { PUBLIC_GUIDE_MODIFIED } from '../../../../config/public-guide';
 import { localizedPublicPath, PUBLIC_INFORMATION_PAGES, type PublicSiteLocale } from '../../../../config/public-site-paths';
+import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { PublicAuthDialogService } from '../../lib/public-auth-dialog.service';
+import { PrivacyPolicyComponent } from '../privacy-policy/privacy-policy';
 import { PublicArticlePageComponent } from './public-article-page';
+import { PublicArticlePreviewComponent } from './public-article-preview';
+import { RecipeCalculatorComponent } from './recipe-calculator';
 
 type ArticleFixture = { root: HTMLElement; harness: RouterTestingHarness };
 
@@ -214,5 +218,50 @@ describe.each(['ru', 'en'] as const)('Public guides in %s', lang => {
         expect(requiredItem(controls, 0).getAttribute('aria-checked')).toBe('true');
         expect(result()).toContain('300');
         expect(root.querySelector('a[href$="/explore"]')?.getAttribute('href')).toBe(localizedPublicPath('/explore', lang));
+    });
+});
+
+describe('Public page fallbacks', () => {
+    it.each([undefined, ''])('skips copying an unconfigured support address (%s)', async supportEmail => {
+        const copyTextAsync = vi.fn();
+        TestBed.configureTestingModule({
+            providers: [provideTranslateTesting(), provideRouter([]), { provide: BrowserWindowService, useValue: { copyTextAsync } }],
+        });
+        const page = TestBed.createComponent(PublicArticlePageComponent).componentInstance;
+        Object.defineProperty(page, 'supportEmail', { value: supportEmail });
+        await page['copyEmailAsync']();
+        expect(copyTextAsync).not.toHaveBeenCalled();
+        expect(page['feedback']()).toBe('PUBLIC_PAGES.CONTACT.COPY_FAILED');
+    });
+
+    it('reports a denied clipboard write and lets the visitor retry', async () => {
+        const copyTextAsync = vi.fn().mockRejectedValueOnce(new Error('Denied')).mockResolvedValue(undefined);
+        TestBed.configureTestingModule({
+            providers: [provideTranslateTesting(), provideRouter([]), { provide: BrowserWindowService, useValue: { copyTextAsync } }],
+        });
+        const page = TestBed.createComponent(PublicArticlePageComponent).componentInstance;
+        Object.defineProperty(page, 'supportEmail', { value: 'help@example.test' });
+        await page['copyEmailAsync']();
+        expect(page['feedback']()).toBe('PUBLIC_PAGES.CONTACT.COPY_FAILED');
+        await page['copyEmailAsync']();
+        expect(copyTextAsync).toHaveBeenCalledWith('help@example.test');
+        expect(page['feedback']()).toBe('PUBLIC_PAGES.CONTACT.COPIED');
+    });
+
+    it('ignores missing policy markup and non-directory preview links', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting({ lang: 'en' }), provideRouter([])] });
+        TestBed.inject(TranslateService).setTranslation('en', { PRIVACY_POLICY: { CONTENT: { heading: 'Unstructured' } } });
+        const policy = TestBed.createComponent(PrivacyPolicyComponent);
+        expect(policy.componentInstance['sections']()).toEqual([]);
+        const preview = TestBed.createComponent(PublicArticlePreviewComponent);
+        preview.componentRef.setInput('preview', { kind: 'pricing' });
+        expect(preview.componentInstance['links']()).toEqual([]);
+    });
+
+    it('formats the cooked weight limit before a language is selected', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+        const calculator = TestBed.createComponent(RecipeCalculatorComponent).componentInstance;
+        calculator['fields'].cooked().value.set(0);
+        expect(calculator['result']()).toEqual({ error: 'PUBLIC_PAGES.RECIPE_GUIDE.MATH.INVALID.cooked', limit: '1,000,000' });
     });
 });

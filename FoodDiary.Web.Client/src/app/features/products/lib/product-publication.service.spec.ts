@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type Product, ProductVisibility } from '../../../shared/models/product.data';
@@ -21,6 +21,18 @@ describe('ProductPublicationService', () => {
 
         expect(products).toEqual([]);
         expect(api.getById).not.toHaveBeenCalled();
+        expect(api.update).not.toHaveBeenCalled();
+    });
+
+    it('cancels outstanding ingredient checks without publishing a partial result', async () => {
+        const cancel = new Subject<void>();
+        const lookup = new Subject<Product>();
+        api.getById.mockReturnValueOnce(of({ id: 'one' })).mockReturnValueOnce(lookup);
+        const pending = service.loadAsync(['one', 'two'], cancel);
+        expect(lookup.observed).toBe(true);
+        cancel.next();
+        expect(await pending).toBeNull();
+        expect(lookup.observed).toBe(false);
         expect(api.update).not.toHaveBeenCalled();
     });
 

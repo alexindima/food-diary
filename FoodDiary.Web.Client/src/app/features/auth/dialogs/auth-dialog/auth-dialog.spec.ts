@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthComponent } from '../../components/auth/auth';
+import { AuthLegalLinksComponent } from '../../components/auth/auth-legal-links/auth-legal-links';
 import { AuthDialogComponent } from './auth-dialog';
 
 @Component({
@@ -81,4 +82,16 @@ describe('AuthDialogComponent', () => {
 
         expect(dialogRefSpy.close).toHaveBeenCalledOnce();
     });
+});
+
+it('points both registration links at the Russian legal documents', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting({ lang: 'ru' })] });
+    const fixture = TestBed.createComponent(AuthLegalLinksComponent);
+    fixture.componentRef.setInput('registration', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(Array.from(root.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
+        '/ru/terms-of-service',
+        '/ru/privacy-policy',
+    ]);
 });

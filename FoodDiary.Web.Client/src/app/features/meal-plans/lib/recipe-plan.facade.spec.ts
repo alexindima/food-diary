@@ -1,23 +1,25 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { defer, EMPTY, of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { defer, type Observable, of, Subject, throwError } from 'rxjs';
+import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { UserService } from '../../../shared/api/user.service';
+import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { NUTRITION_GOAL_LOOKUP } from '../../goals/contracts/nutrition-goal-lookup';
 import { RECIPE_LOOKUP } from '../../recipes/contracts/recipe-lookup';
 import { MealPlanService } from '../api/meal-plan.service';
+import { RecipePlanDialogComponent } from '../dialogs/recipe-plan/recipe-plan-dialog';
 import type { MealPlan } from '../models/meal-plan.data';
 import { planDayNumber, planDurationDays, plannedMealTypeFromStored, plannedServings } from '../models/meal-plan-values';
 import { DAYS_IN_WEEK } from './plan-calendar';
-import { RecipePlanFacade } from './recipe-plan.facade';
+import { type RecipePlanData, RecipePlanFacade } from './recipe-plan.facade';
 
 const recipeId = entityId<'recipe'>('soup');
 const servingRevision = 'recipe-v1';
@@ -31,6 +33,7 @@ const recipe = {
     servingRevision,
     steps: [],
 };
+type LoadedRecipe = Omit<typeof recipe, 'servingRevision'> & { servingRevision?: string };
 const goals = { calorieCyclingEnabled: true, mondayCalories: 2200, tuesdayCalories: 2100, dailyCalorieTarget: 2000 };
 const breakfast = {
     id: entityId<'meal-plan-meal'>('breakfast'),
@@ -71,14 +74,23 @@ class TestPlanApi {
     public readonly createPersonal = vi.fn(() => of(plan));
 }
 
-async function setupAsync(plans: MealPlan[] = [plan]): Promise<{
-    vm: RecipePlanFacade;
+type PlanServices = {
     api: TestPlanApi;
-    close: ReturnType<typeof vi.fn>;
-    error: ReturnType<typeof vi.fn>;
-}> {
+    close: Mock;
+    error: Mock;
+    success: Mock;
+    action: Subject<void>;
+    getRecipe: Mock<() => Observable<LoadedRecipe>>;
+    getGoals: Mock<() => Observable<typeof goals>>;
+};
+
+function configure(plans: MealPlan[], data?: RecipePlanData): PlanServices {
     const close = vi.fn();
     const error = vi.fn();
+    const action = new Subject<void>();
+    const success = vi.fn(() => ({ onAction: (): Subject<void> => action }));
+    const getRecipe = vi.fn<() => Observable<LoadedRecipe>>(() => of(recipe));
+    const getGoals = vi.fn(() => of(goals));
     const api = new TestPlanApi();
     api.plans = plans;
     TestBed.configureTestingModule({
@@ -87,19 +99,146 @@ async function setupAsync(plans: MealPlan[] = [plan]): Promise<{
             provideRouter([]),
             provideTranslateTesting(),
             { provide: UserService, useValue: { user: signal({}) } },
-            { provide: FD_UI_DIALOG_DATA, useValue: { recipeId } },
+            { provide: FD_UI_DIALOG_DATA, useValue: data ?? { recipeId } },
             { provide: FdUiDialogRef, useValue: { close, acquireDismissalLock: vi.fn(() => vi.fn()) } },
-            { provide: FdUiToastService, useValue: { error, success: vi.fn(() => ({ onAction: vi.fn(() => EMPTY) })) } },
+            { provide: FdUiToastService, useValue: { error, success } },
             { provide: MealPlanService, useValue: api },
-            { provide: NUTRITION_GOAL_LOOKUP, useValue: vi.fn(() => of(goals)) },
-            { provide: RECIPE_LOOKUP, useValue: { getById: vi.fn(() => of(recipe)) } },
+            { provide: NUTRITION_GOAL_LOOKUP, useValue: getGoals },
+            { provide: RECIPE_LOOKUP, useValue: { getById: getRecipe } },
         ],
     });
+    return { api, close, error, success, action, getRecipe, getGoals };
+}
+
+async function setupAsync(plans: MealPlan[] = [plan]): Promise<PlanServices & { vm: RecipePlanFacade }> {
+    const services = configure(plans);
     const vm = TestBed.inject(RecipePlanFacade);
     await settleAsync();
     expect(vm.error()).toBeNull();
-    return { vm, api, close, error };
+    return { vm, ...services };
 }
+
+describe('Recipe plan loading and selection', () => {
+    it('renders the actual dialog without a cover or goals and keeps the requested date', async () => {
+        const { getGoals, success, close } = configure([plan], { recipeId, planId: plan.id, day: 2 });
+        getGoals.mockReturnValue(throwError(() => new Error('offline')));
+        const fixture = TestBed.createComponent(RecipePlanDialogComponent);
+        fixture.detectChanges();
+        await settleAsync();
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const vm = fixture.debugElement.injector.get(RecipePlanFacade);
+        expect(host.querySelector('.dish h3')?.textContent).toContain('Soup');
+        expect(host.querySelector('.dish .illustration')).toBeInstanceOf(HTMLElement);
+        expect(vm.days()[1]).toMatchObject({ selected: true, goal: null });
+        vm.setReplace(2, true);
+        vm.setReplace(2, false);
+        expect(vm.canSave()).toBe(false);
+        vm.setReplace(2, true);
+        vm.save();
+        expect(success).toHaveBeenCalledWith('MEAL_PLANS.RECIPE_STATUS.SAVED', expect.objectContaining({ action: undefined }));
+        expect(close).toHaveBeenCalledWith({ id: plan.id, day: 2 });
+    });
+
+    it('keeps the preview empty until the recipe loads and rejects a missing serving revision', async () => {
+        const source = new Subject<LoadedRecipe>();
+        const { getRecipe, api } = configure([]);
+        getRecipe.mockReturnValue(source);
+        const vm = TestBed.inject(RecipePlanFacade);
+        TestBed.tick();
+        expect(vm.loading()).toBe(true);
+        expect(vm.error()).toBeNull();
+        expect(vm.recipe()).toBeNull();
+        expect(vm.nutrition().calories).toBeNull();
+        source.next({ ...recipe, servingRevision: undefined });
+        source.complete();
+        await settleAsync();
+        expect(vm.error()).toBe('MEAL_PLANS.RECIPE_STATUS.NO_RECIPE');
+        vm.save();
+        expect(api.previewPersonal).not.toHaveBeenCalled();
+    });
+
+    it('recovers from an unexpected page and omits curated plans on subsequent pages', async () => {
+        const { api } = configure([plan]);
+        api.getPage.mockReturnValueOnce(of({ page: 2, totalPages: 2, data: [plan] }));
+        const vm = TestBed.inject(RecipePlanFacade);
+        await settleAsync();
+        expect(vm.error()).toBe('MEAL_PLANS.RECIPE_STATUS.LOAD_FAILED');
+        expect(vm.plans()).toEqual([]);
+        api.getPage
+            .mockReturnValueOnce(of({ page: 1, totalPages: 2, data: [plan] }))
+            .mockReturnValueOnce(of({ page: 2, totalPages: 2, data: [{ ...plan, isCurated: true }] }));
+        vm.retry();
+        await settleAsync();
+        expect(vm.plans()).toEqual([plan]);
+        expect(vm.error()).toBeNull();
+    });
+});
+
+describe('Recipe plan edits and cancellation', () => {
+    it('uses manual energy, falls back to computed protein and prevents replacing hidden slots', async () => {
+        const details = { ...recipe, isNutritionAutoCalculated: false, manualCalories: 900, imageUrl: 'https://example.org/cover.jpg' };
+        const hidden = { ...tuesday, hasUnavailableMeals: true };
+        const nextDay = 3;
+        const unknown = { ...tuesday, dayNumber: planDayNumber(nextDay), meals: [{ ...breakfast, recipeName: null, calories: null }] };
+        const { getRecipe } = configure([{ ...plan, days: [hidden, unknown] }]);
+        getRecipe.mockReturnValue(of(details));
+        const vm = TestBed.inject(RecipePlanFacade);
+        await settleAsync();
+        expect(vm.recipe()?.imageUrl).toBe(details.imageUrl);
+        expect(vm.nutrition()).toMatchObject({ calories: 450, proteins: 6.2 });
+        vm.toggleDays([2, nextDay]);
+        vm.setReplace(2, true);
+        expect(vm.days()[1]).toMatchObject({ before: null, total: null, replace: false, occupied: { blocked: true } });
+        expect(vm.days()[2]?.occupied).toMatchObject({ name: '', calories: null });
+    });
+
+    it('ignores stale selections, locks editing during a save, and opens the saved day from its toast', async () => {
+        const { vm, api, action, close } = await setupAsync();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        const response = new Subject<MealPlan>();
+        api.addRecipe.mockReturnValue(response);
+        vm.selectPlan('missing');
+        vm.selectMeal('Breakfast');
+        const fractionalServing = 1.5;
+        vm.setServings(fractionalServing);
+        vm.save();
+        vm.selectPlan(null);
+        vm.selectMeal('Snack');
+        vm.toggleDay(2);
+        vm.setServings(2);
+        vm.close();
+        expect(close).not.toHaveBeenCalled();
+        expect(vm.planId()).toBe(plan.id);
+        expect(vm.mealType()).toBe('Breakfast');
+        expect(vm.days()[1]?.selected).toBe(false);
+        expect(vm.servings()).toBe(1);
+        response.next(plan);
+        response.complete();
+        expect(navigate).not.toHaveBeenCalled();
+        action.next();
+        expect(navigate).toHaveBeenCalledWith(['/meal-plans', plan.id], { queryParams: { day: 1 } });
+    });
+
+    it('keeps the draft editable on a rejected save and closes when the session expires', async () => {
+        const { vm, api, close, error } = await setupAsync();
+        api.addRecipe.mockReturnValue(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.BadRequest })));
+        vm.save();
+        expect(error).toHaveBeenCalledOnce();
+        expect(vm.canSave()).toBe(true);
+        vm.selectPlan(null);
+        expect(vm.planId()).toBeNull();
+        TestBed.inject(SessionEventsService).notifySessionEnded();
+        expect(close).toHaveBeenCalledOnce();
+    });
+
+    it('lets the user close an unsaved draft without creating a plan', async () => {
+        const { vm, close, api } = await setupAsync([]);
+        vm.close();
+        expect(close).toHaveBeenCalledOnce();
+        expect(api.createPersonal).not.toHaveBeenCalled();
+    });
+});
 
 describe('Adding a recipe to a meal plan', () => {
     it('chooses the active personal plan and skips occupied meals by default', async () => {

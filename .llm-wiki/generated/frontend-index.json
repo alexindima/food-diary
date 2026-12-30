@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3682,
+    "typescriptFiles": 3685,
     "symbols": 1195,
     "routes": 124,
     "features": 48,
-    "specs": 1131,
+    "specs": 1134,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -1134,6 +1134,7 @@
         "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-date-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-product-entry-dialog.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/recipe-plan/recipe-plan-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meal-plans/lib/list/meal-plan-bookmarks.facade.spec.ts",
@@ -1545,6 +1546,7 @@
       "tests": [
         "FoodDiary.Web.Client/src/app/features/profile/api/active-sessions.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/profile-password-http.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.spec.ts",
@@ -1821,6 +1823,7 @@
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog-favorites-route.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/recipes/public-recipe.routes.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/recipe-detail-route-loading.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/recipe-editor-routes.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/resolvers/public-recipe.resolver.spec.ts",
@@ -6659,7 +6662,7 @@
       "role": "Component",
       "selector": "fd-meal-items-list",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.ts",
-      "line": 39
+      "line": 40
     },
     {
       "name": "MealItemsSectionComponent",
@@ -6673,7 +6676,7 @@
       "role": "Component",
       "selector": "fd-meal-manage-form",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.ts",
-      "line": 145
+      "line": 144
     },
     {
       "name": "MealManualItemDialogComponent",

@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { firstValueFrom, type Observable, of, Subject } from 'rxjs';
 import { assert, describe, expect, it, vi } from 'vitest';
@@ -24,7 +25,13 @@ import { RecipeManageFacade, type RecipeNutritionSummary } from '../../../lib/re
 import { RECIPE_IMPORT_PREVIEW } from '../recipe-import-preview/recipe-import-preview';
 import { prepareRecipeImport } from '../recipe-manage-lib/recipe-import-merge';
 import type { IngredientFormValues, RecipeFormValues } from '../recipe-manage-lib/recipe-manage.types';
-import { createRecipeIngredientValue, createRecipeStepValue } from '../recipe-manage-lib/recipe-manage-form.mapper';
+import {
+    createRecipeIngredientValue,
+    createRecipeStepValue,
+    RECIPE_TEXT_AMOUNT_MAX_LENGTH,
+} from '../recipe-manage-lib/recipe-manage-form.mapper';
+import { RecipeReviewComponent } from '../recipe-review/recipe-review';
+import { RecipeYieldComponent } from '../recipe-yield/recipe-yield';
 import { RecipeManageComponent } from './recipe-manage';
 
 const RECIPE_ID = 'recipe-1';
@@ -271,6 +278,149 @@ describe('RecipeManageComponent text validation', () => {
         expect(component['recipeSignalForm']().invalid()).toBe(false);
         component['patchRecipeFormModel']({ description: null, comment: null });
         expect(component['recipeSignalForm']().invalid()).toBe(false);
+    });
+});
+
+describe('Recipe editor sections and review', () => {
+    it('reviews ingredients in their own units and skips empty instructions', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        patchValidRecipeBase(component);
+        component['changeSection']('review');
+        expect(component['nextSection']()).toBe('review');
+        fixture.detectChanges();
+        const review = fixture.debugElement.query(By.directive(RecipeReviewComponent)).injector.get(RecipeReviewComponent);
+        expect(review['photos']()).toEqual([]);
+        expect(review['instructions']().map(item => item.description)).toEqual(['Cook']);
+        const recipe = component['recipeFormModel']();
+        const nested = createRecipeIngredientValue({ nestedRecipeId: 'sauce', nestedRecipeName: 'Sauce', amount: 1 });
+        const salt = createRecipeIngredientValue({ textName: 'Salt', amountText: 'pinch' });
+        patchRecipeSignalAndLegacyValues(component, {
+            imageUrl: imageSelection('/local.jpg', null),
+            steps: [...recipe.steps, { ...createRecipeStepValue(), ingredients: [nested, salt] }],
+        });
+        fixture.detectChanges();
+        expect(review['ingredients']().map(row => row.unit)).toEqual([
+            'PRODUCT_AMOUNT_UNITS_SHORT.G',
+            'RECIPE_MANAGE.STEP_SERVINGS_UNIT',
+            '',
+        ]);
+        expect(review['instructions']()).toHaveLength(1);
+        expect(review['photos']()).toHaveLength(1);
+        review.editSection.emit('ingredients');
+        expect(component['section']()).toBe('ingredients');
+    });
+    it('keeps the last step and freezes changes during photo uploads', async () => {
+        const { component } = await setupComponentAsync();
+        component['removeStep'](0);
+        expect(component['steps']).toHaveLength(1);
+        component['addStep']();
+        component['stepPhotosUploading'].set(true);
+        component['removeStep'](0);
+        component['changeSection']('ingredients');
+        expect(component['steps']).toHaveLength(2);
+        expect(component['section']()).toBe('main');
+    });
+    it('blocks review for invalid input even when the user switches sections before focus is restored', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        component['changeSection']('review');
+        expect(component['section']()).toBe('main');
+        component['changeSection']('ingredients');
+        fixture.detectChanges();
+        expect(component['section']()).toBe('ingredients');
+    });
+    it('rejects nonfinite weights, marks the field after editing and restores whole servings', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const editor = fixture.debugElement.query(By.directive(RecipeYieldComponent)).injector.get(RecipeYieldComponent);
+        const form = component['recipeSignalForm'];
+        form.cookedWeightGrams().value.set(Number.NaN);
+        expect(editor['weightError']()).toBeNull();
+        form.cookedWeightGrams().markAsDirty();
+        expect(editor['weightError']()).toBe('RECIPE_MANAGE.EDITOR.WEIGHT_ERROR');
+        const fractionalServing = 1.5;
+        form.servings().value.set(fractionalServing);
+        editor['adjust'](1);
+        expect(form.servings().value()).toBe(1);
+        editor['adjust'](1);
+        expect(form.servings().value()).toBe(2);
+        expect(form.servings().touched()).toBe(true);
+        expect(form.servings().dirty()).toBe(true);
+    });
+});
+
+describe('Recipe editor validation during step changes', () => {
+    it('blocks review until the first step is created in an empty draft', async () => {
+        const { component, facade } = await setupComponentAsync();
+        patchValidRecipeBase(component);
+        patchRecipeSignalAndLegacyValues(component, { steps: [] });
+        component['pickIngredient']();
+        component['addTextIngredient']();
+        component['changeSection']('review');
+        expect(component['section']()).toBe('main');
+        expect(component['steps']).toEqual([]);
+        expect(facade.addRecipe).not.toHaveBeenCalled();
+    });
+    it.each([true, false])('skips focusing a removed ingredient input, removed step=%s', async removeStep => {
+        const { component, fixture } = await setupComponentAsync();
+        patchValidRecipeBase(component);
+        component['addStep']();
+        component['onStepDescriptionChange']({ stepIndex: 1, value: 'Serve' });
+        component['addIngredientToStep'](1);
+        component['changeSection']('review');
+        expect(component['section']()).toBe('ingredients');
+        if (removeStep) {
+            component['removeStep'](1);
+        } else {
+            component['removeIngredientFromStep']({ stepIndex: 1, ingredientIndex: 0 });
+        }
+        const active = document.activeElement;
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(active);
+        // Removing a step reassigns its ingredients to the first step. Removing the ingredient itself clears the error.
+        expect(component['steps'][0]?.ingredients).toHaveLength(removeStep ? 2 : 1);
+        expect(component['areStepsValid']()).toBe(!removeStep);
+    });
+});
+
+describe('Recipe editor ingredient controls', () => {
+    it('only appends a product on confirmed selection and moves it without changing other steps', async () => {
+        const selection: ItemSelection = { type: 'Product', product: createProduct() };
+        const { component, facade } = await setupComponentAsync({
+            openItemSelectionDialog: vi.fn().mockReturnValueOnce(of(null)).mockReturnValueOnce(of(selection)),
+        });
+        component['pickIngredient']();
+        expect(component['steps'][0]?.ingredients).toHaveLength(0);
+        component['pickIngredient']();
+        expect(component['steps'][0]?.ingredients).toHaveLength(1);
+        expect(facade.applyItemSelection).toHaveBeenCalledWith(expect.anything(), selection, component['steps'][0]?.ingredients[0]);
+        component['addStep']();
+        component['addStep']();
+        const before = component['steps'][2];
+        component['assignIngredient']({ stepIndex: 0, ingredientIndex: 0, target: 1 });
+        expect(component['steps'][0]?.ingredients).toHaveLength(0);
+        expect(component['steps'][1]?.ingredients).toHaveLength(1);
+        expect(component['steps'][2]).toBe(before);
+        facade.calculateAutoSummary.mockClear();
+        component['assignIngredient']({ stepIndex: 1, ingredientIndex: 0, target: 1 });
+        expect(facade.calculateAutoSummary).not.toHaveBeenCalled();
+    });
+    it('adds a text row and reports an overlong imported amount on blur', async () => {
+        const { component, facade } = await setupComponentAsync();
+        component['addTextIngredient']();
+        expect(facade.applyItemSelection).toHaveBeenCalledWith(expect.anything(), { type: 'Text', name: '' });
+        const row = { stepIndex: 0, ingredientIndex: 0 };
+        component['onIngredientTextChange']({ ...row, field: 'textName', value: 'Salt' });
+        component['onIngredientTextChange']({ ...row, field: 'amountText', value: 'x'.repeat(RECIPE_TEXT_AMOUNT_MAX_LENGTH + 1) });
+        component['onStepFieldBlur']({ ...row, field: 'amount' });
+        expect(component['stepListItems']()[0]?.state.ingredients[0]?.amount.error).toBe('FORM_ERRORS.MAX_LENGTH');
+    });
+    it('opens at most one import preview at a time', async () => {
+        const { component } = await setupComponentAsync();
+        previewImport.mockClear();
+        component['onImportTextChange']('Toast\nSteps:\nToast bread');
+        const first = component['applyImportDraftAsync']();
+        await component['applyImportDraftAsync']();
+        await first;
+        expect(previewImport).toHaveBeenCalledOnce();
     });
 });
 

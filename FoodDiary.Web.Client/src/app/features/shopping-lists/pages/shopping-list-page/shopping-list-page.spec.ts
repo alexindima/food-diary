@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { of, Subject } from 'rxjs';
-import { assert, describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -852,4 +852,48 @@ describe('Shopping list actions across saves', () => {
         expect(dialogService.open).not.toHaveBeenCalled();
         expect(facade.saveDraftAsCopy).not.toHaveBeenCalled();
     });
+});
+
+it('keeps desktop navigation usable without ResizeObserver', async () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    onTestFinished(() => {
+        vi.unstubAllGlobals();
+    });
+    const { component, isMobile } = await setupShoppingListPageAsync();
+    expect(component['useTitlePicker']()).toBe(false);
+    isMobile.set(true);
+    expect(component['useTitlePicker']()).toBe(true);
+});
+
+it('switches to the title picker only below the two-column body width and releases the observer', async () => {
+    const disconnect = vi.fn();
+    type Entries = Array<{ contentRect: { width: number } }>;
+    let resize = (entries: Entries): void => {
+        throw new Error(`Observer missing for ${entries.length} entries`);
+    };
+    class BodyObserver {
+        public constructor(private readonly notify: (entries: Entries) => void) {}
+        public observe(target: Element): void {
+            if (!target.matches('fd-page-body')) {
+                return;
+            }
+            resize = this.notify;
+        }
+        public disconnect = disconnect;
+        public unobserve = vi.fn();
+    }
+    vi.stubGlobal('ResizeObserver', BodyObserver);
+    onTestFinished(() => {
+        vi.unstubAllGlobals();
+    });
+    const { component, fixture } = await setupShoppingListPageAsync();
+    const limit = 600;
+    resize([{ contentRect: { width: limit - 1 } }]);
+    expect(component['useTitlePicker']()).toBe(true);
+    resize([]);
+    expect(component['useTitlePicker']()).toBe(true);
+    resize([{ contentRect: { width: limit } }]);
+    expect(component['useTitlePicker']()).toBe(false);
+    fixture.destroy();
+    expect(disconnect).toHaveBeenCalled();
 });

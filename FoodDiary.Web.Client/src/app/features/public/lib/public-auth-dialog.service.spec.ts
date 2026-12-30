@@ -1,7 +1,7 @@
 import { createEnvironmentInjector, DestroyRef, EnvironmentInjector, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
@@ -58,4 +58,19 @@ describe('Public account-access dialog', () => {
         );
         expect(requiredItem(open.mock.calls, 0)[1].data).toMatchObject({ mode, returnUrl: '/explore' });
     });
+});
+
+it.each([true, false])('closes only a still open dialog on owner destruction (already closed: %s)', async alreadyClosed => {
+    const close = vi.fn();
+    const closed = new Subject<void>();
+    const open = vi.fn().mockReturnValue({ close, afterClosed: () => closed });
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting(), { provide: FdUiDialogService, useValue: { open } }] });
+    const owner = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+    await TestBed.inject(PublicAuthDialogService).openAsync({ mode: 'login', destroyRef: owner.get(DestroyRef) });
+    expect(open).toHaveBeenCalledOnce();
+    if (alreadyClosed) {
+        closed.complete();
+    }
+    owner.destroy();
+    expect(close).toHaveBeenCalledTimes(alreadyClosed ? 0 : 1);
 });

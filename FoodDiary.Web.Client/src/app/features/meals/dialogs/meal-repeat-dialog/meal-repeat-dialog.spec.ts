@@ -36,14 +36,17 @@ const meal: Meal = {
     ],
 };
 
-async function setupAsync(source: Meal = meal): Promise<{
+async function setupAsync(
+    source: Meal = meal,
+    timeZoneId: string | null = 'Asia/Kathmandu',
+): Promise<{
     ref: { close: ReturnType<typeof vi.fn> };
     fixture: ComponentFixture<MealRepeatDialogComponent>;
     component: MealRepeatDialogComponent;
     button: (label: string) => HTMLButtonElement;
     host: HTMLElement;
 }> {
-    const data: MealRepeatDialogData = { meal: source, date: new Date('2026-12-31T00:00:00'), timeZoneId: 'Asia/Kathmandu' };
+    const data: MealRepeatDialogData = { meal: source, date: new Date('2026-12-31T00:00:00'), timeZoneId: timeZoneId ?? undefined };
     const ref = { close: vi.fn() };
     TestBed.configureTestingModule({
         imports: [MealRepeatDialogComponent],
@@ -102,7 +105,65 @@ describe('MealRepeatDialogComponent', () => {
         button('Записать').click();
         expect(ref.close).toHaveBeenCalledExactlyOnceWith({ date: '2026-12-31T18:30:00.000Z', mealType: 'DINNER', servings: 0.5 });
     });
+});
+describe('Repeating meals with legacy units', () => {
+    it('uses an AI photo, alternate units and the device zone for a legacy meal', async () => {
+        const item = mealItemFromStored({ id: entityId<'meal-item'>('deleted'), mealId: SOURCE_ID }, 1, { product: null, recipe: null });
+        const ai = {
+            id: 'tea',
+            sessionId: 's',
+            nameEn: 'Tea',
+            amount: 2,
+            unit: 'cups',
+            calories: 0,
+            proteins: 0,
+            fats: 0,
+            carbs: 0,
+            fiber: 0,
+            alcohol: 0,
+        };
+        const { button, host, ref } = await setupAsync(
+            {
+                ...meal,
+                mealType: 'legacy',
+                items: [item],
+                aiSessions: [{ id: 's', mealId: SOURCE_ID, recognizedAtUtc: '', imageUrl: 'assets/tea.jpg', items: [ai] }],
+            },
+            null,
+        );
+        expect(host.textContent).toContain('MEAL_TYPES.OTHER');
+        expect(host.textContent).toContain('MEAL_DETAIL.SUMMARY.UNKNOWN_ITEM');
+        expect(host.textContent).toContain('2 cups');
+        expect(host.querySelector('img')?.getAttribute('src')).toBe('assets/tea.jpg');
+        button('Записать').click();
+        expect(ref.close).toHaveBeenCalledWith(expect.objectContaining({ mealType: 'OTHER' }));
+    });
 
+    it('renders an amount without a literal null when both unit fields are missing', async () => {
+        const rice = {
+            id: 'rice',
+            sessionId: 's',
+            nameEn: 'Rice',
+            amount: 2,
+            unit: 'cups',
+            calories: 0,
+            proteins: 0,
+            fats: 0,
+            carbs: 0,
+            fiber: 0,
+            alcohol: 0,
+        };
+        Reflect.deleteProperty(rice, 'unit');
+        const { host } = await setupAsync({
+            ...meal,
+            items: [],
+            aiSessions: [{ id: 's', mealId: SOURCE_ID, recognizedAtUtc: '', items: [rice] }],
+        });
+        expect(host.textContent).toContain('2 · MEAL_REPEAT.PER_SERVING');
+        expect(host.textContent).not.toContain('null');
+    });
+});
+describe('Meal repeat input validation', () => {
     it('keeps missing nutrients distinct from zero and enforces the minimum and maximum', async () => {
         const { fixture, component, button, host } = await setupAsync({ ...meal, totalFats: 0, unknownNutrients: ['proteinsPerBase'] });
         expect(host.textContent).toContain('Б —');

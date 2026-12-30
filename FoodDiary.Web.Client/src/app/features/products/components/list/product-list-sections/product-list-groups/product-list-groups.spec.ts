@@ -34,6 +34,14 @@ function createProduct(index: number): Product {
     };
 }
 
+it('retains a repeatable portion when its energy is unknown', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(ProductListGroupsComponent);
+    fixture.componentRef.setInput('recentItems', [{ product: { ...createProduct(0), unknownNutrients: ['caloriesPerBase'] } }]);
+    fixture.detectChanges();
+    expect(fixture.componentInstance['portions']()).toMatchObject([{ amount: lastPortionAmount, calories: null }]);
+});
+
 describe('ProductListGroupsComponent', () => {
     it('previews four recent portions, opens the whole history and repeats the real amount', () => {
         TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });

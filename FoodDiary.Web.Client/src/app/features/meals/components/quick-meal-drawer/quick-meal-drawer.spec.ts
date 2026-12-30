@@ -1,27 +1,37 @@
 import { computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiPieChartComponent } from 'fd-ui-kit/pie-chart/fd-ui-pie-chart';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { AuthService } from '../../../../services/auth.service';
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
+import { UserService } from '../../../../shared/api/user.service';
 import { MealSourceType } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { DAILY_NUTRITION } from '../../../statistics/contracts/daily-nutrition';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { type QuickMealDetails, type QuickMealItem, QuickMealService } from '../../lib/quick/quick-meal.service';
+import { QuickMealBalanceFacade } from '../../lib/quick/quick-meal-balance.facade';
+import type { QuickMealBalance } from '../../lib/quick/quick-meal-nutrition';
 import { servingMassFromObservation, UNKNOWN_SERVING_MASS } from '../../lib/recipe-serving/recipe-display-amount';
 import type { CommittedMealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
 import type { MealManualItemDialogResult } from '../manage/meal-manual-item-dialog/meal-manual-item-dialog';
 import { QuickMealDrawerComponent } from './quick-meal-drawer';
+import { QuickMealPanelComponent } from './quick-meal-panel';
+import { QuickMealSummaryComponent } from './quick-meal-summary';
 
 const PRODUCT_AMOUNT = 150;
 const RECIPE_SERVINGS = 2;
@@ -85,6 +95,129 @@ type MealManageFacadeMock = {
     prepareRecipeItemAsync: ReturnType<typeof vi.fn<MealManageFacade['prepareRecipeItemAsync']>>;
 };
 
+describe('Quick meal panel', () => {
+    it('keeps only one editor, dismisses it when hidden and ignores the last click on an emptied draft', () => {
+        const draft = createQuickMealServiceMock([createRecipeDraftItem()]);
+        const closed = new Subject<void>();
+        const close = vi.fn();
+        const open = vi.fn().mockReturnValue({ close, afterClosed: () => closed });
+        TestBed.configureTestingModule({
+            imports: [QuickMealPanelComponent],
+            providers: [
+                provideTranslateTesting(),
+                { provide: QuickMealService, useValue: draft },
+                { provide: FdUiDialogService, useValue: { open } },
+                { provide: CurrentLocalDayService, useValue: { today: signal(new Date('2027-01-01T00:00')) } },
+            ],
+        });
+        const fixture = TestBed.createComponent(QuickMealPanelComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const button = requiredItem(host.querySelectorAll('button'), 0);
+        expect(button.textContent).toContain('MEAL_TYPES.OTHER');
+        expect(button.textContent).toContain('2026');
+        draft.details.update(value => ({ ...value, date: '2027-01-04' }));
+        fixture.detectChanges();
+        expect(button.querySelector('.draft-panel__date')?.textContent).toContain('4');
+        expect(button.textContent).not.toContain('2027');
+        button.click();
+        button.click();
+        expect(open).toHaveBeenCalledExactlyOnceWith(QuickMealDrawerComponent, { preset: 'form', size: 'md' });
+        fixture.componentRef.setInput('visible', false);
+        fixture.detectChanges();
+        expect(close).toHaveBeenCalledOnce();
+        closed.next();
+        expect(host.querySelector('button')).toBeNull();
+        draft.details.update(value => ({ ...value, date: 'invalid' }));
+        fixture.componentRef.setInput('visible', true);
+        fixture.detectChanges();
+        const reopened = requiredItem(host.querySelectorAll('button'), 0);
+        expect(reopened.textContent).toContain('invalid');
+        reopened.click();
+        closed.next();
+        draft.items.set([]);
+        reopened.click();
+        expect(open).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('Quick meal forecast', () => {
+    it('hides the forecast for incomplete diary data without hiding the draft energy', async () => {
+        const draft = createQuickMealServiceMock([{ key: 'milk', type: 'product', product, amount: PRODUCT_AMOUNT }]);
+        const read = vi.fn().mockReturnValue(of('incomplete'));
+        TestBed.configureTestingModule({
+            imports: [QuickMealSummaryComponent],
+            providers: [
+                provideTranslateTesting(),
+                { provide: QuickMealService, useValue: draft },
+                { provide: UserService, useValue: { user: signal({ id: 'owner', timeZoneId: 'UTC' }) } },
+                { provide: AuthService, useValue: { isAuthenticated: signal(true), getUserId: signal('owner') } },
+                { provide: DAILY_NUTRITION, useValue: read },
+            ],
+        });
+        const fixture = TestBed.createComponent(QuickMealSummaryComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(read).toHaveBeenCalledOnce();
+        expect(host.querySelector('.meal-balance__energy strong')?.textContent).toContain('120');
+        expect(host.textContent).toContain('NUTRITION_COMPLETENESS.DAY_PARTIAL');
+        expect(host.querySelector('.meal-balance__forecast')).toBeNull();
+    });
+});
+describe('Quick meal forecast display', () => {
+    it('renders energy from each macro and discloses remaining macros with the correct goal state', () => {
+        const values = { calories: 120, proteins: 10, fats: 4, carbs: 11 };
+        const totals = signal<{ calories: number; proteins: number | null; fats: number; carbs: number }>(values);
+        const remaining = signal<QuickMealBalance | null>({ ...values, fats: -2 });
+        const balance = {
+            totals,
+            remaining,
+            complete: computed(() => totals().proteins !== null),
+            incompleteDay: signal(false),
+            failed: signal(false),
+            loading: signal(false),
+        };
+        TestBed.configureTestingModule({ imports: [QuickMealSummaryComponent], providers: [provideTranslateTesting()] }).overrideComponent(
+            QuickMealSummaryComponent,
+            { set: { providers: [{ provide: QuickMealBalanceFacade, useValue: balance }] } },
+        );
+        const fixture = TestBed.createComponent(QuickMealSummaryComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const chart = fixture.debugElement.query(By.directive(FdUiPieChartComponent)).injector.get(FdUiPieChartComponent);
+        expect(chart.segments()).toMatchObject([{ value: 40 }, { value: 36 }, { value: 44 }]);
+        const forecast = requiredItem(host.querySelectorAll<HTMLButtonElement>('.meal-balance__forecast'), 0);
+        expect(forecast.textContent).toContain('QUICK_MEAL.LEFT');
+        expect(forecast.getAttribute('aria-expanded')).toBe('false');
+        forecast.click();
+        fixture.detectChanges();
+        expect(forecast.getAttribute('aria-expanded')).toBe('true');
+        expect(host.querySelector('.meal-balance__remaining b span:not([hidden])')?.textContent).toContain('QUICK_MEAL.OVER');
+        remaining.set({ ...values, calories: 0 });
+        fixture.detectChanges();
+        expect(forecast.textContent).toContain('QUICK_MEAL.REACHED');
+        remaining.set({ ...values, calories: -1 });
+        fixture.detectChanges();
+        expect(forecast.textContent).toContain('QUICK_MEAL.OVER');
+        remaining.set(null);
+        totals.set({ ...values, proteins: null });
+        fixture.detectChanges();
+        expect(host.querySelector('.meal-balance__forecast')).toBeNull();
+        expect(host.textContent).toContain('QUICK_MEAL.PARTIAL');
+        expect(chart.segments()).toEqual([]);
+    });
+});
+
+describe('QuickMealDrawerComponent date selection', () => {
+    it('transfers a local calendar day and clears it without stringifying null', async () => {
+        const { component, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        component['updateDate'](new Date('2026-05-15T00:00'));
+        component['updateDate'](null);
+        expect(quickService.updateDetails.mock.calls).toEqual([[{ date: '2026-05-15' }], [{ date: '' }]]);
+    });
+});
 describe('QuickMealDrawerComponent state', () => {
     it('should hide when empty unless forceShow is enabled', async () => {
         const { component, fixture, quickService } = await setupComponentAsync([]);
@@ -228,6 +361,33 @@ describe('QuickMealDrawerComponent adding more food', () => {
     });
 });
 
+describe('QuickMealDrawerComponent portion controls', () => {
+    it('prepares the recipe editor for a serving change', async () => {
+        const item = createRecipeDraftItem();
+        const { component, mealManageFacade } = await setupComponentAsync([item]);
+        component['editPortion'](item);
+        await flushPromisesAsync();
+        expect(mealManageFacade.prepareRecipeItemAsync).toHaveBeenCalledExactlyOnceWith(recipe, RECIPE_SERVINGS);
+    });
+    it('ignores stale and canceled product portions and prevents overlapping edits', async () => {
+        const item: QuickMealItem = { key: 'product', type: 'product', product, amount: PRODUCT_AMOUNT };
+        const { component, quickService } = await setupComponentAsync([item]);
+        const result = new Subject<number | undefined>();
+        const close = vi.fn();
+        const open = vi.fn().mockReturnValue({ close, afterClosed: () => result });
+        TestBed.inject(FdUiDialogService).open = open;
+        component['editPortion'](item);
+        component['editPortion'](item);
+        expect(open).toHaveBeenCalledOnce();
+        result.next(undefined);
+        component['editPortion'](item);
+        component['remove'](item.key);
+        expect(close).toHaveBeenCalledOnce();
+        result.next(1);
+        expect(quickService.updateItem).not.toHaveBeenCalled();
+        expect(quickService.items()).toEqual([]);
+    });
+});
 describe('QuickMealDrawerComponent edit', () => {
     it('should update product item after edit dialog is saved', async () => {
         const { component, quickService } = await setupComponentAsync([
@@ -547,6 +707,16 @@ describe('QuickMealDrawerComponent native draft controls', () => {
 });
 
 describe('QuickMealDrawerComponent discard scope', () => {
+    it('skips confirmation if a pending discard handler runs after switching to inline layout', async () => {
+        const { component, fixture, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        fixture.componentRef.setInput('layout', 'inline');
+        component['confirmClear']();
+        fixture.detectChanges();
+        expect(component['shouldRender']()).toBe(false);
+        expect(quickService.clear).toHaveBeenCalledOnce();
+        expect(quickService.clearWithUndo).not.toHaveBeenCalled();
+        expect(quickService.items()).toEqual([]);
+    });
     it('clears the inline preview without a confirmation or undo', async () => {
         const { fixture, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
         const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');

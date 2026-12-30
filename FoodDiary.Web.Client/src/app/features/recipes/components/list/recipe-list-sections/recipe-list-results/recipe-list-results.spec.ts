@@ -82,6 +82,21 @@ describe('RecipeListResultsComponent', () => {
     });
 });
 
+it('offers weight changes for a used recipe and full editing only for an unused recipe', () => {
+    TestBed.configureTestingModule({ imports: [RecipeLibraryCardComponent], providers: [provideRouter([]), provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(RecipeLibraryCardComponent);
+    const owned = { ...createRecipe('editable'), isOwnedByCurrentUser: true, usageCount: 0, cookedWeightGrams: null };
+    fixture.componentRef.setInput('recipe', owned);
+    expect(fixture.componentInstance['editActions']().map(action => action.label)).toEqual([
+        'RECIPE_MANAGE.QUICK_WEIGHT.ADD',
+        'RECIPE_LIST.EDIT',
+    ]);
+    fixture.componentRef.setInput('recipe', { ...owned, usageCount: 1, cookedWeightGrams: 250 });
+    expect(fixture.componentInstance['editActions']().map(action => action.label)).toEqual(['RECIPE_MANAGE.QUICK_WEIGHT.EDIT']);
+    fixture.componentRef.setInput('recipe', { ...owned, isOwnedByCurrentUser: false });
+    expect(fixture.componentInstance['editActions']()).toEqual([]);
+});
+
 describe('Recent recipe nutrition in the catalogue', () => {
     it.each([
         { language: 'en', suffix: 'kcal / serving', grouped: '1,234' },

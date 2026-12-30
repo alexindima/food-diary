@@ -308,10 +308,15 @@ function registerNutritionSummaryTests(): void {
             expect(state.warning).toBeNull();
         });
 
-        it('should build calorie mismatch warning from signal form values in manual mode', () => {
-            const state = facade.buildNutritionSummaryStateFromValues(createNutritionFormValue(false), [], CALORIE_MISMATCH_THRESHOLD);
+        it.each([0, null])('checks the manual calorie mismatch with alcohol=%s', manualAlcohol => {
+            const state = facade.buildNutritionSummaryStateFromValues(
+                { ...createNutritionFormValue(false), manualAlcohol },
+                [],
+                CALORIE_MISMATCH_THRESHOLD,
+            );
 
             expect(state.summaryTotals.calories).toBe(MANUAL_CALORIES);
+            expect(state.summaryTotals.alcohol).toBe(manualAlcohol);
             expect(state.warning).toEqual({
                 expectedCalories: EXPECTED_MISMATCH_CALORIES,
                 actualCalories: MANUAL_CALORIES,

@@ -286,7 +286,7 @@ export class SeoService {
         isLandingPage: boolean,
         description: string,
         inLanguage: string,
-        featureList?: string[],
+        featureList: string[],
     ): SoftwareApplicationStructuredData {
         const currentSiteUrl = this.getCurrentSiteUrl();
         const applicationId = `${currentSiteUrl}/#app`;
@@ -298,6 +298,7 @@ export class SeoService {
             operatingSystem: 'Web',
             url: currentSiteUrl,
             description: isLandingPage ? description : this.getDescription({}),
+            featureList,
             inLanguage,
         };
 
@@ -308,10 +309,6 @@ export class SeoService {
                 priceCurrency: 'USD',
                 availability: 'https://schema.org/InStock',
             };
-        }
-
-        if (featureList !== undefined) {
-            softwareApplication.featureList = featureList;
         }
 
         return softwareApplication;
@@ -330,7 +327,7 @@ export class SeoService {
             ? this.getLandingFaqEntity(currentUrl)
             : this.getStructuredFaqEntity(data.structuredDataBaseKey, data.structuredDataFaqKeys, currentUrl);
         const applicationId = `${currentSiteUrl}/#app`;
-        const describesApp = isLandingPage || featureList !== undefined;
+        const describesApp = featureList !== undefined;
         const publisher = { '@id': `${currentSiteUrl}/#organization` };
         const breadcrumb = this.pageBreadcrumbs(path, currentUrl, pageTitle);
         return {

@@ -1,11 +1,12 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { FdUiDialogService, FdUiToastService } from 'fd-ui-kit';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { MeasurementUnit, type Product, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -72,6 +73,13 @@ const productRow: DraftItem = { day: 1, mealType: 'Breakfast', food: product, am
 const recipeRow: DraftItem = { day: 1, mealType: 'Breakfast', food: recipe, amount: 1 };
 
 describe('Meal plan builder data', () => {
+    it('falls back to the base amount and original measurement revision for a legacy product', () => {
+        const legacy = { ...milk, defaultPortionAmount: 0, measurementRevision: undefined };
+        const rows = addFood([], 1, 'Breakfast', { type: 'Product', product: legacy });
+        expect(buildDraft('Week', rows)?.products).toMatchObject([{ amount: milk.baseAmount, expectedRevision: 0 }]);
+        expect(itemNutrition({ ...productRow, amount: null })).toEqual({ calories: null, proteins: null, fats: null, carbs: null });
+    });
+
     it('uses the product base and recipe serving count independently, retaining unknown nutrients', () => {
         expect(totals([itemNutrition(productRow), itemNutrition(recipeRow)])).toEqual({ calories: 380, proteins: 10, fats: 8, carbs: 41 });
         const partial = itemNutrition({
@@ -109,13 +117,15 @@ describe('Meal plan builder data', () => {
     });
 });
 
-function setup(): {
+function setup(unavailableGoals = false): {
     fixture: ComponentFixture<MealPlanBuilderPageComponent>;
     vm: PlanBuilderFacade;
     api: { previewPersonal: Mock; createPersonal: Mock };
     navigate: MockInstance<Router['navigate']>;
     open: Mock;
+    error: Mock;
 } {
+    const error = vi.fn();
     const plan = {
         id: 'saved',
         name: 'Week',
@@ -141,8 +151,13 @@ function setup(): {
             provideTranslateTesting(),
             { provide: MealPlanService, useValue: api },
             { provide: FdUiDialogService, useValue: { open } },
-            { provide: FdUiToastService, useValue: { error: vi.fn() } },
-            { provide: NUTRITION_GOAL_LOOKUP, useValue: vi.fn(() => of({ dailyCalorieTarget: CALORIE_TARGET })) },
+            { provide: FdUiToastService, useValue: { error } },
+            {
+                provide: NUTRITION_GOAL_LOOKUP,
+                useValue: vi.fn(() =>
+                    unavailableGoals ? throwError(() => new Error('offline')) : of({ dailyCalorieTarget: CALORIE_TARGET }),
+                ),
+            },
         ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -150,8 +165,97 @@ function setup(): {
     fixture.detectChanges();
     const vm = fixture.componentInstance['vm'];
     vm.nameField().value.set('Week');
-    return { fixture, vm, api, navigate, open };
+    return { fixture, vm, api, navigate, open, error };
 }
+
+describe('Meal plan builder safeguards', () => {
+    it(
+        'allows a recipe-only preview after a failed goal lookup and returns through the draft to the catalogue',
+        async () => {
+            const { fixture, vm, api, open, navigate } = setup(true);
+            expect(vm.goal()).toBeNull();
+            vm.review();
+            vm.confirm();
+            vm.copy(2);
+            expect(vm.day()).toBe(1);
+            expect(api.previewPersonal).not.toHaveBeenCalled();
+            expect(api.createPersonal).not.toHaveBeenCalled();
+            open.mockReset().mockReturnValue({ afterClosed: () => of(recipe) });
+            await vm.pickAsync('Breakfast', 'Recipe');
+            const day = { dayNumber: 1, meals: [{ id: 'a', mealType: 'Breakfast', recipeName: 'Oats', servings: 1 }] };
+            api.previewPersonal.mockReturnValue(of({ plan: { days: [day] }, ingredients: [], revision: 'v1' }));
+            vm.review();
+            fixture.detectChanges();
+            expect((fixture.nativeElement as HTMLElement).querySelector('fd-builder-preview')?.textContent).toContain('Oats');
+            await vm.pickAsync('Lunch', 'Recipe');
+            expect(open).toHaveBeenCalledOnce();
+            vm.back();
+            expect(vm.plan.preview()).toBeNull();
+            expect(vm.draft()?.meals).toHaveLength(1);
+            expect(navigate).not.toHaveBeenCalled();
+            vm.back();
+            expect(navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParams: { catalog: '1' } });
+        },
+        PICKER_TEST_TIMEOUT_MS,
+    );
+
+    it('retains a single recipe and reports only duplicate products', async () => {
+        const { vm, open, error } = setup();
+        await vm.pickAsync('Lunch', 'Product');
+        await vm.pickAsync('Lunch', 'Recipe');
+        open.mockReturnValueOnce({ afterClosed: () => of(recipe) }).mockReturnValueOnce({ afterClosed: () => of(product) });
+        await vm.pickAsync('Lunch', 'Recipe');
+        expect(error).not.toHaveBeenCalled();
+        await vm.pickAsync('Lunch', 'Product');
+        expect(error).toHaveBeenCalledExactlyOnceWith('MEAL_PLANS.BUILDER.DUPLICATE');
+        expect(vm.draft()?.meals).toHaveLength(1);
+        expect(vm.draft()?.products).toHaveLength(1);
+    });
+});
+
+describe('Meal plan builder picker lifecycle', () => {
+    it('clears the draft and dismisses a pending picker when the session ends', async () => {
+        const { vm, open } = setup();
+        await vm.pickAsync('Breakfast', 'Product');
+        const result = new Subject<typeof recipe>();
+        const close = vi.fn(() => {
+            result.complete();
+        });
+        open.mockReset().mockReturnValue({ afterClosed: () => result, close });
+        await vm.pickAsync('Dinner', 'Recipe');
+        await vm.pickAsync('Lunch', 'Recipe');
+        expect(open).toHaveBeenCalledOnce();
+        TestBed.inject(SessionEventsService).notifySessionEnded();
+        expect(close).toHaveBeenCalledOnce();
+        expect(vm.draft()).toBeNull();
+        expect(vm.nameField().value()).toBe('');
+        expect(vm.busy()).toBe(false);
+    });
+
+    it('abandons lazy picker loading on sign-out and never opens a stale dialog', async () => {
+        const { vm, open } = setup();
+        const pending = vm.pickAsync('Lunch', 'Product');
+        TestBed.inject(SessionEventsService).notifySessionEnded();
+        await pending;
+        expect(open).not.toHaveBeenCalled();
+        expect(vm.busy()).toBe(false);
+    });
+
+    it('allows retry after a picker failure and leaves the draft untouched on cancellation', async () => {
+        const { vm, open, error } = setup();
+        open.mockReset()
+            .mockImplementationOnce(() => {
+                throw new Error('dialog unavailable');
+            })
+            .mockReturnValue({ afterClosed: () => of(null) });
+        await vm.pickAsync('Breakfast', 'Product');
+        expect(error).toHaveBeenCalledExactlyOnceWith('MEAL_PLANS.RECIPE_STATUS.LOAD_FAILED');
+        await vm.pickAsync('Breakfast', 'Product');
+        expect(open).toHaveBeenCalledTimes(2);
+        expect(vm.busy()).toBe(false);
+        expect(vm.draft()).toBeNull();
+    });
+});
 
 describe('MealPlanBuilderPageComponent', () => {
     it(

@@ -5,6 +5,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { EMPTY, firstValueFrom, type Observable, of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -155,6 +156,47 @@ describe('RecipeListComponent detail actions', () => {
             expect.anything(),
             expect.objectContaining({ data: expect.objectContaining(currentRecipe) as unknown }),
         );
+    });
+});
+
+describe.each([
+    ['openPlan', 'MEAL_PLANS.RECIPE_STATUS.LOAD_FAILED'],
+    ['openWeight', 'RECIPE_DETAIL.EDIT_LOAD_ERROR'],
+] as const)('Recipe card %s', (action, errorKey) => {
+    it('prevents simultaneous opens and releases the action on cancellation', async () => {
+        const { component } = setupComponent();
+        const { id } = createRecipe();
+        const closed = new Subject<undefined>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => closed });
+        await component[action](id);
+        await component[action](id);
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        closed.next(undefined);
+        closed.complete();
+        expect(facade.requestView).toHaveBeenCalledOnce();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(action === 'openWeight' ? true : { id: 'plan-1', day: 3 }) });
+        await component[action](id);
+        expect(facade.requestView).toHaveBeenCalledTimes(2);
+    });
+    it('does not open a late dialog after leaving the list', async () => {
+        const { component, fixture } = setupComponent();
+        const loading = component[action](createRecipe().id);
+        fixture.destroy();
+        await loading;
+        expect(dialogService.open).not.toHaveBeenCalled();
+    });
+    it.each([true, false])('reports open failure only to an active screen, destroyed=%s', async destroyed => {
+        const error = vi.fn();
+        TestBed.overrideProvider(FdUiToastService, { useValue: { error } });
+        const { component, fixture } = setupComponent();
+        dialogService.open.mockImplementationOnce(() => {
+            if (destroyed) {
+                fixture.destroy();
+            }
+            throw new Error('Cannot open dialog');
+        });
+        await component[action](createRecipe().id);
+        expect(error.mock.calls).toEqual(destroyed ? [] : [[errorKey]]);
     });
 });
 

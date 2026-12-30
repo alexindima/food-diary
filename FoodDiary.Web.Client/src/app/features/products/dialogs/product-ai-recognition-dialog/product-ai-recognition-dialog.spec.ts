@@ -1,6 +1,7 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { FdUiButtonComponent, FdUiDialogService } from 'fd-ui-kit';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, Subject, throwError } from 'rxjs';
@@ -18,6 +19,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { publicImageUrl } from '../../../../shared/models/semantics/image-location';
 import { ProductAiRecognitionFacade } from '../../lib/product-ai-recognition.facade';
 import { ProductAiRecognitionDialogComponent } from './product-ai-recognition-dialog';
+import { ProductRecognitionReviewComponent } from './product-recognition-review';
 
 const PRODUCT_CALORIES = 150;
 const PRODUCT_PROTEINS = 4;
@@ -242,6 +244,27 @@ function createNutrition(): FoodNutritionResponse {
         ],
     };
 }
+
+it('keeps a URL-only cover across photo replacement and drops it when removed', () => {
+    const photo = imageSelection('/existing.jpg', null);
+    component['onPhotosChanged']([photo]);
+    component['onCoverChanged'](photo);
+    const refreshed = imageSelection('/existing.jpg', null);
+    component['onPhotosChanged']([refreshed]);
+    expect(component['cover']()).toBe(refreshed);
+    component['onPhotosChanged']([createImageSelection()]);
+    expect(component['cover']()).toBeNull();
+    expect(component['useAsCover']()).toBe(false);
+});
+
+it('skips preview once the final photo has been removed', () => {
+    const review = TestBed.createComponent(ProductRecognitionReviewComponent);
+    review.componentRef.setInput('photos', []);
+    const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+    expect(review.componentInstance['position']()).toEqual({ index: 0, total: 0 });
+    review.componentInstance['preview'](TestBed.createComponent(FdUiButtonComponent).componentInstance);
+    expect(open).not.toHaveBeenCalled();
+});
 
 describe('Product recognition review safeguards', () => {
     it('only applies the photo when explicitly selected as cover', () => {

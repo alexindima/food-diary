@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { NutritionEditorComponent, type NutritionFormModel } from './nutrition-editor';
-
+import { NutritionEditorMessagesComponent } from './nutrition-editor-messages';
 const MANUAL_DECIMAL_VALUE = 123.5;
 
 type NutritionEditorTestContext = {
@@ -240,4 +240,12 @@ describe('plain nutrition read-only mode', () => {
         fixture.detectChanges();
         expect(inputs.every(input => !input.readOnly)).toBe(true);
     });
+});
+
+it('preserves the supplied translation parameters for a text warning', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(NutritionEditorMessagesComponent);
+    const text = { messageKey: 'NUTRITION_EDITOR.PARTIAL', params: { count: 2 } };
+    fixture.componentRef.setInput('warning', { kind: 'text', ...text });
+    expect(fixture.componentInstance['warningMessage']()).toEqual(text);
 });

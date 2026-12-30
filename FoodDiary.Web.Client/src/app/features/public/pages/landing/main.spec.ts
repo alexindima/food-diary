@@ -137,7 +137,29 @@ describe('MainComponent', () => {
             }),
         );
     });
-
+});
+describe('Replacing an access request', () => {
+    it('rejects a stale lazy dialog and opens the latest request exactly once', async () => {
+        let canOpen = (): boolean => false;
+        authDialogServiceMock.openAsync.mockImplementationOnce((request: { canOpen: () => boolean }) => {
+            canOpen = request.canOpen;
+            return null;
+        });
+        await createComponentAsync({ auth: 'login' });
+        fixture.detectChanges();
+        expect(canOpen()).toBe(true);
+        setAuthInputs({ auth: 'register' });
+        fixture.detectChanges();
+        expect(canOpen()).toBe(false);
+        expect(authDialogServiceMock.openAsync).toHaveBeenCalledOnce();
+        await vi.waitFor(() => {
+            expect(authDialogServiceMock.openAsync).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'register' }));
+        });
+        const twoRequests = 2;
+        expect(authDialogServiceMock.openAsync).toHaveBeenCalledTimes(twoRequests);
+    });
+});
+describe('Landing dialog routes', () => {
     it('opens register dialog from auth query param', async () => {
         await createComponentAsync({ auth: 'register' });
 

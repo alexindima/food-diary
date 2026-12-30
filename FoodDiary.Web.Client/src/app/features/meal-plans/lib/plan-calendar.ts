@@ -130,7 +130,7 @@ export type MenuDay = {
     today: boolean;
     dayOfMonth: string;
     meals: MenuMeal[];
-    products?: MenuProduct[];
+    products: MenuProduct[];
     count: number;
     fullyLogged: boolean;
     hasUnavailableMeals: boolean;

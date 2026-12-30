@@ -46,6 +46,14 @@ function ingredients(draft: Partial<RecipeFormValues>): IngredientFormValues[] {
     return draft.steps?.flatMap(step => step.ingredients) ?? [];
 }
 
+it('imports a supplied description and retains empty editor rows for review', () => {
+    const current = editor();
+    current.steps.push({ ...createRecipeStepValue(), ingredients: [createRecipeIngredientValue()] });
+    const preview = prepareRecipeImport(parse('Salad\nFor lunch\nSteps:\nMix'), current);
+    expect(preview.draft.description).toBe('For lunch');
+    expect(ingredients(preview.draft).map(item => item.foodName)).toEqual(['Water', 'Milk', null]);
+});
+
 describe('prepareRecipeImport', () => {
     it('retains the title and private notes when a list has a source but no title, even on reimport', () => {
         const current = editor();

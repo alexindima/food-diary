@@ -1,14 +1,17 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA, FdUiDateInputComponent, FdUiDialogRef } from 'fd-ui-kit';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, NEVER, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { createEmptyProductSnapshot, type Meal, mealItemFromStored } from '../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { MealService } from '../../api/meal.service';
 import { MealRepeatDayUndoService } from '../../lib/repeat-day/meal-repeat-day-undo.service';
 import { MealRepeatDayDialogComponent } from './meal-repeat-day-dialog';
@@ -42,7 +45,9 @@ function meal(key: string, type: string): Meal {
     };
 }
 
-async function setupAsync(fail = false): Promise<{
+type DayDialogFixture = {
+    mobile: ReturnType<typeof signal<boolean>>;
+    today: ReturnType<typeof signal<Date>>;
     fixture: ComponentFixture<MealRepeatDayDialogComponent>;
     host: HTMLElement;
     click: (selector: string) => void;
@@ -51,17 +56,29 @@ async function setupAsync(fail = false): Promise<{
     ref: { close: ReturnType<typeof vi.fn> };
     repeatDay: ReturnType<typeof vi.fn>;
     queryOverview: ReturnType<typeof vi.fn>;
-}> {
+};
+
+async function setupAsync(fail = false, prior = [meal('already', 'Breakfast')]): Promise<DayDialogFixture> {
+    const today = signal(new Date('2026-12-31T00:00:00'));
+    const mobile = signal(false);
     const breakfast = meal('breakfast', 'Breakfast');
     const lunch = meal('lunch', 'Lunch');
     const queryOverview = vi.fn((_page: number, _limit: number, { diaryDate }: { diaryDate: string }) => {
         if (fail) {
             return throwError(() => new Error('unavailable'));
         }
-        const data = diaryDate === sourceDate ? [breakfast, lunch] : [meal('already', 'Breakfast')];
+        const data = diaryDate === sourceDate ? [breakfast, lunch] : prior;
         return of({
             allMeals: { data },
-            daySummaries: [{ date: diaryDate, mealCount: data.length, totalCalories: data.length * energy, calorieGoal: energy * 2 }],
+            daySummaries: [
+                {
+                    date: diaryDate,
+                    mealCount: data.length,
+                    totalCalories: data.length * energy,
+                    calorieGoal: energy * 2,
+                    unknownNutrients: data[0]?.unknownNutrients,
+                },
+            ],
         });
     });
     const ref = { close: vi.fn(), acquireDismissalLock: (): ReturnType<typeof vi.fn> => vi.fn() };
@@ -70,6 +87,8 @@ async function setupAsync(fail = false): Promise<{
         imports: [MealRepeatDayDialogComponent],
         providers: [
             provideTranslateTesting(),
+            { provide: CurrentLocalDayService, useValue: { today } },
+            { provide: ViewportService, useValue: { isMobile: mobile } },
             { provide: FD_UI_DIALOG_DATA, useValue: { sourceDate, targetDate, today: targetDate, timeZoneId: 'UTC' } },
             { provide: FdUiDialogRef, useValue: ref },
             { provide: MealService, useValue: { queryOverview, repeatDay } },
@@ -114,7 +133,7 @@ async function setupAsync(fail = false): Promise<{
         }
         return element;
     };
-    return { fixture, host, click, checkbox, button, ref, repeatDay, queryOverview };
+    return { fixture, host, click, checkbox, button, ref, repeatDay, queryOverview, mobile, today };
 }
 
 describe('MealRepeatDayDialogComponent', () => {
@@ -171,6 +190,38 @@ describe('MealRepeatDayDialogComponent', () => {
 });
 
 describe('MealRepeatDayDialogComponent dates and loading', () => {
+    it('warns about a different breakfast and locks selected portions while saving', async () => {
+        const prior = { ...meal('other', 'Breakfast'), items: [], unknownNutrients: ['caloriesPerBase'] };
+        const { host, checkbox, button, click, fixture, repeatDay, ref } = await setupAsync(false, [prior]);
+        expect(host.textContent).toContain('MEAL_LIST.REPEAT_DAY.OCCUPIED');
+        expect(host.textContent).toContain('MEAL_LIST.REPEAT_DAY.TAKEN');
+        expect(host.textContent).toContain('MEAL_LIST.REPEAT_DAY.UNKNOWN');
+        expect(host.querySelector('.meter')).toBeNull();
+        checkbox('fd-meal-repeat-day-item input').click();
+        fixture.detectChanges();
+        expect(host.textContent).toContain('MEAL_LIST.REPEAT_DAY.EXTRA');
+        expect(button('.step button').disabled).toBe(false);
+        repeatDay.mockReturnValueOnce(NEVER);
+        click('.save button');
+        expect(button('.step button').disabled).toBe(true);
+        expect(checkbox('#repeat-day-all').disabled).toBe(true);
+        fixture.debugElement.query(By.css('.actions fd-ui-button:first-child')).triggerEventHandler('click');
+        expect(ref.close).not.toHaveBeenCalled();
+    });
+
+    it('omits warnings for an empty target and avoids stale relative date labels', async () => {
+        const { host, fixture, today, mobile } = await setupAsync(false, []);
+        expect(host.querySelector('.hint')).toBeNull();
+        const input = fixture.debugElement.query(By.directive(FdUiDateInputComponent)).injector.get(FdUiDateInputComponent);
+        expect(input.todayLabel()).toContain('QUICK_MEAL.TODAY, 31');
+        mobile.set(true);
+        fixture.detectChanges();
+        expect(input.todayLabel()).toBe('QUICK_MEAL.TODAY');
+        today.set(new Date('2027-01-01T00:00:00'));
+        fixture.detectChanges();
+        expect(input.todayLabel()).toBeUndefined();
+        expect(input.yesterdayLabel()).toBeUndefined();
+    });
     it('keeps local days, blocks equal dates, and cancels without saving', async () => {
         const { fixture, button, click, queryOverview, repeatDay, ref, host } = await setupAsync();
         const fields = fixture.debugElement.queryAll(By.directive(FdUiDateInputComponent));

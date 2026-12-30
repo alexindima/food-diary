@@ -15,6 +15,7 @@ import { type Recipe, RecipeVisibility } from '../../shared/models/recipe.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import type { ShoppingList } from '../../shared/models/shopping-list.data';
+import { NUTRITION_GOAL_LOOKUP } from '../goals/contracts/nutrition-goal-lookup';
 import { QuickMealService } from '../meals/contracts/quick-meal';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../recipes/contracts/recipe-lookup';
 import { MealPlanService } from './api/meal-plan.service';
@@ -388,6 +389,21 @@ describe('Meal plan shopping preview', () => {
             expect(createListButton().disabled).toBe(true);
         });
         expect(api.generateShoppingList).not.toHaveBeenCalled();
+    });
+});
+
+describe('Meal plan builder entry', () => {
+    it('opens the blank builder from the catalogue without resolving a plan named new', async () => {
+        const api = setupMealPlans();
+        TestBed.overrideProvider(NUTRITION_GOAL_LOOKUP, { useValue: () => of(null) });
+        const harness = await RouterTestingHarness.create(CATALOGUE_URL);
+        renderedAction(pageHost(harness), 'MEAL_PLANS.RECIPE.CREATE').click();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(TestBed.inject(Router).url).toBe('/meal-plans/new');
+            expect(pageHost(harness).querySelector('fd-builder-slot')).toBeInstanceOf(HTMLElement);
+        });
+        expect(api.getById).not.toHaveBeenCalled();
     });
 });
 

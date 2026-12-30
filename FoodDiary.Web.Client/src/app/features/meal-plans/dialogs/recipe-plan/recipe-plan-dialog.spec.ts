@@ -158,6 +158,41 @@ describe('RecipePlanDialogComponent selection', () => {
     });
 });
 
+describe('RecipePlanDialogComponent preview', () => {
+    it('distinguishes a portion change from replacing one slot while adding another', () => {
+        const replacement = day(1, { occupied: { ...OCCUPIED, sameRecipe: true }, replace: true });
+        const { vm, render, button } = new RecipePlanHarness([replacement]);
+        expect(button('.save button').textContent).toContain('MEAL_PLANS.RECIPE.CHANGE_SERVINGS');
+        vm.days.set([replacement, day(2)]);
+        render();
+        expect(button('.save button').textContent).toContain('MEAL_PLANS.RECIPE.ADD_REPLACE');
+    });
+
+    it('hides the meter for incomplete nutrition and scales a known meal without a daily goal', () => {
+        const { host } = new RecipePlanHarness([day(1, { goal: null, total: null, before: null }), day(2, { goal: null })]);
+        expect(host.querySelector('.row .note:not([hidden])')?.textContent).toContain('MEAL_PLANS.RECIPE.INCOMPLETE');
+        expect(host.querySelectorAll('.meter:not([hidden])')).toHaveLength(1);
+        expect(host.querySelector<HTMLElement>('.meter:not([hidden]) span:last-child')?.style.width).toBe('100%');
+    });
+
+    it('handles an empty week and a disappearing plan while returning from creation', () => {
+        const { vm, host, render, button } = new RecipePlanHarness([]);
+        vm.planId.set(null);
+        vm.canSave.set(false);
+        render();
+        expect(host.textContent).toContain('MEAL_PLANS.RECIPE.NO_DAYS');
+        expect(button('.save button').disabled).toBe(true);
+        const back = button('.plan-name button');
+        back.click();
+        expect(vm.selectPlan).toHaveBeenCalledWith('p1');
+        vm.plans.set([]);
+        back.click();
+        render();
+        expect(vm.selectPlan).toHaveBeenCalledOnce();
+        expect(back.closest('fd-ui-button[hidden]')).toBeInstanceOf(HTMLElement);
+    });
+});
+
 describe('RecipePlanDialogComponent states', () => {
     it('falls back to the plate on a failed photo and forwards bounded portion changes', () => {
         const { vm, host, render, button } = new RecipePlanHarness();

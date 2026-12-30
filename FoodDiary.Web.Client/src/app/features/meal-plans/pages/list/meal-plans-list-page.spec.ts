@@ -20,6 +20,13 @@ import { planDurationDaysFromStored } from '../../models/meal-plan-values';
 import { MealPlansListPageComponent } from './meal-plans-list-page';
 
 describe('MealPlansListPageComponent', () => {
+    it('opens a new personal plan from the catalog', () => {
+        const router = createRouterStub();
+        const page = createComponent(createFacadeStub(), router);
+        page['createPlan']();
+        expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/meal-plans', 'new']);
+    });
+
     it('uses the first value from a repeated diet filter in the bound list query', () => {
         const bind = vi.fn<(query: Signal<MealPlanListQuery>) => void>();
         TestBed.configureTestingModule({ providers: [provideTranslateTesting(), { provide: Router, useValue: createRouterStub() }] });

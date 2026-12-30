@@ -1,11 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
@@ -18,6 +19,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { AiFoodService } from '../../../../shared/api/ai-food.service';
+import { UserService } from '../../../../shared/api/user.service';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import type { FavoriteMeal, Meal, MealOverview } from '../../../../shared/models/meal.data';
 import type { PageOf } from '../../../../shared/models/page-of.data';
@@ -25,9 +27,13 @@ import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealService } from '../../api/meal.service';
+import { MealListFacade } from '../../lib/list/meal-list.facade';
 import { MealListComponent } from './meal-list';
+import { MealDayMacrosComponent } from './meal-list-sections/meal-day-macros';
 import { MealListContentComponent } from './meal-list-sections/meal-list-content/meal-list-content';
+import { MealListHistoryComponent } from './meal-list-sections/meal-list-content/meal-list-history';
 
+const profile = signal<{ timeZoneId: string } | null>(null);
 const PAGE_LIMIT = 10;
 const NEXT_PAGE_INDEX = 1;
 const NEXT_PAGE_NUMBER = 2;
@@ -147,6 +153,7 @@ describe('MealListComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
+        profile.set(null);
         mockFdDialogService.open.mockReturnValue(mockDialogRef);
         mockDialogRef.afterClosed.mockReturnValue(of(void 0));
         mockMealService.create.mockReturnValue(of(createMockMeal()));
@@ -180,6 +187,7 @@ describe('MealListComponent', () => {
                 provideRouter([]),
                 provideHttpClient(),
                 provideHttpClientTesting(),
+                { provide: UserService, useValue: { user: profile } },
                 { provide: MealService, useValue: mockMealService },
                 { provide: NavigationService, useValue: mockNavigationService },
                 { provide: FdUiDialogService, useValue: mockFdDialogService },
@@ -210,6 +218,11 @@ describe('MealListComponent', () => {
 
     registerDiaryRangeTests(context);
     registerDiaryTests(context);
+    registerHistoryTests(context);
+    registerCalendarTests(context);
+    registerDiaryReturnTests(context);
+    registerRepeatTests(context);
+    registerRepeatTeardownTests(context);
     registerLoadingTests(context);
     registerNavigationTests(context);
     registerGroupingTests(context);
@@ -1212,5 +1225,221 @@ function registerDiaryTests(context: TestContext): void {
         component['reloadCurrentPage']();
         TestBed.tick();
         expect(component['remainingCalories']()).toBe(day.calorieGoal - day.totalCalories);
+    });
+}
+
+function registerHistoryTests(context: TestContext): void {
+    it('applies presets, resets the type and opens the advanced dialog for multiple types', () => {
+        const fixture = context.fixture();
+        const component = context.component();
+        fixture.detectChanges();
+        component['switchView']('history');
+        fixture.detectChanges();
+        const selectors = fixture.debugElement.queryAll(By.css('fd-diary-search fd-ui-select'));
+        const period = requiredItem(selectors, 0);
+        const type = requiredItem(selectors, 1);
+        const customDays = 4;
+        period.triggerEventHandler('optionSelected', { value: customDays });
+        fixture.detectChanges();
+        expect(period.injector.get(FdUiSelectComponent).value()).toBeNull();
+        expect(component['searchModel']().dateRange?.end).toEqual(component['today']());
+        period.triggerEventHandler('optionSelected', { value: 0 });
+        expect(component['searchModel']().dateRange).toBeNull();
+        type.triggerEventHandler('optionSelected', { value: 'BREAKFAST' });
+        expect(component['searchModel']().mealTypes).toEqual(['BREAKFAST']);
+        mockDialogRef.afterClosed.mockReturnValueOnce(of(null));
+        type.triggerEventHandler('optionSelected', { value: 'many' });
+        expect(mockFdDialogService.open).toHaveBeenCalledOnce();
+        type.triggerEventHandler('optionSelected', { value: 'all' });
+        expect(component['searchModel']().mealTypes).toEqual([]);
+    });
+
+    it('debounces text, skips repeats and ignores a pending search on return to the day view', () => {
+        const fixture = context.fixture();
+        const component = context.component();
+        fixture.detectChanges();
+        component['switchView']('history');
+        fixture.detectChanges();
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+        const input = fixture.debugElement.query(By.css('fd-diary-search fd-ui-input'));
+        const delay = 250;
+        input.triggerEventHandler('valueChange', 'ri');
+        input.triggerEventHandler('valueChange', 'rice');
+        expect(component['searchModel']().search).not.toBe('rice');
+        vi.advanceTimersByTime(delay);
+        expect(component['searchModel']().search).toBe('rice');
+        const applied = component['searchModel']();
+        input.triggerEventHandler('valueChange', 'rice');
+        vi.advanceTimersByTime(delay);
+        expect(component['searchModel']()).toBe(applied);
+        input.triggerEventHandler('valueChange', null);
+        vi.advanceTimersByTime(delay);
+        expect(component['searchModel']().search).toBe('');
+        input.triggerEventHandler('valueChange', 'ignored');
+        component['switchView']('day');
+        vi.advanceTimersByTime(delay);
+        expect(component['isHistory']()).toBe(false);
+        component['switchView']('history');
+        expect(component['searchModel']().search).toBe('');
+    });
+}
+function registerCalendarTests(context: TestContext): void {
+    it('carries the selected weekday across years and renders both years on a history period', () => {
+        const fixture = context.fixture();
+        fixture.detectChanges();
+        context.component()['selectDay'](new Date('2021-01-05T00:00:00'));
+        fixture.detectChanges();
+        fixture.debugElement.query(By.css('fd-diary-week [icon="chevron_left"]')).triggerEventHandler('click');
+        fixture.detectChanges();
+        expect(context.component()['selectedDate']()).toBe('2020-12-29');
+        const history = TestBed.createComponent(MealListHistoryComponent);
+        history.componentRef.setInput('dateRange', { start: new Date('2020-12-29T00:00:00'), end: new Date('2021-01-05T00:00:00') });
+        expect(history.componentInstance['period']()).toMatch(/2020.*2021/);
+        history.destroy();
+    });
+
+    it('shows lower bounds, sorts newest first and distinguishes absent goals from missing totals', () => {
+        const first = createMockMeal({ date: utcInstant(new Date('2024-03-15T09:00:00').toISOString()) });
+        const second = createMockMeal({ id: entityId<'meal'>('2'), date: utcInstant(new Date('2024-03-15T15:00:00').toISOString()) });
+        const summary = { date: '2024-03-15', totalCalories: 500, mealCount: 2, unknownNutrients: ['caloriesPerBase'] };
+        mockMealService.queryOverview.mockReturnValue(of({ ...createOverview([first, second]), daySummaries: [summary] }));
+        const component = context.component();
+        component['reloadCurrentPage']();
+        TestBed.tick();
+        component['descending'].set(true);
+        expect(component['entries']()).toEqual([second, first]);
+        expect(requiredItem(component['groupedMeals'](), 0).totalCalories).toContain('≥500');
+        const macros = TestBed.createComponent(MealDayMacrosComponent);
+        macros.componentRef.setInput('summary', { ...summary, totalProteins: null, proteinGoal: 50, totalFats: 10, fatGoal: null });
+        expect(macros.componentInstance['nutrients']().map(item => item.percent)).toEqual([0, null]);
+    });
+}
+
+function registerDiaryReturnTests(context: TestContext): void {
+    it('restores scroll for a saved history query and drops the old origin on adding from a day', async () => {
+        context.fixture().destroy();
+        const query = { view: 'history', search: 'rice' };
+        const top = 325;
+        const location = TestBed.inject(Location);
+        vi.spyOn(location, 'getState').mockReturnValue({ diaryQuery: query, diaryScroll: top, retained: true });
+        const replace = vi.spyOn(location, 'replaceState');
+        TestBed.inject(ActivatedRoute).snapshot.queryParams = query;
+        const fixture = TestBed.createComponent(MealListComponent);
+        fixture.componentRef.setInput('view', 'history');
+        fixture.componentRef.setInput('search', 'rice');
+        const viewport = fixture.nativeElement as HTMLElement;
+        viewport.classList.add('fd-root__viewport');
+        const scrollTo = vi.fn();
+        viewport.scrollTo = scrollTo;
+        fixture.detectChanges();
+        TestBed.tick();
+        expect(scrollTo).toHaveBeenCalledWith({ top, behavior: 'instant' });
+        fixture.componentInstance['switchView']('day');
+        expect(fixture.componentInstance['selectedDay']()).toEqual(fixture.componentInstance['today']());
+        await fixture.componentInstance['goToMealAddAsync']();
+        expect(replace).toHaveBeenCalledWith(expect.any(String), '', expect.objectContaining({ retained: true, diaryQuery: undefined }));
+    });
+
+    it('returns to the editor origin from a saved day and accepts an empty browser state', async () => {
+        const location = TestBed.inject(Location);
+        const state = vi.spyOn(location, 'getState').mockReturnValue({ diaryQuery: { view: 'history', search: 'rice' } });
+        const fixture = TestBed.createComponent(MealListComponent);
+        fixture.detectChanges();
+        fixture.componentInstance['switchView']('history');
+        expect(fixture.componentInstance['searchModel']().search).toBe('rice');
+        state.mockReturnValue(null);
+        const replace = vi.spyOn(location, 'replaceState');
+        await fixture.componentInstance['goToMealAddAsync']();
+        expect(replace).toHaveBeenCalledWith(
+            expect.any(String),
+            '',
+            expect.objectContaining({ diaryQuery: expect.objectContaining({ search: 'rice' }) as unknown }),
+        );
+    });
+}
+
+function registerRepeatTests(context: TestContext): void {
+    it('defaults to yesterday, clears a matching target and selects the completed day', async () => {
+        const component = context.component();
+        context.fixture().detectChanges();
+        setPageContainerScrollMock(context.fixture());
+        const day = new Date('2024-03-15T00:00:00');
+        component['selectDay'](day);
+        await component['openRepeatDayAsync'](undefined);
+        expect(mockFdDialogService.open).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({
+                data: expect.objectContaining({ sourceDate: '2024-03-14', targetDate: '2024-03-15' }) as unknown,
+            }),
+        );
+        expect(component['selectedDay']()).toEqual(day);
+        component['switchView']('history');
+        mockDialogRef.afterClosed.mockReturnValueOnce(of({ targetDate: '2024-03-16' }));
+        await component['openRepeatDayAsync'](day);
+        expect(mockFdDialogService.open).toHaveBeenLastCalledWith(
+            expect.anything(),
+            expect.objectContaining({
+                data: expect.objectContaining({ sourceDate: '2024-03-15', targetDate: '' }) as unknown,
+            }),
+        );
+        expect(component['isHistory']()).toBe(false);
+        expect(component['selectedDate']()).toBe('2024-03-16');
+    });
+
+    it('refreshes the zone, seeds the editor and selects the profile date of the saved repeat', async () => {
+        const component = context.component();
+        context.fixture().detectChanges();
+        setPageContainerScrollMock(context.fixture());
+        const timeZoneId = 'Pacific/Kiritimati';
+        profile.set({ timeZoneId });
+        TestBed.tick();
+        expect(mockMealService.queryOverview).toHaveBeenLastCalledWith(
+            1,
+            PAGE_LIMIT,
+            expect.objectContaining({ timeZoneId }),
+            expect.anything(),
+        );
+        await component['goToMealAddAsync']();
+        expect(mockNavigationService.navigateToMealAddAsync).toHaveBeenCalledWith(
+            undefined,
+            expect.objectContaining({ instant: expect.any(Date) as unknown }),
+        );
+        await component['openRepeatDayAsync'](undefined);
+        expect(mockFdDialogService.open).toHaveBeenLastCalledWith(
+            expect.anything(),
+            expect.objectContaining({ data: expect.objectContaining({ timeZoneId }) as unknown }),
+        );
+        const meal = createMockMeal();
+        await component['repeatAsync'](meal);
+        expect(mockMealService.repeat).not.toHaveBeenCalled();
+        mockDialogRef.afterClosed.mockReturnValueOnce(of({ date: utcInstant('2024-03-15T18:00:00Z'), mealType: 'DINNER', servings: 1 }));
+        await component['repeatAsync'](meal);
+        expect(component['selectedDate']()).toBe('2024-03-16');
+        expect(context.fixture().debugElement.injector.get(MealListFacade).repeatedAt()).toBeNull();
+    });
+}
+function registerRepeatTeardownTests(context: TestContext): void {
+    it('abandons both repeat actions if the page closes while loading the dialogs', async () => {
+        const day = context.component()['openRepeatDayAsync'](undefined);
+        const meal = context.component()['repeatAsync'](createMockMeal());
+        context.fixture().destroy();
+        await Promise.all([day, meal]);
+        expect(mockFdDialogService.open).not.toHaveBeenCalled();
+    });
+
+    it('closes pending repeat dialogs when leaving the diary without writing a meal', async () => {
+        const close = vi.fn();
+        const afterClosed = (): Subject<void> => new Subject<void>();
+        mockFdDialogService.open.mockReturnValue({ close, afterClosed });
+        await context.component()['openRepeatDayAsync'](undefined);
+        const pending = context.component()['repeatAsync'](createMockMeal());
+        const both = 2;
+        await vi.waitFor(() => {
+            expect(mockFdDialogService.open).toHaveBeenCalledTimes(both);
+        });
+        context.fixture().destroy();
+        await pending;
+        expect(close).toHaveBeenCalledTimes(both);
+        expect(mockMealService.repeat).not.toHaveBeenCalled();
     });
 }

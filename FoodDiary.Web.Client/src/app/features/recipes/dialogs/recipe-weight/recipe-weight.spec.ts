@@ -60,6 +60,36 @@ function setup(overrides: Partial<Recipe> = {}): {
     return { fixture, component: fixture.debugElement.injector.get(RecipeWeightFacade), recipe, api, close, response };
 }
 
+describe('Recipe weight load and save outcomes', () => {
+    it('clears serving estimates when an updated recipe cannot be loaded', async () => {
+        const { component, fixture, api } = setup();
+        await fixture.whenStable();
+        api.getForEdit.mockReturnValue(throwError(() => new Error('Offline')));
+        component.source.reload();
+        await fixture.whenStable();
+        expect(component.unavailable()).toBe('RECIPE_DETAIL.EDIT_LOAD_ERROR');
+        expect(component.perServing()).toBeNull();
+    });
+    it('offers retry on a transient failure and reports a pending publication after retry', async () => {
+        const { fixture, component, api, close, recipe } = setup();
+        await fixture.whenStable();
+        const toast = TestBed.inject(FdUiToastService);
+        const failed = vi.spyOn(toast, 'error');
+        const saved = vi.spyOn(toast, 'success');
+        api.updateCookedWeight
+            .mockReturnValueOnce(throwError(() => new Error('Offline')))
+            .mockReturnValueOnce(of({ ...recipe, publicationStatus: 'Pending' }));
+        component.grams.set(cookedGrams);
+        component.save();
+        expect(failed).toHaveBeenCalledWith('RECIPE_MANAGE.QUICK_WEIGHT.FAILED');
+        expect(component.stale()).toBe(false);
+        expect(close).not.toHaveBeenCalled();
+        component.save();
+        expect(saved).toHaveBeenCalledWith('RECIPE_MANAGE.QUICK_WEIGHT.PENDING');
+        expect(close).toHaveBeenCalledWith(true);
+    });
+});
+
 describe('RecipeWeightDialogComponent', () => {
     it('loads the editable version, previews one serving and submits once', async () => {
         const { fixture, component, recipe, api, close, response } = setup();

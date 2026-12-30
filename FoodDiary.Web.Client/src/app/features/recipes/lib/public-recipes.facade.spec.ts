@@ -94,6 +94,12 @@ it('loads the complete recipe before opening the quick meal flow', async () => {
     expect(quickMeal.addRecipe).toHaveBeenCalledWith(recipe, chosenServings);
 });
 
+it('does not fetch a private serving draft after the session has ended', async () => {
+    owner.set(null);
+    await expect(facade.addToDiaryAsync(entityId<'recipe'>('signed-out'))).rejects.toThrow('Session required');
+    expect(recipes.getById).not.toHaveBeenCalled();
+});
+
 it('does not open the quick meal flow for an unavailable recipe', async () => {
     recipes.getById.mockReturnValue(of(null));
     await expect(facade.addToDiaryAsync(entityId<'recipe'>('deleted'))).rejects.toThrow('Recipe unavailable');

@@ -60,11 +60,7 @@ function replaceInstructions(imported: StepFormValues[], existing: IngredientFor
         ...step,
         ingredients: step.ingredients.map(item => unmatched.take(item) ?? item),
     }));
-    const first = steps[0];
-    if (first !== undefined) {
-        first.ingredients = [...unmatched.remaining(), ...first.ingredients];
-    }
-    return steps;
+    return steps.map((step, index) => (index === 0 ? { ...step, ingredients: [...unmatched.remaining(), ...step.ingredients] } : step));
 }
 
 function appendIngredients(imported: StepFormValues[], current: StepFormValues[]): StepFormValues[] {
@@ -79,19 +75,14 @@ function ingredientMatcher(existing: IngredientFormValues[]): {
     take: (item: IngredientFormValues) => IngredientFormValues | undefined;
     remaining: () => IngredientFormValues[];
 } {
-    const indices = new Map<string, number[]>();
     const used = new Set<number>();
-    for (let i = existing.length - 1; i >= 0; i--) {
-        const item = existing[i];
-        if (item === undefined) {
-            continue;
-        }
+    const indices = existing.reduceRight((byKey, item, i) => {
         const key =
             item.linkedFrom === undefined ? ingredientKey(item) : textIngredientKey(item.linkedFrom.name, item.linkedFrom.amountText);
-        const positions = indices.get(key) ?? [];
+        const positions = byKey.get(key) ?? [];
         positions.push(i);
-        indices.set(key, positions);
-    }
+        return byKey.set(key, positions);
+    }, new Map<string, number[]>());
     return {
         take: (item): IngredientFormValues | undefined => {
             const index = indices.get(ingredientKey(item))?.pop();

@@ -88,3 +88,26 @@ describe('SeoLandingPageComponent', () => {
         expect(root.querySelector('fd-seo-landing-footer-sections')).toBeTruthy();
     });
 });
+
+it('focuses a generic example button or the example itself when it has no active control', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting(), provideRouter([])] });
+    const fixture = TestBed.createComponent(SeoLandingPageComponent);
+    fixture.componentRef.setInput('seoPage', {
+        baseKey: 'WEIGHT_TRACKER_PAGE',
+        featureKeys: [],
+        stepKeys: [],
+        faqKeys: [],
+        relatedPaths: [],
+    });
+    const example = document.createElement('section');
+    const button = document.createElement('button');
+    example.append(button);
+    const buttonFocus = vi.spyOn(button, 'focus');
+    const exampleFocus = vi.spyOn(example, 'focus');
+    example.scrollIntoView = vi.fn();
+    fixture.componentInstance['showExample'](example);
+    expect(buttonFocus).toHaveBeenCalledWith({ preventScroll: true });
+    button.disabled = true;
+    fixture.componentInstance['showExample'](example);
+    expect(exampleFocus).toHaveBeenCalledWith({ preventScroll: true });
+});

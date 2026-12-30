@@ -256,3 +256,12 @@ function bundleUrl(bundle: string): string {
 function translationStateKey(bundle: string): StateKey<Record<string, unknown>> {
     return makeStateKey<Record<string, unknown>>(`fd-i18n:${LANGUAGE}:${bundle}`);
 }
+
+it('retains browser-side translations when server-only cleanup is requested', () => {
+    const { loader, transferState, httpMock } = setup('/about');
+    const key = translationStateKey('app');
+    transferState.set(key, { APP: true });
+    loader.discardServerApplicationTranslations(LANGUAGE);
+    expect(transferState.get(key, {})).toEqual({ APP: true });
+    httpMock.verify();
+});

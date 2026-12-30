@@ -1346,6 +1346,57 @@ describe('Product editor rendered source prefill', () => {
     });
 });
 
+describe('Product editor guards', () => {
+    it('rejects attempts to overwrite a locked product from catalog controls', async () => {
+        const { fixture, component, dialogService, externalFoodFacade } = await setupComponentAsync();
+        fixture.componentRef.setInput('product', { ...PRODUCT, usageCount: 1 });
+        fixture.detectChanges();
+        const original = { ...productValues(component) };
+        component['openBarcodeScanner']();
+        component['lookupBarcode'](OFF_PRODUCT.barcode);
+        component['resetMeasurementBasis'](MeasurementUnit.PCS);
+        component['applyPreset'](PORTION_AMOUNT);
+        component['onNameSuggestionSelected'](USDA_SUGGESTION);
+        TestBed.tick();
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(externalFoodFacade.searchByBarcode).not.toHaveBeenCalled();
+        expect(productValues(component)).toEqual(original);
+    });
+    it('ignores a copy command while creating a new product', async () => {
+        const { component, navigationService } = await setupComponentAsync();
+        await component['copyProductAsync']();
+        expect(navigationService.navigateToProductAddAsync).not.toHaveBeenCalled();
+    });
+    it('keeps the selected gallery instead of importing a suggested image', async () => {
+        const { component } = await setupComponentAsync();
+        const cover = imageSelection('/local.jpg', 'local');
+        patchProductForm(component, { images: [cover], imageUrl: cover });
+        component['onNameSuggestionSelected']({ ...OFF_PRODUCT, source: 'openFoodFacts', imageUrl: '/source.jpg' });
+        expect(productValues(component)).toMatchObject({ images: [cover], imageUrl: cover });
+    });
+    it('does not reuse provider details after detaching the selected source', async () => {
+        const { component, externalFoodFacade } = await setupComponentAsync();
+        const detail = new Subject<UsdaFoodDetail | null>();
+        externalFoodFacade.getUsdaFoodDetail.mockReturnValue(detail);
+        component['onNameSuggestionSelected'](USDA_SUGGESTION);
+        TestBed.tick();
+        patchProductForm(component, { usdaFdcId: null, name: 'Local' });
+        detail.next(createUsdaFoodDetail(USDA_FDC_ID, 'Stale'));
+        expect(productValues(component).name).toBe('Local');
+    });
+    it('preserves an existing import if the same barcode is searched again', async () => {
+        const { component, externalFoodFacade } = await setupComponentAsync();
+        externalFoodFacade.searchByBarcode.mockReturnValue(of(OFF_PRODUCT));
+        component['lookupBarcode'](OFF_PRODUCT.barcode);
+        TestBed.tick();
+        const existing = { ...productValues(component) };
+        component['lookupBarcode'](OFF_PRODUCT.barcode);
+        TestBed.tick();
+        expect(externalFoodFacade.searchByBarcode).toHaveBeenCalledTimes(2);
+        expect(productValues(component)).toEqual(existing);
+    });
+});
+
 describe('Product editor draft creation and restricted edits', () => {
     it.each([true, false])('prepares a private unsaved copy without links, source owned=%s', async owned => {
         const { fixture, component, productManageFacade } = await setupComponentAsync();

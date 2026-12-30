@@ -424,3 +424,18 @@ function setupRouting(deferBlockBehavior = DeferBlockBehavior.Manual): RoutingFi
 
     return { auth, authDialog, navigation, recovery, localization, privacy };
 }
+
+it('opens the Russian recipe catalog as a guest and loads localized translations', async () => {
+    const { localization, navigation } = setupRouting();
+    const http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/ru/explore');
+    const response = await vi.waitFor(() => http.expectOne(request => request.url === `${environment.apiUrls.recipes}/public`));
+    response.flush({ data: [], page: 1, limit: 20, totalItems: 0, totalPages: 0 } satisfies PublicRecipeHttpResponsePagedHttpResponse);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(renderedRoute(harness).querySelector('h1')?.textContent.trim()).toBe('PUBLIC_RECIPES.CATALOG');
+    expect(localization.applyLanguagePreferenceAsync).toHaveBeenCalledWith('ru');
+    expect(navigation.navigateToAuthAsync).not.toHaveBeenCalled();
+    http.verify();
+});

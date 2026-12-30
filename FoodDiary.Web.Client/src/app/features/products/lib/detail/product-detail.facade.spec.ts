@@ -200,6 +200,13 @@ describe('ProductDetailFacade duplicate', () => {
         expect(facade.isDuplicateInProgress()).toBe(true);
     });
 
+    it('keeps the details open when the requested copy is no longer available', () => {
+        productService.getById.mockReturnValueOnce(of(null));
+        facade.duplicate(createProduct());
+        expect(dialogRef.close).not.toHaveBeenCalled();
+        expect(facade.isDuplicateInProgress()).toBe(false);
+    });
+
     it('releases duplicate loading state when duplicate request fails', () => {
         productService.getById.mockReturnValueOnce(throwError(() => new Error('Duplicate failed')));
 

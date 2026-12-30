@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 138,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 303,
+    "componentsWithoutDirectSpecs": 301,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -1422,7 +1422,7 @@
       "feature": "meal-plans",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.spec.ts"
     },
     {
       "class": "PlanShoppingDialogComponent",
@@ -7286,17 +7286,6 @@
       "specPath": null
     },
     {
-      "class": "PlanRecipePickerComponent",
-      "selector": "fd-plan-recipe-picker",
-      "feature": "meal-plans",
-      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.html",
-      "stylePaths": [],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "PlanTotalsComponent",
       "selector": "fd-plan-totals",
       "feature": "meal-plans",
@@ -8763,19 +8752,6 @@
           "type": "PersonalReminderChange"
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "PrivacyAssistantLinkComponent",
-      "selector": "fd-privacy-assistant-link",
-      "feature": "profile",
-      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
       "specPath": null
     },
     {

@@ -45,8 +45,9 @@ export function parseRecipeImportDraft(input: RecipeImportDraftInput): RecipeImp
         return null;
     }
 
-    const hasTitle = lines[0] !== undefined && importHeading(lines[0], input.ingredientsLabel) === undefined;
-    const name = hasTitle ? (lines[0] ?? '') : '';
+    const first = lines[0];
+    const hasTitle = first !== undefined && importHeading(first, input.ingredientsLabel) === undefined;
+    const name = hasTitle ? first : '';
     const sections = splitImportSections(hasTitle ? lines.slice(1) : lines, input.ingredientsLabel);
     return buildParsedDraft(input, sections, name);
 }

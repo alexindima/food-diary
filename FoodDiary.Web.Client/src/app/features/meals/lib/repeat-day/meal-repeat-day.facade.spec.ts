@@ -12,11 +12,12 @@ import {
     mealItemFromStored,
     type MealOverview,
 } from '../../../../shared/models/meal.data';
+import { RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealService } from '../../api/meal.service';
 import { MealRepeatDayFacade } from './meal-repeat-day.facade';
-import { matchTargetMeals } from './meal-repeat-day.preview';
+import { DAY_REPEAT_LIMIT, matchTargetMeals } from './meal-repeat-day.preview';
 import type { MealRepeatDayReceipt, MealRepeatDayRequest } from './meal-repeat-day.types';
 import { MealRepeatDayUndoService } from './meal-repeat-day-undo.service';
 
@@ -67,6 +68,7 @@ function day(date: string, meals: Meal[]): MealOverview {
 function setup(
     source: Meal[],
     target: Meal[] = [],
+    calendar = dates,
 ): {
     model: MealRepeatDayFacade;
     queryOverview: Mock<(page: number, limit: number, filters: { diaryDate: string }) => Observable<MealOverview>>;
@@ -76,7 +78,7 @@ function setup(
     offer: Mock;
 } {
     const queryOverview = vi.fn((_page: number, _limit: number, filters: { diaryDate: string }): Observable<MealOverview> =>
-        of(day(filters.diaryDate, filters.diaryDate === dates.sourceDate ? source : target)),
+        of(day(filters.diaryDate, filters.diaryDate === calendar.sourceDate ? source : target)),
     );
     const repeatDay = vi.fn((_request: MealRepeatDayRequest, _key: string): Observable<MealRepeatDayReceipt> => of(receipt));
     const close = vi.fn(),
@@ -88,7 +90,7 @@ function setup(
             MealRepeatDayFacade,
             { provide: MealService, useValue: { queryOverview, repeatDay } },
             { provide: MealRepeatDayUndoService, useValue: { offer } },
-            { provide: FD_UI_DIALOG_DATA, useValue: dates },
+            { provide: FD_UI_DIALOG_DATA, useValue: calendar },
             { provide: FdUiDialogRef, useValue: { close, acquireDismissalLock: (): Mock => unlock } },
         ],
     });
@@ -96,6 +98,29 @@ function setup(
 }
 
 describe('MealRepeatDayFacade', () => {
+    it('blocks a copied local time in the target daylight saving gap until the meal is deselected', () => {
+        const calendar = { sourceDate: '2026-03-07', targetDate: '2026-03-08', today: '2026-03-08', timeZoneId: 'America/New_York' };
+        const early = { ...entry('early'), date: utcInstant('2026-03-07T07:30:00Z') };
+        const late = { ...entry('late'), date: utcInstant('2026-03-07T17:00:00Z') };
+        const { model, repeatDay } = setup([early, late], [], calendar);
+        expect(model.errorKey()).toContain('INVALID_TIME');
+        model.save();
+        expect(repeatDay).not.toHaveBeenCalled();
+        model.toggle(early.id);
+        expect(model.errorKey()).toBeNull();
+        expect(model.canSave()).toBe(true);
+    });
+    it('allows a large day only after the selection fits the per-request limit', () => {
+        const meals = Array.from({ length: DAY_REPEAT_LIMIT + 1 }, (_, index) => entry(String(index)));
+        const { model } = setup(meals);
+        expect(model.summary().count).toBe(0);
+        model.toggleAll();
+        expect(model.errorKey()).toBe('MEAL_LIST.REPEAT_DAY.LIMIT');
+        expect(model.canSave()).toBe(false);
+        model.toggle('0');
+        expect(model.summary().count).toBe(DAY_REPEAT_LIMIT);
+        expect(model.canSave()).toBe(true);
+    });
     it('reads unfiltered profile dates and scales item amounts and known nutrients', () => {
         const meal = entry('lunch');
         const { model, queryOverview } = setup([{ ...meal, unknownNutrients: ['fiberPerBase'] }]);
@@ -143,7 +168,92 @@ describe('MealRepeatDayFacade', () => {
         expect(offer).toHaveBeenCalledWith(receipt);
     });
 });
+describe('Meal repeat previews', () => {
+    it('recognizes reordered recipes and removed sources while scaling portions and keeping missing calories unknown', () => {
+        const meal = entry('stored', 'legacy', []);
+        const recipe = {
+            id: entityId<'recipe'>('soup'),
+            name: 'Soup',
+            servings: 1,
+            visibility: RecipeVisibility.Private,
+            createdAt: meal.date,
+            usageCount: 0,
+            isOwnedByCurrentUser: true,
+            isNutritionAutoCalculated: true,
+            steps: [],
+        };
+        const soup = mealItemFromStored({ mealId: meal.id, id: entityId<'meal-item'>('first') }, 1, { product: null, recipe });
+        const removed = mealItemFromStored({ mealId: meal.id, id: entityId<'meal-item'>('old') }, 1, { product: null, recipe: null });
+        const source = { ...meal, items: [soup, removed], unknownNutrients: ['caloriesPerBase'] };
+        const prior = { ...entry('target', 'Other'), items: [removed, soup] };
+        const { model } = setup([source], [prior]);
+        expect(model.rows()[0]).toMatchObject({
+            match: 'duplicate',
+            typeKey: 'MEAL_TYPES.OTHER',
+            calories: null,
+            parts: [{ name: 'Soup', unit: 'MEAL_DETAIL.SERVINGS_ONE' }, { name: 'MEAL_DETAIL.SUMMARY.UNKNOWN_ITEM' }],
+        });
+        model.changeServings(meal.id, 1);
+        expect(model.rows()[0]).toMatchObject({ match: 'occupied', parts: [{ amount: 1.25 }, { amount: 1.25 }] });
+    });
+    it('shows the manual label for empty meals and the original AI unit and photo for recognized foods', () => {
+        const item = {
+            id: 'tea',
+            sessionId: 's',
+            nameEn: 'Tea',
+            amount: 2,
+            unit: 'cups',
+            calories: 0,
+            proteins: 0,
+            fats: 0,
+            carbs: 0,
+            fiber: 0,
+            alcohol: 0,
+        };
+        const ai = {
+            ...entry('ai', 'Lunch', []),
+            aiSessions: [{ id: 's', mealId: 'ai', imageUrl: 'assets/tea.jpg', recognizedAtUtc: '', items: [item] }],
+        };
+        const { model } = setup([entry('manual', 'Dinner', []), ai]);
+        expect(model.rows()).toMatchObject([
+            { description: 'MEAL_LIST.REPEAT_DAY.MANUAL' },
+            { imageUrl: 'assets/tea.jpg', parts: [{ amount: 2, unit: 'cups' }] },
+        ]);
+    });
+    it('leaves the unit blank if the source has no label or translated unit', () => {
+        const rice = {
+            id: 'rice',
+            sessionId: 's',
+            nameEn: 'Rice',
+            amount: 1,
+            unit: 'cups',
+            calories: 0,
+            proteins: 0,
+            fats: 0,
+            carbs: 0,
+            fiber: 0,
+            alcohol: 0,
+        };
+        Reflect.deleteProperty(rice, 'unit');
+        const { model } = setup([
+            { ...entry('rice', 'Lunch', []), aiSessions: [{ id: 's', mealId: 'rice', recognizedAtUtc: '', items: [rice] }] },
+        ]);
+        expect(model.rows()[0]?.parts).toEqual([{ name: 'Rice', amount: 1, unit: '' }]);
+    });
+});
 describe('Meal repeat conflicts', () => {
+    it('does not close or offer undo if a source loses its revision after preview and the server rejects it', () => {
+        const source = entry('lunch');
+        const { model, repeatDay, close, offer } = setup([source]);
+        expect(model.canSave()).toBe(true);
+        source.revision = null;
+        repeatDay.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409 })));
+        model.save();
+        expect(repeatDay.mock.calls[0]?.[0].items[0]).toMatchObject({ mealId: source.id, expectedRevision: '' });
+        expect(model.canRetry()).toBe(true);
+        expect(close).not.toHaveBeenCalled();
+        expect(offer).not.toHaveBeenCalled();
+    });
     it('checks scaled AI amounts, ignores rejected labels and distinguishes manual totals', () => {
         const ai = (amount: number): MealAiItem => ({
             id: 'i',
@@ -169,6 +279,8 @@ describe('Meal repeat conflicts', () => {
         expect(matchTargetMeals([manual])({ ...manual, totalCarbs: 0 }, 1)).toBe('occupied');
         expect(matchTargetMeals([manual])(manual, 1)).toBe('duplicate');
     });
+});
+describe('Meal repeat request lifetime', () => {
     it('cancels pending previews and clears earlier data on invalid dates', () => {
         const { model, queryOverview } = setup([entry('lunch')]);
         const delayed = new Subject<MealOverview>();
@@ -189,10 +301,14 @@ describe('Meal repeat conflicts', () => {
         expect(model.canSave()).toBe(false);
     });
     it('locks pending changes, reuses the same operation after a lost response, and requires fresh data after a conflict', () => {
-        const { model, repeatDay, close, unlock } = setup([entry('a')]);
+        const { model, repeatDay, close, unlock, queryOverview } = setup([entry('a')]);
         const pending = new Subject<MealRepeatDayReceipt>();
         repeatDay.mockReturnValueOnce(pending).mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409 })));
         model.save();
+        model.setDates('2026-05-02', dates.targetDate);
+        model.retry();
+        expect(model.sourceDate()).toBe(dates.sourceDate);
+        expect(queryOverview).toHaveBeenCalledTimes(2);
         model.toggle('a');
         model.save();
         expect(repeatDay).toHaveBeenCalledOnce();

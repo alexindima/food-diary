@@ -64,6 +64,50 @@ function click(host: HTMLElement, selector: string): void {
     control.click();
 }
 
+describe('Imported ingredient selection', () => {
+    it('allows a name-only draft without instructions', () => {
+        TestBed.configureTestingModule({
+            providers: [
+                provideTranslateTesting(),
+                { provide: FD_UI_DIALOG_DATA, useValue: { draft: { name: 'Cake' } } },
+                { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
+            ],
+        });
+        const preview = TestBed.createComponent(RecipeImportPreviewComponent).componentInstance;
+        expect(preview['ingredients']()).toEqual([]);
+        expect(preview['instructions']()).toEqual([]);
+    });
+
+    it('leaves the draft intact on cancellation and only links the selected ingredient', async () => {
+        const salt = createRecipeIngredientValue({ textName: 'Salt' });
+        const sauce = createRecipeIngredientValue({ nestedRecipeId: 'sauce', amount: 1 });
+        const rice = createRecipeIngredientValue({ textName: 'Rice', amountText: '150 g' });
+        const steps = [{ ...createRecipeStepValue(), ingredients: [salt, sauce, rice] }];
+        const open = vi
+            .fn()
+            .mockReturnValueOnce({ afterClosed: () => of(null) })
+            .mockReturnValueOnce({
+                afterClosed: () => of({ type: 'Product', product: { id: 'rice', name: 'Rice', baseUnit: MeasurementUnit.G } }),
+            });
+        TestBed.configureTestingModule({
+            providers: [
+                provideTranslateTesting(),
+                { provide: FD_UI_DIALOG_DATA, useValue: { draft: { steps } } },
+                { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
+                { provide: FdUiDialogService, useValue: { open } },
+            ],
+        });
+        const preview = TestBed.createComponent(RecipeImportPreviewComponent).componentInstance;
+        await preview['linkProductAsync'](salt);
+        expect(open).not.toHaveBeenCalled();
+        expect(preview['ingredients']()[1]?.unitKey).toBe('RECIPE_MANAGE.STEP_SERVINGS_UNIT');
+        await preview['linkProductAsync'](rice);
+        expect(preview['steps']()).toEqual(steps);
+        await preview['linkProductAsync'](rice);
+        expect(preview['steps']()[0]?.ingredients).toMatchObject([salt, sauce, { productId: 'rice', amount: QUANTITY }]);
+    });
+});
+
 describe('RecipeImportPreviewComponent', () => {
     it('warns about replacing steps and allows cancel without returning a patch', () => {
         const { host, close } = setup(MeasurementUnit.G);

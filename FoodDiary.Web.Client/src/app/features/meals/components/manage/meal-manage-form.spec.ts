@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { firstValueFrom, of, Subject } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
@@ -28,7 +28,11 @@ import {
 } from '../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { productQuantityFromStored, recipeServingsFromStored } from '../../../../shared/models/semantics/meal-quantity';
+import {
+    MAXIMUM_CONSUMED_QUANTITY,
+    productQuantityFromStored,
+    recipeServingsFromStored,
+} from '../../../../shared/models/semantics/meal-quantity';
 import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent.facade';
 import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
 import { DAILY_NUTRITION } from '../../../statistics/contracts/daily-nutrition';
@@ -96,6 +100,32 @@ type MealManageFormSetup = {
 };
 
 describe('MealManageFormComponent input behavior', () => {
+    it('keeps the edited time and chosen type when the launch date changes', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const date = component['mealFormModel']().date;
+        fixture.debugElement.query(By.css('.meal-manage__type')).triggerEventHandler('selectedValueChange', 'DINNER');
+        const time = component['mealSignalForm'].time();
+        time.value.set('08:30');
+        time.markAsDirty();
+        fixture.componentRef.setInput('initialDate', '2028-02-01');
+        fixture.detectChanges();
+        expect(component['mealFormModel']()).toMatchObject({ date, time: '08:30', mealType: 'DINNER' });
+        expect(component['mealSignalForm'].mealType().dirty()).toBe(true);
+    });
+
+    it('keeps the item editor usable when the localized recent products request fails', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        await fixture.whenStable();
+        const recent = vi.mocked(TestBed.inject(RECENT_PRODUCTS));
+        recent.mockClear().mockReturnValueOnce(throwError(() => new Error('Network error')));
+        await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(recent).toHaveBeenCalledOnce();
+        expect(component['recentProducts']()).toEqual([]);
+        expect(component['globalError']()).toBeNull();
+    });
+
     it('should repopulate form when meal with the same id is refreshed', async () => {
         const { component, fixture, mealManageFacade } = await setupComponentAsync();
         mealManageFacade.buildNutritionSummaryStateFromValues
@@ -597,6 +627,57 @@ describe('MealManageFormComponent create retry identity', () => {
     });
 });
 
+describe('Meal editor item changes', () => {
+    it('appends a second recent product and only applies valid quantity changes to the current row', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const section = fixture.debugElement.query(By.directive(MealItemsSectionComponent)).injector.get(MealItemsSectionComponent);
+        const apple = { ...createEmptyProductSnapshot(), id: entityId<'product'>('apple'), name: 'Apple' };
+        const pear = { ...apple, id: entityId<'product'>('pear'), name: 'Pear' };
+        section.addRecent.emit(apple);
+        section.addRecent.emit(pear);
+        expect(component['items']).toMatchObject([{ product: apple }, { product: pear }]);
+        const item = requiredItem(component['items'], 0);
+        for (const amount of [0, Number.NaN, MAXIMUM_CONSUMED_QUANTITY + 1]) {
+            section.amountChange.emit({ item, amount });
+            expect(requiredItem(component['items'], 0)).toBe(item);
+        }
+        component['mealSignalForm'].items().reset();
+        section.amountChange.emit({ item, amount: PRODUCT_AMOUNT });
+        section.amountChange.emit({ item, amount: PRODUCT_AMOUNT + 1 });
+        expect(component['items']).toMatchObject([{ product: apple, amount: PRODUCT_AMOUNT }, { product: pear }]);
+        expect(component['mealSignalForm'].items().dirty()).toBe(true);
+    });
+
+    it.each([true, false])('restores a removed recipe without losing another portion edit (edited %s)', async edited => {
+        const { component, fixture } = await setupComponentAsync();
+        const section = fixture.debugElement.query(By.directive(MealItemsSectionComponent)).injector.get(MealItemsSectionComponent);
+        const recipe = createRecipeEditorItem(createEmptyRecipeSnapshot(), PRODUCT_AMOUNT);
+        const apple = createCommentTestItem();
+        component['mealFormModel'].update(model => ({ ...model, items: [recipe, apple] }));
+        const items = component['mealSignalForm'].items();
+        items.reset();
+        section.removeItem.emit(recipe);
+        if (edited) {
+            section.amountChange.emit({ item: apple, amount: PRODUCT_AMOUNT + 1 });
+        }
+        section.restoreItem.emit({ item: recipe, index: 0 });
+        expect(component['items']).toEqual([recipe, { ...apple, amount: edited ? PRODUCT_AMOUNT + 1 : PRODUCT_AMOUNT }]);
+        expect(items.dirty()).toBe(edited);
+    });
+
+    it('rejects duplicate and incomplete undo requests', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const section = fixture.debugElement.query(By.directive(MealItemsSectionComponent)).injector.get(MealItemsSectionComponent);
+        const apple = createCommentTestItem();
+        component['mealFormModel'].update(model => ({ ...model, items: [apple] }));
+        section.restoreItem.emit({ item: apple, index: 0 });
+        const recipe = createRecipeEditorItem(createEmptyRecipeSnapshot(), PRODUCT_AMOUNT);
+        section.restoreItem.emit({ item: { ...recipe, amount: null }, index: 0 });
+        expect(component['items']).toEqual([apple]);
+        expect(component['mealSignalForm'].items().dirty()).toBe(false);
+    });
+});
+
 describe('MealManageFormComponent item and AI behavior', () => {
     it('should open manual item dialog for a reusable empty item', async () => {
         const { component } = await setupComponentAsync();
@@ -664,6 +745,18 @@ describe('MealManageFormComponent item and AI behavior', () => {
 });
 
 describe('MealManageFormComponent nutrition and satiety behavior', () => {
+    it('keeps automatic mode pristine when reselected and reports a cleared manual macro after editing', async () => {
+        const { component } = await setupComponentAsync();
+        component['onNutritionModeChange']('auto');
+        expect(component['mealSignalForm'].isNutritionAutoCalculated().dirty()).toBe(false);
+        setValidManualMeal(component);
+        const proteins = component['mealSignalForm'].manualProteins();
+        proteins.value.set(null);
+        expect(component['macrosError']()).toBeNull();
+        proteins.markAsDirty();
+        expect(component['macrosError']()).toBe('MEAL_MANAGE.INCOMPLETE_MANUAL');
+    });
+
     it('should switch to manual nutrition and populate manual values from current totals', async () => {
         const { component, mealManageFacade } = await setupComponentAsync();
         mealManageFacade.buildNutritionSummaryStateFromValues.mockReturnValue(createNutritionSummaryStateWithCalories(TOTAL_CALORIES));
@@ -2027,6 +2120,19 @@ describe('Meal editor rendered nutrition modes', () => {
 });
 
 describe('Meal editor entry and exit', () => {
+    it('rejects a spring-forward gap in the profile zone before converting or saving a meal', async () => {
+        const { component, mealManageFacade } = await setupComponentAsync(undefined, {
+            profileZone: 'Europe/Berlin',
+            picker: new Subject<MealItemFormValues | null>(),
+        });
+        setValidManualMeal(component);
+        component['mealFormModel'].update(model => ({ ...model, date: '2026-03-29', time: '02:30' }));
+        expect(component['mealSignalForm'].time().errors()).toContainEqual(expect.objectContaining({ kind: 'nonexistentLocalTime' }));
+        expect(() => component['buildDateTime']()).toThrow('Invalid profile time');
+        await component['onSubmitAsync']();
+        expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
+    });
+
     it('uses the profile date, meal type and clock for entry and edits', async () => {
         const instant = new Date('2026-12-31T19:30:00.000Z');
         const { component, fixture } = await setupComponentAsync(undefined, {
@@ -2107,6 +2213,20 @@ describe('Meal editor draft ownership', () => {
 });
 
 describe('Meal editor navigation after persistence', () => {
+    it('returns to the saved day in the profile zone when a change crosses midnight', async () => {
+        const { component, fixture, mealManageFacade } = await setupComponentAsync(undefined, {
+            initialInstant: new Date('2026-05-01T01:00:00Z'),
+            day: '2026-05-01',
+            profileZone: 'Pacific/Kiritimati',
+            picker: new Subject<MealItemFormValues | null>(),
+        });
+        renderRecognizedMeal(fixture);
+        component['mealFormModel'].update(model => ({ ...model, date: '2026-05-02', time: '09:00' }));
+        mealManageFacade.submitMealAsync.mockResolvedValueOnce(createMeal({ date: utcInstant('2026-05-01T19:00:00Z') }));
+        await component['onSubmitAsync']();
+        expect(mealManageFacade.showSuccessToastAndRedirectAsync).toHaveBeenCalledWith(false, new Date('2026-05-02T00:00'));
+    });
+
     it.each(['cancel', 'error'])('only retries navigation after a committed save and router %s', async reason => {
         const { component, fixture, mealManageFacade, navigationService } = await setupComponentAsync();
         renderRecognizedMeal(fixture);
@@ -2121,7 +2241,11 @@ describe('Meal editor navigation after persistence', () => {
         expect(component['savedWithoutRedirect']()).toBe(true);
         expect(component['globalError']()).toBeNull();
         await component['onSubmitAsync']();
+        if (reason === 'error') {
+            navigationService.navigateToMealListAsync.mockRejectedValueOnce(new Error('Router unavailable'));
+        }
         await component['retryNavigationAsync']();
+        expect(component['savedWithoutRedirect']()).toBe(true);
         expect(mealManageFacade.submitMealAsync).toHaveBeenCalledOnce();
         expect(navigationService.navigateToMealListAsync).toHaveBeenCalledOnce();
     });

@@ -47,6 +47,14 @@ describe('ProductNameSearchFacade catalogue', () => {
         expect(productService.query).toHaveBeenCalledTimes(1);
     });
 });
+it('does not suggest a duplicate from a partial catalog match', async () => {
+    productService.query.mockReturnValue(of({ data: [{ name: 'Apple pie' }] }));
+    facade.bindProduct(signal(null), signal('Apple'));
+    await settleSearchAsync();
+    expect(productService.query).toHaveBeenCalledOnce();
+    expect(facade.match()).toBeNull();
+});
+
 describe('ProductNameSearchFacade search', () => {
     it('clears options and skips API request when query is shorter than the minimum length', async () => {
         facade.search('ap');

@@ -66,6 +66,24 @@ function productDay(): { product: MealPlanProduct; plan: MealPlan; entry: MealPl
     return { product, plan, entry, date };
 }
 
+describe('MealPlanDetailDaysComponent product comparisons', () => {
+    it.each(['matching', 'amount', 'unit'])('compares %s portions even if calories are unavailable', difference => {
+        const { product, plan, entry, date } = productDay();
+        const scheduled = { ...plan, days: plan.days.map(day => ({ ...day, products: [{ ...product, calories: null }] })) };
+        const logged = {
+            ...entry,
+            caloriesPerBase: null,
+            amount: difference === 'amount' ? entry.amount : product.amount,
+            unit: difference === 'unit' ? entry.unit : product.unit,
+        };
+        const fixture = createComponent([]);
+        fixture.componentRef.setInput('selected', requiredItem(menuDays(scheduled, date, 'en', [logged]), 0));
+        fixture.detectChanges();
+        const comparison = getElement(fixture).querySelector('.comparison:not([hidden])');
+        expect(comparison !== null).toBe(difference !== 'matching');
+    });
+});
+
 describe('MealPlanDetailDaysComponent products', () => {
     it('offers a product draft action with the original quantity on a day without a recipe', () => {
         const { product } = productDay();

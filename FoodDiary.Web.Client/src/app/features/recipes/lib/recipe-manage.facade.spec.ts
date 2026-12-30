@@ -244,6 +244,21 @@ describe('RecipeManageFacade submit', () => {
     });
 });
 
+it('never interprets nested servings as grams, and uses the default portion for unquantified text', () => {
+    const patchValue = vi.fn();
+    const product = createNutritionProduct();
+    facade.applyItemSelection(
+        { patchValue },
+        { type: 'Product', product },
+        createRecipeIngredientValue({ nestedRecipeId: 'dish', amount: 1 }),
+    );
+    expect(patchValue).toHaveBeenCalledWith(expect.objectContaining({ amount: null }));
+    facade.applyItemSelection({ patchValue }, { type: 'Product', product }, createRecipeIngredientValue({ textName: 'Salt' }));
+    expect(patchValue).toHaveBeenLastCalledWith(
+        expect.objectContaining({ amount: product.defaultPortionAmount, linkedFrom: { name: 'Salt', amountText: null } }),
+    );
+});
+
 describe('RecipeManageFacade selection', () => {
     it('opens item selection dialog and normalizes undefined dialog result to null', async () => {
         const afterClosed = of(void 0);

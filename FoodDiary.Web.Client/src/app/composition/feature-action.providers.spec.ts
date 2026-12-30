@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,11 +8,18 @@ import { DietologistService } from '../features/dietologist/api/dietologist.serv
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../features/dietologist/contracts/relationship-actions';
 import { GoalsService } from '../features/goals/api/goals.service';
 import { CALORIE_GOAL_ACTIONS } from '../features/goals/contracts/calorie-goal-actions';
+import { NUTRITION_GOAL_LOOKUP } from '../features/goals/contracts/nutrition-goal-lookup';
 import { HydrationService } from '../features/hydration/api/hydration.service';
 import { HYDRATION_ACTIONS } from '../features/hydration/contracts/hydration-actions';
 import { FavoriteMealService } from '../features/meals/api/favorite-meal.service';
 import { MealService } from '../features/meals/api/meal.service';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../features/meals/contracts/meal-actions';
+import { NutritionAssistantService } from '../features/nutrition-assistant/api/nutrition-assistant.service';
+import {
+    ASSISTANT_AVAILABLE,
+    ASSISTANT_FEATURE,
+    READ_ASSISTANT_CONSENT,
+} from '../features/nutrition-assistant/contracts/assistant-availability';
 import { PremiumBillingService } from '../features/premium/api/premium-billing.service';
 import { ProductService } from '../features/products/api/product.service';
 import { RECENT_PRODUCTS } from '../features/products/contracts/product-lookup';
@@ -21,6 +29,7 @@ import { DAILY_NUTRITION } from '../features/statistics/contracts/daily-nutritio
 import { DailyNutritionService } from '../features/statistics/lib/daily-nutrition.service';
 import { UsdaService } from '../features/usda/api/usda.service';
 import { USDA_PRODUCT_LINK } from '../features/usda/contracts/usda-product-link';
+import { FeatureAccessService } from '../shared/api/feature-access.service';
 import { READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import { calendarDate, utcInstant } from '../shared/models/semantics/date-value';
 import { entityId } from '../shared/models/semantics/entity-id';
@@ -116,6 +125,41 @@ describe('Lazy capability composition', () => {
         const entryId = entityId<'hydration-entry'>('hydration-to-undo');
         await firstValueFrom(TestBed.inject(HYDRATION_ACTIONS).deleteEntry(entryId));
         expect(hydrationOwner.deleteEntry).toHaveBeenCalledExactlyOnceWith(entryId);
+    });
+});
+
+describe('Assistant availability and nutrition goals', () => {
+    beforeEach(() => {
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS] });
+    });
+
+    it('tracks assistant availability as feature access changes', () => {
+        const access = signal(false);
+        const enabled = vi.fn(() => access);
+        TestBed.overrideProvider(FeatureAccessService, { useValue: { enabled } });
+        const available = TestBed.inject(ASSISTANT_AVAILABLE);
+        expect(enabled).toHaveBeenCalledExactlyOnceWith(ASSISTANT_FEATURE);
+        expect(available()).toBe(false);
+        access.set(true);
+        expect(available()).toBe(true);
+    });
+
+    it('loads goals and assistant consent independently only when subscribed', async () => {
+        const goals = { dailyCalorieTarget: 2100 };
+        const consent = { accepted: false, revision: 3 };
+        const getGoals = vi.fn(() => of(goals));
+        const readConsent = vi.fn(() => of(consent));
+        TestBed.overrideProvider(GoalsService, { useValue: { getGoals } });
+        TestBed.overrideProvider(NutritionAssistantService, { useValue: { readConsent } });
+
+        const target = TestBed.inject(NUTRITION_GOAL_LOOKUP)();
+        const permission = TestBed.inject(READ_ASSISTANT_CONSENT)();
+        expect(getGoals).not.toHaveBeenCalled();
+        expect(await firstValueFrom(target)).toEqual(goals);
+        expect(readConsent).not.toHaveBeenCalled();
+        expect(await firstValueFrom(permission)).toEqual(consent);
+        expect(getGoals).toHaveBeenCalledOnce();
+        expect(readConsent).toHaveBeenCalledOnce();
     });
 });
 

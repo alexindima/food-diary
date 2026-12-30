@@ -57,3 +57,15 @@ describe('PublicAuthNavigationService', () => {
         expect(router.navigate).not.toHaveBeenCalled();
     });
 });
+
+it('rejects a delayed dialog after leaving the source page', async () => {
+    const { service, router, openAsync } = setup('/pricing');
+    openAsync.mockImplementationOnce(({ canOpen }: { canOpen: () => boolean }) => {
+        expect(canOpen()).toBe(true);
+        router.url = '/explore';
+        expect(canOpen()).toBe(false);
+        return null;
+    });
+    await expect(service.navigateAsync('login')).resolves.toBe(false);
+    expect(openAsync).toHaveBeenCalledOnce();
+});

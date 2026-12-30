@@ -280,13 +280,13 @@ export class RecipePlanFacade {
         const signature = JSON.stringify([plan?.id, this.name().trim(), change]);
         if (this.pending?.signature !== signature) {
             const key = crypto.randomUUID();
-            const request = plan !== null ? this.api.addRecipe(plan.id, change, key) : this.create(change, key);
+            const request = plan !== null ? this.api.addRecipe(plan.id, change, key) : this.create(change, key, signature);
             this.pending = { signature, request };
         }
         return this.pending.request;
     }
 
-    private create(change: PlanRecipeChange, key: string): Observable<MealPlan> {
+    private create(change: PlanRecipeChange, key: string, signature: string): Observable<MealPlan> {
         const draft: PersonalPlanDraft = {
             name: this.name().trim(),
             meals: change.days.map(item => ({
@@ -307,9 +307,7 @@ export class RecipePlanFacade {
                 }
                 const request = this.api.createPersonal(draft, preview.revision, key);
                 // A lost create response must retry the identical reviewed payload and action key.
-                if (this.pending !== null) {
-                    this.pending.request = request;
-                }
+                this.pending = { signature, request };
                 return request;
             }),
         );

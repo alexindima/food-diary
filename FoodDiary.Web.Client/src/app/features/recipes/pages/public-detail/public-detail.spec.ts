@@ -180,6 +180,21 @@ describe('Public recipe actions when the route selects another recipe', () => {
     });
 });
 
+it('keeps the catalog language filter on a guest return after changing interface language', async () => {
+    const harness = await RouterTestingHarness.create('/explore');
+    const router = TestBed.inject(Router);
+    router.resetConfig([
+        ...router.config,
+        { path: 'ru/explore', component: PublicRecipeDetailComponent, data: { seo: { recipe: publicRecipeFixture(), error: null } } },
+    ]);
+    await router.navigate(['/explore/recipe'], { state: { catalogLocale: 'en', catalogQuery: { page: '2' } } });
+    await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
+    harness.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('.recipe-back button')?.click();
+    await harness.fixture.whenStable();
+    expect(router.url).toBe('/ru/explore?page=2&language=en');
+});
+
 describe('Public recipe data from the active route', () => {
     it('returns to the catalog page and filters without putting them on the recipe URL', async () => {
         const harness = await RouterTestingHarness.create('/explore');
@@ -561,6 +576,24 @@ describe('Public recipe reports', () => {
             data: { target: { kind: 'recipe', recipeId: 'recipe' } },
         });
     });
+});
+
+it('expires a pending diary selection when the route changes', async () => {
+    authenticated.set(true);
+    const harness = await RouterTestingHarness.create('/explore/recipe');
+    let selection: { isCurrent: () => boolean } | undefined;
+    const pending = new Subject<string>();
+    facade.addToDiaryAsync.mockImplementationOnce(async (_id: string, _count: number, chosen: { isCurrent: () => boolean }) => {
+        selection = chosen;
+        return firstValueFrom(pending);
+    });
+    recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
+    expect(selection?.isCurrent()).toBe(true);
+    await harness.navigateByUrl('/explore/other-recipe');
+    expect(selection?.isCurrent()).toBe(false);
+    pending.next('added');
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.textContent).not.toContain('PUBLIC_RECIPES.ADDED');
 });
 
 describe('Adding a public recipe to the meal draft', () => {

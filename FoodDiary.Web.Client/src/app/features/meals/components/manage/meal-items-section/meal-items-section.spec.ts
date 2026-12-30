@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
-import { createEmptyProductSnapshot, type MealAiSessionManageDto, MealSourceType } from '../../../../../shared/models/meal.data';
+import {
+    createEmptyProductSnapshot,
+    createEmptyRecipeSnapshot,
+    type MealAiSessionManageDto,
+    MealSourceType,
+} from '../../../../../shared/models/meal.data';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { UNKNOWN_SERVING_MASS } from '../../../lib/recipe-serving/recipe-display-amount';
 import type { MealItemsListItemState } from '../meal-items-list/meal-items-list';
@@ -76,6 +81,33 @@ describe('MealItemsSectionComponent', () => {
     });
 });
 
+describe('Meal composition undo ownership', () => {
+    it('ignores a removed row and a stale undo action arriving between two removals', async () => {
+        const { fixture, component } = await setupComponentAsync();
+        const first = createItemState({
+            recipe: { ...createEmptyRecipeSnapshot(), name: 'Soup' },
+            sourceType: MealSourceType.Recipe,
+            amount: 1,
+        });
+        const second = createItemState({ product: createEmptyProductSnapshot(), amount: 1 });
+        const restore = vi.fn(),
+            remove = vi.fn();
+        component.restoreItem.subscribe(restore);
+        component.removeItem.subscribe(remove);
+        fixture.componentRef.setInput('items', [first, second]);
+        fixture.detectChanges();
+        component['remove'](createItemState().formItem);
+        expect(remove).not.toHaveBeenCalled();
+        component['remove'](first.formItem);
+        fixture.detectChanges();
+        const toasts = TestBed.inject(FdUiToastService);
+        const toast = requiredItem(toasts.toasts(), 0);
+        component['remove'](second.formItem);
+        toasts.triggerAction(toast.id);
+        expect(remove).toHaveBeenCalledTimes(2);
+        expect(restore).not.toHaveBeenCalled();
+    });
+});
 describe('Meal composition boundaries', () => {
     it('counts only accepted food and reopens the composer after the last rejection', async () => {
         const { component, fixture } = await setupComponentAsync();

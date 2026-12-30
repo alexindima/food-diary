@@ -60,6 +60,7 @@ describe('RecipeNutritionEditorComponent', () => {
     it('should render automatic nutrition state without manual validation errors', async () => {
         const { component } = await setupComponentAsync();
 
+        expect(component['nutritionFieldErrors']()).toEqual({});
         expect(component['isNutritionReadonly']()).toBe(true);
         expect(component['showManualNutritionHint']()).toBe(false);
         expect(component['caloriesError']()).toBeNull();
@@ -202,6 +203,15 @@ describe('Recipe nutrition preview', () => {
         fixture.detectChanges();
         expect(root.querySelector('.nutrition-summary__center strong')?.textContent).toBe(String(perServing * servings));
     });
+});
+
+it('shows an alcohol row only when its amount is positive', async () => {
+    const { fixture, recipeForm } = await setupComponentAsync();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-nutrient="ALCOHOL"]')).toBeNull();
+    recipeForm.manualAlcohol().value.set(1);
+    fixture.detectChanges();
+    expect(host.querySelector('[data-nutrient="ALCOHOL"]')).not.toBeNull();
 });
 
 async function setupComponentAsync(nutritionMode: NutritionMode = 'auto'): Promise<RecipeNutritionEditorSetup> {

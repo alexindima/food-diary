@@ -130,6 +130,23 @@ it('keeps ingredients and shopping available when a quick recipe opens directly 
     http.verify();
 });
 
+it('orders and renumbers cooking steps independently of the ingredient group', async () => {
+    const stored = recipe();
+    requiredItem(stored.steps, 0).instruction = '';
+    stored.steps.push(
+        { id: 'serve', stepNumber: 3, instruction: 'Serve', ingredients: [] },
+        { id: 'mix', stepNumber: 2, instruction: 'Mix', ingredients: [] },
+    );
+    const { fixture, http } = await renderDetailsAsync(stored);
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    expect(fixture.componentInstance['cookingRecipe']?.steps.map(step => [step.id, step.stepNumber])).toEqual([
+        ['mix', 1],
+        ['serve', 2],
+    ]);
+    expect(requiredItem(stored.steps, 1)).toMatchObject({ id: 'serve', stepNumber: 3 });
+    http.verify();
+});
+
 it('skips a leading ingredient group when counting and displaying cooking steps', async () => {
     const stored = { ...recipe(), openCooking: true };
     requiredItem(stored.steps, 0).instruction = '';

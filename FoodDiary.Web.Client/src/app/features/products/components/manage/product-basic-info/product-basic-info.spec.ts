@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
 import { MeasurementUnit, ProductType } from '../../../../../shared/models/product.data';
+import { ViewportService } from '../../../../../shared/platform/viewport.service';
 import {
     getProductMaxAmountForUnit,
     PRODUCT_BRAND_MAX_LENGTH,
@@ -18,17 +19,20 @@ import {
 import { createProductForm } from '../product-manage-lib/product-manage-form.mapper';
 import type { ProductFormValues } from '../product-manage-lib/product-manage-form.types';
 import type { ProductNameSuggestion } from '../product-manage-lib/product-name-search.types';
+import { ProductVisibilityComponent } from '../product-visibility/product-visibility';
 import { ProductBasicInfoComponent } from './product-basic-info';
 
 const INVALID_AMOUNT = 0;
 
+const mobile = signal(false);
 let fixture: ComponentFixture<ProductBasicInfoComponent>;
 let component: ProductBasicInfoComponent;
 
 beforeEach(() => {
+    mobile.set(false);
     TestBed.configureTestingModule({
         imports: [ProductBasicInfoComponent],
-        providers: [provideRouter([]), provideTranslateTesting()],
+        providers: [provideRouter([]), provideTranslateTesting(), { provide: ViewportService, useValue: { isMobile: mobile } }],
     });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
@@ -43,6 +47,26 @@ beforeEach(() => {
 
     fixture = TestBed.createComponent(ProductBasicInfoComponent);
     component = fixture.componentInstance;
+});
+
+describe('Product editor optional controls', () => {
+    it('opens the additional mobile fields on a brand error', () => {
+        const productForm = createProductSignalForm();
+        setRequiredInputs(productForm);
+        mobile.set(true);
+        expect(component['additionalOpen']()).toBe(false);
+        productForm.brand().value.set('x'.repeat(PRODUCT_BRAND_MAX_LENGTH + 1));
+        productForm.brand().markAsTouched();
+        expect(component['additionalOpen']()).toBe(true);
+    });
+    it('leaves an unchanged visibility pristine', () => {
+        const visibility = TestBed.createComponent(ProductVisibilityComponent);
+        const formTree = createProductSignalForm();
+        visibility.componentRef.setInput('form', formTree);
+        visibility.componentInstance['choose'](formTree.visibility().value());
+        expect(formTree.visibility().dirty()).toBe(false);
+        expect(formTree.visibility().touched()).toBe(false);
+    });
 });
 
 describe('ProductBasicInfoComponent additional fields', () => {

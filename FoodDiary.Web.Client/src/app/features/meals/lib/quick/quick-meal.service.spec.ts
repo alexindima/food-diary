@@ -24,7 +24,7 @@ import { MealService } from '../../api/meal.service';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../manage/meal-manage.config';
 import { RecipeServingWeightService } from '../recipe-serving/recipe-serving-weight.service';
 import { type QuickMealItem, QuickMealService } from './quick-meal.service';
-import { QUICK_MEAL_SESSION_KEY } from './quick-meal-session';
+import { QUICK_MEAL_SESSION_KEY, readSessionDraft } from './quick-meal-session';
 
 const DEFAULT_PORTION_AMOUNT = 180;
 const DOUBLE_DEFAULT_PORTION_AMOUNT = 360;
@@ -330,6 +330,72 @@ describe('QuickMealService removal and clear', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe('Quick meal session validation', () => {
+    const owner = 'draft-owner';
+    const details = {
+        date: '2026-05-03',
+        time: '12:00',
+        comment: '',
+        suggestedMealType: 'LUNCH',
+        preMealSatietyLevel: null,
+        postMealSatietyLevel: null,
+    };
+    const source = { ...product, createdAt: product.createdAt.toISOString(), qualityGrade: 'red' };
+    const valid = { key: 'milk', amount: 1, type: 'product', product: source };
+    const session = { owner, details, operation: null, items: [valid] };
+    it('refuses missing draft details even with a valid food snapshot', () => {
+        expect(readSessionDraft({ ...session, details: null }, owner)).toBeNull();
+    });
+    it.each([
+        { reason: 'missing row', row: null },
+        { reason: 'empty portion', row: { ...valid, amount: 0 } },
+        { reason: 'invalid nutrient mask', row: { ...valid, product: { ...source, unknownNutrients: ['price'] } } },
+        { reason: 'invalid type', row: { ...valid, type: 'unknown' } },
+    ])('rejects the whole draft for $reason rather than silently dropping a row', ({ row }) => {
+        expect(readSessionDraft({ ...session, items: [valid, row] }, owner)).toBeNull();
+    });
+    it('retains low grade products and a recipe with explicitly unknown macros', () => {
+        const item = { key: 'rice', amount: 1, type: 'recipe', recipe: { ...recipe, unknownNutrients: ['carbsPerBase'] } };
+        expect(readSessionDraft({ ...session, items: [valid, item] }, owner)?.items).toMatchObject([
+            { product: { qualityGrade: 'red' } },
+            { recipe: { unknownNutrients: ['carbsPerBase'] } },
+        ]);
+    });
+});
+
+describe('Quick meal draft safety', () => {
+    it('does not clear an empty draft or a draft being submitted', () => {
+        service.clearWithUndo();
+        expect(service.undoKind()).toBeNull();
+        mealService.create.mockReturnValueOnce(new Subject<Meal>());
+        service.addProduct(product);
+        service.saveDraft();
+        expect(service.isSaving()).toBe(true);
+        service.clearWithUndo();
+        expect(service.items()).toMatchObject([{ product }]);
+        expect(service.undoKind()).toBeNull();
+    });
+    it('rechecks an amount changed by a consumer before dispatching the draft', () => {
+        service.addRecipe(recipe);
+        requiredItem(service.items(), 0).amount = 0;
+        service.saveDraft();
+        expect(mealService.create).not.toHaveBeenCalled();
+        expect(toastService.error).toHaveBeenCalledWith('FORM_ERRORS.INVALID_NUMBER');
+        expect(service.hasItems()).toBe(true);
+    });
+    it('keeps a public preview isolated while an anonymous session gains an owner', () => {
+        user.set(null);
+        TestBed.tick();
+        service.setPreviewItems([{ key: 'preview', type: 'recipe', amount: 1, recipe }]);
+        user.set('new-owner');
+        TestBed.tick();
+        expect(service.items()).toMatchObject([{ key: 'preview' }]);
+        expect(storageValue()).toBeNull();
+        service.exitPreview();
+        expect(service.items()).toEqual([]);
     });
 });
 

@@ -14,6 +14,7 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../shared/models/semantics/meal-quantity';
 import { MealPlanDiaryFacade, type MealPlanProductDiaryEntry } from '../lib/meal-plan-diary.facade';
 import { plannedMealTypeFromStored } from '../models/meal-plan-values';
+import { PlanEntryFrameComponent } from './plan-entry-frame';
 import { PlanProductEntryDialogComponent, type PlanProductEntryDialogData } from './plan-product-entry-dialog';
 
 const recorded: MealPlanProductDiaryEntry = {
@@ -32,6 +33,7 @@ const recorded: MealPlanProductDiaryEntry = {
 };
 
 type ProductDialog = {
+    frame: PlanEntryFrameComponent;
     data: PlanProductEntryDialogData;
     host: HTMLElement;
     nutrition: () => string[];
@@ -85,6 +87,7 @@ function openDialog(entry: MealPlanProductDiaryEntry | null = null, readonly = f
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     return {
+        frame: fixture.debugElement.query(By.directive(PlanEntryFrameComponent)).injector.get(PlanEntryFrameComponent),
         data,
         host,
         saveProduct,
@@ -145,6 +148,18 @@ describe('PlanProductEntryDialogComponent', () => {
         expect(dialog.close).toHaveBeenCalledExactlyOnceWith('reloadDiary');
     });
 
+    it('completes a pending save without submitting when the user has cleared the quantity', () => {
+        const dialog = openDialog();
+        const save = dialog.frame.saveEntry();
+        dialog.changeAmount('');
+        const complete = vi.fn();
+        const next = vi.fn();
+        save().subscribe({ next, complete });
+        expect(complete).toHaveBeenCalledOnce();
+        expect(next).not.toHaveBeenCalled();
+        expect(dialog.saveProduct).not.toHaveBeenCalled();
+    });
+
     it('rejects invalid input without losing the ability to log a valid amount', () => {
         const dialog = openDialog();
         for (const value of ['', '1,2.3', '-1', '0', String(MAXIMUM_CONSUMED_QUANTITY + 1)]) {
@@ -181,6 +196,19 @@ describe('PlanProductEntryDialogComponent', () => {
 });
 
 describe('PlanProductEntryDialogComponent conflicts', () => {
+    it.each([new Error('offline'), new HttpErrorResponse({ status: HttpStatusCode.NotFound })])(
+        'keeps a new entry editable after a failed save (%s)',
+        error => {
+            const dialog = openDialog();
+            dialog.saveProduct.mockReturnValueOnce(throwError(() => error));
+            dialog.click('ADD');
+            expect(dialog.toast.error).toHaveBeenCalledExactlyOnceWith('MEAL_PLANS.UI.WRITE_ERROR');
+            expect(dialog.close).not.toHaveBeenCalled();
+            dialog.click('ADD');
+            expect(dialog.close).toHaveBeenCalledExactlyOnceWith('reloadDiary');
+        },
+    );
+
     it.each([
         { status: HttpStatusCode.Conflict, code: 'Product.MeasurementConflict', message: 'PRODUCT_CONFLICT' },
         { status: HttpStatusCode.NotFound, code: 'Product.NotAccessible', message: 'RECIPE_UNAVAILABLE' },

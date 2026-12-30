@@ -79,6 +79,49 @@ describe('ProductAddComponent prefill', () => {
     });
 });
 
+describe('Product copy from browser history', () => {
+    const source = {
+        id: 'pear',
+        name: 'Pear',
+        isOwnedByCurrentUser: true,
+        baseUnit: 'G',
+        baseAmount: 100,
+        defaultPortionAmount: 150,
+        caloriesPerBase: 58,
+        proteinsPerBase: 1,
+        fatsPerBase: 0,
+        carbsPerBase: 14,
+        fiberPerBase: 2,
+        alcoholPerBase: 0,
+    };
+
+    it.each([
+        source,
+        { ...source, brand: 'Garden', unknownNutrients: ['alcoholPerBase'], images: [{ imageUrl: 'https://example.test/pear' }] },
+    ])('restores a valid private product before considering a search seed', copyFrom => {
+        const { editor, host } = renderFromHistory({ copyFrom, initialName: 'previous text' });
+        expect(editor.componentInstance['prefill']()?.copyFrom).toEqual(copyFrom);
+        expect(editorInput(host, 'fd-ui-autocomplete input').value).toBe('PRODUCT_MANAGE.COPY_NAME');
+    });
+
+    it.each([
+        { baseUnit: 'Box' },
+        { baseAmount: NaN },
+        { defaultPortionAmount: Infinity },
+        { carbsPerBase: null },
+        { brand: {} },
+        { images: [null] },
+        { images: [{ imageUrl: 42 }] },
+        { images: [{ imageUrl: 'photo', imageAssetId: 42 }] },
+        { unknownNutrients: {} },
+        { images: {} },
+    ])('uses the search seed instead of malformed copy data %o', overrides => {
+        const { editor, host } = renderFromHistory({ copyFrom: { ...source, ...overrides }, initialName: 'manual' });
+        expect(editor.componentInstance['prefill']()?.copyFrom).toBeUndefined();
+        expect(editorInput(host, 'fd-ui-autocomplete input').value).toBe('manual');
+    });
+});
+
 describe('Product Add with restored browser history', () => {
     it('uses the barcode from the initial search when a copy in browser history is incomplete', () => {
         const { host, searchByBarcode } = renderFromHistory({ copyFrom: { id: 'incomplete' }, initialBarcode: '0012345678901' });

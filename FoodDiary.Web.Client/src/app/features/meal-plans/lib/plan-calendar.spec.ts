@@ -37,6 +37,13 @@ const plan: MealPlan = {
 };
 
 describe('Products in a personal week', () => {
+    it('normalizes absent products for both missing and recipe-only days', () => {
+        const days = menuDays(plan, firstDay, 'en', []);
+        expect(days[0]).toMatchObject({ meals: [], products: [] });
+        expect(days[1]?.meals).toHaveLength(2);
+        expect(days[1]?.products).toEqual([]);
+    });
+
     const productEntry = {
         planProductId: entityId<'meal-plan-product'>('planned-milk'),
         productId: entityId<'product'>('milk'),
@@ -102,7 +109,7 @@ describe('Products in a personal week', () => {
         const mixedProtein = 28.5;
         expect(days[0]?.calories).toBe(mixedCalories);
         expect(days[1]?.calories).toBe(product.calories);
-        expect(days[1]?.products?.[0]).toMatchObject({ name: 'Milk', unitKey: 'GENERAL.UNITS.ML', amount: 150 });
+        expect(days[1]?.products[0]).toMatchObject({ name: 'Milk', unitKey: 'GENERAL.UNITS.ML', amount: 150 });
         expect(totalOf([meal, product], 'proteins')).toBe(mixedProtein);
         expect(totalOf([meal, product], 'fats')).toBeNull();
         expect(days[2]?.calories).toBeNull();

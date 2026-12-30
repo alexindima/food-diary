@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, max, required } from '@angular/forms/signals';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { assert, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
@@ -136,10 +136,54 @@ describe('Meal nutrition mobile expansion', () => {
     });
 });
 
+describe('Meal nutrition fallback states', () => {
+    it('shows the pending and incomplete day without inventing a balance or a meal type', async () => {
+        const { fixture, mealForm, component, readDay } = await setupComponentAsync();
+        await fixture.whenStable();
+        const response = new Subject<'incomplete'>();
+        readDay.mockReturnValueOnce(response);
+        mealForm.date().value.set('2026-04-08');
+        mealForm.mealType().value.set(null);
+        fixture.detectChanges();
+        expect(component['mealLabel']()).toBe('MEAL_NUTRITION.TITLE');
+        expect(component['dayStatus']()).toBe('COMMON.LOADING');
+        response.next('incomplete');
+        response.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(component['dayStatus']()).toBe('NUTRITION_COMPLETENESS.DAY_PARTIAL');
+        expect(component['preview']()).toBeNull();
+        mealForm.time().value.set('25:00');
+        fixture.detectChanges();
+        expect(component['dayStatus']()).toBe('MEAL_NUTRITION.INVALID_DATE');
+    });
+    it('clears manual field errors in automatic mode and allows expansion in a detached document', async () => {
+        const { component, fixture, mealForm } = await setupComponentAsync({ nutritionMode: 'manual' });
+        mealForm.manualCalories().value.set(MANUAL_NUTRITION_MAX_CALORIES + 1);
+        mealForm.manualCalories().markAsTouched();
+        expect(component['nutritionFieldErrors']().calories).toBeTruthy();
+        component.nutritionMode.set('auto');
+        expect(component['nutritionFieldErrors']()).toEqual({});
+        const host = fixture.nativeElement as HTMLElement;
+        const heading = host.querySelector<HTMLElement>('.heading');
+        assert.isNotNull(heading);
+        const detached = document.implementation.createHTMLDocument();
+        const owner = vi.spyOn(heading, 'ownerDocument', 'get').mockReturnValue(detached);
+        try {
+            component.expanded.set(true);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(host.querySelector('.nutrition-card.expanded')).toBeInstanceOf(HTMLElement);
+        } finally {
+            owner.mockRestore();
+        }
+    });
+});
+
 describe('MealNutritionSidebarComponent day balance', () => {
     it('removes the saved meal only on its original day, including the original macros', async () => {
         const { fixture, mealForm, component, readDay } = await setupComponentAsync();
-        fixture.componentRef.setInput('meal', {
+        const original = {
             id: entityId<'meal'>('original'),
             date: utcInstant(new Date('2026-04-05T12:00').toISOString()),
             totalCalories: 300,
@@ -150,6 +194,18 @@ describe('MealNutritionSidebarComponent day balance', () => {
             totalAlcohol: 0,
             isNutritionAutoCalculated: true,
             items: [],
+        };
+        fixture.componentRef.setInput('meal', original);
+        const calendar = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Pacific/Kiritimati',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        });
+        const lateMeal = { ...original, date: utcInstant('2026-04-05T19:00:00Z') };
+        expect(mealDayPreview({ balance, day: '2026-04-06', calendar, original: lateMeal, totals })).toMatchObject({
+            calories: 1153,
+            loggedPercent: 16,
         });
         fixture.detectChanges();
         await fixture.whenStable();
@@ -184,7 +240,9 @@ describe('MealNutritionSidebarComponent day balance', () => {
         expect(component['preview']()).toBeNull();
         expect(host.textContent).toContain('QUICK_MEAL.PARTIAL');
     });
+});
 
+describe('MealNutritionSidebarComponent mode selection', () => {
     it('expands the mobile card and switches to the manual editor from the mode menu', async () => {
         const { component, fixture } = await setupComponentAsync();
         const host = fixture.nativeElement as HTMLElement;

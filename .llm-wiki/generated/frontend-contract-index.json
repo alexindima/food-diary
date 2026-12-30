@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "summary": {
     "components": 759,
-    "componentsWithoutDirectSpecs": 303,
+    "componentsWithoutDirectSpecs": 301,
     "inputs": 2598,
     "outputs": 852,
     "apiCalls": 386,
@@ -13734,7 +13734,7 @@
       "stylePaths": [],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.spec.ts"
     },
     {
       "class": "PlanShoppingDialogComponent",
@@ -17564,7 +17564,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.spec.ts"
     },
     {
       "class": "PrivacyConsentDialogComponent",

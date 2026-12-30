@@ -11,6 +11,7 @@ import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '.
 import { type Recipe, RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
+import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../../shared/models/semantics/meal-quantity';
 import { servingMassFromObservation, UNKNOWN_SERVING_MASS } from '../../../lib/recipe-serving/recipe-display-amount';
 import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
 import { type MealItemAmountChange, MealItemsListComponent, type MealItemsListItemState } from './meal-items-list';
@@ -32,6 +33,31 @@ const MULTIPLE_SERVINGS_UNIT = 'MEAL_MANAGE.AMOUNT_UNIT_SERVINGS';
 const EDIT_ITEM_INDEX = 1;
 const OPEN_ITEM_INDEX = 3;
 
+describe('Meal item quantity steps', () => {
+    it('leaves a blank portion uncalculated and blocks increases at the maximum', async () => {
+        const { component } = await setupComponentAsync({
+            items: [
+                createItemState({ product: createProduct() }),
+                createItemState({ product: createProduct(), amount: MAXIMUM_CONSUMED_QUANTITY }),
+            ],
+        });
+        expect(component['manualItemRows']()).toMatchObject([
+            { previous: null, caloriesLabel: '—', proteinsLabel: '—' },
+            { next: null, maximum: MAXIMUM_CONSUMED_QUANTITY },
+        ]);
+    });
+    it('increments counted products one at a time and ignores a disabled decrease action', async () => {
+        const item = createItemState({ product: { ...createProduct(), baseUnit: MeasurementUnit.PCS }, amount: MINIMUM_AMOUNT });
+        const { component, fixture } = await setupComponentAsync({ items: [item] });
+        const change = vi.fn();
+        component.amountChange.subscribe(change);
+        component['adjust'](item.formItem, null);
+        expect(change).not.toHaveBeenCalled();
+        const steps = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.meal-item__stepper button');
+        requiredItem(steps, 2).click();
+        expect(change).toHaveBeenCalledExactlyOnceWith({ item: item.formItem, amount: MINIMUM_AMOUNT + 1 });
+    });
+});
 describe('MealItemsListComponent rows', () => {
     it('should build product row with calculated nutrition totals', async () => {
         const product = createProduct();

@@ -7,7 +7,8 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { MealSourceType } from '../../../../../shared/models/meal.data';
-import { MeasurementUnit } from '../../../../../shared/models/product.data';
+import { MeasurementUnit, type Product } from '../../../../../shared/models/product.data';
+import type { Recipe } from '../../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../../shared/models/semantics/meal-quantity';
 import { MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../../lib/manage/meal-manage.config';
 import { scaledMealItemNutrition } from '../../../lib/quick/quick-meal-nutrition';
@@ -75,7 +76,7 @@ export class MealItemsListComponent {
                     icon: isRecipe ? 'menu_book' : 'restaurant',
                     sourceName,
                     amountLabel: formatMealManageAmount(amount, unitLabel, this.translateService),
-                    ...nutritionLabels(sourceName, itemNutrition(item), this.translateService),
+                    ...nutritionLabels(sourceName, itemNutrition(item.product ?? source, item), this.translateService),
                 },
             ];
         });
@@ -98,15 +99,15 @@ export class MealItemsListComponent {
 
 function nutritionLabels(
     name: string,
-    totals: NutritionTotals | null,
+    totals: NutritionTotals,
     translate: TranslateService,
 ): Record<'caloriesLabel' | 'proteinsLabel' | 'fatsLabel' | 'carbsLabel' | 'nutritionHint', string> {
-    const grams = (amount: number | null | undefined): string => formatMealManageMacro(amount ?? null, 'GENERAL.UNITS.G', translate);
-    const proteinsLabel = grams(totals?.proteins);
-    const fatsLabel = grams(totals?.fats);
-    const carbsLabel = grams(totals?.carbs);
+    const grams = (amount: number | null): string => formatMealManageMacro(amount, 'GENERAL.UNITS.G', translate);
+    const proteinsLabel = grams(totals.proteins);
+    const fatsLabel = grams(totals.fats);
+    const carbsLabel = grams(totals.carbs);
     return {
-        caloriesLabel: formatMealManageMacro(totals?.calories ?? null, 'GENERAL.UNITS.KCAL', translate),
+        caloriesLabel: formatMealManageMacro(totals.calories, 'GENERAL.UNITS.KCAL', translate),
         proteinsLabel,
         fatsLabel,
         carbsLabel,
@@ -129,16 +130,13 @@ function unitKey(item: MealItemFormValues): string {
     return item.amount === 1 ? 'MEAL_MANAGE.AMOUNT_UNIT_SERVING' : 'MEAL_MANAGE.AMOUNT_UNIT_SERVINGS';
 }
 
-function itemNutrition(item: MealItemFormValues): NutritionTotals | null {
+function itemNutrition(source: Product | Recipe, item: MealItemFormValues): NutritionTotals {
     const amount = item.amount ?? 0;
-    if (item.product !== null) {
-        return scaledMealItemNutrition({ type: 'product', product: item.product, amount });
-    }
-    if (item.recipe === null) {
-        return null;
+    if ('baseUnit' in source) {
+        return scaledMealItemNutrition({ type: 'product', product: source, amount });
     }
     const servings = recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings);
-    return scaledMealItemNutrition({ type: 'recipe', recipe: item.recipe, amount: servings });
+    return scaledMealItemNutrition({ type: 'recipe', recipe: source, amount: servings });
 }
 
 function amountSteps(item: MealItemFormValues): { previous: number | null; next: number | null; maximum: number } {

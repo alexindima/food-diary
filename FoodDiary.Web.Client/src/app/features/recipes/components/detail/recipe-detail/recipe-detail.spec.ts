@@ -161,6 +161,15 @@ beforeEach(async () => {
     fixture.detectChanges();
 });
 
+it.each([
+    ['openPlan', 'PlanChanged'],
+    ['openWeight', 'WeightChanged'],
+] as const)('returns %s changes to the recipe list', async (action, change) => {
+    mockFdDialogService.open.mockReturnValueOnce({ afterClosed: () => of(action === 'openWeight' ? true : { id: 'plan-1', day: 3 }) });
+    await component[action](mockRecipe.id);
+    expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: mockRecipe.id, action: change }));
+});
+
 describe('RecipeDetailComponent summary state', () => {
     it('should extract nutrition from recipe', () => {
         expect(component['viewModel']().calories).toBe(TOTAL_CALORIES / SERVINGS_COUNT);

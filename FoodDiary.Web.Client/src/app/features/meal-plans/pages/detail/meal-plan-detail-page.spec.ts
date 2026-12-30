@@ -3,8 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
 import { UserService } from '../../../../shared/api/user.service';
 import { MealPlanDiaryFacade } from '../../lib/meal-plan-diary.facade';
@@ -113,6 +114,101 @@ describe('Meal plan schedule and shopping navigation', () => {
         component['shopping']();
         closed.next('');
         expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/shopping-lists']);
+    });
+});
+
+type PickerHarness = {
+    page: MealPlanDetailPageComponent;
+    facade: FacadeStub;
+    picked: Subject<string>;
+    saved: Subject<{ id: string; day: number }>;
+    open: Mock;
+    router: ReturnType<typeof createRouterStub>;
+    error: MockInstance<FdUiToastService['error']>;
+};
+
+describe('Choosing a recipe from a meal plan', () => {
+    const plan = { ...createMealPlan(), revision: 'editable', isCurated: false };
+    function setupPicker(): PickerHarness {
+        const facade = createFacadeStub(plan);
+        const picked = new Subject<string>();
+        const saved = new Subject<{ id: string; day: number }>();
+        const router = createRouterStub();
+        const open = vi
+            .fn()
+            .mockReturnValueOnce({ afterClosed: () => picked, close: vi.fn() })
+            .mockReturnValue({ afterClosed: () => saved, close: vi.fn() });
+        const page = createComponent(facade, plan.id, router, { open });
+        const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        return { page, facade, picked, saved, open, router, error };
+    }
+
+    it.each([plan.id, 'another-plan'])('passes the selected day and reloads only after saving to the original plan (%s)', async id => {
+        const { page, facade, picked, saved, open } = setupPicker();
+        page['menu'].pick(2);
+        await page['chooseRecipeAsync']();
+        await page['chooseRecipeAsync']();
+        expect(open).toHaveBeenCalledOnce();
+        picked.next('soup');
+        picked.complete();
+        await vi.dynamicImportSettled();
+        expect(open).toHaveBeenCalledTimes(2);
+        expect(open).toHaveBeenLastCalledWith(expect.any(Function), { size: 'md', data: { recipeId: 'soup', planId: plan.id, day: 2 } });
+        const savedDay = 3;
+        saved.next({ id, day: savedDay });
+        saved.complete();
+        TestBed.tick();
+        expect(facade.retryPlan).toHaveBeenCalledTimes(id === plan.id ? 1 : 0);
+        expect(page['menu'].selected()).toBe(id === plan.id ? savedDay : 2);
+    });
+
+    it('ignores dialogs loading for a plan that has since changed', async () => {
+        const { page, facade, picked, open } = setupPicker();
+        const opening = page['chooseRecipeAsync']();
+        facade.selectedPlan.set(null);
+        await opening;
+        expect(open).not.toHaveBeenCalled();
+        facade.selectedPlan.set(plan);
+        await page['chooseRecipeAsync']();
+        picked.next('soup');
+        picked.complete();
+        facade.selectedPlan.set(null);
+        await vi.dynamicImportSettled();
+        expect(open).toHaveBeenCalledOnce();
+    });
+
+    it.each(['picker', 'editor'])('reports a failed %s without changing the plan', async stage => {
+        const { page, facade, picked, open, error } = setupPicker();
+        const fail = (): never => {
+            throw new Error('dialog unavailable');
+        };
+        if (stage === 'picker') {
+            open.mockReset().mockImplementation(fail);
+        } else {
+            open.mockImplementation(fail);
+        }
+        await page['chooseRecipeAsync']();
+        if (stage === 'editor') {
+            picked.next('soup');
+            picked.complete();
+        }
+        await vi.dynamicImportSettled();
+        expect(error).toHaveBeenCalledWith('MEAL_PLANS.RECIPE_STATUS.LOAD_FAILED');
+        expect(facade.retryPlan).not.toHaveBeenCalled();
+    });
+
+    it('keeps unavailable plans read-only and allows opening the builder', async () => {
+        const { page, facade, open, router } = setupPicker();
+        for (const current of [null, { ...plan, revision: null }, { ...plan, isCurated: true }]) {
+            facade.selectedPlan.set(current);
+            await page['chooseRecipeAsync']();
+        }
+        expect(open).not.toHaveBeenCalled();
+        facade.selectedPlan.set(null);
+        page['addMealToDiary'](requiredItem(requiredItem(plan.days, 0).meals, 0));
+        expect(facade.addMealToDiary).not.toHaveBeenCalled();
+        page['createPlan']();
+        expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/meal-plans', 'new']);
     });
 });
 
@@ -361,16 +457,18 @@ function createComponent<Result = boolean>(
     facade: FacadeStub,
     routeId: string | null,
     router = createRouterStub(),
-    closed = new Subject<Result>(),
+    dialog: Subject<Result> | { open: Mock } = new Subject<Result>(),
 ): MealPlanDetailPageComponent {
+    const open = dialog instanceof Subject ? vi.fn(() => ({ afterClosed: (): Subject<Result> => dialog, close: vi.fn() })) : dialog.open;
     TestBed.configureTestingModule({
         imports: [MealPlanDetailPageComponent],
         providers: [
             provideTranslateTesting(),
             {
                 provide: FdUiDialogService,
-                useValue: { open: vi.fn(() => ({ afterClosed: (): Subject<Result> => closed, close: vi.fn() })) },
+                useValue: { open },
             },
+            { provide: FdUiToastService, useValue: { error: vi.fn() } },
             provideRouter([]),
         ],
     });

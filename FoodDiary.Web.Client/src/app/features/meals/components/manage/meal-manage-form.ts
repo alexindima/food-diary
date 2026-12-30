@@ -44,7 +44,6 @@ import { NavigationService } from '../../../../services/navigation.service';
 import type { UnsavedEditor } from '../../../../shared/forms/unsaved-editor';
 import { type LiteralMessage, translatedMessage } from '../../../../shared/i18n/translated-message';
 import { createCollectionTouchedState } from '../../../../shared/lib/collection-touched-state.utils';
-import { parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import type { MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import {
     CARB_CALORIES_PER_GRAM,
@@ -844,7 +843,7 @@ export class MealManageFormComponent implements UnsavedEditor {
                 ? (this.initialDate() ?? profileInputFields(this.openedAt, zone).date)
                 : profileInputFields(new Date(meal.date), zone).date;
         const actual = profileInputFields(new Date(saved.date), zone).date;
-        return original === actual ? undefined : (parseLocalDateInputValue(actual) ?? undefined);
+        return original === actual ? undefined : new Date(`${actual}T00:00`);
     }
 
     private async returnAfterSaveAsync(meal: Meal | null): Promise<void> {

@@ -60,6 +60,11 @@ function button(host: HTMLElement, selector: string): HTMLButtonElement {
     return element;
 }
 
+it('marks energy as unavailable when the stored basis is zero', () => {
+    const { host } = setup(createProduct({ baseAmount: 0 }));
+    expect(host.querySelector('.product-catalog__calories-value')?.textContent).toBe('—');
+});
+
 describe('ProductCatalog', () => {
     it.each([
         { baseUnit: MeasurementUnit.G, baseAmount: 200, basis: '100 GENERAL.UNITS.G', calories: '63' },

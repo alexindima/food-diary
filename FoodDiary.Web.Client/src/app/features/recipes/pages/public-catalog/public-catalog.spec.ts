@@ -430,6 +430,13 @@ it('uses the current language plural rule for the total count', async () => {
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelector('.catalog-summary')?.textContent).toContain('PUBLIC_RECIPES.COUNT_OTHER');
 });
+it('preserves a successful SSR response when catalog data is available', async () => {
+    const response: ResponseInit = { status: HttpStatusCode.Ok };
+    TestBed.overrideProvider(RESPONSE_INIT, { useValue: response });
+    await openCatalogAsync('/explore');
+    expect(response.status).toBe(HttpStatusCode.Ok);
+});
+
 it.each(['/explore', '/ru/explore'])('returns a temporary SSR failure for an unavailable catalog at %s', async path => {
     const response: ResponseInit = {};
     TestBed.overrideProvider(RESPONSE_INIT, { useValue: response });

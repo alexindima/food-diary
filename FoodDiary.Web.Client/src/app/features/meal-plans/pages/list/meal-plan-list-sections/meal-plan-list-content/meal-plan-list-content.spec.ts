@@ -20,6 +20,12 @@ beforeEach(() => {
 });
 
 describe('MealPlanListContentComponent', () => {
+    it('counts recipes and individual products together when meals per day are not known', () => {
+        const fixture = createComponent({ plans: [{ ...createPlanCard(), totalRecipes: 1, totalProducts: 1 }] });
+        expect(getElement(fixture).textContent).toContain('MEAL_PLANS.FOODS_OTHER');
+        expect(getElement(fixture).textContent).not.toContain('MEAL_PLANS.RECIPES_ONE');
+    });
+
     it('opens the saved copy for an inactive catalog card even if its template has changed', () => {
         const card = { ...createPlanCard(), savedPlanId: entityId<'meal-plan'>('mine'), isActive: false };
         const fixture = createComponent({ plans: [card] });

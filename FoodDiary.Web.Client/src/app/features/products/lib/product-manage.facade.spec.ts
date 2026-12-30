@@ -76,6 +76,61 @@ const request: CreateProductRequest = {
     visibility: ProductVisibility.Private,
 };
 
+describe('product changes with legacy measurements and covers', () => {
+    const original = { ...product, revision: 'r1' };
+    it('retains the revision when assigning a type and changing visibility on an unclassified product', () => {
+        expect(
+            productUpdate(
+                { ...original, productType: null },
+                { ...request, category: 'Fruit', productType: ProductType.Fruit, visibility: ProductVisibility.Public },
+            ),
+        ).toEqual({
+            expectedRevision: 'r1',
+            category: 'Fruit',
+            productType: ProductType.Fruit,
+            visibility: ProductVisibility.Public,
+        });
+    });
+
+    it('sends every nutrient with its new measurement basis when switching to pieces', () => {
+        const patch = productUpdate(original, {
+            ...request,
+            baseUnit: MeasurementUnit.PCS,
+            baseAmount: 1,
+            defaultPortionAmount: 2,
+            unknownNutrients: ['fiberPerBase'],
+        });
+        expect(patch).toEqual({
+            expectedRevision: 'r1',
+            baseUnit: MeasurementUnit.PCS,
+            baseAmount: 1,
+            defaultPortionAmount: 2,
+            unknownNutrients: ['fiberPerBase'],
+            caloriesPerBase: 100,
+            proteinsPerBase: 10,
+            fatsPerBase: 5,
+            carbsPerBase: 12,
+            fiberPerBase: 1,
+            alcoholPerBase: 0,
+        });
+    });
+    it('updates only the portion without touching an omitted cover or an unchanged legacy gallery', () => {
+        const cover = entityId<'image-asset'>('cover');
+        const draft = { ...request, defaultPortionAmount: 25, imageAssetIds: [cover] };
+        delete draft.imageAssetId;
+        delete draft.imageUrl;
+        expect(productUpdate({ ...original, imageAssetId: cover }, draft)).toEqual({ expectedRevision: 'r1', defaultPortionAmount: 25 });
+    });
+    it('adds a managed gallery independently from an external cover', () => {
+        const imageUrl = 'https://example.test/other';
+        expect(productUpdate(original, { ...request, imageUrl, imageAssetIds: ['photo'] })).toEqual({
+            expectedRevision: 'r1',
+            imageAssetIds: ['photo'],
+            imageUrl,
+        });
+    });
+});
+
 describe('productUpdate', () => {
     it('keeps the stored nutrients and legacy measurement basis on an unrelated edit', () => {
         const source: Product = {

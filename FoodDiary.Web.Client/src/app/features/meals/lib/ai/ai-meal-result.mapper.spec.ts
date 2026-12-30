@@ -4,6 +4,18 @@ import { requiredItem } from '../../../../../testing/required-item';
 import { buildMealManageDtoFromAiResult } from './ai-meal-result.mapper';
 
 describe('buildMealManageDtoFromAiResult', () => {
+    it('refuses to move an AI meal silently through a skipped profile hour', () => {
+        expect(() =>
+            buildMealManageDtoFromAiResult({
+                source: 'Text',
+                recognizedAtUtc: '2026-03-08T06:00:00Z',
+                items: [],
+                profileClock: { zone: 'America/New_York', original: new Date('2026-03-08T06:00:00Z') },
+                date: '2026-03-08',
+                time: '02:30',
+            }),
+        ).toThrow('Invalid profile time');
+    });
     it('stores an edited AI meal on the profile day and classifies it by the profile clock', () => {
         const dto = buildMealManageDtoFromAiResult({
             source: 'Photo',

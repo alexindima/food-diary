@@ -3,11 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { requiredItem } from '../../../../testing/required-item';
 import type { PublicRecipe, PublicRecipeIngredient } from '../models/public-recipe.data';
 import { publicRecipeFixture } from './public-recipe.test-helper';
-import { publicRecipeSeo, recipeImages, scaleIngredient } from './public-recipe.utils';
+import { publicIngredientUnit, publicRecipeSeo, recipeImages, scaleIngredient } from './public-recipe.utils';
 
 const TARGET_SERVINGS = 4;
 const EXPECTED_AMOUNT = 200;
 const SCHEMA_INGREDIENT_GRAMS = 100;
+
+it('uses neutral serving labels for quantities without an amount', () => {
+    expect(publicIngredientUnit('serving', null, 'en')).toBe('SERVINGS_OTHER');
+});
+
+it('keeps unlabelled quantities and omits empty instructions from legacy schema', () => {
+    const recipe = completeRecipe();
+    delete recipe.unknownNutrients;
+    const step = requiredItem(recipe.steps, 0);
+    requiredItem(step.ingredients, 0).unit = null;
+    step.instruction = ' ';
+    const schema = publicRecipeSeo(recipe).recipeStructuredData;
+    expect(schema?.['recipeIngredient']).toEqual(['Rice — 100']);
+    expect(schema?.['recipeInstructions']).toBeUndefined();
+});
 
 describe('public recipe presentation', () => {
     it('preserves cover order without duplicate photos', () => {

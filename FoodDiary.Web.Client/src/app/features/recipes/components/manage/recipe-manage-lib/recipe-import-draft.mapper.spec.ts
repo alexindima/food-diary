@@ -8,6 +8,14 @@ const labels = {
     sourceLabel: 'Source',
 };
 
+it('keeps amounts within names and amounts without a food name as literal ingredients', () => {
+    const draft = getDraft({ ...labels, text: 'Ingredients:\nChocolate 100 g bar\n2 tsp', sourceUrl: '', existingIngredients: [] });
+    expect(draft.steps[0]?.ingredients).toMatchObject([
+        { textName: 'Chocolate 100 g bar', amountText: null },
+        { textName: '2 tsp', amountText: null },
+    ]);
+});
+
 describe('parseRecipeImportDraft', () => {
     it('returns null when text and source URL are empty', () => {
         expect(parseRecipeImportDraft({ ...labels, text: '  ', sourceUrl: ' ', existingIngredients: [] })).toBeNull();

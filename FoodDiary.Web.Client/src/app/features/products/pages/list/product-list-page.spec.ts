@@ -2,6 +2,8 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { provideRouter } from '@angular/router';
+import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
+import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { EMPTY, type Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -15,6 +17,7 @@ import {
     ProductVisibility,
 } from '../../../../shared/models/product.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { ProductPortionHistoryComponent } from '../../dialogs/product-portion-history/product-portion-history';
 import { ProductListFacade } from '../../lib/list/product-list.facade';
 import { ProductListRouteStateFacade } from '../../lib/list/product-list-route-state.facade';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
@@ -26,6 +29,45 @@ const PRODUCT_FATS = 4;
 const PRODUCT_CARBS = 8;
 const QUALITY_SCORE_GREEN = 80;
 const PAGE_SIZE = 10;
+
+type EmptyState = 'favorites' | 'empty' | 'no-results';
+
+describe('Product list actions and empty states', () => {
+    it.each(['favorites', 'empty', 'no-results'] as const)('distinguishes %s when no product is displayed', state => {
+        expect(setupComponent(state).component['emptyState']()).toBe(state);
+    });
+    it('forwards add and repeats only a confirmed history selection', () => {
+        const { fixture, component, facade, dialogService } = setupComponent();
+        const product = createProduct();
+        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.product-catalog__add button')?.click();
+        expect(facade.onAddToMeal).toHaveBeenCalledExactlyOnceWith(product);
+        dialogService.open
+            .mockReturnValueOnce({ afterClosed: () => of(undefined) })
+            .mockReturnValueOnce({ afterClosed: () => of(product) });
+        component['openHistory']();
+        expect(facade.repeatPortion).not.toHaveBeenCalled();
+        component['openHistory']();
+        expect(facade.repeatPortion).toHaveBeenCalledExactlyOnceWith(product);
+    });
+
+    it('returns the specific portion chosen in history', () => {
+        const product = createProduct({ lastPortionAmount: 75 });
+        const close = vi.fn();
+        TestBed.configureTestingModule({
+            imports: [ProductPortionHistoryComponent],
+            providers: [
+                provideRouter([]),
+                provideTranslateTesting(),
+                { provide: FD_UI_DIALOG_DATA, useValue: [{ product }] },
+                { provide: FdUiDialogRef, useValue: { close } },
+            ],
+        });
+        const fixture = TestBed.createComponent(ProductPortionHistoryComponent);
+        fixture.detectChanges();
+        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.recent-products__item')?.click();
+        expect(close).toHaveBeenCalledExactlyOnceWith(product);
+    });
+});
 
 describe('ProductListPageComponent', () => {
     it.each([true, false])('opens the selected product and scrolls to the header only when deleted=%s', async deleted => {
@@ -46,13 +88,13 @@ describe('ProductListPageComponent', () => {
     });
 });
 
-function setupComponent(): {
+function setupComponent(empty?: EmptyState): {
     fixture: ComponentFixture<ProductListPageComponent>;
     component: ProductListPageComponent;
     facade: ProductListFacadeMock;
     dialogService: { open: ReturnType<typeof vi.fn> };
 } {
-    const facade = createProductListFacadeMock();
+    const facade = createProductListFacadeMock(empty);
     const dialogService = { open: vi.fn().mockReturnValue({ afterClosed: (): Observable<never> => EMPTY }) };
     facade.fdDialogService = dialogService;
 
@@ -89,7 +131,7 @@ type ProductListFacadeMock = Omit<ProductListFacade, 'fdDialogService' | 'naviga
     handleProductDetailsAsync: ReturnType<typeof vi.fn>;
 };
 
-function createProductListFacadeMock(): ProductListFacadeMock {
+function createProductListFacadeMock(empty?: EmptyState): ProductListFacadeMock {
     const searchModel = signal({
         search: null as string | null,
         onlyMine: false,
@@ -106,15 +148,17 @@ function createProductListFacadeMock(): ProductListFacadeMock {
         onlyMineFilter: signal(false),
         isMobileView: signal(false),
         recentProductItems: signal([{ product: createProduct(), imageUrl: undefined }]),
-        allProductItems: signal([{ product: createProduct(), imageUrl: undefined }]),
-        scope: signal('all'),
+        allProductItems: signal(empty === undefined ? [{ product: createProduct(), imageUrl: undefined }] : []),
+        hasSearchValue: signal(false),
+        repeatPortion: vi.fn(),
+        scope: signal(empty === 'favorites' ? 'favorites' : 'all'),
         initialLoading: signal(false),
         hasVisibleProducts: signal(true),
         selectedProductTypes: signal([]),
         activeFilterCount: signal(0),
         activeFilterChips: signal([]),
         hasActiveFilters: signal(false),
-        isEmptyState: signal(false),
+        isEmptyState: signal(empty === 'empty'),
         allProductsSectionLabelKey: signal('PRODUCT_LIST.ALL_PRODUCTS'),
         isMobileSearchVisible: signal(false),
         offProducts: signal<OpenFoodFactsProduct[]>([]),

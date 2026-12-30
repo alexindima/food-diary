@@ -59,14 +59,18 @@ export class ProductNutritionEditorComponent {
     protected readonly segments = computed(() => {
         this.language();
         const { macros } = this.preview();
-        if (macros.some(macro => macro.amount === null)) {
-            return [];
+        const segments = [];
+        for (const macro of macros) {
+            if (macro.amount === null) {
+                return [];
+            }
+            segments.push({
+                label: this.translateService.instant(macro.label),
+                value: macro.amount * macro.factor,
+                color: `var(--fd-color-nutrition-${macro.key})`,
+            });
         }
-        return macros.map(macro => ({
-            label: this.translateService.instant(macro.label),
-            value: (macro.amount ?? 0) * macro.factor,
-            color: `var(--fd-color-nutrition-${macro.key})`,
-        }));
+        return segments;
     });
 
     public readonly form = input.required<FieldTree<ProductFormValues>>();

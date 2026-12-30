@@ -72,7 +72,7 @@ export class PlanMenuFacade {
     public readonly last = computed(() => this.first() + this.visible().length);
     public readonly hasUnavailableMeals = computed(() => this.visible().some(day => day.hasUnavailableMeals));
     public readonly count = computed(() => this.visible().reduce((n, d) => n + d.count, 0));
-    public readonly total = computed(() => this.visible().reduce((n, d) => n + d.meals.length + (d.products?.length ?? 0), 0));
+    public readonly total = computed(() => this.visible().reduce((n, d) => n + d.meals.length + d.products.length, 0));
     public readonly showProgress = computed(
         () => this.active() && !this.busy() && !this.diaryError() && !this.hasUnavailableMeals() && this.total() > 0,
     );

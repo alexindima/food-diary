@@ -141,12 +141,13 @@ describe('incomplete recognition metadata', () => {
     });
 
     it('keeps a saved photo URL when no asset ID is available', () => {
+        const profileClock = { zone: 'Europe/Moscow', original: new Date(RECOGNIZED_AT_UTC) };
         const imageUrl = 'https://example.test/saved-photo.jpg';
         const result = buildPhotoAiInputBarResult({
             mealType: null,
             recognizedAtUtc: RECOGNIZED_AT_UTC,
             selection: imageSelection(imageUrl, null),
-            details: { date: DETAILS.date, time: DETAILS.time },
+            details: { date: DETAILS.date, time: DETAILS.time, profileClock },
             nutrition: createNutrition(),
             results: [createVisionItem()],
         });
@@ -154,6 +155,7 @@ describe('incomplete recognition metadata', () => {
         expect(result).toMatchObject({
             source: 'Photo',
             imageAssetId: null,
+            profileClock,
             imageUrl,
             items: [expect.objectContaining({ nameEn: 'Apple', calories: CALORIES })],
         });

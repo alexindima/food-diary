@@ -70,7 +70,7 @@ export class MealPlanDetailDaysComponent {
     protected readonly displayed = computed(() =>
         this.menu().map(day => ({
             ...day,
-            products: (day.products ?? []).map(product => ({ product, comparison: productComparison(product) })),
+            products: day.products.map(product => ({ product, comparison: productComparison(product) })),
         })),
     );
     public readonly addingMealId = input<string | null>(null);

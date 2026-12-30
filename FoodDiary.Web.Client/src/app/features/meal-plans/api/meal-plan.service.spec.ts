@@ -120,6 +120,22 @@ describe('MealPlanService revision handling', () => {
 });
 
 describe('MealPlanService recipe editing', () => {
+    it('returns a stale revision conflict to the editor without reissuing the add', async () => {
+        const change = {
+            expectedRevision: 'old',
+            expectedRecipeRevision: 'dish',
+            recipeId: entityId<'recipe'>('soup'),
+            mealType: 'Lunch',
+            days: [{ day: planDayNumber(1), servings: plannedServings(1), replace: false }],
+        };
+        const response = firstValueFrom(service.addRecipe(PLAN_ID, change, 'add-once'));
+        httpMock.expectOne({ method: 'POST', url: `${PLAN_URL}/meals` }).flush('Plan changed', {
+            status: HttpStatusCode.Conflict,
+            statusText: 'Conflict',
+        });
+        await expect(response).rejects.toMatchObject({ status: HttpStatusCode.Conflict });
+    });
+
     it('applies selected days with both expected revisions and the same action key on another subscription', async () => {
         const change = {
             expectedRevision: 'menu-v1',

@@ -75,7 +75,8 @@ export class RecipeImportPreviewComponent {
     protected readonly hasText = computed(() => this.ingredients().some(row => typeof row.item.textName === 'string'));
 
     protected async linkProductAsync(item: IngredientFormValues): Promise<void> {
-        const amount = parseRecipeAmount(item.amountText ?? '');
+        const amountText = item.amountText ?? '';
+        const amount = parseRecipeAmount(amountText);
         if (amount === null || typeof item.textName !== 'string') {
             return;
         }
@@ -94,7 +95,7 @@ export class RecipeImportPreviewComponent {
         this.mismatch.set(null);
         const linked: IngredientFormValues = {
             ...createRecipeIngredientValue({ food: selection.product, amount: amount.amount }),
-            linkedFrom: { name: item.textName, amountText: item.amountText ?? null },
+            linkedFrom: { name: item.textName, amountText },
         };
         this.steps.update(steps =>
             steps.map(step => ({

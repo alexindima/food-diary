@@ -33,7 +33,9 @@ function composition(meal: Meal, servings: number): string {
     }
     return JSON.stringify([
         typeOf(meal),
-        ...[...amounts.keys()].sort().map(key => [key, Math.round((amounts.get(key) ?? 0) * AMOUNT_PRECISION)]),
+        ...[...amounts]
+            .sort(([left], [right]) => (left < right ? -1 : 1))
+            .map(([key, amount]) => [key, Math.round(amount * AMOUNT_PRECISION)]),
     ]);
 }
 

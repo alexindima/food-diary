@@ -108,6 +108,13 @@ describe('PlannedMealService recipes', () => {
 });
 
 describe('PlannedMealService products', () => {
+    it('keeps unknown energy and fat distinct from measured zero in a planned product', async () => {
+        const pending = firstValueFrom(service.listProducts(entry.date));
+        http.expectOne(req => req.url === `${url}/products`).flush([
+            { ...productEntry, caloriesPerBase: undefined, fatsPerBase: undefined },
+        ]);
+        await expect(pending).resolves.toEqual([{ ...productEntry, caloriesPerBase: null, fatsPerBase: null }]);
+    });
     it('sends local dates and normalizes product units without turning missing nutrients into zero', async () => {
         const pending = firstValueFrom(service.listProducts(entry.date, calendarDate('2028-03-01')));
         const request = http.expectOne(req => req.url === `${url}/products` && req.method === 'GET');

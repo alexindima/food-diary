@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,17 +37,32 @@ describe('MealRepeatDayUndoService', () => {
         const twoSavesAndOneUndo = 3;
         expect(invalidation.mealsVersion()).toBe(twoSavesAndOneUndo);
     });
-    it('does not claim success if a copied meal was edited', () => {
+    it('dismisses a paused toast before the server expires the undo token', () => {
+        const dismiss = vi.fn();
+        const paused = new FdUiToastRef(dismiss);
+        vi.spyOn(TestBed.inject(FdUiToastService), 'success').mockReturnValueOnce(paused);
+        TestBed.inject(MealRepeatDayUndoService).offer(receipt);
+        const transitMs = 1000;
+        vi.advanceTimersByTime(Date.parse(receipt.undoUntilUtc) - Date.now() - transitMs - 1);
+        expect(dismiss).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1);
+        expect(dismiss).toHaveBeenCalledOnce();
+        expect(undoRepeatedDay).not.toHaveBeenCalled();
+    });
+    it.each([
+        { status: 409, message: 'UNDO_CHANGED' },
+        { status: 503, message: 'UNDO_FAILED' },
+    ])('reports $message without claiming success on HTTP $status', ({ status, message }) => {
         const service = TestBed.inject(MealRepeatDayUndoService);
         const toasts = TestBed.inject(FdUiToastService);
-        undoRepeatedDay.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409 })));
+        undoRepeatedDay.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status })));
         service.offer(receipt);
         const first = toasts.toasts()[0];
         if (first === undefined) {
             throw new Error('Missing repeat confirmation');
         }
         toasts.triggerAction(first.id);
-        expect(toasts.toasts().some(toast => toast.message.includes('UNDO_CHANGED'))).toBe(true);
+        expect(toasts.toasts().some(toast => toast.message.includes(message))).toBe(true);
         expect(toasts.toasts().some(toast => toast.message.includes('UNDONE'))).toBe(false);
     });
     it('never presents an undo action for already expired responses', () => {

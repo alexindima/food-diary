@@ -14,7 +14,7 @@
             <span class="energy">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
         </div>
         @for (day of rows(); track day.number) {
-            @let total = day.meals.length + (day.products?.length ?? 0);
+            @let total = day.meals.length + day.products.length;
             <button class="row" type="button" [class.current]="day.today" (click)="menu.pick(day.number)">
                 <strong class="name"
                     >{{ day.date ? `${day.weekday}, ${day.dayOfMonth}` : ('MEAL_PLANS.DAY' | translate: { number: day.number }) }}

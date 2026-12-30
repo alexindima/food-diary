@@ -514,10 +514,11 @@ export class MealListComponent {
         const source = fromHistory ?? shiftDay(target, -1);
         const sourceDate = formatDateInputValue(source);
         const targetDate = formatDateInputValue(target);
+        const profileZone = this.mealListFacade.profileZone();
         const data: MealRepeatDayDialogData = {
             sourceDate,
             targetDate: sourceDate === targetDate ? '' : targetDate,
-            timeZoneId: this.calendar() === null ? this.zone() : (this.mealListFacade.profileZone() ?? this.zone()),
+            timeZoneId: profileZone !== undefined && profileZone !== null && this.calendar() !== null ? profileZone : this.zone(),
             today: formatDateInputValue(this.today()),
         };
         const { MealRepeatDayDialogComponent } = await import('../../dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog');

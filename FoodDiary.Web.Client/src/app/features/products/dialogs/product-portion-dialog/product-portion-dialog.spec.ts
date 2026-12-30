@@ -76,6 +76,21 @@ function setup(
     return { fixture, input, host, enter, submit, press, close };
 }
 
+it('falls back to a single unit without a usable preset and ignores adjustments during invalid input', () => {
+    const { input, fixture, enter, close } = setup({ baseAmount: 0, defaultPortionAmount: NaN }, -1);
+    expect(input.value).toBe('1');
+    for (const amount of ['', '0']) {
+        enter(amount);
+        const dialog = fixture.componentInstance;
+        const previous = dialog['amount']();
+        dialog['adjust'](1);
+        expect(dialog['amount']()).toBe(previous);
+        expect(dialog['increaseDisabled']()).toBe(true);
+        expect(dialog['decreaseDisabled']()).toBe(true);
+    }
+    expect(close).not.toHaveBeenCalled();
+});
+
 describe('ProductPortionDialogComponent', () => {
     it('scales the declared basis, distinguishing known zero and missing nutrients', () => {
         const { input, host, enter } = setup();

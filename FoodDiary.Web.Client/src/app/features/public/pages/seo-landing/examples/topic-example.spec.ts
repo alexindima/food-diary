@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import en from '../../../../../../../assets/i18n/en/seo.json';
 import ru from '../../../../../../../assets/i18n/ru/seo.json';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { PUBLIC_SEO_LANDING_ROUTES } from '../../../../../config/public-seo-landing-routes.config';
+import { HistoryExampleComponent } from './history-example';
+import { JournalExampleComponent } from './journal-example';
+import { PortionExampleComponent } from './portion-example';
 import { TopicExampleComponent } from './topic-example';
 
 type Demo = { root: HTMLElement; click: (selector: string) => void };
@@ -190,4 +193,53 @@ describe('Other public examples', () => {
         click('#access-WEIGHT');
         expect(root.querySelector('[aria-live]')?.textContent).toContain('3 из 8');
     });
+});
+
+it('selects a chart day only for primary pointers inside the measured plot', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(HistoryExampleComponent);
+    fixture.componentRef.setInput('topic', 'BODY_PROGRESS_TRACKER_PAGE');
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component['language']()).toBe('en');
+    const plot = (fixture.nativeElement as HTMLElement).querySelector('svg[role="img"]');
+    if (!(plot instanceof SVGSVGElement)) {
+        throw new Error('Missing chart');
+    }
+    const width = 700;
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, width));
+    const point = (clientX: number, button = 0): void => {
+        plot.dispatchEvent(new MouseEvent('pointerup', { button, clientX }));
+    };
+    point(0, 1);
+    point(width);
+    expect(component['dayOfMonth']()).toBe('8');
+    point(0);
+    expect(component['dayOfMonth']()).toBe('3');
+    const firstWeight = 73.2;
+    const firstReadings = [firstWeight, undefined];
+    expect(component['selected']().map(series => series.reading)).toEqual(firstReadings);
+});
+
+it('uses the fallback food and no weight for an unknown journal day before translations load', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(JournalExampleComponent);
+    fixture.componentRef.setInput('week', true);
+    const component = fixture.componentInstance;
+    expect(component['language']()).toBe('en');
+    component['chooseDay']('0');
+    expect(component['selected']()).toMatchObject({ weight: undefined, food: { name: 'SEO_PAGE.SALAD' } });
+});
+
+it('does not adjust a calculator value until the empty weight has been repaired', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting(), provideRouter([])] });
+    const fixture = TestBed.createComponent(PortionExampleComponent);
+    fixture.componentRef.setInput('topic', 'CALORIE_CALCULATOR_PAGE');
+    const component = fixture.componentInstance;
+    const initial = component['food']();
+    component['weight']().value.set(null);
+    component['adjust'](1);
+    expect(component['weight']().value()).toBeNull();
+    expect(component['invalid']()).toBe(true);
+    expect(component['food']()).toEqual(initial);
 });

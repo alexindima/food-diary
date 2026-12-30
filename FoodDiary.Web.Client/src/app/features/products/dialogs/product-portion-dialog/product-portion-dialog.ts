@@ -85,8 +85,14 @@ export class ProductPortionDialogComponent {
         max(path, MAXIMUM_CONSUMED_QUANTITY);
         validate(path, ({ value }) => (value() !== null && !Number.isFinite(value()) ? { kind: 'invalidNumber' } : undefined));
     });
-    protected readonly decreaseDisabled = computed(() => this.fields().invalid() || (this.amount() ?? 0) <= MIN_AMOUNT);
-    protected readonly increaseDisabled = computed(() => this.fields().invalid() || (this.amount() ?? 0) >= MAXIMUM_CONSUMED_QUANTITY);
+    protected readonly decreaseDisabled = computed(() => {
+        const amount = this.amount();
+        return amount === null || this.fields().invalid() || amount <= MIN_AMOUNT;
+    });
+    protected readonly increaseDisabled = computed(() => {
+        const amount = this.amount();
+        return amount === null || this.fields().invalid() || amount >= MAXIMUM_CONSUMED_QUANTITY;
+    });
     protected readonly nutrition = computed(() => {
         const quantity = this.amount();
         const ratio = quantity !== null && this.product.baseAmount > 0 && this.fields().valid() ? quantity / this.product.baseAmount : null;

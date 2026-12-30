@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { environment } from '../../environments/environment';
 import { requiredItem } from '../../testing/required-item';
 import { PUBLIC_GUIDE_MODIFIED } from '../config/public-guide';
+import { publicPreviewImage } from '../config/public-sharing';
 import { isRecord } from '../shared/lib/unknown-value.utils';
 import { SeoService } from './seo.service';
 
@@ -107,6 +108,8 @@ describe('SeoService social tags', () => {
 
 describe('SeoService canonical urls', () => {
     it('shares recipe content in its original language and clears missing recipe metadata', () => {
+        service.update({ path: '/explore/recipe', recipeStructuredData: { '@type': 'Recipe', inLanguage: 'en' } });
+        expect(metaService.getTag('property="og:locale"')?.content).toBe('en_US');
         service.update({ path: '/explore/recipe', recipeStructuredData: { '@type': 'Recipe', inLanguage: 'ru' } });
         expect(metaService.getTag('property="og:locale"')?.content).toBe('ru_RU');
         service.update({ path: '/explore/missing', titleKey: 'PUBLIC_RECIPES.NOT_FOUND', noIndex: true });
@@ -418,4 +421,8 @@ describe('public recipe metadata', () => {
         expect(script?.textContent).not.toContain('"@type":"Recipe"');
         expect(metaService.getTag('name="robots"')?.content).toBe('noindex, nofollow');
     });
+});
+
+it('keeps the locale on a public page without a custom sharing preview', () => {
+    expect(publicPreviewImage('/ru/unknown')).toBe('/assets/images/seo/home-ru.jpg');
 });

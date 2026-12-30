@@ -320,24 +320,30 @@ describe('RecipeService mutations', () => {
         expect(updated.cookedWeightGrams).toBe(grams);
     });
 
-    it('keeps whole recipe totals and explicit zeroes on a manual weight change', async () => {
-        const manual = { ...MOCK_RECIPE, isNutritionAutoCalculated: false, manualFiber: 0 };
-        const grams = 500;
-        const pending = firstValueFrom(service.updateCookedWeight(manual, grams, 'manual'));
-        const request = httpMock.expectOne(`${BASE_URL}/r1?expectedRevision=manual`);
-        expect(request.request.body).toEqual({
-            cookedWeightGrams: 500,
-            calculateNutritionAutomatically: false,
-            manualCalories: manual.totalCalories,
-            manualProteins: manual.totalProteins,
-            manualFats: manual.totalFats,
-            manualCarbs: manual.totalCarbs,
-            manualFiber: 0,
-            manualAlcohol: 0,
-        });
-        request.flush(manual);
-        await pending;
-    });
+    it.each([
+        { manualFiber: null, expectedFiber: 3 },
+        { manualFiber: 0, expectedFiber: 0 },
+    ])(
+        'uses whole recipe totals while preserving an explicit manual fiber value of $manualFiber',
+        async ({ manualFiber, expectedFiber }) => {
+            const manual = { ...MOCK_RECIPE, isNutritionAutoCalculated: false, totalFiber: 3, manualFiber };
+            const grams = 500;
+            const pending = firstValueFrom(service.updateCookedWeight(manual, grams, 'manual'));
+            const request = httpMock.expectOne(`${BASE_URL}/r1?expectedRevision=manual`);
+            expect(request.request.body).toEqual({
+                cookedWeightGrams: 500,
+                calculateNutritionAutomatically: false,
+                manualCalories: manual.totalCalories,
+                manualProteins: manual.totalProteins,
+                manualFats: manual.totalFats,
+                manualCarbs: manual.totalCarbs,
+                manualFiber: expectedFiber,
+                manualAlcohol: 0,
+            });
+            request.flush(manual);
+            await pending;
+        },
+    );
 
     it('should delete recipe by id', () => {
         service.deleteById(entityId<'recipe'>('r1')).subscribe();

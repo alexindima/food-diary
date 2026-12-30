@@ -104,6 +104,14 @@ it('preserves catalog filters and resets pagination only on an actual language c
     fixture.detectChanges();
     expect(root.querySelector('a[hreflang="ru"]')?.getAttribute('href')).toBe('/ru/explore?category=salads');
 });
+it('does not reload translations when choosing the active language', async () => {
+    await TestBed.inject(Router).navigateByUrl('/explore/recipe-id');
+    const fixture = create();
+    click(fixture.nativeElement as HTMLElement, '[lang="en"] button');
+    await fixture.whenStable();
+    expect(localization.applyLanguagePreferenceAsync).not.toHaveBeenCalled();
+});
+
 it('switches the language in place on a recipe without linking to a missing translated route', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/explore/recipe-id#recipe-steps');

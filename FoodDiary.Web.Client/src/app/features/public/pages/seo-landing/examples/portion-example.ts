@@ -66,7 +66,8 @@ export class PortionExampleComponent {
         this.calculator() ? this.invalid() || this.grams() === maxWeight : this.portions() >= maxPortions,
     );
     protected readonly food = computed(() => {
-        const amount = this.calculator() && !this.invalid() ? (this.grams() ?? bowl.grams) / bowl.grams : this.portions();
+        const grams = this.grams();
+        const amount = grams !== null && this.calculator() && !this.invalid() ? grams / bowl.grams : this.portions();
         const meal = sampleServing(this.recipe(), amount);
         if (this.recipe() !== 'yogurt' || !this.withGranola()) {
             return meal;
