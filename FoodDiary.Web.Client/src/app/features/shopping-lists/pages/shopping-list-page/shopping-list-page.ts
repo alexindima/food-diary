@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, type Type, viewChild } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    ElementRef,
+    inject,
+    signal,
+    type Type,
+    viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -37,6 +49,8 @@ import { ShoppingListSkeletonComponent } from './shopping-list-skeleton';
 import { SHOPPING_LIST_TOUR } from './shopping-list-tour';
 
 const EMPTY_ITEM: ShoppingListItemFormModel = { name: '', amount: null, unit: null, category: null, note: null };
+// Allow for the list rail, the card gap and a usable quick-add field in both styles.
+const MIN_TWO_COLUMN_WIDTH = 600;
 
 @Component({
     selector: 'fd-shopping-list-page',
@@ -105,7 +119,9 @@ export class ShoppingListPageComponent {
     protected readonly initialPage = this.facade.initialPage;
     protected readonly lists = this.facade.navigationLists;
     protected readonly renameRequestedListId = this.facade.renameRequestedListId;
-    protected readonly isMobileView = this.viewportService.isMobile;
+    private readonly pageBody = viewChild.required<PageBodyComponent, ElementRef<HTMLElement>>(PageBodyComponent, { read: ElementRef });
+    private readonly narrowBody = signal(false);
+    protected readonly useTitlePicker = computed(() => this.viewportService.isMobile() || this.narrowBody());
     protected readonly deletedListId = this.facade.deletedListId;
     protected readonly isResolving = computed(() => this.isLoading() || this.isSaving());
     protected readonly conflictMessage = computed(() =>
@@ -154,6 +170,22 @@ export class ShoppingListPageComponent {
     }
 
     public constructor() {
+        afterNextRender({
+            read: () => {
+                if (typeof ResizeObserver === 'undefined') {
+                    return;
+                }
+                const observer = new ResizeObserver(([entry]) => {
+                    if (entry !== undefined) {
+                        this.narrowBody.set(entry.contentRect.width < MIN_TWO_COLUMN_WIDTH);
+                    }
+                });
+                observer.observe(this.pageBody().nativeElement);
+                this.destroyRef.onDestroy(() => {
+                    observer.disconnect();
+                });
+            },
+        });
         this.route.queryParamMap
             .pipe(
                 map(params => params.get('listId')?.trim() ?? ''),

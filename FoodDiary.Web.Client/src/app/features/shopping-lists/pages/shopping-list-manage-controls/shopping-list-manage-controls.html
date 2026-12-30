@@ -5,7 +5,8 @@
                 @if (showPicker()) {
                     <fd-ui-button
                         class="shopping-list__picker shopping-list__all-lists-button"
-                        variant="ghost"
+                        variant="secondary"
+                        contentFeedback
                         fill="text"
                         ariaCurrent="true"
                         [hidden]="editingListId() === list.id"
@@ -54,7 +55,6 @@
                 <div class="shopping-list__item-actions" data-tour-id="shopping-list-manage">
                     <fd-ui-button
                         variant="secondary"
-                        size="sm"
                         fill="outline"
                         icon="more_horiz"
                         [disabled]="isBusy()"

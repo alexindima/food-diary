@@ -22,12 +22,12 @@
             <fd-ui-input [label]="'SHOPPING_LIST.ADD_ITEM_CATEGORY' | translate" [formField]="fields.category" />
             <fd-ui-input [label]="'SHOPPING_LIST.ADD_ITEM_NOTE' | translate" [formField]="fields.note" />
             @if (sources().length > 0) {
-                <section class="item-edit__sources fd-stack fd-gap-sm">
+                <section class="item-edit__sources fd-stack fd-gap-card-section">
                     <h3 class="fd-ui-section-title">{{ 'SHOPPING_LIST.ITEM_SOURCES' | translate }}</h3>
-                    <ul class="fd-stack fd-gap-sm">
+                    <ul class="fd-stack fd-gap-card-section">
                         @for (source of sources(); track source.id) {
-                            <li class="fd-row fd-justify-between fd-gap-sm">
-                                <div class="fd-stack fd-gap-micro">
+                            <li class="fd-row fd-justify-between fd-gap-card-section">
+                                <div class="fd-stack fd-gap-card-tight">
                                     <span>{{ source.label }}</span>
                                     <span class="fd-ui-text-muted fd-ui-body-sm" [hidden]="!source.context">{{ source.context }}</span>
                                 </div>

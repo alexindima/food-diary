@@ -48917,7 +48917,6 @@
         "fill",
         "fullWidth",
         "icon",
-        "size",
         "stretchContent",
         "variant"
       ],
@@ -68111,9 +68110,8 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.html",
-      "occurrences": 10,
+      "occurrences": 15,
       "inputsUsed": [
-        "borderRadius",
         "height",
         "variant",
         "width"

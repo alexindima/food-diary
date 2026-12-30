@@ -284,6 +284,7 @@ export default {
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
+                'src/app/features/shopping-lists/**/*.scss',
                 'src/app/features/statistics/**/*.scss',
             ],
             rules: cardSpacing([], true),
@@ -295,6 +296,8 @@ export default {
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
                 'src/app/features/lessons/pages/detail/lesson-detail-page.scss',
+                'src/app/features/shopping-lists/pages/shopping-list-page/_shopping-list-layout.scss',
+                'src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.scss',
                 'src/app/features/statistics/pages/statistics.scss',
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
@@ -304,6 +307,11 @@ export default {
             // Position the loading placeholder over the trophy in the landscape illustration.
             files: ['src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.scss'],
             rules: cardSpacing(['--trophy-inline-end'], true),
+        },
+        {
+            // Wrapped amounts align with the checkbox label and leave the menu target clear.
+            files: ['src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.scss'],
+            rules: cardSpacing(['--label-indent', '--label-offset', '--fd-size-control-touch'], true),
         },
         {
             // The recalculation sheet adds the device safe area to its bottom padding.

@@ -192,9 +192,21 @@ const scenarios: Scenario[] = [
         apiPath: '/shopping-lists/overview',
         response: shoppingOverview(),
         sections: [
-            { selector: '.shopping-list__summary', tolerance: 32 },
+            { selector: '.shopping-list__summary', tolerance: 32, heightTolerance: 1 },
             { selector: '.shopping-list__rail', tolerance: 36, desktopOnly: true, variableHeight: true },
             { selector: '.shopping-list__workspace', tolerance: 36, variableHeight: true },
+            {
+                selector: '.shopping-list__quick-add-row',
+                placeholderSelector: '.shopping-list__quick-add-placeholder',
+                tolerance: 2,
+                heightTolerance: 1,
+            },
+            {
+                selector: '.shopping-list__item',
+                placeholderSelector: '.shopping-list__placeholder',
+                tolerance: 32,
+                heightTolerance: 1,
+            },
         ],
     },
     {
@@ -510,6 +522,28 @@ async function checkAcademyAsync(body: Locator, viewportWidth: number): Promise<
     await expect(unread).not.toBeChecked();
 }
 
+async function checkShoppingListsAsync(body: Locator, viewportWidth: number): Promise<void> {
+    const minimumTarget = 40;
+    for (const owner of ['.shopping-list__heading', '.shopping-list__item']) {
+        const menu = await measureAsync(body, `${owner} .shopping-list__item-actions button`);
+        expect(Math.min(menu.width, menu.height)).toBeGreaterThanOrEqual(minimumTarget);
+    }
+    const picker = '.shopping-list__picker button';
+    if (viewportWidth === desktopViewport.width) {
+        await expect(body.locator(picker)).toBeHidden();
+        const rail = await measureAsync(body, '.shopping-list__rail');
+        const workspace = await measureAsync(body, '.shopping-list__workspace');
+        expect(rail.x + rail.width).toBeLessThanOrEqual(workspace.x);
+        return;
+    }
+    const target = await measureAsync(body, picker);
+    expect(target.height).toBeGreaterThanOrEqual(minimumTarget);
+    await body.locator(picker).click();
+    const dialog = body.page().getByRole('dialog');
+    await expect(dialog.getByRole('button', { name: /На неделю/u, pressed: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /На дачу/u, pressed: false })).toBeVisible();
+}
+
 async function checkLoadedCatalogAsync(page: Page, path: string, viewport: typeof mobileViewport, style: string | null): Promise<void> {
     const body = page.locator('fd-page-body');
     if (path === '/meal-plans') {
@@ -517,6 +551,9 @@ async function checkLoadedCatalogAsync(page: Page, path: string, viewport: typeo
     }
     if (path === '/lessons') {
         await checkAcademyAsync(body, viewport.width);
+    }
+    if (path === '/shopping-lists') {
+        await checkShoppingListsAsync(body, viewport.width);
     }
 }
 
@@ -526,6 +563,7 @@ const layouts = scenarios.flatMap(scenario => {
     const styles =
         scenario.path === '/dashboard' ||
         scenario.path === '/statistics' ||
+        scenario.path === '/shopping-lists' ||
         scenario.path === '/products' ||
         scenario.path.startsWith('/meal-plans') ||
         scenario.path.startsWith('/lessons')
@@ -535,7 +573,7 @@ const layouts = scenarios.flatMap(scenario => {
 });
 
 for (const { scenario, uiStyle } of layouts) {
-    const includeTablet = scenario.path.startsWith('/lessons') || scenario.path === '/statistics';
+    const includeTablet = scenario.path.startsWith('/lessons') || scenario.path === '/statistics' || scenario.path === '/shopping-lists';
     const sizes = includeTablet ? viewportsWithTablet : scenario.path === '/dashboard' ? dashboardViewports : viewports;
     for (const viewport of sizes) {
         const suffix = uiStyle === null ? '' : ` (${uiStyle})`;

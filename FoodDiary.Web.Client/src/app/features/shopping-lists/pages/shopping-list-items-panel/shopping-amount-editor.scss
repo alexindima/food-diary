@@ -7,12 +7,12 @@ form {
     display: grid;
     align-items: center;
     grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 }
 
 fd-ui-input {
     min-width: 0;
-    --fd-space-control-padding-x: var(--fd-space-xs);
+    --fd-space-control-padding-x: var(--fd-space-card-item-gap);
 }
 
 fd-ui-button {
@@ -31,7 +31,7 @@ form.invalid {
     @include stacked-editor;
 }
 
-@container shopping-items (width < 18rem) {
+@container shopping-items (width < 19rem) {
     form {
         @include stacked-editor;
     }

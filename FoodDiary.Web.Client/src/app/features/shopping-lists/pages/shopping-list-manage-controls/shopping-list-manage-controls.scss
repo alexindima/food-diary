@@ -2,12 +2,11 @@
 @use '../shopping-list-page/shopping-list-layout';
 
 .shopping-list {
-    &__heading,
     &__picker-label,
     &__rename {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         min-width: 0;
     }
     &__picker[hidden],
@@ -15,7 +14,7 @@
         display: none;
     }
     &__picker {
-        --fd-button-height: auto;
+        --fd-button-height: var(--fd-size-control-touch);
         min-width: 0;
         max-width: 100%;
         --fd-button-min-width: 0;
@@ -24,7 +23,15 @@
     }
     &__picker-label {
         text-align: start;
+    }
+    :where(.shopping-list__picker:not(:hover, :active)) &__picker-label {
         color: var(--fd-color-text);
+    }
+    &__item-actions {
+        display: flex;
+        --fd-button-width: var(--fd-size-control-touch);
+        --fd-button-min-width: var(--fd-size-control-touch);
+        --fd-button-padding-x: 0;
     }
     &__picker-label fd-ui-icon {
         color: var(--fd-color-primary);
@@ -42,17 +49,8 @@
         font-weight: var(--fd-text-section-title-weight);
         line-height: var(--fd-text-section-title-line-height);
     }
-    &__progress {
-        display: grid;
-        gap: var(--fd-space-xs);
-    }
     &__numbers {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: var(--fd-space-xxs) var(--fd-space-xs);
         color: var(--fd-color-text-muted);
-        font-size: var(--fd-text-body-sm-size);
         font-variant-numeric: tabular-nums;
         strong {
             color: var(--fd-color-text);
@@ -60,10 +58,7 @@
         }
     }
     &__track {
-        border-radius: var(--fd-radius-pill);
-        height: var(--fd-space-sm);
         background: var(--fd-bg-brand-tint-strong);
-        overflow: hidden;
         span {
             display: block;
             height: 100%;
@@ -74,15 +69,6 @@
             }
         }
     }
-    &__list-navigation,
-    &__list-tabs {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xs);
-    }
-    &__list-navigation h2 {
-        margin: 0 0 var(--fd-space-xs);
-    }
     &__browse {
         --fd-button-secondary-text-background-default: var(--fd-bg-text-muted-tint);
         --fd-button-secondary-text-background-hover: color-mix(in srgb, var(--fd-color-text) 11%, transparent);
@@ -92,7 +78,7 @@
         min-width: 0;
         border-radius: var(--fd-radius-md);
         --fd-button-min-width: 0;
-        --fd-button-text-padding-x: var(--fd-space-xs);
+        --fd-button-text-padding-x: var(--fd-space-card-item-gap);
         --fd-button-white-space: normal;
         --fd-button-height: auto;
         &:hover {
@@ -106,10 +92,10 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-item-gap);
         min-height: var(--fd-size-control-touch);
         text-align: start;
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
         color: var(--fd-color-text);
     }
     &__list-tab--active &__nav-row {
@@ -153,7 +139,7 @@
     &__list-card-rename-input {
         min-width: 0;
         width: 100%;
-        padding: var(--fd-space-xs);
+        padding: var(--fd-space-card-item-gap);
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-sm);
         background: var(--fd-bg-surface-raised);
@@ -167,9 +153,6 @@
     @media #{variables.$media-mobile} {
         &__summary-title {
             font-size: var(--fd-text-title-sm-size);
-        }
-        &__numbers {
-            font-size: var(--fd-text-caption-size);
         }
         &__rename + .shopping-list__item-actions {
             display: none;

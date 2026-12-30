@@ -99,6 +99,7 @@ for (const { directory, recursive } of [
     { directory: 'features/profile/pages/user-manage-sections/locale-choices', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
+    { directory: 'features/shopping-lists', recursive: true },
     { directory: 'features/statistics', recursive: true },
     { directory: 'shared/ui/time-zone-picker', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
@@ -143,6 +144,19 @@ for (const { directory, recursive } of [
         }
     }
 }
+
+test('shopping list spacing keeps the outer gap and checkbox offsets local to their layouts', async () => {
+    const pages = join(app, 'features/shopping-lists/pages');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const row = [
+        'padding-inline: var(--label-indent) calc(var(--fd-size-control-touch) + var(--fd-space-card-inline-gap));',
+        'margin-inline-start: var(--label-offset);',
+    ];
+    const primitive = ['--fd-space-checkbox-label-gap: var(--fd-space-xs);', 'inset-inline-end: var(--fd-space-xs);'];
+    await checkSpacingCases(join(pages, 'shopping-list-page/_shopping-list-layout.scss'), [outer], [...row, ...primitive]);
+    await checkSpacingCases(join(pages, 'shopping-list-items-panel/shopping-list-items-panel.scss'), row, [outer, ...primitive]);
+    await checkSpacingCases(join(pages, 'shopping-list-page/shopping-list-skeleton.scss'), [], [outer, ...row, ...primitive]);
+});
 
 test('gamification scopes the page gap to the habit path and the trophy offset to its skeleton', async () => {
     const pages = join(app, 'features/gamification/pages');

@@ -8669,7 +8669,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-page",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.ts",
-      "line": 63
+      "line": 77
     },
     {
       "name": "ShoppingListSkeletonComponent",

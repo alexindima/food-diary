@@ -1,14 +1,63 @@
 @use './shopping-list-layout';
-.shopping-list__summary-body {
-    padding-top: var(--fd-space-xs);
+@use '../shopping-list-items-panel/shopping-row';
+
+.shopping-list__heading fd-skeleton:first-child {
+    width: 55%;
 }
-.shopping-list__placeholder {
+.shopping-list__numbers fd-skeleton {
+    width: 38%;
+}
+.shopping-list__list-navigation .fd-ui-card-title {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 1lh;
+}
+.shopping-list__tab-placeholder {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     min-height: var(--fd-size-control-touch);
-    gap: var(--fd-space-sm);
+    padding-inline: var(--fd-space-card-item-gap);
+    gap: var(--fd-space-card-item-gap);
 }
 .shopping-list__workspace {
     min-width: 0;
+}
+.shopping-list__panel {
+    container: shopping-items / inline-size;
+}
+.shopping-list__quick-add-placeholder {
+    --field-height: var(--fd-size-control-md);
+    --action-height: var(--fd-size-control-md);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 8rem;
+    gap: var(--fd-space-card-item-gap);
+    @media (any-pointer: coarse) {
+        --field-height: var(--fd-size-control-lg);
+        --action-height: var(--fd-size-control-touch);
+    }
+}
+.shopping-list__placeholder {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto var(--fd-size-control-touch);
+    align-items: center;
+    gap: var(--fd-space-card-section-gap);
+    @include shopping-row.item;
+
+    fd-skeleton:last-child {
+        display: grid;
+        place-items: center;
+        @media (any-pointer: coarse) {
+            min-height: var(--fd-size-control-lg);
+        }
+    }
+}
+@container shopping-items (width <= 30rem) {
+    .shopping-list__quick-add-placeholder {
+        grid-template-columns: minmax(0, 1fr) auto var(--fd-size-control-md);
+        gap: var(--fd-space-card-inline-gap);
+    }
+    .shopping-list__placeholder {
+        gap: var(--fd-space-card-item-gap);
+    }
 }

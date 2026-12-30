@@ -1,0 +1,13 @@
+@use 'variables' as variables;
+
+// The checkbox owns the touch height. Keep the same room while the list loads.
+@mixin item {
+    min-height: var(--fd-size-control-lg);
+    padding-block: var(--fd-space-card-inline-gap);
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+    @media #{variables.$media-phone} {
+        padding-block: var(--fd-space-card-tight-gap);
+    }
+}

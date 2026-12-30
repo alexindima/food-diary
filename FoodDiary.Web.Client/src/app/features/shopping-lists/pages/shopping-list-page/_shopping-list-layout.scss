@@ -16,14 +16,45 @@
             );
         border-radius: var(--fd-radius-card);
         box-shadow: var(--fd-shadow-sm);
-        padding: var(--fd-space-lg) var(--fd-space-card-padding-x);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         margin-bottom: var(--fd-space-page-card-gap);
     }
     &__summary-body {
         display: grid;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-compact-gap);
         width: min(62%, 32rem);
         grid-template-columns: minmax(0, 1fr);
+    }
+    &__heading {
+        display: flex;
+        align-items: center;
+        min-height: var(--fd-size-control-touch);
+        gap: var(--fd-space-card-item-gap);
+        min-width: 0;
+    }
+    &__progress {
+        display: grid;
+        gap: var(--fd-space-card-item-gap);
+    }
+    &__numbers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+        font-size: var(--fd-text-body-sm-size);
+        min-height: 1lh;
+    }
+    &__track {
+        height: var(--fd-size-progress-height-lg);
+        border-radius: var(--fd-radius-pill);
+        overflow: hidden;
+    }
+    &__list-navigation,
+    &__list-tabs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-card-item-gap);
     }
     &__grid {
         display: grid;
@@ -36,14 +67,12 @@
     }
     &__rail {
         min-width: 0;
-        --fd-space-card-padding-x: var(--fd-space-md);
     }
     &__rail[hidden] {
         display: none;
     }
     @media #{variables.$media-tablet} {
         &__summary {
-            padding: var(--fd-space-md);
             background-size:
                 49% 100%,
                 cover;
@@ -54,10 +83,12 @@
     }
     @media #{variables.$media-phone} {
         &__summary {
-            padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+            padding-top: var(--fd-space-card-action-top);
         }
-        &__summary-body {
-            gap: var(--fd-space-card-heading-gap);
+    }
+    @media #{variables.$media-mobile} {
+        &__numbers {
+            font-size: var(--fd-text-caption-size);
         }
     }
     @media #{variables.$media-xs} {

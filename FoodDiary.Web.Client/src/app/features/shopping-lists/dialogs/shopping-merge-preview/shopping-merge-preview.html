@@ -1,8 +1,8 @@
 <fd-ui-dialog size="sm" [title]="'SHOPPING_LIST.MERGE_TITLE' | translate" (close)="close()">
-    <div class="fd-stack fd-gap-md">
+    <div class="fd-stack fd-gap-card-group">
         @let preview = rows();
         <p>{{ (preview.length > 0 ? 'SHOPPING_LIST.MERGE_COPY' : 'SHOPPING_LIST.MERGE_EMPTY') | translate }}</p>
-        <ul class="fd-stack fd-gap-md">
+        <ul class="fd-stack fd-gap-card-group">
             @for (row of preview; track row.id) {
                 <li>
                     <strong>{{ row.name }}</strong>

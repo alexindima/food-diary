@@ -48,7 +48,7 @@
             />
         }
         @if (isLoading() && !hasLists()) {
-            <fd-shopping-list-skeleton class="shopping-list__loader" [isMobile]="isMobileView()" />
+            <fd-shopping-list-skeleton class="shopping-list__loader" [isMobile]="useTitlePicker()" />
         } @else if (facade.overviewLoadError()) {
             <fd-ui-inline-alert
                 role="alert"
@@ -84,7 +84,7 @@
                 [hasConflict]="conflictListId() !== null"
                 [isSaving]="isSaving()"
                 [canDeleteList]="canDeleteList()"
-                [isMobile]="isMobileView()"
+                [isMobile]="useTitlePicker()"
                 [renameRequestedListId]="renameRequestedListId()"
                 [canClearPurchased]="checkedItemsCount() > 0"
                 (listSelected)="selectList($event)"

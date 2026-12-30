@@ -3,18 +3,23 @@
     max-width: 100%;
 }
 
+// The desktop menu needs an intrinsic width. The dialog already sets its own.
+:host-context(fd-ui-dialog) .list-browser {
+    width: 100%;
+}
+
 .list-browser {
     width: 420px;
-    max-width: min(100%, calc(100vw - var(--fd-space-xl)));
+    max-width: min(100%, calc(100vw - var(--fd-space-card-group-gap) * 2));
     box-sizing: border-box;
     display: grid;
-    gap: var(--fd-space-sm);
-    padding: var(--fd-space-xs);
+    gap: var(--fd-space-card-section-gap);
+    padding: var(--fd-space-card-item-gap);
     &__results {
         display: grid;
         grid-auto-rows: max-content;
         align-content: start;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         max-height: min(420px, 60dvh);
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -22,14 +27,14 @@
     }
     &__row {
         display: grid;
-        grid-template-columns: var(--fd-space-lg) minmax(0, 1fr) 7ch;
+        grid-template-columns: var(--fd-size-control-xs) minmax(0, 1fr) 7ch;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         min-height: var(--fd-size-control-lg);
         height: auto;
         box-sizing: border-box;
         width: 100%;
-        padding: var(--fd-space-xs) var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
         border: 0;
         border-radius: var(--fd-radius-sm);
         background: transparent;
@@ -72,6 +77,6 @@
         --fd-button-white-space: normal;
         overflow-wrap: anywhere;
         border-top: var(--fd-border-muted);
-        padding-top: var(--fd-space-xs);
+        padding-top: var(--fd-space-card-item-gap);
     }
 }

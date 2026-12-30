@@ -1,5 +1,3 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
     min-width: 0;
@@ -32,15 +30,9 @@
     &__no-lists {
         display: grid;
         justify-items: center;
-        gap: var(--fd-space-sm);
-        padding: var(--fd-space-xl) var(--fd-space-md);
+        gap: var(--fd-space-card-content-gap);
         text-align: center;
         color: var(--fd-color-text-muted);
-
-        @media #{variables.$media-phone} {
-            gap: var(--fd-space-card-content-gap);
-            padding: 0;
-        }
     }
 
     &__no-lists h2,
