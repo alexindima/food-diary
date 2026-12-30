@@ -197,6 +197,7 @@ describe('MealManageFacade', () => {
     registerItemSelectionTests();
     registerNutritionSummaryTests();
     registerNutritionBoundaryTests();
+    registerIncompleteNutritionTests();
     registerManageDialogTests();
     registerManageBoundaryTests();
 });
@@ -502,7 +503,7 @@ function registerManageBoundaryTests(): void {
     it.each([null, '', 'invalid', Number.NaN, Number.POSITIVE_INFINITY, -1, '12,5'])('normalizes manual nutrient input %s', value => {
         const values = { ...createNutritionFormValue(false), manualCalories: value };
         expect(facade.getManualNutritionTotalsFromValue(values as unknown as MealFormValues).calories).toBe(
-            value === '12,5' ? DECIMAL_MANUAL_CALORIES : 0,
+            value === '12,5' ? DECIMAL_MANUAL_CALORIES : null,
         );
     });
 }
@@ -523,30 +524,33 @@ function registerNutritionBoundaryTests(): void {
         const result = facade.buildNutritionSummaryStateFromValues(formValue, [], CALORIE_MISMATCH_THRESHOLD);
         expect(Object.values(result.autoTotals).every(value => value === 0)).toBe(true);
     });
-    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('ignores unusable product base and recipe servings %s', value => {
-        const formValue = createNutritionFormValue(true);
-        formValue.items = [
-            {
-                sourceType: MealSourceType.Product,
-                product: { ...createNutritionProduct(), baseAmount: value },
-                recipe: null,
-                amount: PRODUCT_AMOUNT,
-                recipeMass: UNKNOWN_SERVING_MASS,
-            },
-            {
-                sourceType: MealSourceType.Recipe,
-                product: null,
-                recipe: { ...createNutritionRecipe(), servings: value },
-                amount: RECIPE_AMOUNT,
-                recipeMass: UNKNOWN_SERVING_MASS,
-            },
-        ];
-        expect(
-            Object.values(facade.buildNutritionSummaryStateFromValues(formValue, [], CALORIE_MISMATCH_THRESHOLD).autoTotals).every(
-                total => total === 0,
-            ),
-        ).toBe(true);
-    });
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+        'marks totals as unknown for unusable product bases and recipe servings %s',
+        value => {
+            const formValue = createNutritionFormValue(true);
+            formValue.items = [
+                {
+                    sourceType: MealSourceType.Product,
+                    product: { ...createNutritionProduct(), baseAmount: value },
+                    recipe: null,
+                    amount: PRODUCT_AMOUNT,
+                    recipeMass: UNKNOWN_SERVING_MASS,
+                },
+                {
+                    sourceType: MealSourceType.Recipe,
+                    product: null,
+                    recipe: { ...createNutritionRecipe(), servings: value },
+                    amount: RECIPE_AMOUNT,
+                    recipeMass: UNKNOWN_SERVING_MASS,
+                },
+            ];
+            expect(
+                Object.values(facade.buildNutritionSummaryStateFromValues(formValue, [], CALORIE_MISMATCH_THRESHOLD).autoTotals).every(
+                    total => total === null,
+                ),
+            ).toBe(true);
+        },
+    );
     it('excludes rejected AI items even if a prior result retained nonzero nutrition', () => {
         const formValue = createNutritionFormValue(true);
         formValue.items = [];
@@ -559,7 +563,10 @@ function registerNutritionBoundaryTests(): void {
             ),
         ).toBe(true);
     });
-    it('treats recipes without calculated totals as zero and ignores missing references', () => {
+}
+
+function registerIncompleteNutritionTests(): void {
+    it('keeps missing recipe totals unknown and ignores missing references', () => {
         const formValue = createNutritionFormValue(true);
         formValue.items = [
             { sourceType: MealSourceType.Product, product: null, recipe: null, amount: PRODUCT_AMOUNT, recipeMass: UNKNOWN_SERVING_MASS },
@@ -574,9 +581,31 @@ function registerNutritionBoundaryTests(): void {
         ];
         expect(
             Object.values(facade.buildNutritionSummaryStateFromValues(formValue, [], CALORIE_MISMATCH_THRESHOLD).autoTotals).every(
-                value => value === 0,
+                value => value === null,
             ),
         ).toBe(true);
+    });
+
+    it('preserves known zeroes and propagates unknown values through mixed rows, recognition and manual copy', () => {
+        const formValue = createNutritionFormValue(true);
+        formValue.items = [
+            facade.createMealItemValue({ ...createNutritionProduct(), unknownNutrients: ['proteinsPerBase'] }, null, PRODUCT_AMOUNT),
+            facade.createMealItemValue(
+                null,
+                { ...createNutritionRecipe(), unknownNutrients: ['alcoholPerBase'] },
+                1,
+                MealSourceType.Recipe,
+            ),
+        ];
+        const { autoTotals } = facade.buildNutritionSummaryStateFromValues(formValue, AI_RECOGNITION_SESSIONS, CALORIE_MISMATCH_THRESHOLD);
+        expect(autoTotals).toMatchObject({ proteins: null, alcohol: null, fats: 21 });
+        const patch = facade.buildManualNutritionPatchFromTotals(autoTotals);
+        expect(patch).toMatchObject({ manualProteins: null, manualAlcohol: null });
+        const manual = { ...formValue, ...patch, isNutritionAutoCalculated: false, manualCalories: 0 };
+        expect(facade.buildNutritionSummaryStateFromValues(manual, [], CALORIE_MISMATCH_THRESHOLD).summaryTotals).toEqual({
+            ...autoTotals,
+            calories: 0,
+        });
     });
 }
 

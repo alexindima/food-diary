@@ -49,8 +49,10 @@ describe('Dashboard page composition', () => {
         fixture.detectChanges();
 
         child('fd-dashboard-meals-block').triggerEventHandler('viewAll');
+        child('fd-dashboard-meals-block').triggerEventHandler('add', 'BREAKFAST');
 
         expect(navigation.navigateToMealListAsync).toHaveBeenCalledExactlyOnceWith(selectedDate);
+        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('BREAKFAST', { manual: true, day: selectedDate });
     });
 
     it('shows a retryable load error instead of empty cards when the initial snapshot fails', async () => {
@@ -278,7 +280,7 @@ describe('Dashboard page actions', () => {
         expect(facade.toggleMealFavorite).toHaveBeenCalledExactlyOnceWith('meal-42');
         expect(facade.applyTdeeGoal).toHaveBeenCalledExactlyOnceWith(CALORIE_TARGET);
         expect(navigation.navigateToGoalsAsync).toHaveBeenCalledOnce();
-        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('Lunch', { manual: true });
+        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('Lunch', { manual: true, day: facade.selectedDate() });
         expect(navigation.navigateToMealListAsync).toHaveBeenCalledOnce();
         expect(navigation.navigateToFastingAsync).toHaveBeenCalledOnce();
     });
@@ -368,6 +370,8 @@ describe('Dashboard layout draft protection', () => {
 });
 
 describe('Dashboard inline energy card', () => {
+    const day = new Date('2026-12-22T00:00:00');
+
     it('leaves the whole block stationary and inert to clicks outside its controls', async () => {
         const { host, layout, dialog } = await setupAsync(false, false, { renderTdee: true });
         const shell = host.querySelector<HTMLElement>('fd-dashboard-tdee-block .dashboard-card-shell');
@@ -382,11 +386,12 @@ describe('Dashboard inline energy card', () => {
 
     it.each([
         ['profileAction', 'navigateToProfileAsync', []],
-        ['mealAction', 'navigateToMealAddAsync', [undefined, { manual: true }]],
+        ['mealAction', 'navigateToMealAddAsync', [undefined, { manual: true, day }]],
         ['weightAction', 'navigateToWeightHistoryAsync', []],
         ['goalsAction', 'navigateToGoalsAsync', []],
     ] as const)('routes %s directly from the card', async (action, method, routeArgs) => {
-        const { child, navigation, dialog } = await setupAsync(false, false, { renderTdee: true });
+        const { child, navigation, dialog, facade } = await setupAsync(false, false, { renderTdee: true });
+        facade.selectedDate.set(day);
         child('fd-tdee-insight-card').triggerEventHandler(action);
         expect(dialog.open).not.toHaveBeenCalled();
 

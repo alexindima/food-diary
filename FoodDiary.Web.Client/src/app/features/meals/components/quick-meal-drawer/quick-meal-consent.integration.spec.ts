@@ -8,13 +8,14 @@ import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
+import { UserService } from '../../../../shared/api/user.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { createEmptyProductSnapshot, type Meal, MealSourceType } from '../../../../shared/models/meal.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
@@ -24,6 +25,8 @@ import { MAXIMUM_CONSUMED_QUANTITY, productQuantityFromStored } from '../../../.
 import { PrivacyConsentPurpose } from '../../../../shared/privacy/privacy-consent-purpose';
 import { PRIVACY_NOTICE_VERSION } from '../../../../shared/privacy/privacy-notice-version';
 import { ProductDetailComponent } from '../../../products/components/detail/product-detail/product-detail';
+import { RECENT_PRODUCTS, type RecentProducts } from '../../../products/contracts/product-lookup';
+import { DAILY_NUTRITION, type DailyNutrition } from '../../../statistics/contracts/daily-nutrition';
 import { QuickMealService } from '../../lib/quick/quick-meal.service';
 import { MealManageFormComponent } from '../manage/meal-manage-form';
 import { QuickMealDrawerComponent } from './quick-meal-drawer';
@@ -423,6 +426,8 @@ async function renderDrawerAsync(
     TestBed.configureTestingModule({
         imports: [QuickMealDrawerComponent, MealManageFormComponent],
         providers: [
+            { provide: DAILY_NUTRITION, useValue: vi.fn<DailyNutrition>().mockReturnValue(of(null)) },
+            { provide: RECENT_PRODUCTS, useValue: vi.fn<RecentProducts>().mockReturnValue(of([])) },
             provideRouter([]),
             provideLocationMocks(),
             provideHttpClient(),
@@ -435,6 +440,7 @@ async function renderDrawerAsync(
             { provide: FdUiToastService, useValue: { success: vi.fn(), error: showError } },
         ],
     });
+    vi.spyOn(TestBed.inject(UserService), 'getInfoSilently').mockReturnValue(of(null));
     const http = TestBed.inject(HttpTestingController);
     const dialogs = TestBed.inject(FdUiDialogService);
     onTestFinished(() => {

@@ -10,6 +10,7 @@ import {
     buildMealManageFormPatchValue,
     createMealManageFormValue,
 } from '../components/manage/meal-manage-lib/meal-manage-form.mapper';
+import { singleMealDiaryDay } from './list/meal-list-query';
 import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from './meal-date-input.utils';
 
 const NO_NUTRIENTS = { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 };
@@ -17,6 +18,10 @@ const DAYS = ['2026-01-01', '2026-03-08', '2026-03-29', '2026-04-05', '2026-10-0
 const TIMES = ['00:01', '01:00', '12:30', '23:59'];
 
 describe('Meal calendar round trip in the process timezone', () => {
+    it.each([...DAYS, '2024-02-29'])('preserves the selected local diary day %s before applying a time', day => {
+        expect(singleMealDiaryDay(day, day)).toBe(day);
+    });
+
     it.each(DAYS.flatMap(date => TIMES.map(time => ({ date, time }))))(
         'preserves local $date $time through create, API and edit',
         ({ date, time }) => {

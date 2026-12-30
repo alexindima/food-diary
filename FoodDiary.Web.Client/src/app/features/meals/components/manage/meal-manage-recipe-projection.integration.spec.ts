@@ -14,6 +14,7 @@ import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
+import { UserService } from '../../../../shared/api/user.service';
 import { createEmptyRecipeSnapshot, type Meal, MealSourceType } from '../../../../shared/models/meal.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../../../shared/models/recipe-ingredient';
@@ -22,6 +23,8 @@ import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { recipeServingsFromStored } from '../../../../shared/models/semantics/meal-quantity';
 import { PRIVACY_NOTICE_VERSION } from '../../../../shared/privacy/privacy-notice-version';
+import { RECENT_PRODUCTS, type RecentProducts } from '../../../products/contracts/product-lookup';
+import { DAILY_NUTRITION, type DailyNutrition } from '../../../statistics/contracts/daily-nutrition';
 import { MEAL_DEVELOPMENT_TOOLS, type MealDevelopmentTools } from '../../contracts/meal-development-tools';
 import { QuickMealService } from '../../lib/quick/quick-meal.service';
 import { QuickMealDrawerComponent } from '../quick-meal-drawer/quick-meal-drawer';
@@ -58,7 +61,7 @@ const UPDATED_SOUP: Recipe = {
     ],
 };
 
-describe('Saved meal recipe quantities in the editor and its registered development screen', () => {
+describe('Saved meal recipe quantities in the editor', () => {
     it('reopens recorded grams and keeps unmeasured meals in servings without asking the catalogue', async () => {
         const lookup = vi.fn<RecipeLookupService['getById']>().mockReturnValue(of(MEASURED_SOUP));
         await setupEditorAsync(lookup, { attach: (): (() => void) => (): void => undefined });
@@ -89,7 +92,7 @@ describe('Saved meal recipe quantities in the editor and its registered developm
         fixture.componentRef.setInput('meal', stored);
         fixture.detectChanges();
 
-        const note = requiredElement(host.querySelector('textarea'));
+        const note = openEditorNote(host);
         note.value = 'Only a comment';
         note.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
@@ -104,7 +107,9 @@ describe('Saved meal recipe quantities in the editor and its registered developm
         update.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
         await fixture.whenStable();
     });
+});
 
+describe('Saved meal recipe quantities on the registered development screen', () => {
     it('reports grams for a measured recipe and servings for an instruction-only recipe', async () => {
         const measured = new Subject<RecipeLookup>();
         const instructionOnly = new Subject<RecipeLookup>();
@@ -118,17 +123,20 @@ describe('Saved meal recipe quantities in the editor and its registered developm
         fixture.detectChanges();
 
         expect(lookup.mock.calls).toEqual([[SOUP.id], [TEA.id]]);
-        expect(host.querySelector('form')?.style.display).toBe('none');
+        expect(requiredElement(host.querySelector('form')).hidden).toBe(true);
+        expect(host.querySelector('.meal-manage__skeleton[role="status"]')).toBeInstanceOf(HTMLElement);
         measured.next({ id: SOUP.id, servings: RECIPE_SERVINGS, steps: [{ ingredients: [{ amount: KNOWN_MASS, productBaseUnit: 'G' }] }] });
         measured.complete();
         fixture.detectChanges();
-        expect(host.querySelector('form')?.style.display).toBe('none');
+        expect(requiredElement(host.querySelector('form')).hidden).toBe(true);
+        expect(host.querySelector('.meal-manage__skeleton[role="status"]')).toBeInstanceOf(HTMLElement);
         instructionOnly.next({ id: TEA.id, servings: RECIPE_SERVINGS, steps: [{ ingredients: [] }] });
         instructionOnly.complete();
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(host.querySelector('form')?.style.display).toBe('');
+        expect(requiredElement(host.querySelector('form')).hidden).toBe(false);
+        expect(host.querySelector('.meal-manage__skeleton')).toBeNull();
         const amounts = host.querySelectorAll('.meal-manage__manual-summary .meal-manage__ai-summary-amount');
         expect(Array.from(amounts, amount => amount.textContent.trim())).toEqual(['150 g', '1 serving']);
         expect(attach).toHaveBeenCalledOnce();
@@ -209,7 +217,7 @@ describe('Independent recipe quantity drafts', () => {
             );
             requiredElement(cancel ?? null).click();
 
-            const note = requiredElement(editorHost.querySelector('textarea'));
+            const note = openEditorNote(editorHost);
             note.value = 'Keep the saved serving count';
             note.dispatchEvent(new Event('input', { bubbles: true }));
             editor.detectChanges();
@@ -237,6 +245,15 @@ describe('Independent recipe quantity drafts', () => {
     );
 });
 
+function openEditorNote(host: HTMLElement): HTMLTextAreaElement {
+    const details = requiredElement(host.querySelector<HTMLDetailsElement>('fd-meal-general-info details'));
+    if (!details.open) {
+        requiredElement(details.querySelector('summary')).click();
+    }
+    expect(details.open).toBe(true);
+    return requiredElement(details.querySelector('textarea'));
+}
+
 function requiredElement<T extends Element>(element: T | null): T {
     if (element === null) {
         throw new Error('Expected the rendered meal editor control');
@@ -252,6 +269,8 @@ async function setupEditorAsync(getById: RecipeLookupService['getById'], tools: 
     TestBed.configureTestingModule({
         imports: [MealManageFormComponent, QuickMealDrawerComponent],
         providers: [
+            { provide: DAILY_NUTRITION, useValue: vi.fn<DailyNutrition>().mockReturnValue(of(null)) },
+            { provide: RECENT_PRODUCTS, useValue: vi.fn<RecentProducts>().mockReturnValue(of([])) },
             provideHttpClient(),
             provideHttpClientTesting(),
             provideRouter([]),
@@ -265,6 +284,8 @@ async function setupEditorAsync(getById: RecipeLookupService['getById'], tools: 
             { provide: MEAL_DEVELOPMENT_TOOLS, useValue: tools },
         ],
     });
+    // Isolate the profile lookup for the day balance while exercising consent over HTTP.
+    vi.spyOn(TestBed.inject(UserService), 'getInfoSilently').mockReturnValue(of(null));
     const http = TestBed.inject(HttpTestingController);
     const dialogs = TestBed.inject(FdUiDialogService);
     onTestFinished(() => {

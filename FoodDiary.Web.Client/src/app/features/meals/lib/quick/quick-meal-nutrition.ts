@@ -1,5 +1,5 @@
 import { roundNutrient } from '../../../../shared/lib/nutrition-form.utils';
-import { readProductNutrient } from '../../../../shared/models/product.data';
+import { type Product, readProductNutrient } from '../../../../shared/models/product.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
 import type { QuickMealItem } from './quick-meal.service';
 
@@ -8,13 +8,16 @@ type Nutrient = (typeof NUTRIENTS)[number];
 type Nutrition = Record<Nutrient, number | null>;
 export type QuickMealBalance = Record<Exclude<Nutrient, 'fiber'>, number>;
 
-const UNKNOWN: Nutrition = { calories: null, proteins: null, fats: null, carbs: null, fiber: null };
+type ScaledNutrition = Nutrition & { alcohol: number | null };
+type FoodAmount = { amount: number } & ({ type: 'product'; product: Product } | { type: 'recipe'; recipe: Recipe });
+const UNKNOWN: ScaledNutrition = { calories: null, proteins: null, fats: null, carbs: null, fiber: null, alcohol: null };
 
 export function hasQuickMealBalanceData(total: Nutrition): total is Nutrition & QuickMealBalance {
     return total.calories !== null && total.proteins !== null && total.fats !== null && total.carbs !== null;
 }
 
-function scaledNutrition(item: QuickMealItem): Nutrition {
+/** Both meal editors add the unrounded amounts before applying diary precision. */
+export function scaledMealItemNutrition(item: FoodAmount): ScaledNutrition {
     // The diary scales a product by its base amount and a recipe by its serving count.
     const base = item.type === 'product' ? item.product.baseAmount : item.recipe.servings;
     if (!Number.isFinite(item.amount) || item.amount <= 0 || !Number.isFinite(base) || base <= 0) {
@@ -31,14 +34,18 @@ function scaledNutrition(item: QuickMealItem): Nutrition {
             fats: scale(readProductNutrient(product, 'fatsPerBase')),
             carbs: scale(readProductNutrient(product, 'carbsPerBase')),
             fiber: scale(readProductNutrient(product, 'fiberPerBase')),
+            alcohol: scale(readProductNutrient(product, 'alcoholPerBase')),
         };
     }
 
-    return scaledRecipeNutrition(item.recipe, scale);
+    return scaledRecipeNutrition(item.recipe, scale, item.recipe.unknownNutrients ?? []);
 }
 
-function scaledRecipeNutrition(recipe: Recipe, scale: (value: number | null | undefined) => number | null): Nutrition {
-    const unknown = recipe.unknownNutrients ?? [];
+function scaledRecipeNutrition(
+    recipe: Recipe,
+    scale: (value: number | null | undefined) => number | null,
+    unknown: readonly string[],
+): ScaledNutrition {
     // An incomplete ingredient may lack only fiber or alcohol. Older snapshots without
     // field names cannot tell us which values were missing.
     if ((recipe.missingIngredientCount ?? 0) > 0 && unknown.length === 0) {
@@ -50,13 +57,14 @@ function scaledRecipeNutrition(recipe: Recipe, scale: (value: number | null | un
         fats: unknown.some(name => /^fats?(PerBase)?$/i.test(name)) ? null : scale(recipe.totalFats),
         carbs: unknown.some(name => /^carbs?(PerBase)?$/i.test(name)) ? null : scale(recipe.totalCarbs),
         fiber: unknown.some(name => /^fiber(PerBase)?$/i.test(name)) ? null : scale(recipe.totalFiber),
+        alcohol: unknown.some(name => /^alcohol(PerBase)?$/i.test(name)) ? null : scale(recipe.totalAlcohol),
     };
 }
 
 export function quickMealDisplayNutrition(items: readonly QuickMealItem[]): Nutrition {
     const total: Nutrition = { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0 };
     for (const item of items) {
-        const values = scaledNutrition(item);
+        const values = scaledMealItemNutrition(item);
         for (const key of NUTRIENTS) {
             const sum = total[key];
             const value = values[key];

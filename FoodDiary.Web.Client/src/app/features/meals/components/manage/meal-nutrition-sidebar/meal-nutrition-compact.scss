@@ -1,0 +1,24 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.summary {
+    display: grid;
+    text-align: start;
+    gap: var(--fd-space-micro);
+    line-height: var(--fd-text-label-line-height);
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-title-sm-size);
+}
+
+.macros {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
+    white-space: normal;
+    font-weight: var(--fd-font-weight-medium);
+}
+
+.macros > span {
+    white-space: nowrap;
+}

@@ -38,12 +38,12 @@ export type CommittedMealItemFormValues = MealItemFormValues & ({ recipe: null }
 export type CommittedMealFormValues = Omit<MealFormValues, 'items'> & { items: CommittedMealItemFormValues[] };
 
 export type NutritionTotals = {
-    calories: number;
-    proteins: number;
-    fats: number;
-    carbs: number;
-    fiber: number;
-    alcohol: number;
+    calories: number | null;
+    proteins: number | null;
+    fats: number | null;
+    carbs: number | null;
+    fiber: number | null;
+    alcohol: number | null;
 };
 
 export type NutritionMode = 'auto' | 'manual';

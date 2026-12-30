@@ -13,15 +13,15 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { map } from 'rxjs';
 
 import { ItemSelectDialogComponent } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog';
-import type { ItemSelection } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import { readRecipeCalories, recipeNutrientPerServing } from '../../../../../shared/lib/recipe-nutrition-display.utils';
 import { MealSourceType } from '../../../../../shared/models/meal.data';
 import { type Product, readProductNutrient } from '../../../../../shared/models/product.data';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
-import { MAXIMUM_CONSUMED_QUANTITY, recipeServings } from '../../../../../shared/models/semantics/meal-quantity';
+import { MAXIMUM_CONSUMED_QUANTITY, type RecipeServings, recipeServings } from '../../../../../shared/models/semantics/meal-quantity';
 import { acceptCurrentResourceResult } from '../../../../../shared/state/resource-result';
+import { MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../../lib/manage/meal-manage.config';
 import { resolveQuickProductAmount } from '../../../lib/quick/quick-meal.config';
 import {
     displayRecipeServings,
@@ -32,8 +32,6 @@ import {
 import { RecipeServingWeightService } from '../../../lib/recipe-serving/recipe-serving-weight.service';
 import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
 
-const MIN_AMOUNT = 0.01;
-
 export type MealManualItemDialogData = {
     item: MealItemFormValues;
     edit?: boolean;
@@ -43,7 +41,11 @@ type SelectedMealSource =
     | { sourceType: MealSourceType.Product; product: Product; recipe: null }
     | { sourceType: MealSourceType.Recipe; product: null; recipe: Recipe };
 
-export type MealManualItemDialogResult = SelectedMealSource & { amount: number; recipeMass: ServingMassResult };
+export type MealManualItemDialogResult = SelectedMealSource & {
+    amount: number;
+    recipeMass: ServingMassResult;
+    originalRecipeServings?: RecipeServings;
+};
 
 @Component({
     selector: 'fd-meal-manual-item-dialog',
@@ -97,6 +99,7 @@ export class MealManualItemDialogComponent {
     protected readonly isLoadingRecipeAmount = this.servingWeight.isLoading;
     private readonly usesRecipeGrams = computed(() => this.recipeMass().kind === 'known');
     protected readonly amountLabel = computed(() => {
+        this.language();
         if (this.recipe() !== null && !this.usesRecipeGrams()) {
             return this.translateService.instant('MEAL_MANAGE.AMOUNT_LABEL_RECIPE_SERVINGS');
         }
@@ -114,9 +117,9 @@ export class MealManualItemDialogComponent {
             : MAXIMUM_CONSUMED_QUANTITY,
     );
     protected readonly amount = form(this.amountModel, path => {
-        disabled(path, { when: () => this.isLoadingRecipeAmount() });
+        disabled(path, { when: () => this.showPicker() || this.isLoadingRecipeAmount() });
         required(path);
-        min(path, MIN_AMOUNT);
+        min(path, MEAL_MANAGE_MIN_ITEM_AMOUNT);
         max(path, () => this.maximumAmount());
     });
 
@@ -189,38 +192,45 @@ export class MealManualItemDialogComponent {
         resolveSignalFormFieldError(this.amount, this.quantityErrors, this.translateService, { showOnDirty: false }),
     );
 
-    protected readonly canSave = computed(() => !this.isLoadingRecipeAmount() && this.selectedItem() !== null && !this.amount().invalid());
+    protected readonly canSave = computed(
+        () => !this.showPicker() && !this.isLoadingRecipeAmount() && this.selectedItem() !== null && !this.amount().invalid(),
+    );
 
     protected showItemPicker(): void {
         this.showPicker.set(true);
     }
 
     protected onProductSelected(product: Product): void {
-        this.applySelection({ type: 'Product', product });
+        this.showPicker.set(false);
+        const current = this.product();
+        this.product.set(product);
+        if (current?.id === product.id && current.baseUnit === product.baseUnit) {
+            return;
+        }
+        this.resetServingWeight();
+        this.sourceType.set(MealSourceType.Product);
+        this.recipe.set(null);
+        this.amount().value.set(resolveQuickProductAmount(product));
     }
 
     protected onRecipeSelected(recipe: Recipe): void {
-        this.applySelection({ type: 'Recipe', recipe });
+        this.showPicker.set(false);
+        const current = this.recipe();
+        this.recipe.set(recipe);
+        if (current?.id === recipe.id && current.servingRevision === recipe.servingRevision) {
+            return;
+        }
+        this.resetServingWeight();
+        this.sourceType.set(MealSourceType.Recipe);
+        this.product.set(null);
+        this.amount().value.set(1);
+        this.requestedRecipe.set({ recipe });
     }
 
-    private applySelection(selection: Exclude<ItemSelection, { type: 'Text' }>): void {
-        this.showPicker.set(false);
+    private resetServingWeight(): void {
         this.requestedRecipe.set(undefined);
         this.servingWeight.set(undefined);
         this.recipeMass.set(UNKNOWN_SERVING_MASS);
-        if (selection.type === 'Product') {
-            this.sourceType.set(MealSourceType.Product);
-            this.product.set(selection.product);
-            this.recipe.set(null);
-            this.amount().value.set(resolveQuickProductAmount(selection.product));
-            return;
-        }
-
-        this.sourceType.set(MealSourceType.Recipe);
-        this.recipe.set(selection.recipe);
-        this.product.set(null);
-        this.amount().value.set(1);
-        this.requestedRecipe.set({ recipe: selection.recipe });
     }
 
     protected save(): void {
@@ -232,11 +242,22 @@ export class MealManualItemDialogComponent {
 
         const selected = this.selectedItem();
         const amount = this.amountModel();
-        if (selected === null || amount === null || this.amount().invalid()) {
+        if (selected === null || amount === null || !this.canSave()) {
             return;
         }
 
-        this.dialogRef.close({ ...selected.source, amount, recipeMass: this.recipeMass() });
+        const original = this.data.item;
+        const unchangedRecipe =
+            selected.source.recipe !== null &&
+            selected.source.recipe.id === original.recipe?.id &&
+            this.recipeMass() === original.recipeMass &&
+            original.originalRecipeServings !== undefined;
+        this.dialogRef.close({
+            ...selected.source,
+            amount,
+            recipeMass: this.recipeMass(),
+            ...(unchangedRecipe ? { originalRecipeServings: original.originalRecipeServings } : {}),
+        });
     }
 
     protected cancel(): void {

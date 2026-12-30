@@ -1,0 +1,46 @@
+.meal-manage__ai-summary {
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-card-section-gap);
+    overflow-wrap: anywhere;
+
+    &-image {
+        width: var(--fd-size-control-touch);
+        aspect-ratio: 1;
+        flex-shrink: 0;
+        overflow: hidden;
+        border-radius: var(--fd-radius-lg);
+        background: var(--fd-bg-ai-result-surface);
+        color: var(--fd-color-ai);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &-heading {
+        min-width: 0;
+        flex: 1;
+    }
+
+    &-title {
+        font-weight: var(--fd-text-action-weight);
+    }
+
+    &-actions {
+        --fd-button-min-width: var(--fd-size-control-sm);
+        --fd-button-touch-min-size: var(--fd-size-control-compact);
+    }
+
+    &-list {
+        width: 100%;
+    }
+
+    &-amount {
+        flex-shrink: 0;
+        max-width: 50%;
+        font-variant-numeric: tabular-nums;
+        color: var(--fd-color-text-muted);
+    }
+}

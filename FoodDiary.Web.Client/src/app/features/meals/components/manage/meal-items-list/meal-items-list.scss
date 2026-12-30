@@ -1,0 +1,106 @@
+@use 'variables' as variables;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.meal-manage__items-empty {
+    padding-block: var(--fd-space-card-group-gap);
+    text-align: center;
+    color: var(--fd-color-text);
+
+    fd-ui-icon {
+        color: var(--fd-color-primary);
+    }
+
+    strong {
+        font-weight: var(--fd-text-action-weight);
+    }
+}
+
+.meal-manage__manual-summary {
+    border-top: var(--fd-border-muted);
+    padding-block: var(--fd-space-card-section-gap);
+
+    @media #{variables.$media-phone} {
+        padding-block: var(--fd-space-card-item-gap);
+    }
+
+    &:last-of-type {
+        padding-bottom: 0;
+    }
+}
+
+.meal-item {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    --fd-button-touch-min-size: var(--fd-size-control-compact);
+    --fd-button-min-width: var(--fd-size-control-sm);
+    --fd-button-height-explicit: var(--fd-size-control-chip);
+
+    &__edit {
+        --fd-button-height-explicit: auto;
+        --fd-button-justify-content: flex-start;
+    }
+
+    &__food {
+        grid-template-columns: auto minmax(0, 1fr);
+        text-align: start;
+        @media #{variables.$media-xs} {
+            grid-template-columns: minmax(0, 1fr);
+
+            .meal-manage__ai-summary-image {
+                display: none;
+            }
+        }
+    }
+
+    &__info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__stepper {
+        background: var(--fd-bg-surface-inset-blend);
+        border: var(--fd-border-muted);
+        border-radius: var(--fd-radius-lg);
+    }
+
+    &__amount {
+        --fd-button-font-size: var(--fd-text-body-sm-size);
+        --fd-button-height-explicit: auto;
+        --fd-button-min-width: var(--fd-size-control-md);
+    }
+}
+
+.meal-manage__ai-summary-amount {
+    max-width: 8ch;
+    display: block;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    color: var(--fd-color-text);
+}
+
+.meal-manage__ai-summary-name {
+    color: var(--fd-color-text);
+    font-weight: var(--fd-text-action-weight);
+}
+
+.meal-manage__ai-summary-image {
+    width: var(--fd-size-control-touch);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-lg);
+    color: var(--fd-color-primary);
+    background: var(--fd-bg-brand-tint);
+    overflow: hidden;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    @media #{variables.$media-phone} {
+        width: var(--fd-size-control-compact);
+    }
+}

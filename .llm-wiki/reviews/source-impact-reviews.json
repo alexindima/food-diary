@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "801d433c51ada7e0206cf57409a1082d4c1c31ed9489fcaac9a4d36e3651440f",
-          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
+          "sha256": "2eb0e025e870ae9cd81f039fe59d9255f57a6b2929e8113f78d703992fb1ab34",
+          "reviewReason": "The meal editor now uses the shared AI action bar, daily budget children, recents and optional icons on segmented controls. Verified the generated consumer and analysis inventories. Existing frontend-contract, architecture-health and quality pages explain the same query commands and guardrails, which remain unchanged."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
+      "reason": "The meal editor now uses the shared AI action bar, daily budget children, recents and optional icons on segmented controls. Verified the generated consumer and analysis inventories. Existing frontend-contract, architecture-health and quality pages explain the same query commands and guardrails, which remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:28.4701914Z"
+      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
+      "reviewedAtUtc": "2026-12-30T11:16:32.3880099Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "d35ca7862604e4a7a9d4f5d03895e34946e5b4634e530fdf2fb8b2300bc586c1",
-          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
+          "sha256": "c04c461ad0990ad63c5983bf3466532128586666437c7d84f17b2ff695e3ba6f",
+          "reviewReason": "The updated frontend contract inventory includes meal composition and summary controls and the optional segmented toggle icon. Existing toggle options without icons retain the same input and output types. Meal persistence uses the existing SDK, with no HTTP or snapshot changes. Component lookup and consumer queries still apply."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply.",
+      "reason": "The updated frontend contract inventory includes meal composition and summary controls and the optional segmented toggle icon. Existing toggle options without icons retain the same input and output types. Meal persistence uses the existing SDK, with no HTTP or snapshot changes. Component lookup and consumer queries still apply.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:31.4269757Z"
+      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
+      "reviewedAtUtc": "2026-12-30T11:16:32.7192027Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "2939d10cb0ee3d9f215a7afcccf595bfe23ff938e40ef9d00e5de70eb82f3913",
-          "reviewReason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy."
+          "sha256": "8e45214d53d8ee9e0bd09fddaf2329cbb6856aa9f4beec2fcfce22e9f98b945b",
+          "reviewReason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed."
         }
       ],
-      "reason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy.",
+      "reason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:32.3916100Z"
+      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
+      "reviewedAtUtc": "2026-12-30T11:16:33.2460907Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -623,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "801d433c51ada7e0206cf57409a1082d4c1c31ed9489fcaac9a4d36e3651440f",
-          "reviewReason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy."
+          "sha256": "2eb0e025e870ae9cd81f039fe59d9255f57a6b2929e8113f78d703992fb1ab34",
+          "reviewReason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +637,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy.",
+      "reason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:33.5586106Z"
+      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
+      "reviewedAtUtc": "2026-12-30T11:16:33.4571749Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

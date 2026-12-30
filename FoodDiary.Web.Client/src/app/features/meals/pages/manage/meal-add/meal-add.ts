@@ -5,6 +5,7 @@ import { canLeaveEditor, type UnsavedEditor } from '../../../../../shared/forms/
 import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import { getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
 import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
+import { singleMealDiaryDay } from '../../../lib/list/meal-list-query';
 
 function firstQueryValue(value: string | string[] | undefined): string | undefined {
     return Array.isArray(value) ? value[0] : value;
@@ -26,6 +27,9 @@ export class MealAddComponent implements UnsavedEditor {
         transform: (value: string | string[] | undefined) => firstQueryValue(value) === '1',
     });
     public readonly mealType = input(undefined, { transform: firstQueryValue });
+    public readonly dateFrom = input(undefined, { transform: firstQueryValue });
+    public readonly dateTo = input(undefined, { transform: firstQueryValue });
+    protected readonly initialDate = computed(() => singleMealDiaryDay(this.dateFrom(), this.dateTo()));
     protected readonly initialMealType = computed(() => normalizeMealType(this.navigationMealType ?? this.mealType()));
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.

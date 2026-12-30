@@ -1,69 +1,35 @@
-<fd-ui-card
-    class="meal-manage__card"
-    tone="editor"
-    density="relaxed"
-    headerAlign="center"
-    [title]="'MEAL_MANAGE.GENERAL_GROUP_TITLE' | translate"
->
-    <div class="meal-manage__hero fd-grid fd-gap-lg">
-        <div class="meal-manage__hero-fields fd-stack fd-gap-lg">
-            <div class="meal-manage__field-row fd-grid fd-gap-lg">
-                <div class="meal-manage__field fd-stack fd-gap-xs">
-                    <fd-ui-date-input
-                        size="lg"
-                        [formField]="mealForm().date"
-                        [label]="'MEAL_MANAGE.CHOOSE_DATE' | translate"
-                        [error]="generalErrors().date"
+<fd-ui-card density="compact">
+    <details #panel class="extras" [open]="opened()" (toggle)="expanded.set(panel.open)">
+        <summary class="fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon name="edit_note" size="sm" />
+            <span>{{ 'MEAL_MANAGE.EXTRA_TITLE' | translate }}</span>
+            <fd-ui-icon class="arrow" name="expand_more" size="sm" />
+        </summary>
+        <div class="extras__content fd-stack">
+            <div class="extras__media fd-grid">
+                @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
+                    <fd-image-upload-field
+                        class="extras__image"
+                        appearance="tile"
+                        [requireHealthConsent]="true"
+                        [formField]="mealForm().imageUrl"
+                        [label]="'MEAL_MANAGE.IMAGE' | translate"
+                        [selectText]="'MEAL_MANAGE.PHOTO' | translate"
+                        [description]="'MEAL_MANAGE.IMAGE_DESCRIPTION' | translate"
+                        (imagePreparationStarted)="photosUploading.emit(true)"
+                        (imageChanged)="photosUploading.emit(false)"
+                        (imagePreparationFailed)="photosUploading.emit(false)"
                     />
-                </div>
-                <div class="meal-manage__field fd-stack fd-gap-xs">
-                    <fd-ui-time-input
-                        size="lg"
-                        [formField]="mealForm().time"
-                        [label]="'MEAL_MANAGE.CHOOSE_TIME' | translate"
-                        [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
-                        [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
-                        [error]="generalErrors().time"
-                    />
-                </div>
-            </div>
-            <div class="meal-manage__field fd-stack fd-gap-xs">
-                <fd-ui-select
+                }
+                <fd-ui-textarea
                     size="lg"
-                    [formField]="mealForm().mealType"
-                    [label]="'MEAL_MANAGE.MEAL_TYPE_LABEL' | translate"
-                    [placeholder]="'MEAL_MANAGE.MEAL_TYPE_PLACEHOLDER' | translate"
-                    [options]="mealTypeSelectOptions()"
-                    [error]="generalErrors().mealType"
+                    [formField]="mealForm().comment"
+                    [label]="'MEAL_MANAGE.NOTE' | translate"
+                    [rows]="2"
+                    [error]="generalErrors().comment"
                 />
             </div>
-        </div>
-    </div>
-    <details class="meal-manage__optional">
-        <summary class="fd-ui-body-sm">{{ 'MEAL_MANAGE.OPTIONAL_MEDIA' | translate }}</summary>
-        <div class="meal-manage__image">
-            @for (owner of [{ id: photoOwnerId() }]; track owner.id) {
-                <fd-image-upload-field
-                    appearance="tile"
-                    [requireHealthConsent]="true"
-                    [formField]="mealForm().imageUrl"
-                    [description]="'MEAL_MANAGE.IMAGE_DESCRIPTION' | translate"
-                    (imagePreparationStarted)="photosUploading.emit(true)"
-                    (imageChanged)="photosUploading.emit(false)"
-                    (imagePreparationFailed)="photosUploading.emit(false)"
-                />
-            }
-        </div>
-        <p class="meal-manage__image-description fd-ui-caption">{{ 'MEAL_MANAGE.IMAGE_DESCRIPTION' | translate }}</p>
-        <div class="meal-manage__field meal-manage__field--full fd-stack fd-gap-xs">
-            <fd-ui-textarea
-                size="lg"
-                [formField]="mealForm().comment"
-                [label]="'MEAL_MANAGE.COMMENT' | translate"
-                [placeholder]="'MEAL_MANAGE.COMMENT_PLACEHOLDER' | translate"
-                [rows]="3"
-                [error]="generalErrors().comment"
-            />
+            <ng-content />
         </div>
     </details>
 </fd-ui-card>

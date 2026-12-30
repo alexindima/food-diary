@@ -5,7 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -494,6 +494,24 @@ describe('Meal diary detail navigation', () => {
         vi.unstubAllGlobals();
     });
 
+    it('opens manual entry on the single day selected in the diary', async () => {
+        const query = 'dateFrom=2026-12-22&dateTo=2026-12-22';
+        const { harness } = await renderMealDiaryAsync({}, [], `/meals?${query}`);
+        for (const block of await harness.fixture.getDeferBlocks()) {
+            await block.render(DeferBlockState.Complete);
+        }
+        harness.detectChanges();
+        const route = harness.routeNativeElement;
+        if (route === null) {
+            throw new Error('Meal diary was not rendered');
+        }
+        requireButton(route, 'button[aria-label="AI_INPUT_BAR.MANUAL_ACTION"]').click();
+
+        await vi.waitFor(() => {
+            expect(TestBed.inject(Router).url).toBe(`/meals/add?${query}`);
+        });
+    });
+
     it('dismisses the open detail overlay when navigation removes the diary page', async () => {
         const { harness, mealService } = await openRenderedMealDetailsAsync();
 
@@ -526,14 +544,26 @@ describe('Meal diary rendered detail actions', () => {
         vi.unstubAllGlobals();
     });
 
-    it('leaves the meal after cancel and removes it from the diary only after confirming deletion', async () => {
-        const { harness, meal, mealService } = await openRenderedMealDetailsAsync();
+    it('opens the editor with the same local diary day and filters from the details dialog', async () => {
+        const query = 'dateFrom=2024-03-15&dateTo=2024-03-15&mealTypes=BREAKFAST&hasImage=false';
+        const { meal } = await openRenderedMealDetailsAsync({}, `/meals?${query}`);
+        clickDetailAction('fd-meal-detail', 'MEAL_DETAIL.EDIT_BUTTON');
+
+        await vi.waitFor(() => {
+            expect(TestBed.inject(Router).url).toBe(`/meals/${meal.id}/edit?${query}`);
+        });
+    });
+
+    it('keeps the filtered diary after cancel and reloads the same local day after confirming deletion', async () => {
+        const url = '/meals?dateFrom=2024-03-15&dateTo=2024-03-15&mealTypes=BREAKFAST&hasImage=false';
+        const { harness, meal, mealService } = await openRenderedMealDetailsAsync({}, url);
         clickDetailAction('fd-meal-detail', 'MEAL_DETAIL.DELETE_BUTTON');
         harness.detectChanges();
         clickDetailAction('fd-confirm-delete-dialog', 'CONFIRM_DELETE.CANCEL');
         harness.detectChanges();
         expect(document.querySelector('fd-meal-detail')).not.toBeNull();
         expect(mealService.deleteById).not.toHaveBeenCalled();
+        expect(TestBed.inject(Router).url).toBe(url);
 
         mealService.queryOverview.mockReturnValueOnce(of(createOverview([])));
         clickDetailAction('fd-meal-detail', 'MEAL_DETAIL.DELETE_BUTTON');
@@ -545,6 +575,19 @@ describe('Meal diary rendered detail actions', () => {
         });
         expect(document.querySelector('fd-meal-detail')).toBeNull();
         expect(mealService.deleteById).toHaveBeenCalledExactlyOnceWith(meal.id);
+        expect(TestBed.inject(Router).url).toBe(url);
+        expect(mealService.queryOverview).toHaveBeenLastCalledWith(
+            1,
+            PAGE_LIMIT,
+            {
+                dateFrom: new Date('2024-03-15T00:00:00').toISOString(),
+                dateTo: new Date('2024-03-16T00:00:00').toISOString(),
+                dateToExclusive: true,
+                mealTypes: 'BREAKFAST',
+                hasImage: false,
+            },
+            expect.anything(),
+        );
     });
 
     it('refreshes the diary and scrolls after repeating the open meal', async () => {
@@ -816,7 +859,11 @@ type RenderedMealDiary = {
     };
 };
 
-async function renderMealDiaryAsync(overrides: Partial<Meal> = {}, initialFavorites: FavoriteMeal[] = []): Promise<RenderedMealDiary> {
+async function renderMealDiaryAsync(
+    overrides: Partial<Meal> = {},
+    initialFavorites: FavoriteMeal[] = [],
+    url = '/meals',
+): Promise<RenderedMealDiary> {
     const meal = createMockMeal({ id: entityId<'meal'>('diary-meal'), ...overrides });
     const mealService = {
         queryOverview: vi
@@ -843,6 +890,8 @@ async function renderMealDiaryAsync(overrides: Partial<Meal> = {}, initialFavori
             provideRouter(
                 [
                     { path: 'meals', component: MealListComponent },
+                    { path: 'meals/add', component: DiaryDestinationTestPage },
+                    { path: 'meals/:id/edit', component: DiaryDestinationTestPage },
                     { path: 'statistics', component: DiaryDestinationTestPage },
                 ],
                 withComponentInputBinding(),
@@ -855,12 +904,12 @@ async function renderMealDiaryAsync(overrides: Partial<Meal> = {}, initialFavori
             { provide: BreakpointObserver, useValue: mockBreakpointObserver },
         ],
     });
-    const harness = await RouterTestingHarness.create('/meals');
+    const harness = await RouterTestingHarness.create(url);
     return { harness, meal, mealService, favoriteService };
 }
 
-async function openRenderedMealDetailsAsync(overrides: Partial<Meal> = {}): Promise<RenderedMealDiary> {
-    const diary = await renderMealDiaryAsync(overrides);
+async function openRenderedMealDetailsAsync(overrides: Partial<Meal> = {}, url?: string): Promise<RenderedMealDiary> {
+    const diary = await renderMealDiaryAsync(overrides, [], url);
     const { harness } = diary;
     const route = harness.routeNativeElement;
     if (route === null) {

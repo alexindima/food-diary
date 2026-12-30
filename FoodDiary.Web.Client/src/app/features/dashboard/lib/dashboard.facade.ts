@@ -125,7 +125,7 @@ export class DashboardFacade {
             this.reload(false);
         }
         if (result.action === 'Edit') {
-            await this.navigationService.navigateToMealEditAsync(result.id);
+            await this.navigationService.navigateToMealEditAsync(result.id, this.selectedDate());
             return;
         }
         if (result.action === 'FavoriteChanged') {

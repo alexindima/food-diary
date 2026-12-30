@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import {
     afterNextRender,
@@ -15,30 +16,41 @@ import {
     untracked,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { form, max, min, required, validate } from '@angular/forms/signals';
+import { form, FormField, max, min, required, validate } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
-import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
-import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
-import { finalize, firstValueFrom, tap } from 'rxjs';
+import {
+    FD_VALIDATION_ERRORS,
+    FdUiFormErrorComponent,
+    type FdValidationErrors,
+    resolveSignalFormFieldError,
+} from 'fd-ui-kit/form-error/fd-ui-form-error';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
+import { FdUiSegmentedToggleComponent } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
+import { FdUiTimeInputComponent } from 'fd-ui-kit/time-input/fd-ui-time-input';
+import { catchError, finalize, firstValueFrom, of, tap } from 'rxjs';
 
 import type { AiInputBarResult } from '../../../../components/shared/ai-input-bar/ai-input-bar.types';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { NavigationService } from '../../../../services/navigation.service';
 import type { UnsavedEditor } from '../../../../shared/forms/unsaved-editor';
 import { type LiteralMessage, translatedMessage } from '../../../../shared/i18n/translated-message';
 import { createCollectionTouchedState } from '../../../../shared/lib/collection-touched-state.utils';
 import { type MealTypeOption, resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
 import {
+    CARB_CALORIES_PER_GRAM,
     DEFAULT_CALORIE_MISMATCH_THRESHOLD,
+    FAT_CALORIES_PER_GRAM,
     MANUAL_NUTRITION_MAX_CALORIES,
     MANUAL_NUTRITION_MAX_NUTRIENT,
+    PROTEIN_CALORIES_PER_GRAM,
 } from '../../../../shared/lib/nutrition.constants';
 import { nutritionConflictKey } from '../../../../shared/lib/nutrition-conflict';
 import { calculateMacroBarState, checkCaloriesError, checkMacrosError } from '../../../../shared/lib/nutrition-form.utils';
@@ -46,17 +58,24 @@ import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.util
 import { patchSignalFormModel } from '../../../../shared/lib/signal-form-model.utils';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import { type Meal, type MealAiSessionManageDto, type MealManageDto, MealSourceType } from '../../../../shared/models/meal.data';
+import type { Product } from '../../../../shared/models/product.data';
+import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
+import { MAXIMUM_CONSUMED_QUANTITY, recipeServings } from '../../../../shared/models/semantics/meal-quantity';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { isHealthConsentRequiredError } from '../../../../shared/privacy/health-consent-error';
 import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent.facade';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
+import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
 import { MEAL_MANAGE_COMMENT_LIMIT, MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
-import { isExistingMealLocalDateTime } from '../../lib/meal-date-input.utils';
+import { getDateInputValue, isExistingMealLocalDateTime } from '../../lib/meal-date-input.utils';
+import { resolveQuickProductAmount } from '../../lib/quick/quick-meal.config';
+import { displayRecipeServings } from '../../lib/recipe-serving/recipe-display-amount';
 import type { MealAiSessionRemoval } from './meal-ai-sessions/meal-ai-sessions';
 import { type MealGeneralFieldErrors, MealGeneralInfoComponent } from './meal-general-info/meal-general-info';
-import type { MealItemsListItemState } from './meal-items-list/meal-items-list';
-import { MealItemsSectionComponent } from './meal-items-section/meal-items-section';
+import type { MealItemAmountChange, MealItemsListItemState } from './meal-items-list/meal-items-list';
+import { type MealItemRestore, MealItemsSectionComponent } from './meal-items-section/meal-items-section';
 import { attachMealEditorDevelopmentTools } from './meal-manage-lib/meal-editor-development';
 import type {
     CommittedMealFormValues,
@@ -70,6 +89,7 @@ import {
     buildMealDateTime,
     buildMealManageDto,
     buildMealManageFormPatchValue,
+    createMealItemValue,
     createMealManageFormValue,
     findReusableEmptyMealItemIndex,
     hasSelectedMealItems,
@@ -81,9 +101,12 @@ import {
     type MealManualItemDialogData,
     type MealManualItemDialogResult,
 } from './meal-manual-item-dialog/meal-manual-item-dialog';
+import { MealNutritionCompactComponent } from './meal-nutrition-sidebar/meal-nutrition-compact';
 import { MealNutritionSidebarComponent } from './meal-nutrition-sidebar/meal-nutrition-sidebar';
 import { MealSatietyCardComponent } from './meal-satiety-card/meal-satiety-card';
 
+const RECENT_LIMIT = 3;
+const REQUIRED_MACROS = ['manualProteins', 'manualFats', 'manualCarbs', 'manualFiber'] as const;
 const MANUAL_NUTRITION_FIELDS = ['manualCalories', 'manualProteins', 'manualFats', 'manualCarbs', 'manualFiber', 'manualAlcohol'] as const;
 const GENERAL_ERROR_FIELDS = ['date', 'time', 'mealType', 'comment'] as const;
 
@@ -94,7 +117,15 @@ const GENERAL_ERROR_FIELDS = ['date', 'time', 'mealType', 'comment'] as const;
         FdUiHintDirective,
         FdUiPreventUnloadDirective,
         FdUiButtonComponent,
-        FdUiLoaderComponent,
+        NgTemplateOutlet,
+        FormField,
+        FdUiDateInputComponent,
+        FdUiTimeInputComponent,
+        FdUiSegmentedToggleComponent,
+        FdUiIconComponent,
+        FdUiFormErrorComponent,
+        SkeletonComponent,
+        MealNutritionCompactComponent,
         PageBodyComponent,
         PageHeaderComponent,
         FdPageContainerDirective,
@@ -109,6 +140,8 @@ const GENERAL_ERROR_FIELDS = ['date', 'time', 'mealType', 'comment'] as const;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealManageFormComponent implements UnsavedEditor {
+    private readonly loadRecentProducts = inject(RECENT_PRODUCTS);
+    private readonly currentDay = inject(CurrentLocalDayService);
     private readonly translateService = inject(TranslateService);
     private readonly navigationService = inject(NavigationService);
     private readonly destroyRef = inject(DestroyRef);
@@ -123,14 +156,39 @@ export class MealManageFormComponent implements UnsavedEditor {
         nonexistentLocalTime: (): string => 'MEAL_MANAGE.NONEXISTENT_TIME',
     };
 
+    private manualDraft: Pick<MealFormValues, (typeof MANUAL_NUTRITION_FIELDS)[number]> | null = null;
     private confirmedNavigation = false;
     private leaveDecision: Promise<boolean> | null = null;
     private createIntent: { fingerprint: string; key: string } | null = null;
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly meal = input<Meal | null>(null);
+    public readonly initialDate = input<CalendarDate | null>(null);
     public readonly initialMealType = input<MealTypeOption | null>(null);
     public readonly openManualItem = input(false);
+    protected readonly showDate = linkedSignal({ source: this.meal, computation: () => false });
+    protected readonly dateOpened = computed(
+        () => this.showDate() || this.generalFieldErrors().date !== null || this.generalFieldErrors().time !== null,
+    );
+    protected readonly dateLabel = computed(() => {
+        this.languageChange();
+        const { date, time } = this.mealFormModel();
+        if (!isExistingMealLocalDateTime(date, time)) {
+            return this.translateService.instant('MEAL_MANAGE.CHOOSE_DATE_TIME');
+        }
+        const day =
+            date === getDateInputValue(this.currentDay.today())
+                ? this.translateService.instant('MEAL_MANAGE.TODAY')
+                : new Intl.DateTimeFormat(this.translateService.currentLang() ?? 'en', { dateStyle: 'medium' }).format(
+                      new Date(`${date}T12:00`),
+                  );
+        return `${day}, ${time}`;
+    });
+    protected readonly recentProducts = rxResource({
+        params: () => ({ language: this.languageChange() }),
+        stream: () => this.loadRecentProducts(RECENT_LIMIT).pipe(catchError(() => of([]))),
+        defaultValue: [],
+    }).value;
     private readonly globalErrorSource = signal<string | LiteralMessage | null>(null);
     protected readonly globalError = translatedMessage(this.translateService, this.globalErrorSource);
     protected readonly isSubmitting = signal(false);
@@ -139,6 +197,7 @@ export class MealManageFormComponent implements UnsavedEditor {
     private readonly mealItemsResource = rxResource({
         params: () => this.meal() ?? undefined,
         stream: ({ params: meal, abortSignal }) => {
+            this.manualDraft = null;
             const patch = buildMealManageFormPatchValue(meal);
             this.patchMealFormModel({ ...patch, items: [] });
             this.aiSessions.set(meal.aiSessions ?? []);
@@ -171,7 +230,7 @@ export class MealManageFormComponent implements UnsavedEditor {
         }, this.createEmptyGeneralFieldErrors());
     });
     protected readonly mealFormModel = signal<CommittedMealFormValues>(createMealManageFormValue());
-    private readonly nutritionSummary = computed(() =>
+    protected readonly nutritionSummary = computed(() =>
         this.mealManageFacade.buildNutritionSummaryStateFromValues(
             this.mealFormModel(),
             this.aiSessions(),
@@ -234,17 +293,25 @@ export class MealManageFormComponent implements UnsavedEditor {
 
     protected readonly macroBarState = computed<MacroBarState>(() => {
         const nutrients = this.nutritionSummary().summaryTotals;
-        return calculateMacroBarState(nutrients.proteins, nutrients.fats, nutrients.carbs);
+        if (nutrients.proteins === null || nutrients.fats === null || nutrients.carbs === null) {
+            return { isEmpty: true, segments: [] };
+        }
+        return calculateMacroBarState(
+            nutrients.proteins * PROTEIN_CALORIES_PER_GRAM,
+            nutrients.fats * FAT_CALORIES_PER_GRAM,
+            nutrients.carbs * CARB_CALORIES_PER_GRAM,
+        );
     });
     protected readonly itemListItems = computed<readonly MealItemsListItemState[]>(() => {
         const touched = this.itemsTouched();
 
-        return this.mealFormModel().items.map(value => {
+        return this.mealFormModel().items.map((value, index) => {
             const productInvalid = touched && value.sourceType === MealSourceType.Product && value.product === null;
             const recipeInvalid = touched && value.sourceType === MealSourceType.Recipe && value.recipe === null;
             const sourceError = productInvalid || recipeInvalid ? this.translateService.instant('MEAL_MANAGE.ITEM_SOURCE_ERROR') : null;
             const amountError = this.getItemAmountError(value, touched);
             return {
+                identity: this.mealSignalForm.items[index],
                 formItem: value,
                 amountError,
                 productInvalid,
@@ -255,7 +322,7 @@ export class MealManageFormComponent implements UnsavedEditor {
     });
     protected readonly itemsError = this.itemsTouchedState.error;
 
-    protected readonly mealTypeSelectOptions = computed<Array<FdUiSelectOption<string>>>(() => {
+    protected readonly mealTypeSelectOptions = computed(() => {
         this.languageChange();
         return buildMealTypeSelectOptions(this.translateService);
     });
@@ -273,6 +340,7 @@ export class MealManageFormComponent implements UnsavedEditor {
                 this.items.every(item => this.getItemAmountError(item, true) === null),
             error: this.globalError,
             clearDraft: () => {
+                this.manualDraft = null;
                 this.mealSignalForm().reset(createMealManageFormValue());
                 this.aiSessions.set([]);
             },
@@ -305,6 +373,12 @@ export class MealManageFormComponent implements UnsavedEditor {
         let useAutomaticMealType: boolean | undefined;
         effect(() => {
             if (useAutomaticMealType === undefined) {
+                const initialDate = untracked(this.initialDate);
+                if (initialDate !== null && untracked(this.meal) === null) {
+                    untracked(() => {
+                        this.patchMealFormModel({ date: initialDate });
+                    });
+                }
                 const initialMealType = untracked(this.initialMealType);
                 useAutomaticMealType = initialMealType === null;
                 if (initialMealType !== null) {
@@ -363,6 +437,46 @@ export class MealManageFormComponent implements UnsavedEditor {
     }
 
     // --- Item management (delegated from MealItemsListComponent events) ---
+
+    protected chooseMealType(value: string): void {
+        this.mealSignalForm.mealType().markAsDirty();
+        this.patchMealFormModel({ mealType: value });
+    }
+
+    protected addRecentProduct(product: Product): void {
+        const item = createMealItemValue(product, null, resolveQuickProductAmount(product));
+        const index = this.findReusableEmptyItemIndex();
+        if (index < 0) {
+            this.patchMealFormModel({ items: [...this.items, item] });
+        } else {
+            this.replaceMealItem(index, item);
+        }
+        this.mealSignalForm.items().markAsDirty();
+        this.itemsTouchedState.markTouched();
+    }
+
+    protected changeItemAmount({ item, amount }: MealItemAmountChange): void {
+        const index = this.items.findIndex(row => row === item);
+        if (index === -1 || !Number.isFinite(amount) || amount < MEAL_MANAGE_MIN_ITEM_AMOUNT || amount > this.maximumItemAmount(item)) {
+            return;
+        }
+        this.replaceMealItem(index, { ...item, amount });
+        this.mealSignalForm.items().markAsDirty();
+    }
+
+    protected restoreItem({ item, index }: MealItemRestore): void {
+        if (this.items.some(row => row === item)) {
+            return;
+        }
+        const restored = item.recipe === null ? { ...item, recipe: null } : item.amount !== null ? { ...item, amount: item.amount } : null;
+        if (restored === null) {
+            return;
+        }
+        const items = this.items.slice();
+        items.splice(index, 0, restored);
+        this.patchMealFormModel({ items });
+        this.mealSignalForm.items().markAsDirty();
+    }
 
     protected addMealItem(): void {
         const reusableIndex = this.findReusableEmptyItemIndex();
@@ -494,9 +608,20 @@ export class MealManageFormComponent implements UnsavedEditor {
     // --- Nutrition mode (delegated from MealNutritionSidebarComponent events) ---
 
     protected onNutritionModeChange(nextMode: NutritionMode): void {
+        if (nextMode === this.nutritionMode()) {
+            return;
+        }
         this.mealSignalForm.isNutritionAutoCalculated().markAsDirty();
-        this.patchMealFormModel({ isNutritionAutoCalculated: nextMode === 'auto' });
-        this.syncAutomaticNutrition();
+        if (nextMode === 'auto') {
+            const { manualCalories, manualProteins, manualFats, manualCarbs, manualFiber, manualAlcohol } = this.mealFormModel();
+            this.manualDraft = { manualCalories, manualProteins, manualFats, manualCarbs, manualFiber, manualAlcohol };
+            this.patchMealFormModel({ isNutritionAutoCalculated: true });
+            this.syncAutomaticNutrition();
+        } else {
+            const manual =
+                this.manualDraft ?? this.mealManageFacade.buildManualNutritionPatchFromTotals(this.nutritionSummary().autoTotals);
+            this.patchMealFormModel({ ...manual, isNutritionAutoCalculated: false });
+        }
     }
 
     protected readonly caloriesError = computed(() => {
@@ -516,14 +641,20 @@ export class MealManageFormComponent implements UnsavedEditor {
             return null;
         }
 
-        return checkMacrosError([
+        const missingAll = checkMacrosError([
             this.getSignalNutritionControlState('manualProteins'),
             this.getSignalNutritionControlState('manualFats'),
             this.getSignalNutritionControlState('manualCarbs'),
             this.getSignalNutritionControlState('manualAlcohol'),
-        ])
-            ? this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.MACROS_REQUIRED')
-            : null;
+        ]);
+        if (missingAll) {
+            return this.translateService.instant('PRODUCT_MANAGE.NUTRITION_ERRORS.MACROS_REQUIRED');
+        }
+        const missing = REQUIRED_MACROS.some(field => {
+            const control = this.mealSignalForm[field]();
+            return control.value() === null && (control.touched() || control.dirty());
+        });
+        return missing ? this.translateService.instant('MEAL_MANAGE.INCOMPLETE_MANUAL') : null;
     });
 
     // --- Satiety ---
@@ -637,6 +768,7 @@ export class MealManageFormComponent implements UnsavedEditor {
         }
         if (response !== null) {
             if (meal === null) {
+                this.manualDraft = null;
                 this.createIntent = null;
                 const now = new Date();
                 this.mealSignalForm().reset({ ...createMealManageFormValue(now), mealType: resolveMealTypeByTime(now) });
@@ -770,6 +902,12 @@ export class MealManageFormComponent implements UnsavedEditor {
         return hasSelectedMealItems(this.items, this.aiSessions());
     }
 
+    private maximumItemAmount(item: MealItemFormValues): number {
+        return item.recipe === null
+            ? MAXIMUM_CONSUMED_QUANTITY
+            : displayRecipeServings(recipeServings(MAXIMUM_CONSUMED_QUANTITY), item.recipeMass).value;
+    }
+
     private getItemAmountError(item: MealItemFormValues, touched: boolean): string | null {
         if (!touched || (item.product === null && item.recipe === null)) {
             return null;
@@ -779,6 +917,10 @@ export class MealManageFormComponent implements UnsavedEditor {
             return this.translateService.instant('FORM_ERRORS.REQUIRED');
         }
 
+        const maxAmount = this.maximumItemAmount(item);
+        if (item.amount > maxAmount) {
+            return this.translateService.instant('MEAL_MANAGE.MAX_AMOUNT_ERROR', { max: maxAmount });
+        }
         if (!Number.isFinite(item.amount) || item.amount < MEAL_MANAGE_MIN_ITEM_AMOUNT) {
             return this.translateService.instant('FORM_ERRORS.INVALID_MIN_AMOUNT_MUST_BE_MORE_ZERO', {
                 min: MEAL_MANAGE_MIN_ITEM_AMOUNT,

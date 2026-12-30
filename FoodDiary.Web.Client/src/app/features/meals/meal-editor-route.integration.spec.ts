@@ -15,6 +15,7 @@ import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AuthService } from '../../services/auth.service';
 import { RecipeLookupService } from '../../shared/api/recipe-lookup.service';
+import { UserService } from '../../shared/api/user.service';
 import { FoodDiaryTranslationLoader } from '../../shared/i18n/food-diary-translation.loader';
 import { ImageUploadFacade } from '../../shared/lib/image-upload.facade';
 import { type ImageSelection, imageSelection } from '../../shared/models/image-upload.data';
@@ -38,11 +39,14 @@ import {
 } from '../../shared/models/semantics/meal-quantity';
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { PrivacyConsentFacade } from '../../shared/privacy/privacy-consent.facade';
+import { RECENT_PRODUCTS, type RecentProducts } from '../products/contracts/product-lookup';
+import { DAILY_NUTRITION, type DailyNutrition } from '../statistics/contracts/daily-nutrition';
 import { MealService } from './api/meal.service';
 import mealsRoutes from './meals.routes';
 
 const MEALS_URL = '/meals';
 const MEAL_PHOTO_FIELD_SELECTOR = 'fd-meal-general-info fd-image-upload-field';
+const MEAL_EXTRAS_SELECTOR = 'fd-meal-general-info details';
 const ADD_URL = '/meals/add';
 const OTHER_URL = '/home';
 const PRIVACY_URL = '/privacy-settings';
@@ -75,7 +79,15 @@ type MealEditorApi = {
     [Method in 'getById' | 'queryOverview' | 'create' | 'update']: Mock<MealService[Method]>;
 };
 
-function setupEditorRoutes({ consentGranted = true, premium = false } = {}): MealEditorApi {
+function setupEditorRoutes({
+    consentGranted = true,
+    premium = false,
+    recentProducts = [],
+}: {
+    consentGranted?: boolean;
+    premium?: boolean;
+    recentProducts?: Product[];
+} = {}): MealEditorApi {
     const api: MealEditorApi = {
         getById: vi.fn<MealService['getById']>().mockReturnValue(of(savedMeal())),
         queryOverview: vi.fn<MealService['queryOverview']>().mockReturnValue(of(DIARY)),
@@ -85,6 +97,9 @@ function setupEditorRoutes({ consentGranted = true, premium = false } = {}): Mea
     vi.stubGlobal('matchMedia', (media: string) => ({ matches: false, media }));
     TestBed.configureTestingModule({
         providers: [
+            { provide: DAILY_NUTRITION, useValue: vi.fn<DailyNutrition>().mockReturnValue(of(null)) },
+            { provide: RECENT_PRODUCTS, useValue: vi.fn<RecentProducts>().mockReturnValue(of(recentProducts)) },
+            { provide: UserService, useValue: { user: signal({ id: 'meal-editor-user' }) } },
             provideRouter(
                 [
                     { path: 'meals', children: mealsRoutes },
@@ -216,12 +231,12 @@ describe('Routed meal type after changing the local time', () => {
         setupEditorRoutes();
         const harness = await RouterTestingHarness.create(url);
         const editor = requireEditor(harness, 'fd-meal-add');
-        const typeControl = editor.querySelector('fd-meal-general-info fd-ui-select');
-        expect(typeControl?.textContent).toContain(`MEAL_TYPES.${initial}`);
+        const typeControl = (): Element | null => editor.querySelector('fd-ui-segmented-toggle [aria-checked="true"]');
+        expect(typeControl()?.textContent).toContain(`MEAL_TYPES.${initial}`);
 
         selectMealEditorTime(editor, breakfastTime);
         harness.detectChanges();
-        expect(typeControl?.textContent).toContain(`MEAL_TYPES.${after}`);
+        expect(typeControl()?.textContent).toContain(`MEAL_TYPES.${after}`);
     });
 
     it('retains the saved meal type and dirty note across a query change and a new time', async () => {
@@ -240,7 +255,7 @@ describe('Routed meal type after changing the local time', () => {
 
         selectMealEditorTime(editor, breakfastTime);
         harness.detectChanges();
-        expect(editor.querySelector('fd-meal-general-info fd-ui-select')?.textContent).toContain('MEAL_TYPES.DINNER');
+        expect(editor.querySelector('fd-ui-segmented-toggle [aria-checked="true"]')?.textContent).toContain('MEAL_TYPES.DINNER');
         nativeEditorButton(editor, 'MEAL_MANAGE.SAVE_BUTTON').click();
         await waitForDiaryAsync(harness);
         const expectedDate = new Date(savedMeal().date);
@@ -399,6 +414,51 @@ describe('Production lazy meal editors', () => {
         expect(api.getById).not.toHaveBeenCalled();
         expect(api.create).not.toHaveBeenCalled();
     });
+});
+
+it('adds a recent product to the filtered local day and restores the diary filters after saving', async () => {
+    const day = '2026-04-16';
+    const query = `dateFrom=${day}&dateTo=${day}&mealTypes=DINNER`;
+    const product = { ...createEmptyProductSnapshot(), id: PRODUCT_ID, name: 'Green apple', preferredPortionAmount: PRODUCT_AMOUNT };
+    const api = setupEditorRoutes({ recentProducts: [product] });
+    const localTime = '18:15';
+    const expected = new Date(`${day}T${localTime}:00`);
+    const saved = { ...savedMeal(), date: utcInstant(expected.toISOString()) };
+    api.create.mockReturnValueOnce(of(saved));
+    const harness = await RouterTestingHarness.create(`${ADD_URL}?${query}&mealType=DINNER`);
+    const editor = requireEditor(harness, 'fd-meal-add');
+    const save = nativeEditorButton(editor, 'MEAL_MANAGE.SAVE_BUTTON');
+    expect(save.disabled).toBe(true);
+    selectMealEditorTime(editor, localTime);
+    const recent = editor.querySelector<HTMLButtonElement>('.meal-recent button');
+    assert.isNotNull(recent);
+    expect(recent.textContent).toContain(product.name);
+    recent.click();
+    harness.detectChanges();
+    expect(manualItemRow(editor, product.name).textContent).toContain(String(PRODUCT_AMOUNT));
+    expect(save.disabled).toBe(false);
+    save.click();
+    await vi.waitFor(
+        () => {
+            harness.detectChanges();
+            expect(TestBed.inject(Router).url).toBe(`${MEALS_URL}?${query}`);
+            expect(harness.routeNativeElement?.querySelector('fd-meal-list')).toBeInstanceOf(HTMLElement);
+        },
+        { timeout: LAZY_ROUTE_TIMEOUT_MS },
+    );
+    expect(api.create).toHaveBeenCalledOnce();
+    expect(requiredItem(api.create.mock.calls, 0)[0]).toMatchObject({
+        date: expected,
+        mealType: 'DINNER',
+        items: [{ productId: PRODUCT_ID, amount: PRODUCT_AMOUNT }],
+    });
+    expect(requiredItem(api.queryOverview.mock.calls, 0)[2]).toMatchObject({
+        dateFrom: new Date(`${day}T00:00:00`).toISOString(),
+        dateTo: new Date('2026-04-17T00:00:00').toISOString(),
+        dateToExclusive: true,
+        mealTypes: 'DINNER',
+    });
+    expect(api.update).not.toHaveBeenCalled();
 });
 
 describe('Returning to the meal diary after saving a meal', () => {
@@ -740,7 +800,7 @@ describe('Meal editor photo upload route ownership', () => {
         const harness = await RouterTestingHarness.create(MEAL_URL);
         const editor = requireEditor(harness, 'fd-meal-manage-form');
         const originalUploader = requireEditor(harness, MEAL_PHOTO_FIELD_SELECTOR);
-        const originalDisclosure = editor.querySelector('details.meal-manage__optional');
+        const originalDisclosure = editor.querySelector(MEAL_EXTRAS_SELECTOR);
         const originalFile = new File(['original photo'], 'original.png', { type: 'image/png' });
         chooseMealEditorPhoto(editor, originalFile);
         await vi.waitFor(() => {
@@ -761,7 +821,7 @@ describe('Meal editor photo upload route ownership', () => {
         expect(originalUploader.isConnected).toBe(false);
         expect(originalUpload.observed).toBe(false);
         expect(revokeUrl).toHaveBeenCalledExactlyOnceWith('blob:meal-photo-draft');
-        const nextDisclosure = editor.querySelector<HTMLDetailsElement>('details.meal-manage__optional');
+        const nextDisclosure = editor.querySelector<HTMLDetailsElement>(MEAL_EXTRAS_SELECTOR);
         expect(nextDisclosure).toBe(originalDisclosure);
         expect(nextDisclosure?.open).toBe(true);
         expect(nextUploader.querySelector<HTMLInputElement>('input[type="file"]')?.disabled).toBe(false);
@@ -864,7 +924,7 @@ function setupMealPhotoUploadRoute(): MealPhotoUploadRoute {
 }
 
 function chooseMealEditorPhoto(editor: HTMLElement, file: File): void {
-    const details = editor.querySelector<HTMLDetailsElement>('details.meal-manage__optional');
+    const details = editor.querySelector<HTMLDetailsElement>(MEAL_EXTRAS_SELECTOR);
     const summary = details?.querySelector('summary');
     const input = details?.querySelector<HTMLInputElement>('fd-image-upload-field input[type="file"]');
     if (details === null || summary === null || summary === undefined || input === null || input === undefined) {
@@ -985,7 +1045,8 @@ describe('Recognition row removal on the meal edit route', () => {
         nativeEditorButton(recognitionRow(freshPreview, 'Cauliflower'), 'MEAL_MANAGE.ITEMS_AI_DELETE').click();
         harness.detectChanges();
         const freshEditor = requireEditor(harness, 'fd-meal-manage-form');
-        expect(freshEditor.querySelector('fd-meal-ai-sessions')).toBeNull();
+        expect(freshEditor.querySelectorAll('fd-meal-ai-sessions .meal-manage__ai-summary')).toHaveLength(0);
+        expect(freshEditor.textContent).not.toContain('Cauliflower');
         nativeEditorButton(freshEditor, 'MEAL_MANAGE.SAVE_BUTTON').click();
         await vi.waitFor(() => {
             harness.detectChanges();
@@ -1201,7 +1262,10 @@ describe('Routed meal manual item cancellation', () => {
         api.update.mockReturnValueOnce(of(savedMeal(ORIGINAL_NOTE, CORRECTED_AMOUNT)));
         const harness = await RouterTestingHarness.create(MEAL_URL);
         const editor = requireEditor(harness, 'fd-meal-edit');
-        const addItem = nativeEditorButton(editor, 'AI_INPUT_BAR.ADD_PRODUCT');
+        nativeEditorButton(editor, 'MEAL_COMPOSITION.ADD').click();
+        harness.detectChanges();
+        const addItem = nativeEditorButton(editor, 'AI_INPUT_BAR.MANUAL_ACTION');
+        expect(addItem.closest('[hidden]')).toBeNull();
 
         addItem.click();
         const draft = await waitForEmptyMealItemPickerAsync(harness);
@@ -1383,11 +1447,23 @@ describe('Routed meal manual nutrition warning', () => {
         if (action === 'correct manually') {
             enterMealQuantity(calories, calculatedCalories);
         } else if (action === 'switch to automatic') {
-            nativeEditorButton(editor, 'MEAL_MANAGE.NUTRITION_MODE.AUTO').click();
+            const mode = editor.querySelector<HTMLButtonElement>('.meal-manage__nutrition-toggle button');
+            assert.isNotNull(mode);
+            mode.click();
+            harness.detectChanges();
+            const menu = document.querySelector('[role="menu"]');
+            assert.isNotNull(menu);
+            nativeEditorButton(menu, 'MEAL_MANAGE.NUTRITION_MODE.AUTO').click();
         }
         harness.detectChanges();
-        expect(calories.value).toBe(String(manualCalories ?? calculatedCalories));
-        expect(calories.readOnly).toBe(automatic);
+        if (automatic) {
+            expect(calories.isConnected).toBe(false);
+            expect(editor.querySelector('fd-nutrition-editor')).toBeNull();
+            expect(editor.querySelector('fd-meal-nutrition-sidebar .calories strong')?.textContent.trim()).toBe(String(calculatedCalories));
+        } else {
+            expect(calories.value).toBe(String(manualCalories));
+            expect(calories.readOnly).toBe(false);
+        }
         expect(editor.querySelector(warningSelector) !== null).toBe(action === 'keep manual');
 
         api.update.mockReturnValueOnce(of(meal));
@@ -1466,10 +1542,14 @@ function requireEditor(harness: RouterTestingHarness, selector: string): HTMLEle
 }
 
 function commentInput(editor: HTMLElement): HTMLTextAreaElement {
-    const disclosure = editor.querySelector('details.meal-manage__optional');
-    if (disclosure instanceof HTMLDetailsElement && !disclosure.open) {
-        disclosure.querySelector('summary')?.click();
+    const disclosure = editor.querySelector<HTMLDetailsElement>(MEAL_EXTRAS_SELECTOR);
+    assert.isNotNull(disclosure);
+    if (!disclosure.open) {
+        const summary = disclosure.querySelector('summary');
+        assert.isNotNull(summary);
+        summary.click();
     }
+    expect(disclosure.open).toBe(true);
     const comment = editor.querySelector('fd-meal-general-info textarea');
     if (!(comment instanceof HTMLTextAreaElement)) {
         throw new Error('Expected the meal comment field');
@@ -1483,6 +1563,15 @@ function changeComment(comment: HTMLTextAreaElement, value: string): void {
 }
 
 function selectMealEditorTime(editor: ParentNode, time: string): void {
+    const dateFields = editor.querySelector<HTMLElement>('#meal-date-fields');
+    assert.isNotNull(dateFields);
+    if (dateFields.hasAttribute('hidden')) {
+        const toggle = editor.querySelector<HTMLButtonElement>('.meal-manage__desktop-date button[aria-controls="meal-date-fields"]');
+        assert.isNotNull(toggle);
+        toggle.click();
+        TestBed.tick();
+    }
+    expect(dateFields.hidden).toBe(false);
     const control = editor.querySelector<HTMLInputElement>('fd-ui-time-input input[role="combobox"]');
     if (control === null) {
         throw new Error('Expected the native meal time control');

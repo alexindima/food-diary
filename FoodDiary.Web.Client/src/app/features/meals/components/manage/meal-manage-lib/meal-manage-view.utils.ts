@@ -5,8 +5,6 @@ import { isIncludedMealAiItem } from '../../../../../shared/lib/meal-ai-item.uti
 import type { MealAiItemManageDto, MealAiSessionManageDto } from '../../../../../shared/models/meal.data';
 import type { NutritionTotals } from './meal-manage.types';
 
-const FRACTION_EPSILON = 0.01;
-
 const AI_UNIT_TRANSLATION_KEYS = new Map([
     ['g', 'GENERAL.UNITS.G'],
     ['gram', 'GENERAL.UNITS.G'],
@@ -24,16 +22,16 @@ export function formatMealManageAmount(amount: number, unitLabel: string, transl
     return `${formatMealManageNumber(amount, translateService)} ${unitLabel}`.trim();
 }
 
-export function formatMealManageMacro(value: number, unitKey: string, translateService: TranslateService): string {
-    return formatMealManageAmount(value, translateService.instant(unitKey), translateService);
+export function formatMealManageMacro(value: number | null, unitKey: string, translateService: TranslateService): string {
+    if (value === null || !Number.isFinite(value)) {
+        return '—';
+    }
+    const formattedValue = new Intl.NumberFormat(getMealManageLanguage(translateService), { maximumFractionDigits: 1 }).format(value);
+    return `${formattedValue} ${translateService.instant(unitKey)}`.trim();
 }
 
 export function formatMealManageNumber(value: number, translateService: TranslateService): string {
-    const hasFraction = Math.abs(value % 1) > FRACTION_EPSILON;
-    return new Intl.NumberFormat(getMealManageLanguage(translateService), {
-        maximumFractionDigits: hasFraction ? 1 : 0,
-        minimumFractionDigits: hasFraction ? 1 : 0,
-    }).format(value);
+    return new Intl.NumberFormat(getMealManageLanguage(translateService), { maximumFractionDigits: 3 }).format(value);
 }
 
 export function formatMealAiAmount(amount: number, unit: string, translateService: TranslateService): string {
@@ -57,15 +55,17 @@ export function getMealManageLanguage(translateService: TranslateService): strin
     return resolveTranslateLanguage(translateService);
 }
 
-export function getEmptyNutritionTotals(): NutritionTotals {
+type AiSessionTotals = Record<keyof NutritionTotals, number>;
+
+function getEmptyNutritionTotals(): AiSessionTotals {
     return { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 };
 }
 
-export function getAiSessionTotals(session: MealAiSessionManageDto): NutritionTotals {
+export function getAiSessionTotals(session: MealAiSessionManageDto): AiSessionTotals {
     return session.items.filter(isIncludedMealAiItem).reduce((totals, item) => addAiItemTotals(totals, item), getEmptyNutritionTotals());
 }
 
-function addAiItemTotals(totals: NutritionTotals, item: MealAiItemManageDto): NutritionTotals {
+function addAiItemTotals(totals: AiSessionTotals, item: MealAiItemManageDto): AiSessionTotals {
     return {
         calories: totals.calories + item.calories,
         proteins: totals.proteins + item.proteins,

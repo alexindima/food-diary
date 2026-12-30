@@ -11,6 +11,8 @@ import {
 } from './meal-manage-view.utils';
 
 const FRACTION_AMOUNT = 12.5;
+const QUARTER_PORTION = 0.25;
+const MINIMUM_PORTION = 0.01;
 const KCAL_AMOUNT = 100;
 const AI_GRAMS_AMOUNT = 150;
 const AI_FRACTION_AMOUNT = 37.51234;
@@ -23,6 +25,13 @@ const translateService = {
 } as unknown as TranslateService;
 
 describe('meal manage view formatting', () => {
+    it('separates quantity precision from nutrition rounding and missing nutrition', () => {
+        expect(formatMealManageAmount(QUARTER_PORTION, 'serving', translateService)).toBe('0.25 serving');
+        currentLanguageMock.mockReturnValueOnce('ru');
+        expect(formatMealManageAmount(MINIMUM_PORTION, 'порц.', translateService)).toBe('0,01 порц.');
+        expect(formatMealManageMacro(null, 'GENERAL.UNITS.G', translateService)).toBe('—');
+    });
+
     it('should format amount and nutrition macros using current locale', () => {
         expect(formatMealManageAmount(FRACTION_AMOUNT, 'g', translateService)).toBe('12.5 g');
         expect(formatMealManageMacro(KCAL_AMOUNT, 'GENERAL.UNITS.KCAL', translateService)).toBe('100 GENERAL.UNITS.KCAL');

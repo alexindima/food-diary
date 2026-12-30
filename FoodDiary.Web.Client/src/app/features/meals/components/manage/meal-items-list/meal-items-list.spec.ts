@@ -13,7 +13,7 @@ import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { servingMassFromObservation, UNKNOWN_SERVING_MASS } from '../../../lib/recipe-serving/recipe-display-amount';
 import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
-import { MealItemsListComponent, type MealItemsListItemState } from './meal-items-list';
+import { type MealItemAmountChange, MealItemsListComponent, type MealItemsListItemState } from './meal-items-list';
 
 const PRODUCT_AMOUNT = 150;
 const PRODUCT_BASE_AMOUNT = 100;
@@ -24,6 +24,9 @@ const RECIPE_SINGLE_SERVING = 1;
 const RECIPE_TWO_SERVINGS = 2;
 const RECIPE_ROUNDED_SINGLE_SERVING = 1.001;
 const RECIPE_DECIMAL_SINGLE_SERVING = 1.01;
+const QUARTER_SERVING = 0.25;
+const MINIMUM_AMOUNT = 0.01;
+const STEPPER_BUTTON_COUNT = 3;
 const SINGLE_SERVING_UNIT = 'MEAL_MANAGE.AMOUNT_UNIT_SERVING';
 const MULTIPLE_SERVINGS_UNIT = 'MEAL_MANAGE.AMOUNT_UNIT_SERVINGS';
 const EDIT_ITEM_INDEX = 1;
@@ -109,8 +112,14 @@ describe('MealItemsListComponent rows', () => {
 
 describe('MealItemsListComponent recipes with incomplete nutrition', () => {
     it.each([
-        { name: 'Soup with stored nutrition', totalCalories: 600, totalProteins: 40, caloriesLabel: '300', proteinsLabel: '20' },
-        { name: 'Soup without calculated nutrition', totalCalories: null, totalProteins: null, caloriesLabel: '0', proteinsLabel: '0' },
+        {
+            name: 'Soup with stored nutrition',
+            totalCalories: 600,
+            totalProteins: 40,
+            caloriesLabel: '300 GENERAL.UNITS.KCAL',
+            proteinsLabel: '20 GENERAL.UNITS.G',
+        },
+        { name: 'Soup without calculated nutrition', totalCalories: null, totalProteins: null, caloriesLabel: '—', proteinsLabel: '—' },
     ])(
         'renders known nutrition and preserves servings for $name',
         async ({ name, totalCalories, totalProteins, caloriesLabel, proteinsLabel }) => {
@@ -132,7 +141,7 @@ describe('MealItemsListComponent recipes with incomplete nutrition', () => {
                 totalAlcohol: null,
                 steps: [{ id: 'sparse-recipe-step', stepNumber: 1, instruction: 'Warm and serve', ingredients: [] }],
             });
-            const { fixture } = await setupComponentAsync({
+            const { fixture, component } = await setupComponentAsync({
                 items: [createItemState({ sourceType: MealSourceType.Recipe, recipe, amount: RECIPE_TWO_SERVINGS })],
             });
 
@@ -142,15 +151,10 @@ describe('MealItemsListComponent recipes with incomplete nutrition', () => {
             }
             expect(row.querySelector('.meal-manage__ai-summary-name')?.textContent.trim()).toBe(name);
             expect(row.querySelector('.meal-manage__ai-summary-amount')?.textContent.trim()).toBe(`2 ${MULTIPLE_SERVINGS_UNIT}`);
-            expect(row.querySelector('.meal-manage__ai-summary-calories span:last-child')?.textContent.trim()).toBe(
-                `${caloriesLabel} GENERAL.UNITS.KCAL`,
+            expect(row.querySelector('.meal-manage__ai-summary-calories span:last-child')?.textContent.trim()).toBe(caloriesLabel);
+            expect(component['manualItemRows']()[0]?.nutritionHint).toContain(
+                `GENERAL.NUTRIENTS.PROTEIN ${proteinsLabel} · GENERAL.NUTRIENTS.FAT — · GENERAL.NUTRIENTS.CARB —`,
             );
-            const macros = [...row.querySelectorAll('.meal-manage__ai-summary-nutrients span')];
-            expect(macros.map(macro => macro.textContent.trim())).toEqual([
-                `GENERAL.NUTRIENTS.PROTEIN: ${proteinsLabel} GENERAL.UNITS.G`,
-                'GENERAL.NUTRIENTS.FAT: 0 GENERAL.UNITS.G',
-                'GENERAL.NUTRIENTS.CARB: 0 GENERAL.UNITS.G',
-            ]);
             expect(row.querySelector('.meal-manage__ai-summary-image img')).toBeNull();
             expect(row.querySelector('.meal-manage__ai-summary-image fd-ui-icon')?.textContent.trim()).toBe('menu_book');
         },
@@ -163,8 +167,10 @@ describe('MealItemsListComponent serving labels', () => {
         { language: 'en', amount: RECIPE_SINGLE_SERVING, number: '1', unit: SINGLE_SERVING_UNIT },
         { language: 'en', amount: RECIPE_TWO_SERVINGS, number: '2', unit: MULTIPLE_SERVINGS_UNIT },
         { language: 'en', amount: RECIPE_FALLBACK_SERVINGS, number: '1.5', unit: MULTIPLE_SERVINGS_UNIT },
-        { language: 'en', amount: RECIPE_ROUNDED_SINGLE_SERVING, number: '1', unit: SINGLE_SERVING_UNIT },
-        { language: 'en', amount: RECIPE_DECIMAL_SINGLE_SERVING, number: '1.0', unit: MULTIPLE_SERVINGS_UNIT },
+        { language: 'en', amount: RECIPE_ROUNDED_SINGLE_SERVING, number: '1.001', unit: MULTIPLE_SERVINGS_UNIT },
+        { language: 'en', amount: RECIPE_DECIMAL_SINGLE_SERVING, number: '1.01', unit: MULTIPLE_SERVINGS_UNIT },
+        { language: 'en', amount: QUARTER_SERVING, number: '0.25', unit: MULTIPLE_SERVINGS_UNIT },
+        { language: 'ru', amount: MINIMUM_AMOUNT, number: '0,01', unit: MULTIPLE_SERVINGS_UNIT },
         { language: 'ru', amount: RECIPE_SINGLE_SERVING, number: '1', unit: SINGLE_SERVING_UNIT },
         { language: 'ru', amount: RECIPE_FALLBACK_SERVINGS, number: '1,5', unit: MULTIPLE_SERVINGS_UNIT },
     ])('matches the displayed serving count $number in $language', async ({ language, amount, number, unit }) => {
@@ -190,7 +196,7 @@ describe('MealItemsListComponent validation', () => {
 
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('.meal-item__error')?.textContent).toContain('FORM_ERRORS.NON_EMPTY_ARRAY');
-        expect(host.querySelector('.meal-manage__items-empty')?.textContent).toContain('MEAL_MANAGE.ITEMS_EMPTY');
+        expect(host.querySelector('.meal-manage__items-empty')?.textContent).toContain('MEAL_COMPOSITION.EMPTY_HINT');
         expect(host.querySelector('.meal-manage__manual-summary')).toBeNull();
     });
 
@@ -211,13 +217,40 @@ describe('MealItemsListComponent validation', () => {
             recipe.name,
         ]);
         expect(rows.map(row => row.querySelector('.meal-manage__ai-summary-calories span:last-child')?.textContent.trim())).toEqual([
-            '0 GENERAL.UNITS.KCAL',
-            '0 GENERAL.UNITS.KCAL',
+            '—',
+            '—',
         ]);
     });
 });
 
 describe('MealItemsListComponent actions', () => {
+    it('keeps fractional servings, disables the lower bound and sends the rendered row', async () => {
+        const state = createItemState({ sourceType: MealSourceType.Recipe, recipe: createRecipe(), amount: MINIMUM_AMOUNT });
+        const { component, fixture } = await setupComponentAsync({ items: [state] });
+        const change = vi.fn<(request: MealItemAmountChange) => void>();
+        component.amountChange.subscribe(change);
+        const host = fixture.nativeElement as HTMLElement;
+        const steps = host.querySelectorAll<HTMLButtonElement>('.meal-item__stepper button');
+        expect(steps).toHaveLength(STEPPER_BUTTON_COUNT);
+        const decrease = requiredItem(steps, 0);
+        expect(decrease.disabled).toBe(true);
+        decrease.click();
+        requiredItem(steps, 2).click();
+        expect(change).toHaveBeenCalledExactlyOnceWith({ item: state.formItem, amount: MINIMUM_AMOUNT + QUARTER_SERVING });
+        expect(requiredItem(change.mock.calls, 0)[0].item).toBe(state.formItem);
+    });
+
+    it('preserves true zero and marks unknown product calories and macros separately', async () => {
+        const product: Product = {
+            ...createProduct(),
+            caloriesPerBase: 0,
+            proteinsPerBase: 0,
+            fatsPerBase: 0,
+            unknownNutrients: ['caloriesPerBase', 'proteinsPerBase'],
+        };
+        const { component } = await setupComponentAsync({ items: [createItemState({ product, amount: PRODUCT_AMOUNT })] });
+        expect(component['manualItemRows']()[0]).toMatchObject({ caloriesLabel: '—', proteinsLabel: '—', fatsLabel: '0 GENERAL.UNITS.G' });
+    });
     it('emits item indices for edit and source selection', async () => {
         const { component } = await setupComponentAsync();
         const editHandler = vi.fn();

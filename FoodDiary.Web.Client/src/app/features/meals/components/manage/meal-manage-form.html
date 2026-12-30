@@ -1,28 +1,36 @@
+<ng-template #dateButton let-mobile>
+    <fd-ui-button
+        type="button"
+        class="meal-manage__date-button"
+        variant="secondary"
+        ariaControls="meal-date-fields"
+        [fill]="mobile ? 'text' : 'outline'"
+        [icon]="mobile ? undefined : 'calendar_today'"
+        [size]="mobile ? 'sm' : 'md'"
+        [ariaExpanded]="dateOpened()"
+        (click)="showDate.set(!dateOpened())"
+    >
+        {{ dateLabel() }}
+        <fd-ui-icon size="sm" [name]="dateOpened() ? 'expand_less' : 'expand_more'" />
+    </fd-ui-button>
+</ng-template>
 <div class="meal-manage fd-stack" fdPageContainer [fdUiPreventUnload]="mealSignalForm().dirty()">
     <fd-page-header
         class="meal-manage__header"
         [attr.inert]="isBusy() ? '' : null"
         [title]="manageHeaderState().titleKey | translate"
-        [subtitle]="'MEAL_MANAGE.SUBTITLE' | translate"
         [backVisible]="true"
         [backAriaLabel]="'PRODUCT_MANAGE.CANCEL_BUTTON' | translate"
         (back)="onCancelAsync()"
     >
+        <div fdPageTitleExtra class="meal-manage__mobile-date">
+            <ng-container [ngTemplateOutlet]="dateButton" [ngTemplateOutletContext]="{ $implicit: true }" />
+        </div>
+        <div fdPageHeaderPinned class="meal-manage__desktop-date">
+            <ng-container [ngTemplateOutlet]="dateButton" [ngTemplateOutletContext]="{ $implicit: false }" />
+        </div>
         <fd-ui-button
-            appearance="toolbar"
-            variant="primary"
-            icon="save"
-            data-fd-overflow-primary
-            [ariaLabel]="(meal() !== null ? 'MEAL_MANAGE.SAVE_BUTTON' : 'MEAL_MANAGE.ADD_BUTTON') | translate"
-            [fdUiHint]="(meal() !== null ? 'MEAL_MANAGE.SAVE_BUTTON' : 'MEAL_MANAGE.ADD_BUTTON') | translate"
-            [disabled]="isSubmitDisabled()"
-            [disabledReason]="
-                (isLoadingRecipeAmounts() || photosUploading() ? 'COMMON.LOADING' : 'DISABLED_HINTS.FORM_INVALID') | translate
-            "
-            [loading]="isSubmitBusy()"
-            (click)="manageForm.requestSubmit()"
-        />
-        <fd-ui-button
+            fdPageHeaderPinned
             data-tour-id="meal-manage-tour-help"
             appearance="toolbar"
             variant="secondary"
@@ -33,82 +41,144 @@
             (click)="startMealManageTour()"
         />
     </fd-page-header>
-
     <fd-page-body>
         @if (isLoadingRecipeAmounts()) {
-            <div role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
-                <fd-ui-loader aria-hidden="true" />
+            <div class="meal-manage__skeleton fd-stack" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
+                <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" borderRadius="var(--fd-radius-toggle)" />
+                <div class="meal-manage__grid fd-grid">
+                    <fd-skeleton variant="rect" height="calc(5 * var(--fd-size-control-xxl))" />
+                    <fd-skeleton variant="rect" height="calc(6 * var(--fd-size-control-xxl))" />
+                </div>
             </div>
         }
-        <form
-            #manageForm
-            method="post"
-            class="meal-manage__form fd-stack fd-gap-lg"
-            [formRoot]="mealSignalForm"
-            [attr.aria-busy]="isBusy()"
-            [style.display]="isLoadingRecipeAmounts() ? 'none' : null"
-        >
+        <form method="post" [formRoot]="mealSignalForm" [attr.aria-busy]="isBusy()" [hidden]="isLoadingRecipeAmounts()">
             @let generalErrors = generalFieldErrors();
             <fieldset
-                class="meal-manage__grid fd-grid"
+                class="meal-manage__fields fd-stack"
                 [disabled]="isBusy()"
                 [attr.inert]="isBusy() ? '' : null"
                 [attr.aria-label]="manageHeaderState().titleKey | translate"
             >
-                <div class="meal-manage__column meal-manage__column--primary fd-stack">
-                    <fd-meal-items-section
-                        data-tour-id="meal-manage-items"
-                        [items]="itemListItems()"
-                        [itemsError]="itemsError()"
-                        [aiSessions]="aiSessions()"
-                        [mealId]="meal()?.id ?? null"
-                        [selectedMealType]="selectedMealType()"
-                        [isProcessing]="false"
-                        [renderVersion]="0"
-                        (mealRecognized)="onAiMealRecognized($event)"
-                        (addItem)="addMealItem()"
-                        (editItem)="openManualItemDialog($event)"
-                        (removeItem)="removeItem($event)"
-                        (openItemSelect)="onItemSourceClick($event)"
-                        (editSession)="onEditAiSession($event)"
-                        (deleteSession)="onDeleteAiSession($event)"
+                <div id="meal-date-fields" class="meal-manage__date-fields" [hidden]="!dateOpened()">
+                    <fd-ui-date-input
+                        size="lg"
+                        [formField]="mealSignalForm.date"
+                        [label]="'MEAL_MANAGE.CHOOSE_DATE' | translate"
+                        [error]="generalErrors.date"
                     />
-
-                    <fd-meal-general-info
-                        data-tour-id="meal-manage-general"
-                        [mealForm]="mealSignalForm"
-                        [mealTypeSelectOptions]="mealTypeSelectOptions()"
-                        [generalErrors]="generalErrors"
-                        [photoOwnerId]="photoOwnerId()"
-                        (photosUploading)="photosUploading.set($event)"
-                    />
-
-                    <fd-meal-satiety-card
-                        data-tour-id="meal-manage-satiety"
-                        [preMealSatietyLevel]="preMealSatietyLevel()"
-                        [postMealSatietyLevel]="postMealSatietyLevel()"
-                        (preMealSatietyLevelChange)="onSatietyLevelChange('preMealSatietyLevel', $event)"
-                        (postMealSatietyLevelChange)="onSatietyLevelChange('postMealSatietyLevel', $event)"
+                    <fd-ui-time-input
+                        size="lg"
+                        [formField]="mealSignalForm.time"
+                        [label]="'MEAL_MANAGE.CHOOSE_TIME' | translate"
+                        [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
+                        [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
+                        [error]="generalErrors.time"
                     />
                 </div>
+                <fd-ui-segmented-toggle
+                    data-tour-id="meal-manage-general"
+                    class="meal-manage__type"
+                    appearance="soft"
+                    [fullWidth]="true"
+                    [stackOnNarrow]="false"
+                    [selectedValue]="selectedMealType() ?? ''"
+                    [options]="mealTypeSelectOptions()"
+                    [ariaLabel]="'MEAL_MANAGE.MEAL_TYPE_LABEL' | translate"
+                    (selectedValueChange)="chooseMealType($event)"
+                    (optionReselected)="chooseMealType($event)"
+                />
+                <div class="meal-manage__grid fd-grid">
+                    <div class="meal-manage__column fd-stack">
+                        <fd-meal-items-section
+                            data-tour-id="meal-manage-items"
+                            [items]="itemListItems()"
+                            [itemsError]="itemsError()"
+                            [aiSessions]="aiSessions()"
+                            [mealId]="meal()?.id ?? null"
+                            [selectedMealType]="selectedMealType()"
+                            [isProcessing]="isBusy()"
+                            [renderVersion]="0"
+                            [recentProducts]="recentProducts()"
+                            (addRecent)="addRecentProduct($event)"
+                            (amountChange)="changeItemAmount($event)"
+                            (restoreItem)="restoreItem($event)"
+                            (mealRecognized)="onAiMealRecognized($event)"
+                            (addItem)="addMealItem()"
+                            (editItem)="openManualItemDialog($event)"
+                            (removeItem)="removeItem($event)"
+                            (openItemSelect)="onItemSourceClick($event)"
+                            (editSession)="onEditAiSession($event)"
+                            (deleteSession)="onDeleteAiSession($event)"
+                        />
 
-                <div class="meal-manage__column meal-manage__column--secondary fd-stack">
-                    <fd-meal-nutrition-sidebar
-                        data-tour-id="meal-manage-nutrition"
-                        [mealForm]="mealSignalForm"
-                        [macroBarState]="macroBarState()"
-                        [nutritionMode]="nutritionMode()"
-                        [nutritionWarning]="nutritionWarning()"
-                        [caloriesError]="caloriesError()"
-                        [macrosError]="macrosError()"
-                        [isEditMode]="meal() !== null"
-                        [isSubmitting]="isSubmitting()"
-                        [photosUploading]="photosUploading()"
-                        [submitDisabled]="isSubmitDisabled()"
-                        [globalError]="globalError()"
-                        (nutritionModeChange)="onNutritionModeChange($event)"
-                        (cancelRequested)="onCancelAsync()"
-                    />
+                        <fd-meal-general-info
+                            data-tour-id="meal-manage-satiety"
+                            [mealForm]="mealSignalForm"
+                            [meal]="meal()"
+                            [generalErrors]="generalErrors"
+                            [photoOwnerId]="photoOwnerId()"
+                            (photosUploading)="photosUploading.set($event)"
+                        >
+                            <fd-meal-satiety-card
+                                [preMealSatietyLevel]="preMealSatietyLevel()"
+                                [postMealSatietyLevel]="postMealSatietyLevel()"
+                                (preMealSatietyLevelChange)="onSatietyLevelChange('preMealSatietyLevel', $event)"
+                                (postMealSatietyLevelChange)="onSatietyLevelChange('postMealSatietyLevel', $event)"
+                            />
+                        </fd-meal-general-info>
+                    </div>
+
+                    <div class="meal-manage__column meal-manage__summary fd-stack">
+                        <fd-meal-nutrition-sidebar
+                            #sidebar
+                            data-tour-id="meal-manage-nutrition"
+                            [mealForm]="mealSignalForm"
+                            [meal]="meal()"
+                            [totals]="nutritionSummary().summaryTotals"
+                            [macroBarState]="macroBarState()"
+                            [nutritionMode]="nutritionMode()"
+                            [nutritionWarning]="nutritionWarning()"
+                            [caloriesError]="caloriesError()"
+                            [macrosError]="macrosError()"
+                            (nutritionModeChange)="onNutritionModeChange($event)"
+                        />
+                        <div class="meal-manage__actions-panel fd-fixed-action-bar">
+                            @if (globalError(); as error) {
+                                <fd-ui-form-error class="meal-manage__footer-error" [error]="error" />
+                            }
+                            <div class="meal-manage__footer-actions fd-grid fd-align-center">
+                                <fd-ui-button
+                                    type="button"
+                                    class="meal-manage__cancel-button"
+                                    fill="outline"
+                                    variant="secondary"
+                                    (click)="onCancelAsync()"
+                                >
+                                    {{ 'PRODUCT_MANAGE.CANCEL_BUTTON' | translate }}
+                                </fd-ui-button>
+                                <fd-meal-nutrition-compact
+                                    class="meal-manage__mobile-total"
+                                    [totals]="nutritionSummary().summaryTotals"
+                                    [expanded]="sidebar.expanded()"
+                                    (toggleRequested)="sidebar.expanded.set(!sidebar.expanded())"
+                                />
+                                <fd-ui-button
+                                    type="submit"
+                                    class="meal-manage__action-button"
+                                    appearance="brand-action"
+                                    icon="check"
+                                    [ariaLabel]="'MEAL_MANAGE.SAVE_BUTTON' | translate"
+                                    [fullWidth]="true"
+                                    [disabled]="isSubmitDisabled()"
+                                    [disabledReason]="
+                                        (isSubmitBusy() ? 'COMMON.LOADING' : 'MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT') | translate
+                                    "
+                                    [loading]="isSubmitBusy()"
+                                    >{{ 'MEAL_MANAGE.SAVE_BUTTON' | translate }}</fd-ui-button
+                                >
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </fieldset>
         </form>

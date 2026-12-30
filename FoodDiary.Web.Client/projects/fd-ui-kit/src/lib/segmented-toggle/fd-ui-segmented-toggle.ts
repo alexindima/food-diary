@@ -2,9 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 
+import { FdUiIconComponent } from '../icon/fd-ui-icon';
+
 export type FdUiSegmentedToggleOption<Value extends string = string> = {
     label?: string;
     labelKey?: string;
+    icon?: string;
     value: Value;
 };
 
@@ -13,7 +16,7 @@ export type FdUiSegmentedToggleSize = 'compact' | 'sm' | 'md';
 
 @Component({
     selector: 'fd-ui-segmented-toggle',
-    imports: [],
+    imports: [FdUiIconComponent],
     templateUrl: './fd-ui-segmented-toggle.html',
     styleUrl: './fd-ui-segmented-toggle.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

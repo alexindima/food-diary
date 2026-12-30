@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { convertToParamMap, Router } from '@angular/router';
+import { convertToParamMap } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import type { FdUiDateRangeValue } from 'fd-ui-kit';
@@ -14,7 +14,7 @@ import { AiInputActionBarComponent } from '../../../../components/shared/ai-inpu
 import type { AiInputBarResult } from '../../../../components/shared/ai-input-bar/ai-input-bar.types';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { NavigationService } from '../../../../services/navigation.service';
+import { MEAL_DIARY_QUERY_FIELDS, NavigationService } from '../../../../services/navigation.service';
 import { devQuery } from '../../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shared/development/development-tools';
 import { formatDateInputValue, getDateTimestamp, normalizeStartOfLocalDay } from '../../../../shared/lib/local-date.utils';
@@ -162,7 +162,6 @@ export class MealListComponent {
     );
 
     public constructor() {
-        const router = inject(Router);
         this.routeWrites
             .pipe(
                 switchMap(({ query, replaceUrl }) =>
@@ -176,11 +175,10 @@ export class MealListComponent {
                 takeUntilDestroyed(this.destroyRef),
             )
             .subscribe();
-        const fields = ['page', 'dateFrom', 'dateTo', 'mealTypes', 'caloriesFrom', 'caloriesTo', 'hasImage', 'hasAiSession'];
         connectDevelopmentScreen({
             kind: 'meal-diary',
             read: () => ({
-                filterFields: fields,
+                filterFields: MEAL_DIARY_QUERY_FIELDS,
                 filters: writeMealListQuery({ ...this.searchModel(), page: this.currentPageIndex() + 1 }),
                 page: this.currentPageIndex() + 1,
                 totalItems: this.mealData.totalItems,
@@ -189,13 +187,13 @@ export class MealListComponent {
                 error: this.errorKey(),
             }),
             setFiltersAsync: async filters => {
-                await this.routeState.writeAsync(readMealListQuery(convertToParamMap(devQuery(filters, fields))));
+                await this.routeState.writeAsync(readMealListQuery(convertToParamMap(devQuery(filters, MEAL_DIARY_QUERY_FIELDS))));
             },
             openEntityAsync: async id => {
                 if (!this.mealData.items().some(meal => meal.id === id)) {
                     throw new DevelopmentToolError('ID is not in the current diary list.');
                 }
-                await router.navigate(['/meals', id, 'edit']);
+                await this.navigationService.navigateToMealEditAsync(id);
             },
         });
         const developmentTools = inject(MEAL_DEVELOPMENT_TOOLS, { optional: true });

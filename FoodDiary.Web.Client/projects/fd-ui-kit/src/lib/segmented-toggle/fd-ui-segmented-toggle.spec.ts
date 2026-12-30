@@ -282,3 +282,10 @@ describe('FdUiSegmentedToggleComponent', () => {
         expect(emittedValue).toBe('month');
     });
 });
+
+it('keeps the text label when an option has a decorative icon', () => {
+    fixture.componentRef.setInput('options', [{ value: 'day', label: 'Day', icon: 'wb_sunny' }]);
+    fixture.detectChanges();
+    expect(requireElement('[role="radio"] fd-ui-icon').getAttribute('aria-hidden')).toBe('true');
+    expect(requireElement('[role="radio"]').textContent).toContain('Day');
+});

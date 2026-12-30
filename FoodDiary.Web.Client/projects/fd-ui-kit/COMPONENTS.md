@@ -856,6 +856,8 @@ On a compact soft toggle, the host class `fd-ui-segmented-toggle-host--compact-s
 
 Set `--fd-segmented-toggle-surface-lift` on the host to move the track, selection and labels up together within the buttons. The default is zero. Keep the lift within the transparent inset so the whole surface stays inside the target.
 
+Options can include an `icon` name alongside the label. The decorative icon hides when the control is 34rem wide or narrower.
+
 Supply `FdUiSegmentedToggleOption<Value>[]` with a string literal union to carry that union through the selected value and selection event.
 
 Use `selectedValueChange` to change a selection. The separate `optionReselected` event lets a consumer reopen an editor such as a custom date range when the active segment is pressed again. Use `--fd-segmented-toggle-padding-inline` to adjust the standard horizontal padding for longer labels.

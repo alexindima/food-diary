@@ -12,6 +12,9 @@
             (click)="select(option.value)"
             (keydown)="onKeydown(option.value, $event)"
         >
+            @if (option.icon; as icon) {
+                <fd-ui-icon class="fd-ui-segmented-toggle__icon" size="sm" aria-hidden="true" [name]="icon" />
+            }
             {{ option.labelText }}
         </button>
     }

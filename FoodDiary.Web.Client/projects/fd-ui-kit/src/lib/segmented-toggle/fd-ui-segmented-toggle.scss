@@ -231,6 +231,16 @@
     }
 }
 
+.fd-ui-segmented-toggle__icon {
+    margin-inline-end: var(--fd-space-xs);
+}
+
+@container fd-ui-segmented-toggle (max-width: 34rem) {
+    .fd-ui-segmented-toggle__icon {
+        display: none;
+    }
+}
+
 @media #{variables.$media-phone} {
     @include compact-surface(fd-ui-segmented-toggle-host--compact-surface);
 }

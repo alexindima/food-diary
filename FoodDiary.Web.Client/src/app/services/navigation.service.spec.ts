@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -8,6 +9,8 @@ import { LocalizationService } from '../shared/i18n/localization.service';
 import { NavigationService } from './navigation.service';
 
 type RouterMock = {
+    currentNavigation: Router['currentNavigation'];
+    lastSuccessfulNavigation: Router['lastSuccessfulNavigation'];
     navigate: ReturnType<typeof vi.fn<Router['navigate']>>;
     navigateByUrl: ReturnType<typeof vi.fn<Router['navigateByUrl']>>;
 };
@@ -17,7 +20,12 @@ function createNavigationContext(): {
     routerSpy: RouterMock;
     currentLanguage: ReturnType<typeof vi.fn<LocalizationService['getCurrentLanguage']>>;
 } {
-    const routerSpy: RouterMock = { navigate: vi.fn(), navigateByUrl: vi.fn() };
+    const routerSpy: RouterMock = {
+        currentNavigation: signal(null),
+        lastSuccessfulNavigation: signal(null),
+        navigate: vi.fn(),
+        navigateByUrl: vi.fn(),
+    };
     routerSpy.navigate.mockResolvedValue(true);
     routerSpy.navigateByUrl.mockResolvedValue(true);
     const currentLanguage = vi.fn<LocalizationService['getCurrentLanguage']>().mockReturnValue('en');
@@ -145,6 +153,61 @@ describe('NavigationService', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/profile'], {
             queryParams: { googleLink: 'success' },
         });
+    });
+});
+
+describe('Meal editor return navigation', () => {
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                NavigationService,
+                provideRouter([{ path: '**', children: [] }]),
+                { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
+            ],
+        });
+    });
+
+    it.each(['add', 'edit'])('retains only diary filters and pagination through %s', async action => {
+        const query =
+            'dateFrom=2026-12-21&dateTo=2026-12-22&mealTypes=LUNCH&mealTypes=DINNER&caloriesFrom=0&caloriesTo=750&hasImage=false&hasAiSession=true&page=3';
+        await RouterTestingHarness.create(`/meals?${query}&manual=1&mealType=SNACK&other=ignored`);
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+        if (action === 'add') {
+            await navigation.navigateToMealAddAsync();
+            expect(router.url).toBe(`/meals/add?${query}`);
+        } else {
+            await navigation.navigateToMealEditAsync('meal-1');
+            expect(router.url).toBe(`/meals/meal-1/edit?${query}`);
+        }
+
+        await navigation.navigateToMealListAsync();
+
+        expect(router.url).toBe(`/meals?${query}`);
+        expect(router.lastSuccessfulNavigation()?.extras.replaceUrl).toBe(true);
+    });
+
+    it.each(['add', 'edit'])('uses the selected local dashboard day through %s', async action => {
+        await RouterTestingHarness.create('/dashboard?date=2026-12-22&page=4&hasImage=true');
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+        const day = new Date('2026-12-22T00:01:00');
+        const query = 'dateFrom=2026-12-22&dateTo=2026-12-22';
+        if (action === 'add') {
+            await navigation.navigateToMealAddAsync('LUNCH', { manual: true, day });
+            expect(router.url).toBe(`/meals/add?${query}&mealType=LUNCH&manual=1`);
+        } else {
+            await navigation.navigateToMealEditAsync('meal-1', day);
+            expect(router.url).toBe(`/meals/meal-1/edit?${query}`);
+        }
+        await navigation.navigateToMealListAsync();
+        expect(router.url).toBe(`/meals?${query}`);
+    });
+
+    it('recovers a partial date filter after a direct editor load without retaining the manual action', async () => {
+        await RouterTestingHarness.create('/meals/add?dateFrom=2024-02-29&mealType=LUNCH&manual=1');
+        await TestBed.inject(NavigationService).navigateToMealListAsync();
+        expect(TestBed.inject(Router).url).toBe('/meals?dateFrom=2024-02-29');
     });
 });
 

@@ -13,6 +13,8 @@ import { FavoriteMealService } from '../features/meals/api/favorite-meal.service
 import { MealService } from '../features/meals/api/meal.service';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../features/meals/contracts/meal-actions';
 import { PremiumBillingService } from '../features/premium/api/premium-billing.service';
+import { ProductService } from '../features/products/api/product.service';
+import { RECENT_PRODUCTS } from '../features/products/contracts/product-lookup';
 import { RecipeService } from '../features/recipes/api/recipe.service';
 import { RECIPE_LOOKUP } from '../features/recipes/contracts/recipe-lookup';
 import { DAILY_NUTRITION } from '../features/statistics/contracts/daily-nutrition';
@@ -217,6 +219,18 @@ describe('Lazy entitlement and nutrition actions', () => {
 });
 
 describe('Lazy diary capabilities', () => {
+    it('requests the chosen number of recent products only on subscription', async () => {
+        const limit = 6;
+        const recent = [{ id: entityId<'product'>('milk') }];
+        const getRecent = vi.fn(() => of(recent));
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: ProductService, useValue: { getRecent } }] });
+
+        const request = TestBed.inject(RECENT_PRODUCTS)(limit);
+        expect(getRecent).not.toHaveBeenCalled();
+        expect(await firstValueFrom(request)).toBe(recent);
+        expect(getRecent).toHaveBeenCalledExactlyOnceWith(limit);
+    });
+
     it('passes the local day and time zone to the balance service on subscription', async () => {
         const day = new Date('2026-10-06T21:30:00Z');
         const balance = { calorieGoal: 1800, calories: 300, protein: 10, fat: 12, carbs: 50 };

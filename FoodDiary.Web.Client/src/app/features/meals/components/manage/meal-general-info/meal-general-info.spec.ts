@@ -8,11 +8,12 @@ import { createMealManageFormValue } from '../meal-manage-lib/meal-manage-form.m
 import { type MealGeneralFieldErrors, MealGeneralInfoComponent } from './meal-general-info';
 
 describe('MealGeneralInfoComponent', () => {
-    it('should render with provided form and options', async () => {
+    it('keeps optional fields collapsed in a new meal', async () => {
         const { fixture } = await setupComponentAsync();
         const element = fixture.nativeElement as HTMLElement;
 
-        expect(element.textContent).toContain('MEAL_MANAGE.GENERAL_GROUP_TITLE');
+        expect(element.textContent).toContain('MEAL_MANAGE.EXTRA_TITLE');
+        expect(element.querySelector('details')?.open).toBe(false);
     });
 });
 
@@ -28,7 +29,6 @@ async function setupComponentAsync(): Promise<MealGeneralInfoSetup> {
 
     const fixture = TestBed.createComponent(MealGeneralInfoComponent);
     fixture.componentRef.setInput('mealForm', createMealForm());
-    fixture.componentRef.setInput('mealTypeSelectOptions', [{ value: 'BREAKFAST', label: 'Breakfast' }]);
     fixture.componentRef.setInput('generalErrors', createEmptyGeneralErrors());
     fixture.detectChanges();
 

@@ -3,10 +3,15 @@ import type { ParamMap } from '@angular/router';
 import { readCalories } from '../../../../shared/lib/calorie-filter';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { normalizeMealType } from '../../../../shared/lib/meal-type.util';
+import { type CalendarDate, calendarDate } from '../../../../shared/models/semantics/date-value';
 import { readPaginationPage } from '../../../../shared/navigation/pagination-query.utils';
 import type { MealListStructuredFilters } from './meal-list.facade';
 
 export type MealListQuery = MealListStructuredFilters & { page: number };
+
+export function singleMealDiaryDay(dateFrom: string | undefined, dateTo: string | undefined): CalendarDate | null {
+    return dateFrom !== undefined && dateFrom === dateTo && readDay(dateFrom) !== null ? calendarDate(dateFrom) : null;
+}
 
 export function readMealListQuery(params: ParamMap): MealListQuery {
     const start = readDay(params.get('dateFrom'));

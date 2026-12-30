@@ -11,6 +11,7 @@ describe('meal manage option mapping', () => {
     it('should build meal type and nutrition mode options', () => {
         expect(buildMealTypeSelectOptions(translateService)[0]).toEqual({
             value: 'BREAKFAST',
+            icon: 'wb_twilight',
             label: 'MEAL_TYPES.BREAKFAST',
         });
         expect(buildMealNutritionModeOptions(translateService)).toEqual([

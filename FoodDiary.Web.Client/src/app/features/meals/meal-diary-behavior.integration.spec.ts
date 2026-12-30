@@ -542,7 +542,13 @@ describe('Routed meal diary development controls', () => {
 
         await screen.openEntityAsync(MEAL.id);
 
-        expect(router.url).toBe(`/meals/${MEAL.id}/edit`);
+        expect(router.url.split('?')[0]).toBe(`/meals/${MEAL.id}/edit`);
+        expect(router.parseUrl(router.url).queryParams).toEqual({
+            dateFrom: FILTER_FROM,
+            dateTo: FILTER_TO,
+            mealTypes: 'DINNER',
+            hasAiSession: 'false',
+        });
         expect(routeHost(harness).textContent).toContain('Meal editor destination');
         expect(developmentScreens.has('meal-diary')).toBe(false);
         expect(legacyScreens).toHaveLength(0);

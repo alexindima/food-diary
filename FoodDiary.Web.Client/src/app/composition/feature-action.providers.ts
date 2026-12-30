@@ -20,6 +20,7 @@ import {
     type ReadAssistantConsent,
 } from '../features/nutrition-assistant/contracts/assistant-availability';
 import type { PremiumBillingService } from '../features/premium/api/premium-billing.service';
+import { RECENT_PRODUCTS, type RecentProducts } from '../features/products/contracts/product-lookup';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../features/recipes/contracts/recipe-lookup';
 import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/contracts/daily-nutrition';
 import { USDA_PRODUCT_LINK, type UsdaProductLink } from '../features/usda/contracts/usda-product-link';
@@ -75,6 +76,16 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
         canStart: () => run(service => service.getOverview().pipe(map(overview => overview.canStartPremiumTrial))),
         start: () => run(service => service.startPremiumTrial()),
     })),
+    provideFeatureActions(
+        RECENT_PRODUCTS,
+        async () => {
+            const { ProductService } = await import('../features/products/api/product.service');
+            return ProductService;
+        },
+        (run): RecentProducts =>
+            limit =>
+                run(service => service.getRecent(limit)),
+    ),
     provideFeatureActions(
         RECIPE_LOOKUP,
         async () => {

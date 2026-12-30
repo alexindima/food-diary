@@ -1,32 +1,44 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { MealSourceType } from '../../../../../shared/models/meal.data';
+import { MeasurementUnit } from '../../../../../shared/models/product.data';
+import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../../shared/models/semantics/meal-quantity';
+import { MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../../lib/manage/meal-manage.config';
+import { scaledMealItemNutrition } from '../../../lib/quick/quick-meal-nutrition';
 import { recipeServingsFromInput } from '../../../lib/recipe-serving/recipe-display-amount';
 import type { MealItemFormValues, NutritionTotals } from '../meal-manage-lib/meal-manage.types';
-import {
-    formatMealManageAmount,
-    formatMealManageMacro,
-    formatMealManageNumber,
-    getEmptyNutritionTotals,
-} from '../meal-manage-lib/meal-manage-view.utils';
+import { formatMealManageAmount, formatMealManageMacro } from '../meal-manage-lib/meal-manage-view.utils';
+
+const WEIGHT_STEP = 10;
+const SERVING_STEP = 0.25;
+const QUANTITY_DECIMALS = 10;
+
+export type MealItemAmountChange = { item: MealItemFormValues; amount: number };
+export type MealItemsListItemState = {
+    identity?: object;
+    formItem: MealItemFormValues;
+    amountError: string | null;
+    productInvalid: boolean;
+    recipeInvalid: boolean;
+    sourceError: string | null;
+};
 
 @Component({
     selector: 'fd-meal-items-list',
-    imports: [TranslatePipe, FdUiHintDirective, FdUiCardComponent, FdUiButtonComponent, FdUiFormErrorComponent, FdUiIconComponent],
+    imports: [TranslatePipe, FdUiHintDirective, FdUiButtonComponent, FdUiFormErrorComponent, FdUiIconComponent],
     templateUrl: './meal-items-list.html',
-    styleUrl: '../meal-manage-form.scss',
+    styleUrl: './meal-items-list.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealItemsListComponent {
     private readonly translateService = inject(TranslateService);
-    private readonly destroyRef = inject(DestroyRef);
+    private readonly activeLang = injectCurrentLanguage();
 
     public readonly items = input.required<readonly MealItemsListItemState[]>();
     public readonly hasExternalItems = input.required<boolean>();
@@ -36,148 +48,115 @@ export class MealItemsListComponent {
     public readonly editItem = output<number>();
     public readonly removeItemEvent = output<MealItemFormValues>();
     public readonly openItemSelect = output<number>();
-    protected readonly manualItemRows = computed<ManualItemRowViewModel[]>(() => {
+    public readonly amountChange = output<MealItemAmountChange>();
+    protected readonly minimum = MEAL_MANAGE_MIN_ITEM_AMOUNT;
+    protected readonly manualItemRows = computed(() => {
         this.renderVersion();
         this.activeLang();
+        return this.items().flatMap(({ formItem: item, identity, amountError }, index) => {
+            const isRecipe = item.sourceType === MealSourceType.Recipe;
+            const source = isRecipe ? item.recipe : item.product;
+            if (source === null) {
+                return [];
+            }
 
-        return this.items()
-            .map(({ formItem }, index) => ({ index, item: formItem }))
-            .filter(({ item }) => item.product !== null || item.recipe !== null)
-            .map(({ index, item }) => {
-                const totals = this.getManualItemTotals(item);
-
-                return {
+            const amount = item.amount ?? 0;
+            const fallback = isRecipe ? 'MEAL_MANAGE.ITEM_TYPE_OPTIONS.Recipe' : 'MEAL_MANAGE.ITEM_TYPE_OPTIONS.Product';
+            const sourceName = source.name.trim().length > 0 ? source.name : this.translateService.instant(fallback);
+            const unitLabel = this.translateService.instant(unitKey(item));
+            return [
+                {
                     index,
+                    identity: identity ?? item,
                     formItem: item,
-                    imageUrl: this.getManualItemImageUrl(item),
-                    icon: item.sourceType === MealSourceType.Recipe ? 'menu_book' : 'restaurant',
-                    sourceName: this.getItemSourceName(item),
-                    amountLabel: this.formatManualAmount(item),
-                    caloriesLabel: formatMealManageMacro(totals.calories, 'GENERAL.UNITS.KCAL', this.translateService),
-                    proteinsLabel: formatMealManageMacro(totals.proteins, 'GENERAL.UNITS.G', this.translateService),
-                    fatsLabel: formatMealManageMacro(totals.fats, 'GENERAL.UNITS.G', this.translateService),
-                    carbsLabel: formatMealManageMacro(totals.carbs, 'GENERAL.UNITS.G', this.translateService),
-                };
-            });
-    });
-    private readonly activeLang = signal(this.translateService.getCurrentLang());
-
-    public constructor() {
-        this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
-            this.activeLang.set(event.lang);
+                    amountError,
+                    ...amountSteps(item),
+                    imageUrl: source.imageUrl ?? null,
+                    icon: isRecipe ? 'menu_book' : 'restaurant',
+                    sourceName,
+                    amountLabel: formatMealManageAmount(amount, unitLabel, this.translateService),
+                    ...nutritionLabels(sourceName, itemNutrition(item), this.translateService),
+                },
+            ];
         });
-    }
+    });
 
-    private getItemSourceName(item: MealItemFormValues): string {
-        const isRecipe = item.sourceType === MealSourceType.Recipe;
-        const name = isRecipe ? item.recipe?.name : item.product?.name;
-        if (name !== undefined && name.trim().length > 0) {
-            return name;
+    protected adjust(item: MealItemFormValues, amount: number | null): void {
+        if (amount !== null) {
+            this.amountChange.emit({ item, amount });
         }
-
-        return this.translateService.instant(isRecipe ? 'MEAL_MANAGE.ITEM_TYPE_OPTIONS.Recipe' : 'MEAL_MANAGE.ITEM_TYPE_OPTIONS.Product');
-    }
-
-    private getManualItemTotals(item: MealItemFormValues): NutritionTotals {
-        const amount = item.amount ?? 0;
-
-        if (item.sourceType === MealSourceType.Product) {
-            return this.getProductManualItemTotals(item.product, amount);
-        }
-
-        return this.getRecipeManualItemTotals(item, amount);
-    }
-
-    private getProductManualItemTotals(product: MealItemFormValues['product'], amount: number): NutritionTotals {
-        if (product === null || product.baseAmount <= 0) {
-            return getEmptyNutritionTotals();
-        }
-
-        const multiplier = amount / product.baseAmount;
-        return {
-            calories: product.caloriesPerBase * multiplier,
-            proteins: product.proteinsPerBase * multiplier,
-            fats: product.fatsPerBase * multiplier,
-            carbs: product.carbsPerBase * multiplier,
-            fiber: product.fiberPerBase * multiplier,
-            alcohol: product.alcoholPerBase * multiplier,
-        };
-    }
-
-    private getRecipeManualItemTotals(item: MealItemFormValues, amount: number): NutritionTotals {
-        const recipe = item.recipe;
-        if (recipe === null || recipe.servings <= 0) {
-            return getEmptyNutritionTotals();
-        }
-
-        const servingsAmount = recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings);
-        return {
-            calories: ((recipe.totalCalories ?? 0) / recipe.servings) * servingsAmount,
-            proteins: ((recipe.totalProteins ?? 0) / recipe.servings) * servingsAmount,
-            fats: ((recipe.totalFats ?? 0) / recipe.servings) * servingsAmount,
-            carbs: ((recipe.totalCarbs ?? 0) / recipe.servings) * servingsAmount,
-            fiber: ((recipe.totalFiber ?? 0) / recipe.servings) * servingsAmount,
-            alcohol: ((recipe.totalAlcohol ?? 0) / recipe.servings) * servingsAmount,
-        };
-    }
-
-    private formatManualAmount(item: MealItemFormValues): string {
-        const amount = item.amount ?? 0;
-        const unitLabel = this.getAmountUnitLabelForItem(item, amount);
-        return formatMealManageAmount(amount, unitLabel, this.translateService);
-    }
-
-    private getManualItemImageUrl(item: MealItemFormValues): string | null {
-        if (item.sourceType === MealSourceType.Recipe) {
-            return item.recipe?.imageUrl ?? null;
-        }
-
-        return item.product?.imageUrl ?? null;
     }
 
     protected onEditItem(index: number): void {
         this.editItem.emit(index);
     }
 
-    protected onRemoveItem(item: MealItemFormValues): void {
-        this.removeItemEvent.emit(item);
-    }
-
     protected onItemSourceClick(index: number): void {
         this.openItemSelect.emit(index);
     }
-
-    private getServingUnitLabel(amount: number): string {
-        const isSingleServing = formatMealManageNumber(amount, this.translateService) === formatMealManageNumber(1, this.translateService);
-        return this.translateService.instant(isSingleServing ? 'MEAL_MANAGE.AMOUNT_UNIT_SERVING' : 'MEAL_MANAGE.AMOUNT_UNIT_SERVINGS');
-    }
-
-    private getAmountUnitLabelForItem(item: MealItemFormValues, amount: number): string {
-        if (item.product !== null) {
-            return this.translateService.instant(`GENERAL.UNITS.${item.product.baseUnit.toUpperCase()}`);
-        }
-
-        return item.recipeMass.kind === 'known' ? this.translateService.instant('GENERAL.UNITS.G') : this.getServingUnitLabel(amount);
-    }
 }
 
-export type MealItemsListItemState = {
-    formItem: MealItemFormValues;
-    amountError: string | null;
-    productInvalid: boolean;
-    recipeInvalid: boolean;
-    sourceError: string | null;
-};
+function nutritionLabels(
+    name: string,
+    totals: NutritionTotals | null,
+    translate: TranslateService,
+): Record<'caloriesLabel' | 'proteinsLabel' | 'fatsLabel' | 'carbsLabel' | 'nutritionHint', string> {
+    const grams = (amount: number | null | undefined): string => formatMealManageMacro(amount ?? null, 'GENERAL.UNITS.G', translate);
+    const proteinsLabel = grams(totals?.proteins);
+    const fatsLabel = grams(totals?.fats);
+    const carbsLabel = grams(totals?.carbs);
+    return {
+        caloriesLabel: formatMealManageMacro(totals?.calories ?? null, 'GENERAL.UNITS.KCAL', translate),
+        proteinsLabel,
+        fatsLabel,
+        carbsLabel,
+        nutritionHint: [
+            name,
+            `${translate.instant('GENERAL.NUTRIENTS.PROTEIN')} ${proteinsLabel}`,
+            `${translate.instant('GENERAL.NUTRIENTS.FAT')} ${fatsLabel}`,
+            `${translate.instant('GENERAL.NUTRIENTS.CARB')} ${carbsLabel}`,
+        ].join(' · '),
+    };
+}
 
-type ManualItemRowViewModel = {
-    index: number;
-    formItem: MealItemFormValues;
-    imageUrl: string | null;
-    icon: string;
-    sourceName: string;
-    amountLabel: string;
-    caloriesLabel: string;
-    proteinsLabel: string;
-    fatsLabel: string;
-    carbsLabel: string;
-};
+function unitKey(item: MealItemFormValues): string {
+    if (item.product !== null) {
+        return `GENERAL.UNITS.${item.product.baseUnit.toUpperCase()}`;
+    }
+    if (item.recipeMass.kind === 'known') {
+        return 'GENERAL.UNITS.G';
+    }
+    return item.amount === 1 ? 'MEAL_MANAGE.AMOUNT_UNIT_SERVING' : 'MEAL_MANAGE.AMOUNT_UNIT_SERVINGS';
+}
+
+function itemNutrition(item: MealItemFormValues): NutritionTotals | null {
+    const amount = item.amount ?? 0;
+    if (item.product !== null) {
+        return scaledMealItemNutrition({ type: 'product', product: item.product, amount });
+    }
+    if (item.recipe === null) {
+        return null;
+    }
+    const servings = recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings);
+    return scaledMealItemNutrition({ type: 'recipe', recipe: item.recipe, amount: servings });
+}
+
+function amountSteps(item: MealItemFormValues): { previous: number | null; next: number | null; maximum: number } {
+    const amount = item.amount ?? 0;
+    const maximum =
+        item.recipeMass.kind === 'known' ? MAXIMUM_CONSUMED_QUANTITY * item.recipeMass.gramsPerServing : MAXIMUM_CONSUMED_QUANTITY;
+    const step =
+        item.recipe !== null && item.recipeMass.kind === 'unknown'
+            ? SERVING_STEP
+            : item.product?.baseUnit === MeasurementUnit.PCS
+              ? 1
+              : WEIGHT_STEP;
+    return {
+        maximum,
+        previous:
+            amount > MEAL_MANAGE_MIN_ITEM_AMOUNT
+                ? Math.max(MEAL_MANAGE_MIN_ITEM_AMOUNT, Number((amount - step).toFixed(QUANTITY_DECIMALS)))
+                : null,
+        next: amount < maximum ? Math.min(maximum, Number((amount + step).toFixed(QUANTITY_DECIMALS))) : null,
+    };
+}

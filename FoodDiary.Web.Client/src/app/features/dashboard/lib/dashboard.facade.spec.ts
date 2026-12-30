@@ -491,7 +491,7 @@ describe('Dashboard meal details', () => {
             expect.any(Function),
             expect.objectContaining({ preset: 'detail', data: meal }),
         );
-        expect(vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync')).toHaveBeenCalledWith(meal.id);
+        expect(vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync')).toHaveBeenCalledWith(meal.id, facade.selectedDate());
     });
     it('opens the detail dialog and navigates only when Edit is selected', async () => {
         const { facade, snapshot } = setupFacade();
@@ -521,7 +521,7 @@ describe('Dashboard meal details', () => {
         const editDialog = { afterClosed: (): Observable<{ action: string; id: string }> => of({ action: 'Edit', id: meal.id }) };
         open.mockReturnValue(editDialog as ReturnType<FdUiDialogService['open']>);
         await facade.openMealDetailsAsync(meal.id);
-        expect(navigate).toHaveBeenCalledWith(meal.id);
+        expect(navigate).toHaveBeenCalledWith(meal.id, facade.selectedDate());
     });
 });
 describe('Dashboard measurement dates', () => {

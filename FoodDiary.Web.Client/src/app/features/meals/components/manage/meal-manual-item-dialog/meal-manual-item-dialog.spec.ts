@@ -100,6 +100,30 @@ describe('MealManualItemDialogComponent recipe selection', () => {
 });
 
 describe('MealManualItemDialogComponent product selection', () => {
+    it('keeps a typed amount on reselection and refuses to submit the old product while replacing it', async () => {
+        const product = createProduct();
+        const { fixture, component, dialogRef } = await setupComponentAsync({
+            product,
+            amount: PRODUCT_DEFAULT_PORTION_AMOUNT,
+            edit: true,
+        });
+        const host = fixture.nativeElement as HTMLElement;
+        const amountInput = host.querySelector<HTMLInputElement>('input[type="number"]');
+        if (amountInput === null) {
+            throw new Error('Missing amount input');
+        }
+        enterAndBlurQuantity(amountInput, '37.25');
+        const picker = reopenEmbeddedPicker(fixture);
+        expect(dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').disabled).toBe(true);
+        component['save']();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+        picker.productSelected.emit({ ...product, preferredPortionAmount: 200 });
+        fixture.detectChanges();
+        expect(amountInput.valueAsNumber).toBe(37.25);
+        dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
+        expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ amount: 37.25 }));
+    });
+
     it('distinguishes a product with unknown calories from a known zero when replacing an item', async () => {
         const { fixture } = await setupComponentAsync({ product: createProduct(), amount: PRODUCT_DEFAULT_PORTION_AMOUNT, edit: true });
         const translate = TestBed.inject(TranslateService);
@@ -143,6 +167,21 @@ describe('MealManualItemDialogComponent product selection', () => {
 });
 
 describe('MealManualItemDialogComponent portion selection', () => {
+    it.each([0.01, 0.25])('preserves an unmeasured recipe draft of %s servings when reselected', async amount => {
+        const recipe = createRecipe();
+        const { fixture, component, dialogRef } = await setupComponentAsync({ recipe, amount: 1, servingWeightAvailable: false });
+        const lookup = vi.spyOn(TestBed.inject(RecipeServingWeightService), 'loadServingMass');
+        component['amount']().value.set(amount);
+        const picker = reopenEmbeddedPicker(fixture);
+        component['save']();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+        picker.recipeSelected.emit({ ...recipe });
+        fixture.detectChanges();
+        expect(lookup).not.toHaveBeenCalled();
+        component['save']();
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ amount, recipeMass: UNKNOWN_SERVING_MASS }));
+    });
+
     it('prefers the saved portion in the picker just as in the product catalogue', async () => {
         const { component } = await setupComponentAsync();
         const product = { ...createProduct(), preferredPortionAmount: 177, lastPortionAmount: 155 };

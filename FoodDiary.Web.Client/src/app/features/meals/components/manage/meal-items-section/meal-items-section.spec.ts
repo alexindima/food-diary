@@ -13,6 +13,62 @@ import { MealItemsSectionComponent } from './meal-items-section';
 const ITEM_INDEX = 1;
 
 describe('MealItemsSectionComponent', () => {
+    it('keeps the composer mounted across toggles and offers actual recent products', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const product = { ...createEmptyProductSnapshot(), id: entityId<'product'>('apple'), name: 'Apple' };
+        const host = fixture.nativeElement as HTMLElement;
+        const entry = host.querySelector<HTMLElement>('#meal-composition-entry');
+        const bar = host.querySelector('fd-ai-input-action-bar');
+        expect(bar).toBeInstanceOf(HTMLElement);
+        expect(entry?.hidden).toBe(false);
+        expect(host.querySelector('.meal-recent')).toBeNull();
+        fixture.componentRef.setInput('recentProducts', [product]);
+        fixture.componentRef.setInput('items', [createItemState({ product, amount: 1 })]);
+        fixture.detectChanges();
+        const toggle = host.querySelector<HTMLButtonElement>('.meal-manage__items-header button');
+        const recent = host.querySelector<HTMLButtonElement>('.meal-recent button');
+        if (toggle === null || recent === null) {
+            throw new Error('Expected a composition toggle and recent product');
+        }
+        toggle.click();
+        fixture.detectChanges();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(entry?.hidden).toBe(true);
+        toggle.click();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-ai-input-action-bar')).toBe(bar);
+        expect(entry?.hidden).toBe(false);
+        const add = vi.fn();
+        component.addRecent.subscribe(add);
+        recent.click();
+        expect(add).toHaveBeenCalledExactlyOnceWith(product);
+    });
+
+    it('restores only the last deleted item and drops undo when the meal changes', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const selected = createItemState({ product: { ...createEmptyProductSnapshot(), name: 'Pear' }, amount: 1 });
+        fixture.componentRef.setInput('items', [createItemState(), selected]);
+        fixture.detectChanges();
+        const restore = vi.fn();
+        component.restoreItem.subscribe(restore);
+        component['remove'](selected.formItem);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const button = host.querySelector<HTMLButtonElement>('.meal-undo button');
+        if (button === null) {
+            throw new Error('Expected a restore action');
+        }
+        button.click();
+        button.click();
+        expect(restore).toHaveBeenCalledExactlyOnceWith({ item: selected.formItem, index: 1 });
+        component['remove'](selected.formItem);
+        fixture.componentRef.setInput('mealId', entityId<'meal'>('another-meal'));
+        fixture.detectChanges();
+        expect(host.querySelector('.meal-undo')).toBeNull();
+    });
+});
+
+describe('MealItemsSectionComponent action forwarding', () => {
     it('should emit add item requests', async () => {
         const { component } = await setupComponentAsync();
         const handler = vi.fn();

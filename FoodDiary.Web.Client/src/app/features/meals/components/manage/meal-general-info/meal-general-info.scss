@@ -1,0 +1,51 @@
+@use 'variables' as variables;
+
+.extras {
+    summary {
+        color: var(--fd-color-text-muted);
+        font-weight: var(--fd-font-weight-semibold);
+        cursor: pointer;
+        list-style: none;
+        min-height: var(--fd-size-control-sm);
+        &:focus-visible {
+            outline: var(--fd-outline-focus);
+            outline-offset: var(--fd-outline-offset);
+        }
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+    fd-ui-icon {
+        color: var(--fd-color-primary);
+    }
+    .arrow {
+        margin-inline-start: auto;
+        color: inherit;
+    }
+    &[open] {
+        summary {
+            color: var(--fd-color-primary);
+        }
+        .arrow {
+            transform: rotate(180deg);
+        }
+    }
+    &__content {
+        padding-block: var(--fd-space-md) var(--fd-space-xs);
+        gap: var(--fd-space-md);
+    }
+    &__media {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: var(--fd-space-md);
+        @media #{variables.$media-phone} {
+            grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+            gap: var(--fd-space-sm);
+        }
+    }
+    &__image {
+        display: block;
+        min-width: 0;
+        min-height: calc(var(--fd-size-control-md) * 2);
+        height: 100%;
+    }
+}

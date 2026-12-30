@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it } from 'vitest';
 
 import type { MealTypeOption } from '../../../../../shared/lib/meal-type.util';
+import type { CalendarDate } from '../../../../../shared/models/semantics/date-value';
 import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
 import { MealAddComponent } from './meal-add';
 
@@ -15,6 +16,7 @@ const ADD_URL = '/meals/add';
 class MealManageFormStubComponent {
     public readonly openManualItem = input(false);
     public readonly initialMealType = input<MealTypeOption | null>(null);
+    public readonly initialDate = input<CalendarDate | null>(null);
 }
 
 describe('MealAddComponent', () => {
@@ -23,6 +25,32 @@ describe('MealAddComponent', () => {
 
         expect(await harness.navigateByUrl(ADD_URL, MealAddComponent)).toBeTruthy();
     });
+
+    it('binds one local diary day independently of manual entry and clears it for a range', async () => {
+        const harness = await setupHarnessAsync();
+        const page = await harness.navigateByUrl(
+            `${ADD_URL}?dateFrom=2026-12-22&dateTo=2026-12-22&manual=1&mealType=BREAKFAST`,
+            MealAddComponent,
+        );
+        const editor = renderedEditor(harness);
+        expect(editor.initialDate()).toBe('2026-12-22');
+        expect(editor.openManualItem()).toBe(true);
+        expect(editor.initialMealType()).toBe('BREAKFAST');
+
+        expect(await harness.navigateByUrl(`${ADD_URL}?dateFrom=2024-02-29&dateTo=2024-02-29`, MealAddComponent)).toBe(page);
+        expect(editor.initialDate()).toBe('2024-02-29');
+        expect(await harness.navigateByUrl(`${ADD_URL}?dateFrom=2024-02-29&dateTo=2024-03-01`, MealAddComponent)).toBe(page);
+        expect(editor.initialDate()).toBeNull();
+    });
+
+    it.each(['', 'dateFrom=2024-02-29', 'dateTo=2024-02-29', 'dateFrom=2026-02-29&dateTo=2026-02-29'])(
+        'leaves the default date untouched for an open or invalid diary filter "%s"',
+        async query => {
+            const harness = await setupHarnessAsync();
+            await harness.navigateByUrl(`${ADD_URL}?${query}`, MealAddComponent);
+            expect(renderedEditor(harness).initialDate()).toBeNull();
+        },
+    );
 
     it('binds the first query values and clears inputs when query parameters are removed', async () => {
         const harness = await setupHarnessAsync();

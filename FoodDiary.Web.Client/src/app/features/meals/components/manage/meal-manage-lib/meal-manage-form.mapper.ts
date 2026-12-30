@@ -184,13 +184,14 @@ function buildManualNutritionPayload(isNutritionAutoCalculated: boolean, manualT
 }
 
 function buildMealManualNutritionPatchValue(meal: Meal): Partial<MealFormValues> {
+    const known = (field: string, value: number): number | null => (meal.unknownNutrients?.includes(field) === true ? null : value);
     return {
-        manualCalories: meal.manualCalories ?? meal.totalCalories,
-        manualProteins: meal.manualProteins ?? meal.totalProteins,
-        manualFats: meal.manualFats ?? meal.totalFats,
-        manualCarbs: meal.manualCarbs ?? meal.totalCarbs,
-        manualFiber: meal.manualFiber ?? meal.totalFiber,
-        manualAlcohol: meal.manualAlcohol ?? meal.totalAlcohol,
+        manualCalories: meal.manualCalories ?? known('caloriesPerBase', meal.totalCalories),
+        manualProteins: meal.manualProteins ?? known('proteinsPerBase', meal.totalProteins),
+        manualFats: meal.manualFats ?? known('fatsPerBase', meal.totalFats),
+        manualCarbs: meal.manualCarbs ?? known('carbsPerBase', meal.totalCarbs),
+        manualFiber: meal.manualFiber ?? known('fiberPerBase', meal.totalFiber),
+        manualAlcohol: meal.manualAlcohol ?? known('alcoholPerBase', meal.totalAlcohol),
     };
 }
 

@@ -1,33 +1,36 @@
 <div class="meal-manage__ai-summary-listing fd-stack fd-gap-sm">
-    @for (row of aiSessionRows(); track row.index) {
-        <div class="meal-manage__ai-summary fd-stack fd-gap-md">
-            <div class="meal-manage__ai-summary-header fd-row fd-gap-sm fd-justify-between fd-align-start">
+    @for (row of aiSessionRows(); track row.session) {
+        <div class="meal-manage__ai-summary fd-stack fd-gap-card-item">
+            <div class="meal-manage__ai-summary-header fd-row fd-gap-card-item fd-justify-between fd-align-start">
                 <div class="meal-manage__ai-summary-image fd-center">
                     @if (row.session.imageUrl) {
-                        <img alt="" loading="lazy" width="96" height="96" [attr.src]="row.session.imageUrl" />
+                        <img alt="" loading="lazy" width="44" height="44" [attr.src]="row.session.imageUrl" />
                     } @else {
                         <fd-ui-icon name="auto_awesome" size="md" />
                     }
                 </div>
                 <div class="meal-manage__ai-summary-heading fd-stack fd-gap-xxs">
-                    <div class="meal-manage__ai-summary-title">
+                    <div class="meal-manage__ai-summary-title fd-ui-body-sm">
                         {{ 'MEAL_MANAGE.ITEMS_AI_SUMMARY' | translate: { count: row.itemCount } }}
                     </div>
-                    <div class="meal-manage__ai-summary-stats fd-stack fd-gap-xxs">
+                    <div class="meal-manage__ai-summary-stats fd-stack fd-gap-xxs fd-ui-caption fd-ui-text-muted">
                         <div class="meal-manage__ai-summary-calories fd-row fd-gap-xxs fd-align-baseline">
                             <span class="meal-manage__ai-summary-label"> {{ 'GENERAL.NUTRIENTS.CALORIES' | translate }}: </span>
                             <span>{{ row.caloriesLabel }}</span>
                         </div>
-                        <div class="meal-manage__ai-summary-nutrients fd-row fd-wrap fd-gap-sm">
+                        <div class="meal-manage__ai-summary-nutrients fd-row fd-wrap fd-gap-card-inline">
                             <span> {{ 'GENERAL.NUTRIENTS.PROTEIN' | translate }}: {{ row.proteinsLabel }} </span>
                             <span> {{ 'GENERAL.NUTRIENTS.FAT' | translate }}: {{ row.fatsLabel }} </span>
                             <span> {{ 'GENERAL.NUTRIENTS.CARB' | translate }}: {{ row.carbsLabel }} </span>
                         </div>
                     </div>
                 </div>
-                <div class="meal-manage__ai-summary-actions fd-row fd-gap-xs">
+                <div class="meal-manage__ai-summary-actions fd-row">
                     <fd-ui-button
                         class="meal-manage__ai-summary-action"
+                        type="button"
+                        size="sm"
+                        iconSize="sm"
                         variant="secondary"
                         fill="text"
                         icon="edit"
@@ -36,10 +39,13 @@
                         (click)="editSession.emit(row.session)"
                     />
                     <fd-ui-button
-                        class="meal-manage__ai-summary-action meal-manage__ai-summary-action--danger"
-                        variant="danger"
+                        class="meal-manage__ai-summary-action"
+                        type="button"
+                        size="sm"
+                        iconSize="sm"
+                        variant="secondary"
                         fill="text"
-                        icon="delete"
+                        icon="close"
                         [fdUiHint]="'MEAL_MANAGE.ITEMS_AI_DELETE' | translate"
                         [ariaLabel]="'MEAL_MANAGE.ITEMS_AI_DELETE' | translate"
                         (click)="onDeleteSession(row.session)"
@@ -47,7 +53,7 @@
                 </div>
             </div>
             <div class="meal-manage__ai-summary-body fd-row fd-gap-md">
-                <div class="meal-manage__ai-summary-list fd-stack fd-gap-xs">
+                <div class="meal-manage__ai-summary-list fd-stack fd-gap-card-inline fd-ui-body-sm">
                     @for (aiItem of row.visibleItems; track $index) {
                         <div class="meal-manage__ai-summary-row fd-row fd-gap-md fd-justify-between">
                             <span class="meal-manage__ai-summary-name"> {{ aiItem.nameLabel }} </span>
@@ -64,11 +70,10 @@
                             [ariaExpanded]="row.isExpanded"
                             (click)="toggleAiSessionExpanded(row.index)"
                         >
-                            @if (row.isExpanded) {
-                                {{ 'MEAL_MANAGE.ITEMS_AI_HIDE' | translate }}
-                            } @else {
-                                {{ 'MEAL_MANAGE.ITEMS_AI_MORE' | translate: { count: row.hiddenItemsCount } }}
-                            }
+                            {{
+                                (row.isExpanded ? 'MEAL_MANAGE.ITEMS_AI_HIDE' : 'MEAL_MANAGE.ITEMS_AI_MORE')
+                                    | translate: { count: row.hiddenItemsCount }
+                            }}
                         </fd-ui-button>
                     }
                 </div>

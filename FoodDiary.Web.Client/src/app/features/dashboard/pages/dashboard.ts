@@ -509,7 +509,7 @@ export class DashboardComponent {
     }
 
     protected async addMealAsync(mealType?: string | null): Promise<void> {
-        await this.navigationService.navigateToMealAddAsync(mealType ?? undefined, { manual: true });
+        await this.navigationService.navigateToMealAddAsync(mealType ?? undefined, { manual: true, day: this.selectedDate() });
     }
 
     protected async manageMealsAsync(): Promise<void> {

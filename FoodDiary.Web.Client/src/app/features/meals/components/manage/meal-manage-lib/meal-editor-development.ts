@@ -12,7 +12,7 @@ type MealEditor = {
     meal: Signal<Meal | null>;
     form: FieldTree<CommittedMealFormValues>;
     busy: Signal<boolean>;
-    calories: () => number;
+    calories: () => number | null;
     valid: () => boolean;
     error: Signal<string | null>;
     clearDraft: () => void;

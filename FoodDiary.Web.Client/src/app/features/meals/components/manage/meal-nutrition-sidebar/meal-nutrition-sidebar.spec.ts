@@ -1,12 +1,20 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, max, required } from '@angular/forms/signals';
-import { describe, expect, it, vi } from 'vitest';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { AuthService } from '../../../../../services/auth.service';
+import { UserService } from '../../../../../shared/api/user.service';
 import { MANUAL_NUTRITION_MAX_CALORIES, MANUAL_NUTRITION_MAX_NUTRIENT } from '../../../../../shared/lib/nutrition.constants';
+import { utcInstant } from '../../../../../shared/models/semantics/date-value';
+import { entityId } from '../../../../../shared/models/semantics/entity-id';
+import { DAILY_NUTRITION, type DailyNutrition } from '../../../../statistics/contracts/daily-nutrition';
 import type { MacroBarState, MealFormValues, NutritionMode } from '../meal-manage-lib/meal-manage.types';
 import { createMealManageFormValue } from '../meal-manage-lib/meal-manage-form.mapper';
+import { mealDayPreview } from './meal-day-preview';
 import { MealNutritionSidebarComponent } from './meal-nutrition-sidebar';
 
 describe('MealNutritionSidebarComponent state', () => {
@@ -33,6 +41,7 @@ describe('MealNutritionSidebarComponent state', () => {
         mealForm.manualFats().markAsTouched();
         fixture.detectChanges();
 
+        expect(component.expanded()).toBe(true);
         expect(component['maxCalories']).toBe(MANUAL_NUTRITION_MAX_CALORIES);
         expect(component['maxNutrient']).toBe(MANUAL_NUTRITION_MAX_NUTRIENT);
         const host = fixture.nativeElement as HTMLElement;
@@ -60,64 +69,166 @@ describe('MealNutritionSidebarComponent state', () => {
     });
 });
 
-describe('MealNutritionSidebarComponent actions', () => {
-    it.each([false, true])('shows upload loading without an invalid-items hint and keeps Cancel available, edit=%s', async editing => {
-        const { fixture } = await setupComponentAsync({ submitDisabled: true });
-        fixture.componentRef.setInput('photosUploading', true);
-        fixture.componentRef.setInput('isEditMode', editing);
+const totals = { calories: 527, proteins: 47, fats: 10, carbs: 57.3, fiber: null, alcohol: 0 };
+const balance = { calorieGoal: 2000, calories: 1380, protein: 104, fat: 50, carbs: 157 };
+const cardSize = { width: 320, height: 360 };
+const expectedOverGoalMealPercent = 69.31;
+
+describe('Meal day budget segments', () => {
+    it.each([
+        { goal: 2000, logged: 500, meal: 500, loggedPercent: 25, mealPercent: 25 },
+        { goal: 2000, logged: 1500, meal: 1000, loggedPercent: 60, mealPercent: 40 },
+        { goal: 2000, logged: 2400, meal: 600, loggedPercent: 80, mealPercent: 20 },
+        { goal: 0, logged: 300, meal: 300, loggedPercent: 50, mealPercent: 50 },
+        { goal: 0, logged: 0, meal: 0, loggedPercent: 0, mealPercent: 0 },
+    ])('represents $logged logged and $meal added against a goal of $goal', ({ goal, logged, meal, loggedPercent, mealPercent }) => {
+        const preview = mealDayPreview({
+            balance: { ...balance, calorieGoal: goal, calories: goal - logged },
+            totals: { ...totals, calories: meal },
+            day: '2026-04-05',
+            calendar: null,
+            original: null,
+        });
+        expect(preview).toMatchObject({ loggedPercent, mealPercent });
+    });
+});
+
+describe('Meal nutrition mobile expansion', () => {
+    it.each(['macrosError', 'caloriesError'])('reveals a collapsed card on a manual %s', async error => {
+        const { component, fixture } = await setupComponentAsync({ nutritionMode: 'manual' });
+        expect(component.expanded()).toBe(false);
+        fixture.componentRef.setInput(error, 'Please check nutrition');
         fixture.detectChanges();
-        const element = fixture.nativeElement as HTMLElement;
-
-        expect(element.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(true);
-        expect(element.querySelector('.meal-manage__cancel-button button')?.matches(':disabled')).toBe(false);
-        expect(element.textContent).not.toContain('MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT');
-    });
-    it('should disable submit action when requested', async () => {
-        const { fixture } = await setupComponentAsync({ submitDisabled: true });
-        const submitButton = (fixture.nativeElement as HTMLElement).querySelector('button[type="submit"]');
-
-        expect(submitButton?.hasAttribute('disabled')).toBe(true);
-        expect((fixture.nativeElement as HTMLElement).textContent).toContain('MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT');
+        await fixture.whenStable();
+        expect(component.expanded()).toBe(true);
     });
 
-    it('should prioritize global error over disabled submit hint', async () => {
-        const { fixture } = await setupComponentAsync({ globalError: 'FORM_ERRORS.NON_EMPTY_ARRAY', submitDisabled: true });
-        const text = (fixture.nativeElement as HTMLElement).textContent;
+    it.each([
+        { top: 15, trigger: 'footer', expected: 1 },
+        { top: 250, trigger: 'footer', expected: 0 },
+        { top: 585, trigger: 'footer', expected: 1 },
+        { top: 1000, trigger: 'day', expected: 1 },
+    ])('scrolls only when the expanded card is obscured at $top via $trigger', async ({ top, trigger, expected }) => {
+        const { component, fixture } = await setupComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const heading = host.querySelector<HTMLElement>('.heading');
+        const card = host.querySelector<HTMLElement>('.nutrition-card');
+        const toggle = host.querySelector<HTMLButtonElement>('.day-toggle button');
+        assert.isNotNull(heading);
+        assert.isNotNull(card);
+        assert.isNotNull(toggle);
+        const scroll = vi.fn<HTMLElement['scrollIntoView']>();
+        Object.defineProperty(heading, 'scrollIntoView', { value: scroll });
+        heading.style.scrollMarginBlockStart = '80px';
+        heading.style.scrollMarginBlockEnd = '125px';
+        vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, cardSize.width, cardSize.height));
+        if (trigger === 'day') {
+            toggle.click();
+        } else {
+            component.expanded.set(true);
+        }
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(scroll).toHaveBeenCalledTimes(expected);
+        component.expanded.set(false);
+        fixture.detectChanges();
+        expect(scroll).toHaveBeenCalledTimes(expected);
+    });
+});
 
-        expect(text).toContain('FORM_ERRORS.NON_EMPTY_ARRAY');
-        expect(text).not.toContain('MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT');
+describe('MealNutritionSidebarComponent day balance', () => {
+    it('removes the saved meal only on its original day, including the original macros', async () => {
+        const { fixture, mealForm, component, readDay } = await setupComponentAsync();
+        fixture.componentRef.setInput('meal', {
+            id: entityId<'meal'>('original'),
+            date: utcInstant(new Date('2026-04-05T12:00').toISOString()),
+            totalCalories: 300,
+            totalProteins: 20,
+            totalFats: 8,
+            totalCarbs: 25,
+            totalFiber: 0,
+            totalAlcohol: 0,
+            isNutritionAutoCalculated: true,
+            items: [],
+        });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component['preview']()).toMatchObject({
+            calories: 1153,
+            loggedPercent: 16,
+            macros: [{ amount: 77 }, { amount: 48 }, { amount: 124.7 }],
+        });
+        mealForm.date().value.set('2026-04-06');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(readDay).toHaveBeenLastCalledWith(new Date('2026-04-06T00:00'), expect.any(String));
+        expect(component['preview']()).toMatchObject({
+            calories: 853,
+            loggedPercent: 31,
+            macros: [{ amount: 57 }, { amount: 40 }, { amount: 99.7 }],
+        });
+        fixture.componentRef.setInput('totals', { ...totals, calories: 1400 });
+        fixture.detectChanges();
+        expect(component['preview']()).toMatchObject({ calories: 20, caption: 'MEAL_NUTRITION.OVER' });
+        expect(component['preview']()?.mealPercent).toBeCloseTo(expectedOverGoalMealPercent);
+        expect(readDay).toHaveBeenCalledTimes(2);
     });
 
-    it('should emit nutrition mode changes and cancel requests', async () => {
-        const { component } = await setupComponentAsync();
-        const modeHandler = vi.fn();
-        const cancelHandler = vi.fn();
-        component.nutritionMode.subscribe(modeHandler);
-        component['cancelRequested'].subscribe(cancelHandler);
+    it('shows unknown values as a dash, preserves known zero and suppresses an incomplete forecast', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        fixture.componentRef.setInput('totals', { ...totals, proteins: null, carbs: 0 });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.macro.proteins strong')?.textContent).toContain('—');
+        expect(host.querySelector('.macro.carbs strong')?.textContent).toContain('0');
+        expect(component['preview']()).toBeNull();
+        expect(host.textContent).toContain('QUICK_MEAL.PARTIAL');
+    });
 
-        component['onNutritionModeChange']('manual');
-        component['onCancel']();
-
-        expect(modeHandler).toHaveBeenCalledWith('manual');
-        expect(cancelHandler).toHaveBeenCalled();
+    it('expands the mobile card and switches to the manual editor from the mode menu', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const toggle = host.querySelector<HTMLButtonElement>('.day-toggle button');
+        const menu = host.querySelector<HTMLButtonElement>('.meal-manage__nutrition-toggle button');
+        assert.isNotNull(toggle);
+        assert.isNotNull(menu);
+        toggle.click();
+        menu.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        const modes = host.ownerDocument.querySelectorAll<HTMLElement>('fd-ui-menu-item button');
+        expect(modes).toHaveLength(2);
+        const manual = modes[1];
+        assert.isDefined(manual);
+        manual.click();
+        fixture.detectChanges();
+        expect(component.nutritionMode()).toBe('manual');
+        expect(host.querySelector('.nutrition-editor__input--calories input')).toBeInstanceOf(HTMLInputElement);
     });
 });
 
 type MealNutritionSidebarSetupOptions = {
     formModel?: ReturnType<typeof signal<MealFormValues>>;
-    globalError?: string | null;
     nutritionMode?: NutritionMode;
-    submitDisabled?: boolean;
 };
 
 async function setupComponentAsync(options: MealNutritionSidebarSetupOptions = {}): Promise<{
+    readDay: ReturnType<typeof vi.fn<DailyNutrition>>;
     component: MealNutritionSidebarComponent;
     mealForm: MealSignalForm;
     fixture: ComponentFixture<MealNutritionSidebarComponent>;
 }> {
+    const readDay = vi.fn<DailyNutrition>().mockReturnValue(of(balance));
     await TestBed.configureTestingModule({
         imports: [MealNutritionSidebarComponent],
-        providers: [provideTranslateTesting()],
+        providers: [
+            provideRouter([]),
+            provideTranslateTesting(),
+            { provide: DAILY_NUTRITION, useValue: readDay },
+            { provide: UserService, useValue: { user: signal({ id: 'owner', timeZoneId: null }) } },
+            { provide: AuthService, useValue: { isAuthenticated: signal(true), getUserId: (): string => 'owner' } },
+        ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(MealNutritionSidebarComponent);
@@ -128,13 +239,11 @@ async function setupComponentAsync(options: MealNutritionSidebarSetupOptions = {
     fixture.componentRef.setInput('nutritionWarning', null);
     fixture.componentRef.setInput('caloriesError', null);
     fixture.componentRef.setInput('macrosError', null);
-    fixture.componentRef.setInput('isEditMode', false);
-    fixture.componentRef.setInput('isSubmitting', false);
-    fixture.componentRef.setInput('submitDisabled', options.submitDisabled ?? false);
-    fixture.componentRef.setInput('globalError', options.globalError ?? null);
+    fixture.componentRef.setInput('totals', totals);
     fixture.detectChanges();
 
     return {
+        readDay,
         component: fixture.componentInstance,
         mealForm,
         fixture,

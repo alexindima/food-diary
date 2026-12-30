@@ -1545,7 +1545,7 @@
         "MANUAL_ITEM_EDIT": "Edit manual item",
         "MANUAL_ITEM_EDIT_NAMED": "Edit manual item: {{name}}",
         "MEAL_TYPE_LABEL": "Meal type",
-        "EDIT_TITLE": "Edit Meal",
+        "EDIT_TITLE": "Edit meal",
         "ADD_TITLE": "Add Meal",
         "SUBTITLE": "Log foods for this meal",
         "GENERAL_GROUP_TITLE": "General information",
@@ -1714,20 +1714,25 @@
         "TOUR": {
             "START_TOUR": "Show meal form tour",
             "GENERAL_TITLE": "Meal details",
-            "GENERAL_DESCRIPTION": "Set the date, time, and meal type before adding products or recipes.",
+            "GENERAL_DESCRIPTION": "Select a meal type. Tap the date and time at the top to change them.",
             "ITEMS_TITLE": "Meal items",
             "ITEMS_DESCRIPTION": "Add products, recipes, or AI-recognized items that make up this meal.",
-            "SATIETY_TITLE": "Satiety notes",
-            "SATIETY_DESCRIPTION": "Record your hunger before the meal and how full you feel afterwards.",
+            "SATIETY_TITLE": "Photo, note and fullness",
+            "SATIETY_DESCRIPTION": "Expand this section to add a photo, write a note or record hunger and fullness.",
             "NUTRITION_TITLE": "Nutrition summary",
-            "NUTRITION_DESCRIPTION": "Review calories, macros, warnings, and save actions before submitting.",
+            "NUTRITION_DESCRIPTION": "Review the meal totals and remaining daily goals. Use the Auto menu for manual entry.",
             "BALANCE_LEFT": "remaining",
             "BALANCE_OVER": "over goal",
             "HELP_TITLE": "Replay this tour anytime",
             "HELP_DESCRIPTION": "Use this help button whenever you want a quick reminder of this form."
         },
         "OPTIONAL_MEDIA": "Photo and comment (optional)",
-        "MAX_AMOUNT_ERROR": "Quantity must be no more than {{max}}."
+        "MAX_AMOUNT_ERROR": "Quantity must be no more than {{max}}.",
+        "TODAY": "Today",
+        "INCOMPLETE_MANUAL": "Enter protein, fat, carbs and fiber. Enter 0 for any zero values.",
+        "EXTRA_TITLE": "Photo, note and fullness",
+        "NOTE": "Note",
+        "PHOTO": "Photo"
     },
     "QUICK_MEAL": {
         "DRAFT": "Draft",
@@ -6471,6 +6476,30 @@
         "SERVINGS_FEW": "servings",
         "SERVINGS_MANY": "servings",
         "SERVINGS_OTHER": "servings"
+    },
+    "MEAL_COMPOSITION": {
+        "TITLE": "Meal items",
+        "ADD": "Add",
+        "COLLAPSE": "Collapse",
+        "RECENT": "Recent",
+        "ADD_RECENT": "Add {{name}}",
+        "DECREASE": "Decrease quantity, {{name}}",
+        "INCREASE": "Increase quantity, {{name}}",
+        "EDIT_AMOUNT": "Edit quantity, {{name}}, {{amount}}",
+        "REMOVED": "Removed · {{name}}",
+        "UNDO": "Undo",
+        "EMPTY": "What did you eat?",
+        "EMPTY_HINT": "Describe your meal or add items manually."
+    },
+    "MEAL_NUTRITION": {
+        "TITLE": "This meal",
+        "LEFT": "Left for the day",
+        "OVER": "Over goal",
+        "LOGGED": "Already logged",
+        "GOAL": "Goal {{amount}}",
+        "NO_GOAL": "No goals set for this day.",
+        "DETAILS": "Meal totals and daily balance",
+        "INVALID_DATE": "Enter a valid meal date and time."
     },
     "HUNGER_SCALE": {
         "LEVEL_0": {

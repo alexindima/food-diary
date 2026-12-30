@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 740,
-    "componentsWithoutDirectSpecs": 287,
-    "inputs": 2531,
-    "outputs": 808,
+    "components": 742,
+    "componentsWithoutDirectSpecs": 289,
+    "inputs": 2539,
+    "outputs": 814,
     "apiCalls": 384,
-    "templatesWithTranslations": 558,
-    "translationKeys": 3018,
-    "consumerEdges": 2089,
-    "consumedComponents": 524,
+    "templatesWithTranslations": 559,
+    "translationKeys": 3024,
+    "consumerEdges": 2100,
+    "consumedComponents": 526,
     "unconsumedComponents": 215
   },
   "components": [
@@ -13865,6 +13865,16 @@
           "name": "mealType",
           "type": "",
           "required": false
+        },
+        {
+          "name": "dateFrom",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "dateTo",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -13877,7 +13887,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-ai-sessions/meal-ai-sessions.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-ai-sessions/meal-ai-sessions.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.scss"
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-ai-sessions/meal-ai-sessions.scss"
       ],
       "inputs": [
         {
@@ -13933,6 +13943,45 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealDaySummaryComponent",
+      "selector": "fd-meal-day-summary",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "preview",
+          "type": "MealDayPreview | null",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "mealLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "failed",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "retryRequested",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -14065,7 +14114,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.scss"
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.scss"
       ],
       "inputs": [
         {
@@ -14074,9 +14123,9 @@
           "required": true
         },
         {
-          "name": "mealTypeSelectOptions",
-          "type": "Array<FdUiSelectOption<string>>",
-          "required": true
+          "name": "meal",
+          "type": "Meal | null",
+          "required": false
         },
         {
           "name": "generalErrors",
@@ -14104,7 +14153,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.scss"
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.scss"
       ],
       "inputs": [
         {
@@ -14140,6 +14189,10 @@
         {
           "name": "openItemSelect",
           "type": "number"
+        },
+        {
+          "name": "amountChange",
+          "type": "MealItemAmountChange"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.spec.ts"
@@ -14151,7 +14204,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.scss"
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.scss"
       ],
       "inputs": [
         {
@@ -14188,6 +14241,11 @@
           "name": "renderVersion",
           "type": "number",
           "required": true
+        },
+        {
+          "name": "recentProducts",
+          "type": "readonly Product[]",
+          "required": false
         }
       ],
       "outputs": [
@@ -14200,12 +14258,24 @@
           "type": ""
         },
         {
+          "name": "addRecent",
+          "type": "Product"
+        },
+        {
           "name": "editItem",
           "type": "number"
         },
         {
           "name": "removeItem",
           "type": "MealItemFormValues"
+        },
+        {
+          "name": "restoreItem",
+          "type": "MealItemRestore"
+        },
+        {
+          "name": "amountChange",
+          "type": "MealItemAmountChange"
         },
         {
           "name": "openItemSelect",
@@ -14497,6 +14567,11 @@
           "required": false
         },
         {
+          "name": "initialDate",
+          "type": "CalendarDate | null",
+          "required": false
+        },
+        {
           "name": "initialMealType",
           "type": "MealTypeOption | null",
           "required": false
@@ -14524,18 +14599,57 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.spec.ts"
     },
     {
+      "class": "MealNutritionCompactComponent",
+      "selector": "fd-meal-nutrition-compact",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.scss"
+      ],
+      "inputs": [
+        {
+          "name": "totals",
+          "type": "NutritionTotals",
+          "required": true
+        },
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "toggleRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "MealNutritionSidebarComponent",
       "selector": "fd-meal-nutrition-sidebar",
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.scss"
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.scss"
       ],
       "inputs": [
         {
           "name": "mealForm",
           "type": "FieldTree<MealFormValues>",
+          "required": true
+        },
+        {
+          "name": "meal",
+          "type": "Meal | null",
+          "required": false
+        },
+        {
+          "name": "totals",
+          "type": "NutritionTotals",
           "required": true
         },
         {
@@ -14564,39 +14678,19 @@
           "required": true
         },
         {
-          "name": "isEditMode",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "isSubmitting",
+          "name": "expanded",
           "type": "",
           "required": false
-        },
-        {
-          "name": "photosUploading",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "submitDisabled",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "globalError",
-          "type": "string | null",
-          "required": true
         }
       ],
       "outputs": [
         {
-          "name": "cancelRequested",
-          "type": ""
-        },
-        {
           "name": "nutritionModeChange",
           "type": "NutritionMode"
+        },
+        {
+          "name": "expandedChange",
+          "type": ""
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.spec.ts"
@@ -14839,9 +14933,7 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-satiety-card/meal-satiety-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-satiety-card/meal-satiety-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.scss"
-      ],
+      "stylePaths": [],
       "inputs": [
         {
           "name": "preMealSatietyLevel",
@@ -34220,8 +34312,6 @@
         "GENERAL.NUTRIENTS.PROTEIN",
         "MEAL_MANAGE.ITEMS_AI_DELETE",
         "MEAL_MANAGE.ITEMS_AI_EDIT",
-        "MEAL_MANAGE.ITEMS_AI_HIDE",
-        "MEAL_MANAGE.ITEMS_AI_MORE",
         "MEAL_MANAGE.ITEMS_AI_SUMMARY"
       ]
     },
@@ -34229,31 +34319,25 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
       "keys": [
-        "MEAL_DETAILS.HOURS",
-        "MEAL_DETAILS.MINUTES",
-        "MEAL_MANAGE.CHOOSE_DATE",
-        "MEAL_MANAGE.CHOOSE_TIME",
-        "MEAL_MANAGE.COMMENT",
-        "MEAL_MANAGE.COMMENT_PLACEHOLDER",
-        "MEAL_MANAGE.GENERAL_GROUP_TITLE",
+        "MEAL_MANAGE.EXTRA_TITLE",
+        "MEAL_MANAGE.IMAGE",
         "MEAL_MANAGE.IMAGE_DESCRIPTION",
-        "MEAL_MANAGE.MEAL_TYPE_LABEL",
-        "MEAL_MANAGE.MEAL_TYPE_PLACEHOLDER",
-        "MEAL_MANAGE.OPTIONAL_MEDIA"
+        "MEAL_MANAGE.NOTE",
+        "MEAL_MANAGE.PHOTO"
       ]
     },
     {
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.html",
       "keys": [
-        "GENERAL.NUTRIENTS.CALORIES",
-        "GENERAL.NUTRIENTS.CARB",
-        "GENERAL.NUTRIENTS.FAT",
-        "GENERAL.NUTRIENTS.PROTEIN",
-        "MEAL_MANAGE.ITEMS_ADDED_TITLE",
-        "MEAL_MANAGE.ITEMS_EMPTY",
-        "MEAL_MANAGE.ITEMS_MANUAL_SUMMARY",
+        "FORM_ERRORS.INVALID_MIN_AMOUNT_MUST_BE_MORE_ZERO",
+        "MEAL_COMPOSITION.DECREASE",
+        "MEAL_COMPOSITION.EDIT_AMOUNT",
+        "MEAL_COMPOSITION.EMPTY",
+        "MEAL_COMPOSITION.EMPTY_HINT",
+        "MEAL_COMPOSITION.INCREASE",
         "MEAL_MANAGE.MANUAL_ITEM_EDIT",
+        "MEAL_MANAGE.MAX_AMOUNT_ERROR",
         "MEAL_MANAGE.REMOVE_ITEM"
       ]
     },
@@ -34261,7 +34345,11 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.html",
       "keys": [
-        "MEAL_MANAGE.ITEMS_GROUP_TITLE"
+        "MEAL_COMPOSITION.ADD_RECENT",
+        "MEAL_COMPOSITION.RECENT",
+        "MEAL_COMPOSITION.REMOVED",
+        "MEAL_COMPOSITION.TITLE",
+        "MEAL_COMPOSITION.UNDO"
       ]
     },
     {
@@ -34269,7 +34357,12 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
       "keys": [
         "COMMON.LOADING",
-        "MEAL_MANAGE.SUBTITLE",
+        "MEAL_DETAILS.HOURS",
+        "MEAL_DETAILS.MINUTES",
+        "MEAL_MANAGE.CHOOSE_DATE",
+        "MEAL_MANAGE.CHOOSE_TIME",
+        "MEAL_MANAGE.MEAL_TYPE_LABEL",
+        "MEAL_MANAGE.SAVE_BUTTON",
         "MEAL_MANAGE.TOUR.START_TOUR",
         "PRODUCT_MANAGE.CANCEL_BUTTON"
       ]
@@ -34286,23 +34379,35 @@
     },
     {
       "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.html",
       "keys": [
-        "DISABLED_HINTS.OPERATION_BUSY",
-        "MEAL_MANAGE.ADD_BUTTON",
-        "MEAL_MANAGE.NUTRITION_MODE.ARIA",
-        "MEAL_MANAGE.SAVE_BUTTON",
-        "MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT",
-        "PRODUCT_MANAGE.CANCEL_BUTTON",
-        "PRODUCT_MANAGE.NUTRITION_VALUE"
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "MEAL_NUTRITION.GOAL",
+        "MEAL_NUTRITION.LEFT",
+        "MEAL_NUTRITION.LOGGED",
+        "MEAL_NUTRITION.OVER",
+        "QUICK_MEAL.BALANCE_RETRY"
       ]
     },
     {
       "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-satiety-card/meal-satiety-card.html",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.html",
       "keys": [
-        "MEAL_MANAGE.SATIETY_SECTION_HINT",
-        "MEAL_MANAGE.SATIETY_SECTION_TITLE"
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "MEAL_NUTRITION.DETAILS"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "MEAL_MANAGE.NUTRITION_MODE.ARIA",
+        "MEAL_NUTRITION.LEFT",
+        "MEAL_NUTRITION.TITLE"
       ]
     },
     {
@@ -39174,6 +39279,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.html",
       "occurrences": 1,
       "inputsUsed": [
+        "active",
         "isProcessing",
         "manualActionLabelKey",
         "mealType",
@@ -46623,6 +46729,7 @@
         "ariaLabel",
         "fill",
         "icon",
+        "iconSize",
         "size",
         "type",
         "variant"
@@ -46635,11 +46742,37 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.html",
-      "occurrences": 2,
+      "occurrences": 5,
       "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "appearance",
+        "ariaControls",
+        "ariaExpanded",
         "ariaLabel",
         "fill",
         "icon",
+        "iconSize",
+        "size",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -46650,15 +46783,20 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
-      "occurrences": 2,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
+        "ariaControls",
+        "ariaExpanded",
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
+        "fullWidth",
         "icon",
         "loading",
+        "size",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -46686,17 +46824,45 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
-      "occurrences": 3,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.html",
+      "occurrences": 1,
       "inputsUsed": [
-        "appearance",
-        "disabled",
-        "disabledReason",
+        "fill",
+        "icon",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaExpanded",
         "fill",
         "fullWidth",
-        "icon",
-        "loading",
-        "type",
+        "size",
+        "stretchContent"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaExpanded",
+        "ariaLabel",
+        "fill",
+        "fullWidth",
+        "size",
+        "stretchContent",
         "variant"
       ],
       "outputsHandled": []
@@ -50257,10 +50423,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
       "occurrences": 1,
       "inputsUsed": [
-        "density",
-        "headerAlign",
-        "title",
-        "tone"
+        "density"
       ],
       "outputsHandled": []
     },
@@ -50269,13 +50432,10 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.html",
       "occurrences": 1,
       "inputsUsed": [
-        "density",
-        "headerAlign",
-        "title",
-        "tone"
+        "density"
       ],
       "outputsHandled": []
     },
@@ -50286,29 +50446,7 @@
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "accent",
-        "appearance",
-        "density",
-        "headerAlign",
-        "title",
-        "tone"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCardComponent",
-      "selector": "fd-ui-card",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-satiety-card/meal-satiety-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "density",
-        "headerAlign",
-        "title",
-        "tone"
-      ],
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -51449,7 +51587,7 @@
       "selector": "fd-ui-date-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
       "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
       "occurrences": 1,
       "inputsUsed": [
         "error",
@@ -53543,7 +53681,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "error"
       ],
@@ -53554,7 +53692,7 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
       "occurrences": 1,
       "inputsUsed": [
         "error"
@@ -53738,6 +53876,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -55186,7 +55337,46 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
       "occurrences": 1,
       "inputsUsed": [
         "name",
@@ -55203,6 +55393,32 @@
       "occurrences": 2,
       "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -58806,16 +59022,6 @@
       "component": "FdUiLoaderComponent",
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-base/product-list-base.html",
       "occurrences": 1,
@@ -58958,6 +59164,16 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-filters/meal-plan-list-filters.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiMenuComponent",
+      "selector": "fd-ui-menu",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -59160,6 +59376,18 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-filters/meal-plan-list-filters.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "itemClick"
+      ]
+    },
+    {
+      "component": "FdUiMenuItemComponent",
+      "selector": "fd-ui-menu-item",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": [
@@ -60296,7 +60524,7 @@
       "selector": "fd-ui-segmented-toggle",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
       "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
       "occurrences": 1,
       "inputsUsed": [
         "appearance",
@@ -60307,6 +60535,7 @@
         "stackOnNarrow"
       ],
       "outputsHandled": [
+        "optionReselected",
         "selectedValueChange"
       ]
     },
@@ -61135,22 +61364,6 @@
       "outputsHandled": [
         "valueChange"
       ]
-    },
-    {
-      "component": "FdUiSelectComponent",
-      "selector": "fd-ui-select",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
-      "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "error",
-        "label",
-        "options",
-        "placeholder",
-        "size"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "FdUiSelectComponent",
@@ -62229,7 +62442,6 @@
       "inputsUsed": [
         "error",
         "label",
-        "placeholder",
         "rows",
         "size"
       ],
@@ -62419,7 +62631,7 @@
       "selector": "fd-ui-time-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/time-input/fd-ui-time-input.ts",
       "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
       "occurrences": 1,
       "inputsUsed": [
         "error",
@@ -63154,7 +63366,9 @@
       "inputsUsed": [
         "appearance",
         "description",
-        "requireHealthConsent"
+        "label",
+        "requireHealthConsent",
+        "selectText"
       ],
       "outputsHandled": [
         "imageChanged",
@@ -63610,6 +63824,23 @@
       "outputsHandled": []
     },
     {
+      "component": "MealDaySummaryComponent",
+      "selector": "fd-meal-day-summary",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "failed",
+        "mealLabel",
+        "preview",
+        "status"
+      ],
+      "outputsHandled": [
+        "retryRequested"
+      ]
+    },
+    {
       "component": "MealDetailItemPreviewComponent",
       "selector": "fd-meal-detail-item-preview",
       "componentPath": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail-item-preview/meal-detail-item-preview.ts",
@@ -63703,8 +63934,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "generalErrors",
+        "meal",
         "mealForm",
-        "mealTypeSelectOptions",
         "photoOwnerId"
       ],
       "outputsHandled": [
@@ -63738,17 +63969,21 @@
         "items",
         "itemsError",
         "mealId",
+        "recentProducts",
         "renderVersion",
         "selectedMealType"
       ],
       "outputsHandled": [
         "addItem",
+        "addRecent",
+        "amountChange",
         "deleteSession",
         "editItem",
         "editSession",
         "mealRecognized",
         "openItemSelect",
-        "removeItem"
+        "removeItem",
+        "restoreItem"
       ]
     },
     {
@@ -63805,6 +64040,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-add/meal-add.html",
       "occurrences": 1,
       "inputsUsed": [
+        "initialDate",
         "initialMealType",
         "openManualItem"
       ],
@@ -63823,6 +64059,21 @@
       "outputsHandled": []
     },
     {
+      "component": "MealNutritionCompactComponent",
+      "selector": "fd-meal-nutrition-compact",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "expanded",
+        "totals"
+      ],
+      "outputsHandled": [
+        "toggleRequested"
+      ]
+    },
+    {
       "component": "MealNutritionSidebarComponent",
       "selector": "fd-meal-nutrition-sidebar",
       "componentPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.ts",
@@ -63831,19 +64082,15 @@
       "occurrences": 1,
       "inputsUsed": [
         "caloriesError",
-        "globalError",
-        "isEditMode",
-        "isSubmitting",
         "macroBarState",
         "macrosError",
+        "meal",
         "mealForm",
         "nutritionMode",
         "nutritionWarning",
-        "photosUploading",
-        "submitDisabled"
+        "totals"
       ],
       "outputsHandled": [
-        "cancelRequested",
         "nutritionModeChange"
       ]
     },
@@ -64695,6 +64942,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "caloriesError",
+        "emptyPlaceholder",
         "fieldErrors",
         "form",
         "macroState",
@@ -64702,7 +64950,6 @@
         "manualHintKey",
         "maxCalories",
         "maxNutrient",
-        "readonly",
         "showManualHint",
         "warning"
       ],
@@ -65292,7 +65539,6 @@
       "inputsUsed": [
         "backAriaLabel",
         "backVisible",
-        "subtitle",
         "title"
       ],
       "outputsHandled": [
@@ -68024,6 +68270,20 @@
         "height",
         "variant",
         "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "borderRadius",
+        "height",
+        "variant"
       ],
       "outputsHandled": []
     },

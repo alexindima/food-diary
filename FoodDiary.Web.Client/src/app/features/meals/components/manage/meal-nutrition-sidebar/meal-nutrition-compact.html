@@ -1,0 +1,18 @@
+<fd-ui-button fill="text" size="sm" [ariaExpanded]="expanded()" [fullWidth]="true" [stretchContent]="true" (click)="toggleRequested.emit()">
+    <span class="summary">
+        <span class="fd-visually-hidden-focusable">{{ 'MEAL_NUTRITION.DETAILS' | translate }}</span>
+        <strong
+            >{{ (totals().calories | localizedNumber: language()) || '—' }}
+            <span [hidden]="totals().calories === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+        </strong>
+        <span class="macros">
+            @for (macro of macros; track macro.key) {
+                <span
+                    >{{ macro.short | translate }} {{ (totals()[macro.key] | localizedNumber: language() : 0 : 1) || '—'
+                    }}{{ $last ? '' : ' · ' }}</span
+                >
+            }
+            <span [hidden]="!hasMacros()"> {{ 'GENERAL.UNITS.G' | translate }}</span>
+        </span>
+    </span>
+</fd-ui-button>

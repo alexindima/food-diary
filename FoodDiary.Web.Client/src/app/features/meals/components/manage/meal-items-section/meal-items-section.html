@@ -1,34 +1,88 @@
-<div class="meal-manage__items-section fd-stack fd-gap-md">
-    <div class="meal-manage__items-header fd-row fd-wrap fd-justify-between fd-gap-md">
-        <h2 class="meal-manage__section-title fd-ui-section-title">{{ 'MEAL_MANAGE.ITEMS_GROUP_TITLE' | translate }}</h2>
-    </div>
-    <div class="meal-manage__items-grid fd-grid fd-gap-lg">
-        <fd-ai-input-action-bar
-            mode="emit"
-            manualActionLabelKey="AI_INPUT_BAR.ADD_PRODUCT"
-            [mealType]="selectedMealType()"
-            [isProcessing]="isProcessing()"
-            (mealRecognized)="mealRecognized.emit($event)"
-            (manualAction)="addItem.emit()"
-        />
-
+<fd-ui-card class="meal-manage__card--items" density="compact">
+    <div class="meal-manage__items-section fd-stack">
+        <div
+            class="meal-manage__items-header fd-row fd-align-center fd-justify-between fd-gap-card-item"
+            [class.fd-card-action-heading]="count() > 0"
+        >
+            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
+                <fd-ui-icon name="restaurant" size="sm" />
+                {{ 'MEAL_COMPOSITION.TITLE' | translate }}
+                <span class="fd-ui-caption fd-ui-text-muted">{{ count() || '' }}</span>
+            </h2>
+            @if (count()) {
+                <fd-ui-button
+                    type="button"
+                    size="sm"
+                    iconSize="sm"
+                    ariaControls="meal-composition-entry"
+                    [variant]="entryVisible() ? 'primary' : 'secondary'"
+                    [fill]="entryVisible() ? 'text' : 'solid'"
+                    [appearance]="entryVisible() ? 'default' : 'compact-action'"
+                    [icon]="entryVisible() ? 'expand_less' : 'add'"
+                    [ariaExpanded]="entryVisible()"
+                    (click)="expanded.set(!entryVisible())"
+                >
+                    {{ (entryVisible() ? 'MEAL_COMPOSITION.COLLAPSE' : 'MEAL_COMPOSITION.ADD') | translate }}
+                </fd-ui-button>
+            }
+        </div>
+        <div id="meal-composition-entry" class="meal-entry" [hidden]="!entryVisible()">
+            <fd-ai-input-action-bar
+                mode="emit"
+                manualActionLabelKey="AI_INPUT_BAR.MANUAL_ACTION"
+                [active]="entryVisible()"
+                [mealType]="selectedMealType()"
+                [isProcessing]="isProcessing()"
+                (mealRecognized)="mealRecognized.emit($event)"
+                (manualAction)="addItem.emit()"
+            />
+            @if (recent().length) {
+                <div class="meal-recent fd-row fd-align-center fd-wrap fd-gap-card-inline">
+                    <span class="fd-ui-caption fd-ui-text-muted">{{ 'MEAL_COMPOSITION.RECENT' | translate }}</span>
+                    @for (product of recent(); track product.id) {
+                        <fd-ui-button
+                            type="button"
+                            variant="secondary"
+                            fill="outline"
+                            appearance="chip"
+                            size="xs"
+                            icon="add"
+                            iconSize="xs"
+                            [ariaLabel]="'MEAL_COMPOSITION.ADD_RECENT' | translate: { name: product.name }"
+                            (click)="removed.set(null); addRecent.emit(product)"
+                        >
+                            <span class="meal-recent__name">{{ product.name }}</span>
+                        </fd-ui-button>
+                    }
+                </div>
+            }
+        </div>
         <fd-meal-items-list
             [items]="items()"
             [arrayError]="itemsError()"
             [hasExternalItems]="aiSessions().length > 0"
             [renderVersion]="renderVersion()"
             (editItem)="editItem.emit($event)"
-            (removeItemEvent)="removeItem.emit($event)"
+            (removeItemEvent)="remove($event)"
+            (amountChange)="amountChange.emit($event)"
             (openItemSelect)="openItemSelect.emit($event)"
         >
-            @if (aiSessions().length) {
-                <fd-meal-ai-sessions
-                    [aiSessions]="aiSessions()"
-                    [mealId]="mealId()"
-                    (editSession)="editSession.emit($event)"
-                    (deleteSession)="deleteSession.emit($event)"
-                />
-            }
+            <fd-meal-ai-sessions
+                [aiSessions]="aiSessions()"
+                [mealId]="mealId()"
+                (editSession)="editSession.emit($event)"
+                (deleteSession)="deleteSession.emit($event)"
+            />
         </fd-meal-items-list>
+        @if (removed(); as removal) {
+            <div class="meal-undo fd-row fd-align-center fd-justify-between fd-gap-card-item" role="status">
+                <span class="fd-ui-body-sm">{{
+                    'MEAL_COMPOSITION.REMOVED' | translate: { name: removal.item.product?.name ?? removal.item.recipe?.name }
+                }}</span>
+                <fd-ui-button type="button" variant="primary" fill="text" size="sm" [fdUiFocusWhen]="true" (click)="restore(removal)">
+                    {{ 'MEAL_COMPOSITION.UNDO' | translate }}
+                </fd-ui-button>
+            </div>
+        }
     </div>
-</div>
+</fd-ui-card>

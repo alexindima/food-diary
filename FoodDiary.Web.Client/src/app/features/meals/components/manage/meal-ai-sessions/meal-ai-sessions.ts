@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import type { Meal, MealAiItemManageDto, MealAiSessionManageDto } from '../../../../../shared/models/meal.data';
 import { formatMealAiAmount, formatMealAiName, formatMealManageMacro, getAiSessionTotals } from '../meal-manage-lib/meal-manage-view.utils';
 
@@ -17,12 +17,12 @@ export type MealAiSessionRemoval = {
     selector: 'fd-meal-ai-sessions',
     imports: [TranslatePipe, FdUiHintDirective, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './meal-ai-sessions.html',
-    styleUrl: '../meal-manage-form.scss',
+    styleUrl: './meal-ai-sessions.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealAiSessionsComponent {
     private readonly translateService = inject(TranslateService);
-    private readonly destroyRef = inject(DestroyRef);
+    private readonly activeLang = injectCurrentLanguage();
 
     public readonly aiSessions = input.required<MealAiSessionManageDto[]>();
     public readonly mealId = input<Meal['id'] | null>(null);
@@ -61,14 +61,6 @@ export class MealAiSessionsComponent {
             };
         });
     });
-
-    private readonly activeLang = signal(this.translateService.getCurrentLang());
-
-    public constructor() {
-        this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
-            this.activeLang.set(event.lang);
-        });
-    }
 
     protected toggleAiSessionExpanded(index: number): void {
         this.expandedAiSessions.update(current => {

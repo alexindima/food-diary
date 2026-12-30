@@ -1,97 +1,85 @@
-<div class="meal-manage__sticky-stack fd-stack">
-    <fd-ui-card
-        class="meal-manage__card meal-manage__card--nutrition"
-        appearance="entry"
-        tone="editor"
-        density="relaxed"
-        headerAlign="center"
-        accent="success"
-        [title]="'PRODUCT_MANAGE.NUTRITION_VALUE' | translate"
-    >
-        <div class="meal-manage__nutrition fd-stack fd-gap-md">
-            <fd-nutrition-editor
-                manualHintKey="MEAL_MANAGE.MANUAL_NUTRITION_HINT"
-                [form]="nutritionForm()"
-                [macroState]="macroBarState()"
-                [readonly]="isNutritionReadonly()"
-                [caloriesError]="caloriesError()"
-                [fieldErrors]="nutritionFieldErrors()"
-                [macrosError]="macrosError()"
-                [maxCalories]="maxCalories"
-                [maxNutrient]="maxNutrient"
-                [showManualHint]="showManualNutritionHint()"
-                [warning]="nutritionEditorWarning()"
-            >
-                <fd-ui-segmented-toggle
-                    nutrition-before
-                    class="meal-manage__nutrition-toggle"
-                    appearance="soft"
-                    [fullWidth]="true"
-                    [options]="nutritionModeOptions()"
-                    [selectedValue]="nutritionMode()"
-                    [stackOnNarrow]="false"
-                    [fdUiHint]="'MEAL_MANAGE.NUTRITION_MODE.ARIA' | translate"
-                    [ariaLabel]="'MEAL_MANAGE.NUTRITION_MODE.ARIA' | translate"
-                    (selectedValueChange)="onNutritionModeChange($event)"
-                />
-            </fd-nutrition-editor>
-        </div>
-    </fd-ui-card>
-
-    <div class="meal-manage__actions-panel">
-        <div class="meal-manage__footer-actions fd-grid fd-gap-md fd-align-center">
-            <fd-ui-button
-                type="button"
-                class="meal-manage__cancel-button"
-                fill="outline"
-                variant="secondary"
-                icon="arrow_back"
-                [disabled]="isSubmitting()"
-                [disabledReason]="isSubmitting() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (click)="onCancel()"
-            >
-                {{ 'PRODUCT_MANAGE.CANCEL_BUTTON' | translate }}
-            </fd-ui-button>
-            @if (isEditMode()) {
-                <fd-ui-button
-                    type="submit"
-                    class="meal-manage__action-button"
-                    appearance="brand-action"
-                    icon="save"
-                    [fullWidth]="true"
-                    [disabled]="submitDisabled()"
-                    [disabledReason]="
-                        submitDisabled() && !isSubmitting()
-                            ? ((photosUploading() ? 'COMMON.LOADING' : 'MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT') | translate)
-                            : null
-                    "
-                    [loading]="isSubmitting() || photosUploading()"
-                >
-                    {{ 'MEAL_MANAGE.SAVE_BUTTON' | translate }}
-                </fd-ui-button>
-            } @else {
-                <fd-ui-button
-                    type="submit"
-                    class="meal-manage__action-button"
-                    appearance="brand-action"
-                    icon="add"
-                    [fullWidth]="true"
-                    [disabled]="submitDisabled()"
-                    [disabledReason]="
-                        submitDisabled() && !isSubmitting()
-                            ? ((photosUploading() ? 'COMMON.LOADING' : 'MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT') | translate)
-                            : null
-                    "
-                    [loading]="isSubmitting() || photosUploading()"
-                >
-                    {{ 'MEAL_MANAGE.ADD_BUTTON' | translate }}
-                </fd-ui-button>
+<fd-ui-card #nutritionCard class="nutrition-card" [class.expanded]="expanded()">
+    <div #heading class="heading fd-row fd-gap-xs">
+        <fd-ui-icon name="local_fire_department" size="sm" />
+        <h2>{{ 'MEAL_NUTRITION.TITLE' | translate }}</h2>
+        <fd-ui-button
+            class="meal-manage__nutrition-toggle"
+            variant="secondary"
+            size="xs"
+            fdUiMenuAlign="end"
+            [fdUiMenuTrigger]="modeMenu"
+            [ariaLabel]="`${('MEAL_MANAGE.NUTRITION_MODE.ARIA' | translate)} · ${(modeLabel() | translate)}`"
+        >
+            <span class="mode fd-row fd-gap-xxs">{{ modeLabel() | translate }} <fd-ui-icon name="expand_more" size="sm" /></span>
+        </fd-ui-button>
+        <fd-ui-menu #modeMenu="fdUiMenu">
+            @for (option of nutritionModeOptions(); track option.value) {
+                <fd-ui-menu-item (itemClick)="onNutritionModeChange(option.value)">
+                    <fd-ui-icon name="check" size="sm" [style.visibility]="nutritionMode() === option.value ? 'visible' : 'hidden'" />
+                    {{ option.label }}
+                </fd-ui-menu-item>
+            }
+        </fd-ui-menu>
+    </div>
+    @if (isNutritionReadonly()) {
+        <div class="totals">
+            <div class="calories">
+                <strong>{{ (totals().calories | localizedNumber: language()) || '—' }}</strong>
+                <span [hidden]="totals().calories === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+            </div>
+            <div class="segments fd-row fd-gap-micro" aria-hidden="true">
+                @for (segment of macroBarState().segments; track segment.key) {
+                    <span [class]="segment.key" [style.width.%]="segment.percent"></span>
+                }
+            </div>
+            @for (macro of macros; track macro.key) {
+                <div [class]="`macro fd-row fd-gap-xs ${macro.key}`">
+                    {{ macro.label | translate }}
+                    <strong
+                        >{{ (totals()[macro.key] | localizedNumber: language() : 0 : 1) || '—' }}
+                        <span [hidden]="totals()[macro.key] === null">{{ 'GENERAL.UNITS.G' | translate }}</span>
+                    </strong>
+                </div>
             }
         </div>
-        @if (globalError()) {
-            <fd-ui-form-error class="meal-manage__footer-error" [error]="globalError()" />
-        } @else if (submitDisabled() && !isSubmitting() && !photosUploading()) {
-            <p class="meal-manage__submit-hint fd-ui-body-sm">{{ 'MEAL_MANAGE.SUBMIT_DISABLED_ITEMS_HINT' | translate }}</p>
-        }
-    </div>
-</div>
+    } @else {
+        <fd-nutrition-editor
+            manualHintKey="MEAL_MANAGE.MANUAL_NUTRITION_HINT"
+            emptyPlaceholder="—"
+            [form]="nutritionForm()"
+            [macroState]="macroBarState()"
+            [caloriesError]="caloriesError()"
+            [fieldErrors]="nutritionFieldErrors()"
+            [macrosError]="macrosError()"
+            [maxCalories]="maxCalories"
+            [maxNutrient]="maxNutrient"
+            [showManualHint]="showManualNutritionHint()"
+            [warning]="nutritionEditorWarning()"
+        />
+    }
+    <fd-meal-day-summary
+        [preview]="preview()"
+        [status]="dayStatus()"
+        [mealLabel]="mealLabel()"
+        [failed]="diary.failed()"
+        (retryRequested)="diary.refresh()"
+    />
+</fd-ui-card>
+<fd-ui-button
+    class="day-toggle"
+    fill="text"
+    [fullWidth]="true"
+    [stretchContent]="true"
+    [ariaExpanded]="expanded()"
+    (click)="toggleDetails()"
+>
+    <span class="day-row fd-row fd-gap-xs">
+        <fd-ui-icon name="track_changes" size="sm" />
+        {{ preview()?.caption ?? 'MEAL_NUTRITION.LEFT' | translate }}
+        <strong
+            >{{ (preview()?.calories | localizedNumber: language()) || '—' }}
+            <span [hidden]="preview() === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span></strong
+        >
+        <fd-ui-icon size="sm" [name]="expanded() ? 'expand_more' : 'expand_less'" />
+    </span>
+</fd-ui-button>

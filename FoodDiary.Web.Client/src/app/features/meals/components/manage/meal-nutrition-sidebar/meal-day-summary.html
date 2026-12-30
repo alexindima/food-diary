@@ -1,0 +1,36 @@
+<div class="heading fd-row fd-gap-xs fd-wrap">
+    <fd-ui-icon name="track_changes" size="sm" />
+    <strong>{{ preview()?.caption ?? 'MEAL_NUTRITION.LEFT' | translate }}</strong>
+    @if (preview(); as day) {
+        <strong class="calories">{{ day.calories | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+    }
+</div>
+@if (preview(); as day) {
+    <div class="budget fd-row" aria-hidden="true">
+        <span class="logged" [style.width.%]="day.loggedPercent"></span>
+        <span class="meal" [style.width.%]="day.mealPercent"></span>
+    </div>
+    <div class="legend fd-row fd-wrap fd-gap-xxs">
+        <span class="logged">{{ 'MEAL_NUTRITION.LOGGED' | translate }}</span>
+        <span class="meal">{{ mealLabel() | translate }}</span>
+        <span>{{ 'MEAL_NUTRITION.GOAL' | translate: { amount: (day.goal | localizedNumber: language()) } }}</span>
+    </div>
+    <div class="remaining">
+        @for (macro of day.macros; track macro.label) {
+            <div>
+                {{ macro.label | translate }}
+                <strong>
+                    <span [hidden]="!macro.exceeded"
+                        ><span class="fd-visually-hidden-focusable">{{ 'MEAL_NUTRITION.OVER' | translate }} </span>+</span
+                    >{{ macro.amount | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}
+                </strong>
+            </div>
+        }
+    </div>
+} @else if (failed()) {
+    <fd-ui-button size="sm" fill="text" icon="refresh" (click)="retryRequested.emit()">{{
+        'QUICK_MEAL.BALANCE_RETRY' | translate
+    }}</fd-ui-button>
+} @else {
+    <p class="status">{{ status() | translate }}</p>
+}

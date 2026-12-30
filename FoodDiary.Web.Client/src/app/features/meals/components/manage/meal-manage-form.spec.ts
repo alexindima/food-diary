@@ -7,13 +7,15 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, of, Subject } from 'rxjs';
-import { assert, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { ImageUploadFieldComponent } from '../../../../components/shared/image-upload-field/image-upload-field';
+import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { UserService } from '../../../../shared/api/user.service';
 import type { MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import {
     createEmptyProductSnapshot,
@@ -28,6 +30,8 @@ import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { productQuantityFromStored, recipeServingsFromStored } from '../../../../shared/models/semantics/meal-quantity';
 import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent.facade';
+import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
+import { DAILY_NUTRITION } from '../../../statistics/contracts/daily-nutrition';
 import { MEAL_DEVELOPMENT_TOOLS, type MealDevelopmentScreen, type MealDevelopmentTools } from '../../contracts/meal-development-tools';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { servingMassFromObservation } from '../../lib/recipe-serving/recipe-display-amount';
@@ -111,7 +115,7 @@ describe('MealManageFormComponent input behavior', () => {
         const picker = new Subject<MealItemFormValues | null>();
         const { fixture, openDialog } = await setupComponentAsync(undefined, { initialMealType: 'DINNER', picker });
         const host = fixture.nativeElement as HTMLElement;
-        const mealType = requiredMealButton(host, 'fd-meal-general-info button[aria-haspopup="listbox"]');
+        const mealType = requiredMealButton(host, 'fd-ui-segmented-toggle [aria-checked="true"]');
         expect(mealType.textContent).toContain('MEAL_TYPES.DINNER');
 
         fixture.componentRef.setInput('initialMealType', 'BREAKFAST');
@@ -659,6 +663,7 @@ describe('MealManageFormComponent nutrition and satiety behavior', () => {
     it('should switch to manual nutrition and populate manual values from current totals', async () => {
         const { component, mealManageFacade } = await setupComponentAsync();
         mealManageFacade.buildNutritionSummaryStateFromValues.mockReturnValue(createNutritionSummaryStateWithCalories(TOTAL_CALORIES));
+        component['patchMealFormModel']({ items: [createMealItemValue(createEmptyProductSnapshot(), null, PRODUCT_AMOUNT)] });
 
         component['onNutritionModeChange']('manual');
 
@@ -774,6 +779,10 @@ async function setupComponentAsync(
     await TestBed.configureTestingModule({
         imports: [MealManageFormComponent],
         providers: [
+            { provide: DAILY_NUTRITION, useValue: vi.fn().mockReturnValue(of(null)) },
+            { provide: RECENT_PRODUCTS, useValue: vi.fn().mockReturnValue(of([])) },
+            { provide: UserService, useValue: { user: signal(null) } },
+            { provide: AuthService, useValue: { isAuthenticated: signal(false), isPremium: signal(false), getUserId: (): null => null } },
             ...(developmentTools === undefined ? [] : [{ provide: MEAL_DEVELOPMENT_TOOLS, useValue: developmentTools }]),
             provideRouter([]),
             provideTranslateTesting(),
@@ -1035,7 +1044,7 @@ describe('MealManageForm recipe amount loading', () => {
 
         expect(component['isLoadingRecipeAmounts']()).toBe(true);
         expect(component['isSubmitDisabled']()).toBe(true);
-        expect(formElement?.style.display).toBe('none');
+        expect(formElement?.hidden).toBe(true);
         expect(nativeElement.querySelector('fd-page-body [role="status"]')?.getAttribute('aria-label')).toBe('COMMON.LOADING');
         await component['onSubmitAsync']();
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
@@ -1046,7 +1055,7 @@ describe('MealManageForm recipe amount loading', () => {
         expect(component['isLoadingRecipeAmounts']()).toBe(false);
         expect(requiredItem(component['mealFormModel']().items, 0).amount).toBe(PRODUCT_AMOUNT);
         expect(component['mealSignalForm']().dirty()).toBe(false);
-        expect(formElement?.style.display).toBe('');
+        expect(formElement?.hidden).toBe(false);
         await component['onCancelAsync']();
         expect(mealManageFacade.confirmDiscardChangesAsync).not.toHaveBeenCalled();
     });
@@ -1203,6 +1212,17 @@ describe('Meal form native nutrition validation messages', () => {
 });
 
 describe('Meal form manual nutrition validation', () => {
+    it.each(['manualProteins', 'manualFats', 'manualCarbs', 'manualFiber'] as const)('keeps missing %s distinct from zero', async field => {
+        const { component, mealManageFacade } = await setupComponentAsync();
+        setValidManualMeal(component);
+        component['patchMealFormModel']({ [field]: null });
+        await component['onSubmitAsync']();
+        expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
+        expect(component['macrosError']()).toBe('MEAL_MANAGE.INCOMPLETE_MANUAL');
+        component['onNutritionModeChange']('auto');
+        component['onNutritionModeChange']('manual');
+        expect(component['mealFormModel']()[field]).toBeNull();
+    });
     it.each([null, -1, Number.NaN, Number.POSITIVE_INFINITY])('does not submit invalid manual calories %s', async manualCalories => {
         const { component, fixture, mealManageFacade } = await setupComponentAsync();
         setValidManualMeal(component);
@@ -1533,7 +1553,7 @@ describe('Meal editor launch and item picker', () => {
             expect(openDialog).toHaveBeenCalledOnce();
         });
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('fd-meal-general-info fd-ui-select')?.textContent).toContain('MEAL_TYPES.DINNER');
+        expect(host.querySelector('fd-ui-segmented-toggle [aria-checked="true"]')?.textContent).toContain('MEAL_TYPES.DINNER');
 
         const chosen = createCommentTestItem();
         picker.next(chosen);
@@ -1575,7 +1595,7 @@ describe('Meal editor launch and item picker', () => {
         fixture.detectChanges();
         mealManageFacade.createMealItem.mockClear();
         const host = fixture.nativeElement as HTMLElement;
-        const add = host.querySelector<HTMLButtonElement>('button[aria-label="AI_INPUT_BAR.ADD_PRODUCT"]');
+        const add = host.querySelector<HTMLButtonElement>('button[aria-label="AI_INPUT_BAR.MANUAL_ACTION"]');
         if (add === null) {
             throw new Error('Expected the rendered manual add action');
         }
@@ -1659,7 +1679,7 @@ describe('Meal editor clears a recognized draft', () => {
         );
         renderRecognizedMeal(fixture);
         const host = fixture.nativeElement as HTMLElement;
-        const save = requiredMealButton(host, 'button[aria-label="MEAL_MANAGE.ADD_BUTTON"]');
+        const save = requiredMealButton(host, 'button[aria-label="MEAL_MANAGE.SAVE_BUTTON"]');
         expect(host.querySelector('fd-meal-ai-sessions')?.textContent).toContain('Grilled salmon');
         expect(requiredItem(screens, 0).read()).toMatchObject({ calories: TOTAL_CALORIES, dirty: true });
         expect(save.disabled).toBe(false);
@@ -1667,7 +1687,7 @@ describe('Meal editor clears a recognized draft', () => {
         requiredItem(screens, 0).clearDraft?.();
         fixture.detectChanges();
 
-        expect(host.querySelector('fd-meal-ai-sessions')).toBeNull();
+        expect(host.querySelector('.meal-manage__ai-summary-name')).toBeNull();
         expect(requiredItem(screens, 0).read()).toMatchObject({ calories: 0, dirty: false, valid: false, items: [] });
         expect(save.disabled).toBe(true);
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
@@ -1722,7 +1742,7 @@ describe('Meal editor consent ownership', () => {
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
 
-        requiredMealButton(host, 'button[aria-label="MEAL_MANAGE.ADD_BUTTON"]').click();
+        requiredMealButton(host, 'button[aria-label="MEAL_MANAGE.SAVE_BUTTON"]').click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(review).toHaveBeenCalledExactlyOnceWith(true, {
@@ -1796,7 +1816,7 @@ describe('Meal editor development capability during photo preparation', () => {
 
         control.imagePreparationStarted.emit('blob:meal-draft-photo');
         fixture.detectChanges();
-        expect(requiredMealButton(host, 'button[aria-label="MEAL_MANAGE.ADD_BUTTON"]').disabled).toBe(true);
+        expect(requiredMealButton(host, 'button[aria-label="MEAL_MANAGE.SAVE_BUTTON"]').disabled).toBe(true);
         expect(() => clearDraft?.()).toThrow('A ready new meal editor is required.');
         expect(host.querySelector('fd-meal-ai-sessions')?.textContent).toContain('Grilled salmon');
 
@@ -1805,7 +1825,7 @@ describe('Meal editor development capability during photo preparation', () => {
         clearDraft?.();
         fixture.detectChanges();
 
-        expect(host.querySelector('fd-meal-ai-sessions')).toBeNull();
+        expect(host.querySelector('.meal-manage__ai-summary-name')).toBeNull();
         expect(requiredItem(screens, 0).read()).toMatchObject({ dirty: false, valid: false });
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
     });
@@ -1852,7 +1872,7 @@ describe('Meal editor visible language and development projection', () => {
         fixture.componentRef.setInput('meal', meal);
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        const select = requiredMealButton(host, 'fd-meal-general-info button[aria-haspopup="listbox"]');
+        const select = requiredMealButton(host, 'fd-ui-segmented-toggle [aria-checked="true"]');
         expect(select.textContent).toContain('Lunch');
 
         await firstValueFrom(translations.use('ru'));
@@ -1893,7 +1913,7 @@ describe('Meal editor visible language and development projection', () => {
         const picker = new Subject<MealItemFormValues | null>();
         openDialog.mockReturnValueOnce({ afterClosed: () => picker, close: vi.fn() });
         const host = fixture.nativeElement as HTMLElement;
-        requiredMealButton(host, 'button[aria-label="AI_INPUT_BAR.ADD_PRODUCT"]').click();
+        requiredMealButton(host, 'button[aria-label="AI_INPUT_BAR.MANUAL_ACTION"]').click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(openDialog.mock.lastCall?.[1]).toMatchObject({ data: { item: { product: null, recipe: null } } });
@@ -1962,19 +1982,12 @@ describe('Meal editor rendered nutrition modes', () => {
         });
         renderRecognizedMeal(fixture);
         const host = fixture.nativeElement as HTMLElement;
-        const options = Array.from(host.querySelectorAll<HTMLButtonElement>('.meal-manage__nutrition-toggle button'));
-        const [automatic, manual] = options;
-        assert.isDefined(automatic);
-        assert.isDefined(manual);
+        expect(host.querySelector('.nutrition-editor__input--calories input')).toBeNull();
+        fixture.componentInstance['onNutritionModeChange']('manual');
+        fixture.detectChanges();
         const calories = requiredMealInput(host, '.nutrition-editor__input--calories input');
         const fiber = requiredMealInput(host, '.nutrition-editor__input--fiber input');
         const alcohol = requiredMealInput(host, '.nutrition-editor__input--alcohol input');
-        expect(automatic.getAttribute('aria-checked')).toBe('true');
-        expect(calories.readOnly).toBe(true);
-
-        manual.click();
-        fixture.detectChanges();
-        expect(manual.getAttribute('aria-checked')).toBe('true');
         expect(calories.readOnly).toBe(false);
         expect([calories.value, fiber.value, alcohol.value]).toEqual([
             String(totals.calories),
@@ -1986,14 +1999,13 @@ describe('Meal editor rendered nutrition modes', () => {
         fixture.detectChanges();
         expect(calories.value).toBe('280');
 
-        manual.click();
+        fixture.componentInstance['onNutritionModeChange']('auto');
         fixture.detectChanges();
-        expect(calories.value).toBe('280');
-
-        automatic.click();
+        expect(host.querySelector('.nutrition-editor__input--calories input')).toBeNull();
+        expect(fixture.componentInstance['mealFormModel']().manualCalories).toBe(totals.calories);
+        fixture.componentInstance['onNutritionModeChange']('manual');
         fixture.detectChanges();
-        expect(calories.readOnly).toBe(true);
-        expect(calories.value).toBe(String(totals.calories));
+        expect(requiredMealInput(host, '.nutrition-editor__input--calories input').value).toBe('280');
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
     });
 });

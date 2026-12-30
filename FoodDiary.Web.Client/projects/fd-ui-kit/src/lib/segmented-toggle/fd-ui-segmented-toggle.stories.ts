@@ -187,3 +187,17 @@ export const CustomPeriod: Story = {
         };
     },
 };
+
+export const WithIcons: Story = {
+    args: {
+        options: [
+            { label: 'Day', value: 'day', icon: 'wb_sunny' },
+            { label: 'Week', value: 'week', icon: 'date_range' },
+            { label: 'Month', value: 'month', icon: 'calendar_today' },
+        ],
+        selectedValue: 'week',
+        fullWidth: true,
+        appearance: 'soft',
+        ariaLabel: 'Time period',
+    },
+};

@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 287,
+    "componentsWithoutDirectSpecs": 289,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -7331,6 +7331,74 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealDaySummaryComponent",
+      "selector": "fd-meal-day-summary",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-day-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "preview",
+          "type": "MealDayPreview | null",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "mealLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "failed",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "retryRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealNutritionCompactComponent",
+      "selector": "fd-meal-nutrition-compact",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-compact.scss"
+      ],
+      "inputs": [
+        {
+          "name": "totals",
+          "type": "NutritionTotals",
+          "required": true
+        },
+        {
+          "name": "expanded",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "toggleRequested",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

@@ -1,10 +1,21 @@
 import { inject, Service } from '@angular/core';
-import { Router } from '@angular/router';
+import { PRIMARY_OUTLET, Router, type UrlTree } from '@angular/router';
 
 import { localizedPublicPath } from '../config/public-site-paths';
 import type { AuthMode } from '../shared/auth/auth.data';
 import { LocalizationService } from '../shared/i18n/localization.service';
 import { formatDateInputValue } from '../shared/lib/local-date.utils';
+
+export const MEAL_DIARY_QUERY_FIELDS: readonly string[] = [
+    'page',
+    'dateFrom',
+    'dateTo',
+    'mealTypes',
+    'caloriesFrom',
+    'caloriesTo',
+    'hasImage',
+    'hasAiSession',
+];
 
 @Service()
 export class NavigationService {
@@ -56,33 +67,31 @@ export class NavigationService {
     }
 
     public async navigateToMealListAsync(day?: Date): Promise<void> {
-        if (day === undefined) {
+        const queryParams = this.mealDiaryQuery(day);
+        if (queryParams === undefined) {
             await this.router.navigate(['/meals']);
             return;
         }
-
-        const date = formatDateInputValue(day);
-        await this.router.navigate(['/meals'], { queryParams: { dateFrom: date, dateTo: date } });
+        await this.router.navigate(['/meals'], day === undefined ? { queryParams, replaceUrl: true } : { queryParams });
     }
 
     public async navigateToMealAddAsync(
         mealType?: string,
-        extras?: { state?: Record<string, unknown>; manual?: boolean },
+        extras?: { state?: Record<string, unknown>; manual?: boolean; day?: Date },
     ): Promise<boolean> {
-        const navigationExtras =
-            mealType !== undefined && mealType.length > 0
-                ? {
-                      state: { mealType, ...extras?.state },
-                      queryParams: extras?.manual === true ? { mealType, manual: 1 } : { mealType },
-                  }
-                : extras?.manual === true
-                  ? { state: extras.state, queryParams: { manual: 1 } }
-                  : { state: extras?.state };
-        return this.router.navigate(['/meals/add'], navigationExtras);
+        const hasMealType = mealType !== undefined && mealType.length > 0;
+        return this.router.navigate(['/meals/add'], {
+            state: hasMealType ? { mealType, ...extras?.state } : extras?.state,
+            queryParams: {
+                ...this.mealDiaryQuery(extras?.day),
+                ...(hasMealType ? { mealType } : {}),
+                ...(extras?.manual === true ? { manual: 1 } : {}),
+            },
+        });
     }
 
-    public async navigateToMealEditAsync(id: string): Promise<void> {
-        await this.router.navigate([`/meals/${id}/edit`]);
+    public async navigateToMealEditAsync(id: string, day?: Date): Promise<void> {
+        await this.router.navigate(['/meals', id, 'edit'], { queryParams: this.mealDiaryQuery(day) });
     }
 
     public async navigateToFastingAsync(): Promise<void> {
@@ -118,6 +127,26 @@ export class NavigationService {
 
     public async navigateToCycleTrackingAsync(): Promise<void> {
         await this.router.navigate(['/cycle-tracking']);
+    }
+
+    private mealDiaryQuery(day?: Date): Record<string, string | string[]> | undefined {
+        if (day !== undefined) {
+            const date = formatDateInputValue(day);
+            return { dateFrom: date, dateTo: date };
+        }
+
+        const url = this.requestedUrl();
+        if (url?.root.children[PRIMARY_OUTLET]?.segments[0]?.path !== 'meals') {
+            return undefined;
+        }
+        const params = url.queryParamMap;
+        return Object.fromEntries(params.keys.filter(key => MEAL_DIARY_QUERY_FIELDS.includes(key)).map(key => [key, params.getAll(key)]));
+    }
+
+    private requestedUrl(): UrlTree | undefined {
+        // During editor resolution the requested URL has not yet become the active route.
+        const pending = this.router.currentNavigation();
+        return pending?.finalUrl ?? pending?.initialUrl ?? this.router.lastSuccessfulNavigation()?.finalUrl;
     }
 
     private publicLandingPath(): string {

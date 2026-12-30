@@ -201,6 +201,14 @@ describe('meal manage edit mapping', () => {
             items: [],
         };
 
+        expect(
+            buildMealManageFormPatchValue({ ...meal, totalCalories: 0, unknownNutrients: ['caloriesPerBase', 'fiberPerBase'] }),
+        ).toMatchObject({
+            manualCalories: null,
+            manualFiber: null,
+            manualProteins: 42,
+            manualAlcohol: 0,
+        });
         expect(buildMealManageFormPatchValue(meal)).toEqual({
             date: '2026-04-05',
             time: '09:07',
@@ -218,7 +226,9 @@ describe('meal manage edit mapping', () => {
             postMealSatietyLevel: 4,
         });
     });
+});
 
+describe('meal manage portion mapping', () => {
     it('should convert initial amount only for recipe items', () => {
         const recipeDisplayValueFromStoredServings = vi.fn().mockReturnValue(RECIPE_AMOUNT_GRAMS);
 

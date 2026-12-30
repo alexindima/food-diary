@@ -35,8 +35,23 @@ import type {
 } from '../../components/manage/meal-manage-lib/meal-manage.types';
 import { createMealItemValue } from '../../components/manage/meal-manage-lib/meal-manage-form.mapper';
 import type { MealPhotoRecognitionDialogComponent } from '../../dialogs/photo-recognition-dialog/meal-photo-recognition-dialog';
+import { scaledMealItemNutrition } from '../quick/quick-meal-nutrition';
 import { displayRecipeServings, recipeServingsFromInput, type ServingMassResult } from '../recipe-serving/recipe-display-amount';
 import { RecipeServingWeightService } from '../recipe-serving/recipe-serving-weight.service';
+
+const NUTRIENTS = ['calories', 'proteins', 'fats', 'carbs', 'fiber', 'alcohol'] as const;
+
+function roundedAmount(value: number | null): number | null {
+    return value === null ? null : roundNutrient(value);
+}
+
+function manualAmount(value: number | string | null): number | null {
+    if (typeof value === 'string' && value.trim() === '') {
+        return null;
+    }
+    const amount = typeof value === 'string' ? Number(value.trim().replace(',', '.')) : value;
+    return amount !== null && Number.isFinite(amount) && amount >= 0 ? amount : null;
+}
 
 @Service()
 export class MealManageFacade {
@@ -214,98 +229,69 @@ export class MealManageFacade {
         totals: NutritionTotals,
     ): Pick<MealFormValues, 'manualCalories' | 'manualProteins' | 'manualFats' | 'manualCarbs' | 'manualFiber' | 'manualAlcohol'> {
         return {
-            manualCalories: roundNutrient(totals.calories),
-            manualProteins: roundNutrient(totals.proteins),
-            manualFats: roundNutrient(totals.fats),
-            manualCarbs: roundNutrient(totals.carbs),
-            manualFiber: roundNutrient(totals.fiber),
-            manualAlcohol: roundNutrient(totals.alcohol),
+            manualCalories: roundedAmount(totals.calories),
+            manualProteins: roundedAmount(totals.proteins),
+            manualFats: roundedAmount(totals.fats),
+            manualCarbs: roundedAmount(totals.carbs),
+            manualFiber: roundedAmount(totals.fiber),
+            manualAlcohol: roundedAmount(totals.alcohol),
         };
     }
 
     public getManualNutritionTotalsFromValue(formValue: MealFormValues): NutritionTotals {
         return {
-            calories: this.getNumericValue(formValue.manualCalories),
-            proteins: this.getNumericValue(formValue.manualProteins),
-            fats: this.getNumericValue(formValue.manualFats),
-            carbs: this.getNumericValue(formValue.manualCarbs),
-            fiber: this.getNumericValue(formValue.manualFiber),
-            alcohol: this.getNumericValue(formValue.manualAlcohol),
+            calories: manualAmount(formValue.manualCalories),
+            proteins: manualAmount(formValue.manualProteins),
+            fats: manualAmount(formValue.manualFats),
+            carbs: manualAmount(formValue.manualCarbs),
+            fiber: manualAmount(formValue.manualFiber),
+            alcohol: manualAmount(formValue.manualAlcohol),
         };
     }
 
     private calculateAutoNutritionTotalsFromValues(items: MealItemFormValues[], aiSessions: MealAiSessionManageDto[]): NutritionTotals {
-        const aiTotals = this.getAiNutritionTotals(aiSessions);
-        return items.reduce((totals, item) => this.addItemNutritionTotalsFromValue(totals, item), { ...aiTotals });
+        const totals: NutritionTotals = { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 };
+        for (const item of items) {
+            const values = this.itemNutrition(item);
+            if (values !== null) {
+                this.addNutrition(totals, values);
+            }
+        }
+        for (const session of aiSessions) {
+            for (const item of session.items) {
+                if (isIncludedMealAiItem(item)) {
+                    this.addNutrition(totals, item);
+                }
+            }
+        }
+        return totals;
     }
 
-    private addItemNutritionTotalsFromValue(totals: NutritionTotals, item: MealItemFormValues): NutritionTotals {
-        const amount = item.amount ?? 0;
-        if (!Number.isFinite(amount) || amount <= 0) {
-            return totals;
+    private itemNutrition(item: MealItemFormValues): NutritionTotals | null {
+        const { amount, product, recipe } = item;
+        if (amount === null || !Number.isFinite(amount) || amount <= 0) {
+            return null;
         }
 
         if (item.sourceType === MealSourceType.Product) {
-            return this.addProductNutritionTotals(totals, item.product, amount);
+            return product === null ? null : scaledMealItemNutrition({ type: 'product', product, amount });
         }
 
-        return this.addRecipeNutritionTotals(totals, item, amount);
+        return recipe === null
+            ? null
+            : scaledMealItemNutrition({
+                  type: 'recipe',
+                  recipe,
+                  amount: recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings),
+              });
     }
 
-    private addProductNutritionTotals(totals: NutritionTotals, food: Product | null, amount: number): NutritionTotals {
-        if (food === null || !Number.isFinite(food.baseAmount) || food.baseAmount <= 0) {
-            return totals;
+    private addNutrition(totals: NutritionTotals, values: NutritionTotals): void {
+        for (const key of NUTRIENTS) {
+            const current = totals[key];
+            const value = values[key];
+            totals[key] = current === null || value === null || !Number.isFinite(value) ? null : current + value;
         }
-
-        const multiplier = amount / food.baseAmount;
-        totals.calories += food.caloriesPerBase * multiplier;
-        totals.proteins += food.proteinsPerBase * multiplier;
-        totals.fats += food.fatsPerBase * multiplier;
-        totals.carbs += food.carbsPerBase * multiplier;
-        totals.fiber += food.fiberPerBase * multiplier;
-        totals.alcohol += food.alcoholPerBase * multiplier;
-        return totals;
-    }
-
-    private addRecipeNutritionTotals(totals: NutritionTotals, item: MealItemFormValues, amount: number): NutritionTotals {
-        const recipe = item.recipe;
-        if (recipe === null || !Number.isFinite(recipe.servings) || recipe.servings <= 0) {
-            return totals;
-        }
-
-        const caloriesPerServing = (recipe.totalCalories ?? 0) / recipe.servings;
-        const proteinsPerServing = (recipe.totalProteins ?? 0) / recipe.servings;
-        const fatsPerServing = (recipe.totalFats ?? 0) / recipe.servings;
-        const carbsPerServing = (recipe.totalCarbs ?? 0) / recipe.servings;
-        const fiberPerServing = (recipe.totalFiber ?? 0) / recipe.servings;
-        const alcoholPerServing = (recipe.totalAlcohol ?? 0) / recipe.servings;
-        const servingsAmount = recipeServingsFromInput(amount, item.recipeMass, item.originalRecipeServings);
-
-        totals.calories += caloriesPerServing * servingsAmount;
-        totals.proteins += proteinsPerServing * servingsAmount;
-        totals.fats += fatsPerServing * servingsAmount;
-        totals.carbs += carbsPerServing * servingsAmount;
-        totals.fiber += fiberPerServing * servingsAmount;
-        totals.alcohol += alcoholPerServing * servingsAmount;
-        return totals;
-    }
-
-    private getAiNutritionTotals(aiSessions: MealAiSessionManageDto[]): NutritionTotals {
-        return aiSessions.reduce(
-            (totals, session) =>
-                session.items.filter(isIncludedMealAiItem).reduce(
-                    (sessionTotals, item) => ({
-                        calories: sessionTotals.calories + item.calories,
-                        proteins: sessionTotals.proteins + item.proteins,
-                        fats: sessionTotals.fats + item.fats,
-                        carbs: sessionTotals.carbs + item.carbs,
-                        fiber: sessionTotals.fiber + item.fiber,
-                        alcohol: sessionTotals.alcohol + item.alcohol,
-                    }),
-                    totals,
-                ),
-            { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 },
-        );
     }
 
     private buildCalorieMismatchWarningFromValue(
@@ -316,33 +302,28 @@ export class MealManageFacade {
             return null;
         }
 
+        const { calories, proteins, fats, carbs, alcohol } = this.getManualNutritionTotalsFromValue(formValue);
+        if (calories === null || proteins === null || fats === null || carbs === null) {
+            return null;
+        }
         return calculateCalorieMismatchWarning({
-            calories: this.getNumericValue(formValue.manualCalories),
-            proteins: this.getNumericValue(formValue.manualProteins),
-            fats: this.getNumericValue(formValue.manualFats),
-            carbs: this.getNumericValue(formValue.manualCarbs),
-            alcohol: this.getNumericValue(formValue.manualAlcohol),
+            calories,
+            proteins,
+            fats,
+            carbs,
+            alcohol: alcohol ?? undefined,
             threshold: calorieMismatchThreshold,
         });
     }
 
-    private getNumericValue(value: number | string | null | undefined): number {
-        if (value === null || value === undefined || value === '') {
-            return 0;
-        }
-
-        const numericValue = typeof value === 'string' ? Number(value.replace(',', '.').replaceAll(/[^\d.-]/g, '')) : value;
-        return Number.isFinite(numericValue) ? Math.max(0, numericValue) : 0;
-    }
-
     private roundTotals(totals: NutritionTotals): NutritionTotals {
         return {
-            calories: roundNutrient(totals.calories),
-            proteins: roundNutrient(totals.proteins),
-            fats: roundNutrient(totals.fats),
-            carbs: roundNutrient(totals.carbs),
-            fiber: roundNutrient(totals.fiber),
-            alcohol: roundNutrient(totals.alcohol),
+            calories: roundedAmount(totals.calories),
+            proteins: roundedAmount(totals.proteins),
+            fats: roundedAmount(totals.fats),
+            carbs: roundedAmount(totals.carbs),
+            fiber: roundedAmount(totals.fiber),
+            alcohol: roundedAmount(totals.alcohol),
         };
     }
 }

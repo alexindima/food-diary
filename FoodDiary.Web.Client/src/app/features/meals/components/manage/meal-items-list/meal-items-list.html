@@ -1,72 +1,95 @@
-<fd-ui-card
-    class="meal-manage__card meal-manage__card--items"
-    tone="editor"
-    density="compact"
-    headerAlign="center"
-    [title]="'MEAL_MANAGE.ITEMS_ADDED_TITLE' | translate"
->
-    <div class="meal-items fd-stack fd-gap-md">
-        @if (manualItemRows().length === 0 && !hasExternalItems()) {
-            <p class="meal-manage__items-empty fd-ui-body-sm">{{ 'MEAL_MANAGE.ITEMS_EMPTY' | translate }}</p>
-        }
-        @for (item of manualItemRows(); track item.index) {
-            <div class="meal-manage__ai-summary meal-manage__manual-summary fd-stack fd-gap-md">
-                <div class="meal-manage__ai-summary-header fd-row fd-gap-sm fd-justify-between fd-align-start">
-                    <div class="meal-manage__ai-summary-image fd-center">
-                        @if (item.imageUrl) {
-                            <img alt="" loading="lazy" width="96" height="96" [attr.src]="item.imageUrl" />
-                        } @else {
-                            <fd-ui-icon size="md" [name]="item.icon" />
-                        }
-                    </div>
-                    <div class="meal-manage__ai-summary-heading fd-stack fd-gap-xxs">
-                        <div class="meal-manage__ai-summary-title">{{ 'MEAL_MANAGE.ITEMS_MANUAL_SUMMARY' | translate }}</div>
-                        <div class="meal-manage__ai-summary-stats fd-stack fd-gap-xxs">
-                            <div class="meal-manage__ai-summary-calories fd-row fd-gap-xxs fd-align-baseline">
-                                <span class="meal-manage__ai-summary-label"> {{ 'GENERAL.NUTRIENTS.CALORIES' | translate }}: </span>
-                                <span>{{ item.caloriesLabel }}</span>
-                            </div>
-                            <div class="meal-manage__ai-summary-nutrients fd-row fd-wrap fd-gap-sm">
-                                <span> {{ 'GENERAL.NUTRIENTS.PROTEIN' | translate }}: {{ item.proteinsLabel }} </span>
-                                <span> {{ 'GENERAL.NUTRIENTS.FAT' | translate }}: {{ item.fatsLabel }} </span>
-                                <span> {{ 'GENERAL.NUTRIENTS.CARB' | translate }}: {{ item.carbsLabel }} </span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="meal-manage__ai-summary-actions fd-row fd-gap-xs">
-                        <fd-ui-button
-                            class="meal-manage__ai-summary-action"
-                            variant="secondary"
-                            fill="text"
-                            icon="edit"
-                            [fdUiHint]="'MEAL_MANAGE.MANUAL_ITEM_EDIT' | translate"
-                            [ariaLabel]="'MEAL_MANAGE.MANUAL_ITEM_EDIT' | translate"
-                            (click)="onEditItem(item.index)"
-                        />
-                        <fd-ui-button
-                            class="meal-manage__ai-summary-action meal-manage__ai-summary-action--danger"
-                            variant="danger"
-                            fill="text"
-                            icon="delete"
-                            [fdUiHint]="'MEAL_MANAGE.REMOVE_ITEM' | translate"
-                            [ariaLabel]="'MEAL_MANAGE.REMOVE_ITEM' | translate"
-                            (click)="onRemoveItem(item.formItem)"
-                        />
-                    </div>
+<div class="meal-items">
+    @if (manualItemRows().length === 0 && !hasExternalItems()) {
+        <div class="meal-manage__items-empty fd-stack fd-align-center fd-gap-card-inline">
+            <fd-ui-icon name="restaurant_menu" size="lg" />
+            <strong class="fd-ui-body-sm">{{ 'MEAL_COMPOSITION.EMPTY' | translate }}</strong>
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'MEAL_COMPOSITION.EMPTY_HINT' | translate }}</span>
+        </div>
+    }
+    @for (item of manualItemRows(); track item.identity) {
+        <div class="meal-manage__manual-summary" role="group" [attr.aria-label]="item.sourceName">
+            <div class="meal-item fd-grid fd-align-center fd-gap-card-inline">
+                <fd-ui-button
+                    class="meal-item__edit"
+                    type="button"
+                    fullWidth
+                    stretchContent
+                    size="xs"
+                    variant="secondary"
+                    fill="text"
+                    [ariaLabel]="'MEAL_MANAGE.MANUAL_ITEM_EDIT' | translate"
+                    [fdUiHint]="item.nutritionHint"
+                    (click)="onEditItem(item.index)"
+                >
+                    <span class="meal-item__food fd-grid fd-align-center fd-gap-card-item">
+                        <span class="meal-manage__ai-summary-image fd-center">
+                            @if (item.imageUrl) {
+                                <img alt="" loading="lazy" width="44" height="44" [attr.src]="item.imageUrl" />
+                            } @else {
+                                <fd-ui-icon size="md" [name]="item.icon" />
+                            }
+                        </span>
+                        <span class="meal-item__info fd-stack fd-gap-card-tight">
+                            <span class="meal-manage__ai-summary-name fd-ui-body-sm">{{ item.sourceName }}</span>
+                            <span class="meal-manage__ai-summary-calories fd-ui-caption fd-ui-text-muted"
+                                ><span>{{ item.caloriesLabel }}</span></span
+                            >
+                        </span>
+                    </span>
+                </fd-ui-button>
+                <div class="meal-item__stepper fd-row fd-align-center">
+                    <fd-ui-button
+                        type="button"
+                        size="xs"
+                        iconSize="sm"
+                        icon="remove"
+                        variant="primary"
+                        fill="text"
+                        [disabled]="item.previous === null"
+                        [disabledReason]="'FORM_ERRORS.INVALID_MIN_AMOUNT_MUST_BE_MORE_ZERO' | translate: { min: minimum }"
+                        [ariaLabel]="'MEAL_COMPOSITION.DECREASE' | translate: { name: item.sourceName }"
+                        (click)="adjust(item.formItem, item.previous)"
+                    />
+                    <fd-ui-button
+                        type="button"
+                        class="meal-item__amount"
+                        size="xs"
+                        variant="secondary"
+                        fill="text"
+                        [ariaLabel]="'MEAL_COMPOSITION.EDIT_AMOUNT' | translate: { name: item.sourceName, amount: item.amountLabel }"
+                        (click)="onItemSourceClick(item.index)"
+                    >
+                        <span class="meal-manage__ai-summary-amount">{{ item.amountLabel }}</span>
+                    </fd-ui-button>
+                    <fd-ui-button
+                        type="button"
+                        size="xs"
+                        iconSize="sm"
+                        icon="add"
+                        variant="primary"
+                        fill="text"
+                        [disabled]="item.next === null"
+                        [disabledReason]="'MEAL_MANAGE.MAX_AMOUNT_ERROR' | translate: { max: item.maximum }"
+                        [ariaLabel]="'MEAL_COMPOSITION.INCREASE' | translate: { name: item.sourceName }"
+                        (click)="adjust(item.formItem, item.next)"
+                    />
                 </div>
-                <div class="meal-manage__ai-summary-body fd-row fd-gap-md">
-                    <div class="meal-manage__ai-summary-list fd-stack fd-gap-xs">
-                        <div class="meal-manage__ai-summary-row fd-row fd-gap-md fd-justify-between">
-                            <span class="meal-manage__ai-summary-name"> {{ item.sourceName }} </span>
-                            <span class="meal-manage__ai-summary-amount"> {{ item.amountLabel }} </span>
-                        </div>
-                    </div>
-                </div>
+                <fd-ui-button
+                    type="button"
+                    class="meal-item__remove"
+                    size="xs"
+                    iconSize="sm"
+                    icon="close"
+                    variant="secondary"
+                    fill="text"
+                    [fdUiHint]="'MEAL_MANAGE.REMOVE_ITEM' | translate"
+                    [ariaLabel]="'MEAL_MANAGE.REMOVE_ITEM' | translate"
+                    (click)="removeItemEvent.emit(item.formItem)"
+                />
             </div>
-        }
-
-        <ng-content />
-    </div>
-
-    <fd-ui-form-error class="meal-item__error" [error]="arrayError()" />
-</fd-ui-card>
+            <fd-ui-form-error [error]="item.amountError" />
+        </div>
+    }
+    <ng-content />
+</div>
+<fd-ui-form-error class="meal-item__error" [error]="arrayError()" />

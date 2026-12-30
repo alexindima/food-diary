@@ -1,0 +1,125 @@
+@use 'variables' as variables;
+
+:host {
+    display: block;
+    min-width: 0;
+    color: var(--fd-color-text);
+}
+
+.day-toggle {
+    display: none;
+}
+
+.heading,
+.mode,
+.macro,
+.day-row {
+    align-items: center;
+}
+
+.heading > fd-ui-icon {
+    color: var(--fd-color-nutrition-calories);
+}
+
+h2 {
+    margin: 0;
+    font-size: var(--fd-text-body-size);
+    font-weight: var(--fd-text-card-title-weight);
+}
+
+.meal-manage__nutrition-toggle,
+.macro strong,
+.day-row strong {
+    margin-inline-start: auto;
+}
+
+.mode {
+    font-size: var(--fd-text-helper-size);
+}
+
+.totals {
+    color: var(--fd-color-text-muted);
+}
+
+.calories {
+    display: flex;
+    align-items: baseline;
+    gap: var(--fd-space-xxs);
+    font-size: var(--fd-text-body-sm-size);
+
+    strong {
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-display-sm-size);
+        line-height: var(--fd-text-display-sm-line-height);
+    }
+}
+
+.segments {
+    height: var(--fd-size-progress-height-lg);
+    margin-block: var(--fd-space-sm) var(--fd-space-xs);
+    border-radius: var(--fd-radius-pill);
+    overflow: hidden;
+    background: var(--fd-bg-surface-muted);
+    gap: var(--fd-space-micro);
+
+    span {
+        height: 100%;
+        background: var(--series);
+    }
+}
+
+.proteins {
+    --series: var(--fd-color-nutrition-proteins);
+}
+
+.fats {
+    --series: var(--fd-color-nutrition-fats);
+}
+
+.carbs {
+    --series: var(--fd-color-nutrition-carbs);
+}
+
+.macro {
+    font-size: var(--fd-text-body-micro-size);
+    min-height: var(--fd-size-control-sm);
+
+    &::before {
+        content: '';
+        width: var(--fd-size-status-dot);
+        height: var(--fd-size-status-dot);
+        background: var(--series);
+        border-radius: var(--fd-radius-xs);
+    }
+
+    strong {
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-body-xs-size);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .heading {
+        scroll-margin-block-start: calc(var(--fd-page-header-height) + var(--fd-space-md));
+        scroll-margin-block-end: calc(var(--fd-layout-shell-current-mobile-viewport-bottom-padding) + var(--fd-size-control-xxl));
+    }
+
+    .nutrition-card:not(.expanded) {
+        display: none;
+    }
+
+    .nutrition-card.expanded {
+        display: block;
+        margin-bottom: var(--fd-space-xs);
+    }
+
+    .day-toggle {
+        display: block;
+        background: var(--fd-bg-brand-tint);
+        border-radius: var(--fd-radius-lg);
+    }
+
+    .day-row {
+        font-size: var(--fd-text-body-micro-size);
+    }
+}
