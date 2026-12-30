@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+
 :host {
     display: block;
 }
@@ -7,32 +8,35 @@
 .balance-message {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 .catalog-balance {
-    padding: var(--fd-space-card-padding-x);
+    --balance-art: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-card-content-gap);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border: var(--fd-border-muted);
     box-shadow: var(--fd-shadow-sm);
     border-radius: var(--fd-radius-card);
     background-color: var(--fd-bg-surface-raised);
     background-image:
-        url('/assets/images/recipe-target.svg'),
+        var(--balance-art),
         linear-gradient(
             110deg,
             var(--fd-bg-surface-raised) 25%,
             color-mix(in srgb, var(--fd-color-primary-600) 9%, var(--fd-bg-surface-raised))
         );
     background-size:
-        auto 100%,
+        50% 100%,
         cover;
     background-position: right bottom;
     background-repeat: no-repeat;
-    padding-inline-end: clamp(calc(var(--fd-space-xl) * 6), 26%, calc(var(--fd-space-xl) * 10));
 }
 .balance-heading {
     flex-wrap: wrap;
     justify-content: flex-end;
-    row-gap: 0;
+    gap: var(--fd-space-card-inline-gap);
 }
 .balance-heading h2 {
     font-size: var(--fd-text-section-title-size);
@@ -59,8 +63,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--fd-space-md) clamp(var(--fd-space-md), 3vw, 3rem);
-    margin-top: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     min-height: var(--fd-size-control-md);
 }
 .balance-placeholder {
@@ -69,9 +72,10 @@
 }
 .balance-values {
     font-variant-numeric: tabular-nums;
+    justify-content: space-between;
     .energy {
         border-inline-end: var(--fd-border-muted);
-        padding-inline-end: clamp(var(--fd-space-md), 3vw, 3rem);
+        padding-inline-end: var(--fd-space-card-group-gap);
         color: var(--fd-color-text-muted);
         white-space: nowrap;
         strong {
@@ -94,9 +98,9 @@
         font-size: var(--fd-text-helper-size);
         color: var(--fd-color-text-muted);
         display: flex;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         align-items: center;
-        margin-bottom: var(--fd-space-xxs);
+        margin-bottom: var(--fd-space-card-inline-gap);
         &::before {
             content: '';
             width: 0.55em;
@@ -110,57 +114,44 @@
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-sm-size);
 }
-@media (max-width: 1199px) {
+
+// Keep the target in the right quarter, even when a long meal name wraps.
+@container catalog (width > 760px) {
     .catalog-balance {
-        padding-inline-end: calc(var(--fd-space-xl) * 5);
+        --balance-art: url('/assets/images/recipe-target.svg');
+        grid-template-columns: minmax(0, 74%);
     }
     .balance-values {
-        gap: var(--fd-space-md);
+        justify-content: flex-start;
+        column-gap: calc(var(--fd-space-card-wide-gap) + var(--fd-space-card-group-gap));
     }
     .balance-values .energy {
-        padding-inline-end: var(--fd-space-md);
+        padding-inline-end: calc(var(--fd-space-card-wide-gap) + var(--fd-space-card-group-gap));
     }
 }
-@media (max-width: 860px) {
-    .catalog-balance {
-        padding-inline-end: var(--fd-space-card-padding-x);
-        background-image: linear-gradient(
-            110deg,
-            var(--fd-bg-surface-raised) 25%,
-            color-mix(in srgb, var(--fd-color-primary-600) 9%, var(--fd-bg-surface-raised))
-        );
-    }
-    .balance-values {
-        justify-content: space-between;
-    }
-}
-@media #{variables.$media-compact} {
-    .catalog-balance {
-        padding: var(--fd-space-md);
-    }
-    .balance-heading h2,
-    .balance-toggle,
-    .balance-values {
-        font-size: var(--fd-text-body-sm-size);
-    }
-    .balance-values {
-        gap: var(--fd-space-xs);
-    }
-    .meal-picker {
-        flex-basis: 100%;
-    }
-    .balance-heading:has(.meal-picker) + .balance-values {
-        margin-top: var(--fd-space-card-heading-gap);
-    }
-    .balance-values span {
-        font-size: var(--fd-text-caption-size);
-    }
-    .balance-values .energy {
-        padding-inline-end: var(--fd-space-sm);
-        font-size: var(--fd-text-caption-size);
-    }
-    .balance-values .energy strong {
-        font-size: var(--fd-text-title-md-size);
+@media #{variables.$media-phone} {
+    @container catalog (width < 560px) {
+        .balance-heading h2,
+        .balance-toggle,
+        .balance-values {
+            font-size: var(--fd-text-body-sm-size);
+        }
+        .balance-values {
+            gap: var(--fd-space-card-item-gap);
+        }
+        .meal-picker {
+            flex-basis: 100%;
+        }
+        .balance-values span {
+            font-size: var(--fd-text-caption-size);
+        }
+        .balance-values .energy {
+            padding-inline-end: var(--fd-space-card-section-gap);
+            font-size: var(--fd-text-caption-size);
+        }
+        .balance-values .energy strong {
+            font-size: var(--fd-text-title-md-size);
+        }
     }
 }
 
@@ -180,7 +171,7 @@
     }
     .balance-toggle,
     .balance-heading {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     .balance-values {
         display: grid;
@@ -188,7 +179,7 @@
         font-size: var(--fd-text-helper-size);
     }
     .balance-values .energy {
-        padding-inline-end: var(--fd-space-xs);
+        padding-inline-end: var(--fd-space-card-item-gap);
         text-align: center;
         strong {
             display: block;
@@ -197,7 +188,7 @@
     }
     .balance-values span {
         font-size: var(--fd-text-caption-size);
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     .balance-values span::before {
         flex-shrink: 0;

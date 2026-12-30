@@ -1,9 +1,12 @@
 <div class="catalog-card" aria-hidden="true">
     <div class="catalog-cover catalog-cover--skeleton"></div>
-    <div class="catalog-card-content">
+    <div class="catalog-card-content catalog-card-placeholder">
         <div class="catalog-details"><fd-skeleton width="60%" height="var(--fd-text-caption-size)" /></div>
-        <fd-skeleton width="84%" />
-        <div class="catalog-card-meta"><fd-skeleton width="96%" height="var(--fd-text-caption-size)" /></div>
+        <div class="catalog-title-placeholder"><fd-skeleton width="84%" /></div>
+        <div class="catalog-card-meta">
+            <fd-skeleton width="96%" height="var(--fd-text-caption-size)" />
+            <div class="catalog-macros"><fd-skeleton width="74%" height="var(--fd-text-helper-size)" /></div>
+        </div>
         <div class="catalog-result" [hidden]="!showFooter()"><fd-skeleton width="72%" height="var(--fd-text-caption-size)" /></div>
     </div>
 </div>

@@ -29,6 +29,7 @@ const facade = { query: vi.fn<PublicRecipesFacade['query']>(), getCategories: vi
 const signedIn = signal(false);
 const profileZone = signal<string | null>(null);
 const loadingGoals = signal(false);
+const diaryBusy = signal(false);
 const daily = signal<{ calories: number; protein: number; fat: number; carbs: number; calorieGoal?: number } | null>(null);
 const chooseAsync = vi.fn<CatalogDiaryFacade['chooseAsync']>();
 const CATALOG_PAGES = 3;
@@ -38,6 +39,7 @@ beforeEach(() => {
     signedIn.set(false);
     profileZone.set(null);
     loadingGoals.set(false);
+    diaryBusy.set(false);
     daily.set(null);
     chooseAsync.mockReset().mockResolvedValue(false);
     facade.query
@@ -72,7 +74,7 @@ beforeEach(() => {
                         zone: profileZone,
                     },
                 },
-                { provide: CatalogDiaryFacade, useValue: { busy: signal(false), chooseAsync } },
+                { provide: CatalogDiaryFacade, useValue: { busy: diaryBusy, chooseAsync } },
                 {
                     provide: PublicCatalogFavoritesFacade,
                     useValue: { savedIds: signal(new Set()), busyIds: signal(new Set()), message: signal(null), toggleAsync: vi.fn() },
@@ -479,6 +481,34 @@ it('keeps a response received between typing and clearing a transient search dra
     expect(facade.query).toHaveBeenCalledOnce();
     expect(harness.routeNativeElement?.querySelector('.catalog-grid')?.textContent).toContain('Soup');
     expect(harness.routeNativeElement?.querySelector('.catalog-content')?.getAttribute('aria-busy')).toBe('false');
+});
+it.each([true, false])('reserves the summary and only the signed-in footer while loading without matching (signed in %s)', async owner => {
+    signedIn.set(owner);
+    const pending = new Subject<PageOf<PublicRecipe>>();
+    facade.query.mockReturnValueOnce(pending);
+    const harness = await RouterTestingHarness.create('/explore?match=0');
+    harness.detectChanges();
+    const root = harness.routeNativeElement;
+    expect(root?.querySelector('.catalog-summary--loading')).toBeInstanceOf(HTMLElement);
+    const footer = root?.querySelector('fd-public-recipe-card-skeleton .catalog-result');
+    expect(footer).toBeInstanceOf(HTMLElement);
+    expect(footer?.hasAttribute('hidden')).toBe(!owner);
+
+    const recipe = { ...publicRecipeFixture(), missingIngredientCount: 0 };
+    pending.next({ data: [recipe], page: 1, limit: 20, totalPages: 1, totalItems: 1 });
+    pending.complete();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(root?.querySelector('.catalog-summary--loading')).toBeNull();
+    const result = root?.querySelector('fd-public-recipe-card .catalog-result');
+    expect(result).toBeInstanceOf(HTMLElement);
+    expect(result?.hasAttribute('hidden')).toBe(!owner);
+    if (owner) {
+        diaryBusy.set(true);
+        harness.detectChanges();
+        expect(result?.hasAttribute('hidden')).toBe(false);
+        expect(root?.querySelector('.catalog-add button:disabled')).toBeInstanceOf(HTMLButtonElement);
+    }
 });
 it('waits for the budget and refreshes stale portions without retrying the diary write', async () => {
     signedIn.set(true);

@@ -3,14 +3,6 @@
 :host {
     display: flex;
     min-width: 0;
-    --catalog-action: var(--fd-size-control-sm);
-    --catalog-inset: var(--fd-space-sm);
-}
-
-@media (pointer: coarse) {
-    :host {
-        --catalog-action: var(--fd-size-control-touch);
-    }
 }
 
 .catalog-card {
@@ -65,14 +57,20 @@
     flex-direction: column;
     flex: 1;
     min-width: 0;
-    gap: var(--fd-space-xs);
-    padding: var(--catalog-inset);
+    gap: var(--fd-space-card-content-gap);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+}
+
+// A title occupies the same two lines on vertical tiles before and after loading.
+.catalog-card-content h2,
+.catalog-title-placeholder {
+    font-size: var(--fd-text-body-sm-size);
+    line-height: var(--fd-text-caption-line-height);
+    min-height: 2lh;
 }
 
 .catalog-card-content h2 {
-    font-size: var(--fd-text-body-sm-size);
     font-weight: var(--fd-text-section-title-weight);
-    line-height: var(--fd-text-caption-line-height);
     margin: 0;
     overflow-wrap: anywhere;
     display: -webkit-box;
@@ -110,22 +108,22 @@
 .catalog-portion {
     display: inline-flex;
     align-items: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     position: absolute;
-    left: var(--fd-space-xs);
+    left: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-pill);
-    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     background: color-mix(in srgb, var(--fd-color-slate-900) 78%, transparent);
     color: var(--fd-color-white);
     font-size: var(--fd-text-helper-size);
 }
 
 .catalog-time {
-    bottom: var(--fd-space-xs);
+    bottom: var(--fd-space-card-item-gap);
 }
 
 .catalog-portion {
-    top: var(--fd-space-xs);
+    top: var(--fd-space-card-item-gap);
     background: var(--fd-bg-surface);
     color: var(--fd-color-primary-700);
     box-shadow: var(--fd-shadow-sm);
@@ -146,19 +144,20 @@
 .catalog-result span {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     min-width: 0;
 }
 
 .catalog-card-meta,
 .catalog-macros {
     flex-wrap: wrap;
-    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
 }
 
 .catalog-card-meta {
     margin-top: auto;
-    min-height: var(--fd-text-body-size);
+    font-size: var(--fd-text-caption-size);
+    min-height: 1lh;
 }
 
 .catalog-calories {
@@ -208,16 +207,34 @@
 
 .catalog-result {
     border-top: var(--fd-border-muted);
-    padding-right: calc(var(--catalog-action) + var(--fd-space-xxs));
-    padding-top: var(--fd-space-xxs);
-    min-height: calc(var(--catalog-action) + var(--fd-space-xxs));
-    margin-bottom: calc(var(--fd-space-xs) - var(--catalog-inset));
+    padding-right: calc(var(--fd-size-control-md) + var(--fd-space-card-inline-gap));
+    min-height: var(--fd-size-control-touch);
     overflow-wrap: anywhere;
 }
 
 .catalog-result fd-skeleton,
 .catalog-card-meta fd-skeleton {
     width: 100%;
+}
+
+// Measure only the placeholder, keeping the stretched recipe link relative to the whole card.
+.catalog-card-placeholder {
+    container: recipe-placeholder / inline-size;
+}
+.catalog-card-placeholder .catalog-macros {
+    display: none;
+}
+
+// Allow a second line for macros when the text column is narrow, including beside the sidebar.
+@container recipe-placeholder (width < 11.5rem) {
+    .catalog-card-placeholder .catalog-card-meta {
+        display: grid;
+        grid-template-rows: 1lh auto;
+    }
+    .catalog-card-placeholder .catalog-macros {
+        display: flex;
+        min-height: 1lh;
+    }
 }
 
 .catalog-result .matched {
@@ -231,16 +248,39 @@
 .catalog-add,
 .catalog-favorite {
     position: absolute;
-    right: var(--fd-space-xs);
+    --fd-button-host-width: var(--fd-size-control-md);
+    --fd-button-width: var(--fd-size-control-md);
+    --fd-button-min-width: var(--fd-size-control-md);
+    --fd-button-height-explicit: var(--fd-size-control-touch);
+    --fd-button-touch-min-size: var(--fd-size-control-md);
     --fd-button-border-radius: var(--fd-radius-pill);
+
+    // The native button owns the full target. Paint a smaller circular surface behind it.
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: var(--fd-size-control-sm);
+        height: var(--fd-size-control-sm);
+        border-radius: var(--fd-radius-pill);
+        pointer-events: none;
+    }
 }
 
 .catalog-favorite {
-    top: var(--fd-space-xs);
-    border-radius: var(--fd-radius-pill);
-    background: var(--fd-bg-surface);
-    box-shadow: var(--fd-shadow-sm);
+    top: var(--fd-space-card-item-gap);
+    right: var(--fd-space-card-item-gap);
+    --fd-button-secondary-text-background-hover: transparent;
+    --fd-button-secondary-text-background-active: transparent;
     --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
+    --fd-button-text-hover: var(--fd-color-amber-600);
+    --fd-button-text-active: var(--fd-color-amber-600);
+
+    &::before {
+        background: var(--fd-bg-surface);
+        box-shadow: var(--fd-shadow-sm);
+    }
 }
 
 .catalog-favorite.saved {
@@ -248,19 +288,44 @@
 }
 
 .catalog-add {
-    bottom: var(--fd-space-xs);
-    background: var(--fd-bg-brand-tint-medium);
-    border-radius: var(--fd-radius-pill);
+    right: var(--fd-space-card-padding-x);
+    bottom: var(--fd-space-card-padding-y);
+    --fd-button-ghost-background-hover: transparent;
+    --fd-button-ghost-background-active: transparent;
+
+    &::before {
+        background: var(--fd-bg-brand-tint-medium);
+    }
+
+    &:active::before {
+        background: var(--fd-bg-accent-medium);
+    }
+
+    @media (hover: hover) {
+        &:hover::before {
+            background: var(--fd-bg-accent-medium);
+        }
+    }
 }
 
-@media #{variables.$media-compact} {
+@container catalog (width <= 760px) {
+    .catalog-cover {
+        aspect-ratio: 1.95;
+    }
+
+    .catalog-card-meta,
+    .catalog-macros {
+        column-gap: var(--fd-space-card-inline-gap);
+    }
+}
+
+@mixin horizontal-card {
     .catalog-card {
-        --catalog-inset: var(--fd-space-card-padding-x);
         display: grid;
-        grid-template-columns: min(24%, 6.5rem) minmax(0, 1fr) var(--catalog-action);
-        gap: var(--fd-space-xs);
-        padding: var(--fd-space-card-padding-y) var(--catalog-inset);
-        min-height: calc(var(--catalog-action) * 2 + var(--fd-space-card-padding-y) * 2 + var(--fd-space-xs));
+        grid-template-columns: min(24%, 6.5rem) minmax(0, 1fr) var(--fd-size-control-md);
+        gap: var(--fd-space-card-item-gap);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+        min-height: calc(var(--fd-size-control-touch) * 2 + var(--fd-space-card-padding-y) * 2 + var(--fd-space-card-item-gap));
     }
 
     .catalog-cover {
@@ -271,11 +336,17 @@
 
     .catalog-card-content {
         padding: 0;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         justify-content: center;
     }
 
-    .catalog-time {
+    .catalog-card-content h2,
+    .catalog-title-placeholder {
+        min-height: 0;
+    }
+
+    .catalog-time,
+    .catalog-favorite::before {
         display: none;
     }
 
@@ -283,7 +354,7 @@
         inset: auto 0 0;
         justify-content: center;
         text-align: center;
-        padding: var(--fd-space-xxs) 0;
+        padding: var(--fd-space-card-inline-gap) 0;
         border-radius: 0;
         background: color-mix(in srgb, var(--fd-color-primary-600) 8%, var(--fd-bg-surface));
         overflow-wrap: anywhere;
@@ -291,8 +362,9 @@
 
     .catalog-details {
         display: flex;
+        min-height: 1lh;
         flex-wrap: wrap;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         overflow-wrap: anywhere;
     }
 
@@ -303,28 +375,37 @@
     .catalog-result {
         border: 0;
         padding: 0;
-        min-height: var(--fd-text-body-size);
+        min-height: 1lh;
         margin: 0;
-    }
-
-    .catalog-favorite,
-    .catalog-add {
-        right: var(--catalog-inset);
     }
 
     .catalog-favorite {
         top: var(--fd-space-card-padding-y);
-        box-shadow: none;
-        background: transparent;
+        right: var(--fd-space-card-padding-x);
     }
+}
 
-    .catalog-add {
-        bottom: var(--fd-space-card-padding-y);
+@media #{variables.$media-phone} {
+    @container catalog (width < 560px) {
+        @include horizontal-card;
+    }
+    @container recipe-placeholder (width < 12.5rem) {
+        .catalog-card-placeholder .catalog-title-placeholder {
+            min-height: 2lh;
+        }
     }
 }
 
 :host(.guest) {
-    --catalog-inset: var(--fd-space-md);
+    .catalog-card-content {
+        padding: var(--fd-space-card-group-gap);
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    h2,
+    .catalog-title-placeholder {
+        min-height: 0;
+    }
 
     h2 {
         font-size: var(--fd-text-title-xs-size);
@@ -338,6 +419,8 @@
     }
 
     @media #{variables.$media-compact} {
+        @include horizontal-card;
+
         h2 {
             font-size: var(--fd-text-body-size);
         }

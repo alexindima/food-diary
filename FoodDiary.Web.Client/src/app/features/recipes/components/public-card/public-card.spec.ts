@@ -46,7 +46,9 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         expect(element.querySelector('.catalog-calories')?.textContent).toContain('PUBLIC_RECIPES.NO_NUTRITION');
         expect(element.querySelector('[aria-label="PUBLIC_RECIPES.PARTIAL"]')).toBeInstanceOf(HTMLButtonElement);
     });
+});
 
+describe('PublicRecipeCardComponent portion actions', () => {
     it('keeps the portion action separate from the link and updates the entire card for a half serving', () => {
         const fixture = createCard();
         const requested = vi.fn();
@@ -74,6 +76,29 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         expect(element.querySelector('.protein')?.textContent).toMatch(/2[.,]5/);
         expect(element.querySelector('.catalog-result')?.textContent).toContain('PUBLIC_RECIPES.CARD.PROTEIN_COVERAGE');
         expect(element.querySelector('.catalog-result .matched')).toBeNull();
+    });
+
+    it('keeps the footer and disables adding during portion selection without goal matching', () => {
+        const fixture = createCard();
+        const requested = vi.fn();
+        fixture.componentInstance.portionRequested.subscribe(requested);
+        fixture.componentRef.setInput('recipe', { ...publicRecipeFixture(), missingIngredientCount: 0 });
+        fixture.componentRef.setInput('allowAdd', true);
+        fixture.componentRef.setInput('addDisabled', true);
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+        const button = element.querySelector('.catalog-add:not([hidden]) button');
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected a visible portion action');
+        }
+        expect(element.querySelector('.catalog-result:not([hidden])')?.textContent).toContain('PUBLIC_RECIPES.PER_SERVING');
+        expect(button.disabled).toBe(true);
+        button.click();
+        expect(requested).not.toHaveBeenCalled();
+        fixture.componentRef.setInput('addDisabled', false);
+        fixture.detectChanges();
+        button.click();
+        expect(requested).toHaveBeenCalledOnce();
     });
 
     it('keeps incomplete recipes available for reading without suggesting diary portions or a goal match', () => {

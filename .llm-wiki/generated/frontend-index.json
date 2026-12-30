@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3662,
+    "typescriptFiles": 3663,
     "symbols": 1189,
     "routes": 124,
     "features": 48,
-    "specs": 1126,
+    "specs": 1127,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -8659,7 +8659,7 @@
       "role": "Component",
       "selector": "fd-catalog-results",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.ts",
-      "line": 33
+      "line": 35
     },
     {
       "name": "PublicRecipeCatalogComponent",

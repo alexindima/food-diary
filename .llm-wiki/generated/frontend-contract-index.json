@@ -3,12 +3,12 @@
   "summary": {
     "components": 755,
     "componentsWithoutDirectSpecs": 300,
-    "inputs": 2588,
+    "inputs": 2589,
     "outputs": 846,
     "apiCalls": 384,
     "templatesWithTranslations": 568,
     "translationKeys": 3062,
-    "consumerEdges": 2149,
+    "consumerEdges": 2150,
     "consumedComponents": 537,
     "unconsumedComponents": 217
   },
@@ -19495,9 +19495,9 @@
           "required": true
         },
         {
-          "name": "allowAdd",
-          "type": "boolean",
-          "required": true
+          "name": "addDisabled",
+          "type": "",
+          "required": false
         },
         {
           "name": "filters",
@@ -19762,6 +19762,11 @@
         },
         {
           "name": "allowAdd",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "addDisabled",
           "type": "",
           "required": false
         }
@@ -40855,7 +40860,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.html",
       "occurrences": 1,
       "inputsUsed": [
-        "allowAdd",
+        "addDisabled",
         "appLanguage",
         "failed",
         "filters",
@@ -66959,6 +66964,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "compactActions",
         "title"
       ],
       "outputsHandled": []
@@ -68233,6 +68239,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
       "occurrences": 1,
       "inputsUsed": [
+        "addDisabled",
         "allowAdd",
         "busy",
         "catalogState",
@@ -69754,7 +69761,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-card/public-card-skeleton.html",
-      "occurrences": 4,
+      "occurrences": 5,
       "inputsUsed": [
         "height",
         "width"
@@ -69783,6 +69790,19 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
       "occurrences": 2,
       "inputsUsed": [
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "height",
         "width"
       ],
       "outputsHandled": []

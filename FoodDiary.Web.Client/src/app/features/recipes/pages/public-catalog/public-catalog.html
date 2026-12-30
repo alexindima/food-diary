@@ -36,7 +36,7 @@
 }
 <div class="catalog fd-compact-cards" fdPageContainer [fullHeight]="false" [class.catalog--guest]="!owner()">
     @if (owner()) {
-        <fd-page-header [title]="'PUBLIC_RECIPES.CATALOG' | translate">
+        <fd-page-header [title]="'PUBLIC_RECIPES.CATALOG' | translate" [compactActions]="true">
             @if (!mobile()) {
                 <ng-container fdPageHeaderPinned [ngTemplateOutlet]="searchControls" />
             }
@@ -153,7 +153,7 @@
             [appLanguage]="appLanguage()"
             [loading]="loading()"
             [failed]="failed()"
-            [allowAdd]="!!owner() && !diary.busy()"
+            [addDisabled]="diary.busy()"
             (favoriteRequested)="toggleFavoriteAsync($event)"
             (portionRequested)="addAsync($event.recipe, $event.portions)"
             (clearRequested)="reset()"

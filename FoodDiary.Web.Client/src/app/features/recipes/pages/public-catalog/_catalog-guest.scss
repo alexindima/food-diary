@@ -1,0 +1,45 @@
+@use 'variables' as variables;
+@use 'public-showcase' as showcase;
+
+fd-public-catalog-intro .catalog-search {
+    width: 100%;
+}
+.catalog--guest {
+    --fd-layout-page-content-max-width: 100%;
+    --fd-page-header-gap: 0;
+    --fd-page-container-padding: 0;
+    --fd-layout-page-horizontal-padding: 0;
+    --fd-layout-page-section-spacing: var(--fd-space-lg);
+
+    fd-page-body {
+        @include showcase.container;
+        display: block;
+        padding-block: var(--fd-space-xl) var(--fd-space-xxl);
+    }
+    .chip {
+        min-height: var(--fd-size-control-md);
+    }
+    .catalog-panel {
+        padding: var(--fd-space-card-padding-x);
+    }
+
+    @media (max-width: 800px) {
+        --fd-layout-page-section-spacing: var(--fd-space-md);
+        fd-page-body {
+            padding-block-start: var(--fd-space-md);
+        }
+    }
+    @media #{variables.$media-compact} {
+        .catalog-quick {
+            margin-top: var(--fd-space-xs);
+        }
+        .catalog-panel {
+            padding: var(--fd-space-md);
+        }
+    }
+    @media (max-width: 380px) {
+        .catalog-filter-label {
+            display: none;
+        }
+    }
+}

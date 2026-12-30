@@ -289,6 +289,8 @@ export default {
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
                 'src/app/features/recipes/{pages,components}/list/**/*.scss',
+                'src/app/features/recipes/components/public-card/**/*.scss',
+                'src/app/features/recipes/pages/public-catalog/{public-catalog,catalog-balance}.scss',
                 'src/app/features/shopping-lists/**/*.scss',
                 'src/app/features/statistics/**/*.scss',
                 'src/app/features/waist-history/**/*.scss',
@@ -317,9 +319,17 @@ export default {
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
         },
         {
-            // The recipe title leaves room for the overlaid favorite button.
-            files: ['src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.scss'],
+            // Leave room for the favorite or portion button overlaid on a recipe card.
+            files: [
+                'src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.scss',
+                'src/app/features/recipes/components/public-card/public-card.scss',
+            ],
             rules: cardSpacing(['--fd-size-control-md'], true),
+        },
+        {
+            // The guest empty state uses landing section spacing. Both grids share the results template.
+            files: ['src/app/features/recipes/pages/public-catalog/catalog-results.scss'],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--fd-landing-section-space-compact'], true),
         },
         {
             // The journal lays out peer cards and mirrors the calendar grid in its loading state.

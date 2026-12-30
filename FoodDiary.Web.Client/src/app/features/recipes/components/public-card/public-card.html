@@ -100,6 +100,7 @@
         icon="add"
         ariaHasPopup="dialog"
         [hidden]="!canAdd()"
+        [disabled]="addDisabled()"
         [ariaLabel]="'PUBLIC_RECIPES.CARD.ADD' | translate"
         [fdUiHint]="'PUBLIC_RECIPES.CARD.ADD' | translate"
         (click)="portionRequested.emit()"

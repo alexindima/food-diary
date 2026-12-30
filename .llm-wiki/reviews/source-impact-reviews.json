@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "1c0a7f785c2de948230ff0ec2bf4fa5f5386a5bcbcfd09573e5de52e1d4fa580",
-          "reviewReason": "The architecture snapshot now includes the two recipe skeleton components. These additions do not change project dependencies, enforcement or the documented index commands."
+          "sha256": "b762c292d55bc10ca5e5a2b7c3b62ac91bbec1fd7c673110deb3a381bfc3e76a",
+          "reviewReason": "The architecture snapshot reflects the catalog input change and the updated frontend components. The component boundaries, review commands and project dependencies stay the same."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The architecture snapshot now includes the two recipe skeleton components. These additions do not change project dependencies, enforcement or the documented index commands.",
+      "reason": "The architecture snapshot reflects the catalog input change and the updated frontend components. The component boundaries, review commands and project dependencies stay the same.",
       "baseRef": "HEAD",
-      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
-      "reviewedAtUtc": "2026-12-30T14:09:18.7720157Z"
+      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
+      "reviewedAtUtc": "2026-12-30T20:04:24.8180502Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "aba3cd803b4ac5c61d663ac46e3105a3311105995ade930f4c1ff3a04deefe26",
-          "reviewReason": "Reviewed the recipe card and recent skeleton selectors, optional compact input and updated styles. The frontend contract generator and API contracts remain unchanged. The recipes route passed its network audit with six distinct requests."
+          "sha256": "fde24f9e594ae46b27e0416e221a8088e6b653d194225269a6bc55f5a2510f8d",
+          "reviewReason": "The catalog results component now takes optional addDisabled separately from guest visibility. Its only caller is updated and the card input is optional. HTTP contracts and the generator stay unchanged. The browser tests cover both themes."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Reviewed the recipe card and recent skeleton selectors, optional compact input and updated styles. The frontend contract generator and API contracts remain unchanged. The recipes route passed its network audit with six distinct requests.",
+      "reason": "The catalog results component now takes optional addDisabled separately from guest visibility. Its only caller is updated and the card input is optional. HTTP contracts and the generator stay unchanged. The browser tests cover both themes.",
       "baseRef": "HEAD",
-      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
-      "reviewedAtUtc": "2026-12-30T14:09:19.3810683Z"
+      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
+      "reviewedAtUtc": "2026-12-30T20:04:26.1826021Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -405,20 +405,15 @@
       "pageSha256": "1a2f8d0bc9769bfa773c52687d9483e34347428eaa3c8e5b2cfc45dc342c66a4",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "efaba9deeff0ac76ef056715a41292497e693432d6a7fdd88a0007b73310b22d",
-          "reviewReason": "The refreshed index reflects new editor branches, extracted locked product summary and regression tests for numeric boundaries, lookup failures and saved searches. These do not alter dependency direction, hotspot scoring, test selection or review policy."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a733add41303a85dc2dfda5b5bfa0310000204fe3913dd34cf8c9ff5d05e3d4e",
-          "reviewReason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes."
+          "sha256": "a3c2cdace81ffdf04aabdbf1c6bde0c39cbdb60b40e44617e46fed55fd718e02",
+          "reviewReason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes."
         }
       ],
-      "reason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes.",
+      "reason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes.",
       "baseRef": "HEAD",
-      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
-      "reviewedAtUtc": "2026-12-30T14:09:20.0921597Z"
+      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
+      "reviewedAtUtc": "2026-12-30T20:04:27.8685191Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -623,8 +618,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "1c0a7f785c2de948230ff0ec2bf4fa5f5386a5bcbcfd09573e5de52e1d4fa580",
-          "reviewReason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes."
+          "sha256": "b762c292d55bc10ca5e5a2b7c3b62ac91bbec1fd7c673110deb3a381bfc3e76a",
+          "reviewReason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -637,10 +632,10 @@
           "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
         }
       ],
-      "reason": "The recipe skeleton components add two small UI files with zero critical symbols. Quality scoring and the architecture review procedure remain unchanged. The layout and loading scenarios passed in both themes.",
+      "reason": "The catalog adds one and two nonblank lines in the indexed components. The corresponding risk scores move by 0.02 and 0.04 with no changes to scoring, thresholds or the review workflow. The loading and touch scenarios pass in both themes.",
       "baseRef": "HEAD",
-      "gitHead": "5c090e02bbee72592b6011ae771bfbaef419fc80",
-      "reviewedAtUtc": "2026-12-30T14:09:20.4311871Z"
+      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
+      "reviewedAtUtc": "2026-12-30T20:04:28.9471844Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

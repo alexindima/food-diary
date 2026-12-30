@@ -73,6 +73,7 @@ export class PublicRecipeCardComponent {
     public readonly remaining = input<CatalogNutrition | null>(null);
     public readonly portions = input(1);
     public readonly allowAdd = input(false);
+    public readonly addDisabled = input(false);
     public readonly favoriteRequested = output();
     public readonly portionRequested = output();
 

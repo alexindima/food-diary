@@ -112,6 +112,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
     { directory: 'features/recipes/components/list', recursive: true, checkOffsets: true },
+    { directory: 'features/recipes/components/public-card', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/shopping-lists', recursive: true },
     { directory: 'features/statistics', recursive: true },
@@ -166,7 +167,14 @@ for (const { directory, recursive, checkOffsets } of [
     }
 }
 
-for (const feature of ['cycle-tracking', 'fasting', 'recipes/components/list', 'recipes/pages/list']) {
+for (const feature of [
+    'cycle-tracking',
+    'fasting',
+    'recipes/components/list',
+    'recipes/pages/list',
+    'recipes/components/public-card',
+    'recipes/pages/public-catalog',
+]) {
     test(`${feature.replaceAll('-', ' ')} uses shared spacing on Angular component hosts as well as in templates`, async () => {
         const root = join(app, 'features', feature);
         for (const file of await readdir(root, { recursive: true })) {
@@ -205,7 +213,34 @@ test('the recipe library keeps the page gap on grids and reserves the favorite b
         await checkSpacingCases(file, [], [outer, favorite, ...rejected]);
     }
     assert.match(await readFile(join(recipes, 'pages/list/recipe-list.html'), 'utf8'), /\bfd-compact-cards\b/);
-    await checkSpacingCases(join(recipes, 'components/public-card/public-card.scss'), ['gap: var(--fd-space-xs);'], ['padding: 4px;']);
+});
+
+test('the recipe catalog separates page, card, action and guest spacing', async () => {
+    const recipes = join(app, 'features/recipes');
+    const catalog = join(recipes, 'pages/public-catalog');
+    const card = 'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);';
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const action = 'padding-inline-end: var(--fd-size-control-md);';
+    const landing = 'padding-block: var(--fd-landing-section-space-compact);';
+    const rejected = [
+        'gap: var(--fd-space-md);',
+        'margin-top: var(--fd-space-xs);',
+        'padding: 12px;',
+        'inset-inline-end: var(--fd-space-sm);',
+        'padding: var(--catalog-inset);',
+    ];
+    for (const name of ['public-catalog', 'catalog-balance', 'catalog-results']) {
+        const file = join(catalog, name + '.scss');
+        if (name === 'catalog-results') {
+            await checkSpacingCases(file, [card, outer, landing], [action, ...rejected]);
+        } else {
+            await checkSpacingCases(file, [card], [outer, action, landing, ...rejected]);
+        }
+        await checkTemplateSpacing(file);
+        await checkTemplateSpacing(join(catalog, name + '.html'));
+    }
+    await checkSpacingCases(join(recipes, 'components/public-card/public-card.scss'), [card, action], [outer, landing, ...rejected]);
+    assert.match(await readFile(join(catalog, 'public-catalog.html'), 'utf8'), /\bfd-compact-cards\b/);
 });
 
 test('cycle tracking keeps page gaps, calendar spacing, cover offsets and dialog padding with their owners', async () => {

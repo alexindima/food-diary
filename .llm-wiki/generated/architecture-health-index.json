@@ -9646,9 +9646,9 @@
           "required": true
         },
         {
-          "name": "allowAdd",
-          "type": "boolean",
-          "required": true
+          "name": "addDisabled",
+          "type": "",
+          "required": false
         },
         {
           "name": "filters",

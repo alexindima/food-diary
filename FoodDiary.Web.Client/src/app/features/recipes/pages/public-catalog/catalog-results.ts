@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent, FdUiPaginationComponent } from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { PublicRecipeCardComponent } from '../../components/public-card/public-card';
 import { PublicRecipeCardSkeletonComponent } from '../../components/public-card/public-card-skeleton';
 import { type CatalogFilters, hasCatalogCriteria } from '../../lib/catalog-filters';
@@ -23,6 +24,7 @@ import { CatalogPagerComponent } from './catalog-pager';
         FdUiLoaderComponent,
         FdUiPaginationComponent,
         PageSkeletonComponent,
+        SkeletonComponent,
         PublicRecipeCardComponent,
         PublicRecipeCardSkeletonComponent,
     ],
@@ -37,7 +39,7 @@ export class CatalogResultsComponent {
     public readonly results = input.required<CatalogResults | null>();
     public readonly loading = input.required<boolean>();
     public readonly failed = input.required<boolean>();
-    public readonly allowAdd = input.required<boolean>();
+    public readonly addDisabled = input(false);
     public readonly filters = input.required<CatalogFilters>();
     public readonly appLanguage = input.required<string>();
     // History restores the current guest list while copied URLs always identify the recipe alone.
