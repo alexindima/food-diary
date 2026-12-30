@@ -138,7 +138,8 @@ public partial class MealsFeatureTests {
             ExpectedProductUnit = "ml",
         };
         UpdateMealCommand edit = UpdateMealCommand(fixture.User.Id.Value, meal, items: [input]) with {
-            Date = meal.Date, MealType = meal.MealType.ToString(),
+            Date = meal.Date,
+            MealType = meal.MealType.ToString(),
         };
         fixture.Product = fixture.Product with { BaseUnit = MeasurementUnit.Pcs, BaseAmount = 1, MeasurementRevision = 4 };
         ResultAssert.Success(await handler.Handle(edit, CancellationToken.None));
@@ -149,7 +150,8 @@ public partial class MealsFeatureTests {
         fixture.Product = fixture.Product with { Id = ProductId.New() };
         MealItemInput replacement = input with { ProductId = fixture.Product.Id.Value, ExpectedProductRevision = 4, ExpectedProductUnit = "Pcs" };
         ResultAssert.Success(await handler.Handle(edit with {
-            Items = [replacement], ExpectedRevision = meal.GetEditRevision(),
+            Items = [replacement],
+            ExpectedRevision = meal.GetEditRevision(),
         }, CancellationToken.None));
         Assert.Equal(fixture.Product.Id, Assert.Single(meal.Items).ProductId);
         Assert.Null(meal.SourcePlanMealId);
@@ -171,10 +173,12 @@ public partial class MealsFeatureTests {
             new RecordingCleanupService(), CreateCurrentUserAccessService(fixture.User),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
         var input = new MealItemInput(entry.ProductId, RecipeId: null, amount) {
-            ExpectedProductRevision = revision, ExpectedProductUnit = unit,
+            ExpectedProductRevision = revision,
+            ExpectedProductUnit = unit,
         };
         UpdateMealCommand edit = UpdateMealCommand(fixture.User.Id.Value, meal, items: [input]) with {
-            Date = meal.Date, MealType = meal.MealType.ToString(),
+            Date = meal.Date,
+            MealType = meal.MealType.ToString(),
         };
         Assert.Equal(ProductErrors.MeasurementConflict, (await handler.Handle(edit, CancellationToken.None)).Error);
         Assert.False(repository.UpdateCalled);

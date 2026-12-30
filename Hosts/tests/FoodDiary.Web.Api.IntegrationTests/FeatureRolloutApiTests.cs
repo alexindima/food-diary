@@ -60,12 +60,18 @@ public sealed class FeatureRolloutApiTests(FeatureRolloutApiTests.Factory factor
         await CookieAuthenticationScenario.LoginAsync(participant, target.Email);
         await participant.GrantHealthTrackingConsentAsync();
         using HttpResponseMessage ai = await participant.PutAsJsonAsync("/api/v1/users/privacy", new {
-            Purpose = PrivacyConsentPurpose.AiProcessing, Granted = true, NoticeVersion = PrivacyNoticeVersions.Current,
+            Purpose = PrivacyConsentPurpose.AiProcessing,
+            Granted = true,
+            NoticeVersion = PrivacyNoticeVersions.Current,
         });
         Assert.Equal(HttpStatusCode.NoContent, ai.StatusCode);
         await AssertAssistantAccessAsync(participant, allowed: true, canChat: true);
         using HttpResponseMessage consent = await participant.PostAsJsonAsync(Assistant + "/settings", new {
-            revision = 0, accepted = true, language = "en", initiativeMode = "off", noticeVersion = "nutrition-assistant-v2",
+            revision = 0,
+            accepted = true,
+            language = "en",
+            initiativeMode = "off",
+            noticeVersion = "nutrition-assistant-v2",
         });
         Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
         await AssertAssistantAccessAsync(participant, allowed: true, canChat: true, accepted: true);

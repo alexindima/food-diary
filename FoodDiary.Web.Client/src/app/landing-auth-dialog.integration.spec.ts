@@ -26,7 +26,7 @@ describe('Public landing account dialog ownership', () => {
     it('leaves the old sign-in draft behind when navigation mounts another locale', async () => {
         const harness = await renderLandingAsync();
         const router = TestBed.inject(Router);
-        click(landing(harness), '.hero__cta--secondary button');
+        clickLogin(landing(harness));
         const login = await openedDialogAsync(harness, '#auth-login-email');
         expect(document.activeElement).toBe(login.closest('[role="dialog"]'));
         const email = login.querySelector<HTMLInputElement>('#auth-login-email');
@@ -69,7 +69,7 @@ describe('Public landing account dialog while loading', () => {
         const router = TestBed.inject(Router);
         const pending = holdFirstAuthOpen();
 
-        click(landing(harness), '.hero__cta--secondary button');
+        clickLogin(landing(harness));
         await pending.entered;
         expect(router.url).toBe('/?auth=login');
         click(landing(harness), '.hero__cta--primary button');
@@ -103,7 +103,7 @@ describe('Public landing account dialog while loading', () => {
         const pending = holdFirstAuthOpen();
         const page = landing(harness);
 
-        click(page, '.hero__cta--secondary button');
+        clickLogin(page);
         await pending.entered;
         await harness.navigateByUrl('/', MainComponent);
         expect(landing(harness)).toBe(page);
@@ -112,7 +112,7 @@ describe('Public landing account dialog while loading', () => {
         harness.detectChanges();
         expect(document.body.querySelector('fd-auth-dialog'), 'Clearing auth intent must prevent the pending overlay').toBeNull();
 
-        click(page, '.hero__cta--secondary button');
+        clickLogin(page);
         const dialog = await openedDialogAsync(harness, '#auth-login-email');
         click(dialog, 'button[aria-label="COMMON.CLOSE"]');
         await vi.waitFor(() => {
@@ -233,6 +233,16 @@ async function openedDialogAsync(harness: RouterTestingHarness, selector: string
         expect(opened.querySelector('[data-testid="facebook-login"] button')).toBeInstanceOf(HTMLButtonElement);
     });
     return opened;
+}
+
+function clickLogin(page: HTMLElement): void {
+    const login = Array.from(page.querySelectorAll<HTMLButtonElement>('fd-landing-steps button')).find(
+        button => button.textContent.trim() === 'LANDING_CTA.LOGIN',
+    );
+    if (login === undefined) {
+        throw new Error('Expected the landing page sign-in button');
+    }
+    login.click();
 }
 
 function click(root: HTMLElement, selector: string): void {

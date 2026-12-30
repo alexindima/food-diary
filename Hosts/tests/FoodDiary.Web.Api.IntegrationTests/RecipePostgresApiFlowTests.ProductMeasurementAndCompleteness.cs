@@ -133,7 +133,12 @@ public sealed partial class RecipePostgresApiFlowTests {
         if (manualTotals) {
             request = request with {
                 IsNutritionAutoCalculated = false,
-                ManualCalories = 220, ManualProteins = 15, ManualFats = 8, ManualCarbs = 22, ManualFiber = 0, ManualAlcohol = 0,
+                ManualCalories = 220,
+                ManualProteins = 15,
+                ManualFats = 8,
+                ManualCarbs = 22,
+                ManualFiber = 0,
+                ManualAlcohol = 0,
             };
         }
         using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/meals", request);

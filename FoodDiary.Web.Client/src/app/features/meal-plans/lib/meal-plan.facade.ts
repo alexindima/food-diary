@@ -83,7 +83,9 @@ export class MealPlanFacade {
                     this.actionErrorKey.set('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
                     return;
                 }
-                if (this.quickMeal.addRecipe(recipe, meal.servings)) {
+                // Older plans used zero for an unspecified portion. Keep explicit draft quantities subject to validation.
+                const servings = meal.servings === 0 ? 1 : meal.servings;
+                if (this.quickMeal.addRecipe(recipe, servings)) {
                     this.setDraftDetails(meal, date);
                 }
             },

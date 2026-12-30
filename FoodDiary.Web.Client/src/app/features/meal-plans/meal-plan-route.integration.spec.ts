@@ -684,6 +684,27 @@ describe('Meal plan diary entry handoff recovery', () => {
 });
 
 describe('Meal plan diary handoff for an older serving quantity', () => {
+    const halfServing = 0.5;
+    it.each([
+        { servings: halfServing, amounts: [halfServing] },
+        { servings: -1, amounts: [] },
+    ])('does not substitute one serving for a stored quantity of $servings', async ({ servings, amounts }) => {
+        const planned = mealPlanRecipe('stored-portion', 'Planned soup');
+        const plan = planWithRecipe(CURATED_PLAN, planned, 'Lunch', servings);
+        const getRecipe = vi.fn<RecipeLookup['getById']>().mockReturnValue(of(planned));
+        const api = setupMealPlans(getRecipe);
+        api.getById.mockReturnValueOnce(of(plan));
+        const harness = await RouterTestingHarness.create(CURATED_PLAN_URL);
+        const detail = await waitForPlanAsync(harness, plan);
+
+        renderedAction(detail, ADD_TO_DIARY).click();
+        harness.detectChanges();
+
+        const draft = TestBed.inject(QuickMealService);
+        expect(getRecipe).toHaveBeenCalledExactlyOnceWith(planned.id);
+        expect(draft.items().map(item => item.amount)).toEqual(amounts);
+    });
+
     it('saves one serving when an older planned recipe has a zero quantity', async () => {
         const planned = mealPlanRecipe('legacy-portion', 'Planned soup');
         const plan = planWithRecipe(CURATED_PLAN, planned, 'Lunch', 0);

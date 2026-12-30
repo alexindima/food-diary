@@ -115,7 +115,8 @@ public partial class UpdateRecipeCommandHandlerTests {
         queue.GetCurrentAsync(recipe.Id, CancellationToken.None)
             .Returns(new RecipePublicationState(claim.RevisionId, "Pending", Reason: null, submitted));
         ResultAssert.Failure(await handler.Handle(patch with {
-            ExpectedRevision = preview.Revision!, CookedWeightGrams = 800,
+            ExpectedRevision = preview.Revision!,
+            CookedWeightGrams = 800,
         }, CancellationToken.None));
         await queue.Received(1).StageAsync(recipe.Id, owner.Id, Arg.Any<string>(), Arg.Any<RecipeModerationContent>(), CancellationToken.None);
 

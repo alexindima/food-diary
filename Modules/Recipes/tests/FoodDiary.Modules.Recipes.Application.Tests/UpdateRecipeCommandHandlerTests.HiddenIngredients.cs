@@ -57,7 +57,13 @@ public partial class UpdateRecipeCommandHandlerTests {
         UpdateRecipeCommand replacement = UpdateCommand(author.Id.Value, recipe.Id.Value, recipe, visibility: nameof(Visibility.Private),
             steps: [CreateStep(1, "Replacement") with { Ingredients = [] }]);
         UpdateRecipeCommand scalar = replacement with {
-            Name = null, Visibility = null, PrepTime = null, CookTime = null, Servings = null, Steps = null, CookedWeightGrams = 400,
+            Name = null,
+            Visibility = null,
+            PrepTime = null,
+            CookTime = null,
+            Servings = null,
+            Steps = null,
+            CookedWeightGrams = 400,
         };
         var claim = new RecipePublicationClaim(Guid.NewGuid(), Guid.NewGuid());
         CancellationToken token = CancellationToken.None;

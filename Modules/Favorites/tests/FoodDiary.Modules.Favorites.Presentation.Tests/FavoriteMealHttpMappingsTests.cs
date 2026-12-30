@@ -87,8 +87,11 @@ public sealed class FavoriteMealHttpMappingsTests {
         DateTime createdAt = DateTime.UtcNow;
         DateTime mealDate = DateTime.UtcNow.Date;
         var model = new FavoriteMealModel(id, mealId, "Breakfast", createdAt, mealDate, "Breakfast", 450, 30, 15, 55, 3) {
-            MealRevision = "source-revision", ItemImageUrls = ["https://example.com/rice.jpg"],
-            ImageUrl = "https://example.com/meal.jpg", TotalFiber = 7.5, ItemNames = ["Rice"],
+            MealRevision = "source-revision",
+            ItemImageUrls = ["https://example.com/rice.jpg"],
+            ImageUrl = "https://example.com/meal.jpg",
+            TotalFiber = 7.5,
+            ItemNames = ["Rice"],
         };
 
         FavoriteMealHttpResponse response = model.ToHttpResponse();

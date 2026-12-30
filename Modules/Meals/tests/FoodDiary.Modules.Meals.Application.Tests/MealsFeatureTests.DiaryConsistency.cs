@@ -161,7 +161,8 @@ public partial class MealsFeatureTests {
             new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
         var replacement = new MealItemInput(product.Value, RecipeId: null, 125) {
-            ExpectedProductRevision = 3, ExpectedProductUnit = unit.ToString(),
+            ExpectedProductRevision = 3,
+            ExpectedProductUnit = unit.ToString(),
         };
         MealItemInput unchanged = replacement with { ExpectedProductRevision = 2, ExpectedProductUnit = "g" };
         UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal, items: [replacement, unchanged]);

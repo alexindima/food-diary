@@ -51,7 +51,11 @@ public partial class MealsFeatureTests {
         ResultAssert.Success(result);
         Assert.Equal([stripStart, stripStart.AddDays(6)], result.Value.DatesWithMeals);
         Assert.Equal(new MealDaySummary(selected, 0, 0, 0, 0, 0, 0) {
-            CalorieGoal = 1800, ProteinGoal = 150, FatGoal = 60, CarbGoal = 165, FiberGoal = 25,
+            CalorieGoal = 1800,
+            ProteinGoal = 150,
+            FatGoal = 60,
+            CarbGoal = 165,
+            FiberGoal = 25,
         }, Assert.Single(result.Value.DaySummaries));
         Assert.Empty(result.Value.AllMeals.Data);
     }

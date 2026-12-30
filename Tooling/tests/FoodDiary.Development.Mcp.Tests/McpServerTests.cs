@@ -19,7 +19,9 @@ public sealed class McpServerTests {
         foreach (string field in new[] { "intent", "query" }) {
             CallToolResult result = await client.CallToolAsync("get_development_context",
                 new Dictionary<string, object?>(StringComparer.Ordinal) {
-                    [field] = "RecipeServingSearch", ["navigationOnly"] = true, ["plannedPath"] = "../outside.cs",
+                    [field] = "RecipeServingSearch",
+                    ["navigationOnly"] = true,
+                    ["plannedPath"] = "../outside.cs",
                 }, cancellationToken: timeout.Token);
             Assert.True(result.IsError);
             Assert.NotNull(result.StructuredContent);

@@ -76,12 +76,16 @@ export class DiaryPlanComponent {
                 }),
             )
             .subscribe(result => {
-                if (result === 'reloadPlan') {
-                    this.plan.retry();
-                } else if (result === 'reloadDiary') {
-                    this.plan.recorded();
-                    this.recorded.emit();
-                }
+                this.handlePreviewResult(result);
             });
+    }
+
+    private handlePreviewResult(result: PlanEntryDialogResult | undefined): void {
+        if (result === 'reloadPlan') {
+            this.plan.retry();
+        } else if (result === 'reloadDiary') {
+            this.plan.recorded();
+            this.recorded.emit();
+        }
     }
 }

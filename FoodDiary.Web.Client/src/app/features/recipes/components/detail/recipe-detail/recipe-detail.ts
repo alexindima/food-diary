@@ -17,7 +17,7 @@ import { RecipeDetailFacade } from '../../../lib/detail/recipe-detail.facade';
 import { buildRecipeShoppingItems } from '../../../lib/detail/recipe-shopping-items';
 import { recipeIllustration } from '../../../lib/recipe-illustration';
 import { injectRecipePlan } from '../../../lib/recipe-plan';
-import { injectRecipeWeight } from '../../../lib/recipe-weight';
+import { injectRecipeWeight } from '../../../lib/recipe-weight-dialog';
 import { PublicRecipeGalleryComponent } from '../../public-gallery/public-gallery';
 import { RecipeCookingChecklistComponent } from '../recipe-cooking-checklist/recipe-cooking-checklist';
 import { RecipeDetailIngredientPreviewComponent } from '../recipe-detail-ingredient-preview/recipe-detail-ingredient-preview';

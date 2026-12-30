@@ -131,7 +131,8 @@ public partial class UpdateRecipeCommandHandlerTests {
             new NoopImageAssetCleanupService(), CreateUserRepository(author), AllowImageAssetAccessService.Instance,
             measurements, recipes, queue, reader);
         var oats = new RecipeIngredientInput(product.Value, NestedRecipeId: null, Amount: 25) {
-            ExpectedProductRevision = 1, ExpectedProductUnit = "G",
+            ExpectedProductRevision = 1,
+            ExpectedProductUnit = "G",
         };
         UpdateRecipeCommand change = UpdateCommand(author.Id.Value, published.Id.Value, published,
             calculateNutritionAutomatically: !manual, manualCalories: manual ? 500 : null,

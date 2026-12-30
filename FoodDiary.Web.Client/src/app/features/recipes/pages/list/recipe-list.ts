@@ -64,7 +64,7 @@ import { RecipeListRouteStateFacade } from '../../lib/list/recipe-list-route-sta
 import { RecipeListFacade } from '../../lib/recipe-list.facade';
 import type { RecipeCardViewModel } from '../../lib/recipe-list.types';
 import { injectRecipePlan } from '../../lib/recipe-plan';
-import { injectRecipeWeight } from '../../lib/recipe-weight';
+import { injectRecipeWeight } from '../../lib/recipe-weight-dialog';
 import { RECIPE_LIST_TOUR } from './recipe-list-tour';
 
 function firstQueryValue(value: string | string[] | undefined): string | undefined {

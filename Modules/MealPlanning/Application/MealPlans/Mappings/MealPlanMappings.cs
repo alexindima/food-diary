@@ -18,8 +18,18 @@ public static class MealPlanMappings {
             return plan;
         }
         byte[] state = JsonSerializer.SerializeToUtf8Bytes(new {
-            version = 2, owner, plan.Id, plan.SourcePlanId, plan.Name, plan.Description, plan.DietType, plan.DurationDays,
-            plan.TargetCaloriesPerDay, plan.StartDate, plan.ScheduleRevision, plan.Days,
+            version = 2,
+            owner,
+            plan.Id,
+            plan.SourcePlanId,
+            plan.Name,
+            plan.Description,
+            plan.DietType,
+            plan.DurationDays,
+            plan.TargetCaloriesPerDay,
+            plan.StartDate,
+            plan.ScheduleRevision,
+            plan.Days,
         });
         return plan with { Revision = Convert.ToHexStringLower(SHA256.HashData(state)) };
     }

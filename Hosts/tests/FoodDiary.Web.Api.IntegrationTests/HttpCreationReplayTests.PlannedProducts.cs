@@ -81,7 +81,11 @@ public sealed partial class HttpCreationReplayTests {
             ExpectedMeasurementRevision = body.ExpectedMeasurementRevision + 1,
         });
         using HttpResponseMessage missing = await client.PostAsJsonAsync(PlannedProductsPath, new {
-            body.PlanProductId, body.ProductId, body.Date, body.Amount, body.ExpectedUnit,
+            body.PlanProductId,
+            body.ProductId,
+            body.Date,
+            body.Amount,
+            body.ExpectedUnit,
         });
         Assert.Multiple(
             () => Assert.Equal(HttpStatusCode.Conflict, foreign.StatusCode),

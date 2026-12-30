@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "7677b3420cf1bde5cf9fafea144e932324d8795181ae5cfb19d8635cbd6bd17e",
-          "reviewReason": "The C# inventory gained 52 symbols. All seven new critical symbols including RepeatMealDayCommandHandler and UndoRepeatedMealDayCommandHandler have direct test references. The count without a direct reference remains 69. Scoring and coverage guidance are unchanged."
+          "sha256": "8b1ca020488c71034a21749d1577c159d223cb1c4c8bcb0e4632d4c463fe192f",
+          "reviewReason": "The recipe weight dialog launcher is now separate from eligibility checks. The meal plan facade handles a stored zero portion and the diary component uses a preview result handler. These changes and C# layout affect scores and counts while the critical symbol and test reference rules stay unchanged."
         }
       ],
-      "reason": "The C# inventory gained 52 symbols. All seven new critical symbols including RepeatMealDayCommandHandler and UndoRepeatedMealDayCommandHandler have direct test references. The count without a direct reference remains 69. Scoring and coverage guidance are unchanged.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:28.3814232Z"
+      "reason": "The recipe weight dialog launcher is now separate from eligibility checks. The meal plan facade handles a stored zero portion and the diary component uses a preview result handler. These changes and C# layout affect scores and counts while the critical symbol and test reference rules stay unchanged.",
+      "baseRef": "3515551c878987a9814e7efee8bf70bb8c8ad971",
+      "gitHead": "3515551c878987a9814e7efee8bf70bb8c8ad971",
+      "reviewedAtUtc": "2026-12-30T21:35:04.1951221Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "50038e2fc753489094c7e2fc9bfd012bb339a063b4bf9a19289e992821ff2a8b",
-          "reviewReason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current."
+          "sha256": "285a0b44ba895ff9e911c50054e7e138d6facf03b72f1343bd91952bd0da8033",
+          "reviewReason": "Only the C# source fingerprint changed after formatting the meal plan projection and mappings. Source count and runtime records are identical. The existing deployment, client and worker checks remain applicable."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:29.3251921Z"
+      "reason": "Only the C# source fingerprint changed after formatting the meal plan projection and mappings. Source count and runtime records are identical. The existing deployment, client and worker checks remain applicable.",
+      "baseRef": "3515551c878987a9814e7efee8bf70bb8c8ad971",
+      "gitHead": "3515551c878987a9814e7efee8bf70bb8c8ad971",
+      "reviewedAtUtc": "2026-12-30T21:28:37.6573031Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1782,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "50038e2fc753489094c7e2fc9bfd012bb339a063b4bf9a19289e992821ff2a8b",
-          "reviewReason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current."
+          "sha256": "285a0b44ba895ff9e911c50054e7e138d6facf03b72f1343bd91952bd0da8033",
+          "reviewReason": "Only the C# source fingerprint changed after formatting the meal plan projection and mappings. Source count and runtime records are identical. The existing deployment, client and worker checks remain applicable."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1796,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The C# source inventory grew from 5777 to 5829 files and changed the input fingerprint. The topology records still describe the same 20 Compose services and 26 recurring job registrations. Client, webhook and worker review procedures remain current.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:30.2529651Z"
+      "reason": "Only the C# source fingerprint changed after formatting the meal plan projection and mappings. Source count and runtime records are identical. The existing deployment, client and worker checks remain applicable.",
+      "baseRef": "3515551c878987a9814e7efee8bf70bb8c8ad971",
+      "gitHead": "3515551c878987a9814e7efee8bf70bb8c8ad971",
+      "reviewedAtUtc": "2026-12-30T21:28:40.3517266Z"
     },
     {
       "pageId": "workflow-security-review",

@@ -102,7 +102,11 @@ public sealed partial class HttpCreationReplayTests {
         await AssertConflictAsync(empty, "MealPlan.PersonalPlanChanged");
         using HttpResponseMessage missing = await SubmitAsync(new { edit.RecipeId, edit.ExpectedRecipeRevision, edit.MealType, edit.Days });
         using HttpResponseMessage omitted = await SubmitAsync(new {
-            edit.RecipeId, edit.ExpectedRecipeRevision, edit.MealType, edit.ExpectedRevision, Days = new[] { new { Day = 1, Servings = 1 } },
+            edit.RecipeId,
+            edit.ExpectedRecipeRevision,
+            edit.MealType,
+            edit.ExpectedRevision,
+            Days = new[] { new { Day = 1, Servings = 1 } },
         });
         Assert.Multiple(
             () => Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode),

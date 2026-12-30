@@ -144,8 +144,17 @@ public sealed class MealPlanCompositionReader(ICompositionReadContext context) :
             .Where(product => Enumerable.Contains(requested, product.Id)
                 && (product.UserId == userId || product.Visibility == Visibility.Public))
             .Select(product => new {
-                product.Id, product.Name, product.Category, product.BaseUnit, product.BaseAmount, product.MeasurementRevision,
-                product.UnknownNutrients, product.CaloriesPerBase, product.ProteinsPerBase, product.FatsPerBase, product.CarbsPerBase,
+                product.Id,
+                product.Name,
+                product.Category,
+                product.BaseUnit,
+                product.BaseAmount,
+                product.MeasurementRevision,
+                product.UnknownNutrients,
+                product.CaloriesPerBase,
+                product.ProteinsPerBase,
+                product.FatsPerBase,
+                product.CarbsPerBase,
             })
             .ToDictionaryAsync(product => product.Id.Value, product => new MealPlanProductSnapshot(
                 product.Id, product.Name, product.Category, product.BaseUnit, product.BaseAmount, product.MeasurementRevision,
