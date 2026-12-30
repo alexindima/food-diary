@@ -1,9 +1,14 @@
 <fd-ui-card density="compact">
     <div class="head">
         <h2>{{ 'MEAL_LIST.MEALS' | translate }}</h2>
-        <fd-ui-button fill="text" variant="secondary" size="sm" icon="swap_vert" (click)="sortToggle.emit()">{{
-            (descending() ? 'MEAL_LIST.LATE' : 'MEAL_LIST.EARLY') | translate
-        }}</fd-ui-button>
+        <div class="day-actions fd-row fd-align-center fd-gap-xxs">
+            <fd-ui-button fill="text" variant="secondary" size="sm" icon="swap_vert" (click)="sortToggle.emit()">{{
+                (descending() ? 'MEAL_LIST.LATE' : 'MEAL_LIST.EARLY') | translate
+            }}</fd-ui-button>
+            <fd-ui-button size="sm" fill="text" icon="content_copy" [hidden]="!entries().length" (click)="dayRepeated.emit()">{{
+                'MEAL_LIST.REPEAT_DAY.TITLE' | translate
+            }}</fd-ui-button>
+        </div>
     </div>
     <div class="quick">
         @for (type of types; track type) {
@@ -35,6 +40,9 @@
             <img ngSrc="assets/images/privacy/diary.svg" width="70" height="60" alt="" priority />
             <strong>{{ 'MEAL_LIST.EMPTY_DAY' | translate }}</strong>
             <span>{{ 'MEAL_LIST.EMPTY_HINT' | translate }}</span>
+            <fd-ui-button size="sm" variant="secondary" icon="content_copy" (click)="dayRepeated.emit()">{{
+                (isToday() ? 'MEAL_LIST.REPEAT_DAY.YESTERDAY' : 'MEAL_LIST.REPEAT_DAY.TITLE') | translate
+            }}</fd-ui-button>
         </div>
     } @else {
         <fd-meal-list-rows

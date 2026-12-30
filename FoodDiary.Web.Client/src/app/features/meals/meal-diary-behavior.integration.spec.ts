@@ -91,7 +91,7 @@ function configureDiary(): DiarySetup {
             { provide: ViewportService, useValue: { isMobile: signal(false) } },
             { provide: FdUiToastService, useValue: { error: showError } },
             { provide: FdTourService, useValue: { start: startTour } },
-            { provide: NutritionDataInvalidationService, useValue: { reportMealMutation: reportMealChange } },
+            { provide: NutritionDataInvalidationService, useValue: { mealsVersion: signal(0), reportMealMutation: reportMealChange } },
             {
                 provide: DEVELOPMENT_SCREENS,
                 useValue: {
@@ -127,6 +127,7 @@ function configureDiary(): DiarySetup {
 function makeMeal(id: string, comment: string, date: string): Meal {
     return {
         id: entityId<'meal'>(id),
+        revision: `revision-${id}`,
         date: utcInstant(date),
         mealType: 'Dinner',
         comment,
@@ -201,7 +202,12 @@ describe('Routed meal diary pages', () => {
         const harness = await RouterTestingHarness.create(`/meals?page=${OUT_OF_RANGE_PAGE}&dateFrom=${FILTER_FROM}&campaign=summer`);
         await vi.waitFor(() => {
             redraw(harness);
-            expect(router.parseUrl(router.url).queryParams).toEqual({ page: String(LAST_PAGE), dateFrom: FILTER_FROM, campaign: 'summer' });
+            expect(router.parseUrl(router.url).queryParams).toEqual({
+                view: 'history',
+                page: String(LAST_PAGE),
+                dateFrom: FILTER_FROM,
+                campaign: 'summer',
+            });
         });
         expect(api.queryOverview.mock.calls.map(([page]) => page)).toEqual([OUT_OF_RANGE_PAGE, LAST_PAGE]);
         expect(api.queryOverview.mock.lastCall?.[2]).toMatchObject({ dateFrom: new Date(`${FILTER_FROM}T00:00:00`).toISOString() });
@@ -270,7 +276,7 @@ it('replaces the diary URL when deleting the last meal moves the results to page
     const router = TestBed.inject(Router);
     const host = routeHost(harness);
     expect(host.textContent).toContain(MEAL.comment);
-    requiredButton(host, 'fd-meal-card .entity-card__open-button').click();
+    requiredButton(host, 'fd-meal-card .diary-open').click();
     await vi.dynamicImportSettled();
     await vi.waitFor(() => {
         redraw(harness);
@@ -286,10 +292,10 @@ it('replaces the diary URL when deleting the last meal moves the results to page
     });
     expect(document.querySelector('fd-meal-detail')).toBeNull();
     expect(host.textContent).not.toContain(MEAL.comment);
-    expect(api.deleteById).toHaveBeenCalledExactlyOnceWith(MEAL.id);
+    expect(api.deleteById).toHaveBeenCalledExactlyOnceWith(MEAL.id, MEAL.revision);
     expect(api.queryOverview.mock.calls.map(([page]) => page)).toEqual([LAST_PAGE, LAST_PAGE, 1]);
     await harness.fixture.whenStable();
-    expect(router.parseUrl(router.url).queryParams).toEqual({ dateFrom: FILTER_FROM, campaign: 'summer' });
+    expect(router.parseUrl(router.url).queryParams).toEqual({ view: 'history', dateFrom: FILTER_FROM, campaign: 'summer' });
 });
 
 function clickMealOverlayAction(selector: string, label: string): void {
@@ -329,6 +335,7 @@ describe('Routed meal diary search controls', () => {
         await vi.waitFor(() => {
             redraw(harness);
             expect(router.parseUrl(router.url).queryParams).toEqual({
+                view: 'history',
                 dateFrom: FILTER_FROM,
                 campaign: 'summer',
                 mealTypes: 'DINNER',
@@ -343,26 +350,26 @@ describe('Routed meal diary search controls', () => {
             expect.objectContaining({ include: false }),
         );
         expect(dialog.isConnected).toBe(false);
-        expect(routeHost(harness).querySelector('.meal-list__no-results')).not.toBeNull();
+        expect(routeHost(harness).querySelector('.meal-list__empty-state')?.textContent).toContain('MEAL_LIST.NO_MEALS_FOUND');
     });
 
     it('offers a first meal only after the active filter is cleared and opens the add route', async () => {
         const { api } = configureDiary();
         const harness = await RouterTestingHarness.create('/meals?hasImage=false');
         const host = routeHost(harness);
-        expect(host.querySelector('.meal-list__no-results')).not.toBeNull();
-        expect(host.querySelector('.meal-list__empty-state')).toBeNull();
+        expect(host.querySelector('.meal-list__empty-state')?.textContent).toContain('MEAL_LIST.NO_MEALS_FOUND');
+        expect(host.textContent).not.toContain('MEAL_LIST.ADD_FIRST_MEAL_BUTTON');
         requiredButton(host, '.active-filters__reset button').click();
         await vi.waitFor(() => {
             redraw(harness);
-            expect(host.querySelector('.meal-list__empty-state')).not.toBeNull();
+            expect(host.querySelector('.meal-list__empty-state')?.textContent).toContain('MEAL_LIST.ADD_FIRST_MEAL_BUTTON');
         });
 
-        expect(host.querySelector('.meal-list__no-results')).toBeNull();
+        expect(host.textContent).not.toContain('MEAL_LIST.NO_MEALS_FOUND');
         expect(api.queryOverview).toHaveBeenCalledTimes(2);
         requiredButton(host, '.meal-list__empty-state button').click();
         await vi.waitFor(() => {
-            expect(TestBed.inject(Router).url).toBe('/meals/add');
+            expect(TestBed.inject(Router).url.split('?')[0]).toBe('/meals/add');
             expect(routeHost(harness).textContent).toContain('Meal editor destination');
         });
     });
@@ -446,7 +453,7 @@ it('keeps retry actionable when a late diary result follows a rejected filter Hi
         1,
         PAGE_SIZE,
         expect.objectContaining({ mealTypes: 'DINNER' }),
-        expect.objectContaining({ include: false }),
+        expect.objectContaining({ include: true, limit: 0 }),
     );
     expect(api.queryOverview.mock.lastCall?.[2]?.hasAiSession).toBeUndefined();
 });
@@ -479,7 +486,7 @@ describe('Routed meal diary persisted media filters', () => {
         requiredButton(dialog, 'button[type="submit"]').click();
         await vi.waitFor(() => {
             redraw(harness);
-            expect(router.parseUrl(router.url).queryParams).toEqual({ hasAiSession: 'false', campaign: 'summer' });
+            expect(router.parseUrl(router.url).queryParams).toEqual({ view: 'history', hasAiSession: 'false', campaign: 'summer' });
             expect(dialog.isConnected).toBe(false);
         });
         expect(api.queryOverview).toHaveBeenCalledTimes(2);
@@ -556,14 +563,14 @@ describe('Routed meal diary development controls', () => {
 });
 
 describe('Routed diary recognition save', () => {
-    it('keeps existing rows after a failed recognition save and refreshes the same filter after retry', async () => {
+    it('keeps existing rows after a failed recognition save and refreshes the same diary day after retry', async () => {
         stubScrollIntoView();
         const { api, reportMealChange, showError } = configureDiary();
         const recognized = makeMeal('new-entry', 'The saved recognition result', DIARY_DATE);
         const pending = new Subject<Meal>();
         api.queryOverview.mockReturnValueOnce(of(overview([MEAL]))).mockReturnValueOnce(of(overview([recognized, MEAL])));
         api.create.mockReturnValueOnce(throwError(() => new Error('Create unavailable'))).mockReturnValueOnce(pending);
-        const harness = await RouterTestingHarness.create('/meals?mealTypes=DINNER');
+        const harness = await RouterTestingHarness.create(`/meals?dateFrom=${CREATED_DATE}&dateTo=${CREATED_DATE}`);
         for (const block of await harness.fixture.getDeferBlocks()) {
             await block.render(DeferBlockState.Complete);
         }
@@ -596,7 +603,7 @@ describe('Routed diary recognition save', () => {
 
         expect(reportMealChange).toHaveBeenCalledOnce();
         expect(bar.isProcessing()).toBe(false);
-        expect(api.queryOverview.mock.lastCall?.[2]).toMatchObject({ mealTypes: 'DINNER' });
+        expect(api.queryOverview.mock.lastCall?.[2]).toMatchObject({ diaryDate: CREATED_DATE });
         expect(routeHost(harness).textContent).toContain(recognized.comment);
     });
 });
@@ -613,19 +620,19 @@ describe('Routed meal diary localization', () => {
         api.queryOverview.mockReturnValueOnce(of(overview([later, MEAL])));
         const translate = TestBed.inject(TranslateService);
         await firstValueFrom(translate.use('en'));
-        const harness = await RouterTestingHarness.create('/meals');
+        const harness = await RouterTestingHarness.create('/meals?view=history');
         const host = routeHost(harness);
-        const cards = Array.from(host.querySelectorAll('fd-meal-list-planned fd-meal-card'), card => card.textContent);
+        const cards = Array.from(host.querySelectorAll('fd-meal-list-history-day fd-meal-card'), card => card.textContent);
         expect(cards).toHaveLength(2);
         expect(cards[0]).toContain(MEAL.comment);
         expect(cards[1]).toContain(later.comment);
-        expect(host.querySelector('fd-meal-list-planned')?.textContent).toContain('May');
+        expect(host.querySelector('fd-meal-list-history-day .date')?.textContent).toContain('May');
         expect(startTour).not.toHaveBeenCalled();
 
         await firstValueFrom(translate.use('ru'));
         redraw(harness);
 
-        expect(host.querySelector('fd-meal-list-planned')?.textContent).toContain('мая');
+        expect(host.querySelector('fd-meal-list-history-day .date')?.textContent).toContain('мая');
         expect(api.queryOverview).toHaveBeenCalledOnce();
         requiredButton(host, '[data-tour-id="meal-list-tour-help"] button').click();
         expect(startTour).toHaveBeenCalledExactlyOnceWith(expect.any(Object), { force: true });

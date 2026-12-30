@@ -1,0 +1,66 @@
+<fd-ui-dialog-shell size="md" [title]="'MEAL_LIST.REPEAT_DAY.TITLE' | translate" [disableClose]="day.saving()">
+    <div class="content fd-stack fd-gap-sm">
+        @let relative = labels();
+        <div class="dates fd-grid fd-align-center fd-gap-xs">
+            <fd-ui-date-input
+                [label]="'MEAL_LIST.REPEAT_DAY.FROM' | translate"
+                [todayLabel]="relative?.today"
+                [yesterdayLabel]="relative?.yesterday"
+                [value]="day.sourceDate()"
+                [disabled]="day.saving()"
+                (valueChange)="changeDate('source', $event)"
+            />
+            <fd-ui-icon name="arrow_forward" />
+            <fd-ui-date-input
+                [label]="'MEAL_LIST.REPEAT_DAY.TO' | translate"
+                [todayLabel]="relative?.today"
+                [yesterdayLabel]="relative?.yesterday"
+                [value]="day.targetDate()"
+                [disabled]="day.saving()"
+                (valueChange)="changeDate('target', $event)"
+            />
+        </div>
+        @if (day.errorKey(); as error) {
+            <div role="alert" class="error fd-row fd-wrap fd-align-center fd-gap-xs">
+                <span>{{ error | translate }}</span>
+                <fd-ui-button size="sm" fill="text" [hidden]="!day.canRetry()" (click)="day.retry()">{{
+                    'MEAL_LIST.REPEAT_DAY.RETRY' | translate
+                }}</fd-ui-button>
+            </div>
+        }
+        @if (day.loading()) {
+            <div class="fd-stack fd-gap-sm" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
+                <fd-skeleton width="36%" />
+                <fd-skeleton variant="rect" height="var(--fd-size-control-xxl)" />
+                <fd-skeleton variant="rect" height="var(--fd-size-control-xxl)" />
+                <fd-skeleton variant="rect" height="var(--fd-size-control-xxl)" />
+                <fd-skeleton variant="rect" />
+            </div>
+        } @else if (day.rows().length > 0) {
+            <fd-meal-repeat-day-choices />
+            <fd-meal-repeat-day-totals [summary]="day.summary()" />
+        } @else if (!day.errorKey()) {
+            <p role="status">{{ 'MEAL_LIST.REPEAT_DAY.EMPTY' | translate }}</p>
+        }
+    </div>
+    <div fdUiDialogFooter class="actions fd-row fd-align-center fd-gap-xs">
+        <fd-ui-button
+            variant="secondary"
+            fill="outline"
+            [disabled]="day.saving()"
+            [disabledReason]="'COMMON.LOADING' | translate"
+            (click)="cancel()"
+            >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+        >
+        <fd-ui-button
+            class="save"
+            icon="check"
+            [disabled]="!day.canSave()"
+            [loading]="day.saving()"
+            [disabledReason]="day.errorKey() || 'MEAL_LIST.REPEAT_DAY.NO_SELECTION' | translate"
+            (click)="day.save()"
+        >
+            {{ saveKey() | translate: { count: day.summary().count } }}
+        </fd-ui-button>
+    </div>
+</fd-ui-dialog-shell>

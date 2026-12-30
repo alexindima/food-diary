@@ -14,8 +14,13 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FoodDiary.Modules.Meals.Infrastructure;
 
 public static class MealsModuleRegistration {
-    public static IServiceCollection AddMealsModule(this IServiceCollection services) =>
-        services.AddMealsApplication().AddMealsPersistence();
+    public static IServiceCollection AddMealsModule(this IServiceCollection services) {
+        services.AddSingleton<IMealDayUndoProtector, MealDayUndoProtector>();
+        services.AddScoped<IMealDayRepeatStore>(static provider => new MealDayRepeatStore(
+            provider.GetRequiredService<MealsDbContext>(), provider.GetRequiredService<IModuleTransactionCoordinator>(),
+            CreateTransactionSynchronizer(provider)));
+        return services.AddMealsApplication().AddMealsPersistence();
+    }
 
     public static IServiceCollection AddMealsPersistence(this IServiceCollection services) {
         services.AddScoped(provider => provider.GetRequiredService<IModuleContextFactory>()

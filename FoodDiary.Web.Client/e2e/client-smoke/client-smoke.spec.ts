@@ -1263,6 +1263,86 @@ async function expectDiaryModesAsync(page: Page): Promise<void> {
     await expect(modes.getByRole('radio', { name: 'History', exact: true })).toBeInViewport();
 }
 
+test.describe('diary batch repeat', () => {
+    test.use({ timezoneId: 'UTC' });
+    for (const viewport of [
+        { width: 390, height: 844 },
+        { width: 1440, height: 920 },
+    ]) {
+        test(`repeat day skips duplicates, scales a meal and undoes just that batch at ${viewport.width}px`, async ({ page }, testInfo) => {
+            await page.setViewportSize(viewport);
+            await page.clock.setFixedTime(new Date('2026-05-07T22:00:00Z'));
+            await authenticateUserAsync(page);
+            await mockAuthenticatedClientApiAsync(page);
+            const source = '2026-05-06',
+                target = '2026-05-07';
+            const energy = 905;
+            const meal = (date: string, type: string): Record<string, unknown> => {
+                const id = fixtureUuid(date + type);
+                const item = createMealItem(fixtureUuid(type), id, type === 'Lunch' ? 'Rice' : 'Carrots', TEST_IMAGE_URLS[0]);
+                return {
+                    ...createMeal(id, date + (type === 'Lunch' ? 'T11:00:00Z' : 'T18:00:00Z'), [item]),
+                    id,
+                    mealType: type,
+                    revision: id,
+                };
+            };
+            let copied = false;
+            await page.route('**/api/v1/meals/overview**', async route => {
+                const date = new URL(route.request().url()).searchParams.get('diaryDate') ?? target;
+                const data = [meal(date, 'Dinner')];
+                if (date === source || copied) {
+                    data.push(meal(date, 'Lunch'));
+                }
+                const summary = { date, mealCount: data.length, totalCalories: energy * data.length, calorieGoal: 2200 };
+                await route.fulfill({
+                    json: {
+                        ...createMealsOverview(),
+                        allMeals: { data, totalItems: data.length, totalPages: 1, page: 1, limit: 10 },
+                        daySummaries: [summary],
+                    },
+                });
+            });
+            await page.route('**/api/v1/meals/repeat-day', async route => {
+                expect(route.request().postDataJSON()).toMatchObject({
+                    sourceDate: source,
+                    targetDate: target,
+                    items: [{ mealId: fixtureUuid(`${source}Lunch`), servings: 1.25, allowDuplicate: false }],
+                    targetMeals: [{ mealId: fixtureUuid(`${target}Dinner`) }],
+                });
+                copied = true;
+                await route.fulfill({ json: { count: 1, undoToken: 'one-batch', undoUntilUtc: '2026-05-07T22:00:30Z' } });
+            });
+            await page.route('**/api/v1/meals/repeat-day/undo', async route => {
+                expect(route.request().postDataJSON()).toEqual({ undoToken: 'one-batch' });
+                copied = false;
+                await route.fulfill({ json: { count: 1 } });
+            });
+            await page.goto('/meals');
+            const diary = page.locator('fd-meal-list-day');
+            const records = diary.locator('fd-meal-card');
+            await expect(records).toHaveCount(1);
+            await diary.getByRole('button', { name: 'Repeat day' }).click();
+            const modal = page.getByRole('dialog');
+            await expect(modal.getByRole('heading', { name: 'Repeat day' })).toBeVisible();
+            const matched = modal.getByRole('checkbox', { name: /Carrots Already added/u });
+            await expect(matched).not.toBeChecked();
+            const lunch = modal.locator('fd-meal-repeat-day-item').filter({ hasText: 'Rice' });
+            await lunch.locator('.step button').last().click();
+            await expect(lunch.locator('output')).toHaveText('1.25');
+            const add = modal.getByRole('button', { name: 'Add 1 meal' });
+            await expect(add).toBeInViewport();
+            expect(await modal.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
+            await page.screenshot({ path: testInfo.outputPath('repeat-day.png') });
+            await add.click();
+            await expect(records).toHaveCount(2);
+            await page.getByRole('button', { name: 'Undo', exact: true }).click();
+            await expect(records).toHaveCount(1);
+            await expect(records).toContainText('Carrots');
+        });
+    }
+});
+
 test.describe('diary weekly goal totals', () => {
     test.use({ timezoneId: 'UTC' });
     for (const viewport of [

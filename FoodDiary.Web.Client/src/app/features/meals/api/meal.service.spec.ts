@@ -686,6 +686,29 @@ describe('MealService missing snapshot fields', () => {
 });
 
 describe('MealService repeat and overview transport', () => {
+    it('submits a single keyed batch and sends only the opaque receipt for undo', async () => {
+        const batch = {
+            sourceDate: '2026-03-03',
+            targetDate: '2026-03-04',
+            timeZoneId: 'Asia/Tokyo',
+            items: [{ mealId: 'lunch', expectedRevision: 'v2', servings: 1.5, allowDuplicate: false }],
+            targetMeals: [{ mealId: 'breakfast', expectedRevision: 'v3' }],
+        };
+        const pending = firstValueFrom(service.repeatDay(batch, 'day-key'));
+        const save = httpMock.expectOne(`${BASE_URL}/repeat-day`);
+        expect(save.request.method).toBe('POST');
+        expect(save.request.headers.get('Idempotency-Key')).toBe('day-key');
+        expect(save.request.body).toEqual(batch);
+        const receipt = { count: 1, undoToken: 'receipt', undoUntilUtc: '2026-03-04T08:00:30Z' };
+        save.flush(receipt);
+        expect(await pending).toEqual(receipt);
+        const undo = firstValueFrom(service.undoRepeatedDay(receipt.undoToken));
+        const remove = httpMock.expectOne(`${BASE_URL}/repeat-day/undo`);
+        expect(remove.request.method).toBe('POST');
+        expect(remove.request.body).toEqual({ undoToken: 'receipt' });
+        remove.flush({ count: 1 });
+        expect(await undo).toBe(1);
+    });
     it.each(['Dinner', undefined])('repeats at the supplied instant with type %s and maps the result', async type => {
         const date = '2026-01-01T21:00:00.000Z';
         const pending = firstValueFrom(service.repeat(entityId<'meal'>('original'), utcInstant(date), type));

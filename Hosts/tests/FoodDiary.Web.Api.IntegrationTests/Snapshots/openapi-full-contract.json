@@ -18525,6 +18525,150 @@
       ]
     },
     {
+      "Path": "/api/v{version}/meals/repeat-day",
+      "Operations": [
+        {
+          "Method": "post",
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/RepeatMealDayHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/RepeatMealDayHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/RepeatMealDayHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "403",
+            "409",
+            "413",
+            "500",
+            "503"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/RepeatedMealDayHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/RepeatedMealDayHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/RepeatedMealDayHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "/api/v{version}/meals/repeat-day/undo",
+      "Operations": [
+        {
+          "Method": "post",
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/UndoRepeatedMealDayHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/UndoRepeatedMealDayHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/UndoRepeatedMealDayHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "403",
+            "409",
+            "413",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/UndoneMealDayHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/UndoneMealDayHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/UndoneMealDayHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/meals/{id}",
       "Operations": [
         {
@@ -43770,6 +43914,94 @@
       ]
     },
     {
+      "Name": "RepeatMealDayHttpRequest",
+      "Properties": [
+        {
+          "Name": "items",
+          "Required": true,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/RepeatMealDayItemHttpRequest"
+        },
+        {
+          "Name": "sourceDate",
+          "Required": true,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "targetDate",
+          "Required": true,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "targetMeals",
+          "Required": true,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/RepeatMealDayVersionHttpRequest"
+        },
+        {
+          "Name": "timeZoneId",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "RepeatMealDayItemHttpRequest",
+      "Properties": [
+        {
+          "Name": "allowDuplicate",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "expectedRevision",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "mealId",
+          "Required": true,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
+        },
+        {
+          "Name": "servings",
+          "Required": true,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "RepeatMealDayVersionHttpRequest",
+      "Properties": [
+        {
+          "Name": "expectedRevision",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "mealId",
+          "Required": true,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
+        }
+      ]
+    },
+    {
       "Name": "RepeatMealHttpRequest",
       "Properties": [
         {
@@ -43793,6 +44025,31 @@
         },
         {
           "Name": "targetDate",
+          "Required": true,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "RepeatedMealDayHttpResponse",
+      "Properties": [
+        {
+          "Name": "count",
+          "Required": true,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "undoToken",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "undoUntilUtc",
           "Required": true,
           "Type": "string",
           "Format": "date-time",
@@ -45472,6 +45729,29 @@
           "Required": false,
           "Type": "boolean",
           "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "UndoRepeatedMealDayHttpRequest",
+      "Properties": [
+        {
+          "Name": "undoToken",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "UndoneMealDayHttpResponse",
+      "Properties": [
+        {
+          "Name": "count",
+          "Required": true,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
         }
       ]
     },

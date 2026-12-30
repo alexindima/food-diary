@@ -20,6 +20,7 @@ export class MealListHistoryDayComponent {
     public readonly favoriteLoadingIds = input.required<ReadonlySet<string>>();
     public readonly daySelected = output<Date>();
     public readonly dayAdd = output<Date>();
+    public readonly dayRepeated = output<Date>();
     public readonly mealRepeated = output<Meal>();
     public readonly mealOpened = output<Meal>();
     public readonly mealFavoriteToggle = output<Meal>();

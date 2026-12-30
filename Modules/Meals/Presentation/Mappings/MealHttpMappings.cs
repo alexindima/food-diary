@@ -1,9 +1,13 @@
 using FoodDiary.Modules.Meals.Application.Commands.CreateMeal;
 using FoodDiary.Modules.Meals.Application.Commands.DeleteMeal;
 using FoodDiary.Modules.Meals.Application.Commands.RepeatMeal;
+using FoodDiary.Modules.Meals.Application.Commands.RepeatMealDay;
+using FoodDiary.Modules.Meals.Application.Commands.UndoRepeatedMealDay;
 using FoodDiary.Modules.Meals.Application.Commands.UpdateMeal;
 using FoodDiary.Modules.Meals.Application.Common;
 using FoodDiary.Modules.Meals.Presentation.Requests;
+using FoodDiary.Modules.Meals.Presentation.Responses;
+using FoodDiary.Modules.Meals.Service.Contracts.Models;
 
 namespace FoodDiary.Modules.Meals.Presentation.Mappings;
 
@@ -104,6 +108,24 @@ public static class MealHttpMappings {
     extension(RepeatMealHttpRequest request) {
         public RepeatMealCommand ToRepeatCommand(Guid userId, Guid mealId) =>
                 new(userId, mealId, request.TargetDate, request.MealType, request.Servings, request.ExpectedRevision);
+    }
+
+    extension(RepeatMealDayHttpRequest request) {
+        public RepeatMealDayCommand ToCommand(Guid userId) =>
+            new(userId, request.SourceDate, request.TargetDate, request.TimeZoneId,
+                [.. request.Items.Select(item => item is null ? null! :
+                    new RepeatMealDayItem(item.MealId, item.ExpectedRevision, item.Servings, item.AllowDuplicate))],
+                [.. request.TargetMeals.Select(meal => meal is null ? null! :
+                    new RepeatMealDayVersion(meal.MealId, meal.ExpectedRevision))]);
+    }
+
+    extension(RepeatedMealDayModel response) {
+        public RepeatedMealDayHttpResponse ToHttpResponse() =>
+            new(response.UndoToken, response.UndoUntilUtc, response.Count);
+    }
+
+    extension(UndoRepeatedMealDayHttpRequest request) {
+        public UndoRepeatedMealDayCommand ToCommand(Guid userId) => new(userId, request.UndoToken);
     }
 
     private static List<MealAiSessionInput> ToAiSessionInputs(IReadOnlyList<MealAiSessionHttpRequest>? requests) =>

@@ -1,0 +1,26 @@
+@if (message(); as text) {
+    <div role="status" class="hint fd-row fd-gap-xs fd-align-center" [class.warning]="day.hasDuplicateSelected()">
+        <fd-ui-icon [name]="day.hasDuplicateSelected() ? 'warning_amber' : 'info_outline'" />
+        <span>{{ text | translate }}</span>
+    </div>
+}
+<div class="columns fd-grid fd-align-center">
+    <div class="fd-row fd-align-center fd-gap-xs">
+        <!-- fd-ui-checkbox only represents checked/unchecked. Bulk selection needs a native mixed state. -->
+        <input
+            #all
+            type="checkbox"
+            id="repeat-day-all"
+            [indeterminate]="day.mixed()"
+            [checked]="day.allSelected()"
+            [disabled]="!day.canToggleAll() || day.saving() || day.canRetry()"
+            (change)="selectAll(all)"
+        />
+        <label for="repeat-day-all">{{ 'MEAL_LIST.REPEAT_DAY.ALL' | translate }}</label>
+    </div>
+    <span>{{ 'MEAL_REPEAT.SERVINGS' | translate }}</span>
+    <span class="calories">{{ 'GENERAL.NUTRIENTS.CALORIES' | translate }}</span>
+</div>
+@for (meal of day.rows(); track meal.id) {
+    <fd-meal-repeat-day-item [item]="meal" />
+}

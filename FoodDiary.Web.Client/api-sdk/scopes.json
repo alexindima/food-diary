@@ -84,6 +84,8 @@
             "PATCH /api/v{version}/meals/planned/{id}": "patchMealsPlannedById",
             "DELETE /api/v{version}/meals/planned/{id}": "deleteMealsPlannedById",
             "POST /api/v{version}/meals": "postMeals",
+            "POST /api/v{version}/meals/repeat-day": "postMealsRepeatDay",
+            "POST /api/v{version}/meals/repeat-day/undo": "postMealsRepeatDayUndo",
             "GET /api/v{version}/meals/{id}": "getMealsById",
             "PATCH /api/v{version}/meals/{id}": "patchMealsById",
             "DELETE /api/v{version}/meals/{id}": "deleteMealsById",

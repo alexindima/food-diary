@@ -27,7 +27,7 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Meals | `Ai.Contracts` | `Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs:3` |
-| Meals | `Favorites.Contracts` | `Modules/Meals/Application/Common/MealReadSupport.cs:3` |
+| Meals | `Favorites.Contracts` | `Modules/Meals/Application/Commands/UndoRepeatedMealDay/UndoRepeatedMealDayCommandHandler.cs:4` |
 | Meals | `Favorites.Domain.Contracts` | `Modules/Meals/Application/Common/MealReadSupport.cs:4` |
 | Meals | `Images.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealValues.cs:2` |
 | Meals | `Images.Service.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:8` |
@@ -81,6 +81,8 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `POST /api/v{version:apiVersion}/meals`
 - `PATCH /api/v{version:apiVersion}/meals/{id:guid}`
 - `POST /api/v{version:apiVersion}/meals/{id:guid}/repeat`
+- `POST /api/v{version:apiVersion}/meals/repeat-day`
+- `POST /api/v{version:apiVersion}/meals/repeat-day/undo`
 - `DELETE /api/v{version:apiVersion}/meals/{id:guid}`
 
 ### PlannedMealsController
@@ -101,18 +103,19 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 61
+- Public contract files: 66
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 61
-- Interfaces: 16
-- DTO/read-model/projection types: 12
+- Public contract types: 66
+- Interfaces: 18
+- DTO/read-model/projection types: 13
 - Enums: 5
-- Exported repository-shaped contracts: 6
-- Contracts referencing domain entities: 5
+- Exported repository-shaped contracts: 7
+- Contracts referencing domain entities: 6
+- `IMealDayRepeatStore` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealDayRepeatStore.cs`
 - `IMealReadRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealReadRepository.cs`
 - `IMealRecognitionReceiptRepository` references `Meal`, `MealRecognitionReceipt` in `Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs`
 - `IMealWriteRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealWriteRepository.cs`
@@ -130,6 +133,8 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - `interface IMealAchievementEvaluationRequest`
 - `interface IMealActivityReadRepository`
 - `interface IMealDailyCalorieReadService`
+- `interface IMealDayRepeatStore`
+- `interface IMealDayUndoProtector`
 - `interface IMealItemDisplayReadService`
 - `interface IMealNutritionByDayReader`
 - `interface IMealNutritionStatisticsReadService`
@@ -146,15 +151,13 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - `record AnalysisMeal`
 - `record AnalysisNutrients`
 - `record GetMealsQuery`
-- `record IsMealRecognitionReservedQuery`
-- `record MealAiItemModel`
-- ... 31 more type(s)
+- ... 36 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 44 matching test files across 5 layers.
+Showing 30 of 45 matching test files across 5 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MealSnapshotConcurrencyTests.cs`
 - [application] `Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/CreateMealCommandValidatorTests.cs`
 - [domain] `Modules/Meals/tests/FoodDiary.Modules.Meals.Domain.Tests/CopiedMealNutritionTests.cs`

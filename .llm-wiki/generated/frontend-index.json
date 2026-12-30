@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3664,
-    "symbols": 1189,
+    "typescriptFiles": 3681,
+    "symbols": 1195,
     "routes": 124,
     "features": 48,
-    "specs": 1128,
+    "specs": 1131,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 743,
+      "Component": 747,
       "Directive": 25,
-      "Facade": 113,
+      "Facade": 114,
       "Other": 55,
       "Pipe": 8,
-      "Service": 244
+      "Service": 245
     }
   },
   "features": [
@@ -1210,6 +1210,12 @@
         "MealPhotoResultActionsComponent",
         "MealPhotoResultTableComponent",
         "MealPhotoUploadPanelComponent",
+        "MealRepeatDayChoicesComponent",
+        "MealRepeatDayDialogComponent",
+        "MealRepeatDayFacade",
+        "MealRepeatDayItemComponent",
+        "MealRepeatDayTotalsComponent",
+        "MealRepeatDayUndoService",
         "MealRepeatDialogComponent",
         "MealSatietyCardComponent",
         "MealService",
@@ -1256,6 +1262,7 @@
         "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-recipe-ownership.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-search-mutation.integration.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-edit-list/meal-photo-edit-list.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-nutrition-summary/meal-photo-nutrition-summary.spec.ts",
@@ -1278,6 +1285,8 @@
         "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-display-amount.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-serving-weight.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day-undo.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/meal-diary-behavior.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/meal-editor-route.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/container/meal-container.spec.ts",
@@ -6587,7 +6596,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "PlannedMealService",
@@ -6730,6 +6739,34 @@
       "line": 44
     },
     {
+      "name": "MealRepeatDayChoicesComponent",
+      "role": "Component",
+      "selector": "fd-meal-repeat-day-choices",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.ts",
+      "line": 15
+    },
+    {
+      "name": "MealRepeatDayDialogComponent",
+      "role": "Component",
+      "selector": "fd-meal-repeat-day-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.ts",
+      "line": 39
+    },
+    {
+      "name": "MealRepeatDayItemComponent",
+      "role": "Component",
+      "selector": "fd-meal-repeat-day-item",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.ts",
+      "line": 20
+    },
+    {
+      "name": "MealRepeatDayTotalsComponent",
+      "role": "Component",
+      "selector": "fd-meal-repeat-day-totals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.ts",
+      "line": 18
+    },
+    {
       "name": "MealRepeatDialogComponent",
       "role": "Component",
       "selector": "fd-meal-repeat-dialog",
@@ -6856,6 +6893,20 @@
       "line": 10
     },
     {
+      "name": "MealRepeatDayUndoService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day-undo.service.ts",
+      "line": 18
+    },
+    {
+      "name": "MealRepeatDayFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day.facade.ts",
+      "line": 46
+    },
+    {
       "name": "MealContainerComponent",
       "role": "Component",
       "selector": "fd-meal-container",
@@ -6951,7 +7002,7 @@
       "role": "Component",
       "selector": "fd-meal-list",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "line": 100
+      "line": 106
     },
     {
       "name": "MealAddComponent",
@@ -9604,7 +9655,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
-      "line": 179
+      "line": 199
     },
     {
       "name": "NotificationsSdk",
@@ -11046,8 +11097,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5935,
-      "russianProperties": 5935,
+      "englishProperties": 5978,
+      "russianProperties": 5978,
       "countsMatch": true
     },
     {

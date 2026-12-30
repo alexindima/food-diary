@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent,type FdUiDateRangeValue } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent, type FdUiDateRangeValue } from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonCardComponent } from '../../../../../../components/shared/skeleton-card/skeleton-card';
@@ -49,6 +49,7 @@ export class MealListHistoryComponent {
     public readonly mealAdd = output();
     public readonly daySelected = output<Date>();
     public readonly dayAdd = output<Date>();
+    public readonly dayRepeated = output<Date>();
     public readonly mealRepeated = output<Meal>();
     public readonly mealOpened = output<Meal>();
     public readonly mealFavoriteToggle = output<Meal>();

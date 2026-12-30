@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 755,
-    "componentsWithoutDirectSpecs": 300,
-    "inputs": 2594,
-    "outputs": 848,
-    "apiCalls": 384,
-    "templatesWithTranslations": 568,
-    "translationKeys": 3058,
-    "consumerEdges": 2149,
-    "consumedComponents": 537,
-    "unconsumedComponents": 217
+    "components": 759,
+    "componentsWithoutDirectSpecs": 303,
+    "inputs": 2598,
+    "outputs": 852,
+    "apiCalls": 386,
+    "templatesWithTranslations": 572,
+    "translationKeys": 3069,
+    "consumerEdges": 2161,
+    "consumedComponents": 540,
+    "unconsumedComponents": 218
   },
   "components": [
     {
@@ -14582,6 +14582,11 @@
           "required": false
         },
         {
+          "name": "isToday",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "errorKey",
           "type": "string | null",
           "required": true
@@ -14655,6 +14660,10 @@
           "type": "Date"
         },
         {
+          "name": "dayRepeated",
+          "type": "Date | undefined"
+        },
+        {
           "name": "sortToggle",
           "type": ""
         },
@@ -14723,6 +14732,11 @@
           "name": "favoriteLoadingIds",
           "type": "ReadonlySet<string>",
           "required": true
+        },
+        {
+          "name": "isToday",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
@@ -14732,6 +14746,10 @@
         },
         {
           "name": "sortToggle",
+          "type": ""
+        },
+        {
+          "name": "dayRepeated",
           "type": ""
         },
         {
@@ -14887,6 +14905,10 @@
           "type": "Date"
         },
         {
+          "name": "dayRepeated",
+          "type": "Date"
+        },
+        {
           "name": "mealRepeated",
           "type": "Meal"
         },
@@ -14934,6 +14956,10 @@
         },
         {
           "name": "dayAdd",
+          "type": "Date"
+        },
+        {
+          "name": "dayRepeated",
           "type": "Date"
         },
         {
@@ -15425,6 +15451,70 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-upload-panel/meal-photo-upload-panel.spec.ts"
+    },
+    {
+      "class": "MealRepeatDayChoicesComponent",
+      "selector": "fd-meal-repeat-day-choices",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealRepeatDayDialogComponent",
+      "selector": "fd-meal-repeat-day-dialog",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.spec.ts"
+    },
+    {
+      "class": "MealRepeatDayItemComponent",
+      "selector": "fd-meal-repeat-day-item",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "MealRepeatDayRow",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealRepeatDayTotalsComponent",
+      "selector": "fd-meal-repeat-day-totals",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.scss"
+      ],
+      "inputs": [
+        {
+          "name": "summary",
+          "type": "MealRepeatDaySummary",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "MealRepeatDialogComponent",
@@ -29123,7 +29213,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 28,
+      "line": 29,
       "publicMethod": "query",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29135,7 +29225,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/overview",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 40,
+      "line": 41,
       "publicMethod": "queryOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29147,7 +29237,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 71,
+      "line": 72,
       "publicMethod": "getById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29159,7 +29249,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 80,
+      "line": 81,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29171,7 +29261,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 96,
+      "line": 97,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29183,7 +29273,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 108,
+      "line": 109,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29195,11 +29285,35 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}/repeat",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 120,
+      "line": 121,
       "publicMethod": "repeat",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
       "resolvedUrlExpression": "/api/v{version}/meals/{id}/repeat"
+    },
+    {
+      "feature": "meals",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/meals/repeat-day",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
+      "line": 141,
+      "publicMethod": "repeatDay",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.meals",
+      "resolvedUrlExpression": "/api/v{version}/meals/repeat-day"
+    },
+    {
+      "feature": "meals",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/meals/repeat-day/undo",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
+      "line": 151,
+      "publicMethod": "undoRepeatedDay",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.meals",
+      "resolvedUrlExpression": "/api/v{version}/meals/repeat-day/undo"
     },
     {
       "feature": "meals",
@@ -35105,6 +35219,52 @@
     },
     {
       "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.html",
+      "keys": [
+        "GENERAL.NUTRIENTS.CALORIES",
+        "MEAL_LIST.REPEAT_DAY.ALL",
+        "MEAL_REPEAT.SERVINGS"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "keys": [
+        "COMMON.CANCEL",
+        "COMMON.LOADING",
+        "MEAL_LIST.REPEAT_DAY.EMPTY",
+        "MEAL_LIST.REPEAT_DAY.FROM",
+        "MEAL_LIST.REPEAT_DAY.NO_SELECTION",
+        "MEAL_LIST.REPEAT_DAY.RETRY",
+        "MEAL_LIST.REPEAT_DAY.TITLE",
+        "MEAL_LIST.REPEAT_DAY.TO"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.html",
+      "keys": [
+        "GENERAL.UNITS.KCAL",
+        "MEAL_LIST.REPEAT_DAY.MANUAL",
+        "MEAL_REPEAT.DECREASE",
+        "MEAL_REPEAT.INCREASE",
+        "MEAL_REPEAT.SERVINGS"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "MEAL_LIST.OF",
+        "MEAL_LIST.REPEAT_DAY.ADDED",
+        "MEAL_LIST.REPEAT_DAY.NEXT",
+        "MEAL_LIST.REPEAT_DAY.UNKNOWN"
+      ]
+    },
+    {
+      "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
       "keys": [
         "COMMON.CANCEL",
@@ -35252,7 +35412,8 @@
       "keys": [
         "MEAL_LIST.EMPTY_DAY",
         "MEAL_LIST.EMPTY_HINT",
-        "MEAL_LIST.MEALS"
+        "MEAL_LIST.MEALS",
+        "MEAL_LIST.REPEAT_DAY.TITLE"
       ]
     },
     {
@@ -35263,7 +35424,8 @@
         "MEAL_LIST.FULL_DAY",
         "MEAL_LIST.KCAL",
         "MEAL_LIST.MATCHES",
-        "MEAL_LIST.OPEN_DAY"
+        "MEAL_LIST.OPEN_DAY",
+        "MEAL_LIST.REPEAT_DAY.TITLE"
       ]
     },
     {
@@ -47790,6 +47952,47 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaControls",
+        "ariaExpanded",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "icon",
+        "iconSize",
+        "size",
+        "stretchContent",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -47923,7 +48126,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.html",
-      "occurrences": 2,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "fill",
@@ -47941,7 +48144,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
         "fill",
         "icon",
@@ -52122,6 +52325,21 @@
       "component": "FdUiCheckboxComponent",
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "disabled"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "nutrition-assistant",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-shopping.html",
       "occurrences": 1,
@@ -52651,6 +52869,24 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
       "occurrences": 1,
       "inputsUsed": [
+        "label",
+        "todayLabel",
+        "value",
+        "yesterdayLabel"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiDateInputComponent",
+      "selector": "fd-ui-date-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "disabled",
         "label",
         "todayLabel",
         "value",
@@ -54008,6 +54244,20 @@
       "inputsUsed": [
         "disableClose",
         "dismissible",
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogShellComponent",
+      "selector": "fd-ui-dialog-shell",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disableClose",
         "size",
         "title"
       ],
@@ -56539,6 +56789,42 @@
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
       "occurrences": 3,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.html",
+      "occurrences": 2,
       "inputsUsed": [
         "name"
       ],
@@ -65204,6 +65490,7 @@
         "history",
         "isLoading",
         "isPlannedOpen",
+        "isToday",
         "onlyDateFilter",
         "plannedGroups",
         "timeZoneId",
@@ -65212,6 +65499,7 @@
       ],
       "outputsHandled": [
         "dayAdd",
+        "dayRepeated",
         "daySelected",
         "filtersReset",
         "mealAdd",
@@ -65237,9 +65525,11 @@
         "entries",
         "favoriteLoadingIds",
         "isLoading",
+        "isToday",
         "timeZoneId"
       ],
       "outputsHandled": [
+        "dayRepeated",
         "mealFavoriteToggle",
         "mealOpened",
         "mealRepeated",
@@ -65265,6 +65555,7 @@
       ],
       "outputsHandled": [
         "dayAdd",
+        "dayRepeated",
         "daySelected",
         "filtersReset",
         "mealAdd",
@@ -65287,6 +65578,7 @@
       ],
       "outputsHandled": [
         "dayAdd",
+        "dayRepeated",
         "daySelected",
         "mealFavoriteToggle",
         "mealOpened",
@@ -65596,6 +65888,40 @@
       "occurrences": 1,
       "inputsUsed": [
         "startWithShopping"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealRepeatDayChoicesComponent",
+      "selector": "fd-meal-repeat-day-choices",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealRepeatDayItemComponent",
+      "selector": "fd-meal-repeat-day-item",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "item"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealRepeatDayTotalsComponent",
+      "selector": "fd-meal-repeat-day-totals",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "summary"
       ],
       "outputsHandled": []
     },
@@ -69663,6 +69989,20 @@
         "borderRadius",
         "height",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
       ],
       "outputsHandled": []
     },

@@ -1,5 +1,3 @@
-using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
-using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Application.Mappings;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
@@ -51,18 +49,13 @@ public sealed class RepeatMealCommandHandler(
         }
 
         RepeatMealValues values = valuesResult.Value;
-        var newMeal = Meal.Create(values.UserId, command.TargetDate, values.MealType);
-        CopyItems(values.SourceMeal, newMeal, command.Servings);
-        if (!TryCopyAiSessions(values.SourceMeal, newMeal, command.Servings)) {
-            return Result.Failure<MealModel>(Errors.Validation.Invalid(nameof(command.Servings), "Invalid scaled AI item."));
+        Result<Meal> copy = await MealRepeater.CreateAsync(
+            values.SourceMeal, command.TargetDate, values.MealType, command.Servings, mealNutritionService, cancellationToken);
+        if (copy.IsFailure) {
+            return Result.Failure<MealModel>(copy.Error);
         }
 
-        Result nutritionResult = await MealNutritionApplier.ApplyAsync(
-            newMeal, values.UserId, mealNutritionService, ScaleNutrition(values.SourceMeal, command.Servings), cancellationToken);
-        if (nutritionResult.IsFailure) {
-            return Result.Failure<MealModel>(nutritionResult.Error);
-        }
-
+        Meal newMeal = copy.Value;
         await mealWriteRepository.AddAsync(newMeal, cancellationToken);
         await achievementEvaluationOutbox.EnqueueAsync(values.UserId, cancellationToken);
         MealProjectionReadModel projection = await mealWriteRepository.ProjectStagedAsync(newMeal, cancellationToken);
@@ -89,7 +82,7 @@ public sealed class RepeatMealCommandHandler(
             return RequiredIdParser.ToFailure<RepeatMealValues, MealId>(sourceMealIdResult);
         }
 
-        if (command.Servings is not (>= 0.25 and <= 5) || command.Servings % 0.25 != 0) {
+        if (!MealRepeater.IsValidServings(command.Servings)) {
             return Result.Failure<RepeatMealValues>(Errors.Validation.Invalid(
                 nameof(command.Servings), "Servings must be between 0.25 and 5 in increments of 0.25."));
         }
@@ -105,15 +98,6 @@ public sealed class RepeatMealCommandHandler(
             return Result.Failure<RepeatMealValues>(MealErrors.Changed());
         }
 
-        if (sourceMeal.Items.Any(item => item.Amount * command.Servings is not (> 0 and <= 1_000_000))) {
-            return Result.Failure<RepeatMealValues>(Errors.Validation.Invalid(nameof(command.Servings), "Invalid scaled item amount."));
-        }
-
-        if (sourceMeal.Items.Count == 0 && sourceMeal.AiSessions.Count > 0 &&
-            !sourceMeal.AiSessions.Any(session => session.Items.Any(item => MealContents.CountsAsFood(item.Resolution)))) {
-            return Result.Failure<RepeatMealValues>(Errors.Validation.Required("Items"));
-        }
-
         Result<MealType?> mealTypeResult = EnumValueParser.ParseOptional<MealType>(
             command.MealType ?? sourceMeal.MealType?.ToString(),
             "MealType",
@@ -122,52 +106,4 @@ public sealed class RepeatMealCommandHandler(
             ? Result.Failure<RepeatMealValues>(mealTypeResult.Error)
             : Result.Success(new RepeatMealValues(userId, sourceMeal, mealTypeResult.Value));
     }
-
-    private static void CopyItems(Meal sourceMeal, Meal newMeal, double servings) {
-        foreach (MealItem item in sourceMeal.Items) {
-            MealItem? copiedItem = null;
-            if (item.ProductId.HasValue) {
-                copiedItem = newMeal.AddProduct(item.ProductId.Value, ProductUnitQuantity.FromUnits(item.Amount * servings));
-            } else if (item.RecipeId.HasValue) {
-                copiedItem = newMeal.AddRecipe(item.RecipeId.Value, RecipeServingQuantity.FromServings(item.Amount * servings));
-            }
-
-            copiedItem?.CopySourceAndSnapshotFrom(item);
-            copiedItem?.ApplySource(sourceAiItemId: null, item.Origin);
-        }
-    }
-
-    private static bool TryCopyAiSessions(Meal sourceMeal, Meal newMeal, double servings) {
-        foreach (MealAiSession session in sourceMeal.AiSessions) {
-            List<MealAiItemData> items = [];
-            foreach (MealAiItem item in session.Items.Where(item => MealContents.CountsAsFood(item.Resolution))) {
-                if (!MealAiItemData.TryCreate(
-                    item.NameEn, item.NameLocal, item.Amount * servings, item.Unit,
-                    item.Calories * servings, item.Proteins * servings, item.Fats * servings,
-                    item.Carbs * servings, item.Fiber * servings, item.Alcohol * servings,
-                    item.Confidence, item.Resolution, out MealAiItemData? scaled, out _) || scaled is null) {
-                    return false;
-                }
-
-                items.Add(scaled);
-            }
-
-            if (items.Count > 0) {
-                newMeal.AddAiSession(imageAssetId: null, session.Source, newMeal.Date, notes: null, items);
-            }
-        }
-
-        return true;
-    }
-
-    private static MealNutritionInput ScaleNutrition(Meal source, double servings) => source.IsNutritionAutoCalculated
-        ? MealNutritionInput.Automatic
-        : new MealNutritionInput(
-            IsNutritionAutoCalculated: false,
-            source.ManualCalories * servings,
-            source.ManualProteins * servings,
-            source.ManualFats * servings,
-            source.ManualCarbs * servings,
-            source.ManualFiber * servings,
-            source.ManualAlcohol * servings);
 }

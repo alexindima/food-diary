@@ -1,5 +1,15 @@
 @use 'meal-list-section';
 
+.day-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+}
+
+.day-actions [hidden] {
+    display: none;
+}
+
 .quick {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

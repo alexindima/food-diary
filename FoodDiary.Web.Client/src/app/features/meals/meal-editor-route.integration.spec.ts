@@ -1,4 +1,4 @@
-import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, type HttpInterceptorFn, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -12,6 +12,7 @@ import { assert, beforeEach, describe, expect, it, type Mock, type MockInstance,
 
 import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
+import { MealCardComponent } from '../../components/shared/meal-card/meal-card';
 import { AuthService } from '../../services/auth.service';
 import { RecipeLookupService } from '../../shared/api/recipe-lookup.service';
 import { UserService } from '../../shared/api/user.service';
@@ -78,6 +79,9 @@ type MealEditorApi = {
     [Method in 'getById' | 'queryOverview' | 'create' | 'update']: Mock<MealService[Method]>;
 };
 
+const noActiveMealPlan: HttpInterceptorFn = (request, next) =>
+    request.method === 'GET' && request.url.endsWith('/meal-plans/active') ? of(new HttpResponse({ body: null })) : next(request);
+
 function setupEditorRoutes({
     consentGranted = true,
     premium = false,
@@ -108,7 +112,7 @@ function setupEditorRoutes({
                 withComponentInputBinding(),
             ),
             provideTranslateTesting(),
-            provideHttpClient(),
+            provideHttpClient(withInterceptors([noActiveMealPlan])),
             provideHttpClientTesting(),
             {
                 provide: FoodDiaryTranslationLoader,
@@ -491,14 +495,16 @@ describe('Returning to the meal diary after saving a meal', () => {
 
         expect(api.queryOverview).toHaveBeenCalledTimes(2);
         expect(retryingOverview.observed).toBe(true);
-        expect(diary.querySelector('fd-skeleton-card')).not.toBeNull();
+        expect(diary.querySelector('fd-meal-list-day fd-page-skeleton [aria-busy="true"]')).toBeInstanceOf(HTMLElement);
         expect(diary.querySelector('fd-error-state')).toBeNull();
 
         retryingOverview.next({ ...DIARY, allMeals: { ...DIARY.allMeals, data: [saved], totalItems: 1 } });
         retryingOverview.complete();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(diary.querySelector('fd-meal-card')?.textContent).toContain(note);
+            const card = harness.fixture.debugElement.query(By.directive(MealCardComponent));
+            expect(card.injector.get(MealCardComponent).meal()).toMatchObject({ id: MEAL_ID, comment: note });
+            expect(diary.querySelector('fd-meal-card')?.textContent).toContain('Green apple');
         });
         expect(api.update).toHaveBeenCalledTimes(1);
         expect(api.create).not.toHaveBeenCalled();

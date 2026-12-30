@@ -38,6 +38,9 @@
             <fd-ui-button size="sm" variant="secondary" fill="text" icon="add" (click)="dayAdd.emit(day.date)">{{
                 'MEAL_LIST.ADD' | translate
             }}</fd-ui-button>
+            <fd-ui-button size="sm" fill="text" icon="content_copy" (click)="dayRepeated.emit(day.date)">{{
+                'MEAL_LIST.REPEAT_DAY.TITLE' | translate
+            }}</fd-ui-button>
         </div>
     }
 </fd-ui-card>

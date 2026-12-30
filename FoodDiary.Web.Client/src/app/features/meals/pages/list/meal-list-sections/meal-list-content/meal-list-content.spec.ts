@@ -31,6 +31,8 @@ describe('MealListContentComponent diary modes', () => {
         const add = vi.fn();
         const sort = vi.fn();
         const repeat = vi.fn();
+        const repeatDay = vi.fn();
+        component.dayRepeated.subscribe(repeatDay);
         const open = vi.fn();
         component.mealTypeAdd.subscribe(add);
         component.sortToggle.subscribe(sort);
@@ -47,6 +49,8 @@ describe('MealListContentComponent diary modes', () => {
         expect(add.mock.calls).toEqual(types.map(type => [type]));
         requiredItem(host.querySelectorAll<HTMLButtonElement>('.head button'), 0).click();
         expect(sort).toHaveBeenCalledOnce();
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.head button'), 1).click();
+        expect(repeatDay).toHaveBeenCalledWith(undefined);
         requiredItem(host.querySelectorAll<HTMLButtonElement>('.repeat button'), 0).click();
         expect(repeat).toHaveBeenCalledWith(meal);
         expect(open).not.toHaveBeenCalled();
@@ -60,6 +64,8 @@ describe('MealListContentComponent diary modes', () => {
         const add = vi.fn();
         component.daySelected.subscribe(selected);
         component.dayAdd.subscribe(add);
+        const repeatDay = vi.fn();
+        component.dayRepeated.subscribe(repeatDay);
         fixture.componentRef.setInput('dateRange', { start: new Date('2026-05-10T00:00:00'), end: new Date('2026-05-16T00:00:00') });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
@@ -75,6 +81,8 @@ describe('MealListContentComponent diary modes', () => {
         const actions = host.querySelectorAll<HTMLButtonElement>('.footer button');
         requiredItem(actions, 0).click();
         requiredItem(actions, 1).click();
+        requiredItem(actions, 2).click();
+        expect(repeatDay).toHaveBeenCalledWith(group.date);
         expect(selected).toHaveBeenCalledWith(group.date);
         expect(add).toHaveBeenCalledWith(group.date);
     });

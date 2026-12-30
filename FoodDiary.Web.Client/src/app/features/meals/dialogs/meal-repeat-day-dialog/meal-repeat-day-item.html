@@ -1,0 +1,79 @@
+@let meal = item();
+@let type = meal.typeKey | translate;
+@let name = `${type} ${meal.time}, ${meal.description}`;
+@let state = status();
+<div class="row fd-grid fd-align-center" [class.skipped]="!meal.selected">
+    <div class="meal fd-row fd-align-center">
+        <fd-ui-checkbox [checked]="meal.selected" [disabled]="day.saving() || day.canRetry()" (checkedChange)="day.toggle(meal.id)">
+            <span class="fd-visually-hidden-focusable">{{ name }} {{ state ? (state.key | translate: { type }) : '' }}</span>
+        </fd-ui-checkbox>
+        <fd-ui-button
+            class="details"
+            variant="secondary"
+            fill="text"
+            [stretchContent]="true"
+            [fullWidth]="true"
+            [ariaExpanded]="expanded()"
+            [ariaControls]="detailsId()"
+            [disabled]="!meal.parts.length"
+            [disabledReason]="'MEAL_LIST.REPEAT_DAY.MANUAL' | translate"
+            (click)="toggleDetails()"
+        >
+            <span class="caption fd-row fd-align-center">
+                <img alt="" width="48" height="48" [src]="image()" (error)="image.set(meal.placeholder)" />
+                <span class="description fd-stack fd-gap-xxs">
+                    <span class="title fd-row fd-align-center fd-wrap fd-gap-xxs">
+                        <strong>{{ type }}</strong>
+                        <span class="fd-row fd-align-center fd-gap-xxs">
+                            {{ meal.time }}
+                            <fd-ui-icon [hidden]="!meal.parts.length" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+                        </span>
+                    </span>
+                    <span class="dish">{{ meal.description }}</span>
+                    @if (state) {
+                        <span [class]="`fd-row fd-align-center fd-gap-xxs ${state.tone}`">
+                            <fd-ui-icon [name]="state.icon" />{{ state.key | translate: { type } }}
+                        </span>
+                    }
+                </span>
+            </span>
+        </fd-ui-button>
+    </div>
+    <div
+        class="step fd-row fd-align-center fd-justify-between"
+        role="group"
+        [attr.aria-label]="`${('MEAL_REPEAT.SERVINGS' | translate)}, ${name}`"
+    >
+        <fd-ui-button
+            icon="remove"
+            iconSize="sm"
+            size="sm"
+            fill="text"
+            [disabled]="decreaseDisabled()"
+            [disabledReason]="(locked() ? reason() : 'MEAL_REPEAT.MIN') | translate"
+            [ariaLabel]="`${('MEAL_REPEAT.DECREASE' | translate)}, ${name}`"
+            (click)="day.changeServings(meal.id, -1)"
+        />
+        <output>{{ meal.servings | localizedNumber: language() : 0 : 2 }}</output>
+        <fd-ui-button
+            icon="add"
+            iconSize="sm"
+            size="sm"
+            fill="text"
+            [disabled]="increaseDisabled()"
+            [disabledReason]="(locked() ? reason() : 'MEAL_REPEAT.MAX') | translate"
+            [ariaLabel]="`${('MEAL_REPEAT.INCREASE' | translate)}, ${name}`"
+            (click)="day.changeServings(meal.id, 1)"
+        />
+    </div>
+    <span class="energy"
+        >{{ (meal.calories | localizedNumber: language()) || '—' }} <small>{{ 'GENERAL.UNITS.KCAL' | translate }}</small></span
+    >
+</div>
+<ul [id]="detailsId()" [hidden]="!expanded()">
+    @for (part of meal.parts; track $index) {
+        <li class="fd-row fd-gap-xs fd-justify-between">
+            <span>{{ part.name }}</span><strong>{{ part.amount | localizedNumber: language() : 0 : 2 }} {{ part.unit }}</strong>
+        </li>
+    }
+</ul>

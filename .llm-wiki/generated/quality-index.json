@@ -5,11 +5,11 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8576,
+    "productionFiles": 8611,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1171,
-    "criticalSymbolsWithTestReferences": 1102,
+    "criticalSymbols": 1173,
+    "criticalSymbolsWithTestReferences": 1104,
     "criticalSymbolsWithoutTestReferences": 69,
     "debtMarkers": 14
   },
@@ -63,6 +63,14 @@
       "structuralRiskScore": 363.72
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
+      "nonBlankLines": 1714,
+      "decisionPoints": 215,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 356.78
+    },
+    {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/api/admin-users.service.ts",
       "nonBlankLines": 1729,
       "decisionPoints": 208,
@@ -77,14 +85,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 340.56
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
-      "nonBlankLines": 1544,
-      "decisionPoints": 192,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 318.88
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/push-notification.service.ts",
@@ -527,6 +527,14 @@
       "structuralRiskScore": 149.36
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
+      "nonBlankLines": 763,
+      "decisionPoints": 89,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 148.76
+    },
+    {
       "path": "Modules/Recipes/Domain/Entities/Recipe.cs",
       "nonBlankLines": 622,
       "decisionPoints": 90,
@@ -573,14 +581,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 143.18
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "nonBlankLines": 721,
-      "decisionPoints": 85,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 141.92
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiEvals.ps1",
@@ -16082,11 +16082,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "nonBlankLines": 129,
+      "nonBlankLines": 149,
       "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.08
+      "structuralRiskScore": 22.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
@@ -16393,6 +16393,38 @@
       "structuralRiskScore": 7
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.ts",
+      "nonBlankLines": 31,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.12
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.ts",
+      "nonBlankLines": 76,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.02
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.ts",
+      "nonBlankLines": 48,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.46
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.ts",
+      "nonBlankLines": 50,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 8.5
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.ts",
       "nonBlankLines": 126,
       "decisionPoints": 12,
@@ -16633,6 +16665,38 @@
       "structuralRiskScore": 48.7
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day-undo.service.ts",
+      "nonBlankLines": 57,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.14
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day.facade.ts",
+      "nonBlankLines": 221,
+      "decisionPoints": 39,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 62.92
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day.preview.ts",
+      "nonBlankLines": 100,
+      "decisionPoints": 18,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 29
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day.types.ts",
+      "nonBlankLines": 48,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.96
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/meals/meals.routes.ts",
       "nonBlankLines": 33,
       "decisionPoints": 0,
@@ -16698,35 +16762,35 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.ts",
-      "nonBlankLines": 47,
+      "nonBlankLines": 49,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.94
+      "structuralRiskScore": 0.98
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.ts",
-      "nonBlankLines": 36,
+      "nonBlankLines": 38,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.72
+      "structuralRiskScore": 0.76
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.ts",
-      "nonBlankLines": 29,
+      "nonBlankLines": 30,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.08
+      "structuralRiskScore": 2.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.ts",
-      "nonBlankLines": 71,
+      "nonBlankLines": 72,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.42
+      "structuralRiskScore": 10.44
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-rows.ts",
@@ -16762,11 +16826,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "nonBlankLines": 721,
-      "decisionPoints": 85,
+      "nonBlankLines": 763,
+      "decisionPoints": 89,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 141.92
+      "structuralRiskScore": 148.76
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-add/meal-add.ts",
@@ -21482,11 +21546,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
-      "nonBlankLines": 1544,
-      "decisionPoints": 192,
+      "nonBlankLines": 1714,
+      "decisionPoints": 215,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 318.88
+      "structuralRiskScore": 356.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/notifications.service.ts",
@@ -23066,11 +23130,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/models.ts",
-      "nonBlankLines": 354,
+      "nonBlankLines": 360,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.58
+      "structuralRiskScore": 8.7
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/new-shopping-list-item-http-request.ts",
@@ -23553,12 +23617,44 @@
       "structuralRiskScore": 0.24
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/repeat-meal-day-http-request.ts",
+      "nonBlankLines": 18,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.36
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/repeat-meal-day-item-http-request.ts",
+      "nonBlankLines": 15,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.3
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/repeat-meal-day-version-http-request.ts",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/repeat-meal-http-request.ts",
       "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.3
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/repeated-meal-day-http-response.ts",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.28
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/request-cycle-export-code-http-request.ts",
@@ -23935,6 +24031,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.26
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/undo-repeated-meal-day-http-request.ts",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/undone-meal-day-http-response.ts",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/unread-count-http-response.ts",
@@ -51409,6 +51521,22 @@
       "structuralRiskScore": 0.36
     },
     {
+      "path": "Modules/Meals/Application.Abstractions/Common/IMealDayRepeatStore.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "Modules/Meals/Application.Abstractions/Common/IMealDayUndoProtector.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "Modules/Meals/Application.Abstractions/Common/IMealNutritionByDayReader.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -51487,6 +51615,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/Meals/Application.Abstractions/Common/MealDayUndoEntry.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/Meals/Application.Abstractions/Common/MealDayUndoReceipt.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Meals/Application.Abstractions/Common/MealErrors.cs",
@@ -51706,11 +51850,11 @@
     },
     {
       "path": "Modules/Meals/Application/Commands/RepeatMeal/RepeatMealCommandHandler.cs",
-      "nonBlankLines": 150,
-      "decisionPoints": 23,
+      "nonBlankLines": 96,
+      "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.5
+      "structuralRiskScore": 17.42
     },
     {
       "path": "Modules/Meals/Application/Commands/RepeatMeal/RepeatMealCommandValidator.cs",
@@ -51719,6 +51863,46 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 3.8
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/MealComposition.cs",
+      "nonBlankLines": 32,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.14
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayCommand.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.3
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayCommandHandler.cs",
+      "nonBlankLines": 109,
+      "decisionPoints": 38,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 61.18
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayItem.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayVersion.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Meals/Application/Commands/UndoRecognizedMeal/UndoRecognizedMealCommand.cs",
@@ -51735,6 +51919,22 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 22.6
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/UndoRepeatedMealDay/UndoRepeatedMealDayCommand.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/Meals/Application/Commands/UndoRepeatedMealDay/UndoRepeatedMealDayCommandHandler.cs",
+      "nonBlankLines": 52,
+      "decisionPoints": 16,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 27.04
     },
     {
       "path": "Modules/Meals/Application/Commands/UpdateMeal/UpdateMealApplier.cs",
@@ -52209,6 +52409,14 @@
       "structuralRiskScore": 0.16
     },
     {
+      "path": "Modules/Meals/Application/Services/MealRepeater.cs",
+      "nonBlankLines": 72,
+      "decisionPoints": 14,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 22.44
+    },
+    {
       "path": "Modules/Meals/Application/Services/PlannedMealTime.cs",
       "nonBlankLines": 17,
       "decisionPoints": 2,
@@ -52618,11 +52826,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/MealsModuleRegistration.cs",
-      "nonBlankLines": 54,
+      "nonBlankLines": 59,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.58
+      "structuralRiskScore": 2.68
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/AnalysisMealReader.cs",
@@ -52649,12 +52857,28 @@
       "structuralRiskScore": 0.26
     },
     {
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDayRepeatStore.cs",
+      "nonBlankLines": 52,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 7.04
+    },
+    {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDaySummaryProjection.cs",
       "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDayUndoProtector.cs",
+      "nonBlankLines": 19,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.88
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionByDayReader.cs",
@@ -52810,11 +53034,11 @@
     },
     {
       "path": "Modules/Meals/Presentation/Controllers/MealsController.cs",
-      "nonBlankLines": 79,
+      "nonBlankLines": 100,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.58
+      "structuralRiskScore": 4
     },
     {
       "path": "Modules/Meals/Presentation/Controllers/PlannedMealsController.cs",
@@ -52834,11 +53058,11 @@
     },
     {
       "path": "Modules/Meals/Presentation/Mappings/MealHttpMappings.cs",
-      "nonBlankLines": 103,
+      "nonBlankLines": 122,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.56
+      "structuralRiskScore": 6.94
     },
     {
       "path": "Modules/Meals/Presentation/Mappings/MealHttpQueryMappings.cs",
@@ -52969,12 +53193,44 @@
       "structuralRiskScore": 0.22
     },
     {
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealDayHttpRequest.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
+    },
+    {
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealDayItemHttpRequest.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealDayVersionHttpRequest.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
       "path": "Modules/Meals/Presentation/Requests/RepeatMealHttpRequest.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/Meals/Presentation/Requests/UndoRepeatedMealDayHttpRequest.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
     },
     {
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
@@ -53049,6 +53305,22 @@
       "structuralRiskScore": 0.04
     },
     {
+      "path": "Modules/Meals/Presentation/Responses/RepeatedMealDayHttpResponse.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Meals/Presentation/Responses/UndoneMealDayHttpResponse.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
       "path": "Modules/Meals/Service.Contracts/Models/MealAiItemModel.cs",
       "nonBlankLines": 18,
       "decisionPoints": 0,
@@ -53087,6 +53359,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 10.5
+    },
+    {
+      "path": "Modules/Meals/Service.Contracts/Models/RepeatedMealDayModel.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Meals/Service.Contracts/Queries/GetMeals/GetMealsQuery.cs",
@@ -71825,12 +72105,24 @@
       "name": "RepeatMealCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/RepeatMeal/RepeatMealCommandHandler.cs",
-      "line": 24,
+      "line": 22,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
         "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.RepeatAndDeleteCommandTests.cs",
         "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "RepeatMealDayCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayCommandHandler.cs",
+      "line": 18,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/RepeatMealDayTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -72610,6 +72902,18 @@
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/UndoRecognizedMealTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "UndoRepeatedMealDayCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/UndoRepeatedMealDay/UndoRepeatedMealDayCommandHandler.cs",
+      "line": 14,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/RepeatMealDayTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []

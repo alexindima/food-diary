@@ -57,6 +57,7 @@
 }
 
 .footer {
+    flex-wrap: wrap;
     border-top: var(--fd-border-default);
     padding-top: var(--fd-space-xs);
 }
@@ -72,5 +73,10 @@
     .footer {
         gap: var(--fd-space-xxs);
         --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-font-size: var(--fd-text-helper-size);
+    }
+    .footer fd-ui-button:last-child {
+        flex: 1 0 auto;
+        text-align: end;
     }
 }

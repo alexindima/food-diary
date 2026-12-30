@@ -1,0 +1,39 @@
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@let current = total();
+<div class="sum fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs">
+    <div class="added fd-row fd-align-center fd-gap-xs">
+        {{ 'MEAL_LIST.REPEAT_DAY.ADDED' | translate }}
+        <strong>{{ (summary().calories | localizedNumber: language()) || '—' }} {{ kcal }}</strong>
+    </div>
+    <div class="nutrients fd-row fd-wrap fd-justify-between fd-gap-xs">
+        @for (item of nutrients(); track item.key) {
+            <span>
+                <span class="fd-visually-hidden-focusable">{{ `GENERAL.NUTRIENTS.${item.key}` | translate }}</span>
+                <b aria-hidden="true" [class]="item.tone">{{ `MEAL_LIST.${item.short}` | translate }}</b>
+                {{ (item.value | localizedNumber: language() : 0 : 1) || '—' }} {{ 'GENERAL.UNITS.G' | translate }}
+            </span>
+        }
+    </div>
+</div>
+@if (progress(); as bar) {
+    <div class="meter fd-row" aria-hidden="true">
+        <span class="prior" [style.width.%]="bar.prior"></span>
+        <span class="addition" [style.width.%]="bar.added"></span>
+        <span class="excess" [style.width.%]="bar.over"></span>
+    </div>
+    <div class="balance fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xxs">
+        <span>
+            <span class="prefix">{{ 'MEAL_LIST.REPEAT_DAY.NEXT' | translate }} </span>
+            {{ current | localizedNumber: language() }} {{ 'MEAL_LIST.OF' | translate }} {{ bar.goal | localizedNumber: language() }}
+            {{ kcal }}
+        </span>
+        <b [class.over]="bar.delta < 0"
+            >{{ bar.label | translate }}
+            <span [hidden]="bar.delta === 0">{{ bar.remaining | localizedNumber: language() }} {{ kcal }}</span></b
+        >
+    </div>
+} @else if (current !== null) {
+    <span>{{ 'MEAL_LIST.REPEAT_DAY.NEXT' | translate }} {{ current | localizedNumber: language() }} {{ kcal }}</span>
+} @else {
+    <span>{{ 'MEAL_LIST.REPEAT_DAY.UNKNOWN' | translate }}</span>
+}

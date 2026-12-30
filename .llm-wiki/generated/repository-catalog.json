@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 127,
-    "endpoints": 443,
+    "endpoints": 445,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -9161,6 +9161,10 @@
           "Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj"
         ],
         "packageReferences": [
+          {
+            "name": "Microsoft.AspNetCore.DataProtection",
+            "version": null
+          },
           {
             "name": "Microsoft.EntityFrameworkCore",
             "version": null
@@ -18590,9 +18594,19 @@
             "line": 68
           },
           {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/repeat-day",
+            "line": 81
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/repeat-day/undo",
+            "line": 94
+          },
+          {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
-            "line": 81
+            "line": 104
           }
         ]
       },

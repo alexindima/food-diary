@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "ca3eb5f00583e2fa1dc60697f45c457b4f4bccc022baff7e54a8253a47fcf554",
-          "reviewReason": "The user OpenAPI model for a favorite meal adds the optional mealRevision field. The generated client keeps this version on the favorite and sends it through the existing expectedRevision repeat contract. Frontend boundaries and SDK generation instructions stay unchanged."
+          "sha256": "fc6a4e35664c7888d558d9bb33b088a36644bfbbb252dc4dac86de70487d4243",
+          "reviewReason": "Reviewed both new additive owner-scoped meal day POSTs with the generated MealsSdk and bilingual diary. Confirmed the documented feature API adapter still handles date-only parameters and idempotency headers."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The user OpenAPI model for a favorite meal adds the optional mealRevision field. The generated client keeps this version on the favorite and sends it through the existing expectedRevision repeat contract. Frontend boundaries and SDK generation instructions stay unchanged.",
+      "reason": "Reviewed both new additive owner-scoped meal day POSTs with the generated MealsSdk and bilingual diary. Confirmed the documented feature API adapter still handles date-only parameters and idempotency headers.",
       "baseRef": "HEAD",
-      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
-      "reviewedAtUtc": "2026-12-30T20:09:10.1584321Z"
+      "gitHead": "bfb5cecd6dc186924f06373c41c2686439133202",
+      "reviewedAtUtc": "2026-12-30T20:49:58.6603486Z"
     },
     {
       "pageId": "module.mail-services",
@@ -602,14 +602,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "ce49114563385b42644e23c88c1d766f289a87492a1e539fa85bf6bdca812818",
-          "reviewReason": "FavoriteMealHttpResponse now carries an optional mealRevision read in the same snapshot as each favorite. Existing repeat requests use expectedRevision. The full OpenAPI contract gains this property only. The documented generation and compatibility workflow is unchanged."
+          "sha256": "e2bd636ebe1d2739c55bef73c98b25bce0b18959e62abbe79a837b71812623d3",
+          "reviewReason": "The new batch and undo routes are additive. Compared the full API snapshot with the regenerated user SDK and verified the real HTTP contract, prior routes and error behavior through integration tests. Existing compatibility rules still apply."
         }
       ],
-      "reason": "FavoriteMealHttpResponse now carries an optional mealRevision read in the same snapshot as each favorite. Existing repeat requests use expectedRevision. The full OpenAPI contract gains this property only. The documented generation and compatibility workflow is unchanged.",
+      "reason": "The new batch and undo routes are additive. Compared the full API snapshot with the regenerated user SDK and verified the real HTTP contract, prior routes and error behavior through integration tests. Existing compatibility rules still apply.",
       "baseRef": "HEAD",
-      "gitHead": "c060e2425e327c112675e0415060e9c853559024",
-      "reviewedAtUtc": "2026-12-30T20:05:54.1486892Z"
+      "gitHead": "bfb5cecd6dc186924f06373c41c2686439133202",
+      "reviewedAtUtc": "2026-12-30T20:49:59.1718674Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

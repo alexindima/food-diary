@@ -1,0 +1,69 @@
+:host {
+    display: grid;
+    gap: var(--fd-space-xs);
+    border-radius: var(--fd-radius-xl);
+    background: var(--fd-bg-brand-tint);
+    padding: var(--fd-space-md);
+    font-size: var(--fd-text-helper-size);
+    font-variant-numeric: tabular-nums;
+}
+.added {
+    font-size: var(--fd-text-body-sm-size);
+    font-weight: var(--fd-font-weight-semibold);
+    strong {
+        font-size: var(--fd-text-title-compact-size);
+    }
+}
+.nutrients > span {
+    white-space: nowrap;
+}
+.protein {
+    color: var(--fd-color-nutrition-proteins-text);
+}
+.fat {
+    color: var(--fd-color-nutrition-fats-text);
+}
+.carb {
+    color: var(--fd-color-nutrition-carbs-text);
+}
+.fiber {
+    color: var(--fd-color-nutrition-fiber-text);
+}
+.meter {
+    align-items: stretch;
+    height: var(--fd-size-progress-height-md);
+    background: var(--fd-bg-accent-soft);
+    border-radius: var(--fd-radius-pill);
+    overflow: hidden;
+
+    .prior {
+        background: color-mix(in srgb, var(--fd-color-text-muted) 70%, transparent);
+    }
+    .addition {
+        background: var(--fd-color-primary);
+    }
+    .excess {
+        background: var(--fd-color-nutrition-fats);
+    }
+}
+.balance {
+    color: var(--fd-color-text-muted);
+    b {
+        color: var(--fd-color-primary);
+    }
+    .over {
+        color: var(--fd-color-nutrition-fats-text);
+    }
+}
+@container repeat-day (width < 510px) {
+    .added,
+    .nutrients {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+@container repeat-day (width < 310px) {
+    .prefix {
+        display: none;
+    }
+}

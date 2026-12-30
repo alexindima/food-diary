@@ -27,6 +27,8 @@ export class MealListContentComponent {
     public readonly daySelected = output<Date>();
     public readonly mealTypeAdd = output<string>();
     public readonly dayAdd = output<Date>();
+    public readonly dayRepeated = output<Date | undefined>();
+    public readonly isToday = input(false);
     public readonly sortToggle = output();
     protected readonly allGroups = computed(() => [...this.plannedGroups(), ...this.groups()]);
     public readonly errorKey = input.required<string | null>();

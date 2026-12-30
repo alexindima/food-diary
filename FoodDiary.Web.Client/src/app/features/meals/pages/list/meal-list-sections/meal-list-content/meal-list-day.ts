@@ -31,6 +31,8 @@ export class MealListDayComponent {
     public readonly favoriteLoadingIds = input.required<ReadonlySet<string>>();
     public readonly mealTypeAdd = output<string>();
     public readonly sortToggle = output();
+    public readonly dayRepeated = output();
+    public readonly isToday = input(false);
     public readonly mealRepeated = output<Meal>();
     public readonly mealOpened = output<Meal>();
     public readonly mealFavoriteToggle = output<Meal>();

@@ -45,7 +45,12 @@ import { PageHeaderComponent } from '../../../../components/shared/page-header/p
 import { MEAL_DIARY_QUERY_FIELDS, NavigationService, readDiaryHistory } from '../../../../services/navigation.service';
 import { devQuery } from '../../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shared/development/development-tools';
-import { formatDateInputValue, getDateTimestamp, normalizeStartOfLocalDay } from '../../../../shared/lib/local-date.utils';
+import {
+    formatDateInputValue,
+    getDateTimestamp,
+    normalizeStartOfLocalDay,
+    parseLocalDateInputValue,
+} from '../../../../shared/lib/local-date.utils';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import type { FavoriteMeal, Meal } from '../../../../shared/models/meal.data';
@@ -65,6 +70,7 @@ import { emptyMealFilters, mealFilterChips, removeMealFilter } from '../../lib/l
 import { type MealListQuery, mealListQueryKey, readMealListQuery, writeMealListQuery } from '../../lib/list/meal-list-query';
 import { MealListRouteStateFacade } from '../../lib/list/meal-list-route-state.facade';
 import { mealTypeForClock } from '../../lib/meal-date-input.utils';
+import type { MealRepeatDayDialogData, MealRepeatDayResult } from '../../lib/repeat-day/meal-repeat-day.types';
 import { DiarySearchComponent } from './diary-search';
 import { DiarySummaryComponent } from './diary-summary';
 import { DiaryWeekComponent } from './diary-week';
@@ -147,6 +153,7 @@ export class MealListComponent {
         this.isHistory() ? this.today() : (this.searchModel().dateRange?.start ?? this.today()),
     );
     protected readonly selectedDate = computed(() => formatDateInputValue(this.selectedDay()));
+    protected readonly isToday = computed(() => this.selectedDate() === formatDateInputValue(this.today()));
     protected readonly selectedInstant = linkedSignal({
         source: () => ({ day: this.selectedDay(), zone: this.zone() }),
         computation: ({ day, zone }) => profileMealInstant(day, zone),
@@ -501,6 +508,41 @@ export class MealListComponent {
     }
     private repeatDay(): Date {
         return this.isHistory() ? (this.lastDay ?? this.today()) : this.selectedDay();
+    }
+    protected async openRepeatDayAsync(fromHistory: Date | undefined): Promise<void> {
+        const target = this.repeatDay();
+        const source = fromHistory ?? shiftDay(target, -1);
+        const sourceDate = formatDateInputValue(source);
+        const targetDate = formatDateInputValue(target);
+        const data: MealRepeatDayDialogData = {
+            sourceDate,
+            targetDate: sourceDate === targetDate ? '' : targetDate,
+            timeZoneId: this.calendar() === null ? this.zone() : (this.mealListFacade.profileZone() ?? this.zone()),
+            today: formatDateInputValue(this.today()),
+        };
+        const { MealRepeatDayDialogComponent } = await import('../../dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog');
+        if (this.destroyRef.destroyed) {
+            return;
+        }
+        const dialog = this.fdDialogService.open<
+            InstanceType<typeof MealRepeatDayDialogComponent>,
+            MealRepeatDayDialogData,
+            MealRepeatDayResult
+        >(MealRepeatDayDialogComponent, { preset: 'form', size: 'md', data });
+        const release = this.destroyRef.onDestroy(() => {
+            dialog.close();
+        });
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(result => {
+                release();
+                const date = parseLocalDateInputValue(result?.targetDate);
+                if (date !== null) {
+                    this.selectDay(date, true);
+                    this.scrollToTop();
+                }
+            });
     }
     protected async repeatAsync(meal: Meal): Promise<void> {
         const success = await this.mealListFacade.openRepeatAsync(meal, this.repeatDay(), this.structuredFilters);

@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2131,
-    "credential": 199,
+    "candidateFields": 2135,
+    "credential": 203,
     "identity": 241,
     "health": 1040,
     "financial": 213,
     "privateContent": 438,
-    "boundaryFiles": 283,
+    "boundaryFiles": 285,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
   },
@@ -870,6 +870,34 @@
       "type": "string",
       "path": "Modules/Images/Infrastructure/Providers/Options/S3Options.cs",
       "line": 16
+    },
+    {
+      "category": "credential",
+      "name": "UndoToken",
+      "type": "string",
+      "path": "Modules/Meals/Application/Commands/UndoRepeatedMealDay/UndoRepeatedMealDayCommand.cs",
+      "line": 6
+    },
+    {
+      "category": "credential",
+      "name": "UndoToken",
+      "type": "string",
+      "path": "Modules/Meals/Presentation/Requests/UndoRepeatedMealDayHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "category": "credential",
+      "name": "UndoToken",
+      "type": "string",
+      "path": "Modules/Meals/Presentation/Responses/RepeatedMealDayHttpResponse.cs",
+      "line": 6
+    },
+    {
+      "category": "credential",
+      "name": "UndoToken",
+      "type": "string",
+      "path": "Modules/Meals/Service.Contracts/Models/RepeatedMealDayModel.cs",
+      "line": 3
     },
     {
       "category": "credential",
@@ -16297,6 +16325,13 @@
       "fieldCount": 2
     },
     {
+      "path": "Modules/Meals/Presentation/Requests/UndoRepeatedMealDayHttpRequest.cs",
+      "categories": [
+        "credential"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs",
       "categories": [
         "health",
@@ -16322,6 +16357,13 @@
       "path": "Modules/Meals/Presentation/Responses/PlannedProductHttpResponse.cs",
       "categories": [
         "health"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Meals/Presentation/Responses/RepeatedMealDayHttpResponse.cs",
+      "categories": [
+        "credential"
       ],
       "fieldCount": 1
     },

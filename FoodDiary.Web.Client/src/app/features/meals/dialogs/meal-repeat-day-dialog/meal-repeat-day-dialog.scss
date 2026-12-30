@@ -1,0 +1,54 @@
+@use 'variables' as variables;
+
+.content {
+    container: repeat-day / inline-size;
+    font-size: var(--fd-text-body-sm-size);
+}
+
+.dates {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    color: var(--fd-color-text-muted);
+
+    fd-ui-date-input {
+        min-width: 0;
+    }
+}
+.error {
+    color: var(--fd-color-danger);
+}
+
+.actions {
+    justify-content: flex-end;
+    --fd-button-font-size: var(--fd-text-body-sm-size);
+}
+
+@container repeat-day (width < 410px) {
+    .dates {
+        gap: var(--fd-space-xxs);
+        --fd-space-control-segment-padding-x: var(--fd-space-xs);
+    }
+}
+
+@container repeat-day (width < 316px) {
+    .dates {
+        grid-template-columns: 1fr;
+        gap: var(--fd-space-md);
+
+        fd-ui-icon {
+            display: none;
+        }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .actions {
+        width: 100%;
+    }
+    .save {
+        min-width: 0;
+        flex: 1;
+        --fd-button-width: 100%;
+        --fd-button-white-space: normal;
+        --fd-button-padding-x: var(--fd-space-xs);
+    }
+}

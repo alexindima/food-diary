@@ -15,6 +15,7 @@ import type { Meal, MealFilters, MealManageDto, MealOverview, MealOverviewFilter
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { MealId } from '../../../shared/models/semantics/entity-id';
+import type { MealRepeatDayReceipt, MealRepeatDayRequest } from '../lib/repeat-day/meal-repeat-day.types';
 import { MEAL_API_DEFAULT_FAVORITE_LIMIT } from './meal-api.config';
 
 @Service()
@@ -132,6 +133,27 @@ export class MealService {
             map(response => mealFromSdk(response)),
             catchError((error: unknown) => rethrowApiError('Repeat meal error', error)),
         );
+    }
+
+    public repeatDay(request: MealRepeatDayRequest, key: string): Observable<MealRepeatDayReceipt> {
+        return replayableCreate(
+            idempotencyKey =>
+                this.sdk.client.postMealsRepeatDay({
+                    version: this.sdk.version,
+                    idempotencyKey,
+                    repeatMealDayHttpRequest: request,
+                }),
+            key,
+        ).pipe(map(response => requireSdkFields(response, ['count', 'undoToken', 'undoUntilUtc'])));
+    }
+
+    public undoRepeatedDay(undoToken: string): Observable<number> {
+        return this.sdk.client
+            .postMealsRepeatDayUndo({
+                version: this.sdk.version,
+                undoRepeatedMealDayHttpRequest: { undoToken },
+            })
+            .pipe(map(response => requireSdkFields(response, ['count']).count));
     }
 
     private mealFiltersToSdk(filters: MealFilters): GetMealsRequestParams {

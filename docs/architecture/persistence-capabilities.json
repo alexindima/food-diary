@@ -321,6 +321,16 @@
       "reason": "Meals-owned receipts and owner-filtered row lock for undo. Parameterized SQL locks only the selected owned Meal. No foreign aggregate access; caller transaction owns SaveChanges and commit.",
       "technicalSourceSha256": "5960b24b0cbf216de9ae47dfd5e213459c4735f20b0ab735d4cd6b9bff955406"
     },
+    "Modules/Meals/Infrastructure/Persistence/Meals/MealDayRepeatStore.cs": {
+      "module": "Meals",
+      "capabilities": [
+        "context:CurrentTransaction",
+        "entity:Meal",
+        "tracked:Meal"
+      ],
+      "reason": "One transaction-scoped advisory lock per diary owner serializes repeated days, including empty destinations. Parameterized SQL locks bounded owner-filtered meal rows in ID order. Only undo tracks the copies. The atomic command owns saving and commit.",
+      "technicalSourceSha256": "0e9ad9ba3e2ba5c8f4dd5ca86ed55b6a6a6a850529892519ef31994e1617fe81"
+    },
     "Modules/Meals/Infrastructure/Persistence/Meals/EfMealRecognitionTransactionRunner.cs": {
       "module": "Meals",
       "capabilities": [
@@ -2025,7 +2035,7 @@
         "tracked:Meal"
       ],
       "reason": "Compose the owner context and narrow repositories; synchronize owner queries with the live IModuleTransactionCoordinator transaction, including after intermediate recognition flush.",
-      "technicalSourceSha256": "a8b3728d1ea72891e8a9ecf83d9d46b6d84f456166345a53b8892308dfa24eb8"
+      "technicalSourceSha256": "a2bfbe8f787c39f90baf81adbf8b062d7132e127c337f778d1e6a23f7593993c"
     },
     "FoodDiary.ReadModel.Composition/Notifications/PersonalReminderReader.cs": {
       "module": "Notifications",

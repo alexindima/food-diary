@@ -20,7 +20,7 @@ using FoodDiary.Domain.Primitives;
 namespace FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 
 public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadService products, IMealSourceSnapshotQuery sourceSnapshots, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IMealRepository {
-    private const int MaximumDiaryChildren = 10_000;
+    internal const int MaximumDiaryChildren = 10_000;
 
     public async Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
         UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone,
@@ -431,7 +431,7 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
         return query;
     }
 
-    private static IQueryable<Meal> IncludeMealGraph(IQueryable<Meal> query) =>
+    internal static IQueryable<Meal> IncludeMealGraph(IQueryable<Meal> query) =>
         query
             .AsSplitQuery()
             .Include(m => m.Items)

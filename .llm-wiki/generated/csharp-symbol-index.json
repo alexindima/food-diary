@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5807,
-    "symbols": 5795,
-    "interfaceImplementationLinks": 268,
+    "sourceFiles": 5828,
+    "symbols": 5816,
+    "interfaceImplementationLinks": 270,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2928,
+      "class": 2934,
       "enum": 90,
-      "interface": 531,
-      "record": 2071,
+      "interface": 533,
+      "record": 2084,
       "record class": 5,
       "record struct": 160,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 301,
-      "CommandHandler": 291,
+      "Command": 303,
+      "CommandHandler": 293,
       "Configuration": 121,
       "Controller": 131,
       "Entity": 132,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2606,
+      "Other": 2617,
       "Query": 363,
       "QueryHandler": 271,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 227,
-      "Response": 335,
+      "Request": 231,
+      "Response": 337,
       "Service": 204,
       "Validator": 248,
       "ValueObject": 187,
@@ -24999,6 +24999,20 @@
       "line": 6
     },
     {
+      "name": "IMealDayRepeatStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Common/IMealDayRepeatStore.cs",
+      "line": 9
+    },
+    {
+      "name": "IMealDayUndoProtector",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Common/IMealDayUndoProtector.cs",
+      "line": 5
+    },
+    {
       "name": "IMealNutritionByDayReader",
       "kind": "interface",
       "role": "Other",
@@ -25067,6 +25081,20 @@
       "role": "Other",
       "path": "Modules/Meals/Application.Abstractions/Common/IPlannedMealReader.cs",
       "line": 6
+    },
+    {
+      "name": "MealDayUndoEntry",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Common/MealDayUndoEntry.cs",
+      "line": 5
+    },
+    {
+      "name": "MealDayUndoReceipt",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application.Abstractions/Common/MealDayUndoReceipt.cs",
+      "line": 3
     },
     {
       "name": "MealErrors",
@@ -25255,7 +25283,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/RepeatMeal/RepeatMealCommandHandler.cs",
-      "line": 24
+      "line": 22
     },
     {
       "name": "RepeatMealCommandValidator",
@@ -25263,6 +25291,41 @@
       "role": "Validator",
       "path": "Modules/Meals/Application/Commands/RepeatMeal/RepeatMealCommandValidator.cs",
       "line": 5
+    },
+    {
+      "name": "MealComposition",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/MealComposition.cs",
+      "line": 8
+    },
+    {
+      "name": "RepeatMealDayCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "RepeatMealDayCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayCommandHandler.cs",
+      "line": 18
+    },
+    {
+      "name": "RepeatMealDayItem",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayItem.cs",
+      "line": 3
+    },
+    {
+      "name": "RepeatMealDayVersion",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayVersion.cs",
+      "line": 3
     },
     {
       "name": "UndoRecognizedMealCommand",
@@ -25277,6 +25340,20 @@
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/UndoRecognizedMeal/UndoRecognizedMealCommandHandler.cs",
       "line": 11
+    },
+    {
+      "name": "UndoRepeatedMealDayCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/UndoRepeatedMealDay/UndoRepeatedMealDayCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "UndoRepeatedMealDayCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/UndoRepeatedMealDay/UndoRepeatedMealDayCommandHandler.cs",
+      "line": 14
     },
     {
       "name": "UpdateMealApplier",
@@ -25692,6 +25769,13 @@
       "line": 3
     },
     {
+      "name": "MealRepeater",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Services/MealRepeater.cs",
+      "line": 11
+    },
+    {
       "name": "PlannedMealTime",
       "kind": "class",
       "role": "Other",
@@ -26070,11 +26154,25 @@
       "line": 9
     },
     {
+      "name": "MealDayRepeatStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDayRepeatStore.cs",
+      "line": 13
+    },
+    {
       "name": "MealDaySummaryProjection",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDaySummaryProjection.cs",
       "line": 7
+    },
+    {
+      "name": "MealDayUndoProtector",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDayUndoProtector.cs",
+      "line": 9
     },
     {
       "name": "MealNutritionByDayReader",
@@ -26235,7 +26333,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Mappings/MealHttpMappings.cs",
-      "line": 10
+      "line": 14
     },
     {
       "name": "MealHttpQueryMappings",
@@ -26371,11 +26469,39 @@
       "line": 3
     },
     {
+      "name": "RepeatMealDayHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealDayHttpRequest.cs",
+      "line": 6
+    },
+    {
+      "name": "RepeatMealDayItemHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealDayItemHttpRequest.cs",
+      "line": 5
+    },
+    {
+      "name": "RepeatMealDayVersionHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealDayVersionHttpRequest.cs",
+      "line": 5
+    },
+    {
       "name": "RepeatMealHttpRequest",
       "kind": "record",
       "role": "Request",
       "path": "Modules/Meals/Presentation/Requests/RepeatMealHttpRequest.cs",
       "line": 6
+    },
+    {
+      "name": "UndoRepeatedMealDayHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/UndoRepeatedMealDayHttpRequest.cs",
+      "line": 5
     },
     {
       "name": "UpdateMealHttpRequest",
@@ -26441,6 +26567,20 @@
       "line": 3
     },
     {
+      "name": "RepeatedMealDayHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Meals/Presentation/Responses/RepeatedMealDayHttpResponse.cs",
+      "line": 5
+    },
+    {
+      "name": "UndoneMealDayHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Meals/Presentation/Responses/UndoneMealDayHttpResponse.cs",
+      "line": 5
+    },
+    {
       "name": "MealAiItemModel",
       "kind": "record",
       "role": "Other",
@@ -26474,6 +26614,13 @@
       "role": "Factory",
       "path": "Modules/Meals/Service.Contracts/Models/MealModelFactory.cs",
       "line": 5
+    },
+    {
+      "name": "RepeatedMealDayModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Service.Contracts/Models/RepeatedMealDayModel.cs",
+      "line": 3
     },
     {
       "name": "GetMealsQuery",
@@ -41567,6 +41714,20 @@
       "interfacePath": "Modules/Meals/Contracts/Common/IMealDailyCalorieReadService.cs",
       "implementation": "MealDailyCalorieReadService",
       "implementationPath": "Modules/Meals/Infrastructure/Persistence/Meals/MealDailyCalorieReadService.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IMealDayRepeatStore",
+      "interfacePath": "Modules/Meals/Application.Abstractions/Common/IMealDayRepeatStore.cs",
+      "implementation": "MealDayRepeatStore",
+      "implementationPath": "Modules/Meals/Infrastructure/Persistence/Meals/MealDayRepeatStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IMealDayUndoProtector",
+      "interfacePath": "Modules/Meals/Application.Abstractions/Common/IMealDayUndoProtector.cs",
+      "implementation": "MealDayUndoProtector",
+      "implementationPath": "Modules/Meals/Infrastructure/Persistence/Meals/MealDayUndoProtector.cs",
       "confidence": "naming-convention"
     },
     {

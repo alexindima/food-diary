@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 137,
+    "selectorUnreferencedComponents": 138,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 300,
+    "componentsWithoutDirectSpecs": 303,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -1495,6 +1495,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.spec.ts"
+    },
+    {
+      "class": "MealRepeatDayDialogComponent",
+      "selector": "fd-meal-repeat-day-dialog",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.spec.ts"
     },
     {
       "class": "MealRepeatDialogComponent",
@@ -7578,6 +7586,11 @@
           "name": "favoriteLoadingIds",
           "type": "ReadonlySet<string>",
           "required": true
+        },
+        {
+          "name": "isToday",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
@@ -7587,6 +7600,10 @@
         },
         {
           "name": "sortToggle",
+          "type": ""
+        },
+        {
+          "name": "dayRepeated",
           "type": ""
         },
         {
@@ -7668,6 +7685,10 @@
           "type": "Date"
         },
         {
+          "name": "dayRepeated",
+          "type": "Date"
+        },
+        {
           "name": "mealRepeated",
           "type": "Meal"
         },
@@ -7715,6 +7736,10 @@
         },
         {
           "name": "dayAdd",
+          "type": "Date"
+        },
+        {
+          "name": "dayRepeated",
           "type": "Date"
         },
         {
@@ -7831,6 +7856,57 @@
         {
           "name": "isNutritionLoading",
           "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealRepeatDayChoicesComponent",
+      "selector": "fd-meal-repeat-day-choices",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-choices.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealRepeatDayItemComponent",
+      "selector": "fd-meal-repeat-day-item",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "MealRepeatDayRow",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealRepeatDayTotalsComponent",
+      "selector": "fd-meal-repeat-day-totals",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-totals.scss"
+      ],
+      "inputs": [
+        {
+          "name": "summary",
+          "type": "MealRepeatDaySummary",
           "required": true
         }
       ],
