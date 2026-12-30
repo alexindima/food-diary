@@ -313,6 +313,7 @@ describe('AiInputBarComponent speech recovery', () => {
         const { component, fixture, speechRecognition, aiFoodService } = await setupAiInputBarAsync('emit', { speechSupported: true });
         fixture.detectChanges();
         await component['toggleMicAsync']();
+        expect(component.hasDraft()).toBe(true);
         const onTranscript = requiredItem(speechRecognition.start.mock.calls, 0)[1];
 
         onTranscript('two eggs');
@@ -321,6 +322,10 @@ describe('AiInputBarComponent speech recovery', () => {
         expect(aiFoodService.parseFoodText).toHaveBeenCalledWith({ text: 'two eggs' });
         expect(component['lastTextSource']).toBe('Voice');
         expect(component['speechErrorKey']()).toBeNull();
+
+        component['onTextAddToMeal'](MEAL_DETAILS);
+        expect(component.hasDraft()).toBe(false);
+        expect(speechRecognition.isListening()).toBe(false);
     });
 });
 
@@ -604,6 +609,66 @@ describe('Rendered AI composer entry points', () => {
 });
 
 describe('AiInputActionBarComponent drafts', () => {
+    it('reports text immediately and keeps a pending or unadded result across collapse until dismissed', async () => {
+        const { aiFoodService } = await configureAiInputBarAsync({});
+        const recognition = new Subject<FoodVisionResponse>();
+        aiFoodService.parseFoodText.mockReturnValueOnce(recognition);
+        const fixture = TestBed.createComponent(AiInputActionBarComponent);
+        const bar = fixture.componentInstance;
+        fixture.detectChanges();
+        const input = selectRecognitionControl(fixture, '.ai-input-bar__input', HTMLInputElement);
+        input.value = '   ';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(bar.hasDraft()).toBe(false);
+        input.value = 'egg';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(bar.hasDraft()).toBe(true);
+        const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        input.dispatchEvent(enter);
+        expect(enter.defaultPrevented).toBe(true);
+        await vi.waitFor(() => {
+            expect(aiFoodService.parseFoodText).toHaveBeenCalledExactlyOnceWith({ text: 'egg' });
+        });
+
+        fixture.componentRef.setInput('active', false);
+        fixture.detectChanges();
+        expect(bar.hasDraft()).toBe(true);
+        recognition.next({ items: VISION_ITEMS });
+        recognition.complete();
+        fixture.componentRef.setInput('active', true);
+        fixture.detectChanges();
+        expect(input.value).toBe('egg');
+        expect(input.disabled).toBe(false);
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(bar.hasDraft()).toBe(true);
+        selectRecognitionControl(fixture, '.ai-input-bar__result-panel button[aria-label="COMMON.CANCEL"]', HTMLButtonElement).click();
+        expect(bar.hasDraft()).toBe(false);
+    });
+
+    it('detaches pending recognition when an editor replaces its composer', async () => {
+        const { aiFoodService, component, fixture } = await setupAiInputBarAsync();
+        const recognition = new Subject<FoodVisionResponse>();
+        aiFoodService.parseFoodText.mockReturnValueOnce(recognition);
+        fixture.detectChanges();
+        enterRecognitionText(fixture, 'egg');
+        await vi.waitFor(() => {
+            expect(recognition.observed).toBe(true);
+        });
+        expect(component.hasDraft()).toBe(true);
+        fixture.destroy();
+        expect(recognition.observed).toBe(false);
+
+        const replacement = TestBed.createComponent(AiInputBarComponent);
+        replacement.detectChanges();
+        recognition.next({ items: VISION_ITEMS });
+        recognition.complete();
+        replacement.detectChanges();
+        expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
+        expect(selectRecognitionControl(replacement, '.ai-input-bar__input', HTMLInputElement).value).toBe('');
+        expect(replacement.componentInstance.hasDraft()).toBe(false);
+    });
+
     it('persists the child editor when quick add requests a draft save', async () => {
         await configureAiInputBarAsync({ isPremium: true, speechSupported: true });
         const fixture = TestBed.createComponent(AiInputActionBarComponent);
@@ -1158,6 +1223,7 @@ describe('AiInputBarComponent photo recognition', () => {
         );
         expect(component['photoSelection']()).toEqual(imageSelection('blob:local-preview', null));
         expect(component['photoIsPreparing']()).toBe(true);
+        expect(component.hasDraft()).toBe(true);
         expect(component['isDisabled']()).toBe(true);
         expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
     });
@@ -1219,8 +1285,10 @@ describe('AiInputBarComponent photo recognition', () => {
         component['photoNutrition'].set(NUTRITION);
         fixture.detectChanges();
 
+        expect(component.hasDraft()).toBe(true);
         component['onPhotoAddToMeal'](MEAL_DETAILS);
 
+        expect(component.hasDraft()).toBe(false);
         expect(recognizedSpy).toHaveBeenCalledOnce();
         const result = requiredItem(recognizedSpy.mock.calls, 0)[0];
         expect(result.source).toBe('Photo');

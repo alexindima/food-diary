@@ -5,6 +5,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it } from 'vitest';
 
+import { formatDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import type { MealTypeOption } from '../../../../../shared/lib/meal-type.util';
 import type { CalendarDate } from '../../../../../shared/models/semantics/date-value';
 import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
@@ -17,9 +18,24 @@ class MealManageFormStubComponent {
     public readonly openManualItem = input(false);
     public readonly initialMealType = input<MealTypeOption | null>(null);
     public readonly initialDate = input<CalendarDate | null>(null);
+    public readonly initialInstant = input<Date | null>(null);
 }
 
 describe('MealAddComponent', () => {
+    it('accepts the exact minute only for the corresponding local diary day', async () => {
+        const harness = await setupHarnessAsync();
+        const instant = new Date('2026-10-25T01:30:00Z');
+        const day = formatDateInputValue(instant);
+        const url = `${ADD_URL}?dateFrom=${day}&dateTo=${day}&mealAt=`;
+        await harness.navigateByUrl(url + instant.toISOString(), MealAddComponent);
+        const editor = renderedEditor(harness);
+        expect(editor.initialInstant()).toEqual(instant);
+        for (const invalid of ['bad', '2026-10-25T25:30:00.000Z', '2026-10-25T01:30:55.000Z', '2026-10-21T01:30:00.000Z']) {
+            await harness.navigateByUrl(url + invalid, MealAddComponent);
+            expect(editor.initialInstant()).toBeNull();
+        }
+    });
+
     it('creates the add page wrapper', async () => {
         const harness = await setupHarnessAsync();
 

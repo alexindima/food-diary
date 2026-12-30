@@ -9,7 +9,7 @@ import { roundNutrient } from '../../../../shared/lib/nutrition-form.utils';
 import { dateInProfileZone, profileDayFormatter } from '../../../../shared/platform/profile-calendar-day';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { DAILY_NUTRITION, type DailyBalance, type DailyNutritionResult } from '../../../statistics/contracts/daily-nutrition';
-import { isExistingMealLocalDateTime } from '../meal-date-input.utils';
+import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from '../meal-date-input.utils';
 import { QuickMealService } from './quick-meal.service';
 import { hasQuickMealBalanceData, type QuickMealBalance, quickMealDisplayNutrition } from './quick-meal-nutrition';
 
@@ -23,7 +23,7 @@ type MealDayBalance = {
 };
 
 export function injectMealDayBalance(
-    details: () => { date: string; time: string },
+    details: () => { date: string; time: string; original?: string | Date | null },
     complete: Signal<boolean>,
     enabled: () => boolean = () => true,
 ): MealDayBalance {
@@ -44,13 +44,21 @@ export function injectMealDayBalance(
     const zone = computed(() => profile()?.timeZoneId);
     const calendar = computed(() => profileDayFormatter(zone()));
     const day = computed(() => {
-        const { date, time } = details();
+        const { date, time, original } = details();
         if (!isExistingMealLocalDateTime(date, time)) {
             return undefined;
         }
         // The editor submits the device-local instant. Statistics group it by the profile's calendar.
         const formatter = calendar();
-        return formatter === null ? date : formatDateInputValue(dateInProfileZone(formatter, new Date(`${date}T${time}`).getTime()));
+        if (formatter === null) {
+            return date;
+        }
+        const recorded = original === null || original === undefined ? null : new Date(original);
+        const instant =
+            recorded !== null && getDateInputValue(recorded) === date && getTimeInputValue(recorded) === time
+                ? recorded
+                : new Date(`${date}T${time}`);
+        return formatDateInputValue(dateInProfileZone(formatter, instant.getTime()));
     });
     const canRead = computed(() => profile() !== null && complete());
     const balance = rxResource({

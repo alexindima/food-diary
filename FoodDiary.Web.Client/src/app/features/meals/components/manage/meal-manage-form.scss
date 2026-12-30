@@ -64,12 +64,25 @@
     }
 
     @media #{variables.$media-phone-up} {
+        &__fields {
+            container: meal-editor / inline-size;
+        }
         &__actions-panel {
             position: static;
         }
         &__summary {
             position: sticky;
             top: calc(var(--fd-page-header-height) + var(--fd-space-lg));
+        }
+
+        // The navigation rail can leave less space here than on a smaller phone layout.
+        @container meal-editor (max-width: 46rem) {
+            &__grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            &__summary {
+                position: static;
+            }
         }
     }
     @media #{variables.$media-phone} {
@@ -99,6 +112,7 @@
             grid-template-columns: minmax(0, 1fr);
         }
         &__actions-panel {
+            anchor-name: --fd-fixed-action-bar;
             inset-inline: 0;
             bottom: var(--fd-layout-shell-current-mobile-viewport-bottom-padding);
             z-index: 3;

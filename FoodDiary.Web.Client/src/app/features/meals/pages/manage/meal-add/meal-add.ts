@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, viewChild 
 import { Router } from '@angular/router';
 
 import { canLeaveEditor, type UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
+import { formatDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import { getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
 import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
@@ -29,7 +30,18 @@ export class MealAddComponent implements UnsavedEditor {
     public readonly mealType = input(undefined, { transform: firstQueryValue });
     public readonly dateFrom = input(undefined, { transform: firstQueryValue });
     public readonly dateTo = input(undefined, { transform: firstQueryValue });
+    public readonly mealAt = input(undefined, { transform: firstQueryValue });
     protected readonly initialDate = computed(() => singleMealDiaryDay(this.dateFrom(), this.dateTo()));
+    protected readonly initialInstant = computed(() => {
+        const value = this.mealAt();
+        if (value === undefined || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/.test(value)) {
+            return null;
+        }
+        const instant = new Date(value);
+        return Number.isFinite(instant.getTime()) && instant.toISOString() === value && formatDateInputValue(instant) === this.initialDate()
+            ? instant
+            : null;
+    });
     protected readonly initialMealType = computed(() => normalizeMealType(this.navigationMealType ?? this.mealType()));
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.

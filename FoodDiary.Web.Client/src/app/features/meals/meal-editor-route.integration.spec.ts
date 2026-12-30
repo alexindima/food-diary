@@ -7,7 +7,6 @@ import { provideRouter, Router, RouterOutlet, withComponentInputBinding } from '
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { assert, beforeEach, describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
 
@@ -129,7 +128,6 @@ function setupEditorRoutes({
                     needsReload: signal(false),
                 },
             },
-            { provide: FdUiToastService, useValue: { success: vi.fn(), error: vi.fn() } },
         ],
     });
     const dialogs = TestBed.inject(FdUiDialogService);

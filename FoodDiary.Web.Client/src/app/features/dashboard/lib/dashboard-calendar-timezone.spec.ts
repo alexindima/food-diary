@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import {
     dashboardDayQuery,
+    dashboardMealInstant,
     getDashboardDateUtc,
     getHydrationDateUtc,
     getWeightTrendRange,
@@ -26,6 +27,20 @@ const trendDays = 30;
 const noon = 12;
 
 describe('dashboard in the actual host time zone', () => {
+    it.each([
+        ['Europe/Moscow', '2026-01-11', '2026-01-10T22:30:42Z', '2026-01-10T22:30:00Z'],
+        ['America/Los_Angeles', '2025-12-31', '2026-01-01T07:10:32Z', '2026-01-01T07:10:00Z'],
+        ['Asia/Kathmandu', '2024-02-29', '2026-01-10T18:16:53Z', '2024-02-28T18:16:00Z'],
+        ['America/New_York', '2026-03-08', '2026-01-10T17:30:00Z', '2026-03-08T16:30:00Z'],
+        ['America/New_York', '2026-03-08', '2026-01-10T07:30:00Z', '2026-03-08T16:00:00Z'],
+        ['Australia/Lord_Howe', '2026-10-04', '2026-07-01T15:45:00Z', '2026-10-04T01:00:00Z'],
+        ['Europe/Berlin', '2026-10-25', '2026-10-25T00:30:59Z', '2026-10-25T00:30:00Z'],
+        ['Europe/Berlin', '2026-10-25', '2026-10-25T01:30:59Z', '2026-10-25T01:30:00Z'],
+    ])('seeds the selected %s day %s from %s, using noon for a missing minute', (zone, day, now, expected) => {
+        const instant = dashboardMealInstant(new Date(`${day}T00:00:00`), zone, new Date(now));
+        expect(instant).toEqual(new Date(expected));
+    });
+
     it('uses the profile zone for the beginning of a DST day and historical hydration at noon', () => {
         const selected = new Date('2026-03-08T00:00:00');
         const timeZoneId = 'America/New_York';

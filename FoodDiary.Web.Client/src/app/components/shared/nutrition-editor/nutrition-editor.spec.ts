@@ -7,7 +7,7 @@ import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { NutritionEditorComponent, type NutritionFormModel } from './nutrition-editor';
 
-const MANUAL_DECIMAL_CALORIES = 123.5;
+const MANUAL_DECIMAL_VALUE = 123.5;
 
 type NutritionEditorTestContext = {
     fixture: ComponentFixture<NutritionEditorComponent>;
@@ -59,6 +59,34 @@ async function setupNutritionEditorAsync(): Promise<NutritionEditorTestContext> 
 }
 
 describe('NutritionEditorComponent numeric form binding', () => {
+    it('opts into smaller calorie, macro and secondary fields without replacing the editable inputs', async () => {
+        const { fixture, el, formModel } = await setupNutritionEditorAsync();
+        const macroCount = 3;
+        const secondaryCount = 2;
+        fixture.detectChanges();
+        expect(el.querySelector('.nutrition-editor__input--calories .fd-ui-nutrient-input--lg')).toBeInstanceOf(HTMLElement);
+        expect(el.querySelectorAll('.nutrition-editor__grid .fd-ui-nutrient-input--md')).toHaveLength(macroCount + secondaryCount);
+        const protein = el.querySelector<HTMLInputElement>('.nutrition-editor__input--proteins input');
+        if (protein === null) {
+            throw new Error('Expected a protein input.');
+        }
+
+        fixture.componentRef.setInput('compact', true);
+        fixture.detectChanges();
+        expect(el.querySelector('.nutrition-editor--compact .nutrition-editor__input--calories .fd-ui-nutrient-input--sm')).toBeInstanceOf(
+            HTMLElement,
+        );
+        expect(
+            el.querySelectorAll('.nutrition-editor__grid:not(.nutrition-editor__grid--secondary) .fd-ui-nutrient-input--sm'),
+        ).toHaveLength(macroCount);
+        expect(el.querySelectorAll('.nutrition-editor__grid--secondary .fd-ui-nutrient-input--sm')).toHaveLength(secondaryCount);
+        expect(el.querySelector('.nutrition-editor__input--proteins input')).toBe(protein);
+        protein.value = '123,5';
+        protein.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        expect(formModel().proteins).toBe(MANUAL_DECIMAL_VALUE);
+    });
+
     it('should bind typed calories as numbers and reject negative values', async () => {
         const { fixture, el, formModel, nutritionForm } = await setupNutritionEditorAsync();
         fixture.detectChanges();
@@ -70,7 +98,7 @@ describe('NutritionEditorComponent numeric form binding', () => {
         input.value = '123,5';
         input.dispatchEvent(new Event('input'));
         fixture.detectChanges();
-        expect(formModel().calories).toBe(MANUAL_DECIMAL_CALORIES);
+        expect(formModel().calories).toBe(MANUAL_DECIMAL_VALUE);
         expect(nutritionForm.calories().valid()).toBe(true);
 
         input.value = '-1';

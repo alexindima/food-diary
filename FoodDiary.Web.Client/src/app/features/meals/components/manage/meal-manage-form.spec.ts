@@ -50,6 +50,7 @@ const PRODUCT_AMOUNT = 150;
 const FRACTIONAL_RECIPE_SERVINGS = 0.5;
 const RECIPE_DRAFT_MASS = servingMassFromObservation(PRODUCT_AMOUNT / FRACTIONAL_RECIPE_SERVINGS);
 const TOTAL_CALORIES = 300;
+const recognizedFood = { nameEn: 'Pear', unit: 'g', amount: 100, calories: 50, proteins: 1, fats: 0, carbs: 11, fiber: 1, alcohol: 0 };
 const UPDATED_TOTAL_CALORIES = 450;
 const NORMALIZED_SATIETY_LEVEL = 5;
 const STALE_RECIPE_AMOUNT = 999;
@@ -605,7 +606,7 @@ describe('MealManageFormComponent item and AI behavior', () => {
 
     it('appends a recognition and removes it through its rendered action', async () => {
         const { component, fixture, mealManageFacade } = await setupComponentAsync();
-        const session: MealAiSessionManageDto = { notes: 'recognized', items: [] };
+        const session: MealAiSessionManageDto = { notes: 'recognized', items: [recognizedFood] };
         mealManageFacade.addAiSession.mockReturnValue([session]);
         mealManageFacade.removeAiSession.mockReturnValue([]);
 
@@ -615,7 +616,7 @@ describe('MealManageFormComponent item and AI behavior', () => {
             imageUrl: null,
             recognizedAtUtc: '2026-04-05T10:30:00Z',
             notes: 'recognized',
-            items: [],
+            items: [recognizedFood],
         });
         expect(component['aiSessions']()).toEqual([session]);
 
@@ -628,7 +629,7 @@ describe('MealManageFormComponent item and AI behavior', () => {
     it('should skip AI session edit when premium access is rejected', async () => {
         const { component, fixture, mealManageFacade } = await setupComponentAsync();
         mealManageFacade.ensurePremiumAccess.mockReturnValueOnce(false);
-        component['aiSessions'].set([{ notes: 'recognized', items: [] }]);
+        component['aiSessions'].set([{ notes: 'recognized', items: [recognizedFood] }]);
 
         fixture.detectChanges();
         requiredMealButton(fixture.nativeElement as HTMLElement, 'button[aria-label="MEAL_MANAGE.ITEMS_AI_EDIT"]').click();
@@ -640,8 +641,8 @@ describe('MealManageFormComponent item and AI behavior', () => {
 
     it('should replace AI session after successful edit', async () => {
         const { component, fixture, mealManageFacade } = await setupComponentAsync();
-        const session: MealAiSessionManageDto = { notes: 'recognized', items: [] };
-        const updatedSession: MealAiSessionManageDto = { notes: 'updated', items: [] };
+        const session: MealAiSessionManageDto = { notes: 'recognized', items: [recognizedFood] };
+        const updatedSession: MealAiSessionManageDto = { notes: 'updated', items: [recognizedFood] };
         component['aiSessions'].set([session]);
         mealManageFacade.openEditAiPhotoSessionDialogAsync.mockResolvedValueOnce(updatedSession);
         mealManageFacade.replaceAiSession.mockReturnValueOnce([updatedSession]);
@@ -728,6 +729,7 @@ describe('Meal editor route departure', () => {
         mealManageFacade.confirmDiscardChangesAsync.mockResolvedValueOnce(false);
         mealManageFacade.showSuccessToastAndRedirectAsync.mockImplementationOnce(async () => {
             expect(await component.canLeaveAsync()).toBe(true);
+            return true;
         });
         fixture.componentRef.setInput('meal', meal);
         fixture.detectChanges();
@@ -766,7 +768,12 @@ describe('Meal editor route departure', () => {
 
 async function setupComponentAsync(
     developmentTools?: MealDevelopmentTools,
-    launch?: { openManualItem?: boolean; initialMealType?: MealTypeOption; picker: Subject<MealItemFormValues | null> },
+    launch?: {
+        initialInstant?: Date;
+        openManualItem?: boolean;
+        initialMealType?: MealTypeOption;
+        picker: Subject<MealItemFormValues | null>;
+    },
 ): Promise<MealManageFormSetup> {
     const mealManageFacade = createMealManageFacadeMock();
     const privacyFailed = signal(false);
@@ -805,6 +812,10 @@ async function setupComponentAsync(
     }).compileComponents();
 
     const fixture = TestBed.createComponent(MealManageFormComponent);
+    if (launch?.initialInstant !== undefined) {
+        fixture.componentRef.setInput('initialInstant', launch.initialInstant);
+        fixture.componentRef.setInput('initialDate', getDateInputValue(launch.initialInstant));
+    }
     if (launch?.openManualItem !== undefined) {
         fixture.componentRef.setInput('openManualItem', launch.openManualItem);
     }
@@ -963,7 +974,7 @@ function createMealManageFacadeMock(): MealManageFacadeMock {
             sessions.filter((_session, currentIndex) => currentIndex !== index),
         ),
         replaceAiSession: vi.fn(),
-        showSuccessToastAndRedirectAsync: vi.fn<MealManageFacade['showSuccessToastAndRedirectAsync']>().mockResolvedValue(void 0),
+        showSuccessToastAndRedirectAsync: vi.fn<MealManageFacade['showSuccessToastAndRedirectAsync']>().mockResolvedValue(true),
         submitMealAsync: vi.fn().mockResolvedValue(null),
     };
     facade.prepareMealItems.mockImplementation((items: MealItem[]) =>
@@ -1430,8 +1441,8 @@ describe('Meal form detached dialog results', () => {
     });
     it('ignores a photo session editor result when its original session was removed', async () => {
         const { component, fixture, mealManageFacade } = await setupComponentAsync();
-        const original = { notes: 'old', items: [] };
-        const other = { notes: 'other', items: [] };
+        const original = { notes: 'old', items: [recognizedFood] };
+        const other = { notes: 'other', items: [recognizedFood] };
         component['aiSessions'].set([original, other]);
         let complete: ((value: MealAiSessionManageDto) => void) | undefined;
         mealManageFacade.openEditAiPhotoSessionDialogAsync.mockReturnValue(
@@ -2007,6 +2018,92 @@ describe('Meal editor rendered nutrition modes', () => {
         fixture.detectChanges();
         expect(requiredMealInput(host, '.nutrition-editor__input--calories input').value).toBe('280');
         expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
+    });
+});
+
+describe('Meal editor entry and exit', () => {
+    it('preserves the exact dashboard instant even when its wall clock repeats', async () => {
+        const instant = new Date('2026-10-25T01:30:00.000Z');
+        const { component } = await setupComponentAsync(undefined, {
+            initialInstant: instant,
+            picker: new Subject<MealItemFormValues | null>(),
+        });
+        expect(component['buildDateTime']()).toEqual(instant);
+    });
+    it('asks before discarding a pending AI entry and reveals it instead of submitting a partial meal', async () => {
+        const { fixture, component, mealManageFacade } = await setupComponentAsync();
+        const input = requiredMealInput(fixture.nativeElement as HTMLElement, 'fd-ai-input-action-bar input[type=text]');
+        input.value = 'Rice 200 g';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        mealManageFacade.confirmDiscardChangesAsync.mockResolvedValueOnce(false);
+        expect(await component.canLeaveAsync()).toBe(false);
+        renderRecognizedMeal(fixture);
+        await component['onSubmitAsync']();
+        fixture.detectChanges();
+        expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('MEAL_COMPOSITION.UNFINISHED');
+    });
+});
+describe('Meal editor draft ownership', () => {
+    it('refreshes unedited manual totals after the portions change', async () => {
+        const { fixture, mealManageFacade, component } = await setupComponentAsync();
+        const totals = { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 };
+        mealManageFacade.buildNutritionSummaryStateFromValues.mockReturnValue({ autoTotals: totals, summaryTotals: totals, warning: null });
+        component['onNutritionModeChange']('manual');
+        fixture.detectChanges();
+        component['onNutritionModeChange']('auto');
+        const next = { ...totals, calories: TOTAL_CALORIES, proteins: 25 };
+        mealManageFacade.buildNutritionSummaryStateFromValues.mockReturnValue({ autoTotals: next, summaryTotals: next, warning: null });
+        renderRecognizedMeal(fixture);
+        component['onNutritionModeChange']('manual');
+        expect(component['mealFormModel']()).toMatchObject({ manualCalories: TOTAL_CALORIES, manualProteins: 25 });
+    });
+
+    it.each([false, true])('restores the original dirty state on undo (prior change %s)', async prior => {
+        const { fixture, component } = await setupComponentAsync();
+        fixture.componentRef.setInput('meal', mealWithProduct('undo-meal', 'Original'));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        if (prior) {
+            component['mealSignalForm'].comment().markAsDirty();
+        }
+        const item = requiredItem(component['items'], 0);
+        component['removeItem'](item);
+        expect(component['unsavedChanges']()).toBe(true);
+        component['restoreItem']({ item, index: 0 });
+        expect(component['unsavedChanges']()).toBe(prior);
+    });
+
+    it('refuses to save a composition made only of rejected recognition rows', async () => {
+        const { component, fixture, mealManageFacade } = await setupComponentAsync();
+        renderRecognizedMeal(fixture);
+        const session = requiredItem(component['aiSessions'](), 0);
+        component['aiSessions'].set([{ ...session, items: session.items.map(row => ({ ...row, resolution: 'Rejected' })) }]);
+        expect(component['isSubmitDisabled']()).toBe(true);
+        await component['onSubmitAsync']();
+        expect(mealManageFacade.submitMealAsync).not.toHaveBeenCalled();
+    });
+});
+
+describe('Meal editor navigation after persistence', () => {
+    it.each(['cancel', 'error'])('only retries navigation after a committed save and router %s', async reason => {
+        const { component, fixture, mealManageFacade, navigationService } = await setupComponentAsync();
+        renderRecognizedMeal(fixture);
+        mealManageFacade.submitMealAsync.mockResolvedValueOnce(mealWithProduct('saved', ''));
+        if (reason === 'cancel') {
+            mealManageFacade.showSuccessToastAndRedirectAsync.mockResolvedValueOnce(false);
+        } else {
+            mealManageFacade.showSuccessToastAndRedirectAsync.mockRejectedValueOnce(new Error('Router error'));
+        }
+        await component['onSubmitAsync']();
+        fixture.detectChanges();
+        expect(component['savedWithoutRedirect']()).toBe(true);
+        expect(component['globalError']()).toBeNull();
+        await component['onSubmitAsync']();
+        await component['retryNavigationAsync']();
+        expect(mealManageFacade.submitMealAsync).toHaveBeenCalledOnce();
+        expect(navigationService.navigateToMealListAsync).toHaveBeenCalledOnce();
     });
 });
 

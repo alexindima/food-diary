@@ -66,26 +66,27 @@ export class NavigationService {
         await this.router.navigate(['/products', id, 'edit'], { queryParamsHandling: 'preserve' });
     }
 
-    public async navigateToMealListAsync(day?: Date): Promise<void> {
+    public async navigateToMealListAsync(day?: Date): Promise<boolean> {
         const queryParams = this.mealDiaryQuery(day);
         if (queryParams === undefined) {
-            await this.router.navigate(['/meals']);
-            return;
+            return this.router.navigate(['/meals']);
         }
-        await this.router.navigate(['/meals'], day === undefined ? { queryParams, replaceUrl: true } : { queryParams });
+        return this.router.navigate(['/meals'], day === undefined ? { queryParams, replaceUrl: true } : { queryParams });
     }
 
     public async navigateToMealAddAsync(
         mealType?: string,
-        extras?: { state?: Record<string, unknown>; manual?: boolean; day?: Date },
+        extras?: { state?: Record<string, unknown>; manual?: boolean; day?: Date; instant?: Date },
     ): Promise<boolean> {
+        const { day, instant, manual, state } = extras ?? {};
         const hasMealType = mealType !== undefined && mealType.length > 0;
         return this.router.navigate(['/meals/add'], {
-            state: hasMealType ? { mealType, ...extras?.state } : extras?.state,
+            state: hasMealType ? { mealType, ...state } : state,
             queryParams: {
-                ...this.mealDiaryQuery(extras?.day),
+                ...this.mealDiaryQuery(instant ?? day),
+                ...(instant !== undefined ? { mealAt: instant.toISOString() } : {}),
                 ...(hasMealType ? { mealType } : {}),
-                ...(extras?.manual === true ? { manual: 1 } : {}),
+                ...(manual === true ? { manual: 1 } : {}),
             },
         });
     }

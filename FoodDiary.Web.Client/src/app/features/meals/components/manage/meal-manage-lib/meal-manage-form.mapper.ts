@@ -1,3 +1,4 @@
+import { isIncludedMealAiItem } from '../../../../../shared/lib/meal-ai-item.utils';
 import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import { normalizeSatietyLevel } from '../../../../../shared/lib/satiety-level.utils';
 import { imageSelection } from '../../../../../shared/models/image-upload.data';
@@ -100,7 +101,10 @@ export function findReusableEmptyMealItemIndex(items: readonly MealItemFormValue
 }
 
 export function hasSelectedMealItems(items: readonly MealItemFormValues[], aiSessions: readonly MealAiSessionManageDto[]): boolean {
-    return items.some(item => item.product !== null || item.recipe !== null) || aiSessions.length > 0;
+    return (
+        items.some(item => item.product !== null || item.recipe !== null) ||
+        aiSessions.some(session => session.items.some(isIncludedMealAiItem))
+    );
 }
 
 export function buildMealManageDto(formValue: MealFormValues, callbacks: MealManageDtoCallbacks): MealManageDto {

@@ -14,6 +14,7 @@ import {
     linkedSignal,
     signal,
     untracked,
+    viewChild,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, max, min, required, validate } from '@angular/forms/signals';
@@ -69,7 +70,7 @@ import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-cont
 import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
 import { MEAL_MANAGE_COMMENT_LIMIT, MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
-import { getDateInputValue, isExistingMealLocalDateTime } from '../../lib/meal-date-input.utils';
+import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from '../../lib/meal-date-input.utils';
 import { resolveQuickProductAmount } from '../../lib/quick/quick-meal.config';
 import { displayRecipeServings } from '../../lib/recipe-serving/recipe-display-amount';
 import type { MealAiSessionRemoval } from './meal-ai-sessions/meal-ai-sessions';
@@ -108,6 +109,7 @@ import { MealSatietyCardComponent } from './meal-satiety-card/meal-satiety-card'
 const RECENT_LIMIT = 3;
 const REQUIRED_MACROS = ['manualProteins', 'manualFats', 'manualCarbs', 'manualFiber'] as const;
 const MANUAL_NUTRITION_FIELDS = ['manualCalories', 'manualProteins', 'manualFats', 'manualCarbs', 'manualFiber', 'manualAlcohol'] as const;
+type ManualValues = Pick<MealFormValues, (typeof MANUAL_NUTRITION_FIELDS)[number]>;
 const GENERAL_ERROR_FIELDS = ['date', 'time', 'mealType', 'comment'] as const;
 
 @Component({
@@ -156,13 +158,17 @@ export class MealManageFormComponent implements UnsavedEditor {
         nonexistentLocalTime: (): string => 'MEAL_MANAGE.NONEXISTENT_TIME',
     };
 
-    private manualDraft: Pick<MealFormValues, (typeof MANUAL_NUTRITION_FIELDS)[number]> | null = null;
+    private manualDraft: ManualValues | null = null;
+    private manualSeed: ManualValues | null = null;
+    private readonly composition = viewChild(MealItemsSectionComponent);
+    private undoBaseline: readonly MealItemFormValues[] | null = null;
     private confirmedNavigation = false;
     private leaveDecision: Promise<boolean> | null = null;
     private createIntent: { fingerprint: string; key: string } | null = null;
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly meal = input<Meal | null>(null);
+    public readonly initialInstant = input<Date | null>(null);
     public readonly initialDate = input<CalendarDate | null>(null);
     public readonly initialMealType = input<MealTypeOption | null>(null);
     public readonly openManualItem = input(false);
@@ -192,14 +198,18 @@ export class MealManageFormComponent implements UnsavedEditor {
     private readonly globalErrorSource = signal<string | LiteralMessage | null>(null);
     protected readonly globalError = translatedMessage(this.translateService, this.globalErrorSource);
     protected readonly isSubmitting = signal(false);
+    protected readonly savedWithoutRedirect = linkedSignal({ source: this.meal, computation: () => false });
     protected readonly photoOwnerId = computed(() => this.meal()?.id ?? null);
     protected readonly photosUploading = linkedSignal({ source: this.photoOwnerId, computation: () => false });
     private readonly mealItemsResource = rxResource({
         params: () => this.meal() ?? undefined,
         stream: ({ params: meal, abortSignal }) => {
             this.manualDraft = null;
+            this.manualSeed = null;
             const patch = buildMealManageFormPatchValue(meal);
-            this.patchMealFormModel({ ...patch, items: [] });
+            this.undoBaseline = null;
+            this.itemsTouchedState.reset();
+            this.mealSignalForm().reset({ ...createMealManageFormValue(), ...patch, items: [] });
             this.aiSessions.set(meal.aiSessions ?? []);
             return this.mealManageFacade.prepareMealItems(meal.items).pipe(
                 tap(items => {
@@ -230,6 +240,9 @@ export class MealManageFormComponent implements UnsavedEditor {
         }, this.createEmptyGeneralFieldErrors());
     });
     protected readonly mealFormModel = signal<CommittedMealFormValues>(createMealManageFormValue());
+    protected readonly unsavedChanges = computed(
+        () => !this.savedWithoutRedirect() && (this.mealSignalForm().dirty() || this.composition()?.hasDraft() === true),
+    );
     protected readonly nutritionSummary = computed(() =>
         this.mealManageFacade.buildNutritionSummaryStateFromValues(
             this.mealFormModel(),
@@ -341,6 +354,7 @@ export class MealManageFormComponent implements UnsavedEditor {
             error: this.globalError,
             clearDraft: () => {
                 this.manualDraft = null;
+                this.manualSeed = null;
                 this.mealSignalForm().reset(createMealManageFormValue());
                 this.aiSessions.set([]);
             },
@@ -376,7 +390,10 @@ export class MealManageFormComponent implements UnsavedEditor {
                 const initialDate = untracked(this.initialDate);
                 if (initialDate !== null && untracked(this.meal) === null) {
                     untracked(() => {
-                        this.patchMealFormModel({ date: initialDate });
+                        const instant = untracked(this.initialInstant);
+                        this.patchMealFormModel(
+                            instant === null ? { date: initialDate } : { date: initialDate, time: getTimeInputValue(instant) },
+                        );
                     });
                 }
                 const initialMealType = untracked(this.initialMealType);
@@ -408,7 +425,7 @@ export class MealManageFormComponent implements UnsavedEditor {
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.
     public async canLeaveAsync(): Promise<boolean> {
-        if (this.confirmedNavigation || !this.mealSignalForm().dirty()) {
+        if (this.confirmedNavigation || !this.unsavedChanges()) {
             return true;
         }
         if (this.isBusy()) {
@@ -475,7 +492,14 @@ export class MealManageFormComponent implements UnsavedEditor {
         const items = this.items.slice();
         items.splice(index, 0, restored);
         this.patchMealFormModel({ items });
-        this.mealSignalForm.items().markAsDirty();
+        const original = this.undoBaseline;
+        this.undoBaseline = null;
+        if (original?.length === items.length && original.every((row, i) => row === (index === i ? item : items[i]))) {
+            this.mealSignalForm.items().reset();
+            this.itemsTouchedState.reset();
+        } else {
+            this.mealSignalForm.items().markAsDirty();
+        }
     }
 
     protected addMealItem(): void {
@@ -502,6 +526,7 @@ export class MealManageFormComponent implements UnsavedEditor {
         if (index === -1) {
             return;
         }
+        this.undoBaseline = this.mealSignalForm.items().dirty() ? null : items;
         this.mealSignalForm.items().markAsDirty();
         this.patchMealFormModel({
             items: items.filter((_, currentIndex) => currentIndex !== index),
@@ -573,7 +598,7 @@ export class MealManageFormComponent implements UnsavedEditor {
         }
         this.mealSignalForm().markAsDirty();
         this.aiSessions.set(this.mealManageFacade.removeAiSession(current, index));
-        onRemoved(index);
+        onRemoved();
     }
 
     protected onEditAiSession(session: MealAiSessionManageDto): void {
@@ -614,12 +639,16 @@ export class MealManageFormComponent implements UnsavedEditor {
         this.mealSignalForm.isNutritionAutoCalculated().markAsDirty();
         if (nextMode === 'auto') {
             const { manualCalories, manualProteins, manualFats, manualCarbs, manualFiber, manualAlcohol } = this.mealFormModel();
-            this.manualDraft = { manualCalories, manualProteins, manualFats, manualCarbs, manualFiber, manualAlcohol };
+            // Viewing the automatic values is not an override. Preserve saved or explicitly edited totals only.
+            const values = { manualCalories, manualProteins, manualFats, manualCarbs, manualFiber, manualAlcohol };
+            const seed = this.manualSeed;
+            this.manualDraft = seed === null || MANUAL_NUTRITION_FIELDS.some(field => values[field] !== seed[field]) ? values : null;
             this.patchMealFormModel({ isNutritionAutoCalculated: true });
             this.syncAutomaticNutrition();
         } else {
             const manual =
                 this.manualDraft ?? this.mealManageFacade.buildManualNutritionPatchFromTotals(this.nutritionSummary().autoTotals);
+            this.manualSeed = this.manualDraft === null ? manual : null;
             this.patchMealFormModel({ ...manual, isNutritionAutoCalculated: false });
         }
     }
@@ -679,24 +708,10 @@ export class MealManageFormComponent implements UnsavedEditor {
     // --- Submit ---
 
     protected async onSubmitAsync(): Promise<void> {
-        if (this.isSubmitBusy()) {
+        if (this.isSubmitBusy() || this.savedWithoutRedirect()) {
             return;
         }
-
-        this.mealSignalForm().markAsTouched();
-        this.itemsTouchedState.markTouched();
-
-        if (this.caloriesError() !== null || this.macrosError() !== null) {
-            return;
-        }
-
-        if (!this.hasSelectedItems()) {
-            this.setGlobalError('FORM_ERRORS.NON_EMPTY_ARRAY');
-            return;
-        }
-
-        if (this.mealSignalForm().invalid() || this.itemListItems().some(item => item.amountError !== null)) {
-            this.setGlobalError('FORM_ERRORS.CHECK_FIELDS');
+        if (!this.validateSubmission()) {
             return;
         }
 
@@ -713,6 +728,33 @@ export class MealManageFormComponent implements UnsavedEditor {
         } finally {
             this.isSubmitting.set(false);
         }
+    }
+
+    private validateSubmission(): boolean {
+        const composition = this.composition();
+        if (composition?.hasDraft() === true) {
+            composition.revealDraft();
+            return false;
+        }
+
+        this.mealSignalForm().markAsTouched();
+        this.itemsTouchedState.markTouched();
+
+        if (this.caloriesError() !== null || this.macrosError() !== null) {
+            return false;
+        }
+
+        if (!this.hasSelectedItems()) {
+            this.setGlobalError('FORM_ERRORS.NON_EMPTY_ARRAY');
+            return false;
+        }
+
+        if (this.mealSignalForm().invalid() || this.itemListItems().some(item => item.amountError !== null)) {
+            this.setGlobalError('FORM_ERRORS.CHECK_FIELDS');
+            return false;
+        }
+
+        return true;
     }
 
     private handleInvalidSubmit(): void {
@@ -769,6 +811,7 @@ export class MealManageFormComponent implements UnsavedEditor {
         if (response !== null) {
             if (meal === null) {
                 this.manualDraft = null;
+                this.manualSeed = null;
                 this.createIntent = null;
                 const now = new Date();
                 this.mealSignalForm().reset({ ...createMealManageFormValue(now), mealType: resolveMealTypeByTime(now) });
@@ -777,10 +820,22 @@ export class MealManageFormComponent implements UnsavedEditor {
             } else {
                 this.mealSignalForm().reset(this.mealFormModel());
             }
-            await this.mealManageFacade.showSuccessToastAndRedirectAsync(meal !== null);
+            // The mutation already committed. A failed transition may only retry navigation.
+            await this.returnAfterSaveAsync(meal);
         } else {
             this.handleSubmitError();
         }
+    }
+
+    private async returnAfterSaveAsync(meal: Meal | null): Promise<void> {
+        const navigated = await this.mealManageFacade.showSuccessToastAndRedirectAsync(meal !== null).catch(() => false);
+        if (!navigated && this.isCurrentMeal(meal)) {
+            this.savedWithoutRedirect.set(true);
+        }
+    }
+
+    protected async retryNavigationAsync(): Promise<void> {
+        await this.navigationService.navigateToMealListAsync().catch(() => false);
     }
 
     private closeDialogOnMealChange(meal: Meal | null, close: () => void): EffectRef {
@@ -870,7 +925,12 @@ export class MealManageFormComponent implements UnsavedEditor {
     private buildDateTime(): Date {
         const formValue = this.mealFormModel();
         const original = this.meal();
-        return buildMealDateTime(formValue.date, formValue.time, new Date(), original !== null ? new Date(original.date) : undefined);
+        return buildMealDateTime(
+            formValue.date,
+            formValue.time,
+            new Date(),
+            original !== null ? new Date(original.date) : (this.initialInstant() ?? undefined),
+        );
     }
 
     private patchMealFormModel(patch: Partial<CommittedMealFormValues>): void {

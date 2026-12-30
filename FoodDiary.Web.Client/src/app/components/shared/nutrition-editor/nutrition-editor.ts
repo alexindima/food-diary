@@ -59,6 +59,7 @@ export class NutritionEditorComponent {
     public readonly readonly = input(false);
     public readonly emptyPlaceholder = input('0');
     public readonly appearance = input<'tinted' | 'plain'>('tinted');
+    public readonly compact = input(false);
     public readonly pairedFields = input(false);
     public readonly showMacroBar = input(true);
     public readonly hideEmptyMacroBar = input(false);
@@ -71,6 +72,7 @@ export class NutritionEditorComponent {
     public readonly manualHintKey = input('');
     public readonly warning = input<NutritionEditorWarning | null>(null);
     protected readonly usePlainEditor = computed(() => this.appearance() === 'plain');
+    protected readonly nutrientSize = computed(() => (this.compact() ? 'sm' : 'md'));
     protected readonly fields = [
         { key: 'calories', label: 'CALORIES', icon: 'local_fire_department', unit: 'KCAL' },
         { key: 'proteins', label: 'PROTEINS', icon: 'fitness_center', unit: 'G' },

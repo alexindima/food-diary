@@ -80,7 +80,10 @@ describe('meal manage form creation', () => {
         expect(findReusableEmptyMealItemIndex([productItem])).toBe(-1);
         expect(hasSelectedMealItems([emptyItem], [])).toBe(false);
         expect(hasSelectedMealItems([productItem], [])).toBe(true);
-        expect(hasSelectedMealItems([emptyItem], AI_SESSIONS)).toBe(true);
+        expect(hasSelectedMealItems([emptyItem], AI_SESSIONS)).toBe(false);
+        const item = { nameEn: 'Pear', unit: 'g', amount: 100, calories: 50, proteins: 1, fats: 0, carbs: 11, fiber: 1, alcohol: 0 };
+        expect(hasSelectedMealItems([emptyItem], [{ items: [item] }])).toBe(true);
+        expect(hasSelectedMealItems([emptyItem], [{ items: [{ ...item, resolution: 'Rejected' }] }])).toBe(false);
     });
 });
 

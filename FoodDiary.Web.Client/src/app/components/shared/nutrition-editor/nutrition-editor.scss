@@ -37,6 +37,34 @@
     }
 }
 
+.nutrition-editor--compact {
+    --fd-space-nutrient-input-padding-sm: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
+    --fd-space-nutrient-input-gap: var(--fd-space-card-inline-gap);
+    gap: var(--fd-space-card-item-gap);
+
+    .nutrition-editor__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--fd-space-card-action-gap);
+
+        &--secondary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .nutrition-editor__macro-bar {
+        height: var(--fd-size-progress-height-md);
+    }
+}
+
+@container (max-width: 20rem) {
+    .nutrition-editor--compact .nutrition-editor__grid:not(.nutrition-editor__grid--secondary) {
+        // Long values use the control's own inline padding scale.
+        --fd-space-md: var(--fd-space-card-inline-gap);
+        --fd-space-sm: var(--fd-space-card-inline-gap);
+        --fd-space-xs: var(--fd-space-card-inline-gap);
+    }
+}
+
 .nutrition-editor__plain-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }

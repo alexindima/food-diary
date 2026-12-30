@@ -14,6 +14,8 @@ using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
+using FoodDiary.Modules.Products.Contracts.Common;
+using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
@@ -136,6 +138,70 @@ public partial class MealsFeatureTests {
         Assert.Equal(166.665, serving.SnapshotCaloriesPerBase!.Value, 6);
         Assert.Equal("Stored rice", result.Items.Single(item => item.Id == original.Id.Value).ProductName);
         Assert.Equal("Stored recipe", result.Items.Single(item => item.Id == serving.Id.Value).RecipeName);
+    }
+
+    [Theory]
+    [InlineData(MeasurementUnit.G)]
+    [InlineData(MeasurementUnit.Ml)]
+    public async Task ReselectingProduct_AtSameAmountRefreshesOnlyTheChangedMeasurementAsync(MeasurementUnit unit) {
+        var user = User.Create("diary@example.test", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        var product = ProductId.New();
+        MealItem original = meal.AddProduct(product, ProductUnitQuantity.FromUnits(125));
+        original.ApplyProductSnapshot("Original", imageUrl: null, MeasurementUnit.G, 100, 80, 0, 0, 20, 0, 0, measurementRevision: 2);
+        meal.AddProduct(product, ProductUnitQuantity.FromUnits(125))
+            .ApplyProductSnapshot("Older", imageUrl: null, MeasurementUnit.G, 100, 40, 0, 0, 10, 0, 0);
+        var current = new ProductNutritionSnapshot(product, "Current", ImageUrl: null, unit, 100, 120, 0, 0, 30, 0, 0, ProductNutrient.None, 3);
+        IProductNutritionReadService products = Substitute.For<IProductNutritionReadService>();
+        products.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<ProductId>>(), user.Id, CancellationToken.None)
+            .Returns(call => call.ArgAt<IEnumerable<ProductId>>(0).ToDictionary(id => id, _ => current));
+        var repository = new SingleMealRepository(meal);
+        UpdateMealCommandHandler handler = UpdateMealHandler(repository,
+            new MealNutritionService(products, new NoopRecipeLookupService()),
+            new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
+            new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
+        var replacement = new MealItemInput(product.Value, RecipeId: null, 125) {
+            ExpectedProductRevision = 3, ExpectedProductUnit = unit.ToString(),
+        };
+        MealItemInput unchanged = replacement with { ExpectedProductRevision = 2, ExpectedProductUnit = "g" };
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal, items: [replacement, unchanged]);
+
+        MealModel result = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+
+        Assert.Equal(250, result.TotalCalories);
+        MealItemModel saved = Assert.Single(result.Items, item => item.Id == original.Id.Value);
+        Assert.Equal(2, saved.ProductMeasurementRevision);
+        Assert.Equal(80, saved.ProductCaloriesPerBase);
+        MealItemModel refreshed = Assert.Single(result.Items, item => item.ProductMeasurementRevision == 3);
+        Assert.Equal(unit.ToString(), refreshed.ProductBaseUnit);
+        Assert.Equal(120, refreshed.ProductCaloriesPerBase);
+    }
+
+    [Fact]
+    public async Task EditingLegacyProducts_ReservesTheExplicitUnitBeforeMatchingAnUnspecifiedUnitAsync() {
+        var user = User.Create("diary@example.test", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow);
+        var product = ProductId.New();
+        meal.AddProduct(product, ProductUnitQuantity.FromUnits(100))
+            .ApplyProductSnapshot("By weight", imageUrl: null, MeasurementUnit.G, 100, 90, 0, 0, 0, 0, 0);
+        meal.AddProduct(product, ProductUnitQuantity.FromUnits(100))
+            .ApplyProductSnapshot("By volume", imageUrl: null, MeasurementUnit.Ml, 100, 70, 0, 0, 0, 0, 0);
+        MealItem[] byId = [.. meal.Items.OrderBy(item => item.Id.Value)];
+        var repository = new SingleMealRepository(meal);
+        UpdateMealCommandHandler handler = UpdateMealHandler(repository,
+            new MealNutritionService(new NoopProductLookupService(), new NoopRecipeLookupService()),
+            new RecordingRecentItemRepository(), new RecordingCleanupService(), CreateCurrentUserAccessService(user),
+            new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
+        var legacy = new MealItemInput(product.Value, RecipeId: null, 100);
+        MealItemInput specified = legacy with { ExpectedProductUnit = byId[0].SnapshotUnit };
+        UpdateMealCommand command = UpdateMealCommand(user.Id.Value, meal, items: [legacy, specified]);
+
+        MealModel result = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+        Assert.Equal(160, result.TotalCalories);
+
+        UpdateMealCommand keepSecond = UpdateMealCommand(user.Id.Value, meal, items: [legacy with { ExpectedProductUnit = byId[1].SnapshotUnit }]);
+        MealModel remaining = ResultAssert.Success(await handler.Handle(keepSecond, CancellationToken.None));
+        Assert.Equal(byId[1].Id.Value, Assert.Single(remaining.Items).Id);
     }
 
     [Theory]

@@ -117,11 +117,12 @@ describe('MealManualItemDialogComponent product selection', () => {
         expect(dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').disabled).toBe(true);
         component['save']();
         expect(dialogRef.close).not.toHaveBeenCalled();
-        picker.productSelected.emit({ ...product, preferredPortionAmount: 200 });
+        const refreshed = { ...product, preferredPortionAmount: 200, measurementRevision: 3, caloriesPerBase: 120 };
+        picker.productSelected.emit(refreshed);
         fixture.detectChanges();
         expect(amountInput.valueAsNumber).toBe(37.25);
         dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
-        expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ amount: 37.25 }));
+        expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ product: refreshed, amount: 37.25 }));
     });
 
     it('distinguishes a product with unknown calories from a known zero when replacing an item', async () => {

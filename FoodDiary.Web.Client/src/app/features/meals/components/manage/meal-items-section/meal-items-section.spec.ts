@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
@@ -11,6 +12,7 @@ import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
 import { MealItemsSectionComponent } from './meal-items-section';
 
 const ITEM_INDEX = 1;
+const apple = { nameEn: 'Apple', amount: 1, unit: 'g', calories: 1, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 };
 
 describe('MealItemsSectionComponent', () => {
     it('keeps the composer mounted across toggles and offers actual recent products', async () => {
@@ -54,17 +56,50 @@ describe('MealItemsSectionComponent', () => {
         component['remove'](selected.formItem);
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        const button = host.querySelector<HTMLButtonElement>('.meal-undo button');
-        if (button === null) {
-            throw new Error('Expected a restore action');
-        }
-        button.click();
-        button.click();
+        const service = TestBed.inject(FdUiToastService);
+        const toast = requiredItem(service.toasts(), 0);
+        expect(toast.action).toBe('MEAL_COMPOSITION.UNDO');
+        expect(host.querySelector('.meal-undo')).toBeNull();
+        service.triggerAction(toast.id);
+        service.triggerAction(toast.id);
         expect(restore).toHaveBeenCalledExactlyOnceWith({ item: selected.formItem, index: 1 });
         component['remove'](selected.formItem);
+        fixture.detectChanges();
+        const next = service.toasts().find(item => !item.leaving);
+        if (next === undefined) {
+            throw new Error('Expected a fresh undo toast');
+        }
         fixture.componentRef.setInput('mealId', entityId<'meal'>('another-meal'));
         fixture.detectChanges();
-        expect(host.querySelector('.meal-undo')).toBeNull();
+        service.triggerAction(next.id);
+        expect(restore).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Meal composition boundaries', () => {
+    it('counts only accepted food and reopens the composer after the last rejection', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const rejected = { ...apple, nameEn: 'Excluded', resolution: 'Rejected' };
+        fixture.componentRef.setInput('mealId', entityId<'meal'>('saved'));
+        fixture.componentRef.setInput('aiSessions', [{ items: [apple, rejected, apple] }]);
+        fixture.detectChanges();
+        expect(component['count']()).toBe(2);
+        expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Excluded');
+        fixture.componentRef.setInput('aiSessions', [{ items: [rejected] }]);
+        fixture.detectChanges();
+        expect(component['count']()).toBe(0);
+        expect(component['entryVisible']()).toBe(true);
+        expect(component['includedSessions']()).toEqual([]);
+    });
+
+    it('replaces the AI composer when the meal changes', async () => {
+        const { fixture } = await setupComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const previous = host.querySelector('fd-ai-input-action-bar');
+        fixture.componentRef.setInput('mealId', entityId<'meal'>('next'));
+        fixture.detectChanges();
+        expect(previous?.isConnected).toBe(false);
+        expect(host.querySelector('fd-ai-input-action-bar')).not.toBe(previous);
     });
 });
 
@@ -113,7 +148,7 @@ describe('MealItemsSectionComponent action forwarding', () => {
 
     it('forwards the rendered session action requests', async () => {
         const { component, fixture } = await setupComponentAsync();
-        const session: MealAiSessionManageDto = { items: [] };
+        const session: MealAiSessionManageDto = { items: [apple] };
         fixture.componentRef.setInput('aiSessions', [session]);
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;

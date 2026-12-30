@@ -14,7 +14,7 @@
         <fd-ui-icon size="sm" [name]="dateOpened() ? 'expand_less' : 'expand_more'" />
     </fd-ui-button>
 </ng-template>
-<div class="meal-manage fd-stack" fdPageContainer [fdUiPreventUnload]="mealSignalForm().dirty()">
+<div class="meal-manage fd-stack" fdPageContainer [fdUiPreventUnload]="unsavedChanges()">
     <fd-page-header
         class="meal-manage__header"
         [attr.inert]="isBusy() ? '' : null"
@@ -42,6 +42,14 @@
         />
     </fd-page-header>
     <fd-page-body>
+        @if (savedWithoutRedirect()) {
+            <div class="fd-stack fd-align-center fd-gap-card-content" role="status">
+                <strong>{{ 'MEAL_COMPOSITION.SAVED' | translate }}</strong>
+                <fd-ui-button type="button" icon="arrow_forward" (click)="retryNavigationAsync()">{{
+                    'MEAL_COMPOSITION.OPEN_DIARY' | translate
+                }}</fd-ui-button>
+            </div>
+        }
         @if (isLoadingRecipeAmounts()) {
             <div class="meal-manage__skeleton fd-stack" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
                 <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" borderRadius="var(--fd-radius-toggle)" />
@@ -51,7 +59,12 @@
                 </div>
             </div>
         }
-        <form method="post" [formRoot]="mealSignalForm" [attr.aria-busy]="isBusy()" [hidden]="isLoadingRecipeAmounts()">
+        <form
+            method="post"
+            [formRoot]="mealSignalForm"
+            [attr.aria-busy]="isBusy()"
+            [hidden]="isLoadingRecipeAmounts() || savedWithoutRedirect()"
+        >
             @let generalErrors = generalFieldErrors();
             <fieldset
                 class="meal-manage__fields fd-stack"
@@ -134,6 +147,7 @@
                             data-tour-id="meal-manage-nutrition"
                             [mealForm]="mealSignalForm"
                             [meal]="meal()"
+                            [initialInstant]="initialInstant()"
                             [totals]="nutritionSummary().summaryTotals"
                             [macroBarState]="macroBarState()"
                             [nutritionMode]="nutritionMode()"

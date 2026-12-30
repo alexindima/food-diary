@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 2063,
     "ambiguousContracts": 36,
-    "consumerEdges": 21337,
+    "consumerEdges": 21340,
     "productionConsumerEdges": 11974,
-    "testConsumerEdges": 9363,
+    "testConsumerEdges": 9366,
     "consumedContracts": 2063,
     "unconsumedContracts": 0
   },
@@ -160322,6 +160322,19 @@
         "Modules/Products/Contracts/Common/IProductNutritionReadService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IProductNutritionReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Contracts/Common/IProductNutritionReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.PlannedMeals.cs",
       "isTest": true,
       "referenceCount": 2
@@ -219760,7 +219773,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "MealItemModel",
@@ -220241,7 +220254,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 13
     },
     {
       "contract": "MealModel",
@@ -225194,7 +225207,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 10
     },
     {
       "contract": "MeasurementUnit",
@@ -235932,7 +235945,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Services/MealManualItemAppender.cs",
       "isTest": false,
-      "referenceCount": 12
+      "referenceCount": 18
     },
     {
       "contract": "ProductId",
@@ -237089,7 +237102,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 10
     },
     {
       "contract": "ProductId",
@@ -237102,7 +237115,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 14
     },
     {
       "contract": "ProductId",
@@ -238599,6 +238612,19 @@
         "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductNutrient",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.PlannedMeals.cs",
       "isTest": true,
       "referenceCount": 2
@@ -239031,6 +239057,19 @@
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "ProductNutritionSnapshot",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Contracts/Models/ProductNutritionSnapshot.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "ProductNutritionSnapshot",
@@ -240603,7 +240642,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 8
     },
     {
       "contract": "ProductUnitQuantity",
@@ -246362,7 +246401,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Services/MealManualItemAppender.cs",
       "isTest": false,
-      "referenceCount": 15
+      "referenceCount": 18
     },
     {
       "contract": "RecipeId",
@@ -247779,7 +247818,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "RecipeId",
@@ -270406,7 +270445,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DiaryConsistency.cs",
       "isTest": true,
-      "referenceCount": 15
+      "referenceCount": 21
     },
     {
       "contract": "UpdateMealCommand",

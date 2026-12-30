@@ -70,6 +70,7 @@ export class MealNutritionSidebarComponent {
     protected readonly language = injectCurrentLanguage();
 
     public readonly mealForm = input.required<FieldTree<MealFormValues>>();
+    public readonly initialInstant = input<Date | null>(null);
     public readonly meal = input<Meal | null>(null);
     public readonly totals = input.required<NutritionTotals>();
     public readonly macroBarState = input.required<MacroBarState>();
@@ -89,6 +90,7 @@ export class MealNutritionSidebarComponent {
         () => ({
             date: this.mealForm().date().value(),
             time: this.mealForm().time().value(),
+            original: this.meal()?.date ?? this.initialInstant(),
         }),
         this.complete,
     );

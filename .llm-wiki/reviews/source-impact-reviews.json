@@ -244,8 +244,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "6ce77ccc5ce2d7bfe5f2ebbd93b458974557380ece3796da07c202d45e36ee48",
-          "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
+          "sha256": "1976af88f12d65a766d18d52da038906db6d2af091542eb8e962cabe7fdfb78e",
+          "reviewReason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
@@ -253,10 +253,10 @@
           "reviewReason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply."
         }
       ],
-      "reason": "The current GET barcode endpoint now documents 502 for provider failures. Existing success and missing responses are preserved. The regenerated contract and user SDK match, and the editor has a separate read-only preview without changing existing selector inputs. The index discovery and API review procedures still apply.",
+      "reason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:30.7083528Z"
+      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
+      "reviewedAtUtc": "2026-12-30T11:53:39.5479585Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "a133d1dae74764b0334984d0e737b79c126efa85ba68724180311b9e69c8aab0",
-          "reviewReason": "CycleJournalSkeletonComponent now shares the journal banner styles and renders two card occurrences and seventeen skeleton occurrences. The inputs, outputs, API calls and consumer lookup instructions are unchanged."
+          "sha256": "dbe5ed930da7ba924634636a49b06aae0e7047af3cff41d05c9c856877dad448",
+          "reviewReason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "CycleJournalSkeletonComponent now shares the journal banner styles and renders two card occurrences and seventeen skeleton occurrences. The inputs, outputs, API calls and consumer lookup instructions are unchanged.",
+      "reason": "MealManualItemAppender matches saved units and product revisions using existing inputs. The backend inventory adds three test consumers, including product nutrition lookup in MealsFeatureTests. The frontend adds a compact nutrition mode, editor draft state and optional mealAt route context. HTTP requests and responses are unchanged, so both contract lookup guides still apply.",
       "baseRef": "HEAD",
-      "gitHead": "bfa0c8f45a217a5d08239366476ec63a2bf2fb4f",
-      "reviewedAtUtc": "2026-12-30T11:47:30.2344840Z"
+      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
+      "reviewedAtUtc": "2026-12-30T11:53:39.8971360Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "8e45214d53d8ee9e0bd09fddaf2329cbb6856aa9f4beec2fcfce22e9f98b945b",
-          "reviewReason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed."
+          "sha256": "c2f4fb052662c6360859b7029c6593a876cf9c4e142075f73974cb4ed7f3dfd2",
+          "reviewReason": "The regenerated quality inventory covers the meal editor, dashboard date handling and product matching tests. The 1188 focused client checks, 302 Meals application checks and 3 API cases use the existing test projects and runners. Quality scoring and the documented query procedure are unchanged."
         }
       ],
-      "reason": "Reviewed the regenerated quality and architecture indices for the meal editor and dashboard navigation changes. The editor uses the product lookup contract and existing daily summary APIs, with focused tests for dates, portions, selection and manual overrides. No dependency policy, score, removal procedure or test-discovery rules changed.",
+      "reason": "The regenerated quality inventory covers the meal editor, dashboard date handling and product matching tests. The 1188 focused client checks, 302 Meals application checks and 3 API cases use the existing test projects and runners. Quality scoring and the documented query procedure are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "4786a25a43fe81d392d86cd5e13bbf1770610811",
-      "reviewedAtUtc": "2026-12-30T11:16:33.2460907Z"
+      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
+      "reviewedAtUtc": "2026-12-30T11:53:40.4941360Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "1d1288e7741e5772abacf7f18dd5057b05075ae3a506a23882abc2c383a00dc5",
-          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
+          "sha256": "60f3876c11c18c46f7a4cf49ec89c98b2499141db39052f857b7b6e756ddb420",
+          "reviewReason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
+      "reason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:32.6189471Z"
+      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
+      "reviewedAtUtc": "2026-12-30T11:53:40.6769572Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1782,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "1d1288e7741e5772abacf7f18dd5057b05075ae3a506a23882abc2c383a00dc5",
-          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
+          "sha256": "60f3876c11c18c46f7a4cf49ec89c98b2499141db39052f857b7b6e756ddb420",
+          "reviewReason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1796,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
+      "reason": "The regenerated runtime topology diff contains only the source fingerprint, with the same file count. Matching existing recorded product snapshots and passing a selected instant to the meal editor introduce no host, worker or service dependency. The topology reference and runtime impact workflow still describe current behavior.",
       "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:35.9781467Z"
+      "gitHead": "1f0e1e0d343b5c78ae4e08404ee8557fd22907f9",
+      "reviewedAtUtc": "2026-12-30T11:53:40.9266933Z"
     },
     {
       "pageId": "workflow-security-review",

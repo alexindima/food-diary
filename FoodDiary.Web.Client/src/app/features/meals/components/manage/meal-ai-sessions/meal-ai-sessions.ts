@@ -5,12 +5,13 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { isIncludedMealAiItem } from '../../../../../shared/lib/meal-ai-item.utils';
 import type { Meal, MealAiItemManageDto, MealAiSessionManageDto } from '../../../../../shared/models/meal.data';
 import { formatMealAiAmount, formatMealAiName, formatMealManageMacro, getAiSessionTotals } from '../meal-manage-lib/meal-manage-view.utils';
 
 export type MealAiSessionRemoval = {
     session: MealAiSessionManageDto;
-    onRemoved: (index: number) => void;
+    onRemoved: () => void;
 };
 
 @Component({
@@ -42,14 +43,15 @@ export class MealAiSessionsComponent {
         return this.aiSessions().map((session, index) => {
             const totals = getAiSessionTotals(session);
             const isExpanded = expandedAiSessions.has(index);
-            const visibleItems = isExpanded ? session.items : this.visibleAiItems(session.items, this.aiPreviewMaxItems);
+            const accepted = session.items.filter(isIncludedMealAiItem);
+            const visibleItems = isExpanded ? accepted : this.visibleAiItems(accepted, this.aiPreviewMaxItems);
 
             return {
                 session,
                 index,
-                itemCount: session.items.length,
+                itemCount: accepted.length,
                 isExpanded,
-                hiddenItemsCount: this.getHiddenAiItemsCount(session.items, this.aiPreviewMaxItems),
+                hiddenItemsCount: this.getHiddenAiItemsCount(accepted, this.aiPreviewMaxItems),
                 visibleItems: visibleItems.map(item => ({
                     nameLabel: formatMealAiName(item.nameLocal ?? item.nameEn),
                     amountLabel: formatMealAiAmount(item.amount, item.unit, this.translateService),
@@ -83,10 +85,11 @@ export class MealAiSessionsComponent {
     }
 
     protected onDeleteSession(session: MealAiSessionManageDto): void {
+        const visibleIndex = this.aiSessions().indexOf(session);
         this.deleteSession.emit({
             session,
-            onRemoved: index => {
-                this.reindexExpandedAfterRemoval(index);
+            onRemoved: () => {
+                this.reindexExpandedAfterRemoval(visibleIndex);
             },
         });
     }

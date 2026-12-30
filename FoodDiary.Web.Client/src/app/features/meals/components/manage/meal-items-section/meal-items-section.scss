@@ -61,12 +61,3 @@
         text-overflow: ellipsis;
     }
 }
-
-.meal-undo {
-    border-top: var(--fd-border-muted);
-    overflow-wrap: anywhere;
-
-    fd-ui-button {
-        flex-shrink: 0;
-    }
-}

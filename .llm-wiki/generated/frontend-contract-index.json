@@ -3,11 +3,11 @@
   "summary": {
     "components": 742,
     "componentsWithoutDirectSpecs": 289,
-    "inputs": 2539,
+    "inputs": 2543,
     "outputs": 814,
     "apiCalls": 384,
     "templatesWithTranslations": 559,
-    "translationKeys": 3024,
+    "translationKeys": 3025,
     "consumerEdges": 2100,
     "consumedComponents": 526,
     "unconsumedComponents": 215
@@ -13876,6 +13876,11 @@
           "name": "dateTo",
           "type": "",
           "required": false
+        },
+        {
+          "name": "mealAt",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -14568,6 +14573,11 @@
           "required": false
         },
         {
+          "name": "initialInstant",
+          "type": "Date | null",
+          "required": false
+        },
+        {
           "name": "initialDate",
           "type": "CalendarDate | null",
           "required": false
@@ -14642,6 +14652,11 @@
           "name": "mealForm",
           "type": "FieldTree<MealFormValues>",
           "required": true
+        },
+        {
+          "name": "initialInstant",
+          "type": "Date | null",
+          "required": false
         },
         {
           "name": "meal",
@@ -23777,6 +23792,11 @@
         {
           "name": "appearance",
           "type": "'tinted' | 'plain'",
+          "required": false
+        },
+        {
+          "name": "compact",
+          "type": "",
           "required": false
         },
         {
@@ -34348,9 +34368,8 @@
       "keys": [
         "MEAL_COMPOSITION.ADD_RECENT",
         "MEAL_COMPOSITION.RECENT",
-        "MEAL_COMPOSITION.REMOVED",
         "MEAL_COMPOSITION.TITLE",
-        "MEAL_COMPOSITION.UNDO"
+        "MEAL_COMPOSITION.UNFINISHED"
       ]
     },
     {
@@ -34358,6 +34377,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
       "keys": [
         "COMMON.LOADING",
+        "MEAL_COMPOSITION.OPEN_DIARY",
+        "MEAL_COMPOSITION.SAVED",
         "MEAL_DETAILS.HOURS",
         "MEAL_DETAILS.MINUTES",
         "MEAL_MANAGE.CHOOSE_DATE",
@@ -46763,7 +46784,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "appearance",
         "ariaControls",
@@ -46784,7 +46805,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.html",
-      "occurrences": 4,
+      "occurrences": 5,
       "inputsUsed": [
         "appearance",
         "ariaControls",
@@ -59546,6 +59567,7 @@
         "controlReadonly",
         "icon",
         "label",
+        "labelUppercase",
         "maximum",
         "placeholder",
         "size",
@@ -64042,6 +64064,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "initialDate",
+        "initialInstant",
         "initialMealType",
         "openManualItem"
       ],
@@ -64083,6 +64106,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "caloriesError",
+        "initialInstant",
         "macroBarState",
         "macrosError",
         "meal",
@@ -64943,6 +64967,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "caloriesError",
+        "compact",
         "emptyPlaceholder",
         "fieldErrors",
         "form",

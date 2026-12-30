@@ -135,7 +135,7 @@ describe('Meal photo summary after deleting a recognition session', () => {
                     'aiSessions',
                     sessions.filter(current => current !== session),
                 );
-                onRemoved(sessions.indexOf(session));
+                onRemoved();
             });
 
             const rows = host.querySelectorAll<HTMLElement>(rowSelector);

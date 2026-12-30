@@ -27,15 +27,20 @@
             }
         </div>
         <div id="meal-composition-entry" class="meal-entry" [hidden]="!entryVisible()">
-            <fd-ai-input-action-bar
-                mode="emit"
-                manualActionLabelKey="AI_INPUT_BAR.MANUAL_ACTION"
-                [active]="entryVisible()"
-                [mealType]="selectedMealType()"
-                [isProcessing]="isProcessing()"
-                (mealRecognized)="mealRecognized.emit($event)"
-                (manualAction)="addItem.emit()"
-            />
+            @for (owner of [mealId()]; track owner) {
+                <fd-ai-input-action-bar
+                    mode="emit"
+                    manualActionLabelKey="AI_INPUT_BAR.MANUAL_ACTION"
+                    [active]="entryVisible()"
+                    [mealType]="selectedMealType()"
+                    [isProcessing]="isProcessing()"
+                    (mealRecognized)="mealRecognized.emit($event)"
+                    (manualAction)="addItem.emit()"
+                />
+            }
+            @if (unfinishedInput() && hasDraft()) {
+                <div role="alert" class="fd-ui-error-text">{{ 'MEAL_COMPOSITION.UNFINISHED' | translate }}</div>
+            }
             @if (recent().length) {
                 <div class="meal-recent fd-row fd-align-center fd-wrap fd-gap-card-inline">
                     <span class="fd-ui-caption fd-ui-text-muted">{{ 'MEAL_COMPOSITION.RECENT' | translate }}</span>
@@ -60,7 +65,7 @@
         <fd-meal-items-list
             [items]="items()"
             [arrayError]="itemsError()"
-            [hasExternalItems]="aiSessions().length > 0"
+            [hasExternalItems]="includedSessions().length > 0"
             [renderVersion]="renderVersion()"
             (editItem)="editItem.emit($event)"
             (removeItemEvent)="remove($event)"
@@ -68,21 +73,11 @@
             (openItemSelect)="openItemSelect.emit($event)"
         >
             <fd-meal-ai-sessions
-                [aiSessions]="aiSessions()"
+                [aiSessions]="includedSessions()"
                 [mealId]="mealId()"
                 (editSession)="editSession.emit($event)"
                 (deleteSession)="deleteSession.emit($event)"
             />
         </fd-meal-items-list>
-        @if (removed(); as removal) {
-            <div class="meal-undo fd-row fd-align-center fd-justify-between fd-gap-card-item" role="status">
-                <span class="fd-ui-body-sm">{{
-                    'MEAL_COMPOSITION.REMOVED' | translate: { name: removal.item.product?.name ?? removal.item.recipe?.name }
-                }}</span>
-                <fd-ui-button type="button" variant="primary" fill="text" size="sm" [fdUiFocusWhen]="true" (click)="restore(removal)">
-                    {{ 'MEAL_COMPOSITION.UNDO' | translate }}
-                </fd-ui-button>
-            </div>
-        }
     </div>
 </fd-ui-card>

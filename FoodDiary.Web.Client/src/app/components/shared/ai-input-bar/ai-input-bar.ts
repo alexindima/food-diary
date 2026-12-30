@@ -165,6 +165,11 @@ export class AiInputBarComponent {
     protected readonly photoErrorKey = this.recognition.photo.errorKey;
     protected readonly photoNutritionErrorKey = this.recognition.photo.nutritionErrorKey;
     protected readonly hasPhotoResult = computed(() => this.photoSelection() !== null);
+    // Both result panels own their draft from the start of recognition until Add or dismissal.
+    // eslint-disable-next-line local/prefer-protected-template-members -- The enclosing action bar checks for unsaved input before navigation.
+    public readonly hasDraft = computed(
+        () => this.voiceText().trim().length > 0 || this.isListening() || this.hasTextResult() || this.hasPhotoResult(),
+    );
     protected readonly hasAttachedResult = this.hasTextResult;
     protected readonly microphoneIcon = computed(() => (this.isListening() ? 'mic' : 'mic_none'));
     protected readonly textSubmitIcon = computed(() =>
@@ -534,6 +539,9 @@ export class AiInputBarComponent {
         if (this.mode() === 'emit') {
             this.mealRecognized.emit(result);
             this.clearState();
+            if (this.isListening()) {
+                this.speechRecognition.stop(this.speechOwner);
+            }
             return;
         }
 

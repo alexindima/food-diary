@@ -37,6 +37,7 @@ const CALORIE_TARGET = 2100;
 const ONE_HOUR_MS = 3600000;
 const DESKTOP_DASHBOARD_WIDTH = 1024;
 const NARROW_DASHBOARD_WIDTH = 420;
+const expectedInstant: unknown = expect.any(Date);
 
 // Keep the production page template and its bindings. Child components have their own
 // DOM tests; this suite isolates page orchestration from HTTP, overlays and defer timing.
@@ -46,13 +47,22 @@ describe('Dashboard page composition', () => {
         const selectedDate = new Date(isToday ? '2026-10-28T00:00:00' : '2026-09-30T00:00:00');
         facade.selectedDate.set(selectedDate);
         facade.isTodaySelected.set(isToday);
+        facade.timeZoneId.set('Europe/Moscow');
         fixture.detectChanges();
+        vi.useFakeTimers({ toFake: ['Date'] });
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
+        vi.setSystemTime(new Date('2026-10-27T22:30:42Z'));
 
         child('fd-dashboard-meals-block').triggerEventHandler('viewAll');
         child('fd-dashboard-meals-block').triggerEventHandler('add', 'BREAKFAST');
 
         expect(navigation.navigateToMealListAsync).toHaveBeenCalledExactlyOnceWith(selectedDate);
-        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('BREAKFAST', { manual: true, day: selectedDate });
+        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('BREAKFAST', {
+            manual: true,
+            instant: new Date(isToday ? '2026-10-27T22:30:00Z' : '2026-09-29T22:30:00Z'),
+        });
     });
 
     it('shows a retryable load error instead of empty cards when the initial snapshot fails', async () => {
@@ -280,7 +290,7 @@ describe('Dashboard page actions', () => {
         expect(facade.toggleMealFavorite).toHaveBeenCalledExactlyOnceWith('meal-42');
         expect(facade.applyTdeeGoal).toHaveBeenCalledExactlyOnceWith(CALORIE_TARGET);
         expect(navigation.navigateToGoalsAsync).toHaveBeenCalledOnce();
-        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('Lunch', { manual: true, day: facade.selectedDate() });
+        expect(navigation.navigateToMealAddAsync).toHaveBeenCalledExactlyOnceWith('Lunch', { manual: true, instant: expectedInstant });
         expect(navigation.navigateToMealListAsync).toHaveBeenCalledOnce();
         expect(navigation.navigateToFastingAsync).toHaveBeenCalledOnce();
     });
@@ -386,7 +396,7 @@ describe('Dashboard inline energy card', () => {
 
     it.each([
         ['profileAction', 'navigateToProfileAsync', []],
-        ['mealAction', 'navigateToMealAddAsync', [undefined, { manual: true, day }]],
+        ['mealAction', 'navigateToMealAddAsync', [undefined, { manual: true, instant: expectedInstant }]],
         ['weightAction', 'navigateToWeightHistoryAsync', []],
         ['goalsAction', 'navigateToGoalsAsync', []],
     ] as const)('routes %s directly from the card', async (action, method, routeArgs) => {

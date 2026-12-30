@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthMode } from '../shared/auth/auth.data';
 import { LocalizationService } from '../shared/i18n/localization.service';
+import { formatDateInputValue } from '../shared/lib/local-date.utils';
 import { NavigationService } from './navigation.service';
 
 type RouterMock = {
@@ -185,6 +186,24 @@ describe('Meal editor return navigation', () => {
 
         expect(router.url).toBe(`/meals?${query}`);
         expect(router.lastSuccessfulNavigation()?.extras.replaceUrl).toBe(true);
+    });
+
+    it('retains the local day of a dashboard instant and drops the editor time when returning to the diary', async () => {
+        await RouterTestingHarness.create('/dashboard?date=2026-01-11');
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+        const instant = new Date('2026-01-10T22:30:00Z');
+        const day = formatDateInputValue(instant);
+        await navigation.navigateToMealAddAsync('LUNCH', { manual: true, instant });
+        expect(router.parseUrl(router.url).queryParams).toEqual({
+            dateFrom: day,
+            dateTo: day,
+            mealAt: instant.toISOString(),
+            mealType: 'LUNCH',
+            manual: '1',
+        });
+        await navigation.navigateToMealListAsync();
+        expect(router.url).toBe(`/meals?dateFrom=${day}&dateTo=${day}`);
     });
 
     it.each(['add', 'edit'])('uses the selected local dashboard day through %s', async action => {

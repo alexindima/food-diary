@@ -36,8 +36,14 @@ internal static class MealManualItemAppender {
         MealItem[] manual = [.. meal.Items
             .Where(item => item.Origin == MealItemOrigin.Manual && item.SourceAiItemId is null && item.HasNutritionSnapshot)
             .OrderBy(item => item.Id.Value)];
-        var retained = manual
-            .GroupBy(item => (item.ProductId?.Value, item.RecipeId?.Value, item.Amount))
+        // Reselecting the same quantity after a nutrition or unit change must check the new
+        // measurement against the catalogue. An untouched line keeps its recorded nutrition.
+        MealItem[] products = [.. manual.Where(item => item.ProductId.HasValue && item.RecipeId is null)];
+        var byMeasurement = products
+            .GroupBy(item => (item.ProductId!.Value.Value, item.Amount, item.SnapshotProductRevision, item.SnapshotUnit?.ToUpperInvariant()))
+            .ToDictionary(group => group.Key, group => new Queue<MealItem>(group));
+        var byProductRevision = products
+            .GroupBy(item => (item.ProductId!.Value.Value, item.Amount, item.SnapshotProductRevision))
             .ToDictionary(group => group.Key, group => new Queue<MealItem>(group));
         // Two servings of the same recipe can belong to different yields, even at the same quantity.
         (MealItem Item, string Revision)[] recipes = [.. manual
@@ -46,13 +52,21 @@ internal static class MealManualItemAppender {
                 item.SnapshotCaloriesPerBase, item.SnapshotProteinsPerBase, item.SnapshotFatsPerBase,
                 item.SnapshotCarbsPerBase, item.SnapshotFiberPerBase, item.SnapshotAlcoholPerBase,
                 item.SnapshotUnknownNutrients, item.SnapshotRecipeGramsPerServing)))];
-        var byRevision = recipes.GroupBy(row => (row.Item.RecipeId!.Value.Value, row.Item.Amount, row.Revision))
+        var byRecipeRevision = recipes.GroupBy(row => (row.Item.RecipeId!.Value.Value, row.Item.Amount, row.Revision))
+            .ToDictionary(group => group.Key, group => new Queue<MealItem>(group.Select(row => row.Item)));
+        var byRecipe = recipes.GroupBy(row => (row.Item.RecipeId!.Value.Value, row.Item.Amount))
             .ToDictionary(group => group.Key, group => new Queue<MealItem>(group.Select(row => row.Item)));
         HashSet<MealItem> removed = [.. meal.Items];
         bool Retain(MealItemInput input, double amount) {
-            Queue<MealItem>? matches = input is { RecipeId: { } id, ProductId: null, ExpectedRecipeRevision: { } revision }
-                ? byRevision.GetValueOrDefault((id, amount, revision))
-                : retained.GetValueOrDefault((input.ProductId, input.RecipeId, amount));
+            Queue<MealItem>? matches = input switch {
+                { ProductId: { } id, RecipeId: null, ExpectedProductUnit: { } unit } =>
+                    byMeasurement.GetValueOrDefault((id, amount, input.ExpectedProductRevision, unit.ToUpperInvariant())),
+                { ProductId: { } id, RecipeId: null } => byProductRevision.GetValueOrDefault((id, amount, input.ExpectedProductRevision)),
+                { RecipeId: { } id, ProductId: null, ExpectedRecipeRevision: { } revision } =>
+                    byRecipeRevision.GetValueOrDefault((id, amount, revision)),
+                { RecipeId: { } id, ProductId: null } => byRecipe.GetValueOrDefault((id, amount)),
+                _ => null,
+            };
             while (matches is not null && matches.TryDequeue(out MealItem? existing)) {
                 if (removed.Remove(existing)) {
                     return true;
@@ -65,12 +79,16 @@ internal static class MealManualItemAppender {
         // servings to grams and back, which can move the value by one representable step.
         List<MealItemInput> unmatched = [];
         foreach (MealItemInput input in items) {
-            if (!IsManual(input) || !Retain(input, input.Amount)) {
+            if (!IsManual(input) || input is { ProductId: not null, ExpectedProductUnit: null } || !Retain(input, input.Amount)) {
                 unmatched.Add(input);
             }
         }
         List<MealItemInput> added = [];
         foreach (MealItemInput input in unmatched) {
+            // A client omitting the unit must not claim a duplicate before an explicit match.
+            if (input is { ProductId: not null, ExpectedProductUnit: null } && IsManual(input) && Retain(input, input.Amount)) {
+                continue;
+            }
             if (input.RecipeId.HasValue && input.ProductId is null && IsManual(input) &&
                 input.Amount > 0 && double.IsNormal(input.Amount) &&
                 (Retain(input, Math.BitDecrement(input.Amount)) || Retain(input, Math.BitIncrement(input.Amount)))) {

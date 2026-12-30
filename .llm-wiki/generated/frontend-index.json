@@ -6592,7 +6592,7 @@
       "role": "Component",
       "selector": "fd-meal-ai-sessions",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-ai-sessions/meal-ai-sessions.ts",
-      "line": 23
+      "line": 24
     },
     {
       "name": "MealGeneralInfoComponent",
@@ -6613,14 +6613,14 @@
       "role": "Component",
       "selector": "fd-meal-items-section",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.ts",
-      "line": 35
+      "line": 48
     },
     {
       "name": "MealManageFormComponent",
       "role": "Component",
       "selector": "fd-meal-manage-form",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.ts",
-      "line": 142
+      "line": 144
     },
     {
       "name": "MealManualItemDialogComponent",
@@ -6788,7 +6788,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.ts",
-      "line": 103
+      "line": 111
     },
     {
       "name": "QuickMealService",
@@ -6858,7 +6858,7 @@
       "role": "Component",
       "selector": "fd-meal-add",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-add/meal-add.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "MealEditComponent",
@@ -10932,8 +10932,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5863,
-      "russianProperties": 5863,
+      "englishProperties": 5866,
+      "russianProperties": 5866,
       "countsMatch": true
     },
     {

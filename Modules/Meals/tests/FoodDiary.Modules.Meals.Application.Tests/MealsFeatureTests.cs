@@ -256,6 +256,7 @@ public partial class MealsFeatureTests {
             item.SourceAiItemId?.Value,
             item.Origin) {
             RecipeTotalGrams = item.SnapshotRecipeGramsPerServing,
+            ProductMeasurementRevision = item.ProductId.HasValue ? item.SnapshotProductRevision : null,
             UnknownNutrients = item.SnapshotUnknownNutrients,
         };
     }

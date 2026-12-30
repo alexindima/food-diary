@@ -157,9 +157,12 @@ public partial class MealsFeatureTests {
     }
 
     [Theory]
-    [InlineData("Ml", 2)]
-    [InlineData("Pcs", 3)]
-    public async Task PlannedProduct_DiaryQuantityEditWithDifferentMeasurementRequiresCatalogCheckAsync(string unit, int revision) {
+    [InlineData("Ml", 2, 125)]
+    [InlineData("Pcs", 3, 125)]
+    [InlineData("Ml", 2, 150)]
+    [InlineData("Pcs", 3, 150)]
+    [InlineData(null, 2, 150)]
+    public async Task PlannedProduct_DiaryEditWithDifferentMeasurementRequiresCatalogCheckAsync(string? unit, int revision, double amount) {
         var fixture = new PlannedProductFixture();
         PlannedProductEntry entry = ResultAssert.Success(await fixture.Create.Handle(fixture.Command, CancellationToken.None));
         Meal meal = Assert.IsType<Meal>(fixture.Saved);
@@ -167,7 +170,7 @@ public partial class MealsFeatureTests {
         UpdateMealCommandHandler handler = UpdateMealHandler(repository, fixture.Nutrition, fixture.Recent,
             new RecordingCleanupService(), CreateCurrentUserAccessService(fixture.User),
             new StubDateTimeProvider(), AllowImageAssetAccessService.Instance);
-        var input = new MealItemInput(entry.ProductId, RecipeId: null, 125) {
+        var input = new MealItemInput(entry.ProductId, RecipeId: null, amount) {
             ExpectedProductRevision = revision, ExpectedProductUnit = unit,
         };
         UpdateMealCommand edit = UpdateMealCommand(fixture.User.Id.Value, meal, items: [input]) with {

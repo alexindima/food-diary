@@ -6478,6 +6478,9 @@
         "SERVINGS_OTHER": "servings"
     },
     "MEAL_COMPOSITION": {
+        "SAVED": "Meal saved",
+        "OPEN_DIARY": "Open diary",
+        "UNFINISHED": "Add the recognition result to your meal or clear the input before saving.",
         "TITLE": "Meal items",
         "ADD": "Add",
         "COLLAPSE": "Collapse",

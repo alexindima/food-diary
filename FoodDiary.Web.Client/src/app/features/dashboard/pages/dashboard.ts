@@ -46,7 +46,7 @@ import { AiMealCreateFacade } from '../../meals/contracts/ai-meal-create';
 import { DashboardPasskeyPromotionComponent } from '../components/dashboard-passkey-promotion/dashboard-passkey-promotion';
 import { DashboardSetupCardComponent } from '../components/dashboard-setup-card/dashboard-setup-card';
 import { DashboardFacade } from '../lib/dashboard.facade';
-import { parseDashboardDate } from '../lib/dashboard-date.utils';
+import { dashboardMealInstant, parseDashboardDate } from '../lib/dashboard-date.utils';
 import { shouldPrioritizeDashboardFasting } from '../lib/dashboard-fasting-priority';
 import { DashboardLayoutService } from '../lib/dashboard-layout.service';
 import { DashboardLocalDayFacade } from '../lib/dashboard-local-day.facade';
@@ -509,7 +509,8 @@ export class DashboardComponent {
     }
 
     protected async addMealAsync(mealType?: string | null): Promise<void> {
-        await this.navigationService.navigateToMealAddAsync(mealType ?? undefined, { manual: true, day: this.selectedDate() });
+        const instant = dashboardMealInstant(this.selectedDate(), this.facade.timeZoneId());
+        await this.navigationService.navigateToMealAddAsync(mealType ?? undefined, { manual: true, instant });
     }
 
     protected async manageMealsAsync(): Promise<void> {
