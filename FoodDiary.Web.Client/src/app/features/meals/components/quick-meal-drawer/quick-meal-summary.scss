@@ -55,11 +55,15 @@
         }
     }
     &__label,
+    &__amount,
     &__forecast {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: var(--fd-space-xxs);
+    }
+    &__amount {
+        white-space: nowrap;
     }
     .proteins {
         color: var(--fd-color-nutrition-proteins-text);
@@ -111,11 +115,15 @@
         }
     }
 }
+@container (max-width:23rem) {
+    .meal-balance__forecast > fd-ui-icon {
+        display: none;
+    }
+}
 @container (max-width:21rem) {
     .meal-balance {
         grid-template-columns: 4.9rem minmax(0, 1fr);
-        &__label fd-ui-icon,
-        &__forecast fd-ui-icon:first-child {
+        &__label fd-ui-icon {
             display: none;
         }
         &__energy strong {

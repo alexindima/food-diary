@@ -408,7 +408,7 @@ export class MealManageFormComponent implements UnsavedEditor {
             MealManualItemDialogComponent,
             MealManualItemDialogData,
             MealManualItemDialogResult | null
-        >(MealManualItemDialogComponent, { preset: 'form', data: { item } });
+        >(MealManualItemDialogComponent, { preset: 'form', data: { item, edit: item.product !== null || item.recipe !== null } });
         const closeDialog = (): void => {
             dialog.close(null);
         };

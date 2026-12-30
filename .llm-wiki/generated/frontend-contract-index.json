@@ -3,12 +3,12 @@
   "summary": {
     "components": 737,
     "componentsWithoutDirectSpecs": 284,
-    "inputs": 2513,
+    "inputs": 2514,
     "outputs": 807,
     "apiCalls": 384,
     "templatesWithTranslations": 555,
-    "translationKeys": 3021,
-    "consumerEdges": 2071,
+    "translationKeys": 3019,
+    "consumerEdges": 2072,
     "consumedComponents": 521,
     "unconsumedComponents": 215
   },
@@ -25231,6 +25231,11 @@
       ],
       "inputs": [
         {
+          "name": "loading",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "data",
           "type": "StatisticsReport",
           "required": true
@@ -34144,8 +34149,6 @@
       "keys": [
         "COMMON.CLOSE",
         "GENERAL.UNITS.G",
-        "MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE",
-        "MEAL_MANAGE.MANUAL_ITEM_DIALOG_TITLE",
         "MEAL_MANAGE.MANUAL_ITEM_SAVE_DISABLED",
         "PRODUCT_MANAGE.CANCEL_BUTTON"
       ]
@@ -50436,7 +50439,9 @@
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "density"
+      ],
       "outputsHandled": []
     },
     {
@@ -67750,7 +67755,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-diet-stability-card/statistics-diet-stability-card.html",
-      "occurrences": 6,
+      "occurrences": 5,
       "inputsUsed": [
         "height",
         "width"
@@ -67766,6 +67771,7 @@
       "occurrences": 5,
       "inputsUsed": [
         "height",
+        "variant",
         "width"
       ],
       "outputsHandled": []
@@ -67776,11 +67782,23 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.html",
-      "occurrences": 10,
+      "occurrences": 7,
       "inputsUsed": [
         "height",
-        "variant",
-        "width"
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "statistics",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-controls.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "height",
+        "variant"
       ],
       "outputsHandled": []
     },
@@ -67960,7 +67978,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "data"
+        "data",
+        "loading"
       ],
       "outputsHandled": [
         "back",

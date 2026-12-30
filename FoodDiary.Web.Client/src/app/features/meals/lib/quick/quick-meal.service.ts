@@ -36,6 +36,7 @@ import { NutritionDataInvalidationService } from '../../../../shared/state/nutri
 import { MealService } from '../../api/meal.service';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../manage/meal-manage.config';
 import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from '../meal-date-input.utils';
+import { RecipeServingWeightService } from '../recipe-serving/recipe-serving-weight.service';
 import { QUICK_MEAL_DEFAULT_ITEM_AMOUNT, resolveQuickProductAmount } from './quick-meal.config';
 import {
     QUICK_MEAL_SESSION_KEY,
@@ -69,6 +70,7 @@ export class QuickMealService {
     private readonly injector = inject(Injector);
     private readonly invalidation = inject(NutritionDataInvalidationService);
     private readonly mealService = inject(MealService);
+    private readonly recipeWeight = inject(RecipeServingWeightService);
     private readonly sessionEvents = inject(SessionEventsService);
     private readonly browserSession = inject(BrowserSessionStateService);
     private readonly storage = inject(BrowserStorageService);
@@ -426,7 +428,7 @@ export class QuickMealService {
         }
         this.storage.setJson('session', QUICK_MEAL_SESSION_KEY, {
             owner: this.draftOwner,
-            items: this.itemsSignal().map(sessionItem),
+            items: this.itemsSignal().map(item => sessionItem(item, this.recipeWeight)),
             details: this.detailsSignal(),
             operation: this.createOperation,
         });

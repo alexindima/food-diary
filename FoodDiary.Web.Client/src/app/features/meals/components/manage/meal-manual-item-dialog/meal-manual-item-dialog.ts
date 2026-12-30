@@ -16,8 +16,9 @@ import { ItemSelectDialogComponent } from '../../../../../shared/dialogs/item-se
 import type { ItemSelection } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
+import { readRecipeCalories, recipeNutrientPerServing } from '../../../../../shared/lib/recipe-nutrition-display.utils';
 import { MealSourceType } from '../../../../../shared/models/meal.data';
-import type { Product } from '../../../../../shared/models/product.data';
+import { type Product, readProductNutrient } from '../../../../../shared/models/product.data';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY, recipeServings } from '../../../../../shared/models/semantics/meal-quantity';
 import { acceptCurrentResourceResult } from '../../../../../shared/state/resource-result';
@@ -35,6 +36,7 @@ const MIN_AMOUNT = 0.01;
 
 export type MealManualItemDialogData = {
     item: MealItemFormValues;
+    edit?: boolean;
 };
 
 type SelectedMealSource =
@@ -71,6 +73,10 @@ export class MealManualItemDialogComponent {
     };
 
     protected readonly language = injectCurrentLanguage();
+    protected readonly titleKey =
+        this.data.edit === true ? 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_TITLE' : 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_TITLE';
+    protected readonly saveKey =
+        this.data.edit === true ? 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE' : 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE';
     protected readonly showPicker = signal(this.data.item.product === null && this.data.item.recipe === null);
     private readonly recipeMass = signal<ServingMassResult>(this.data.item.recipeMass);
     private readonly requestedRecipe = signal<{ recipe: Recipe } | undefined>(undefined);
@@ -133,8 +139,10 @@ export class MealManualItemDialogComponent {
     );
 
     protected readonly selectedItem = computed<{ source: SelectedMealSource; name: string; icon: string; meta: string } | null>(() => {
+        this.language();
         const product = this.product();
         if (product !== null) {
+            const calories = readProductNutrient(product, 'caloriesPerBase');
             return {
                 source: { sourceType: MealSourceType.Product, product, recipe: null },
                 name: product.name,
@@ -142,7 +150,7 @@ export class MealManualItemDialogComponent {
                 meta: this.translateService.instant('MEAL_MANAGE.MANUAL_ITEM_PRODUCT_META', {
                     amount: product.baseAmount,
                     unit: this.translateService.instant(`PRODUCT_AMOUNT_UNITS_SHORT.${product.baseUnit.toUpperCase()}`),
-                    calories: Math.round(product.caloriesPerBase),
+                    calories: calories === null ? '—' : Math.round(calories),
                 }),
             };
         }
@@ -151,16 +159,14 @@ export class MealManualItemDialogComponent {
         if (recipe === null) {
             return null;
         }
-        const totalCalories = recipe.manualCalories ?? recipe.totalCalories;
-        const calories = totalCalories === null || totalCalories === undefined ? null : totalCalories / Math.max(recipe.servings, 1);
+        const calories = recipeNutrientPerServing(readRecipeCalories(recipe), recipe.servings);
         return {
             source: { sourceType: MealSourceType.Recipe, product: null, recipe },
             name: recipe.name,
             icon: 'menu_book',
-            meta:
-                calories === null
-                    ? this.translateService.instant('MEAL_MANAGE.ITEM_TYPE_OPTIONS.Recipe')
-                    : this.translateService.instant('MEAL_MANAGE.MANUAL_ITEM_RECIPE_META', { calories: Math.round(calories) }),
+            meta: this.translateService.instant('MEAL_MANAGE.MANUAL_ITEM_RECIPE_META', {
+                calories: calories === null ? '—' : Math.round(calories),
+            }),
         };
     });
 

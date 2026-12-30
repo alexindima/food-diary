@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 
+import { readRecipeCalories } from '../../../../../shared/lib/recipe-nutrition-display.utils';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import { recipeCategoryKey } from '../../../../../shared/models/recipe-category';
 import { resolveServingsUnitKey } from '../../../lib/recipe-servings.utils';
@@ -22,6 +23,7 @@ export class RecipeSelectDialogContentComponent {
     protected readonly rows = computed(() =>
         this.items().map(item => ({
             ...item,
+            calories: readRecipeCalories(item.recipe),
             categoryKey: recipeCategoryKey(item.recipe.category),
             servingsUnitKey: resolveServingsUnitKey(item.recipe.servings),
         })),

@@ -3,7 +3,7 @@
 } @else {
     @if (items().length > 0) {
         <div class="product-select__list fd-stack fd-gap-sm" role="list">
-            @for (item of items(); track item.product.id) {
+            @for (item of rows(); track item.product.id) {
                 <div class="product-select__item fd-grid fd-gap-sm fd-align-center" role="listitem">
                     <div class="product-select__thumb fd-place-center">
                         @if (item.imageUrl && !imageFailures.unavailable().has(item.imageUrl)) {
@@ -24,7 +24,7 @@
                             @if (item.product.brand) {
                                 {{ item.product.brand }} &middot;
                             }
-                            {{ item.product.caloriesPerBase }} {{ 'SHARED.NUTRIENTS_SUMMARY.KKAL' | translate }}/{{ item.product.baseAmount
+                            {{ item.calories ?? '—' }} {{ 'SHARED.NUTRIENTS_SUMMARY.KKAL' | translate }}/{{ item.product.baseAmount
                             }}{{ `PRODUCT_AMOUNT_UNITS_SHORT.${item.product.baseUnit}` | translate }}
                         </div>
                     </div>

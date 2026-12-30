@@ -183,10 +183,15 @@ export class PublicRecipeDetailComponent {
             }
             if (kind === 'save') {
                 await this.facade.saveAsync(recipe);
+                this.publishActionResult(action, 'saved');
             } else {
-                await this.facade.addToDiaryAsync(entityId<'recipe'>(recipe.id), this.servings());
+                // The ingredient counter scales the batch being cooked, not the amount eaten.
+                const result = await this.facade.addToDiaryAsync(recipe.id, 1, {
+                    revision: recipe.servingRevision,
+                    isCurrent: () => this.isCurrentAction(action),
+                });
+                this.publishActionResult(action, result);
             }
-            this.publishActionResult(action);
         } catch {
             if (this.isCurrentAction(action)) {
                 this.actionMessage.set('PUBLIC_RECIPES.ACTION_ERROR');
@@ -206,14 +211,18 @@ export class PublicRecipeDetailComponent {
         return this.isCurrentAction(action) && this.auth.isAuthenticated();
     }
 
-    private publishActionResult(action: RecipeAction): void {
+    private publishActionResult(action: RecipeAction, result: 'saved' | 'added' | 'changed'): void {
         if (!this.isCurrentAction(action)) {
             return;
         }
-        if (action.kind === 'save') {
+        if (result === 'changed') {
+            this.actionMessage.set('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+            return;
+        }
+        if (result === 'saved') {
             this.saved.set(true);
         }
-        this.actionMessage.set(action.kind === 'save' ? 'PUBLIC_RECIPES.SAVED' : 'PUBLIC_RECIPES.ADDED');
+        this.actionMessage.set(result === 'saved' ? 'PUBLIC_RECIPES.SAVED' : 'PUBLIC_RECIPES.ADDED');
     }
 
     private isCurrentAction(action: RecipeAction): boolean {

@@ -25,7 +25,6 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 import { type PublicRecipePageData, publicRecipeResolver } from '../../resolvers/public-recipe.resolver';
 import { PublicRecipeDetailComponent } from './public-detail';
 
-const SELECTED_DIARY_SERVINGS = 3;
 const PREP_ONLY_MINUTES = 12;
 const COOK_ONLY_MINUTES = 25;
 
@@ -41,6 +40,7 @@ beforeEach(() => {
     browser.copyTextAsync.mockResolvedValue(undefined);
     dialog.openAsync.mockResolvedValue(null);
     facade.saveAsync.mockResolvedValue(undefined);
+    facade.addToDiaryAsync.mockResolvedValue('added');
     getById.mockImplementation(id =>
         of(
             id === 'other-recipe'
@@ -311,7 +311,7 @@ it('ignores a competing diary action in the same turn as Save and allows it afte
     expect(add.disabled).toBe(false);
     add.click();
     await harness.fixture.whenStable();
-    expect(facade.addToDiaryAsync).toHaveBeenCalledExactlyOnceWith('recipe', publicRecipeFixture().servings);
+    expect(facade.addToDiaryAsync).toHaveBeenCalledExactlyOnceWith('recipe', 1, expect.objectContaining({ revision: undefined }));
 });
 
 function recipeAction(harness: RouterTestingHarness, label: string): HTMLButtonElement {
@@ -563,16 +563,34 @@ describe('Public recipe reports', () => {
     });
 });
 
-describe('Adding a public recipe to the diary', () => {
-    it('adds authenticated users directly to the diary', async () => {
+describe('Adding a public recipe to the meal draft', () => {
+    it('adds one serving even after the user increases the batch size for cooking', async () => {
         authenticated.set(true);
+        getById.mockReturnValueOnce(of({ ...publicRecipeFixture(), servingRevision: 'shown' }));
         const harness = await RouterTestingHarness.create('/explore/recipe');
-        harness.routeNativeElement?.querySelector<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.MORE"]')?.click();
+        const more = harness.routeNativeElement?.querySelector<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.MORE"]');
+        if (!(more instanceof HTMLButtonElement)) {
+            throw new Error('Expected the ingredient serving control');
+        }
+        more.click();
         harness.detectChanges();
-        harness.routeNativeElement?.querySelector<HTMLButtonElement>('.recipe-actions button')?.click();
-        await waitForAsyncTasksAsync();
-        expect(facade.addToDiaryAsync).toHaveBeenCalledWith('recipe', SELECTED_DIARY_SERVINGS);
+        expect(harness.routeNativeElement?.querySelector('.recipe-facts')?.textContent).toContain('3 PUBLIC_RECIPE_UNITS.SERVINGS_OTHER');
+        recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(facade.addToDiaryAsync).toHaveBeenCalledExactlyOnceWith('recipe', 1, expect.objectContaining({ revision: 'shown' }));
+        expect(harness.routeNativeElement?.textContent).toContain('PUBLIC_RECIPES.ADDED');
         expect(dialog.openAsync).not.toHaveBeenCalled();
+    });
+    it('asks to refresh changed serving details without announcing a successful addition', async () => {
+        authenticated.set(true);
+        facade.addToDiaryAsync.mockResolvedValueOnce('changed');
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+        recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(harness.routeNativeElement?.textContent).toContain('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+        expect(harness.routeNativeElement?.textContent).not.toContain('PUBLIC_RECIPES.ADDED');
     });
     it('keeps the hero serving count in sync and updates its label when the language changes', async () => {
         const harness = await RouterTestingHarness.create('/explore/recipe');

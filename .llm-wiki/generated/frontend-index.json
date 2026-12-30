@@ -6622,7 +6622,7 @@
       "role": "Component",
       "selector": "fd-meal-manual-item-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.ts",
-      "line": 63
+      "line": 65
     },
     {
       "name": "MealNutritionSidebarComponent",
@@ -6776,7 +6776,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
-      "line": 67
+      "line": 68
     },
     {
       "name": "RecipeServingWeightService",
@@ -8330,7 +8330,7 @@
       "role": "Component",
       "selector": "fd-recipe-select-dialog-content",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "RecipeSelectDialogComponent",
@@ -8393,7 +8393,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/public-recipes.facade.ts",
-      "line": 17
+      "line": 19
     },
     {
       "name": "RecipeClipboardSuggestion",
@@ -8701,7 +8701,7 @@
       "role": "Component",
       "selector": "fd-statistics-trend-controls",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-controls.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "StatisticsTrendSelectionComponent",
@@ -10892,16 +10892,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5799,
-      "russianProperties": 5799,
+      "englishProperties": 5801,
+      "russianProperties": 5801,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2296,
-      "russianProperties": 2296,
+      "englishProperties": 2297,
+      "russianProperties": 2297,
       "countsMatch": true
     },
     {

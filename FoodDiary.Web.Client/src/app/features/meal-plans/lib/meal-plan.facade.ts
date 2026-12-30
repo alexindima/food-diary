@@ -78,8 +78,14 @@ export class MealPlanFacade {
             () => this.recipeLookup.getById(meal.recipeId),
             'MEAL_PLANS.ERROR_ADD_MEAL',
             recipe => {
-                this.quickMeal.addRecipe(recipe, meal.servings);
-                this.setDraftDetails(meal, date);
+                const revision = meal.recipeServingRevision;
+                if (recipe.id !== meal.recipeId || (Boolean(revision) && revision !== recipe.servingRevision)) {
+                    this.actionErrorKey.set('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+                    return;
+                }
+                if (this.quickMeal.addRecipe(recipe, meal.servings)) {
+                    this.setDraftDetails(meal, date);
+                }
             },
         );
     }
@@ -90,6 +96,10 @@ export class MealPlanFacade {
             () => this.productLookup(item.productId),
             'MEAL_PLANS.UI.RECIPE_UNAVAILABLE',
             product => {
+                if (item.measurementRevision !== undefined && item.measurementRevision !== product.measurementRevision) {
+                    this.actionErrorKey.set('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+                    return;
+                }
                 if (
                     product.id !== item.productId ||
                     product.baseUnit !== item.unit ||
@@ -100,8 +110,9 @@ export class MealPlanFacade {
                     this.actionErrorKey.set('NUTRITION_COMPLETENESS.PRODUCT_CHANGED');
                     return;
                 }
-                this.quickMeal.addProduct(product, item.amount);
-                this.setDraftDetails(item, date);
+                if (this.quickMeal.addProduct(product, item.amount)) {
+                    this.setDraftDetails(item, date);
+                }
             },
         );
     }
@@ -130,6 +141,7 @@ export class MealPlanFacade {
                 takeUntil(this.selectionChanged),
                 takeUntil(this.session.sessionEnded$),
                 takeUntil(this.session.authenticated$),
+                takeUntil(this.session.localSessionInvalidating$),
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
                     this.addingMealId.set(null);

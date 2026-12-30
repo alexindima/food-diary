@@ -133,3 +133,30 @@ it('never claims a refused serving count was added to the draft', async () => {
     quickMeal.addRecipe.mockReturnValue(false);
     await expect(facade.addToDiaryAsync(entityId<'recipe'>('recipe'))).rejects.toThrow('Recipe amount rejected');
 });
+
+it.each(['new', undefined])('refuses a different or missing serving revision (%s) before touching the draft', async servingRevision => {
+    const id = entityId<'recipe'>('recipe');
+    recipes.getById.mockReturnValue(of({ id, servingRevision }));
+    const selection = { revision: 'shown', isCurrent: (): boolean => true };
+    await expect(facade.addToDiaryAsync(id, 1, selection)).resolves.toBe('changed');
+    expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+});
+
+it.each(['shown', undefined])('accepts matching and legacy displayed serving revisions (%s)', async revision => {
+    const recipe = { id: entityId<'recipe'>('recipe'), servingRevision: 'shown' };
+    recipes.getById.mockReturnValue(of(recipe));
+    await expect(facade.addToDiaryAsync(recipe.id, 1, { revision, isCurrent: () => true })).resolves.toBe('added');
+    expect(quickMeal.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe, 1);
+});
+
+it('ignores a lookup that completes after the detail route has switched recipes', async () => {
+    const id = entityId<'recipe'>('recipe');
+    const pending = new Subject<Pick<Recipe, 'id' | 'servingRevision'>>();
+    const current = signal(true);
+    recipes.getById.mockReturnValue(pending);
+    const adding = facade.addToDiaryAsync(id, 1, { revision: 'shown', isCurrent: current });
+    current.set(false);
+    pending.next({ id, servingRevision: 'shown' });
+    await expect(adding).rejects.toThrow('Recipe unavailable');
+    expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+});

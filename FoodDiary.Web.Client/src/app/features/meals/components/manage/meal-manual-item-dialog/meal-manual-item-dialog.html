@@ -1,4 +1,4 @@
-<fd-ui-dialog size="lg" [title]="'MEAL_MANAGE.MANUAL_ITEM_DIALOG_TITLE' | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
+<fd-ui-dialog size="lg" [title]="titleKey | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
     <div class="meal-manual-item-dialog fd-stack fd-gap-md">
         @if (showPicker()) {
             <fd-item-select-dialog
@@ -65,7 +65,7 @@
             [disabledReason]="'MEAL_MANAGE.MANUAL_ITEM_SAVE_DISABLED' | translate"
             (click)="save()"
         >
-            {{ 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE' | translate }}
+            {{ saveKey | translate }}
         </fd-ui-button>
     </div>
 </fd-ui-dialog>

@@ -4,6 +4,7 @@ import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import { MeasurementUnit, type Product, PRODUCT_NUTRIENT_FIELDS, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
+import type { RecipeServingWeightService } from '../recipe-serving/recipe-serving-weight.service';
 
 export const QUICK_MEAL_SESSION_KEY = 'fooddiary.quick-meal.v1';
 
@@ -79,12 +80,22 @@ const RECIPE_FIELDS = [
     ...RECIPE_NUMBERS,
 ] as const satisfies ReadonlyArray<keyof Recipe>;
 
-export function sessionItem(item: QuickMealItem): object {
+export function sessionItem(item: QuickMealItem, weights: RecipeServingWeightService): object {
     const { type, key, amount } = item;
     if (item.type === 'product') {
         return { type, key, amount, product: Object.fromEntries(PRODUCT_FIELDS.map(field => [field, item.product[field]])) };
     }
-    return { type, key, amount, recipe: Object.fromEntries(RECIPE_FIELDS.map(field => [field, item.recipe[field]])) };
+    const source = item.recipe;
+    const recipe = Object.fromEntries(RECIPE_FIELDS.map(field => [field, source[field]]));
+    // Keep the selected revision's known weight when dropping the ingredient list.
+    // Leave an unavailable weight absent so editing can still retry the lookup.
+    if (source.snapshotTotalGrams === undefined && (source.cookedWeightGrams === undefined || source.cookedWeightGrams === null)) {
+        const mass = weights.availableServingMass(source);
+        if (mass?.kind === 'known') {
+            recipe['snapshotTotalGrams'] = mass.gramsPerServing * source.servings;
+        }
+    }
+    return { type, key, amount, recipe };
 }
 
 function isSatiety(value: unknown): boolean {

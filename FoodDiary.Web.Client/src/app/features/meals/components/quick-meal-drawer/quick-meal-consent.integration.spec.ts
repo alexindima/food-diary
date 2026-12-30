@@ -72,7 +72,7 @@ describe('Quick meal recipe serving limit', () => {
             return requiredElement(document.querySelector<HTMLElement>('fd-meal-manual-item-dialog'), 'the gram editor');
         });
         const amount = requiredElement(editor.querySelector<HTMLInputElement>('input[type="number"]'), 'the grams input');
-        const done = dialogButton(editor, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE');
+        const done = dialogButton(editor, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
         expect(amount.valueAsNumber).toBe(gramsPerServing);
         amount.value = String(maximumGrams + 1);
         amount.dispatchEvent(new Event('input', { bubbles: true }));
@@ -200,7 +200,7 @@ async function changeQuickMealAmountAsync(
     amountInput.value = String(amount);
     amountInput.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    const done = dialogButton(editor, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE');
+    const done = dialogButton(editor, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
     expect(done.disabled).toBe(false);
     const closed = firstValueFrom(dialogRef.closed);
     done.click();

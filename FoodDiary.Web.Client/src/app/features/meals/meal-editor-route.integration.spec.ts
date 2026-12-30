@@ -481,7 +481,7 @@ describe('Production saved meal quantity and update recovery', () => {
         const editor = requireEditor(harness, 'fd-meal-edit');
         const item = openMealQuantityEditor(harness, editor);
         const amount = mealQuantityInput(item);
-        const applyAmount = nativeEditorButton(item, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE');
+        const applyAmount = nativeEditorButton(item, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
         expect(amount.valueAsNumber).toBe(PRODUCT_AMOUNT);
 
         enterMealQuantity(amount, MAXIMUM_CONSUMED_QUANTITY + 1);
@@ -622,7 +622,7 @@ describe('Meal quantity ownership when the edit route is reused', () => {
         expect(quantity.valueAsNumber).toBe(nextAmount);
         enterMealQuantity(quantity, CORRECTED_AMOUNT);
         harness.detectChanges();
-        nativeEditorButton(nextDialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').click();
+        nativeEditorButton(nextDialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(nextDialog.isConnected).toBe(false);
@@ -1229,7 +1229,7 @@ describe('Routed meal manual item cancellation', () => {
 
         const original = openMealQuantityEditor(harness, editor);
         const amount = mealQuantityInput(original);
-        const apply = nativeEditorButton(original, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE');
+        const apply = nativeEditorButton(original, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
         expect(amount.valueAsNumber).toBe(PRODUCT_AMOUNT);
         amount.focus();
         amount.value = '';
@@ -1294,7 +1294,7 @@ describe('Routed meal recipe quantity validation', () => {
         const editor = requireEditor(harness, 'fd-meal-edit');
         const dialog = openMealQuantityEditor(harness, editor);
         const amount = mealQuantityInput(dialog);
-        const apply = nativeEditorButton(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE');
+        const apply = nativeEditorButton(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
         expect(amount.valueAsNumber).toBe(savedServings);
 
         amount.focus();

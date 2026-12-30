@@ -370,12 +370,12 @@ export class QuickMealDrawerComponent {
                 MealManualItemDialogComponent,
                 MealManualItemDialogData,
                 MealManualItemDialogResult | null
-            >(MealManualItemDialogComponent, { preset: 'form', data: { item: dialogItem } });
+            >(MealManualItemDialogComponent, { preset: 'form', data: { item: dialogItem, edit: operation.item !== null } });
             const result = await firstValueFrom(operation.dialogRef.afterClosed());
             if (result === null || result === undefined || !this.isCurrentEdit(operation)) {
                 return;
             }
-            focusKey = this.applySelection(operation.item, items, this.toQuickMealItem(result));
+            focusKey = this.applySelection(operation.item, items, this.toQuickMealItem(result, dialogItem));
         } finally {
             if (this.activeEdit === operation) {
                 this.activeEdit = undefined;
@@ -443,7 +443,7 @@ export class QuickMealDrawerComponent {
         return this.mealManageFacade.prepareRecipeItemAsync(item.recipe, recipeServingsFromStored(item.amount));
     }
 
-    private toQuickMealItem(item: MealManualItemDialogResult): QuickMealItem {
+    private toQuickMealItem(item: MealManualItemDialogResult, initial: MealItemFormValues): QuickMealItem {
         if (item.sourceType === MealSourceType.Product) {
             return {
                 key: quickProductKey(item.product),
@@ -457,7 +457,11 @@ export class QuickMealDrawerComponent {
             key: quickRecipeKey(item.recipe),
             type: 'recipe',
             recipe: item.recipe,
-            amount: recipeServingsFromInput(item.amount, item.recipeMass),
+            amount: recipeServingsFromInput(
+                item.amount,
+                item.recipeMass,
+                item.recipe === initial.recipe ? initial.originalRecipeServings : undefined,
+            ),
         };
     }
 }

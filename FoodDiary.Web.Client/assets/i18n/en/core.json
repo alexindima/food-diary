@@ -2316,6 +2316,7 @@
         "CHANGE_FAILED": "Could not save the change. Please try again."
     },
     "NUTRITION_COMPLETENESS": {
+        "DRAFT_SOURCE_CHANGED": "The serving details have changed. Refresh the page and check the amount before adding it.",
         "DAY_PARTIAL": "Missing calories or macros in the diary prevent a daily balance estimate.",
         "SERVING_CHANGED": "The recipe serving changed. Select the recipe again and check the quantity.",
         "PRODUCT_CHANGED": "This product changed. Select it again and check the quantity.",

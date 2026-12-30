@@ -14,6 +14,15 @@ const PRODUCT_CARBS = 8;
 const QUALITY_SCORE_GREEN = 80;
 
 describe('ProductListDialogContentComponent', () => {
+    it.each([
+        { unknown: true, expected: '—' },
+        { unknown: false, expected: '0' },
+    ])('renders $expected for a stored zero with unknown = $unknown', ({ unknown, expected }) => {
+        const product = createProduct({ caloriesPerBase: 0, unknownNutrients: unknown ? ['caloriesPerBase'] : [] });
+        const { fixture } = setupComponent([{ product, imageUrl: undefined }]);
+        expect(getText(fixture)).toContain(`${expected} SHARED.NUTRIENTS_SUMMARY.KKAL`);
+    });
+
     it.each([MeasurementUnit.G, MeasurementUnit.ML, MeasurementUnit.PCS])('renders nutrition per %s', baseUnit => {
         const { fixture } = setupComponent([{ product: createProduct({ baseUnit }), imageUrl: undefined }]);
 

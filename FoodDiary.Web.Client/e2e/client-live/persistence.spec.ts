@@ -90,7 +90,7 @@ test('editing a meal quantity and clearing optional ratings persist through reop
         await page.getByRole('button', { name: /Edit manual item/u }).click();
         const dialog = page.getByRole('dialog');
         await dialog.getByRole('spinbutton', { name: /Amount/u }).fill('175.5');
-        await dialog.getByRole('button', { name: 'Add to meal', exact: true }).click();
+        await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
         await expect(dialog).toHaveCount(0);
         await expect(page.getByRole('textbox', { name: 'Calories, kcal', exact: true })).toHaveValue('210.6');
         await page.getByRole('button', { name: 'Clear hunger', exact: true }).click();

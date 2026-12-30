@@ -31,12 +31,14 @@
 </div>
 <ng-template #forecast>
     @if (remaining(); as left) {
-        <!-- The disclosure wraps the label and amounts independently on small screens. -->
+        <!-- Keep the chevron with the amount when the forecast wraps. -->
         <button class="meal-balance__forecast" type="button" [attr.aria-expanded]="expanded()" (click)="toggle()">
             <fd-ui-icon name="track_changes" />
             <span>{{ left.caption | translate }}</span>
-            <b [hidden]="left.kcal === 0">{{ left.kcal | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</b>
-            <fd-ui-icon [name]="expanded() ? 'expand_less' : 'expand_more'" />
+            <span class="meal-balance__amount">
+                <b [hidden]="left.kcal === 0">{{ left.kcal | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</b>
+                <fd-ui-icon [name]="expanded() ? 'expand_less' : 'expand_more'" />
+            </span>
         </button>
         @if (expanded()) {
             <div class="meal-balance__macros meal-balance__remaining">

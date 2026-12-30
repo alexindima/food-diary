@@ -121,7 +121,7 @@ describe('Quick meal product quantities in a mixed draft', () => {
         const dialog = await visibleEditorAsync(fixture);
         expect(amountInput(dialog).valueAsNumber).toBe(PRODUCT_PORTION_ML);
         setAmount(dialog, EDITED_PRODUCT_ML);
-        editorAction(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').click();
+        editorAction(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(host.textContent).toContain(`${EDITED_PRODUCT_ML} GENERAL.UNITS.ML`);
@@ -278,6 +278,39 @@ describe('Quick meal focus while recipe details load', () => {
     });
 });
 
+describe('Quick meal retry after a lost response', () => {
+    it('retains the exact merged servings and operation key when confirming the same grams', async () => {
+        const { fixture, createMeal } = await renderDrawerAsync();
+        const draft = TestBed.inject(QuickMealService);
+        const gramsPerServing = 300;
+        const firstGrams = 150;
+        const extraGrams = 125;
+        const recipe = { ...RECIPE, cookedWeightGrams: gramsPerServing * RECIPE.servings };
+        draft.clear();
+        draft.addRecipe(recipe, firstGrams / gramsPerServing);
+        draft.addRecipe(recipe, extraGrams / gramsPerServing);
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        createMeal.mockReturnValueOnce(throwError(() => new Error('Response lost')));
+        draftSaveButton(host).click();
+        const firstAttempt = requiredItem(createMeal.mock.calls, 0);
+        expect(firstAttempt[1]).toMatch(/\S/);
+        editButton(host).click();
+        const editor = await visibleEditorAsync(fixture);
+        expect(editor.textContent).toContain('MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_TITLE');
+        expect(amountInput(editor).valueAsNumber).toBe(firstGrams + extraGrams);
+        editorAction(editor, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(draftSaveButton(host).disabled).toBe(false);
+        });
+        draftSaveButton(host).click();
+        expect(createMeal.mock.calls).toEqual([firstAttempt, firstAttempt]);
+        expect(draft.hasItems()).toBe(false);
+    });
+});
+
 describe('Quick meal quantity editing with the real dialog', () => {
     it('waits for recipe mass, edits in grams and only stores servings when saving the meal', async () => {
         const lookup = new Subject<RecipeLookup>();
@@ -301,7 +334,7 @@ describe('Quick meal quantity editing with the real dialog', () => {
         const dialog = await visibleEditorAsync(fixture);
         expect(amountInput(dialog).valueAsNumber).toBe(INITIAL_SERVINGS * GRAMS_PER_SERVING);
         setAmount(dialog, EDITED_SERVINGS * GRAMS_PER_SERVING);
-        editorAction(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').click();
+        editorAction(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(host.querySelector('.quick-meal__meta')?.textContent).toContain(`${EDITED_SERVINGS} servings`);
@@ -376,7 +409,7 @@ describe('Quick meal serving mass after a temporary lookup failure', () => {
         const recovered = await visibleEditorAsync(fixture);
         expect(lookupRecipe.mock.calls).toEqual([[RECIPE.id], [RECIPE.id]]);
         expect(amountInput(recovered).valueAsNumber).toBe(INITIAL_SERVINGS * GRAMS_PER_SERVING);
-        editorAction(recovered, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').click();
+        editorAction(recovered, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(draftSaveButton(host).disabled).toBe(false);
@@ -414,7 +447,7 @@ describe('Quick meal with recipes that have no computable serving mass', () => {
         expect(amount.getAttribute('aria-label')).toBe('MEAL_MANAGE.AMOUNT_LABEL_RECIPE_SERVINGS');
         expect(amount.valueAsNumber).toBe(INITIAL_SERVINGS);
 
-        const confirm = editorAction(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE');
+        const confirm = editorAction(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
         setAmount(dialog, 0);
         await vi.waitFor(() => {
             fixture.detectChanges();

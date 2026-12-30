@@ -2,16 +2,18 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { of, Subject, throwError } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { AuthService } from '../../../../services/auth.service';
+import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
 import { BrowserSessionStateService } from '../../../../shared/auth/browser-session-state.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import type { Meal } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
+import { recipeIngredientFromStored } from '../../../../shared/models/recipe-ingredient';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
@@ -20,6 +22,7 @@ import { BrowserStorageService } from '../../../../shared/platform/browser-stora
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { MealService } from '../../api/meal.service';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../manage/meal-manage.config';
+import { RecipeServingWeightService } from '../recipe-serving/recipe-serving-weight.service';
 import { type QuickMealItem, QuickMealService } from './quick-meal.service';
 import { QUICK_MEAL_SESSION_KEY } from './quick-meal-session';
 
@@ -79,6 +82,7 @@ const recipe: Recipe = {
 };
 
 let service: QuickMealService;
+let lookupRecipe: Mock<RecipeLookupService['getById']>;
 let sessionEvents: SessionEventsService;
 let mealService: { create: ReturnType<typeof vi.fn> };
 let toastService: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
@@ -87,6 +91,7 @@ const storageValue = (): string | null => TestBed.inject(BrowserStorageService).
 
 beforeEach(() => {
     user.set('draft-owner');
+    lookupRecipe = vi.fn<RecipeLookupService['getById']>();
     configureDraft();
 });
 
@@ -108,6 +113,7 @@ function configureDraft(): void {
             QuickMealService,
             { provide: AuthService, useValue: { getUserId: user } },
             { provide: MealService, useValue: mealService },
+            { provide: RecipeLookupService, useValue: { getById: lookupRecipe } },
             { provide: FdUiToastService, useValue: toastService },
             {
                 provide: TranslateService,
@@ -406,6 +412,50 @@ describe('QuickMealService session recovery', () => {
         sessionEvents.notifyAuthenticated();
         expect(storageValue()).toBeNull();
         expect(service.items()).toEqual([]);
+    });
+});
+
+describe('QuickMealService recipe mass recovery', () => {
+    it('restores only the known weight of the selected version without storing ingredients or instructions', () => {
+        const step = {
+            id: 'step',
+            stepNumber: 1,
+            instruction: 'Private instructions',
+            ingredients: [
+                recipeIngredientFromStored({ id: 'rice', amount: 100, productBaseUnit: 'G' }),
+                recipeIngredientFromStored({ id: 'beans', amount: 200, productBaseUnit: 'G' }),
+            ],
+        };
+        const measured = { ...recipe, servingRevision: 'weighed', servings: 2, steps: [step] };
+        service.addRecipe(measured);
+        service.addRecipe({ ...measured, servingRevision: 'unknown', steps: [] });
+        service.addRecipe({ ...measured, servingRevision: 'historical', snapshotTotalGrams: null });
+        expect(storageValue()).not.toContain('Private instructions');
+        expect(storageValue()).not.toContain('ingredients');
+        reloadDraft();
+
+        const weights = TestBed.inject(RecipeServingWeightService);
+        expect(service.items().map(item => item.type === 'recipe' && weights.availableServingMass(item.recipe))).toEqual([
+            { kind: 'known', gramsPerServing: 150 },
+            null,
+            { kind: 'unknown' },
+        ]);
+        expect(lookupRecipe).not.toHaveBeenCalled();
+    });
+
+    it('persists an ingredient weight obtained while editing a list recipe without starting another lookup', async () => {
+        lookupRecipe.mockReturnValue(of({ ...recipe, steps: [{ ingredients: [{ amount: 600, productBaseUnit: 'G' }] }] }));
+        service.addRecipe(recipe);
+        expect(lookupRecipe).not.toHaveBeenCalled();
+        const mass = await firstValueFrom(TestBed.inject(RecipeServingWeightService).loadServingMass(recipe));
+        const item = requiredItem(service.items(), 0);
+        service.updateItem(item.key, { ...item, amount: 2 });
+        reloadDraft();
+        const restored = requiredItem(service.items(), 0);
+        expect(restored.type === 'recipe' && TestBed.inject(RecipeServingWeightService).availableServingMass(restored.recipe)).toEqual(
+            mass,
+        );
+        expect(lookupRecipe).toHaveBeenCalledExactlyOnceWith(recipe.id);
     });
 });
 

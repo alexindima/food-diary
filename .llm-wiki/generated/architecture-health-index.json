@@ -10166,6 +10166,11 @@
       ],
       "inputs": [
         {
+          "name": "loading",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "data",
           "type": "StatisticsReport",
           "required": true

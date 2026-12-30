@@ -404,8 +404,8 @@ export class RecipeListFacade {
         );
     }
 
-    public addToMeal(recipe: Recipe): void {
-        this.quickMealService.addRecipe(recipe);
+    public addToMeal(recipe: Recipe): boolean {
+        return this.quickMealService.addRecipe(recipe);
     }
 
     public loadFavorites(): Observable<void> {
@@ -496,8 +496,7 @@ export class RecipeListFacade {
                 if (recipe === null) {
                     return false;
                 }
-                this.addToMeal(recipe);
-                return true;
+                return this.addToMeal(recipe);
             }),
             catchError(() => of(false)),
         );

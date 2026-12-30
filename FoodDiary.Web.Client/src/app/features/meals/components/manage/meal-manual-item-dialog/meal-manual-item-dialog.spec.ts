@@ -45,7 +45,7 @@ type DialogSetup = {
     fixture: ComponentFixture<MealManualItemDialogComponent>;
 };
 
-describe('MealManualItemDialogComponent selection', () => {
+describe('MealManualItemDialogComponent recipe selection', () => {
     it.each([
         { variant: 'two calculated servings', data: { totalCalories: 400, servings: 2 }, text: '200 kcal per serving' },
         { variant: 'one calculated serving', data: { totalCalories: 200, servings: 1 }, text: '200 kcal per serving' },
@@ -54,15 +54,16 @@ describe('MealManualItemDialogComponent selection', () => {
             data: { totalCalories: 400, manualCalories: 0, isNutritionAutoCalculated: false },
             text: '0 kcal per serving',
         },
-        { variant: 'null calories', data: { totalCalories: null, manualCalories: null }, text: 'Recipe' },
-        { variant: 'omitted calories', data: {}, text: 'Recipe' },
+        { variant: 'null calories', data: { totalCalories: null, manualCalories: null }, text: '— kcal per serving' },
+        { variant: 'omitted calories', data: {}, text: '— kcal per serving' },
+        { variant: 'unknown calories', data: { totalCalories: 0, unknownNutrients: ['caloriesPerBase'] }, text: '— kcal per serving' },
+        { variant: 'incomplete legacy recipe', data: { totalCalories: 400, missingIngredientCount: 1 }, text: '— kcal per serving' },
     ])('shows $text for $variant and still allows changing the amount', async ({ data, text }) => {
         const recipe = { ...createRecipe(), ...data };
         const { fixture, dialogRef } = await setupComponentAsync();
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('en', {
             MEAL_MANAGE: {
-                ITEM_TYPE_OPTIONS: { Recipe: 'Recipe' },
                 MANUAL_ITEM_RECIPE_META: '{{calories}} kcal per serving',
             },
         });
@@ -96,6 +97,38 @@ describe('MealManualItemDialogComponent selection', () => {
             recipeMass: servingMassFromObservation(RECIPE_SERVING_WEIGHT),
         });
     });
+});
+
+describe('MealManualItemDialogComponent product selection', () => {
+    it('distinguishes a product with unknown calories from a known zero when replacing an item', async () => {
+        const { fixture } = await setupComponentAsync({ product: createProduct(), amount: PRODUCT_DEFAULT_PORTION_AMOUNT, edit: true });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', {
+            MEAL_MANAGE: { MANUAL_ITEM_PRODUCT_META: '{{calories}} kcal / {{amount}} {{unit}}' },
+            PRODUCT_AMOUNT_UNITS_SHORT: { G: 'g' },
+        });
+        await firstValueFrom(translate.use('en'));
+        const host = fixture.nativeElement as HTMLElement;
+        const product = { ...createProduct(), caloriesPerBase: 0 };
+        reopenEmbeddedPicker(fixture).productSelected.emit({ ...product, unknownNutrients: ['caloriesPerBase'] });
+        fixture.detectChanges();
+        expect(host.querySelector('.meal-manual-item-dialog__source-meta')?.textContent).toBe('— kcal / 100 g');
+        reopenEmbeddedPicker(fixture).productSelected.emit(product);
+        fixture.detectChanges();
+        expect(host.querySelector('.meal-manual-item-dialog__source-meta')?.textContent).toBe('0 kcal / 100 g');
+        expect(host.querySelector('.fd-ui-dialog__title')?.textContent).toBe('MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_TITLE');
+        expect(dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').disabled).toBe(false);
+    });
+
+    it('keeps the add title and action after selecting a new product', async () => {
+        const { fixture } = await setupComponentAsync();
+        embeddedPicker(fixture).productSelected.emit(createProduct());
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.fd-ui-dialog__title')?.textContent).toBe('MEAL_MANAGE.MANUAL_ITEM_DIALOG_TITLE');
+        expect(dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').disabled).toBe(false);
+    });
+
     it('should apply selected product default portion amount', async () => {
         const product = createProduct();
         const { component, fdDialogService } = await setupComponentAsync();
@@ -185,7 +218,7 @@ describe('MealManualItemDialogComponent save', () => {
 });
 
 async function setupComponentAsync(
-    values: Partial<{ product: Product; recipe: Recipe; amount: number; servingWeightAvailable: boolean }> = {},
+    values: Partial<{ product: Product; recipe: Recipe; amount: number; servingWeightAvailable: boolean; edit: boolean }> = {},
 ): Promise<DialogSetup> {
     const item = createItemValue(values);
     const dialogRef = { close: vi.fn() };
@@ -197,7 +230,7 @@ async function setupComponentAsync(
         imports: [MealManualItemDialogComponent],
         providers: [
             provideTranslateTesting(),
-            { provide: FD_UI_DIALOG_DATA, useValue: { item } satisfies MealManualItemDialogData },
+            { provide: FD_UI_DIALOG_DATA, useValue: { item, edit: values.edit === true } satisfies MealManualItemDialogData },
             { provide: FdUiDialogRef, useValue: dialogRef },
             { provide: FdUiDialogService, useValue: fdDialogService },
             {

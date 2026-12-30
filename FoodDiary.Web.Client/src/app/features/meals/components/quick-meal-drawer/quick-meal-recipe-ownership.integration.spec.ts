@@ -101,7 +101,7 @@ describe('Quick meal editing a recipe added again', () => {
         expect(save.disabled).toBe(true);
 
         const done = Array.from(editor.querySelectorAll('button')).find(
-            candidate => candidate.querySelector('.fd-ui-button__label')?.textContent.trim() === 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE',
+            candidate => candidate.querySelector('.fd-ui-button__label')?.textContent.trim() === 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE',
         );
         requiredElement(done ?? null, 'amount editor Save').click();
         await vi.waitFor(() => {
@@ -213,7 +213,7 @@ describe('Quick meal serving units after saving a recipe edit', () => {
         quantity.value = String(EDITED_SERVINGS * MEASURED_GRAMS_PER_SERVING);
         quantity.dispatchEvent(new Event('input', { bubbles: true }));
         harness.detectChanges();
-        editorButton(reopened, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').click();
+        editorButton(reopened, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(recipeAmount(host, name)).toContain('3 QUICK_MEAL.SERVINGS_OTHER');

@@ -13,6 +13,8 @@ import { PublicRecipeService } from '../api/public-recipe.service';
 import { RecipeService } from '../api/recipe.service';
 import type { PublicRecipe, PublicRecipeFilters } from '../models/public-recipe.data';
 
+type DraftSelection = { revision: string | undefined; isCurrent: () => boolean };
+
 @Injectable()
 export class PublicRecipesFacade {
     private readonly api = inject(PublicRecipeService);
@@ -44,7 +46,7 @@ export class PublicRecipesFacade {
         await firstValueFrom(this.favorites.add(entityId<'recipe'>(recipe.id), recipe.name));
     }
 
-    public async addToDiaryAsync(id: RecipeId, servings = 1): Promise<void> {
+    public async addToDiaryAsync(id: RecipeId, servings = 1, selection?: DraftSelection): Promise<'added' | 'changed'> {
         const owner = this.auth.getUserId();
         if (owner === null) {
             throw new Error('Session required');
@@ -53,11 +55,20 @@ export class PublicRecipesFacade {
             this.recipes.getById(id).pipe(takeUntil(this.sessionChanged), takeUntilDestroyed(this.destroyRef)),
             { defaultValue: null },
         );
-        if (this.destroyRef.destroyed || recipe?.id !== id || this.auth.getUserId() !== owner) {
+        if (recipe?.id !== id || !this.isCurrentDraft(owner, selection)) {
             throw new Error('Recipe unavailable');
+        }
+        const revision = selection?.revision;
+        if (Boolean(revision) && revision !== recipe.servingRevision) {
+            return 'changed';
         }
         if (!this.quickMeal.addRecipe(recipe, servings)) {
             throw new Error('Recipe amount rejected');
         }
+        return 'added';
+    }
+
+    private isCurrentDraft(owner: string, selection?: DraftSelection): boolean {
+        return !this.destroyRef.destroyed && this.auth.getUserId() === owner && selection?.isCurrent() !== false;
     }
 }

@@ -66,7 +66,7 @@ test('recipe grams decode to servings and a used recipe preserves the saved meal
         // The complete gram-only recipe weighs 250 g and yields two 125 g portions.
         await expect(amount).toHaveValue('187.5');
         await amount.fill('62.5');
-        await dialog.getByRole('button', { name: 'Add to meal', exact: true }).click();
+        await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
         await expect(dialog).toHaveCount(0);
         await expect(page.getByRole('textbox', { name: 'Calories, kcal', exact: true })).toHaveValue('75');
         await page.locator('fd-meal-nutrition-sidebar').getByRole('button', { name: 'Save', exact: true }).click();

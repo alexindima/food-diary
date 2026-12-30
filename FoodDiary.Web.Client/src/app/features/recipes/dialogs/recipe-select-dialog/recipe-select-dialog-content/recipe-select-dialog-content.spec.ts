@@ -8,6 +8,19 @@ import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { RecipeSelectDialogContentComponent } from './recipe-select-dialog-content';
 
 describe('RecipeSelectDialogContentComponent', () => {
+    it.each([
+        { totalCalories: 0, unknownNutrients: [], expected: '0' },
+        { totalCalories: 0, unknownNutrients: ['caloriesPerBase'], expected: '—' },
+        { totalCalories: 240, unknownNutrients: ['calories'], expected: '—' },
+    ])(
+        'shows $expected for a recipe with $totalCalories calories and missing $unknownNutrients',
+        ({ totalCalories, unknownNutrients, expected }) => {
+            const recipe = { ...createRecipe(), totalCalories, unknownNutrients };
+            const { fixture } = setupComponent([{ recipe, imageUrl: undefined }]);
+            expect(getText(fixture)).toContain(`${expected} SHARED.NUTRIENTS_SUMMARY.KKAL`);
+        },
+    );
+
     it('renders recipe rows and emits selected recipe', () => {
         const recipe = createRecipe();
         const { component, fixture } = setupComponent([{ recipe, imageUrl: undefined }]);

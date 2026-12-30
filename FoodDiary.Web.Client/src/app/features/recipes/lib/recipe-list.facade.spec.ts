@@ -101,7 +101,7 @@ beforeEach(() => {
     };
 
     quickMealService = {
-        addRecipe: vi.fn(),
+        addRecipe: vi.fn(() => true),
     };
 
     toastService = {
@@ -534,6 +534,12 @@ describe('RecipeListFacade favorite picker', () => {
         expect(await firstValueFrom(facade.addFavoriteToMeal(favorite))).toBe(false);
         expect(quickMealService.addRecipe).not.toHaveBeenCalled();
         expect(await firstValueFrom(facade.addFavoriteToMeal(favorite))).toBe(true);
+        expect(quickMealService.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe);
+    });
+
+    it('keeps the favorites picker open when the draft refuses the additional serving', async () => {
+        quickMealService.addRecipe.mockReturnValueOnce(false);
+        expect(await firstValueFrom(facade.addFavoriteToMeal(createFavoriteRecipe()))).toBe(false);
         expect(quickMealService.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe);
     });
 

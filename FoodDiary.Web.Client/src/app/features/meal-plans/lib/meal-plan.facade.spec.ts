@@ -46,9 +46,9 @@ beforeEach(() => {
     TestBed.resetTestingModule();
     recipeLookup.getById.mockReset().mockReturnValue(of({ id: 'recipe-1' }));
     productLookup.mockReset();
-    quickMeal.addProduct.mockReset();
+    quickMeal.addProduct.mockReset().mockReturnValue(true);
     quickMeal.hasItems.set(false);
-    quickMeal.addRecipe.mockReset();
+    quickMeal.addRecipe.mockReset().mockReturnValue(true);
     quickMeal.updateDetails.mockReset();
     mealPlanService = {
         deletePlan: vi.fn(() => of(void 0)),
@@ -269,8 +269,8 @@ describe('MealPlanFacade personal deletion', () => {
     });
 });
 
-describe('MealPlanFacade product drafts', () => {
-    const item: MealPlanProduct = {
+function createPlannedProduct(): MealPlanProduct {
+    return {
         id: entityId<'meal-plan-product'>('plan-milk'),
         productId: entityId<'product'>('milk'),
         name: 'Milk',
@@ -278,6 +278,10 @@ describe('MealPlanFacade product drafts', () => {
         unit: MeasurementUnit.ML,
         mealType: plannedMealTypeFromStored('Snack'),
     };
+}
+
+describe('MealPlanFacade product drafts', () => {
+    const item = createPlannedProduct();
     const milk = { id: item.productId, baseUnit: item.unit };
     const date = '2028-02-29';
 
@@ -300,6 +304,23 @@ describe('MealPlanFacade product drafts', () => {
         productLookup.mockReturnValue(of(milk));
         facade.addProductToDiary(item, '');
         expect(quickMeal.updateDetails).toHaveBeenCalledExactlyOnceWith({ mealType: 'SNACK' });
+    });
+
+    it.each([1, undefined])('guards revision zero even when the product unit is unchanged (%s)', measurementRevision => {
+        productLookup.mockReturnValue(of({ ...milk, measurementRevision }));
+        facade.addProductToDiary({ ...item, measurementRevision: 0 }, '');
+        expect(facade.actionErrorKey()).toBe('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+        expect(quickMeal.addProduct).not.toHaveBeenCalled();
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
+    });
+
+    it('does not change meal details when a matching product is refused by the draft', () => {
+        const product = { ...milk, measurementRevision: 0 };
+        productLookup.mockReturnValue(of(product));
+        quickMeal.addProduct.mockReturnValueOnce(false);
+        facade.addProductToDiary({ ...item, measurementRevision: 0 }, '');
+        expect(quickMeal.addProduct).toHaveBeenCalledExactlyOnceWith(product, item.amount);
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
     });
 
     it('does not replace a draft created before or during product lookup', () => {
@@ -341,7 +362,39 @@ describe('MealPlanFacade product drafts', () => {
     });
 });
 
-describe('MealPlanFacade', () => {
+describe('MealPlanFacade recipe drafts', () => {
+    it.each(['changed', undefined])('rejects a recipe when its displayed serving revision is no longer available (%s)', servingRevision => {
+        const meal = { ...createPlannedMeal(), recipeServingRevision: 'shown' };
+        recipeLookup.getById.mockReturnValue(of({ id: meal.recipeId, servingRevision }));
+        facade.addMealToDiary(meal, '');
+        expect(facade.actionErrorKey()).toBe('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+        expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
+    });
+
+    it('sets details only after a matching recipe has been accepted by the draft', () => {
+        const meal = { ...createPlannedMeal(), recipeServingRevision: 'shown' };
+        const recipe = { id: meal.recipeId, servingRevision: meal.recipeServingRevision };
+        recipeLookup.getById.mockReturnValue(of(recipe));
+        quickMeal.addRecipe.mockReturnValueOnce(false);
+        facade.addMealToDiary(meal, '');
+        expect(quickMeal.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe, meal.servings);
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
+        facade.addMealToDiary(meal, '');
+        expect(quickMeal.updateDetails).toHaveBeenCalledExactlyOnceWith({ mealType: 'BREAKFAST' });
+    });
+
+    it('cancels pending draft additions when the local session is invalidated', () => {
+        const pending = new Subject<never>();
+        recipeLookup.getById.mockReturnValue(pending);
+        facade.addMealToDiary(createPlannedMeal(), '');
+        expect(pending.observed).toBe(true);
+        TestBed.inject(SessionEventsService).notifyLocalSessionInvalidating();
+        expect(pending.observed).toBe(false);
+        expect(facade.addingMealId()).toBeNull();
+        expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+    });
+
     it('keeps the default draft date when adding a recipe from an unscheduled plan', () => {
         facade.addMealToDiary(createPlannedMeal(), '');
         expect(quickMeal.addRecipe).toHaveBeenCalledWith({ id: 'recipe-1' }, 2);
@@ -359,6 +412,9 @@ describe('MealPlanFacade', () => {
         expect(quickMeal.updateDetails).not.toHaveBeenCalled();
         expect(facade.actionErrorKey()).toBe('MEAL_PLANS.ERROR_ADD_MEAL');
     });
+});
+
+describe('MealPlanFacade', () => {
     it('loads meal plans with selected diet type filter', async () => {
         await waitForAsync(() => listFacade.plans().length > 0);
         listFacade.loadPlans('Keto');

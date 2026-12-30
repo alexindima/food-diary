@@ -22,8 +22,8 @@
                             @if (item.recipe.category) {
                                 {{ item.categoryKey | translate }} ·
                             }
-                            {{ item.recipe.totalCalories ?? '—' }} {{ 'SHARED.NUTRIENTS_SUMMARY.KKAL' | translate }} ·
-                            {{ item.recipe.servings }} {{ item.servingsUnitKey | translate }}
+                            {{ item.calories ?? '—' }} {{ 'SHARED.NUTRIENTS_SUMMARY.KKAL' | translate }} · {{ item.recipe.servings }}
+                            {{ item.servingsUnitKey | translate }}
                         </div>
 
                         <div class="fd-ui-caption" [hidden]="(item.recipe.missingIngredientCount ?? 0) === 0">
