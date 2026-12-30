@@ -23,5 +23,6 @@ internal static class StatisticsMappings {
             model.SnackCalories,
             model.MealCount,
             model.TrackedDayCount,
-            model.OtherCalories);
+            model.OtherCalories,
+            model.HasIncompleteCaloriesOrMacros);
 }

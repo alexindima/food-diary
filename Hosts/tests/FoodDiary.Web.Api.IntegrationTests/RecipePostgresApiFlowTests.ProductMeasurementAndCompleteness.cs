@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using FoodDiary.Modules.Meals.Presentation.Requests;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
@@ -90,6 +91,60 @@ public sealed partial class RecipePostgresApiFlowTests {
         Assert.Equal(0, zeroMeal.GetProperty("totalCalories").GetDouble());
         AssertUnknownFields(zeroMeal);
     }
+
+    [RequiresDockerFact]
+    public async Task StatisticsSummary_RefreshesIncompleteCaloriesOrMacrosAfterSavingAMealAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        JsonElement knownMacros = await CreateMeasuredProductAsync(client, "Known macros", 100, ["fiberPerBase", "alcoholPerBase"]);
+        JsonElement unknownFat = await CreateMeasuredProductAsync(client, "Unknown fat", 150, ["fatsPerBase"]);
+        JsonElement unknownEnergy = await CreateMeasuredProductAsync(client, "Unknown energy", 0, ["caloriesPerBase"]);
+        DateTime start = DateTime.UtcNow.Date.AddDays(-3);
+        DateTime end = start.AddDays(3).AddMilliseconds(-1);
+        string period = FormattableString.Invariant($"dateFrom={start:O}&dateTo={end:O}&timeZoneId=UTC");
+        string day = FormattableString.Invariant($"dateFrom={start:O}&dateTo={start.AddDays(1).AddMilliseconds(-1):O}&bodyDateFrom={start:yyyy-MM-dd}&bodyDateTo={start:yyyy-MM-dd}");
+        string summary = $"/api/v1/statistics/summary?{day}&timeZoneId=UTC&quantizationDays=1&includeBodyMetrics=false";
+
+        await SaveStatisticsMealAsync(client, knownMacros, start.AddHours(8));
+        await SaveStatisticsMealAsync(client, unknownEnergy, start.AddDays(1).AddHours(8));
+        await SaveStatisticsMealAsync(client, unknownFat, start.AddDays(2).AddHours(8), manualTotals: true);
+
+        // Warm the exact URL the editor reloads after saving. Known zeroes and missing fiber or alcohol are safe.
+        JsonElement before = await client.GetFromJsonAsync<JsonElement>(summary);
+        AssertNutritionBucket(Assert.Single(before.GetProperty("nutrition").EnumerateArray()), 1, 100, incomplete: false);
+
+        await SaveStatisticsMealAsync(client, unknownFat, start.AddHours(13));
+        JsonElement after = await client.GetFromJsonAsync<JsonElement>(summary);
+        AssertNutritionBucket(Assert.Single(after.GetProperty("nutrition").EnumerateArray()), 2, 250, incomplete: true);
+
+        JsonElement daily = await client.GetFromJsonAsync<JsonElement>($"/api/v1/statistics?{period}&quantizationDays=1");
+        Assert.Collection(daily.EnumerateArray(),
+            bucket => AssertNutritionBucket(bucket, 2, 250, incomplete: true),
+            bucket => AssertNutritionBucket(bucket, 1, 0, incomplete: true),
+            bucket => AssertNutritionBucket(bucket, 1, 220, incomplete: false));
+
+        JsonElement aggregate = await client.GetFromJsonAsync<JsonElement>($"/api/v1/statistics?{period}&quantizationDays=3");
+        AssertNutritionBucket(Assert.Single(aggregate.EnumerateArray()), 4, 470, incomplete: true);
+    }
+
+    private static async Task SaveStatisticsMealAsync(HttpClient client, JsonElement product, DateTime date, bool manualTotals = false) {
+        var request = new CreateMealHttpRequest(date, "Breakfast", Comment: null, ImageUrl: null, ImageAssetId: null,
+            [new MealItemHttpRequest(product.GetProperty("id").GetGuid(), RecipeId: null, Amount: 100)]);
+        if (manualTotals) {
+            request = request with {
+                IsNutritionAutoCalculated = false,
+                ManualCalories = 220, ManualProteins = 15, ManualFats = 8, ManualCarbs = 22, ManualFiber = 0, ManualAlcohol = 0,
+            };
+        }
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/meals", request);
+        await AssertStatusCodeAsync(HttpStatusCode.Created, response);
+    }
+
+    private static void AssertNutritionBucket(JsonElement bucket, int meals, double calories, bool incomplete) =>
+        Assert.Multiple(
+            () => Assert.Equal(meals, bucket.GetProperty("mealCount").GetInt32()),
+            () => Assert.Equal(calories, bucket.GetProperty("totalCalories").GetDouble()),
+            () => Assert.Equal(incomplete, bucket.GetProperty("hasIncompleteCaloriesOrMacros").GetBoolean()));
 
     private static async Task<string> ReadServingRevisionAsync(HttpClient client, Guid recipeId) {
         JsonElement recipe = await client.GetFromJsonAsync<JsonElement>($"/api/v1/recipes/{recipeId}");

@@ -40,6 +40,7 @@ function configureCatalog(owner: () => string): void {
                     provide: CatalogGoalsFacade,
                     useValue: {
                         remaining: signal(null),
+                        incompleteDay: signal(false),
                         loading: signal(false),
                         failed: signal(false),
                         refresh: vi.fn(),

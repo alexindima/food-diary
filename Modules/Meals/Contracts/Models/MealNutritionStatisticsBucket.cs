@@ -20,4 +20,5 @@ public sealed record MealNutritionStatisticsBucket(
     int TrackedDayCount = 0,
     double OtherCalories = 0) {
     public IReadOnlyList<MealTypeNutritionTotals> Meals { get; init; } = [];
+    public bool HasIncompleteCaloriesOrMacros { get; init; }
 }

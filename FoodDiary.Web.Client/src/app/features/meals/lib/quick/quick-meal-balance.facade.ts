@@ -67,13 +67,14 @@ export class QuickMealBalanceFacade {
             (this.bootstrap.hasValue() && !this.bootstrap.value()) ||
             this.balance.error() !== undefined,
     );
+    private readonly dayResult = computed(() =>
+        this.canRead() && !this.loading() && this.balance.hasValue() ? this.balance.value() : null,
+    );
+    public readonly incompleteDay = computed(() => this.dayResult() === 'incomplete');
     public readonly remaining = computed<QuickMealBalance | null>(() => {
-        if (!this.canRead() || this.loading() || !this.balance.hasValue()) {
-            return null;
-        }
-        const balance = this.balance.value();
+        const balance = this.dayResult();
         const meal = this.totals();
-        if (balance === null || !hasQuickMealBalanceData(meal)) {
+        if (balance === null || balance === 'incomplete' || !hasQuickMealBalanceData(meal)) {
             return null;
         }
         return {

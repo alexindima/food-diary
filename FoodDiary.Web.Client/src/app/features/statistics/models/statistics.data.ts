@@ -13,6 +13,7 @@ export type AggregatedStatistics = {
     totalFats: number;
     totalCarbs: number;
     totalFiber: number;
+    hasIncompleteCaloriesOrMacros?: boolean;
     breakfastCalories?: number;
     lunchCalories?: number;
     dinnerCalories?: number;

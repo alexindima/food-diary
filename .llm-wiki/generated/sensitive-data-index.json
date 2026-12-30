@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2129,
+    "candidateFields": 2131,
     "credential": 199,
     "identity": 241,
-    "health": 1038,
+    "health": 1040,
     "financial": 213,
     "privateContent": 438,
     "boundaryFiles": 283,
@@ -6102,6 +6102,13 @@
     },
     {
       "category": "health",
+      "name": "HasIncompleteCaloriesOrMacros",
+      "type": "bool",
+      "path": "Modules/Meals/Contracts/Models/MealNutritionStatisticsBucket.cs",
+      "line": 23
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Contracts/Models/MealProjectionReadModel.cs",
@@ -6273,7 +6280,14 @@
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
-      "line": 156
+      "line": 168
+    },
+    {
+      "category": "health",
+      "name": "HasIncompleteCaloriesOrMacros",
+      "type": "bool",
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
+      "line": 174
     },
     {
       "category": "health",

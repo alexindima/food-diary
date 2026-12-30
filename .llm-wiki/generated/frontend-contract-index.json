@@ -7,7 +7,7 @@
     "outputs": 807,
     "apiCalls": 383,
     "templatesWithTranslations": 554,
-    "translationKeys": 3016,
+    "translationKeys": 3017,
     "consumerEdges": 2068,
     "consumedComponents": 520,
     "unconsumedComponents": 215
@@ -34198,6 +34198,7 @@
       "keys": [
         "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
+        "NUTRITION_COMPLETENESS.DAY_PARTIAL",
         "QUICK_MEAL.BALANCE_RETRY",
         "QUICK_MEAL.COMPOSITION",
         "QUICK_MEAL.OVER"
@@ -36298,6 +36299,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.html",
       "keys": [
         "MEAL_MANAGE.MEAL_TYPE_LABEL",
+        "NUTRITION_COMPLETENESS.DAY_PARTIAL",
         "PUBLIC_RECIPES.RETRY"
       ]
     },

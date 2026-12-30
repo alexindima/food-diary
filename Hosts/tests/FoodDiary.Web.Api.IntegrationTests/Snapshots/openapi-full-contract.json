@@ -30651,6 +30651,12 @@
           "Nullable": false
         },
         {
+          "Name": "hasIncompleteCaloriesOrMacros",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "lunchCalories",
           "Required": false,
           "Type": "number",

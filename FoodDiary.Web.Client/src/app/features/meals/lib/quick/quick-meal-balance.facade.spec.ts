@@ -162,6 +162,30 @@ describe('Quick meal nutrition', () => {
 });
 
 describe('QuickMealBalanceFacade nutrition completeness', () => {
+    it('keeps the draft totals but hides the forecast for incomplete saved meals until the day changes or is corrected', async () => {
+        const { facade, readDay, details, invalidation } = new BalanceFixture();
+        readDay.mockReturnValueOnce(of('incomplete' as const));
+        await settleAsync();
+        expect(facade.complete()).toBe(true);
+        expect(facade.totals()).toMatchObject({ calories: 525, proteins: 19, fats: 15, carbs: 66 });
+        expect(facade.incompleteDay()).toBe(true);
+        expect(facade.failed()).toBe(false);
+        expect(facade.remaining()).toBeNull();
+
+        details.update(value => ({ ...value, date: '2026-12-29' }));
+        await settleAsync();
+        expect(facade.incompleteDay()).toBe(false);
+        expect(facade.remaining()).toEqual(afterBreakfast);
+        readDay.mockReturnValueOnce(of('incomplete' as const));
+        invalidation.reportMealMutation();
+        await settleAsync();
+        expect(facade.remaining()).toBeNull();
+        invalidation.reportMealMutation();
+        await settleAsync();
+        expect(facade.incompleteDay()).toBe(false);
+        expect(facade.remaining()).toEqual(afterBreakfast);
+    });
+
     it('keeps the forecast for incomplete fiber or alcohol data and hides it when a macro is missing', async () => {
         const { facade, items, readDay } = new BalanceFixture();
         items.set([

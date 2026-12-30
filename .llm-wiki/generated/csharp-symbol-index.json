@@ -26081,7 +26081,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "MealRecognitionReceiptRepository",

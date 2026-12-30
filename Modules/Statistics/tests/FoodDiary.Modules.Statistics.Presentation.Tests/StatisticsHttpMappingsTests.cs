@@ -32,7 +32,8 @@ public sealed class StatisticsHttpMappingsTests {
     public void AggregatedStatisticsModel_ToHttpResponse_MapsAllFields() {
         var from = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
         var to = new DateTime(2026, 3, 7, 0, 0, 0, DateTimeKind.Utc);
-        var model = new AggregatedStatisticsModel(from, to, 14000, 120, 80, 250, 25, 840, 560, 1750, 175);
+        var model = new AggregatedStatisticsModel(from, to, 14000, 120, 80, 250, 25, 840, 560, 1750, 175,
+            HasIncompleteCaloriesOrMacros: true);
 
         AggregatedStatisticsHttpResponse response = model.ToHttpResponse();
 
@@ -40,6 +41,7 @@ public sealed class StatisticsHttpMappingsTests {
             () => Assert.Equal(from, response.DateFrom),
             () => Assert.Equal(to, response.DateTo),
             () => Assert.Equal(14000, response.TotalCalories),
+            () => Assert.True(response.HasIncompleteCaloriesOrMacros),
             () => Assert.Equal(120, response.AverageProteins),
             () => Assert.Equal(80, response.AverageFats),
             () => Assert.Equal(250, response.AverageCarbs),

@@ -51,9 +51,14 @@ export class CatalogGoalsFacade {
             this.balance.error() !== undefined ||
             (this.bootstrap.hasValue() && !this.bootstrap.value()),
     );
-    public readonly remaining = computed<CatalogNutrition | null>(() =>
+    private readonly dayResult = computed(() =>
         this.profile() !== null && !this.loading() && this.balance.hasValue() ? this.balance.value() : null,
     );
+    public readonly incompleteDay = computed(() => this.dayResult() === 'incomplete');
+    public readonly remaining = computed<CatalogNutrition | null>(() => {
+        const result = this.dayResult();
+        return result === 'incomplete' ? null : result;
+    });
 
     public refresh(): void {
         if (this.profile() === null) {

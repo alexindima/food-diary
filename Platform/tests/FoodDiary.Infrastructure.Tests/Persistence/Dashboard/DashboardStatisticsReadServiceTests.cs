@@ -5,6 +5,11 @@ using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 using FoodDiary.Modules.Meals.Domain.ValueObjects;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using FoodDiary.Modules.Dashboard.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Entities;
@@ -103,6 +108,134 @@ public sealed class DashboardStatisticsReadServiceTests {
                 Assert.Equal(15, second.AverageProteins);
                 Assert.Equal(15, second.TotalProteins);
             });
+    }
+
+    [Theory]
+    [InlineData(ProductNutrient.None, false)]
+    [InlineData(ProductNutrient.Calories, true)]
+    [InlineData(ProductNutrient.Proteins, true)]
+    [InlineData(ProductNutrient.Fats, true)]
+    [InlineData(ProductNutrient.Carbs, true)]
+    [InlineData(ProductNutrient.Fiber | ProductNutrient.Alcohol, false)]
+    [InlineData(ProductNutrient.Proteins | ProductNutrient.Fiber, true)]
+    public async Task GetStatisticsAsync_DistinguishesMissingProductNutrientsFromKnownZeros(
+        ProductNutrient unknown, bool expectedIncomplete) {
+        await using FoodDiaryDbContext context = CreateContext();
+        var owner = UserId.New();
+        var start = new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+        var meal = Meal.Create(owner, start.AddHours(8), MealType.Breakfast);
+        meal.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(100))
+            .ApplyProductSnapshot("Water", imageUrl: null, MeasurementUnit.Ml, 100, 0, 0, 0, 0, 0, 0, unknown);
+        meal.ApplyNutrition(new MealNutritionUpdate(0, 0, 0, 0, 0, 0, IsAutoCalculated: true));
+        context.Meals.Add(meal);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var service = new MealNutritionStatisticsReadService(context.Meals);
+        Result<IReadOnlyList<MealNutritionStatisticsBucket>> result = await service.GetStatisticsAsync(
+            owner, start, start.AddDays(1).AddTicks(-1), 1);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        MealNutritionStatisticsBucket bucket = Assert.Single(result.Value);
+        Assert.Equal(1, bucket.MealCount);
+        Assert.Equal(0, bucket.TotalCalories);
+        Assert.Equal(expectedIncomplete, bucket.HasIncompleteCaloriesOrMacros);
+    }
+
+    [Fact]
+    public async Task GetStatisticsAsync_AutomaticMealWithoutAnItemSnapshotKeepsTotalsButCannotConfirmCompleteness() {
+        await using FoodDiaryDbContext context = CreateContext();
+        var owner = UserId.New();
+        var start = new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+        var meal = Meal.Create(owner, start.AddHours(8), MealType.Breakfast);
+        meal.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(100));
+        meal.ApplyNutrition(new MealNutritionUpdate(140, 0, 10, 12, 0, 0, IsAutoCalculated: true));
+        context.Meals.Add(meal);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var service = new MealNutritionStatisticsReadService(context.Meals);
+        Result<IReadOnlyList<MealNutritionStatisticsBucket>> result = await service.GetStatisticsAsync(
+            owner, start, start.AddDays(1).AddTicks(-1), 1);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        MealNutritionStatisticsBucket bucket = Assert.Single(result.Value);
+        Assert.True(bucket.HasIncompleteCaloriesOrMacros);
+        Assert.Equal(140, bucket.TotalCalories);
+    }
+
+    [Fact]
+    public async Task GetStatisticsAsync_ManualMealTotalsOverrideIncompleteItemSnapshots() {
+        await using FoodDiaryDbContext context = CreateContext();
+        var owner = UserId.New();
+        var start = new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+        Meal meal = CreateMeal(owner, start.AddHours(12), calories: 420, proteins: 23);
+        meal.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(100))
+            .ApplyProductSnapshot("Soup", imageUrl: null, MeasurementUnit.G, 100, 120, 0, 5, 11, 1, 0, ProductNutrient.Proteins);
+        context.Meals.Add(meal);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var service = new MealNutritionStatisticsReadService(context.Meals);
+        Result<IReadOnlyList<MealNutritionStatisticsBucket>> result = await service.GetStatisticsAsync(
+            owner, start, start.AddDays(1).AddTicks(-1), 1);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        MealNutritionStatisticsBucket bucket = Assert.Single(result.Value);
+        Assert.False(bucket.HasIncompleteCaloriesOrMacros);
+        Assert.Equal(420, bucket.TotalCalories);
+        Assert.Equal(23, bucket.TotalProteins);
+    }
+
+    [Fact]
+    public async Task GetStatisticsAsync_CombinesIncompleteRecipeSnapshotsOnlyWithinTheOwnersBucket() {
+        await using FoodDiaryDbContext context = CreateContext();
+        var owner = UserId.New();
+        var start = new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+        DateTime end = start.AddDays(3).AddTicks(-1);
+        context.Meals.AddRange(
+            CreateMeal(owner, start.AddHours(8), 200, 10),
+            CreateMealWithIncompleteRecipe(UserId.New(), start.AddHours(8)),
+            CreateMeal(owner, start.AddDays(1).AddHours(8), 300, 15),
+            CreateMealWithIncompleteRecipe(owner, start.AddDays(1).AddHours(12)));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var service = new MealNutritionStatisticsReadService(context.Meals);
+
+        Result<IReadOnlyList<MealNutritionStatisticsBucket>> daily = await service.GetStatisticsAsync(
+            owner, start, end, 1, CancellationToken.None, TimeZoneInfo.Utc);
+        Result<IReadOnlyList<MealNutritionStatisticsBucket>> combined = await service.GetStatisticsAsync(
+            owner, start, end, 3, CancellationToken.None, TimeZoneInfo.Utc);
+
+        Assert.True(daily.IsSuccess, daily.Error.Message);
+        Assert.True(combined.IsSuccess, combined.Error.Message);
+        Assert.Collection(daily.Value,
+            first => {
+                Assert.Equal(1, first.MealCount);
+                Assert.False(first.HasIncompleteCaloriesOrMacros);
+            },
+            second => {
+                Assert.Equal(2, second.MealCount);
+                Assert.True(second.HasIncompleteCaloriesOrMacros);
+                Assert.Equal(15, second.TotalProteins);
+            },
+            empty => {
+                Assert.Equal(0, empty.MealCount);
+                Assert.False(empty.HasIncompleteCaloriesOrMacros);
+            });
+        MealNutritionStatisticsBucket period = Assert.Single(combined.Value);
+        Assert.True(period.HasIncompleteCaloriesOrMacros);
+        Assert.Equal(3, period.MealCount);
+        Assert.Equal(750, period.TotalCalories);
+        Assert.Equal(25, period.TotalProteins);
+    }
+
+    private static Meal CreateMealWithIncompleteRecipe(UserId userId, DateTime date) {
+        var meal = Meal.Create(userId, date, MealType.Lunch);
+        meal.AddRecipe(RecipeId.New(), RecipeServingQuantity.FromServings(1))
+            .ApplyRecipeSnapshot("Stew", imageUrl: null, 2, 500, totalProteins: null, 20, 60, 6, 0);
+        meal.ApplyNutrition(new MealNutritionUpdate(250, 0, 10, 30, 3, 0, IsAutoCalculated: true));
+        return meal;
     }
 
     [Fact]

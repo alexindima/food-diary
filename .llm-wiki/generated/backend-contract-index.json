@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 2063,
     "ambiguousContracts": 36,
-    "consumerEdges": 21324,
-    "productionConsumerEdges": 11972,
-    "testConsumerEdges": 9352,
+    "consumerEdges": 21333,
+    "productionConsumerEdges": 11973,
+    "testConsumerEdges": 9360,
     "consumedContracts": 2063,
     "unconsumedContracts": 0
   },
@@ -60937,6 +60937,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePostgresApiFlowTests.PartialUpdates.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CreateMealHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Presentation/Requests/CreateMealHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePostgresApiFlowTests.ProductMeasurementAndCompleteness.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -219614,6 +219627,19 @@
         "Modules/Meals/Presentation/Requests/MealItemHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePostgresApiFlowTests.ProductMeasurementAndCompleteness.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MealItemHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Presentation/Requests/MealItemHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/tests/FoodDiary.Modules.Meals.Presentation.Tests/MealHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 3
@@ -220734,7 +220760,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 15
     },
     {
       "contract": "MealOverviewHttpResponse",
@@ -223711,7 +223737,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
       "isTest": true,
-      "referenceCount": 14
+      "referenceCount": 17
     },
     {
       "contract": "MealType",
@@ -226260,6 +226286,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardMealsReadServiceTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "MeasurementUnit",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/MeasurementUnit.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "MeasurementUnit",
@@ -237749,6 +237788,19 @@
         "Modules/Products/Domain.Contracts/ValueObjects/Ids/ProductId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "ProductId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/ValueObjects/Ids/ProductId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/StronglyTypedIdModelTests.cs",
       "isTest": true,
       "referenceCount": 3
@@ -238107,6 +238159,19 @@
       "consumerPath": "Modules/Meals/Infrastructure/Persistence/Meals/AnalysisMealReader.cs",
       "isTest": false,
       "referenceCount": 9
+    },
+    {
+      "contract": "ProductNutrient",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
+      "isTest": false,
+      "referenceCount": 6
     },
     {
       "contract": "ProductNutrient",
@@ -238601,6 +238666,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/RecipeNutritionReadIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "ProductNutrient",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 11
     },
     {
       "contract": "ProductNutrientFields",
@@ -241058,6 +241136,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardMealsReadServiceTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "ProductUnitQuantity",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/ValueObjects/ProductUnitQuantity.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "ProductUnitQuantity",
@@ -248400,6 +248491,19 @@
         "Modules/Recipes/Domain.Contracts/ValueObjects/Ids/RecipeId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "RecipeId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Domain.Contracts/ValueObjects/Ids/RecipeId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/StronglyTypedIdModelTests.cs",
       "isTest": true,
       "referenceCount": 3
@@ -251432,6 +251536,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/UserCleanupServiceIntegrationTests.SystemOwnership.cs",
       "isTest": true,
       "referenceCount": 8
+    },
+    {
+      "contract": "RecipeServingQuantity",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Recipes/Domain.Contracts/ValueObjects/RecipeServingQuantity.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "RecipeServingQuantity",
@@ -303868,7 +303985,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 12
     },
     {
       "contract": "UserId",

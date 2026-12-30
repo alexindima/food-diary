@@ -16498,11 +16498,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.ts",
-      "nonBlankLines": 89,
+      "nonBlankLines": 90,
       "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 27.28
+      "structuralRiskScore": 27.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-nutrition.ts",
@@ -19114,11 +19114,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-goals.facade.ts",
-      "nonBlankLines": 60,
+      "nonBlankLines": 65,
       "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.2
+      "structuralRiskScore": 16.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-nutrition.ts",
@@ -19890,19 +19890,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/contracts/daily-nutrition.ts",
-      "nonBlankLines": 5,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
+      "structuralRiskScore": 0.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/daily-nutrition.service.ts",
-      "nonBlankLines": 39,
-      "decisionPoints": 8,
+      "nonBlankLines": 42,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.78
+      "structuralRiskScore": 14.34
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-custom-period.ts",
@@ -19994,11 +19994,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/models/statistics.data.ts",
-      "nonBlankLines": 87,
+      "nonBlankLines": 88,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.74
+      "structuralRiskScore": 1.76
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics-tour.ts",
@@ -21514,11 +21514,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/aggregated-statistics-http-response.ts",
-      "nonBlankLines": 29,
+      "nonBlankLines": 30,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.58
+      "structuralRiskScore": 0.6
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/api-error-http-response.ts",
@@ -52130,11 +52130,11 @@
     },
     {
       "path": "Modules/Meals/Contracts/Models/MealNutritionStatisticsBucket.cs",
-      "nonBlankLines": 22,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.44
+      "structuralRiskScore": 0.46
     },
     {
       "path": "Modules/Meals/Contracts/Models/MealProjectionReadModel.cs",
@@ -52442,11 +52442,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
-      "nonBlankLines": 145,
-      "decisionPoints": 15,
+      "nonBlankLines": 157,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.4
+      "structuralRiskScore": 34.64
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRecognitionReceiptRepository.cs",
@@ -58274,19 +58274,19 @@
     },
     {
       "path": "Modules/Statistics/Application/Mappings/StatisticsMappings.cs",
-      "nonBlankLines": 25,
+      "nonBlankLines": 26,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.5
+      "structuralRiskScore": 0.52
     },
     {
       "path": "Modules/Statistics/Application/Models/AggregatedStatisticsModel.cs",
-      "nonBlankLines": 20,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.42
     },
     {
       "path": "Modules/Statistics/Application/Models/DiaryStatisticsDayModel.cs",
@@ -58426,11 +58426,11 @@
     },
     {
       "path": "Modules/Statistics/Presentation/Mappings/StatisticsHttpResponseMappings.cs",
-      "nonBlankLines": 49,
+      "nonBlankLines": 50,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.98
+      "structuralRiskScore": 1
     },
     {
       "path": "Modules/Statistics/Presentation/Requests/GetDiaryStatisticsHttpQuery.cs",
@@ -58458,11 +58458,11 @@
     },
     {
       "path": "Modules/Statistics/Presentation/Responses/AggregatedStatisticsHttpResponse.cs",
-      "nonBlankLines": 20,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.42
     },
     {
       "path": "Modules/Statistics/Presentation/Responses/DiaryStatisticsDayHttpResponse.cs",

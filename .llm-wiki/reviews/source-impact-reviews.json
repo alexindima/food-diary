@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "da95329944d654cc07ea3e416eb20cd015d2d311d348f0799d1159b5deb49636",
-          "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
+          "sha256": "586da2df886af1772c42f6032f8f9c477a22811294c34c73b77f69f6c0e53401",
+          "reviewReason": "Reviewed user.openapi.json and the regenerated Angular response. The optional hasIncompleteCaloriesOrMacros flag flows through the existing StatisticsService adapter and daily nutrition capability. SDK generation, client ownership and HTTP behavior are unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate.",
+      "reason": "Reviewed user.openapi.json and the regenerated Angular response. The optional hasIncompleteCaloriesOrMacros flag flows through the existing StatisticsService adapter and daily nutrition capability. SDK generation, client ownership and HTTP behavior are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:32:04.8199433Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:02:17.0604866Z"
     },
     {
       "pageId": "module.mail-services",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "fa93492b9b9c215c9af8bfdbdc95cd67849260873f69ff1c394258a06b842df5",
-          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
+          "sha256": "2a48dd1d54afd16a9a99d2421ccc62db7be3b627477849b357452dca69b16bb8",
+          "reviewReason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "d9b027418a946ee317fbb41b0e3457667519579e5d12aa1fc2d86b16986b5929",
-          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
+          "sha256": "2b149bded65ebfd8fd54d72e028e753922688410194b684872186103588803c2",
+          "reviewReason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate."
         }
       ],
-      "reason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed.",
+      "reason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:10.5336991Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:44.4422325Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "0aa18b400588ee54bd9eab62e54f380ed69418875bf1d32bd939b08517263365",
-          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
+          "sha256": "471843c74b61a7a5367c3659daa9b2694e70e0670b36e4b1a1d5bc0713754cf0",
+          "reviewReason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed.",
+      "reason": "The backend index adds the existing product nutrient flags, quantities and meal requests as consumer edges for statistics and its tests. The frontend contract index adds the DAY_PARTIAL translation key used in the draft and catalog. The lookup instructions and ownership boundaries in both pages remain accurate.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:07.6349777Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:44.8482804Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "d9b027418a946ee317fbb41b0e3457667519579e5d12aa1fc2d86b16986b5929",
-          "reviewReason": "Compared the catalog components, repeat actions, amount dialog, history, dashboard weight and quality deltas with the registered handlers. Portion and history dialogs open through the dialog service, so their lack of static selector uses does not indicate dead code. Existing ownership, investigation and test guidance still applies. Client and dashboard suites passed."
+          "sha256": "2b149bded65ebfd8fd54d72e028e753922688410194b684872186103588803c2",
+          "reviewReason": "Reviewed changed line counts, risk scores and the additional health marker in the aggregate and HTTP response. No quality thresholds or path-selection rules changed. The existing change policy still selects the affected API, tests and nutrition checks."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a41bef51c3ec0d4d6fa3de6622818c213108e298c08ceedee37554fb29490e19",
-          "reviewReason": "DashboardFastingCard now checks elapsed mode in its template so the action and start time share a row. Only its decision-point count (24 to 23) and score (40.72 to 39.22) changed. The quality ranking and test reference definitions still apply."
+          "sha256": "ba21e894af7d1af5aa34ef63e6c2f9eb88a33dd0619c79bcba9edd568d4f61c2",
+          "reviewReason": "Reviewed changed line counts, risk scores and the additional health marker in the aggregate and HTTP response. No quality thresholds or path-selection rules changed. The existing change policy still selects the affected API, tests and nutrition checks."
         }
       ],
-      "reason": "DashboardFastingCard now checks elapsed mode in its template so the action and start time share a row. Only its decision-point count (24 to 23) and score (40.72 to 39.22) changed. The quality ranking and test reference definitions still apply.",
+      "reason": "Reviewed changed line counts, risk scores and the additional health marker in the aggregate and HTTP response. No quality thresholds or path-selection rules changed. The existing change policy still selects the affected API, tests and nutrition checks.",
       "baseRef": "HEAD",
-      "gitHead": "e8f2162d4aad4c2ac6301a585d66f5e8a8bb9ac5",
-      "reviewedAtUtc": "2026-12-30T05:27:40.9208701Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:45.4487468Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "317b4562dd5f885d43adc571054af56427f8578a0cabf0c8347db5f1ae7c4789",
-          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
+          "sha256": "336680db295bc864e9687083fcc8f95f7bf9b3de85b945d94b0aba1fdf0dc27f",
+          "reviewReason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed.",
+      "reason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:11.0393689Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:45.6549814Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -509,8 +509,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "e0c95178697ad4ccf6afc8f73b1cca6d3b0f4e00902ef28dbac56b6e5cb7d1d4",
-          "reviewReason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply."
+          "sha256": "792a2168fbd35be24bf15c0e9eac6705e8253a41217e8db940da10e51a474445",
+          "reviewReason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -518,10 +518,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply.",
+      "reason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:12.3968570Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:45.8337576Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -607,14 +607,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "679c1ade6f5d232697c16d5b9cfcb471b20cf0b4e86d42a62f0768eb75cf851b",
-          "reviewReason": "The product overview adds optional query filters and two optional nullable amounts to ProductHttpResponse. Existing clients can omit the filters and ignore the additional values. The reviewed compatibility checks and baseline procedure still apply."
+          "sha256": "1f2a54d4e0fe20c6b73d152f9bd2dc6b4dd710e820b08a0a07d134a2ed7019aa",
+          "reviewReason": "The full OpenAPI snapshot adds only the optional boolean hasIncompleteCaloriesOrMacros on AggregatedStatisticsHttpResponse. The compatibility comparison reported no breaking changes. Seven OpenAPI export checks and the same-day POST and GET regression passed, with no endpoint or header changes."
         }
       ],
-      "reason": "The product overview adds optional query filters and two optional nullable amounts to ProductHttpResponse. Existing clients can omit the filters and ignore the additional values. The reviewed compatibility checks and baseline procedure still apply.",
+      "reason": "The full OpenAPI snapshot adds only the optional boolean hasIncompleteCaloriesOrMacros on AggregatedStatisticsHttpResponse. The compatibility comparison reported no breaking changes. Seven OpenAPI export checks and the same-day POST and GET regression passed, with no endpoint or header changes.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:32:29.4785443Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:02:18.6677076Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1549,8 +1549,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "e0c95178697ad4ccf6afc8f73b1cca6d3b0f4e00902ef28dbac56b6e5cb7d1d4",
-          "reviewReason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply."
+          "sha256": "792a2168fbd35be24bf15c0e9eac6705e8253a41217e8db940da10e51a474445",
+          "reviewReason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1573,10 +1573,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply.",
+      "reason": "HasIncompleteCaloriesOrMacros is an owner-scoped boolean derived from existing meal snapshots. The sensitive data index contains names and locations. The field adds no stored data, logs, exports or external providers, so the lifecycle review steps still apply.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:13.0093663Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:46.3110971Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1782,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "317b4562dd5f885d43adc571054af56427f8578a0cabf0c8347db5f1ae7c4789",
-          "reviewReason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed."
+          "sha256": "336680db295bc864e9687083fcc8f95f7bf9b3de85b945d94b0aba1fdf0dc27f",
+          "reviewReason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1796,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The products overview uses the existing read model and shared snapshot to obtain owner-filtered diary portions. The dashboard passes along cooked grams. Optional response amounts and filters add consumer references and update the source fingerprint without adding services, workers or transport boundaries. API compatibility and PostgreSQL tests passed.",
+      "reason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:11.6787656Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:46.5882302Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2080,8 +2080,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "e0c95178697ad4ccf6afc8f73b1cca6d3b0f4e00902ef28dbac56b6e5cb7d1d4",
-          "reviewReason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply."
+          "sha256": "792a2168fbd35be24bf15c0e9eac6705e8253a41217e8db940da10e51a474445",
+          "reviewReason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries."
         },
         {
           "path": "AGENTS.md",
@@ -2089,10 +2089,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "Only the locations of the indexed consumers moved. Repeat portions are read for the authenticated account from its diary, and the catalog omits incompatible units and inaccessible products. This introduces no new data store or external transfer of portions. The existing review and change procedures apply.",
+      "reason": "The runtime topology source fingerprint changed with the statistics query, while the service, worker, client and job inventory is unchanged. The health candidate list gains the saved-meal completeness flag. The runtime and sensitive data guides still describe the correct discovery boundaries.",
       "baseRef": "HEAD",
-      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
-      "reviewedAtUtc": "2026-12-30T04:41:13.5014377Z"
+      "gitHead": "2cff93b5d08ee86bfec34116948295980cd87fef",
+      "reviewedAtUtc": "2026-12-30T07:03:46.0404118Z"
     },
     {
       "pageId": "workflow.evals",

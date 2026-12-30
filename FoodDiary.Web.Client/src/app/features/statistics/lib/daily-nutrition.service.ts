@@ -5,18 +5,18 @@ import { map, type Observable } from 'rxjs';
 import { SKIP_GLOBAL_LOADING } from '../../../constants/global-loading-context.tokens';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import { StatisticsService } from '../api/statistics.service';
-import type { DailyBalance } from '../contracts/daily-nutrition';
+import type { DailyNutritionResult } from '../contracts/daily-nutrition';
 import { buildStatisticsSummaryRequest } from './statistics-data-mapper';
 
 @Service()
 export class DailyNutritionService {
     private readonly statistics = inject(StatisticsService);
 
-    public remaining(day: Date, timeZoneId: string): Observable<DailyBalance | null> {
+    public remaining(day: Date, timeZoneId: string): Observable<DailyNutritionResult> {
         const request = buildStatisticsSummaryRequest({ start: day, end: day }, timeZoneId);
         const context = new HttpContext().set(SKIP_GLOBAL_LOADING, true);
         return this.statistics.getSummary({ ...request, includeBodyMetrics: false }, context).pipe(
-            map(summary => {
+            map((summary): DailyNutritionResult => {
                 // A single calendar bucket and its dated targets come from the same read snapshot.
                 const goals = summary.days?.[0];
                 const actual = summary.nutrition[0];
@@ -27,6 +27,9 @@ export class DailyNutritionService {
                 // A scheduled zero is intentional. Missing targets must not become zero budgets.
                 if (calorieGoal === null || proteinGoal === null || fatGoal === null || carbGoal === null) {
                     return null;
+                }
+                if (actual.hasIncompleteCaloriesOrMacros === true) {
+                    return 'incomplete';
                 }
                 return {
                     calorieGoal,

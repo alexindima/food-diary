@@ -64,6 +64,7 @@ beforeEach(() => {
                     provide: CatalogGoalsFacade,
                     useValue: {
                         remaining: daily,
+                        incompleteDay: signal(false),
                         loading: loadingGoals,
                         failed: signal(false),
                         refresh: vi.fn(),

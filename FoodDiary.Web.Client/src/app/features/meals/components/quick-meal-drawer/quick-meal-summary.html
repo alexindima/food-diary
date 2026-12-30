@@ -51,6 +51,8 @@
                 }
             </div>
         }
+    } @else if (balance.incompleteDay()) {
+        <div class="meal-balance__status">{{ 'NUTRITION_COMPLETENESS.DAY_PARTIAL' | translate }}</div>
     } @else if (balance.failed()) {
         <fd-ui-button fill="text" size="sm" icon="refresh" (click)="balance.refresh()">{{
             'QUICK_MEAL.BALANCE_RETRY' | translate

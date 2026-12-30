@@ -25,6 +25,7 @@ const RESPONSE: AggregatedStatistics[] = [
         totalFats: 70,
         totalCarbs: 160,
         totalFiber: 20,
+        hasIncompleteCaloriesOrMacros: true,
     },
 ];
 

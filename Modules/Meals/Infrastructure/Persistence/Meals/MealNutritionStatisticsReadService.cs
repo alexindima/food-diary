@@ -5,12 +5,16 @@ using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Meals.Contracts.Models;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 
 public sealed class MealNutritionStatisticsReadService(DbSet<Meal> records, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IMealNutritionStatisticsReadService {
+    private const ProductNutrient BalanceNutrients = ProductNutrient.Calories | ProductNutrient.Proteins |
+        ProductNutrient.Fats | ProductNutrient.Carbs;
+
     public async Task<Result<IReadOnlyList<MealNutritionStatisticsBucket>>> GetStatisticsAsync(
         UserId userId,
         DateTime dateFrom,
@@ -59,7 +63,14 @@ public sealed class MealNutritionStatisticsReadService(DbSet<Meal> records, Func
                 meal.TotalFats,
                 meal.TotalCarbs,
                 meal.TotalFiber,
-                meal.MealType))
+                meal.MealType,
+                // Explicit meal totals take precedence over incomplete ingredient snapshots.
+                // A legacy line without stored values cannot be verified from today's product or recipe.
+                meal.IsNutritionAutoCalculated && meal.Items.Any(item =>
+                    (item.SnapshotUnknownNutrients & BalanceNutrients) != ProductNutrient.None ||
+                    !item.SnapshotBaseAmount.HasValue || !item.SnapshotCaloriesPerBase.HasValue ||
+                    !item.SnapshotProteinsPerBase.HasValue || !item.SnapshotFatsPerBase.HasValue ||
+                    !item.SnapshotCarbsPerBase.HasValue)))
             .ToListAsync(cancellationToken);
 
         // Calendar buckets may be 23 or 25 hours; locate entries using the actual boundaries.
@@ -121,6 +132,7 @@ public sealed class MealNutritionStatisticsReadService(DbSet<Meal> records, Func
             bucketMeals.Select(meal => timeZone is null ? DateOnly.FromDateTime(meal.Date) : LocalCalendar.DateAt(meal.Date, timeZone)).Distinct().Count(),
             SumCalories(bucketMeals, MealType.Other)) {
             Meals = includeMealDetails ? GetMealDetails(bucketMeals) : [],
+            HasIncompleteCaloriesOrMacros = bucketMeals.Any(meal => meal.HasIncompleteCaloriesOrMacros),
         };
     }
 
@@ -158,5 +170,6 @@ public sealed class MealNutritionStatisticsReadService(DbSet<Meal> records, Func
         double TotalFats,
         double TotalCarbs,
         double TotalFiber,
-        MealType? MealType);
+        MealType? MealType,
+        bool HasIncompleteCaloriesOrMacros);
 }

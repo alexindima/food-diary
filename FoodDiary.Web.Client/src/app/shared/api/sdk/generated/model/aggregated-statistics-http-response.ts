@@ -17,6 +17,7 @@ export interface AggregatedStatisticsHttpResponse {
     dateFrom?: string;
     dateTo?: string;
     dinnerCalories?: number;
+    hasIncompleteCaloriesOrMacros?: boolean;
     lunchCalories?: number;
     mealCount?: number;
     otherCalories?: number;

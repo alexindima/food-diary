@@ -11,6 +11,22 @@ const goals = { date: '2026-03-29', calorieGoal: 2000, proteinGoal: 135, fatGoal
 const empty = { totalCalories: 0, totalProteins: 0, totalFats: 0, totalCarbs: 0 };
 
 describe('DailyNutritionService', () => {
+    it('distinguishes incomplete saved meals from actual zeroes and missing goals', async () => {
+        const getSummary = vi
+            .fn()
+            .mockReturnValueOnce(of({ days: [goals], nutrition: [{ ...empty, totalCalories: 500, hasIncompleteCaloriesOrMacros: true }] }))
+            .mockReturnValueOnce(of({ days: [goals], nutrition: [{ ...empty, hasIncompleteCaloriesOrMacros: false }] }));
+        TestBed.configureTestingModule({ providers: [{ provide: StatisticsService, useValue: { getSummary } }] });
+        const service = TestBed.inject(DailyNutritionService);
+        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toBe('incomplete');
+        await expect(firstValueFrom(service.remaining(day, zone))).resolves.toMatchObject({
+            calories: 2000,
+            protein: 135,
+            fat: 70,
+            carbs: 190,
+        });
+    });
+
     it('requests a single profile day across the DST boundary and subtracts only its recorded totals', async () => {
         const getSummary = vi.fn().mockReturnValue(
             of({

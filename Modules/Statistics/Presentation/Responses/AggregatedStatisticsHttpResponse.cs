@@ -18,4 +18,5 @@ public sealed record AggregatedStatisticsHttpResponse(
     double SnackCalories,
     int MealCount,
     int TrackedDayCount,
-    double OtherCalories = 0);
+    double OtherCalories = 0,
+    bool HasIncompleteCaloriesOrMacros = false);

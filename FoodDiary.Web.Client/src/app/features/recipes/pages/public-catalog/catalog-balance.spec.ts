@@ -15,14 +15,16 @@ const day = { calorieGoal: 1800, calories: 650, protein: 30, fat: 20, carbs: 80 
 async function renderBalanceAsync(): Promise<{
     fixture: ComponentFixture<CatalogBalanceComponent>;
     remaining: WritableSignal<CatalogNutrition | null>;
+    incompleteDay: WritableSignal<boolean>;
     translate: TranslateService;
     host: HTMLElement;
 }> {
     const remaining = signal<CatalogNutrition | null>(day);
+    const incompleteDay = signal(false);
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
-            { provide: CatalogGoalsFacade, useValue: { remaining, loading: signal(false), failed: signal(false) } },
+            { provide: CatalogGoalsFacade, useValue: { remaining, incompleteDay, loading: signal(false), failed: signal(false) } },
         ],
     });
     const translate = TestBed.inject(TranslateService);
@@ -36,10 +38,20 @@ async function renderBalanceAsync(): Promise<{
     fixture.componentRef.setInput('match', true);
     fixture.componentRef.setInput('mealType', 'LUNCH');
     fixture.detectChanges();
-    return { fixture, remaining, translate, host: fixture.nativeElement as HTMLElement };
+    return { fixture, remaining, incompleteDay, translate, host: fixture.nativeElement as HTMLElement };
 }
 
 describe('CatalogBalanceComponent', () => {
+    it('explains incomplete diary entries instead of suggesting that the user set new goals', async () => {
+        const { fixture, remaining, incompleteDay, host } = await renderBalanceAsync();
+        remaining.set(null);
+        incompleteDay.set(true);
+        fixture.detectChanges();
+        expect(host.querySelector('.balance-message')?.textContent).toContain('NUTRITION_COMPLETENESS.DAY_PARTIAL');
+        expect(host.querySelector('.balance-values')).toBeNull();
+        expect(host.querySelector('.meal-picker')).toBeNull();
+    });
+
     it('offers a snack based on the dated goal and emits the selection without changing the daily balance', async () => {
         const { fixture, host } = await renderBalanceAsync();
         const selected = vi.fn();

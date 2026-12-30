@@ -50,8 +50,16 @@ describe('CatalogGoalsFacade', () => {
         TestBed.inject(NutritionDataInvalidationService).reportMealMutation();
         await stabilizeAsync();
         expect(facade.remaining()?.calories).toBe(0);
+        readDay.mockReturnValueOnce(of('incomplete'));
+        TestBed.inject(NutritionDataInvalidationService).reportMealMutation();
+        await stabilizeAsync();
+        expect(facade.incompleteDay()).toBe(true);
+        expect(facade.remaining()).toBeNull();
+        expect(facade.failed()).toBe(false);
         today.set(new Date('2026-12-02T00:00:00'));
         await stabilizeAsync();
+        expect(facade.incompleteDay()).toBe(false);
+        expect(facade.remaining()).toEqual(remaining);
         expect(readDay).toHaveBeenLastCalledWith(today(), expect.any(String));
         readDay.mockClear();
         owner.set('second');

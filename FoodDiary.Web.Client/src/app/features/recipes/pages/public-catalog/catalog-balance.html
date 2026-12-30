@@ -46,6 +46,8 @@
         </div>
     } @else if (goals.loading()) {
         <fd-page-skeleton><div class="balance-placeholder"></div></fd-page-skeleton>
+    } @else if (goals.incompleteDay()) {
+        <div class="balance-message">{{ 'NUTRITION_COMPLETENESS.DAY_PARTIAL' | translate }}</div>
     } @else {
         <div class="balance-message">
             {{ (goals.failed() ? `${key}UNAVAILABLE` : `${key}NO_GOALS`) | translate
