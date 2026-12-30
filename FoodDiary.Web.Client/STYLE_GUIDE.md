@@ -168,6 +168,12 @@ same token. On short pages, unused viewport height is separate from content padd
 
 Use `--fd-space-page-card-gap` or `fd-gap-page-card` for horizontal and vertical gaps between peer cards on every page, including catalog grids and profile sections. It follows the selected UI density: 16–24px in classic and 12–16px in modern. Dashboard gap tokens and the default page-body gap alias this shared value. Keep `--fd-space-card-content-gap` for content inside cards and `--fd-space-page-section-gap` for deliberately separate page sections.
 
+### Profile cards
+
+Use the default theme card insets for the profile cover, metrics and settings. Let the cover illustration extend to the border by zeroing the outer profile density padding and applying `--fd-space-card-padding-y` and `--fd-space-card-padding-x` once on the illustrated surface. Keep both the profile stack and the settings grid on `fd-gap-page-card`.
+
+Keep the measurement name and its trailing chevron inside the same history link. Give the separate goal button and history link at least 40px of height when stacked. Keep their targets in normal flow and check both edges of the shared boundary. The overview and editor share a grid track so switching modes preserves the card height.
+
 ### Phone cards
 
 Below 768px, cards in the signed-in app inherit their inner spacing from the viewport. Use `fd-compact-cards` once on the common page container to apply the compact page grid to both loading and loaded views. At 768px and above the standard spacing for each style applies. Palette and pointer type are independent of the layout breakpoint.

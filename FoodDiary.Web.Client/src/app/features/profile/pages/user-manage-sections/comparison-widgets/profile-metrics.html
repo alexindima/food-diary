@@ -1,6 +1,6 @@
 <fd-ui-card class="metrics" data-tour-id="user-manage-body">
-    <div class="metrics__bar fd-row fd-gap-xs">
-        <h2 class="fd-row fd-gap-xs">
+    <div class="metrics__bar fd-row">
+        <h2 class="fd-row">
             <svg class="metrics__target" focusable="false" aria-hidden="true" viewBox="0 0 120 90" fill="none">
                 <path d="M10 49C10 25 35 9 61 13C93 15 112 36 106 58C98 85 68 76 50 76C30 76 10 73 10 49Z" fill="var(--fd-bg-brand-tint)" />
                 <ellipse cx="60" cy="80" rx="37" ry="3" fill="var(--fd-color-primary-700)" opacity=".12" />
@@ -78,15 +78,15 @@
             @for (measure of measures(); track measure.key) {
                 <div class="metrics__pair" [attr.data-kind]="measure.key" [style.--metric-tone]="measure.color">
                     <a class="metrics__item" [routerLink]="measure.route">
-                        <span class="metrics__label"
-                            ><fd-ui-icon [name]="measure.icon" />{{ `USER_MANAGE.METRICS.${measure.name}` | translate }}</span
-                        >
+                        <span class="metrics__label metrics__history">
+                            <fd-ui-icon [name]="measure.icon" />{{ `USER_MANAGE.METRICS.${measure.name}` | translate }}
+                            <fd-ui-icon name="chevron_right" size="sm" />
+                        </span>
                         <strong
                             >{{ (measure.current | localizedNumber: locale() : 0 : 2) || '—' }}
                             <small [hidden]="measure.current === null">{{ measure.unit | translate }}</small></strong
                         >
                     </a>
-                    <fd-ui-icon name="arrow_forward" size="sm" />
                     <button
                         class="metrics__item metrics__goal"
                         type="button"

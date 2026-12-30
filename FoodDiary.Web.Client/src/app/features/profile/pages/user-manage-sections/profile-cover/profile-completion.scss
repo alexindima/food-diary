@@ -23,10 +23,11 @@
 }
 
 .cover__action fd-ui-button {
+    --action-offset: calc(-1 * var(--fd-space-card-inline-gap));
     --fd-button-font-size: var(--fd-text-body-xs-size);
     --fd-button-white-space: nowrap;
     width: fit-content;
-    margin-inline-start: calc(-1 * var(--fd-space-xxs));
+    margin-inline-start: var(--action-offset);
     max-width: 100%;
 
     span {
@@ -81,7 +82,7 @@
 }
 
 .completion-hint {
-    padding-block: var(--fd-space-xxs);
+    padding-block: var(--fd-space-card-inline-gap);
     color: var(--fd-color-text-strong);
     font-size: var(--fd-text-body-xs-size);
     line-height: var(--fd-text-body-xs-line-height);
@@ -122,7 +123,7 @@
 
 .completion-hint__note {
     border-top: var(--fd-border-default);
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
     color: var(--fd-color-text-muted);

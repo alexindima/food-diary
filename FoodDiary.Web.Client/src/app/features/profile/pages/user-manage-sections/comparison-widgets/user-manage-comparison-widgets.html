@@ -1,4 +1,4 @@
-<div class="profile-comparison fd-stack fd-gap-md">
+<div class="profile-comparison fd-stack fd-gap-page-card">
     <fd-profile-cover
         [userForm]="userForm()"
         [savedProfile]="savedProfile()"
@@ -95,7 +95,7 @@
         />
     </fd-profile-metrics>
     <ng-content select="fd-ui-form-error" />
-    <div class="settings fd-grid fd-gap-md">
+    <div class="settings fd-grid fd-gap-page-card">
         <section>
             <h2>{{ 'USER_MANAGE.SETTINGS.ACCOUNT' | translate }}</h2>
             <fd-ui-card>

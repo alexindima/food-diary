@@ -10,6 +10,7 @@ import { ruleName } from '../../../stylelint-rules/design-token-values.js';
 const app = resolve(import.meta.dirname, '../../../src/app');
 const inputBar = join(app, 'components/shared/ai-input-bar');
 const setupCard = join(app, 'features/dashboard/components/dashboard-setup-card/dashboard-setup-card');
+const profile = join(app, 'features/profile/pages/user-manage-sections');
 
 async function lintSpacing(codeFilename, declarations) {
     const result = await stylelint.lint({
@@ -304,6 +305,50 @@ test('the water portion editor can balance its focus underline without deriving 
         ],
     );
     await checkSpacingCases(join(water, 'hydration-card.scss'), ['padding: inherit;'], underline);
+});
+
+test('profile cards use shared spacing and keep control geometry scoped to its owner', async () => {
+    const padding = 'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);';
+    const links = ['padding-inline: var(--link-padding);', 'margin-inline: var(--link-offset);'];
+    const action = 'margin-inline-start: var(--action-offset);';
+    const metrics = [
+        'margin-inline: calc(var(--fd-space-card-inline-gap) - var(--metric-item-padding));',
+        'margin-inline: var(--metric-item-offset);',
+        'row-gap: var(--metrics-field-gap);',
+        '--fd-space-control-affix-padding-x: var(--fd-size-control-xxs);',
+    ];
+    const rejected = [
+        'padding: var(--fd-space-md) var(--fd-space-lg);',
+        'padding-inline: 0 6px;',
+        'gap: var(--fd-space-sm);',
+        '--fd-space-card-padding-y: var(--fd-space-xxs);',
+        '--fd-card-density-default-padding-bottom: 4px;',
+    ];
+    await checkSpacingCases(join(profile, 'profile-cover/profile-cover.scss'), [padding, ...links], [...rejected, action, ...metrics]);
+    await checkSpacingCases(join(profile, 'profile-cover/profile-completion.scss'), [padding, action], [...rejected, ...links, ...metrics]);
+    await checkSpacingCases(
+        join(profile, 'comparison-widgets/profile-metrics.scss'),
+        [padding, ...metrics],
+        [...rejected, ...links, action],
+    );
+    await checkSpacingCases(
+        join(profile, 'comparison-widgets/user-manage-comparison-widgets.scss'),
+        [padding],
+        [...rejected, ...links, action, ...metrics],
+    );
+});
+
+test('profile and settings grids use the shared gap between peer cards', async () => {
+    const template = await readFile(join(profile, 'comparison-widgets/user-manage-comparison-widgets.html'), 'utf8');
+    const classes = [...template.matchAll(/\bclass="([^"]+)"/g)].map(match => match[1].split(/\s+/));
+    for (const container of ['profile-comparison', 'settings']) {
+        const grid = classes.find(names => names.includes(container));
+        assert.deepEqual(
+            grid?.filter(name => name.startsWith('fd-gap-')),
+            ['fd-gap-page-card'],
+            container,
+        );
+    }
 });
 
 test('card spacing is defined once without widget-specific theme aliases', async () => {

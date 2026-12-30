@@ -9,15 +9,17 @@
 .metrics {
     --metric-tone: var(--fd-color-primary-500);
     --fd-card-content-justify: start;
-    --fd-space-card-content-gap: var(--fd-space-xxs);
+    --fd-space-card-content-gap: var(--fd-space-card-inline-gap);
 
     &__bar {
         min-block-size: var(--fd-size-control-md);
-        margin-bottom: var(--fd-space-xs);
+        margin-bottom: var(--fd-space-card-item-gap);
+        gap: var(--fd-space-card-item-gap);
         align-items: center;
         h2 {
             margin: 0 auto 0 0;
             align-items: center;
+            gap: var(--fd-space-card-item-gap);
             color: var(--fd-color-text);
             font-size: var(--fd-text-section-title-size);
         }
@@ -41,7 +43,7 @@
         grid-template-columns: 0.82fr 1fr 1fr;
         grid-template-areas: 'height desiredWeightKg desiredWaistCm' 'rule rule rule' 'activity dailyCalorieTarget waterGoal';
         align-items: center;
-        gap: var(--fd-space-sm) var(--fd-space-md);
+        gap: var(--fd-space-card-section-gap) var(--fd-space-card-gap);
         > :is([data-kind], .metrics__height, .metrics__activity) {
             min-width: 0;
         }
@@ -73,42 +75,41 @@
     }
 
     &__editor {
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
         align-content: center;
         align-items: start;
         grid-template-rows: auto 0 auto;
     }
     &__overview {
-        --metric-item-padding: var(--fd-space-sm);
+        --metric-item-padding: var(--fd-space-card-section-gap);
         grid-template-rows: 1fr auto 1fr;
     }
-    &__pair,
     &__item strong,
     &__label {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     &__pair {
-        justify-content: space-between;
-        padding-inline: var(--fd-space-sm);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(min-content, 1fr));
+        align-items: center;
+        gap: var(--fd-space-card-wide-gap);
+        padding-inline: var(--fd-space-card-section-gap);
         border-inline-start: var(--fd-border-default);
-        > fd-ui-icon {
-            color: var(--fd-color-text-muted);
-        }
     }
     &__item {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         width: fit-content;
         border: 0;
         border-radius: var(--fd-radius-button);
 
         /* Extend the hit area without moving values away from their column guides. */
-        padding: var(--fd-space-xxs) var(--metric-item-padding);
-        margin-inline: calc(var(--fd-space-xxs) - var(--metric-item-padding));
+        padding: var(--fd-space-card-inline-gap) var(--metric-item-padding);
+        margin-inline: calc(var(--fd-space-card-inline-gap) - var(--metric-item-padding));
         font-family: inherit;
         font-size: inherit;
         color: var(--fd-color-text);
@@ -147,8 +148,11 @@
         color: var(--fd-color-text-muted);
         font-weight: var(--fd-font-weight-regular);
     }
-    &__label fd-ui-icon {
+    &__label fd-ui-icon:first-child {
         color: var(--metric-tone);
+    }
+    &__history {
+        gap: var(--fd-space-card-inline-gap);
     }
     &__goal strong {
         color: color-mix(in srgb, var(--metric-tone) 76%, var(--fd-color-text));
@@ -156,29 +160,28 @@
 }
 @container (width > 760px) {
     .metrics__item[data-kind] {
-        margin-inline-start: var(--fd-space-xxs);
+        margin-inline-start: var(--fd-space-card-inline-gap);
     }
 }
 
 @container (max-width: 760px) {
     .metrics__overview {
-        --metric-item-padding: var(--fd-space-xs);
+        --metric-item-padding: var(--fd-space-card-item-gap);
     }
     .metrics__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas: 'desiredWeightKg desiredWaistCm' 'rule rule' 'height activity' 'dailyCalorieTarget waterGoal';
-        gap: var(--fd-space-xs) var(--fd-space-sm);
+        gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
         grid-template-rows: auto auto auto auto;
     }
     .metrics__editor {
-        row-gap: var(--fd-space-lg);
+        row-gap: var(--fd-space-card-wide-gap);
         grid-template-areas: 'desiredWeightKg desiredWaistCm' 'height activity' 'dailyCalorieTarget waterGoal';
         grid-template-rows: repeat(3, auto);
     }
     .metrics__pair {
         border: none;
         padding: 0;
-        justify-content: flex-start;
     }
     .metrics__item strong {
         font-size: var(--fd-text-section-title-size);
@@ -194,28 +197,31 @@
         &:has([data-profile-imperial-height-feet]) {
             grid-template-areas: 'desiredWeightKg desiredWaistCm' 'height height' 'activity activity' 'dailyCalorieTarget waterGoal';
             grid-template-rows: repeat(4, auto);
-            row-gap: var(--fd-space-md);
+            row-gap: var(--fd-space-card-section-gap);
         }
     }
     .metrics__caption {
         display: none;
     }
     .metrics__pair {
-        display: grid;
-        grid-template-columns: 1fr auto;
+        --metric-item-padding: var(--fd-space-card-inline-gap);
+        --metric-item-offset: calc(-1 * var(--metric-item-padding));
+        grid-template-columns: minmax(0, 1fr);
         align-content: start;
         gap: 0;
-        > fd-ui-icon {
-            display: none;
-        }
+
+        // Share the available height between two separate, non-overlapping targets.
         .metrics__item {
-            margin-inline: calc(-1 * var(--metric-item-padding));
-            grid-column: 1 / -1;
+            min-block-size: var(--fd-size-control-md);
+            margin-inline: var(--metric-item-offset);
+            padding-block: 0;
+            gap: 0;
         }
         .metrics__goal {
             flex-flow: row wrap;
+            align-content: center;
             align-items: baseline;
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
             strong {
                 font-size: var(--fd-text-body-sm-size);
             }
@@ -225,7 +231,7 @@
         font-size: var(--fd-text-body-size);
     }
     .metrics__label {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     .metrics__label,
     .metrics__empty {
@@ -240,8 +246,8 @@
         --fd-space-control-affix-padding-x: var(--fd-size-control-xxs);
         --fd-space-control-prefix-inset-inline: 0;
         --fd-space-control-suffix-inset-inline: 0;
-        --fd-space-control-padding-x: var(--fd-space-xs);
-        --fd-space-control-label-inset-inline: var(--fd-space-xxs);
+        --fd-space-control-padding-x: var(--fd-space-card-item-gap);
+        --fd-space-control-label-inset-inline: var(--fd-space-card-inline-gap);
     }
 }
 @container (max-width: 340px) {
@@ -249,7 +255,7 @@
         display: none;
     }
     .metrics__grid {
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
     }
 }
 

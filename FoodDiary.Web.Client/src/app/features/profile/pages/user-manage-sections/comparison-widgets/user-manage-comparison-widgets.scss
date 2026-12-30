@@ -18,15 +18,15 @@
         container-type: inline-size;
     }
     h2 {
-        margin-block: 0 var(--fd-space-sm);
+        margin-block: 0 var(--fd-space-card-compact-gap);
         color: var(--fd-color-text);
         font-size: var(--fd-text-section-title-size);
     }
     fd-ui-card {
         --fd-card-content-justify: start;
-        --fd-space-card-padding-y: var(--fd-space-xxs);
+        --fd-card-padding-top: var(--fd-space-card-inline-gap);
         --fd-space-card-content-gap: 0;
-        --fd-card-density-default-padding-bottom: var(--fd-space-xxs);
+        --fd-card-density-default-padding-bottom: var(--fd-space-card-inline-gap);
     }
     &__details {
         border-block-end: var(--fd-border-default);
@@ -38,9 +38,9 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto auto;
         align-items: center;
-        gap: var(--fd-space-sm);
-        padding-block: var(--fd-space-sm);
-        scroll-margin-block-start: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
+        padding-block: var(--fd-space-card-compact-gap);
+        scroll-margin-block-start: var(--fd-space-card-section-gap);
         color: var(--fd-color-text);
         cursor: pointer;
         text-decoration: none;
@@ -70,7 +70,7 @@
         display: inline-block;
         width: 0.75em;
         height: 0.75em;
-        margin-inline-end: var(--fd-space-xs);
+        margin-inline-end: var(--fd-space-card-item-gap);
         border-radius: 50%;
         background: var(--fd-color-primary-600);
     }
@@ -118,7 +118,7 @@
     &__fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-md) var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         > p,
         fd-ui-input[type='email'] {
             grid-column: 1/-1;
@@ -130,7 +130,7 @@
         }
     }
     &__content {
-        padding-block: var(--fd-space-xs) var(--fd-space-md);
+        padding-block: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
         overflow-wrap: anywhere;
     }
 }
@@ -145,7 +145,7 @@
         grid-template-columns: minmax(0, 1fr);
     }
     .settings summary {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         > span {
             max-width: 13ch;
         }
@@ -164,17 +164,7 @@
 }
 
 @media #{variables.$media-phone} {
-    .profile-comparison,
-    .settings {
-        gap: var(--fd-space-page-card-gap);
-    }
-
-    .settings h2 {
-        margin-block-end: var(--fd-space-card-heading-gap);
-    }
-
     .settings summary {
         min-height: var(--fd-size-control-touch);
-        padding-block: var(--fd-space-card-heading-gap);
     }
 }

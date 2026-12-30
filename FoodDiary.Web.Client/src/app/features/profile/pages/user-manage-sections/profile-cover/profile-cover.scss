@@ -6,9 +6,9 @@
 }
 
 .profile-comparison__summary {
-    --fd-space-card-padding-y: 0;
-    --fd-space-card-padding-x: 0;
-    --fd-card-density-default-padding-bottom: 0;
+    // The illustrated surface owns the inset so its background reaches the frame.
+    --fd-space-card-profile-padding: 0;
+    --fd-space-card-profile-padding-mobile: 0;
 }
 
 .cover {
@@ -17,9 +17,9 @@
     display: grid;
     grid-template-columns: minmax(min(490px, 58%), 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-content-gap);
     min-height: 128px;
-    padding: var(--fd-space-md) var(--fd-space-lg);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
     color: var(--fd-color-text-strong);
     background: var(--fd-bg-surface-raised);
@@ -47,12 +47,12 @@
 .profile-comparison__identity {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: var(--fd-space-micro) var(--fd-space-md);
+    gap: var(--fd-space-card-tight-gap) var(--fd-space-card-content-gap);
 }
 
 .cover__completion {
     min-width: 0;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-content-gap);
 }
 
 .profile-comparison__avatar-control {
@@ -120,11 +120,12 @@
 }
 
 .cover__links {
-    --link-padding: var(--fd-space-xs);
+    --link-padding: var(--fd-space-card-item-gap);
+    --link-offset: calc(-1 * var(--fd-space-card-padding-x));
     flex-wrap: wrap;
-    column-gap: var(--fd-space-sm);
-    margin-inline: calc(-1 * (var(--link-padding) + var(--fd-space-xxs)));
-    padding-inline: var(--fd-space-xxs);
+    column-gap: var(--fd-space-card-section-gap);
+    margin-inline: var(--link-offset);
+    padding-inline: calc(var(--fd-space-card-padding-x) - var(--link-padding));
 
     // Hide the divider on a wrapped line while keeping the focus outline visible.
     overflow-x: clip;
@@ -143,7 +144,7 @@
     & + &::before {
         content: '';
         position: absolute;
-        inset-inline-start: calc(var(--fd-space-sm) / -2);
+        inset-inline-start: calc(var(--fd-space-card-section-gap) / -2);
         height: 1em;
         border-inline-start: var(--fd-border-default);
     }
@@ -179,13 +180,12 @@
     .cover {
         grid-template-columns: min(365px, 58%) minmax(0, 1fr);
         min-height: 118px;
-        padding: var(--fd-space-sm) var(--fd-space-md);
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     .profile-comparison__identity,
     .cover__completion {
-        column-gap: var(--fd-space-sm);
+        column-gap: var(--fd-space-card-section-gap);
     }
 
     .profile-comparison__avatar-control {
@@ -195,14 +195,14 @@
 
     .cover__links {
         grid-column: 1 / -1;
-        margin-top: var(--fd-space-xxs);
+        margin-top: var(--fd-space-card-inline-gap);
     }
 
     .profile-comparison__avatar-overlay {
         width: var(--fd-size-control-xs);
         height: var(--fd-size-control-xs);
-        right: calc(-1 * var(--fd-space-xxs));
-        bottom: calc(-1 * var(--fd-space-xxs));
+        right: calc(-1 * var(--fd-space-card-inline-gap));
+        bottom: calc(-1 * var(--fd-space-card-inline-gap));
     }
 
     .profile-comparison__identity-copy strong {
@@ -217,7 +217,6 @@
 @container (max-width: 585px) {
     .cover {
         grid-template-columns: minmax(0, 1fr);
-        padding-block: var(--fd-space-md);
     }
 
     .cover__scenery {
@@ -229,7 +228,7 @@
 
     .cover__completion {
         position: relative;
-        padding-top: var(--fd-space-sm);
+        padding-top: var(--fd-space-card-section-gap);
 
         &::before {
             content: '';
@@ -242,10 +241,6 @@
 }
 
 @container (max-width: 380px) {
-    .cover__links {
-        --link-padding: var(--fd-space-xxs);
-    }
-
     .cover__link {
         font-size: var(--fd-text-helper-size);
     }
@@ -259,12 +254,11 @@
 
 @media #{variables.$media-phone} {
     .cover {
-        padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
         gap: var(--fd-space-card-heading-gap) var(--fd-space-card-content-gap);
     }
 
     .cover__links {
-        --link-padding: var(--fd-space-xxs);
+        --link-padding: var(--fd-space-card-inline-gap);
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         margin-top: 0;

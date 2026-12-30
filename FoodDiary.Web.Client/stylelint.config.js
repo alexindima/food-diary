@@ -239,6 +239,24 @@ export default {
             rules: cardSpacing(['--track-separation', '--button-inset'], true),
         },
         {
+            // The link hit areas extend beyond the text alignment in the cover.
+            files: ['src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.scss'],
+            rules: cardSpacing(['--link-padding', '--link-offset']),
+        },
+        {
+            files: ['src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.scss'],
+            rules: cardSpacing(['--action-offset']),
+        },
+        {
+            // Keep the measurement editor and its overview aligned across container sizes.
+            files: ['src/app/features/profile/pages/user-manage-sections/comparison-widgets/profile-metrics.scss'],
+            rules: cardSpacing(['--metric-item-padding', '--metric-item-offset', '--metrics-field-gap', '--fd-size-control-xxs']),
+        },
+        {
+            files: ['src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.scss'],
+            rules: cardSpacing(),
+        },
+        {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],
             rules: {
                 'declaration-property-value-disallowed-list': {

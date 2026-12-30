@@ -79,6 +79,29 @@ afterEach(() => {
 });
 
 describe('Profile navigation', () => {
+    it.each([
+        ['desiredWeightKg', '/weight-history'],
+        ['desiredWaistCm', '/waist-history'],
+    ])('keeps the history chevron inside the link and separate from the %s editor', (field, route) => {
+        const host = fixture.nativeElement as HTMLElement;
+        const pair = host.querySelector(`.metrics__pair[data-kind="${field}"]`);
+        if (!(pair instanceof HTMLElement)) {
+            throw new Error(`Expected a measurement and goal for ${field}`);
+        }
+        const history = pair.querySelector('a');
+        const goal = pair.querySelector('button');
+        if (!(history instanceof HTMLAnchorElement) || !(goal instanceof HTMLButtonElement)) {
+            throw new Error('Expected a history link and an inline goal button');
+        }
+        expect(history.getAttribute('href')).toBe(route);
+        expect(history.querySelector('fd-ui-icon[name="chevron_right"][aria-hidden="true"]')).toBeInstanceOf(HTMLElement);
+        expect(pair.querySelectorAll('fd-ui-icon[name="chevron_right"]')).toHaveLength(1);
+        expect(pair.querySelector('fd-ui-icon[name="arrow_forward"]')).toBeNull();
+        goal.click();
+        fixture.detectChanges();
+        expect(host.querySelector(`.metrics__editor:not([inert]) [data-profile-goal="${field}"] input`)).toBeInstanceOf(HTMLInputElement);
+    });
+
     it('keeps subscription and privacy together in the cover and outside the settings accordions', () => {
         const host = fixture.nativeElement as HTMLElement;
         const billing = host.querySelector('fd-profile-cover [data-tour-id="user-manage-billing"]');
