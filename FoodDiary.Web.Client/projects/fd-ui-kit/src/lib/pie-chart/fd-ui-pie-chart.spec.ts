@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -5,6 +6,17 @@ import { FdUiPieChartComponent } from './fd-ui-pie-chart';
 
 const CHART_TOTAL = 10;
 const SEGMENT_COUNT = 2;
+
+@Component({
+    imports: [FdUiPieChartComponent],
+    template: `
+        <fd-ui-pie-chart title="Total energy" [compact]="true" [showLegend]="false" [segments]="[{ label: 'Protein', value: 40 }]">
+            <span>40 kcal</span>
+        </fd-ui-pie-chart>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PieChartHostComponent {}
 
 describe('FdUiPieChartComponent', () => {
     let component: FdUiPieChartComponent;
@@ -46,13 +58,19 @@ describe('FdUiPieChartComponent', () => {
         expect(host().querySelector('.fd-ui-pie-chart__empty')?.textContent.trim()).toBe('No data');
     });
 
-    it('should hide legend when requested', () => {
+    it('hides the legend without changing the default layout, total or empty state', () => {
         fixture.componentRef.setInput('segments', [{ label: 'Opera', value: 8 }]);
         fixture.componentRef.setInput('showLegend', false);
         fixture.detectChanges();
 
         expect(host().querySelector('.fd-ui-pie-chart__legend')).toBeNull();
+        expect(host().querySelector('.fd-ui-pie-chart--compact')).toBeNull();
+        expect(host().querySelector('.fd-ui-pie-chart__center strong')?.textContent.trim()).toBe('8');
         expect(host().querySelector('.fd-ui-pie-chart__empty')).toBeNull();
+
+        fixture.componentRef.setInput('segments', []);
+        fixture.detectChanges();
+        expect(host().querySelector('.fd-ui-pie-chart__empty')?.textContent.trim()).toBe('No data');
     });
 
     it('should render filled pie variant without center label', () => {
@@ -91,6 +109,31 @@ describe('FdUiPieChartComponent', () => {
         expect(host().querySelector('circle.fd-ui-pie-chart__segment title')?.textContent).toBe('Unclassified: 1');
         expect(host().querySelectorAll('circle.fd-ui-pie-chart__segment')).toHaveLength(1);
     });
+});
+
+it('keeps the legend independent of compact sizing and announces empty data without a separate row', () => {
+    const fixture = TestBed.createComponent(FdUiPieChartComponent);
+    fixture.componentRef.setInput('compact', true);
+    fixture.componentRef.setInput('segments', [{ label: 'Opera', value: 8 }]);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const chart = root.querySelector('.fd-ui-pie-chart--compact');
+    expect(chart?.querySelector('.fd-ui-pie-chart__legend-label')?.textContent.trim()).toBe('Opera');
+
+    fixture.componentRef.setInput('segments', []);
+    fixture.componentRef.setInput('emptyLabel', 'Empty');
+    fixture.detectChanges();
+    expect(chart?.querySelector('.fd-ui-pie-chart__empty')).toBeNull();
+    expect(chart?.getAttribute('aria-label')).toBe('Empty');
+});
+
+it('uses projected content instead of the default center while preserving the accessible title', () => {
+    const fixture = TestBed.createComponent(PieChartHostComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.fd-ui-pie-chart__center')?.textContent.trim()).toBe('40 kcal');
+    expect(root.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Total energy: Protein 40');
 });
 
 it('cycles the pie chart palette while preserving an explicit segment color', () => {

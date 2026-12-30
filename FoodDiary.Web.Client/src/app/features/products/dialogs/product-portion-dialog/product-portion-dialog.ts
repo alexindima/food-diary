@@ -16,7 +16,7 @@ import { MeasurementUnit, type Product, type ProductNutrient, readProductNutrien
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
 import { ProductThumbnailComponent } from '../../components/list/product-catalog/product-thumbnail';
 
-export type ProductPortionDialogData = { product: Product; preferredAmount?: number };
+export type ProductPortionDialogData = { product: Product; preferredAmount?: number; edit?: boolean };
 
 const MIN_AMOUNT = 0.01;
 const PIECE_STEP = 0.5;
@@ -62,6 +62,7 @@ export class ProductPortionDialogComponent {
     protected readonly language = injectCurrentLanguage();
 
     protected readonly product = this.data.product;
+    protected readonly editing = this.data.edit === true;
     protected readonly thumbnail = {
         product: this.product,
         imageUrl: resolveProductImageUrl(this.product.imageUrl, this.product.productType),

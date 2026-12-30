@@ -1,13 +1,26 @@
-import { computed, DestroyRef, inject, Injector, Service, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injector, Service, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
-import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { catchError, EMPTY, finalize, from, type Observable, Subject, switchMap, takeUntil, throwError } from 'rxjs';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import {
+    catchError,
+    EMPTY,
+    finalize,
+    from,
+    merge,
+    type Observable,
+    Subject,
+    type Subscription,
+    switchMap,
+    takeUntil,
+    throwError,
+    timer,
+} from 'rxjs';
 
+import { AuthService } from '../../../../services/auth.service';
+import { BrowserSessionStateService } from '../../../../shared/auth/browser-session-state.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
-import { getLocalizedNumberFormatter } from '../../../../shared/i18n/localized-number-formatter';
-import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
-import { type MealTypeOption, resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
+import { resolveMealTypeByTime } from '../../../../shared/lib/meal-type.util';
 import { nutritionConflictKey } from '../../../../shared/lib/nutrition-conflict';
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
@@ -16,12 +29,25 @@ import { type Product, productMeasurement } from '../../../../shared/models/prod
 import type { Recipe } from '../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
 import { MEAL_FEEDBACK_TOAST_KEY } from '../../../../shared/notifications/meal-feedback.config';
+import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { isHealthConsentRequiredError } from '../../../../shared/privacy/health-consent-error';
 import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent.facade';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { MealService } from '../../api/meal.service';
+import { MEAL_MANAGE_COMMENT_LIMIT } from '../manage/meal-manage.config';
 import { getDateInputValue, getTimeInputValue, isExistingMealLocalDateTime } from '../meal-date-input.utils';
 import { QUICK_MEAL_DEFAULT_ITEM_AMOUNT } from './quick-meal.config';
+import {
+    QUICK_MEAL_SESSION_KEY,
+    type QuickMealDetails,
+    type QuickMealDraft,
+    type QuickMealItem,
+    readSessionDraft,
+    type SessionDraft,
+    sessionItem,
+} from './quick-meal-session';
+
+export type { QuickMealDetails, QuickMealDraft, QuickMealItem } from './quick-meal-session';
 
 export function quickProductKey(product: Product): string {
     const revision = product.measurementRevision ?? 0;
@@ -33,26 +59,9 @@ export function quickRecipeKey(recipe: Recipe): string {
     return revision.length === 0 ? `recipe-${recipe.id}` : `recipe-${recipe.id}-v${revision}`;
 }
 
-export type QuickMealItem = {
-    key: string;
-    amount: number;
-    flashId?: number;
-} & ({ type: 'product'; product: Product } | { type: 'recipe'; recipe: Recipe });
-
-export type QuickMealDetails = {
-    mealType?: MealTypeOption;
-    date: string;
-    time: string;
-    comment: string;
-    preMealSatietyLevel: number | null;
-    postMealSatietyLevel: number | null;
-};
-
-type QuickMealDraft = QuickMealDetails & { suggestedMealType: MealTypeOption };
-
-type PortionUndo = { toast: FdUiToastRef; before: QuickMealItem[]; after: QuickMealItem[] };
-const PORTION_UNDO_MS = 6_000;
-const PORTION_DIGITS = 3;
+type UndoKind = 'add' | 'remove' | 'clear';
+type DraftUndo = SessionDraft & { kind: UndoKind };
+const UNDO_MS = 7_000;
 
 @Service()
 export class QuickMealService {
@@ -61,6 +70,8 @@ export class QuickMealService {
     private readonly invalidation = inject(NutritionDataInvalidationService);
     private readonly mealService = inject(MealService);
     private readonly sessionEvents = inject(SessionEventsService);
+    private readonly browserSession = inject(BrowserSessionStateService);
+    private readonly storage = inject(BrowserStorageService);
     private readonly toastService = inject(FdUiToastService);
     private readonly translateService = inject(TranslateService);
 
@@ -69,11 +80,19 @@ export class QuickMealService {
     private readonly itemsSignal = signal<QuickMealItem[]>([]);
     private readonly detailsSignal = signal(this.createDefaultDetails());
     private readonly isSavingSignal = signal(false);
+    private readonly undo = signal<DraftUndo | null>(null);
+    private readonly owner = computed(() => {
+        if (this.browserSession.contextId() !== null || (this.browserSession.sessionId() === null && !this.browserSession.telegram)) {
+            return null;
+        }
+        return this.injector.get(AuthService).getUserId();
+    });
+    private draftOwner = this.owner();
     private nextFlashId = 0;
     private submittedAmounts = new WeakMap<QuickMealItem, number>();
-    private portionUndo: PortionUndo | null = null;
+    private undoExpiry: Subscription | undefined;
     private isPreviewMode = false;
-    private createOperation: { fingerprint: string; key: string } | null = null;
+    private createOperation: SessionDraft['operation'] = null;
 
     public readonly items = this.itemsSignal.asReadonly();
     public readonly details = computed<QuickMealDetails>(() => {
@@ -82,19 +101,35 @@ export class QuickMealService {
     });
     public readonly hasItems = computed(() => this.itemsSignal().length > 0);
     public readonly isSaving = this.isSavingSignal.asReadonly();
+    public readonly undoKind = computed(() => this.undo()?.kind ?? null);
 
     public constructor() {
-        this.sessionEvents.authenticated$.pipe(takeUntilDestroyed()).subscribe(() => {
-            this.clearSessionDraft();
-        });
-        this.sessionEvents.sessionEnded$.pipe(takeUntilDestroyed()).subscribe(() => {
-            this.clearSessionDraft();
+        this.restoreDraft();
+        merge(this.sessionEvents.authenticated$, this.sessionEvents.sessionEnded$, this.sessionEvents.localSessionInvalidating$)
+            .pipe(takeUntilDestroyed())
+            .subscribe(() => {
+                this.clearSessionDraft();
+                this.draftOwner = this.owner();
+            });
+        effect(() => {
+            const owner = this.owner();
+            untracked(() => {
+                if (this.draftOwner !== owner) {
+                    if (this.draftOwner !== null) {
+                        this.clearSessionDraft();
+                    } else if (!this.isPreviewMode) {
+                        this.resetMemory();
+                    }
+                    this.draftOwner = owner;
+                    this.restoreDraft();
+                }
+            });
         });
     }
 
     public addProduct(product: Product, preferredAmount?: number): void {
         if (product.id.length > 0) {
-            this.addProductToDraft(product, this.resolveProductAmount(product, preferredAmount), false);
+            this.addProductToDraft(product, this.resolveProductAmount(product, preferredAmount));
         }
     }
 
@@ -112,73 +147,61 @@ export class QuickMealService {
             this.toastService.error(this.translateService.instant('MEAL_MANAGE.MAX_AMOUNT_ERROR', { max: MAXIMUM_CONSUMED_QUANTITY }));
             return false;
         }
-        this.addProductToDraft(product, amount, true);
+        this.addProductToDraft(product, amount);
         return true;
     }
 
-    private addProductToDraft(product: Product, amount: number, undoable: boolean): void {
-        const before = this.itemsSignal();
+    private addProductToDraft(product: Product, amount: number): void {
         const key = quickProductKey(product);
-        this.refreshDetailsForFirstItem();
         this.upsertItem({
             key,
             type: 'product',
             product,
             amount,
         });
+    }
 
+    private offerUndo(kind: UndoKind): void {
+        this.dismissUndo();
         if (this.isPreviewMode) {
             return;
         }
-
-        if (undoable) {
-            this.offerPortionUndo(product, amount, before);
-        } else {
-            this.dismissPortionUndo();
-            this.toastService.success(this.translateService.instant('QUICK_MEAL.ADDED_PRODUCT'));
-        }
+        this.undo.set({ kind, items: this.itemsSignal(), details: this.detailsSignal(), operation: this.createOperation });
+        this.undoExpiry = timer(UNDO_MS)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                this.undo.set(null);
+            });
     }
 
-    private offerPortionUndo(product: Product, amount: number, before: QuickMealItem[]): void {
-        const message = this.translateService.instant('PRODUCT_LIST.PORTION_ADDED', {
-            name: product.name,
-            amount: getLocalizedNumberFormatter(resolveTranslateLanguage(this.translateService), 0, PORTION_DIGITS).format(amount),
-            unit: this.translateService.instant(`PRODUCT_AMOUNT_UNITS_SHORT.${product.baseUnit}`),
-        });
-        const toast = this.toastService.success(message, {
-            key: 'quick-meal-portion',
-            action: this.translateService.instant('PRODUCT_LIST.PORTION_UNDO'),
-            duration: PORTION_UNDO_MS,
-        });
-        // Rapid repeats refresh the same toast. Its single action targets just the newest immutable draft.
-        const reused = this.portionUndo?.toast === toast;
-        this.portionUndo = { toast, before, after: this.itemsSignal() };
-        if (reused) {
+    private dismissUndo(): void {
+        this.undoExpiry?.unsubscribe();
+        this.undo.set(null);
+    }
+
+    public undoLast(): void {
+        const before = this.undo();
+        if (before === null || this.draftOwner !== this.owner()) {
             return;
         }
-        toast
-            .onAction()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                const undo = this.portionUndo;
-                if (undo?.toast === toast && this.itemsSignal() === undo.after) {
-                    this.itemsSignal.set(undo.before);
-                    this.portionUndo = null;
-                }
-            });
-        toast
-            .afterDismissed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                if (this.portionUndo?.toast === toast) {
-                    this.portionUndo = null;
-                }
-            });
+        this.dismissUndo();
+        if (!this.hasItems()) {
+            this.detailsSignal.set(before.details);
+            this.createOperation = before.operation;
+        }
+        this.itemsSignal.set(before.items);
+        this.persistDraft();
     }
 
-    private dismissPortionUndo(): void {
-        this.portionUndo?.toast.dismiss();
-        this.portionUndo = null;
+    public clearWithUndo(): void {
+        if (!this.hasItems() || this.isSaving()) {
+            return;
+        }
+        this.offerUndo('clear');
+        this.itemsSignal.set([]);
+        this.detailsSignal.set(this.createDefaultDetails());
+        this.createOperation = null;
+        this.persistDraft();
     }
 
     public addRecipe(recipe: Recipe, servings = QUICK_MEAL_DEFAULT_ITEM_AMOUNT): void {
@@ -187,25 +210,26 @@ export class QuickMealService {
         }
 
         const key = quickRecipeKey(recipe);
-        this.dismissPortionUndo();
-        this.refreshDetailsForFirstItem();
         this.upsertItem({
             key,
             type: 'recipe',
             recipe,
             amount: Number.isFinite(servings) && servings > 0 ? servings : QUICK_MEAL_DEFAULT_ITEM_AMOUNT,
         });
-
-        if (this.isPreviewMode) {
-            return;
-        }
-
-        this.toastService.success(this.translateService.instant('QUICK_MEAL.ADDED_RECIPE'));
     }
 
     public removeItem(key: string): void {
-        this.dismissPortionUndo();
-        this.itemsSignal.update(items => items.filter(item => item.key !== key));
+        const next = this.itemsSignal().filter(item => item.key !== key);
+        if (next.length === this.itemsSignal().length) {
+            return;
+        }
+        this.offerUndo('remove');
+        this.itemsSignal.set(next);
+        if (next.length === 0) {
+            this.detailsSignal.set(this.createDefaultDetails());
+            this.createOperation = null;
+        }
+        this.persistDraft();
     }
 
     /** Returns the replacement key for an applied edit and the original target key otherwise. */
@@ -219,7 +243,7 @@ export class QuickMealService {
 
         const flashId = ++this.nextFlashId;
         const updated = items.filter(current => current.key !== key);
-        const nextKey = item.type === 'recipe' ? quickRecipeKey(item.recipe) : item.key;
+        const nextKey = item.type === 'recipe' ? quickRecipeKey(item.recipe) : quickProductKey(item.product);
         const existingIndex = updated.findIndex(current => current.key === nextKey);
         const existing = updated[existingIndex];
         if (existing !== undefined) {
@@ -231,13 +255,19 @@ export class QuickMealService {
         } else {
             updated.splice(originalIndex, 0, { ...item, key: nextKey, flashId });
         }
-        this.dismissPortionUndo();
+        this.dismissUndo();
         this.itemsSignal.set(updated);
+        this.persistDraft();
         return nextKey;
     }
 
     public clear(): void {
-        this.dismissPortionUndo();
+        this.resetMemory();
+        this.persistDraft();
+    }
+
+    private resetMemory(): void {
+        this.dismissUndo();
         this.resetDraft.next();
         this.createOperation = null;
         this.itemsSignal.set([]);
@@ -252,15 +282,21 @@ export class QuickMealService {
             }
             return draft;
         });
+        this.persistDraft();
     }
 
     public saveDraft(): void {
-        if (this.isPreviewMode) {
+        if (this.isPreviewMode || this.draftOwner !== this.owner()) {
             return;
         }
 
         const items = this.itemsSignal();
         if (items.length === 0 || this.isSavingSignal()) {
+            return;
+        }
+
+        if (this.detailsSignal().comment.length > MEAL_MANAGE_COMMENT_LIMIT) {
+            this.toastService.error(this.translateService.instant('QUICK_MEAL.COMMENT_TOO_LONG', { max: MEAL_MANAGE_COMMENT_LIMIT }));
             return;
         }
 
@@ -281,7 +317,8 @@ export class QuickMealService {
             this.createOperation = { fingerprint, key: crypto.randomUUID() };
         }
         const operation = this.createOperation;
-        this.dismissPortionUndo();
+        this.dismissUndo();
+        this.persistDraft();
         this.submittedAmounts = new WeakMap(items.map(item => [item, item.amount]));
         this.isSavingSignal.set(true);
         this.mealService
@@ -306,6 +343,7 @@ export class QuickMealService {
                     if (this.itemsSignal().length === 0) {
                         this.detailsSignal.set(this.createDefaultDetails());
                     }
+                    this.persistDraft();
                 },
                 error: (error: unknown) => {
                     this.isSavingSignal.set(false);
@@ -353,11 +391,9 @@ export class QuickMealService {
     }
 
     public setPreviewItems(items: QuickMealItem[]): void {
-        this.dismissPortionUndo();
+        this.resetMemory();
         this.isPreviewMode = true;
-        this.isSavingSignal.set(false);
         this.itemsSignal.set(items);
-        this.detailsSignal.set(this.createDefaultDetails());
     }
 
     public exitPreview(): void {
@@ -365,14 +401,54 @@ export class QuickMealService {
             return;
         }
 
-        this.clear();
+        this.resetMemory();
         this.isPreviewMode = false;
+        this.restoreDraft();
     }
 
     private clearSessionDraft(): void {
-        this.clear();
-        this.isSavingSignal.set(false);
         this.isPreviewMode = false;
+        this.resetMemory();
+        this.storage.removeItem('session', QUICK_MEAL_SESSION_KEY);
+    }
+
+    private restoreDraft(): void {
+        if (this.draftOwner === null || this.isPreviewMode) {
+            return;
+        }
+        const value = this.storage.getJson('session', QUICK_MEAL_SESSION_KEY);
+        const draft = readSessionDraft(value, this.draftOwner);
+        if (draft === null || !this.hasValidKeys(draft.items)) {
+            this.storage.removeItem('session', QUICK_MEAL_SESSION_KEY);
+            return;
+        }
+        this.itemsSignal.set(draft.items);
+        this.detailsSignal.set(draft.details);
+        this.createOperation = draft.operation;
+    }
+
+    private hasValidKeys(items: QuickMealItem[]): boolean {
+        const keys = new Set(items.map(item => item.key));
+        return (
+            keys.size === items.length &&
+            items.every(item => item.key === (item.type === 'product' ? quickProductKey(item.product) : quickRecipeKey(item.recipe)))
+        );
+    }
+
+    private persistDraft(): void {
+        if (this.isPreviewMode || this.draftOwner === null || this.draftOwner !== this.owner()) {
+            return;
+        }
+        if (!this.hasItems()) {
+            this.storage.removeItem('session', QUICK_MEAL_SESSION_KEY);
+            return;
+        }
+        this.storage.setJson('session', QUICK_MEAL_SESSION_KEY, {
+            owner: this.draftOwner,
+            items: this.itemsSignal().map(sessionItem),
+            details: this.detailsSignal(),
+            operation: this.createOperation,
+        });
     }
 
     private resolveProductAmount(product: Product, preferredAmount?: number): number {
@@ -398,6 +474,8 @@ export class QuickMealService {
     }
 
     private upsertItem(newItem: QuickMealItem): void {
+        this.offerUndo('add');
+        this.refreshDetailsForFirstItem();
         this.itemsSignal.update(items => {
             const flashId = ++this.nextFlashId;
             const existingIndex = items.findIndex(item => item.key === newItem.key);
@@ -415,10 +493,11 @@ export class QuickMealService {
 
             return [...items, { ...newItem, flashId }];
         });
+        this.persistDraft();
     }
 
     private removeSubmittedAmounts(): void {
-        this.dismissPortionUndo();
+        this.dismissUndo();
         // New or edited entries belong to the next draft; merged additions retain only their unsaved portion.
         this.itemsSignal.update(items =>
             items.flatMap(item => {

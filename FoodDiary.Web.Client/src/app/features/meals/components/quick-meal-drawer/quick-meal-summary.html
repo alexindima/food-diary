@@ -1,0 +1,63 @@
+@let kcal = totals().calories | localizedNumber: language();
+<div class="meal-balance">
+    <fd-ui-pie-chart
+        [segments]="segments()"
+        [compact]="true"
+        [showLegend]="false"
+        [title]="'QUICK_MEAL.ITEM_CALORIES' | translate: { amount: kcal }"
+        [emptyLabel]="'QUICK_MEAL.COMPOSITION' | translate"
+    >
+        <div class="meal-balance__energy">
+            <strong>{{ kcal }}</strong>
+            <span>{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+        </div>
+    </fd-ui-pie-chart>
+    <div class="meal-balance__stats">
+        <div class="meal-balance__macros">
+            @for (macro of macros; track macro.key) {
+                <div>
+                    <span class="meal-balance__label"
+                        ><fd-ui-icon [class]="macro.key" [name]="macro.icon" />{{ macro.label | translate }}</span
+                    >
+                    <strong
+                        >{{ totals()[macro.key] | localizedNumber: language() : 0 : 1 }}
+                        <small>{{ 'GENERAL.UNITS.G' | translate }}</small></strong
+                    >
+                </div>
+            }
+        </div>
+        <ng-container [ngTemplateOutlet]="forecast" />
+    </div>
+</div>
+<ng-template #forecast>
+    @if (remaining(); as left) {
+        <!-- The disclosure wraps the label and amounts independently on small screens. -->
+        <button class="meal-balance__forecast" type="button" [attr.aria-expanded]="expanded()" (click)="toggle()">
+            <fd-ui-icon name="track_changes" />
+            <span>{{ left.caption | translate }}</span>
+            <b [hidden]="left.kcal === 0">{{ left.kcal | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</b>
+            <fd-ui-icon [name]="expanded() ? 'expand_less' : 'expand_more'" />
+        </button>
+        @if (expanded()) {
+            <div class="meal-balance__macros meal-balance__remaining">
+                @for (macro of left.macros; track macro.label) {
+                    <div>
+                        {{ macro.label | translate }}<br />
+                        <b
+                            ><span [hidden]="!macro.exceeded">{{ 'QUICK_MEAL.OVER' | translate }} </span
+                            >{{ macro.amount | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</b
+                        >
+                    </div>
+                }
+            </div>
+        }
+    } @else if (balance.failed()) {
+        <fd-ui-button fill="text" size="sm" icon="refresh" (click)="balance.refresh()">{{
+            'QUICK_MEAL.BALANCE_RETRY' | translate
+        }}</fd-ui-button>
+    } @else {
+        <div class="meal-balance__status" [hidden]="complete() && !balance.loading()">
+            {{ (complete() ? 'COMMON.LOADING' : 'QUICK_MEAL.PARTIAL') | translate }}
+        </div>
+    }
+</ng-template>

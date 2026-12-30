@@ -11,7 +11,6 @@
     @if (usesAuthenticatedShell()) {
         @defer (when usesAuthenticatedShell()) {
             <fd-sidebar class="fd-root__sidebar" [isCollapsed]="isSidebarCollapsed()" (collapsedToggle)="toggleSidebar()" />
-            <fd-quick-meal-drawer />
         } @placeholder {
             <div class="fd-root__sidebar fd-root__sidebar--placeholder" aria-hidden="true"></div>
         }
@@ -55,6 +54,9 @@
                 <fd-marketing-consent [settingsOpen]="marketingSettingsOpen()" (closed)="closeMarketingSettings()" />
             }
         </div>
+        @defer (when usesAuthenticatedShell()) {
+            <fd-quick-meal-panel [visible]="usesAuthenticatedShell()" />
+        }
     </main>
     @defer (on immediate) {
         <fd-ui-toast-host fdAuthRecoveryNotice [closeLabel]="'COMMON.CLOSE_NOTIFICATION' | translate" />

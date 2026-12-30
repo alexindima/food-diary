@@ -1,10 +1,13 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
+import { AuthService } from '../../../../services/auth.service';
+import { BrowserSessionStateService } from '../../../../shared/auth/browser-session-state.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import type { Meal } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../shared/models/product.data';
@@ -13,9 +16,12 @@ import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
 import { MEAL_FEEDBACK_TOAST_KEY } from '../../../../shared/notifications/meal-feedback.config';
+import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { MealService } from '../../api/meal.service';
+import { MEAL_MANAGE_COMMENT_LIMIT } from '../manage/meal-manage.config';
 import { type QuickMealItem, QuickMealService } from './quick-meal.service';
+import { QUICK_MEAL_SESSION_KEY } from './quick-meal-session';
 
 const DEFAULT_PORTION_AMOUNT = 180;
 const DOUBLE_DEFAULT_PORTION_AMOUNT = 360;
@@ -76,8 +82,19 @@ let service: QuickMealService;
 let sessionEvents: SessionEventsService;
 let mealService: { create: ReturnType<typeof vi.fn> };
 let toastService: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
+const user = signal<string | null>('draft-owner');
+const storageValue = (): string | null => TestBed.inject(BrowserStorageService).getItem('session', QUICK_MEAL_SESSION_KEY);
 
 beforeEach(() => {
+    user.set('draft-owner');
+    configureDraft();
+});
+
+afterEach(() => {
+    TestBed.inject(BrowserStorageService).removeItem('session', QUICK_MEAL_SESSION_KEY);
+});
+
+function configureDraft(): void {
     mealService = {
         create: vi.fn().mockReturnValue(of(createdMeal)),
     };
@@ -89,6 +106,7 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
             QuickMealService,
+            { provide: AuthService, useValue: { getUserId: user } },
             { provide: MealService, useValue: mealService },
             { provide: FdUiToastService, useValue: toastService },
             {
@@ -101,9 +119,15 @@ beforeEach(() => {
         ],
     });
 
+    TestBed.inject(BrowserSessionStateService).sessionId.set('draft-test-session');
     service = TestBed.inject(QuickMealService);
     sessionEvents = TestBed.inject(SessionEventsService);
-});
+}
+
+function reloadDraft(): void {
+    TestBed.resetTestingModule();
+    configureDraft();
+}
 
 describe('QuickMealService date validation', () => {
     it('bases an invalid date suggestion on the edit time and recalculates it once the date is valid', () => {
@@ -187,33 +211,23 @@ describe('QuickMealService preview translations', () => {
     });
 });
 
-describe('QuickMealService portion undo', () => {
-    const dismiss = vi.fn();
-    let toast: FdUiToastRef;
-
-    beforeEach(() => {
-        dismiss.mockClear();
-        toast = new FdUiToastRef(dismiss);
-        toastService.success.mockReturnValue(toast);
-    });
-
-    it('undoes just the latest merged portion, even when rapid taps share a toast', () => {
+describe('QuickMealService inline undo', () => {
+    it('undoes just the latest merged portion without an extra notification', () => {
         service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
         service.addProductWithUndo(product, DEFAULT_PORTION_AMOUNT);
-        expect(toastService.success).toHaveBeenLastCalledWith(
-            'PRODUCT_LIST.PORTION_ADDED',
-            expect.objectContaining({ key: 'quick-meal-portion', action: 'PRODUCT_LIST.PORTION_UNDO' }),
-        );
+        expect(toastService.success).not.toHaveBeenCalled();
+        expect(service.undoKind()).toBe('add');
         expect(service.items()[0]?.amount).toBe(CUSTOM_PRODUCT_AMOUNT + DEFAULT_PORTION_AMOUNT);
-        toast.notifyAction();
+        service.undoLast();
         expect(service.items()[0]?.amount).toBe(CUSTOM_PRODUCT_AMOUNT);
+        expect(service.undoKind()).toBeNull();
     });
 
     it('removes only the newly added product and keeps the draft details', () => {
         service.addRecipe(recipe);
         service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
         service.updateDetails({ comment: 'Latest note' });
-        toast.notifyAction();
+        service.undoLast();
         expect(service.items()).toEqual([expect.objectContaining({ recipe })]);
         expect(service.details().comment).toBe('Latest note');
     });
@@ -222,8 +236,8 @@ describe('QuickMealService portion undo', () => {
         service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
         const current = requiredItem(service.items(), 0);
         service.updateItem(current.key, { ...current, amount: DEFAULT_PORTION_AMOUNT });
-        expect(dismiss).toHaveBeenCalledOnce();
-        toast.notifyAction();
+        expect(service.undoKind()).toBeNull();
+        service.undoLast();
         expect(service.items()[0]?.amount).toBe(DEFAULT_PORTION_AMOUNT);
     });
 
@@ -232,14 +246,14 @@ describe('QuickMealService portion undo', () => {
         mealService.create.mockReturnValueOnce(pending);
         service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
         service.saveDraft();
-        expect(dismiss).toHaveBeenCalledOnce();
-        toast.notifyAction();
+        expect(service.undoKind()).toBeNull();
+        service.undoLast();
         expect(service.items()[0]?.amount).toBe(CUSTOM_PRODUCT_AMOUNT);
-        const next = new FdUiToastRef(dismiss);
-        toastService.success.mockReturnValue(next);
         service.addProductWithUndo(product, DEFAULT_PORTION_AMOUNT);
         pending.next(createdMeal);
-        next.notifyAction();
+        service.undoLast();
+        expect(service.items()[0]?.amount).toBe(DEFAULT_PORTION_AMOUNT);
+        reloadDraft();
         expect(service.items()[0]?.amount).toBe(DEFAULT_PORTION_AMOUNT);
     });
 
@@ -247,8 +261,9 @@ describe('QuickMealService portion undo', () => {
         service.addProduct(product);
         service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
         sessionEvents.notifySessionEnded();
-        toast.notifyAction();
+        service.undoLast();
         expect(service.items()).toEqual([]);
+        expect(storageValue()).toBeNull();
     });
 
     it('never silently replaces an invalid or overflowing amount with the default portion', () => {
@@ -259,6 +274,187 @@ describe('QuickMealService portion undo', () => {
         expect(service.addProductWithUndo(product, 1)).toBe(false);
         expect(service.items()[0]?.amount).toBe(MAXIMUM_CONSUMED_QUANTITY);
         expect(toastService.error).toHaveBeenLastCalledWith('MEAL_MANAGE.MAX_AMOUNT_ERROR');
+    });
+});
+
+describe('QuickMealService removal and clear', () => {
+    it.each(['clear', 'remove'] as const)('restores the complete draft after %s', kind => {
+        service.addRecipe(recipe);
+        service.updateDetails({ comment: 'Breakfast', date: '2026-10-04', mealType: 'SNACK', preMealSatietyLevel: 2 });
+        const before = service.details();
+        if (kind === 'clear') {
+            service.clearWithUndo();
+        } else {
+            service.removeItem(requiredItem(service.items(), 0).key);
+        }
+        expect(service.undoKind()).toBe(kind);
+        expect(service.items()).toEqual([]);
+        expect(storageValue()).toBeNull();
+        service.undoLast();
+        expect(service.details()).toEqual(before);
+        expect(service.items()).toEqual([expect.objectContaining({ recipe })]);
+        reloadDraft();
+        expect(service.details()).toEqual(before);
+    });
+
+    it('restores a removed item in its original position', () => {
+        service.addProduct(product);
+        service.addRecipe(recipe);
+        const original = service.items();
+        service.removeItem(requiredItem(original, 0).key);
+        expect(service.undoKind()).toBe('remove');
+        service.undoLast();
+        expect(service.items()).toEqual(original);
+    });
+
+    it('only expires the latest action after its full lifetime', () => {
+        const beforeExpiry = 6_000;
+        const untilExpiry = 1_000;
+        vi.useFakeTimers();
+        try {
+            service.addRecipe(recipe);
+            vi.advanceTimersByTime(beforeExpiry);
+            service.clearWithUndo();
+            vi.advanceTimersByTime(untilExpiry);
+            expect(service.undoKind()).toBe('clear');
+            vi.advanceTimersByTime(beforeExpiry);
+            expect(service.undoKind()).toBeNull();
+            service.undoLast();
+            expect(service.items()).toEqual([]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+});
+
+describe('QuickMealService session recovery', () => {
+    it('restores product and recipe revisions, nutrition, explicit type and notes without storing source notes or steps', () => {
+        service.addProduct({ ...product, measurementRevision: 2, comment: 'Private product note', unknownNutrients: ['fiberPerBase'] });
+        service.addRecipe(
+            {
+                ...recipe,
+                comment: 'Private recipe note',
+                servingRevision: 'chosen',
+                totalCalories: 300,
+                cookedWeightGrams: 450,
+                steps: [{ id: 'step', stepNumber: 1, instruction: 'Private recipe instruction', ingredients: [] }],
+            },
+            2,
+        );
+        service.updateDetails({ comment: 'Lunch', date: '2026-05-03', time: '13:00', mealType: 'SNACK', postMealSatietyLevel: 4 });
+        const before = service.details();
+        expect(storageValue()).not.toContain('Private product note');
+        expect(storageValue()).not.toContain('Private recipe');
+        reloadDraft();
+        expect(service.items()).toMatchObject([
+            { key: 'product-product-1-v2', product: { createdAt: product.createdAt, unknownNutrients: ['fiberPerBase'] } },
+            { key: 'recipe-recipe-1-vchosen', recipe: { steps: [], totalCalories: 300, cookedWeightGrams: 450 } },
+        ]);
+        expect(service.details()).toEqual(before);
+        expect(service.undoKind()).toBeNull();
+        service.saveDraft();
+        expect(mealService.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                items: [
+                    expect.objectContaining({ expectedProductRevision: 2, expectedProductUnit: 'G', amount: DEFAULT_PORTION_AMOUNT }),
+                    expect.objectContaining({ expectedRecipeRevision: 'chosen', amount: 2 }),
+                ],
+            }),
+            expect.any(String),
+        );
+        expect(storageValue()).toBeNull();
+    });
+
+    it('regenerates a suggested type on time change and reuses an unchanged operation after reload', () => {
+        service.addProduct(product);
+        service.updateDetails({ time: '08:30' });
+        reloadDraft();
+        service.updateDetails({ time: '13:00' });
+        expect(service.details().mealType).toBe('LUNCH');
+        mealService.create.mockReturnValue(throwError(() => new Error('offline')));
+        service.saveDraft();
+        const original = requiredItem(mealService.create.mock.calls, 0);
+        reloadDraft();
+        service.saveDraft();
+        expect(mealService.create.mock.calls).toEqual([original]);
+        expect(storageValue()).toBeNull();
+    });
+
+    it('rejects mismatched ownership and malformed drafts without loading partial contents', () => {
+        service.addProduct(product);
+        user.set('new-owner');
+        reloadDraft();
+        expect(service.items()).toEqual([]);
+        expect(storageValue()).toBeNull();
+        service.addRecipe(recipe);
+        const invalid = storageValue()?.replace('recipe-recipe-1', 'mismatched') ?? '';
+        TestBed.inject(BrowserStorageService).setItem('session', QUICK_MEAL_SESSION_KEY, invalid);
+        reloadDraft();
+        expect(service.items()).toEqual([]);
+        expect(storageValue()).toBeNull();
+    });
+
+    it('never overwrites the signed-in draft with a public preview or restores it on sign-in', () => {
+        service.addProduct(product);
+        const saved = storageValue();
+        service.setPreviewItems([]);
+        service.addRecipe(recipe);
+        expect(service.undoKind()).toBeNull();
+        expect(storageValue()).toBe(saved);
+        service.exitPreview();
+        expect(service.items()).toMatchObject([{ type: 'product' }]);
+        sessionEvents.notifyAuthenticated();
+        expect(storageValue()).toBeNull();
+        expect(service.items()).toEqual([]);
+    });
+});
+
+describe('QuickMealService session boundaries', () => {
+    it('waits for the confirmed owner on startup and clears the active draft on an account switch', () => {
+        service.addRecipe(recipe);
+        const saved = storageValue();
+        user.set(null);
+        reloadDraft();
+        TestBed.tick();
+        expect(service.items()).toEqual([]);
+        expect(storageValue()).toBe(saved);
+        user.set('draft-owner');
+        TestBed.tick();
+        expect(service.items()).toMatchObject([{ type: 'recipe' }]);
+        service.addProduct(product);
+        user.set('other-owner');
+        TestBed.tick();
+        service.undoLast();
+        expect(service.items()).toEqual([]);
+        expect(storageValue()).toBeNull();
+    });
+
+    it('keeps a temporary impersonation draft separate and does not store it', () => {
+        service.addProduct(product);
+        const context = TestBed.inject(BrowserSessionStateService).contextId;
+        context.set('temporary');
+        TestBed.tick();
+        expect(service.items()).toEqual([]);
+        service.addRecipe(recipe);
+        expect(storageValue()).toBeNull();
+        context.set(null);
+        TestBed.tick();
+        expect(service.items()).toEqual([]);
+    });
+});
+
+describe('QuickMealService draft validation', () => {
+    it('keeps a long comment and blocks the request until it fits the API limit', () => {
+        service.addProduct(product);
+        const comment = 'x'.repeat(MEAL_MANAGE_COMMENT_LIMIT);
+        service.updateDetails({ comment: `${comment}x` });
+        service.saveDraft();
+        expect(mealService.create).not.toHaveBeenCalled();
+        expect(toastService.error).toHaveBeenCalledWith('QUICK_MEAL.COMMENT_TOO_LONG');
+        expect(service.details().comment).toBe(`${comment}x`);
+        service.updateDetails({ comment });
+        service.saveDraft();
+        expect(mealService.create).toHaveBeenCalledOnce();
     });
 });
 
@@ -361,6 +557,16 @@ describe('QuickMealService draft items', () => {
 });
 
 describe('QuickMealService edit identity', () => {
+    it('retains the replacement product measurement after an edit and reload, even with a stale row key', () => {
+        service.addProduct(product);
+        const original = requiredItem(service.items(), 0);
+        const revised = { ...product, measurementRevision: 1, baseUnit: MeasurementUnit.PCS };
+        const key = service.updateItem(original.key, { type: 'product', product: revised, key: original.key, amount: 2 });
+        expect(key).toBe('product-product-1-v1');
+        reloadDraft();
+        expect(service.items()).toMatchObject([{ key, product: revised, amount: 2 }]);
+    });
+
     it('keeps portions from different recipe versions separate and combines matching portions', () => {
         const first = { ...recipe, servingRevision: 'original' };
         const revised = { ...recipe, servings: 1, servingRevision: 'revised' };
@@ -689,7 +895,8 @@ describe('QuickMealService portion defaults and preview actions', () => {
         service.exitPreview();
         expect(service.hasItems()).toBe(false);
         service.addRecipe(recipe);
-        expect(toastService.success).toHaveBeenCalledExactlyOnceWith('QUICK_MEAL.ADDED_RECIPE');
+        expect(service.undoKind()).toBe('add');
+        expect(toastService.success).not.toHaveBeenCalled();
     });
 
     it('preserves the selected meal type in the save payload even if it differs from the clock-based default', () => {

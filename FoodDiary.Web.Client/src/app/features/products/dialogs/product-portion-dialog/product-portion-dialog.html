@@ -1,5 +1,9 @@
 <form method="post" [formRoot]="fields" (submit)="save($event)">
-    <fd-ui-dialog size="sm" bodyScrollInset="edge" [title]="'PRODUCT_LIST.FAVORITE_ADD_TO_MEAL' | translate">
+    <fd-ui-dialog
+        size="sm"
+        bodyScrollInset="edge"
+        [title]="(editing ? 'QUICK_MEAL.EDIT_PORTION' : 'PRODUCT_LIST.FAVORITE_ADD_TO_MEAL') | translate"
+    >
         @let unit = unitKey | translate;
         @let amountLabel = `${('MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT' | translate)}, ${unit}`;
         <div class="fd-stack fd-gap-card-content">
@@ -95,7 +99,7 @@
                 [disabled]="fields().invalid()"
                 [disabledReason]="'MEAL_MANAGE.AMOUNT_PLACEHOLDER_PRODUCT' | translate"
             >
-                {{ 'COMMON.ADD' | translate }}
+                {{ (editing ? 'QUICK_MEAL.SAVE' : 'COMMON.ADD') | translate }}
             </fd-ui-button>
         </div>
     </fd-ui-dialog>

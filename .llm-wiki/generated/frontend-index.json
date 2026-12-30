@@ -8,17 +8,17 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3612,
-    "symbols": 1162,
+    "typescriptFiles": 3621,
+    "symbols": 1165,
     "routes": 124,
     "features": 48,
-    "specs": 1117,
+    "specs": 1118,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 718,
+      "Component": 720,
       "Directive": 25,
-      "Facade": 111,
+      "Facade": 112,
       "Other": 55,
       "Pipe": 8,
       "Service": 244
@@ -1199,8 +1199,11 @@
         "MealSatietyCardComponent",
         "MealService",
         "PlannedMealService",
+        "QuickMealBalanceFacade",
         "QuickMealDrawerComponent",
+        "QuickMealPanelComponent",
         "QuickMealService",
+        "QuickMealSummaryComponent",
         "RecipeServingWeightService"
       ],
       "routes": [
@@ -1255,6 +1258,7 @@
         "FoodDiary.Web.Client/src/app/features/meals/lib/manage/meal-manage.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/meal-calendar-timezone.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/meal-date-input.utils.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-display-amount.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-serving-weight.service.spec.ts",
@@ -6633,7 +6637,21 @@
       "role": "Component",
       "selector": "fd-quick-meal-drawer",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.ts",
-      "line": 72
+      "line": 95
+    },
+    {
+      "name": "QuickMealPanelComponent",
+      "role": "Component",
+      "selector": "fd-quick-meal-panel",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.ts",
+      "line": 28
+    },
+    {
+      "name": "QuickMealSummaryComponent",
+      "role": "Component",
+      "selector": "fd-quick-meal-summary",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.ts",
+      "line": 23
     },
     {
       "name": "MealFavoritesPickerComponent",
@@ -6741,11 +6759,18 @@
       "line": 42
     },
     {
+      "name": "QuickMealBalanceFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.ts",
+      "line": 19
+    },
+    {
       "name": "QuickMealService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
-      "line": 58
+      "line": 67
     },
     {
       "name": "RecipeServingWeightService",
@@ -10834,8 +10859,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2264,
-      "russianProperties": 2264,
+      "englishProperties": 2291,
+      "russianProperties": 2291,
       "countsMatch": true
     },
     {

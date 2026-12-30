@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -13,11 +13,15 @@ import {
     untracked,
     viewChildren,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiDateInputComponent, FdUiHintDirective, FdUiIconComponent, FdUiTimeInputComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiConfirmDialogComponent, type FdUiConfirmDialogData } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
+import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
+import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { firstValueFrom } from 'rxjs';
 
@@ -25,14 +29,14 @@ import { MealDetailsFieldsComponent } from '../../../../components/shared/meal-d
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import type { MealTypeOption } from '../../../../shared/lib/meal-type.util';
-import { resolveProductImageUrl } from '../../../../shared/lib/product-image.util';
-import { normalizeProductType } from '../../../../shared/lib/product-type.utils';
-import { resolveRecipeImageUrl } from '../../../../shared/lib/recipe-image.util';
 import { MealSourceType } from '../../../../shared/models/meal.data';
-import { ProductType } from '../../../../shared/models/product.data';
 import { recipeServingsFromStored } from '../../../../shared/models/semantics/meal-quantity';
+import { ProductPortionDialogComponent, type ProductPortionDialogData } from '../../../products/contracts/product-portion-dialog';
+import { MEAL_MANAGE_COMMENT_LIMIT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
+import { getDateInputValue } from '../../lib/meal-date-input.utils';
 import { type QuickMealItem, QuickMealService, quickProductKey, quickRecipeKey } from '../../lib/quick/quick-meal.service';
+import { quickMealItemNutrition } from '../../lib/quick/quick-meal-nutrition';
 import { recipeServingsFromInput } from '../../lib/recipe-serving/recipe-display-amount';
 import type { MealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
 import { createMealItemValue } from '../manage/meal-manage-lib/meal-manage-form.mapper';
@@ -42,6 +46,8 @@ import {
     type MealManualItemDialogData,
     type MealManualItemDialogResult,
 } from '../manage/meal-manual-item-dialog/meal-manual-item-dialog';
+import { quickMealImage } from './quick-meal-display';
+import { QuickMealSummaryComponent } from './quick-meal-summary';
 
 type QuickMealItemView = {
     item: QuickMealItem;
@@ -50,6 +56,7 @@ type QuickMealItemView = {
     amount: number;
     unitKey: string;
     trackingKey: string;
+    calories: number;
 };
 
 type QuickMealToggleView = {
@@ -59,12 +66,28 @@ type QuickMealToggleView = {
 
 type QuickMealEditOperation = {
     item: QuickMealItem;
-    dialogRef?: FdUiDialogRef<MealManualItemDialogComponent, MealManualItemDialogResult | null>;
+    dialogRef?:
+        | FdUiDialogRef<MealManualItemDialogComponent, MealManualItemDialogResult | null>
+        | FdUiDialogRef<ProductPortionDialogComponent, number>;
 };
 
 @Component({
     selector: 'fd-quick-meal-drawer',
-    imports: [LocalizedNumberPipe, TranslatePipe, FdUiHintDirective, FdUiButtonComponent, FdUiSelectComponent, MealDetailsFieldsComponent],
+    imports: [
+        NgTemplateOutlet,
+        LocalizedNumberPipe,
+        TranslatePipe,
+        FdUiHintDirective,
+        FdUiButtonComponent,
+        FdUiSelectComponent,
+        MealDetailsFieldsComponent,
+        FdUiDateInputComponent,
+        FdUiTimeInputComponent,
+        FdUiDialogComponent,
+        FdUiDialogFooterDirective,
+        FdUiIconComponent,
+        QuickMealSummaryComponent,
+    ],
     templateUrl: './quick-meal-drawer.html',
     styleUrl: './quick-meal-drawer.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,7 +95,8 @@ type QuickMealEditOperation = {
 export class QuickMealDrawerComponent {
     private static nextId = 0;
 
-    private readonly quickService = inject(QuickMealService);
+    protected readonly quickService = inject(QuickMealService);
+    protected readonly dialog = inject(FdUiDialogRef<QuickMealDrawerComponent>, { optional: true });
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
@@ -80,11 +104,12 @@ export class QuickMealDrawerComponent {
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly mealManageFacade = inject(MealManageFacade);
     private readonly editActions = viewChildren<FdUiButtonComponent>('editAction');
-    private readonly fallbackImage = 'assets/images/stubs/receipt.png';
+    protected readonly commentLimit = MEAL_MANAGE_COMMENT_LIMIT;
+    private confirmation?: FdUiDialogRef<FdUiConfirmDialogComponent, boolean>;
     private activeEdit: QuickMealEditOperation | undefined;
 
     public readonly forceShow = input(false);
-    public readonly layout = input<'fixed' | 'inline'>('fixed');
+    public readonly layout = input<'dialog' | 'inline'>('dialog');
     public readonly allowEditAndSave = input(true);
     protected readonly titleId = `fd-quick-meal-title-${QuickMealDrawerComponent.nextId++}`;
     protected readonly bodyId = `${this.titleId}-body`;
@@ -133,7 +158,8 @@ export class QuickMealDrawerComponent {
     protected readonly itemViews = computed<QuickMealItemView[]>(() =>
         this.items().map(item => ({
             item,
-            imageUrl: this.imageFor(item),
+            imageUrl: quickMealImage(item),
+            calories: quickMealItemNutrition(item).calories,
             name: this.itemName(item),
             amount: item.amount,
             unitKey: this.unitKeyFor(item),
@@ -144,6 +170,7 @@ export class QuickMealDrawerComponent {
     public constructor() {
         this.destroyRef.onDestroy(() => {
             this.cancelEdit();
+            this.confirmation?.close(false);
         });
         let hadItems = this.hasItems();
         effect(() => {
@@ -152,6 +179,10 @@ export class QuickMealDrawerComponent {
             untracked(() => {
                 if (!hasItems) {
                     this.resetUiState();
+                    if (!this.isInline()) {
+                        this.confirmation?.close(false);
+                        this.dialog?.close();
+                    }
                 } else if (!hadItems) {
                     this.isCollapsed.set(false);
                 }
@@ -163,16 +194,6 @@ export class QuickMealDrawerComponent {
                 hadItems = hasItems;
             });
         });
-    }
-
-    private imageFor(item: QuickMealItem): string {
-        if (item.type === 'product') {
-            const product = item.product;
-            const type = normalizeProductType(product.productType) ?? ProductType.Unknown;
-            return resolveProductImageUrl(product.imageUrl, type) ?? this.fallbackImage;
-        }
-
-        return resolveRecipeImageUrl(item.recipe.imageUrl) ?? this.fallbackImage;
     }
 
     private itemName(item: QuickMealItem): string {
@@ -188,8 +209,8 @@ export class QuickMealDrawerComponent {
         return `QUICK_MEAL.SERVINGS_${category.toUpperCase()}`;
     }
 
-    protected updateDate(value: string): void {
-        this.quickService.updateDetails({ date: value });
+    protected updateDate(value: string | Date | null): void {
+        this.quickService.updateDetails({ date: value instanceof Date ? getDateInputValue(value) : (value ?? '') });
     }
 
     protected updateTime(value: string): void {
@@ -230,6 +251,37 @@ export class QuickMealDrawerComponent {
         void this.openEditDialogAsync(operation);
     }
 
+    protected editPortion(item: QuickMealItem): void {
+        if (item.type === 'recipe') {
+            this.edit(item);
+            return;
+        }
+        if (this.activeEdit !== undefined || this.isSaving() || !this.items().includes(item)) {
+            return;
+        }
+        const dialogRef = this.fdDialogService.open<ProductPortionDialogComponent, ProductPortionDialogData, number>(
+            ProductPortionDialogComponent,
+            { size: 'sm', data: { product: item.product, preferredAmount: item.amount, edit: true } },
+        );
+        const operation = { item, dialogRef };
+        this.activeEdit = operation;
+        this.editingItemKey.set(item.key);
+        dialogRef
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(amount => {
+                if (this.activeEdit !== operation) {
+                    return;
+                }
+                if (amount !== undefined && amount > 0 && this.isCurrentEdit(operation)) {
+                    this.quickService.updateItem(item.key, { ...item, amount });
+                }
+                this.activeEdit = undefined;
+                this.editingItemKey.set(null);
+                this.restoreEditFocusAfterRender(item.key);
+            });
+    }
+
     protected remove(key: string): void {
         if (this.activeEdit?.item.key === key) {
             this.cancelEdit();
@@ -239,7 +291,44 @@ export class QuickMealDrawerComponent {
 
     protected clear(): void {
         this.cancelEdit();
-        this.quickService.clear();
+        if (this.isInline()) {
+            this.quickService.clear();
+        } else {
+            this.quickService.clearWithUndo();
+        }
+    }
+
+    protected confirmClear(): void {
+        if (this.confirmation !== undefined || this.isSaving()) {
+            return;
+        }
+        if (this.isInline()) {
+            this.clear();
+            return;
+        }
+        this.cancelEdit();
+        const items = this.items();
+        this.confirmation = this.fdDialogService.open<FdUiConfirmDialogComponent, FdUiConfirmDialogData, boolean>(
+            FdUiConfirmDialogComponent,
+            {
+                preset: 'confirm',
+                data: {
+                    title: this.translateService.instant('QUICK_MEAL.CONFIRM_CLEAR'),
+                    message: this.translateService.instant('QUICK_MEAL.CONFIRM_CLEAR_BODY'),
+                    confirmLabel: this.translateService.instant('QUICK_MEAL.DISCARD'),
+                    danger: true,
+                },
+            },
+        );
+        this.confirmation
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(confirmed => {
+                this.confirmation = undefined;
+                if (confirmed === true && !this.isSaving() && this.items() === items) {
+                    this.clear();
+                }
+            });
     }
 
     protected save(): void {
@@ -305,7 +394,7 @@ export class QuickMealDrawerComponent {
         const operation = this.activeEdit;
         this.activeEdit = undefined;
         this.editingItemKey.set(null);
-        operation?.dialogRef?.close(null);
+        operation?.dialogRef?.close();
     }
 
     private async createDialogItemAsync(item: QuickMealItem): Promise<MealItemFormValues> {

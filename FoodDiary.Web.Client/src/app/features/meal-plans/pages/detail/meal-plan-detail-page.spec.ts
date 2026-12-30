@@ -303,15 +303,19 @@ describe('MealPlanDetailPageComponent', () => {
         expect(router.navigate).toHaveBeenCalledWith(['/meal-plans'], { queryParams: { source: 'saved' } });
     });
 
-    it('prepares the diary draft without leaving the plan page', () => {
-        const plan = createMealPlan();
+    it.each([null, '2028-02-28'])('passes the selected day to the diary draft without leaving the plan starting %s', startDate => {
+        const sample = createMealPlan();
+        const secondDay = planDayNumberFromStored(2);
+        const day = { ...requiredItem(sample.days, 0), dayNumber: secondDay };
+        const plan = { ...sample, days: [day], startDate, isActive: startDate !== null };
         const facade = createFacadeStub(plan);
         const router = createRouterStub();
         const component = createComponent(facade, 'plan-1', router);
+        component['menu'].pick(secondDay);
 
-        component['addMealToDiary'](requiredItem(requiredItem(plan.days, 0).meals, 0));
+        component['addMealToDiary'](requiredItem(day.meals, 0));
 
-        expect(facade.addMealToDiary).toHaveBeenCalledWith(requiredItem(plan.days, 0).meals[0]);
+        expect(facade.addMealToDiary).toHaveBeenCalledWith(day.meals[0], startDate === null ? '' : '2028-02-29');
         expect(router.navigate).not.toHaveBeenCalled();
     });
 

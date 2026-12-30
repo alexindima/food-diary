@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 730,
-    "componentsWithoutDirectSpecs": 277,
-    "inputs": 2499,
+    "components": 732,
+    "componentsWithoutDirectSpecs": 279,
+    "inputs": 2504,
     "outputs": 803,
     "apiCalls": 383,
-    "templatesWithTranslations": 550,
-    "translationKeys": 3003,
-    "consumerEdges": 2053,
-    "consumedComponents": 514,
+    "templatesWithTranslations": 552,
+    "translationKeys": 3016,
+    "consumerEdges": 2063,
+    "consumedComponents": 516,
     "unconsumedComponents": 215
   },
   "components": [
@@ -10477,6 +10477,11 @@
           "required": false
         },
         {
+          "name": "compact",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "variant",
           "type": "FdUiPieChartVariant",
           "required": false
@@ -14868,7 +14873,7 @@
         },
         {
           "name": "layout",
-          "type": "'fixed' | 'inline'",
+          "type": "'dialog' | 'inline'",
           "required": false
         },
         {
@@ -14879,6 +14884,38 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.spec.ts"
+    },
+    {
+      "class": "QuickMealPanelComponent",
+      "selector": "fd-quick-meal-panel",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.scss"
+      ],
+      "inputs": [
+        {
+          "name": "visible",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "QuickMealSummaryComponent",
+      "selector": "fd-quick-meal-summary",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "AssistantActionsComponent",
@@ -22495,6 +22532,21 @@
         {
           "name": "textareaRows",
           "type": "",
+          "required": false
+        },
+        {
+          "name": "showDateTime",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "commentId",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "commentLimit",
+          "type": "number | null",
           "required": false
         },
         {
@@ -33981,18 +34033,56 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
       "keys": [
         "COMMON.LOADING",
-        "MEAL_MANAGE.MEAL_TYPE_LABEL",
-        "QUICK_MEAL.AMOUNT",
+        "GENERAL.UNITS.KCAL",
+        "HEADER.MEAL",
+        "MEAL_DETAILS.DATE",
+        "MEAL_DETAILS.HOURS",
+        "MEAL_DETAILS.MINUTES",
+        "MEAL_DETAILS.TIME",
+        "QUICK_MEAL.ADD_DIARY",
+        "QUICK_MEAL.ADD_MORE",
         "QUICK_MEAL.CLEAR",
-        "QUICK_MEAL.EDIT",
+        "QUICK_MEAL.COMPOSITION",
+        "QUICK_MEAL.DETAILS",
+        "QUICK_MEAL.DISCARD",
         "QUICK_MEAL.EDIT_ITEM_NAMED",
+        "QUICK_MEAL.FOLD",
+        "QUICK_MEAL.PORTION_NAMED",
         "QUICK_MEAL.PREVIEW_EMPTY",
+        "QUICK_MEAL.REMOVED",
         "QUICK_MEAL.REMOVE_ITEM",
         "QUICK_MEAL.REMOVE_ITEM_NAMED",
-        "QUICK_MEAL.SAVE",
+        "QUICK_MEAL.REPLACE",
         "QUICK_MEAL.SAVE_ARIA",
         "QUICK_MEAL.SAVING",
-        "QUICK_MEAL.TITLE"
+        "QUICK_MEAL.TITLE",
+        "QUICK_MEAL.TODAY",
+        "QUICK_MEAL.UNDO"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "QUICK_MEAL.DRAFT",
+        "QUICK_MEAL.OPEN",
+        "QUICK_MEAL.TITLE",
+        "QUICK_MEAL.TODAY",
+        "QUICK_MEAL.UNDO"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "QUICK_MEAL.BALANCE_RETRY",
+        "QUICK_MEAL.COMPOSITION",
+        "QUICK_MEAL.ITEM_CALORIES",
+        "QUICK_MEAL.OVER"
       ]
     },
     {
@@ -34709,14 +34799,12 @@
       "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
       "keys": [
-        "COMMON.ADD",
         "COMMON.CANCEL",
         "GENERAL.UNITS.KCAL",
         "MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT",
         "MEAL_MANAGE.AMOUNT_PLACEHOLDER_PRODUCT",
         "MEAL_MANAGE.MANUAL_ITEM_PRODUCT_META",
         "PRODUCT_AMOUNT_UNITS_SHORT.G",
-        "PRODUCT_LIST.FAVORITE_ADD_TO_MEAL",
         "PRODUCT_LIST.PORTION_DECREASE",
         "PRODUCT_LIST.PORTION_INCREASE"
       ]
@@ -46274,7 +46362,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
-      "occurrences": 6,
+      "occurrences": 11,
       "inputsUsed": [
         "appearance",
         "ariaControls",
@@ -46286,7 +46374,38 @@
         "fullWidth",
         "icon",
         "loading",
+        "size",
+        "stretchContent",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -50932,6 +51051,22 @@
       "component": "FdUiDateInputComponent",
       "selector": "fd-ui-date-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "todayLabel",
+        "value"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiDateInputComponent",
+      "selector": "fd-ui-date-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
       "occurrences": 1,
@@ -51543,6 +51678,22 @@
       "occurrences": 1,
       "inputsUsed": [
         "closeAriaLabel",
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "bodyScrollInset",
+        "closeAriaLabel",
+        "disableClose",
         "size",
         "title"
       ],
@@ -54650,6 +54801,42 @@
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.html",
       "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
+      "occurrences": 3,
       "inputsUsed": [
         "name"
       ],
@@ -59082,6 +59269,22 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiPieChartComponent",
+      "selector": "fd-ui-pie-chart",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pie-chart/fd-ui-pie-chart.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "compact",
+        "emptyLabel",
+        "segments",
+        "showLegend",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiProgressRingComponent",
       "selector": "fd-ui-progress-ring",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
@@ -61700,6 +61903,23 @@
       "component": "FdUiTimeInputComponent",
       "selector": "fd-ui-time-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/time-input/fd-ui-time-input.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "hoursLabel",
+        "label",
+        "minutesLabel",
+        "value"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiTimeInputComponent",
+      "selector": "fd-ui-time-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/time-input/fd-ui-time-input.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
       "occurrences": 1,
@@ -62924,18 +63144,21 @@
       "occurrences": 1,
       "inputsUsed": [
         "comment",
+        "commentId",
+        "commentLimit",
         "date",
         "postMealSatietyLevel",
         "preMealSatietyLevel",
+        "satietyLayout",
+        "showDateTime",
+        "surface",
         "textareaRows",
         "time"
       ],
       "outputsHandled": [
         "commentChange",
-        "dateChange",
         "postMealSatietyLevelChange",
-        "preMealSatietyLevelChange",
-        "timeChange"
+        "preMealSatietyLevelChange"
       ]
     },
     {
@@ -65980,11 +66203,23 @@
       "outputsHandled": []
     },
     {
-      "component": "QuickMealDrawerComponent",
-      "selector": "fd-quick-meal-drawer",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.ts",
+      "component": "QuickMealPanelComponent",
+      "selector": "fd-quick-meal-panel",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.ts",
       "consumerFeature": "shell",
       "consumerPath": "FoodDiary.Web.Client/src/app/shell/app.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "visible"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "QuickMealSummaryComponent",
+      "selector": "fd-quick-meal-summary",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []

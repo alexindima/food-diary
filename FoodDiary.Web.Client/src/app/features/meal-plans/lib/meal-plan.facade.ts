@@ -72,14 +72,14 @@ export class MealPlanFacade {
         this.selectedPlanResource.reload();
     }
 
-    public addMealToDiary(meal: MealPlanMeal): void {
+    public addMealToDiary(meal: MealPlanMeal, date: string): void {
         this.prepareDraft(
             meal.id,
             () => this.recipeLookup.getById(meal.recipeId),
             'MEAL_PLANS.ERROR_ADD_MEAL',
             recipe => {
                 this.quickMeal.addRecipe(recipe, meal.servings);
-                this.quickMeal.updateDetails({ mealType: normalizeMealType(meal.mealType) ?? 'OTHER' });
+                this.setDraftDetails(meal, date);
             },
         );
     }
@@ -101,12 +101,16 @@ export class MealPlanFacade {
                     return;
                 }
                 this.quickMeal.addProduct(product, item.amount);
-                this.quickMeal.updateDetails({
-                    mealType: normalizeMealType(item.mealType) ?? 'OTHER',
-                    ...(date.length > 0 ? { date } : {}),
-                });
+                this.setDraftDetails(item, date);
             },
         );
+    }
+
+    private setDraftDetails(item: MealPlanMeal | MealPlanProduct, date: string): void {
+        this.quickMeal.updateDetails({
+            mealType: normalizeMealType(item.mealType) ?? 'OTHER',
+            ...(date.length > 0 ? { date } : {}),
+        });
     }
 
     private prepareDraft<T extends object>(

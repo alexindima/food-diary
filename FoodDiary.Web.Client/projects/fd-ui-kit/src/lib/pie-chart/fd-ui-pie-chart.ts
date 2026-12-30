@@ -44,6 +44,7 @@ export class FdUiPieChartComponent {
     public readonly segments = input<readonly FdUiPieChartSegment[]>([]);
     public readonly emptyLabel = input('No data');
     public readonly showLegend = input(true);
+    public readonly compact = input(false);
     public readonly variant = input<FdUiPieChartVariant>('donut');
 
     protected readonly total = computed(() => this.normalizedSegments().reduce((sum, segment) => sum + segment.value, 0));

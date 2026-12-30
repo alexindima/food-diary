@@ -22,6 +22,9 @@ export class MealDetailsFieldsComponent {
     public readonly preMealSatietyLevel = model<number | null>(null);
     public readonly postMealSatietyLevel = model<number | null>(null);
     public readonly textareaRows = input(DEFAULT_COMMENT_ROWS);
+    public readonly showDateTime = input(true);
+    public readonly commentId = input('meal-details-comment');
+    public readonly commentLimit = input<number | null>(null);
     public readonly surface = input(true);
     public readonly density = input<'compact' | 'regular'>('compact');
     public readonly satietyLayout = input<'stacked' | 'columns'>('stacked');

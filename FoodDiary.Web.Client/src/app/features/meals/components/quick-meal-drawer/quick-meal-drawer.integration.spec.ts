@@ -23,6 +23,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealService } from '../../api/meal.service';
 import { QuickMealService } from '../../lib/quick/quick-meal.service';
 import { QuickMealDrawerComponent } from './quick-meal-drawer';
+import { QuickMealPanelComponent } from './quick-meal-panel';
 
 const INITIAL_SERVINGS = 2;
 const EDITED_SERVINGS = 3;
@@ -125,6 +126,88 @@ describe('Quick meal product quantities in a mixed draft', () => {
     });
 });
 
+describe('Quick meal portion shortcut', () => {
+    it('edits the product portion in its original unit without modifying the recipe', async () => {
+        const { fixture, lookupRecipe, createMeal } = await renderDrawerAsync();
+        const initialAmount = EDITED_PRODUCT_ML;
+        const nextAmount = PRODUCT_PORTION_ML;
+        TestBed.inject(QuickMealService).addProduct(PRODUCT, initialAmount);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const portion = requiredElement(
+            host.querySelector<HTMLButtonElement>('.quick-meal__item:last-child .quick-meal__portion button'),
+            'the product portion',
+        );
+        portion.click();
+        TestBed.tick();
+        const editor = requiredElement(document.querySelector<HTMLElement>('fd-product-portion-dialog'), 'the portion editor');
+        expect(editor.textContent).toContain('QUICK_MEAL.EDIT_PORTION');
+        expect(draftSaveButton(host).disabled).toBe(true);
+        const input = requiredElement(editor.querySelector<HTMLInputElement>('input'), 'the current product amount');
+        expect(input.value).toBe(String(initialAmount));
+        input.value = String(nextAmount);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        TestBed.tick();
+        editorAction(editor, 'QUICK_MEAL.SAVE').click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(draftSaveButton(host).disabled).toBe(false);
+            expect(host.textContent).toContain(`${nextAmount} GENERAL.UNITS.ML`);
+        });
+        expect(lookupRecipe).not.toHaveBeenCalled();
+        draftSaveButton(host).click();
+        expect(createMeal).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                items: [
+                    expect.objectContaining({ recipeId: RECIPE.id, amount: INITIAL_SERVINGS }),
+                    expect.objectContaining({ productId: PRODUCT.id, amount: nextAmount, expectedProductUnit: PRODUCT.baseUnit }),
+                ],
+            }),
+            expect.any(String),
+        );
+    });
+});
+
+describe('Quick meal discard and recovery', () => {
+    it('keeps the draft on cancel and restores both items and details from the collapsed undo after confirmation', async () => {
+        const { fixture, createMeal } = await renderDrawerAsync();
+        const panel = TestBed.createComponent(QuickMealPanelComponent);
+        const panelHost = panel.nativeElement as HTMLElement;
+        const host = fixture.nativeElement as HTMLElement;
+        const draft = TestBed.inject(QuickMealService);
+        draft.updateDetails({ comment: 'Lunch after work', mealType: 'LUNCH' });
+        const before = { items: draft.items(), details: draft.details() };
+        const clear = requiredElement(host.querySelector<HTMLButtonElement>('button[aria-label="QUICK_MEAL.CLEAR"]'), 'the discard button');
+        const confirm = (): HTMLElement =>
+            requiredElement(document.querySelector<HTMLElement>('fd-ui-confirm-dialog'), 'the discard confirmation');
+        clear.click();
+        TestBed.tick();
+        expect(confirm().textContent).toContain('QUICK_MEAL.CONFIRM_CLEAR_BODY');
+        editorAction(confirm(), 'COMMON.CANCEL').click();
+        await vi.waitFor(() => {
+            expect(document.querySelector('fd-ui-confirm-dialog')).toBeNull();
+        });
+        expect(draft.items()).toEqual(before.items);
+        expect(draft.details()).toEqual(before.details);
+        clear.click();
+        TestBed.tick();
+        editorAction(confirm(), 'QUICK_MEAL.DISCARD').click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            panel.detectChanges();
+            expect(host.querySelector('fd-ui-dialog')).toBeNull();
+            expect(panelHost.textContent).toContain('QUICK_MEAL.CLEARED');
+        });
+        expect(draft.hasItems()).toBe(false);
+        requiredElement(panelHost.querySelector<HTMLButtonElement>('button[aria-label="QUICK_MEAL.UNDO"]'), 'the undo button').click();
+        panel.detectChanges();
+        expect(panelHost.querySelector('button[aria-haspopup="dialog"]')).not.toBeNull();
+        expect(draft.items()).toEqual(before.items);
+        expect(draft.details()).toEqual(before.details);
+        expect(createMeal).not.toHaveBeenCalled();
+    });
+});
+
 describe('Quick meal focus while recipe details load', () => {
     it('keeps the focus restored by the editor after moving it while the recipe details load', async () => {
         const lookup = new Subject<RecipeLookup>();
@@ -207,7 +290,7 @@ describe('Quick meal quantity editing with the real dialog', () => {
             expect.any(String),
         );
         fixture.detectChanges();
-        expect(host.querySelector('[role="region"]')).toBeNull();
+        expect(host.querySelector('fd-ui-dialog')).toBeNull();
     });
 
     it('retains the draft after dismissing an edit and a failed save, then retries the same request', async () => {
@@ -237,7 +320,7 @@ describe('Quick meal quantity editing with the real dialog', () => {
         fixture.detectChanges();
         expect(createMeal).toHaveBeenCalledTimes(2);
         expect(createMeal.mock.calls[1]).toEqual(originalCall);
-        expect(host.querySelector('[role="region"]')).toBeNull();
+        expect(host.querySelector('fd-ui-dialog')).toBeNull();
     });
 });
 
@@ -346,7 +429,7 @@ describe('Quick meal with recipes that have no computable serving mass', () => {
             expect.any(String),
         );
         fixture.detectChanges();
-        expect(host.querySelector('[role="region"]')).toBeNull();
+        expect(host.querySelector('fd-ui-dialog')).toBeNull();
         expect(showError).not.toHaveBeenCalled();
     });
 });
@@ -380,7 +463,7 @@ describe('Quick meal draft actions during a pending save', () => {
             pending.next(CREATED);
             pending.complete();
             fixture.detectChanges();
-            expect(host.querySelector('[role="region"]')).toBeNull();
+            expect(host.querySelector('fd-ui-dialog')).toBeNull();
             expect(showError).not.toHaveBeenCalled();
         } else {
             pending.error(new Error('Meal save failed'));
@@ -390,7 +473,7 @@ describe('Quick meal draft actions during a pending save', () => {
             expect(action.disabled).toBe(false);
             action.click();
             fixture.detectChanges();
-            expect(host.querySelector('[role="region"]')).toBeNull();
+            expect(host.querySelector('fd-ui-dialog')).toBeNull();
         }
         expect(createMeal).toHaveBeenCalledOnce();
     });
@@ -424,7 +507,7 @@ describe('Quick meal detail fields during a pending save', () => {
         pending.next(CREATED);
         pending.complete();
         fixture.detectChanges();
-        expect(host.querySelector('[role="region"]')).toBeNull();
+        expect(host.querySelector('fd-ui-dialog')).toBeNull();
         expect(commentWhenSaved).toBe(submittedComment);
     });
 
@@ -459,7 +542,7 @@ describe('Quick meal detail fields during a pending save', () => {
         TestBed.tick();
         expect(createMeal).toHaveBeenCalledTimes(2);
         expect(createMeal).toHaveBeenLastCalledWith(expect.objectContaining({ comment: revisedComment }), expect.any(String));
-        expect(host.querySelector('[role="region"]')).toBeNull();
+        expect(host.querySelector('fd-ui-dialog')).toBeNull();
     });
 });
 
@@ -619,7 +702,7 @@ describe('Quick meal local date and time', () => {
                 expect.objectContaining({ date: new Date(gap.expected) }),
                 expect.any(String),
             );
-            expect(host.querySelector('[role="region"]')).toBeNull();
+            expect(host.querySelector('fd-ui-dialog')).toBeNull();
         });
     }
 });

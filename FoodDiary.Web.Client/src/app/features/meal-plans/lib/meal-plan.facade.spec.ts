@@ -185,7 +185,8 @@ describe('MealPlanFacade selection action lifetime', () => {
         const lookup = new Subject<typeof recipe>();
         recipeLookup.getById.mockReturnValueOnce(lookup);
         const meal = createPlannedMeal();
-        facade.addMealToDiary(meal);
+        const selectedDate = '2028-02-29';
+        facade.addMealToDiary(meal, selectedDate);
 
         facade.loadPlan(planId);
         expect(facade.addingMealId()).toBe(meal.id);
@@ -194,6 +195,7 @@ describe('MealPlanFacade selection action lifetime', () => {
         lookup.complete();
 
         expect(quickMeal.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe, meal.servings);
+        expect(quickMeal.updateDetails).toHaveBeenCalledExactlyOnceWith({ date: selectedDate, mealType: 'BREAKFAST' });
         expect(facade.addingMealId()).toBeNull();
         expect(facade.actionErrorKey()).toBeNull();
     });
@@ -203,7 +205,7 @@ describe('MealPlanFacade selection action lifetime', () => {
         await waitForAsync(() => facade.selectedPlan() !== null);
         const pending = new Subject<null>();
         recipeLookup.getById.mockReturnValueOnce(pending);
-        facade.addMealToDiary(createPlannedMeal());
+        facade.addMealToDiary(createPlannedMeal(), '2028-02-29');
         mealPlanService.getById.mockReturnValueOnce(of({ ...createMealPlan(), id: entityId<'meal-plan'>('plan-2') }));
         facade.loadPlan(entityId<'meal-plan'>('plan-2'));
         await waitForAsync(() => facade.selectedPlan()?.id === 'plan-2');
@@ -213,6 +215,7 @@ describe('MealPlanFacade selection action lifetime', () => {
         pending.next(null);
         pending.complete();
         expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
         expect(facade.actionErrorKey()).toBeNull();
     });
 });
@@ -283,7 +286,7 @@ describe('MealPlanFacade product drafts', () => {
         productLookup.mockReturnValue(pending);
         facade.addProductToDiary(item, date);
         facade.addProductToDiary(item, date);
-        facade.addMealToDiary(createPlannedMeal());
+        facade.addMealToDiary(createPlannedMeal(), date);
         expect(productLookup).toHaveBeenCalledExactlyOnceWith(item.productId);
         expect(recipeLookup.getById).not.toHaveBeenCalled();
         expect(facade.addingMealId()).toBe(item.id);
@@ -339,20 +342,21 @@ describe('MealPlanFacade product drafts', () => {
 });
 
 describe('MealPlanFacade', () => {
-    it('prepares the selected plan meal with its servings and type in the diary draft', () => {
-        facade.addMealToDiary(createPlannedMeal());
+    it('keeps the default draft date when adding a recipe from an unscheduled plan', () => {
+        facade.addMealToDiary(createPlannedMeal(), '');
         expect(quickMeal.addRecipe).toHaveBeenCalledWith({ id: 'recipe-1' }, 2);
-        expect(quickMeal.updateDetails).toHaveBeenCalledWith({ mealType: 'BREAKFAST' });
+        expect(quickMeal.updateDetails).toHaveBeenCalledExactlyOnceWith({ mealType: 'BREAKFAST' });
     });
     it('preserves an existing diary draft and reports an unavailable recipe', () => {
         const meal = createPlannedMeal();
         quickMeal.hasItems.set(true);
-        facade.addMealToDiary(meal);
+        facade.addMealToDiary(meal, '2028-02-29');
         expect(recipeLookup.getById).not.toHaveBeenCalled();
         quickMeal.hasItems.set(false);
         recipeLookup.getById.mockReturnValueOnce(of(null));
-        facade.addMealToDiary(meal);
+        facade.addMealToDiary(meal, '2028-02-29');
         expect(quickMeal.addRecipe).not.toHaveBeenCalled();
+        expect(quickMeal.updateDetails).not.toHaveBeenCalled();
         expect(facade.actionErrorKey()).toBe('MEAL_PLANS.ERROR_ADD_MEAL');
     });
     it('loads meal plans with selected diet type filter', async () => {

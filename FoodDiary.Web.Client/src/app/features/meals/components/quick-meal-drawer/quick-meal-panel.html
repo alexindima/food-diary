@@ -1,0 +1,57 @@
+@let undo = draft.undoKind();
+@if (visible() && (draft.hasItems() || undo)) {
+    <div class="draft-panel" role="region" [class.draft-panel--undo]="undo" [attr.aria-label]="'QUICK_MEAL.TITLE' | translate">
+        @if (draft.hasItems()) {
+            @let details = draft.details();
+            <!-- This dialog trigger contains a responsive grid of photos, meal details and nutrients. -->
+            <button type="button" class="draft-panel__open" aria-haspopup="dialog" (click)="open()">
+                <span class="draft-panel__pictures" aria-hidden="true">
+                    @for (image of images(); track image.key) {
+                        <img width="40" height="40" alt="" [src]="image.url" />
+                    }
+                    <span class="draft-panel__more" [hidden]="more() <= 0">+{{ more() }}</span>
+                </span>
+                <span class="draft-panel__meal">
+                    <strong>{{ mealTypeKey() | translate }}</strong>
+                    <span class="draft-panel__badge">{{ 'QUICK_MEAL.DRAFT' | translate }}</span>
+                    <span class="draft-panel__count"
+                        ><span class="draft-panel__when">{{ dateLabel() ?? ('QUICK_MEAL.TODAY' | translate) }}, {{ details.time }} </span>·
+                        {{ draft.items().length }} {{ itemsLabel() | translate }}</span
+                    >
+                </span>
+                <span class="draft-panel__kcal"
+                    ><strong>{{ totals().calories | localizedNumber: language() }}</strong> {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+                >
+                <span class="draft-panel__macros" aria-live="polite" aria-atomic="true">
+                    @for (macro of macros; track macro.key) {
+                        <span
+                            ><b [class]="macro.key">{{ macro.short | translate }}</b>
+                            {{ totals()[macro.key] | localizedNumber: language() : 0 : 1
+                            }}<span class="draft-panel__unit"> {{ 'GENERAL.UNITS.G' | translate }}</span></span
+                        >
+                    }
+                </span>
+                <span class="draft-panel__expand"
+                    ><span>{{ 'QUICK_MEAL.OPEN' | translate }}</span
+                    ><fd-ui-icon name="expand_less"
+                /></span>
+            </button>
+        } @else {
+            <span class="draft-panel__notice" role="status">{{
+                (undo === 'clear' ? 'QUICK_MEAL.CLEARED' : 'QUICK_MEAL.REMOVED') | translate
+            }}</span>
+        }
+        @if (undo) {
+            <fd-ui-button
+                variant="secondary"
+                fill="text"
+                icon="undo"
+                class="draft-panel__undo"
+                [ariaLabel]="'QUICK_MEAL.UNDO' | translate"
+                (click)="draft.undoLast()"
+            >
+                <span [hidden]="draft.hasItems()">{{ 'QUICK_MEAL.UNDO' | translate }}</span>
+            </fd-ui-button>
+        }
+    </div>
+}

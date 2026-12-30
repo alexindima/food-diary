@@ -181,7 +181,10 @@ export class MealPlanDetailPageComponent {
     }
 
     protected addMealToDiary(meal: MealPlanMeal): void {
-        this.facade.addMealToDiary(meal);
+        const day = this.menu.day();
+        if (day !== null) {
+            this.facade.addMealToDiary(meal, day.date);
+        }
     }
 
     protected createPlan(): void {

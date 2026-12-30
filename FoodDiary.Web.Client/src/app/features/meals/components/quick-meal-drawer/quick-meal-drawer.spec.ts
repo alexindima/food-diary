@@ -1,6 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -13,6 +14,7 @@ import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '.
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { MEAL_MANAGE_COMMENT_LIMIT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { type QuickMealDetails, type QuickMealItem, QuickMealService } from '../../lib/quick/quick-meal.service';
 import { servingMassFromObservation, UNKNOWN_SERVING_MASS } from '../../lib/recipe-serving/recipe-display-amount';
@@ -63,6 +65,9 @@ const recipe: Recipe = {
 
 type QuickMealServiceMock = {
     clear: ReturnType<typeof vi.fn>;
+    clearWithUndo: ReturnType<typeof vi.fn>;
+    undoKind: QuickMealService['undoKind'];
+    undoLast: ReturnType<typeof vi.fn>;
     details: ReturnType<typeof signal<QuickMealDetails>>;
     hasItems: ReturnType<typeof computed<boolean>>;
     isSaving: ReturnType<typeof signal<boolean>>;
@@ -147,7 +152,8 @@ describe('QuickMealDrawerComponent state', () => {
         expect(quickService.updateDetails).toHaveBeenCalledWith({ preMealSatietyLevel: PRE_MEAL_SATIETY_LEVEL });
         expect(quickService.updateDetails).toHaveBeenCalledWith({ postMealSatietyLevel: null });
         expect(quickService.removeItem).toHaveBeenCalledWith('product-product-1');
-        expect(quickService.clear).toHaveBeenCalled();
+        expect(quickService.clearWithUndo).toHaveBeenCalled();
+        expect(quickService.clear).not.toHaveBeenCalled();
         expect(quickService.saveDraft).toHaveBeenCalled();
     });
 
@@ -247,14 +253,18 @@ describe('QuickMealDrawerComponent pending edits', () => {
         const root = fixture.nativeElement as HTMLElement;
         expect(root.querySelector<HTMLButtonElement>('.quick-meal__item-action button')?.disabled).toBe(true);
         expect(root.querySelector<HTMLButtonElement>('.quick-meal__save button')?.disabled).toBe(true);
-        expect(requiredItem(root.querySelectorAll<HTMLButtonElement>('.quick-meal__header-action button'), 1).disabled).toBe(false);
+        const clear = quickAction(root, 'QUICK_MEAL.CLEAR');
+        expect(clear.disabled).toBe(false);
         expect(mealManageFacade.prepareRecipeItemAsync).toHaveBeenCalledTimes(1);
         expect(quickService.saveDraft).not.toHaveBeenCalled();
 
-        requiredItem(root.querySelectorAll<HTMLButtonElement>('.quick-meal__header-action button'), 1).click();
+        const open = vi.fn().mockReturnValue({ afterClosed: () => of(true), close: vi.fn() });
+        TestBed.inject(FdUiDialogService).open = open;
+        clear.click();
         weight.next(createPreparedRecipeItem());
         await flushPromisesAsync();
-        expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).not.toHaveBeenCalled();
+        expect(open).toHaveBeenCalledExactlyOnceWith(FdUiConfirmDialogComponent, expect.objectContaining({ preset: 'confirm' }));
+        expect(quickService.clearWithUndo).toHaveBeenCalledOnce();
         expect(quickService.items()).toEqual([]);
     });
 
@@ -364,7 +374,7 @@ describe('QuickMealDrawerComponent edit ownership', () => {
         fixture.destroy();
         await flushPromisesAsync();
 
-        expect(close).toHaveBeenCalledWith(null);
+        expect(close).toHaveBeenCalledExactlyOnceWith();
         expect(quickService.updateItem).not.toHaveBeenCalled();
     });
 
@@ -462,6 +472,7 @@ describe('QuickMealDrawerComponent native draft controls', () => {
         if (comment === null) {
             throw new Error('Expected the meal comment field in the expanded details');
         }
+        expect(comment.maxLength).toBe(MEAL_MANAGE_COMMENT_LIMIT);
         comment.value = 'Dinner after the walk';
         comment.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
@@ -476,6 +487,35 @@ describe('QuickMealDrawerComponent native draft controls', () => {
 
         expect(quickService.details()).toMatchObject({ mealType: 'DINNER', comment: 'Dinner after the walk' });
         expect(quickService.saveDraft).toHaveBeenCalledOnce();
+    });
+});
+
+describe('QuickMealDrawerComponent discard scope', () => {
+    it('clears the inline preview without a confirmation or undo', async () => {
+        const { fixture, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        const open = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        fixture.componentRef.setInput('layout', 'inline');
+        fixture.detectChanges();
+        quickAction(fixture.nativeElement as HTMLElement, 'QUICK_MEAL.CLEAR').click();
+        expect(quickService.clear).toHaveBeenCalledOnce();
+        expect(quickService.clearWithUndo).not.toHaveBeenCalled();
+        expect(open).not.toHaveBeenCalled();
+    });
+
+    it('does not clear items added while confirmation was pending', async () => {
+        const { fixture, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        const confirmed = new Subject<boolean>();
+        const open = vi.fn().mockReturnValue({ afterClosed: () => confirmed, close: vi.fn() });
+        TestBed.inject(FdUiDialogService).open = open;
+        const clear = quickAction(fixture.nativeElement as HTMLElement, 'QUICK_MEAL.CLEAR');
+        clear.click();
+        clear.click();
+        expect(open).toHaveBeenCalledOnce();
+        quickService.items.set([{ key: 'product-product-1', type: 'product', product, amount: PRODUCT_AMOUNT }]);
+        confirmed.next(true);
+        confirmed.complete();
+        expect(quickService.clearWithUndo).not.toHaveBeenCalled();
+        expect(quickService.items()).toMatchObject([{ product }]);
     });
 });
 
@@ -578,6 +618,11 @@ function createQuickMealServiceMock(items: QuickMealItem[]): QuickMealServiceMoc
         clear: vi.fn(() => {
             itemSignal.set([]);
         }),
+        clearWithUndo: vi.fn(() => {
+            itemSignal.set([]);
+        }),
+        undoKind: signal(null),
+        undoLast: vi.fn(),
         details: signal({
             date: '2026-05-14',
             time: '08:00',

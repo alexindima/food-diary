@@ -1,154 +1,234 @@
 @if (shouldRender()) {
-    <div
-        class="quick-meal fd-grid fd-gap-sm"
-        role="region"
-        [class.quick-meal--inline]="isInline()"
-        [class.quick-meal--collapsed]="isCollapsed()"
-        [attr.aria-labelledby]="titleId"
-    >
-        <div class="quick-meal__header fd-row fd-justify-between fd-gap-xs">
-            <div>
-                <div class="quick-meal__title fd-ui-card-title" [id]="titleId">{{ 'QUICK_MEAL.TITLE' | translate }}</div>
-                <div class="quick-meal__subtitle fd-ui-action-text" aria-live="polite">
-                    {{ items().length }} {{ itemsLabelKey() | translate }}
+    @if (isInline()) {
+        <div class="quick-meal quick-meal--inline fd-grid fd-gap-sm" role="region" [attr.aria-labelledby]="titleId">
+            <div class="fd-row fd-justify-between fd-gap-xs">
+                <div>
+                    <div class="fd-ui-card-title" [id]="titleId">{{ 'QUICK_MEAL.TITLE' | translate }}</div>
+                    <div class="fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
+                        {{ items().length }} {{ itemsLabelKey() | translate }}
+                    </div>
+                </div>
+                <div class="fd-row fd-gap-xs">
+                    <fd-ui-button
+                        class="quick-meal__header-action"
+                        variant="secondary"
+                        fill="outline"
+                        [icon]="collapsedToggleView().icon"
+                        [ariaLabel]="collapsedToggleView().labelKey | translate"
+                        [ariaExpanded]="!isCollapsed()"
+                        [ariaControls]="bodyId"
+                        (click)="toggleCollapsed()"
+                    />
+                    <fd-ui-button
+                        class="quick-meal__header-action"
+                        variant="secondary"
+                        fill="outline"
+                        icon="delete"
+                        [ariaLabel]="'QUICK_MEAL.CLEAR' | translate"
+                        (click)="clear()"
+                    />
                 </div>
             </div>
-            <div class="quick-meal__header-actions fd-row fd-gap-xs">
+            <div
+                class="quick-meal__body"
+                [id]="bodyId"
+                [hidden]="isCollapsed()"
+                [attr.aria-hidden]="isCollapsed()"
+                [attr.inert]="bodyInert()"
+            >
+                <ng-container [ngTemplateOutlet]="body" />
+                <ng-container [ngTemplateOutlet]="submit" />
+            </div>
+        </div>
+    } @else {
+        <fd-ui-dialog
+            size="md"
+            bodyScrollInset="edge"
+            closeAriaLabel="QUICK_MEAL.COLLAPSE"
+            [title]="'QUICK_MEAL.TITLE' | translate"
+            [disableClose]="isSaving()"
+        >
+            <ng-container [ngTemplateOutlet]="body" />
+            <div fdUiDialogFooter class="quick-meal__footer">
+                <div role="status" class="quick-meal__undo" [hidden]="quickService.undoKind() !== 'remove' || isSaving()">
+                    {{ 'QUICK_MEAL.REMOVED' | translate }}
+                    <fd-ui-button size="sm" fill="text" (click)="quickService.undoLast()">{{ 'QUICK_MEAL.UNDO' | translate }}</fd-ui-button>
+                </div>
                 <fd-ui-button
-                    class="quick-meal__header-action"
-                    variant="secondary"
-                    fill="outline"
-                    [icon]="collapsedToggleView().icon"
-                    [fdUiHint]="collapsedToggleView().labelKey | translate"
-                    [ariaLabel]="collapsedToggleView().labelKey | translate"
-                    [ariaExpanded]="!isCollapsed()"
-                    [ariaControls]="bodyId"
-                    (click)="toggleCollapsed()"
-                />
-                <fd-ui-button
-                    class="quick-meal__header-action"
-                    variant="secondary"
-                    fill="outline"
-                    icon="close"
-                    [fdUiHint]="'QUICK_MEAL.CLEAR' | translate"
+                    class="quick-meal__clear"
+                    variant="danger"
+                    fill="text"
+                    icon="delete"
+                    size="sm"
                     [ariaLabel]="'QUICK_MEAL.CLEAR' | translate"
                     [disabled]="isSaving()"
                     [disabledReason]="isSaving() ? ('QUICK_MEAL.SAVING' | translate) : null"
-                    (click)="clear()"
-                />
+                    (click)="confirmClear()"
+                >
+                    <span class="quick-meal__clear-label">{{ 'QUICK_MEAL.DISCARD' | translate }}</span>
+                </fd-ui-button>
+                <fd-ui-button
+                    class="quick-meal__fold"
+                    variant="secondary"
+                    fill="outline"
+                    [disabled]="isSaving()"
+                    [disabledReason]="'QUICK_MEAL.SAVING' | translate"
+                    (click)="dialog?.close()"
+                    >{{ 'QUICK_MEAL.FOLD' | translate }}</fd-ui-button
+                >
+                <ng-container [ngTemplateOutlet]="submit" />
             </div>
-        </div>
+        </fd-ui-dialog>
+    }
+}
 
-        <div
-            class="quick-meal__body fd-grid fd-gap-sm"
-            [id]="bodyId"
-            [class.quick-meal__body--collapsed]="isCollapsed()"
-            [attr.aria-hidden]="isCollapsed()"
-            [attr.inert]="bodyInert()"
-        >
-            @if (hasItems()) {
-                <div class="quick-meal__list fd-grid fd-gap-xs">
-                    @for (itemView of itemViews(); track itemView.trackingKey) {
-                        <div
-                            class="quick-meal__item fd-grid fd-gap-xs fd-align-center"
-                            [class.quick-meal__item--flash]="!!itemView.item.flashId"
+<ng-template #body>
+    <fieldset class="quick-meal__details fd-grid fd-gap-sm" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+        <div class="quick-meal__meta-fields">
+            <fd-ui-select
+                [label]="'HEADER.MEAL' | translate"
+                [options]="mealTypeOptions()"
+                [value]="details().mealType ?? null"
+                (optionSelected)="updateMealType($event.value)"
+            />
+            <fd-ui-date-input
+                [label]="'MEAL_DETAILS.DATE' | translate"
+                [todayLabel]="'QUICK_MEAL.TODAY' | translate"
+                [value]="details().date"
+                (valueChange)="updateDate($event)"
+            />
+            <fd-ui-time-input
+                [label]="'MEAL_DETAILS.TIME' | translate"
+                [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
+                [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
+                [value]="details().time"
+                (valueChange)="updateTime($event ?? '')"
+            />
+        </div>
+        @if (dialog && !isInline()) {
+            <fd-quick-meal-summary />
+        }
+        <ng-container [ngTemplateOutlet]="composition" />
+        <div class="quick-meal__extras">
+            <fd-ui-button
+                variant="secondary"
+                fill="text"
+                icon="notes"
+                [stretchContent]="true"
+                [fullWidth]="true"
+                [ariaLabel]="detailsToggleView().labelKey | translate"
+                [ariaExpanded]="isDetailsExpanded()"
+                (click)="toggleDetails()"
+            >
+                <span class="quick-meal__extras-label"
+                    >{{ 'QUICK_MEAL.DETAILS' | translate }} <fd-ui-icon [name]="detailsToggleView().icon"
+                /></span>
+            </fd-ui-button>
+            @if (isDetailsExpanded()) {
+                <fd-meal-details-fields
+                    satietyLayout="columns"
+                    [showDateTime]="false"
+                    [commentId]="`${bodyId}-comment`"
+                    [surface]="false"
+                    [commentLimit]="commentLimit"
+                    [date]="details().date"
+                    [time]="details().time"
+                    [comment]="details().comment"
+                    [preMealSatietyLevel]="details().preMealSatietyLevel"
+                    [postMealSatietyLevel]="details().postMealSatietyLevel"
+                    [textareaRows]="2"
+                    (commentChange)="updateComment($event)"
+                    (preMealSatietyLevelChange)="updatePreMealSatietyLevel($event)"
+                    (postMealSatietyLevelChange)="updatePostMealSatietyLevel($event)"
+                />
+            }
+        </div>
+    </fieldset>
+</ng-template>
+
+<ng-template #composition>
+    <div>
+        <div class="fd-row fd-align-center fd-justify-between">
+            <h3 class="fd-ui-card-title">
+                {{ 'QUICK_MEAL.COMPOSITION' | translate }} <span class="fd-ui-text-muted">· {{ items().length }}</span>
+            </h3>
+            <fd-ui-button
+                fill="text"
+                icon="add"
+                size="sm"
+                [hidden]="isInline()"
+                [disabled]="isSaving()"
+                [disabledReason]="'QUICK_MEAL.SAVING' | translate"
+                (click)="dialog?.close()"
+                >{{ 'QUICK_MEAL.ADD_MORE' | translate }}</fd-ui-button
+            >
+        </div>
+        <div class="quick-meal__list">
+            @for (itemView of itemViews(); track itemView.trackingKey) {
+                <div class="quick-meal__item">
+                    <img width="44" height="44" alt="" loading="lazy" [src]="itemView.imageUrl" />
+                    <fd-ui-button
+                        #editAction
+                        class="quick-meal__item-action quick-meal__identity"
+                        variant="secondary"
+                        fill="text"
+                        [disabled]="!allowEditAndSave() || isSaving() || editingItemKey() !== null"
+                        [loading]="editingItemKey() === itemView.item.key"
+                        [fdUiHint]="'QUICK_MEAL.REPLACE' | translate: { name: itemView.name }"
+                        [ariaLabel]="'QUICK_MEAL.EDIT_ITEM_NAMED' | translate: { name: itemView.name }"
+                        (click)="edit(itemView.item)"
+                    >
+                        <span class="quick-meal__name">{{ itemView.name }}</span>
+                    </fd-ui-button>
+                    <span class="quick-meal__kcal"
+                        >{{ itemView.calories | localizedNumber: language() }}
+                        <span class="fd-ui-text-muted">{{ 'GENERAL.UNITS.KCAL' | translate }}</span></span
+                    >
+                    <fd-ui-button
+                        class="quick-meal__portion"
+                        size="sm"
+                        variant="secondary"
+                        [disabled]="!allowEditAndSave() || isSaving() || editingItemKey() !== null"
+                        [disabledReason]="editingItemKey() !== null ? ('COMMON.LOADING' | translate) : null"
+                        [ariaLabel]="'QUICK_MEAL.PORTION_NAMED' | translate: { name: itemView.name }"
+                        (click)="editPortion(itemView.item)"
+                    >
+                        <span class="quick-meal__meta"
+                            >{{ itemView.amount | localizedNumber: language() : 0 : 3 }} {{ itemView.unitKey | translate }}</span
                         >
-                            <div class="quick-meal__thumb fd-place-center">
-                                <img width="44" height="44" alt="" loading="lazy" [attr.src]="itemView.imageUrl" />
-                            </div>
-                            <div class="quick-meal__info fd-grid fd-gap-xxs">
-                                <div class="quick-meal__name fd-ui-action-text">{{ itemView.name }}</div>
-                                <div class="quick-meal__meta fd-ui-body-sm">
-                                    {{ 'QUICK_MEAL.AMOUNT' | translate }}:
-                                    <span class="fd-nowrap">
-                                        {{ itemView.amount | localizedNumber: language() : 0 : 3 }} {{ itemView.unitKey | translate }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="quick-meal__item-actions fd-row fd-gap-xxs">
-                                <fd-ui-button
-                                    #editAction
-                                    class="quick-meal__item-action"
-                                    variant="secondary"
-                                    fill="text"
-                                    icon="edit"
-                                    [disabled]="!allowEditAndSave() || isSaving() || editingItemKey() !== null"
-                                    [loading]="editingItemKey() === itemView.item.key"
-                                    [fdUiHint]="'QUICK_MEAL.EDIT' | translate"
-                                    [ariaLabel]="'QUICK_MEAL.EDIT_ITEM_NAMED' | translate: { name: itemView.name }"
-                                    (click)="edit(itemView.item)"
-                                />
-                                <fd-ui-button
-                                    class="quick-meal__item-action quick-meal__item-action--danger"
-                                    variant="danger"
-                                    fill="text"
-                                    icon="delete"
-                                    [fdUiHint]="'QUICK_MEAL.REMOVE_ITEM' | translate"
-                                    [ariaLabel]="'QUICK_MEAL.REMOVE_ITEM_NAMED' | translate: { name: itemView.name }"
-                                    [disabled]="isSaving()"
-                                    [disabledReason]="isSaving() ? ('QUICK_MEAL.SAVING' | translate) : null"
-                                    (click)="remove(itemView.item.key)"
-                                />
-                            </div>
-                        </div>
-                    }
+                        <fd-ui-icon name="edit" />
+                    </fd-ui-button>
+                    <fd-ui-button
+                        class="quick-meal__item-action quick-meal__item-action--danger"
+                        variant="secondary"
+                        fill="text"
+                        icon="delete"
+                        [fdUiHint]="'QUICK_MEAL.REMOVE_ITEM' | translate"
+                        [ariaLabel]="'QUICK_MEAL.REMOVE_ITEM_NAMED' | translate: { name: itemView.name }"
+                        [disabled]="isSaving()"
+                        [disabledReason]="isSaving() ? ('QUICK_MEAL.SAVING' | translate) : null"
+                        (click)="remove(itemView.item.key)"
+                    />
                 </div>
-            } @else {
+            } @empty {
                 <p class="quick-meal__empty fd-ui-body-sm">{{ 'QUICK_MEAL.PREVIEW_EMPTY' | translate }}</p>
             }
-
-            <fieldset class="quick-meal__details fd-grid fd-gap-xs" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
-                <fd-ui-select
-                    [label]="'MEAL_MANAGE.MEAL_TYPE_LABEL' | translate"
-                    [options]="mealTypeOptions()"
-                    [value]="details().mealType ?? null"
-                    (optionSelected)="updateMealType($event.value)"
-                />
-                <fd-ui-button
-                    class="quick-meal__details-toggle"
-                    variant="secondary"
-                    fill="text"
-                    [icon]="detailsToggleView().icon"
-                    [ariaLabel]="detailsToggleView().labelKey | translate"
-                    [ariaExpanded]="isDetailsExpanded()"
-                    (click)="toggleDetails()"
-                >
-                    {{ detailsToggleView().labelKey | translate }}
-                </fd-ui-button>
-
-                @if (isDetailsExpanded()) {
-                    <fd-meal-details-fields
-                        [date]="details().date"
-                        [time]="details().time"
-                        [comment]="details().comment"
-                        [preMealSatietyLevel]="details().preMealSatietyLevel"
-                        [postMealSatietyLevel]="details().postMealSatietyLevel"
-                        [textareaRows]="2"
-                        (dateChange)="updateDate($event)"
-                        (timeChange)="updateTime($event)"
-                        (commentChange)="updateComment($event)"
-                        (preMealSatietyLevelChange)="updatePreMealSatietyLevel($event)"
-                        (postMealSatietyLevelChange)="updatePostMealSatietyLevel($event)"
-                    />
-                }
-            </fieldset>
-
-            <div class="quick-meal__actions fd-grid fd-gap-xs">
-                <fd-ui-button
-                    class="quick-meal__save"
-                    appearance="brand-action"
-                    variant="primary"
-                    icon="check"
-                    [fullWidth]="true"
-                    [ariaLabel]="'QUICK_MEAL.SAVE_ARIA' | translate"
-                    [loading]="isSaving()"
-                    [disabled]="!allowEditAndSave() || editingItemKey() !== null"
-                    [disabledReason]="editingItemKey() !== null ? ('COMMON.LOADING' | translate) : null"
-                    (click)="save()"
-                >
-                    {{ 'QUICK_MEAL.SAVE' | translate }}
-                </fd-ui-button>
-            </div>
         </div>
     </div>
-}
+</ng-template>
+<ng-template #submit>
+    <fd-ui-button
+        class="quick-meal__save"
+        appearance="brand-action"
+        variant="primary"
+        icon="check"
+        [fullWidth]="isInline()"
+        [ariaLabel]="'QUICK_MEAL.SAVE_ARIA' | translate"
+        [loading]="isSaving()"
+        [disabled]="!allowEditAndSave() || editingItemKey() !== null"
+        [disabledReason]="editingItemKey() !== null ? ('COMMON.LOADING' | translate) : null"
+        (click)="save()"
+    >
+        {{ 'QUICK_MEAL.ADD_DIARY' | translate }}
+    </fd-ui-button>
+</ng-template>

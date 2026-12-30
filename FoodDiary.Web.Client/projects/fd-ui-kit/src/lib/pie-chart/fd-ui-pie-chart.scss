@@ -25,6 +25,14 @@
     transform: rotate(-90deg);
 }
 
+.fd-ui-pie-chart--compact {
+    grid-template-columns: minmax(0, var(--fd-pie-chart-max-size));
+
+    .fd-ui-pie-chart__visual {
+        min-width: 0;
+    }
+}
+
 .fd-ui-pie-chart__track,
 .fd-ui-pie-chart__segment {
     fill: none;

@@ -144,7 +144,7 @@ it('keeps the native main region and skip link on the active signed-out route', 
     expect(main?.querySelector('[role="region"]')?.textContent).toContain('Public sign in');
     expect(host.querySelector('a.fd-skip-nav')?.getAttribute('href')).toBe('/mobile/login?returnUrl=%2Fdashboard#main-content');
     expect(host.querySelector('fd-sidebar')).toBeNull();
-    expect(host.querySelector('fd-quick-meal-drawer')).toBeNull();
+    expect(host.querySelector('fd-quick-meal-panel')).toBeNull();
 
     await router.navigateByUrl('/explore?category=public#preview');
     await fixture.whenStable();

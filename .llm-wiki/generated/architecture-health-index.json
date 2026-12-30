@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 135,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 277,
+    "componentsWithoutDirectSpecs": 279,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -7359,6 +7359,38 @@
           "required": true
         }
       ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "QuickMealPanelComponent",
+      "selector": "fd-quick-meal-panel",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.scss"
+      ],
+      "inputs": [
+        {
+          "name": "visible",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "QuickMealSummaryComponent",
+      "selector": "fd-quick-meal-summary",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.scss"
+      ],
+      "inputs": [],
       "outputs": [],
       "specPath": null
     },

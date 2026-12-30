@@ -3,34 +3,39 @@
     [class.meal-details-fields--surface]="surface()"
     [class.meal-details-fields--regular]="density() === 'regular'"
 >
-    <div class="meal-details-fields__date-time fd-grid fd-gap-xs">
-        <fd-ui-date-input
-            [size]="density() === 'compact' ? 'md' : 'lg'"
-            [label]="'MEAL_DETAILS.DATE' | translate"
-            [formField]="dateField"
-        />
-        <fd-ui-time-input
-            [size]="density() === 'compact' ? 'md' : 'lg'"
-            [label]="'MEAL_DETAILS.TIME' | translate"
-            [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
-            [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
-            [value]="time()"
-            (valueChange)="onTimeChange($event)"
-        />
-    </div>
-
+    @if (showDateTime()) {
+        <div class="meal-details-fields__date-time fd-grid fd-gap-xs">
+            <fd-ui-date-input
+                [size]="density() === 'compact' ? 'md' : 'lg'"
+                [label]="'MEAL_DETAILS.DATE' | translate"
+                [formField]="dateField"
+            />
+            <fd-ui-time-input
+                [size]="density() === 'compact' ? 'md' : 'lg'"
+                [label]="'MEAL_DETAILS.TIME' | translate"
+                [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
+                [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
+                [value]="time()"
+                (valueChange)="onTimeChange($event)"
+            />
+        </div>
+    }
     <div class="meal-details-fields__field fd-grid fd-gap-xxs">
-        <label class="meal-details-fields__label fd-ui-field-label fd-ui-field-label--floating" for="meal-details-comment">
+        <label class="meal-details-fields__label fd-ui-field-label fd-ui-field-label--floating" [attr.for]="commentId()">
             {{ 'MEAL_DETAILS.COMMENT' | translate }}
         </label>
         <textarea
             #commentInput
-            id="meal-details-comment"
             class="meal-details-fields__textarea fd-ui-body-sm"
+            [id]="commentId()"
             [rows]="textareaRows()"
+            [attr.maxlength]="commentLimit()"
             [value]="comment()"
             (input)="comment.set(commentInput.value)"
         ></textarea>
+        @if (commentLimit(); as limit) {
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ comment().length }} / {{ limit }}</span>
+        }
     </div>
 
     <fd-meal-satiety-fields

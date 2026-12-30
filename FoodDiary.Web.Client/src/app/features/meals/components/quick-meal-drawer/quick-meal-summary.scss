@@ -1,0 +1,125 @@
+:host {
+    display: block;
+    container-type: inline-size;
+    min-width: 0;
+}
+.meal-balance {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    padding: var(--fd-space-xs) var(--fd-space-md);
+    gap: var(--fd-space-md);
+    background: linear-gradient(
+        110deg,
+        color-mix(in srgb, var(--fd-color-primary) 9%, var(--fd-bg-surface-raised)),
+        color-mix(in srgb, var(--fd-color-primary) 3%, var(--fd-bg-surface-raised))
+    );
+    border-radius: var(--fd-radius-card);
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-sm-size);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    strong,
+    b {
+        color: var(--fd-color-text);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+    &__energy {
+        display: grid;
+        justify-items: center;
+        line-height: 1.25;
+        font-size: var(--fd-text-body-xs-size);
+        strong {
+            font-size: var(--fd-text-section-title-size);
+        }
+    }
+    &__stats {
+        min-width: 0;
+        padding-block: var(--fd-space-xs);
+    }
+    &__macros {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.22fr;
+        align-items: center;
+        > div + div {
+            border-left: var(--fd-border-muted);
+        }
+        strong {
+            display: block;
+            margin-top: var(--fd-space-xxs);
+            font-size: var(--fd-text-card-title-size);
+        }
+        small {
+            font-weight: var(--fd-font-weight-regular);
+            font-size: var(--fd-text-body-sm-size);
+        }
+    }
+    &__label,
+    &__forecast {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fd-space-xxs);
+    }
+    .proteins {
+        color: var(--fd-color-nutrition-proteins-text);
+    }
+    .fats {
+        color: var(--fd-color-nutrition-fats-text);
+    }
+    .carbs {
+        color: var(--fd-color-nutrition-carbs-text);
+    }
+    &__forecast {
+        width: 100%;
+        background: transparent;
+        border: 0;
+        border-top: var(--fd-border-muted);
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        color: inherit;
+        padding: var(--fd-space-xs) 0 0;
+        margin-top: var(--fd-space-xs);
+        cursor: pointer;
+        flex-wrap: wrap;
+        fd-ui-icon,
+        &:hover {
+            color: var(--fd-color-primary);
+        }
+    }
+    &__remaining,
+    &__status {
+        margin-top: var(--fd-space-xs);
+        font-size: var(--fd-text-body-xs-size);
+    }
+}
+@container (max-width:30rem) {
+    .meal-balance {
+        padding: var(--fd-space-xxs) var(--fd-space-xs);
+        gap: var(--fd-space-xxs);
+        grid-template-columns: 5.6rem minmax(0, 1fr);
+        font-size: var(--fd-text-body-xs-size);
+        &__macros strong {
+            font-size: var(--fd-text-body-sm-size);
+        }
+        &__energy strong {
+            font-size: var(--fd-text-body-size);
+        }
+        fd-ui-icon {
+            font-size: var(--fd-text-body-xs-size);
+        }
+    }
+}
+@container (max-width:21rem) {
+    .meal-balance {
+        grid-template-columns: 4.9rem minmax(0, 1fr);
+        &__label fd-ui-icon,
+        &__forecast fd-ui-icon:first-child {
+            display: none;
+        }
+        &__energy strong {
+            font-size: var(--fd-text-body-sm-size);
+        }
+    }
+}

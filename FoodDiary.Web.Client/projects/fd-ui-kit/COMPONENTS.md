@@ -168,8 +168,19 @@ Circular distribution chart.
 - `title?: string`
 - `segments?: FdUiPieChartSegment[]`
 - `emptyLabel?: string`
-- `showLegend?: boolean`
+- `showLegend?: boolean` (defaults to `true`)
+- `compact?: boolean` (defaults to `false`)
 - `variant?: 'donut' | 'pie'`
+
+Compact mode uses one column and lets the chart shrink below 148px. The legend stays visible unless you turn it off. Empty charts keep `emptyLabel` in their accessible name and omit the separate empty row in compact mode.
+
+Project a custom label into the center of a donut. By default the center shows `title` or the segment total. Set `title` to include the projected value in the accessible name.
+
+```html
+<fd-ui-pie-chart [segments]="segments" [compact]="true" [showLegend]="false" [title]="energyLabel">
+    <span>{{ energyLabel }}</span>
+</fd-ui-pie-chart>
+```
 
 #### `fd-ui-progress-ring`
 
