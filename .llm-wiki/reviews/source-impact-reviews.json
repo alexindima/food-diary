@@ -395,20 +395,15 @@
       "pageSha256": "1a2f8d0bc9769bfa773c52687d9483e34347428eaa3c8e5b2cfc45dc342c66a4",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "cb67431c20aa537cf527e358a761a708bfaf671e82cef4d71f0c7eba801d14c2",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "15d3e158abd685614f5623ae8c912008c5aa597bdf9234f67470c6479bf05615",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "1fe666f16c6c71282030ad0db2965d7baf44175f6864bc5de35dac0b08bdb959",
+          "reviewReason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:07.2768013Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:40:17.7771371Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -463,8 +458,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "96a7b760445ba626996d56b4648d81d65b63432689aec9f290d1a1318fc87bcc",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "173e1ecdd5b7f2bcc707ae5de06b57ea425e7eb82f7823f7ae2c2b7624c7a3ea",
+          "reviewReason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed."
         },
         {
           "path": "docker-compose.yml",
@@ -487,10 +482,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:07.8874855Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:40:18.3832231Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1767,8 +1762,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "96a7b760445ba626996d56b4648d81d65b63432689aec9f290d1a1318fc87bcc",
-          "reviewReason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match."
+          "sha256": "173e1ecdd5b7f2bcc707ae5de06b57ea425e7eb82f7823f7ae2c2b7624c7a3ea",
+          "reviewReason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1781,10 +1776,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "All pending sources are generated indexes for one personal meal-plan edit. They add the AddMealPlanRecipe command, its two request types, the lazy Angular picker and the dialog, plus test and reference locations. Architecture flags for dynamic dialogs are navigation hints, verified by Chrome in both directions. Ownership and database schema are unchanged. The runtime diff is fingerprint and count only, and the sensitive-data diff only moves a source line. Existing index, change-policy, privacy and runtime review procedures still match.",
+      "reason": "DashboardMealItemsLoader now copies the existing RecipeTotalGrams into DashboardMealItemReadModel. The two one-line changes update the local quality scores and runtime fingerprint only. They introduce no host, service, queue, endpoint or new dependency. The quality and runtime guidance remains valid. All 163 Dashboard application tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "8e76dbc9a11b039d56d604fa5740df12ac358666",
-      "reviewedAtUtc": "2026-12-29T21:54:13.4647507Z"
+      "gitHead": "f18caeeb1862d8a61c55e257be4f8398a5108920",
+      "reviewedAtUtc": "2026-12-30T04:40:19.0484441Z"
     },
     {
       "pageId": "workflow-security-review",

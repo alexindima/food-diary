@@ -39,6 +39,7 @@ internal sealed class DashboardMealItemsLoader(IMealItemDisplayReadService reade
             item.RecipeTotalAlcohol,
             item.SourceAiItemId,
             item.Origin) {
+            RecipeTotalGrams = item.RecipeTotalGrams,
             ProductMeasurementRevision = item.ProductMeasurementRevision,
             UnknownNutrients = item.UnknownNutrients,
         })

@@ -4970,11 +4970,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Dashboard/DashboardMealItemsLoader.cs",
-      "nonBlankLines": 45,
+      "nonBlankLines": 46,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.9
+      "structuralRiskScore": 0.92
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Dashboard/DashboardMealProjection.cs",
@@ -36818,11 +36818,11 @@
     },
     {
       "path": "Modules/Dashboard/Application.Abstractions/Models/DashboardMealItemReadModel.cs",
-      "nonBlankLines": 33,
+      "nonBlankLines": 34,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.66
+      "structuralRiskScore": 0.68
     },
     {
       "path": "Modules/Dashboard/Application.Abstractions/Models/DashboardMealReadModel.cs",
