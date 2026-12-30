@@ -50426,11 +50426,11 @@
     },
     {
       "path": "Modules/MealPlanning/Application/MealPlans/Queries/PreviewShoppingList/PreviewShoppingListQueryHandler.cs",
-      "nonBlankLines": 63,
-      "decisionPoints": 11,
+      "nonBlankLines": 57,
+      "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.76
+      "structuralRiskScore": 16.64
     },
     {
       "path": "Modules/MealPlanning/Application/MealPlans/Queries/SearchCatalogRecipes/SearchCatalogRecipesQuery.cs",
@@ -50586,11 +50586,11 @@
     },
     {
       "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientAggregation.cs",
-      "nonBlankLines": 128,
-      "decisionPoints": 24,
+      "nonBlankLines": 135,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.56
+      "structuralRiskScore": 41.7
     },
     {
       "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientKey.cs",

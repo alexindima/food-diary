@@ -2052,6 +2052,8 @@
     "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
+        "entity:FavoriteProduct",
+        "entity:Meal",
         "entity:MealItem",
         "entity:MealPlan",
         "entity:MealPlanDay",
@@ -2059,7 +2061,7 @@
         "entity:Product",
         "entity:RecipeIngredient"
       ],
-      "reason": "Read-only product overview SQL with owner/public visibility, private comment masking, paging and correlated usage counts across meals, recipes and meal plans. No aggregate materialization."
+      "reason": "Read-only product overview SQL filters favorites and recent meal items by owner, enforces product visibility, masks private comments and projects usage counts across meals, recipes and meal plans. No aggregate materialization."
     },
     "FoodDiary.ReadModel.Composition/Products/ProductUsageQuery.cs": {
       "module": "ReadModelComposition",

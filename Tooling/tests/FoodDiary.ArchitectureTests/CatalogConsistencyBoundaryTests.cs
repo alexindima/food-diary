@@ -81,9 +81,12 @@ public sealed class CatalogConsistencyBoundaryTests {
         AssignmentExpressionSyntax revision = Assert.Single(root.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
             expression => expression.Left is IdentifierNameSyntax { Identifier.ValueText: "Revision" });
         ConditionalExpressionSyntax guard = Assert.IsType<ConditionalExpressionSyntax>(revision.Right);
-        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseExpression("preview is null"), guard.Condition));
+        const string missingOrIncompletePreview = "preview is null || current.HasHiddenIngredients() || preview.HasHiddenIngredients()";
+        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseExpression(missingOrIncompletePreview), guard.Condition),
+            "RecipePublicationDraft.cs must withhold the draft revision for a missing preview or hidden ingredients in either version.");
         Assert.True(guard.WhenTrue.IsKind(SyntaxKind.NullLiteralExpression));
-        Assert.True(guard.WhenFalse is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "EditRevision" } });
+        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseExpression("EditRevision(current.Revision, state)"), guard.WhenFalse),
+            "RecipePublicationDraft.cs must bind the visible draft to the current recipe revision and publication state.");
         MethodDeclarationSyntax summary = Assert.Single(root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
             method => method.Identifier.ValueText is "WithPublication" && method.ParameterList.Parameters.Any(
                 parameter => parameter.Type is GenericNameSyntax { Identifier.ValueText: "IReadOnlyDictionary" }));

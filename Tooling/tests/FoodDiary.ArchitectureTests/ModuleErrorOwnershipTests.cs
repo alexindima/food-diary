@@ -26,7 +26,11 @@ public sealed class ModuleErrorOwnershipTests {
                 "FoodDiary.Application.Contracts.Common.Abstractions.Messaging.RequiresTransactionAttribute",
                 "FoodDiary.Application.Contracts.Common.Abstractions.Persistence.IWriteCapability",
             ],
-            "Meals" or "Hydration" => ["FoodDiary.Application.Contracts.Common.Validation.LocalDayIntervals"],
+            "Meals" => [
+                "FoodDiary.Application.Contracts.Common.Abstractions.Persistence.IWriteCapability",
+                "FoodDiary.Application.Contracts.Common.Validation.LocalDayIntervals",
+            ],
+            "Hydration" => ["FoodDiary.Application.Contracts.Common.Validation.LocalDayIntervals"],
             _ => [],
         };
         Assert.Equal(expectedImports.Length > 0, references.Contains("FoodDiary.Application.Contracts", StringComparer.Ordinal));

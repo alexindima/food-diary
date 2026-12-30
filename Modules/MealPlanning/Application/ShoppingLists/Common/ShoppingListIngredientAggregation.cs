@@ -17,8 +17,9 @@ internal sealed class ShoppingListIngredientAggregation {
     private readonly Dictionary<ShoppingListIngredientKey, Item> _measured = [];
     private readonly List<Item> _items = [];
 
-    public async Task<Error?> AddPreviewAsync(IReadOnlyList<MealPlanMealReadModel> meals,
+    public async Task<Error?> AddPreviewAsync(IReadOnlyList<MealPlanDayReadModel> days,
         IMealPlanCompositionReader reader, UserId owner, CancellationToken cancellationToken) {
+        MealPlanMealReadModel[] meals = [.. days.SelectMany(day => day.Meals.OrderBy(meal => meal.Id))];
         RecipeId[] ids = [.. meals.Select(meal => new RecipeId(meal.RecipeId)).Distinct()];
         IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> recipes =
             await reader.GetRecipeSnapshotsAsync(ids, owner, cancellationToken);
@@ -27,6 +28,12 @@ internal sealed class ShoppingListIngredientAggregation {
                 return MealPlanErrors.RecipeUnavailable;
             }
             if (Add(recipe, meal.Servings, cancellationToken) is { } error) {
+                return error;
+            }
+        }
+        // Match generation order so a product shared with a recipe keeps the same name and position.
+        foreach (MealPlanProductReadModel product in days.SelectMany(day => day.Products.OrderBy(item => item.Id))) {
+            if (AddProduct(product.Product, product.Amount, cancellationToken) is { } error) {
                 return error;
             }
         }

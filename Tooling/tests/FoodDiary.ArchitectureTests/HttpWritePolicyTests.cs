@@ -3,6 +3,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Commands.InviteDietologist;
+using FoodDiary.Modules.Meals.Application.Commands.UndoRepeatedMealDay;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -76,6 +77,7 @@ public sealed class HttpWritePolicyTests {
         ["MealRecognitionsController"] = ["UndoRecognition"],
         ["MealPlanScheduleController"] = ["Finish", "Start"],
         ["MealPlansController"] = ["Preview"],
+        ["MealsController"] = ["UndoRepeatedDay"],
         ["NotificationsController"] = ["GetReadStatus", "ScheduleTestNotification"],
         ["PublicRecipesController"] = ["Search"], // Read-only POST keeps daily nutrition targets out of URLs.
         // Settings and management require the original conversation revision. Messages reserve an owner-scoped operation.
@@ -300,6 +302,18 @@ public sealed class HttpWritePolicyTests {
             MethodDeclarationSyntax action = Assert.Single(actions, entry => ActionName(entry).Equals(name, StringComparison.Ordinal));
             Assert.True(ForwardsRequiredQuery(action, parameters), $"{name} must forward every required write precondition.");
         }
+
+        // Undo rechecks the owner's protected batch in one transaction. A second undo must see the missing copies.
+        MethodDeclarationSyntax undo = Assert.Single(actions, action => ActionName(action) is "MealsController.UndoRepeatedDay");
+        Assert.False(HasAttribute(undo.AttributeLists, "EnableIdempotency"));
+        Assert.True(typeof(IAtomicCommand).IsAssignableFrom(typeof(UndoRepeatedMealDayCommand)));
+        string? owner = Actor(undo);
+        Assert.NotNull(owner);
+        ParameterSyntax body = Assert.Single(undo.ParameterList.Parameters, parameter => HasAttribute(parameter.AttributeLists, "FromBody"));
+        InvocationExpressionSyntax dispatch = Assert.Single(Calls(undo), call => NameOf(call.Expression) is "HandleOk");
+        Assert.True(SyntaxFactory.AreEquivalent(SyntaxFactory.ParseExpression($"{body.Identifier.ValueText}.ToCommand({owner})"),
+            dispatch.ArgumentList.Arguments.FirstOrDefault()?.Expression));
+
         using var db = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>().UseNpgsql().Options);
         IModel model = db.GetService<IDesignTimeModel>().Model;
         foreach ((string action, (string Entity, string Columns, string? Filter) policy) in UniqueCreates) {

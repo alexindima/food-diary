@@ -7,6 +7,7 @@ using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Models;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
+using FoodDiary.Modules.MealPlanning.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
@@ -71,6 +72,43 @@ public partial class MealPlansFeatureTests {
             new GenerateShoppingListCommand(owner.Value, plan.Id.Value, first, count), CancellationToken.None);
         ResultAssert.Failure(result, "MealPlan.InvalidShoppingRange");
         Assert.Null(lists.Added);
+    }
+
+    [Fact]
+    public async Task PreviewShoppingList_MergesSelectedProductsAfterScaledRecipeIngredientsAsync() {
+        var owner = UserId.New();
+        var planId = MealPlanId.New();
+        var oats = new MealPlanProductSnapshot(ProductId.New(), "Rolled oats", Category: null, MeasurementUnit.G, 100, 1, 320, 10, 5, 60);
+        var milk = new MealPlanProductSnapshot(ProductId.New(), "Milk", Category: null, MeasurementUnit.Ml, 100, 1, 60, 3, 3, 5);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Porridge", 2, [
+            new MealPlanRecipeIngredientSnapshot(oats.Id, 150, "Oats", MeasurementUnit.G, Category: null),
+        ]);
+        var excluded = new MealPlanDayReadModel(Guid.NewGuid(), 1, []) {
+            Products = [new MealPlanProductReadModel(Guid.NewGuid(), "Lunch", 500, milk)],
+        };
+        var selected = new MealPlanDayReadModel(Guid.NewGuid(), 2, [
+            new MealPlanMealReadModel(Guid.NewGuid(), "Breakfast", recipe.Id.Value, recipe.Name, 1, 2,
+                recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs),
+        ]) {
+            Products = [
+                new MealPlanProductReadModel(Guid.NewGuid(), "Lunch", 125, milk),
+                new MealPlanProductReadModel(Guid.NewGuid(), "Snack", 25, oats),
+            ],
+        };
+        var model = new MealPlanReadModel(planId.Value, owner.Value, "Plan", Description: null, "Balanced", 2,
+            TargetCaloriesPerDay: null, IsCurated: false, [excluded, selected]);
+        IMealPlanCompositionReader reader = Substitute.For<IMealPlanCompositionReader>();
+        reader.GetReadModelByIdAsync(planId, owner, Arg.Any<CancellationToken>()).Returns(model);
+        reader.GetRecipeSnapshotsAsync(Arg.Any<IReadOnlyCollection<RecipeId>>(), owner, Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<RecipeId, MealPlanRecipeSnapshot> { [recipe.Id] = recipe });
+        var preview = new PreviewShoppingListQueryHandler(reader, CreateCurrentUserAccessService(), new TestReadSnapshot());
+
+        IReadOnlyList<PlannedIngredientModel> items = ResultAssert.Success(await preview.Handle(
+            new PreviewShoppingListQuery(owner.Value, planId.Value, 2, 1), CancellationToken.None));
+
+        Assert.Collection(items,
+            first => Assert.Equal(new PlannedIngredientModel("Oats", 100, "G", Note: null), first),
+            second => Assert.Equal(new PlannedIngredientModel("Milk", 125, "Ml", Note: null), second));
     }
 
     [Fact]

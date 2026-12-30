@@ -49,15 +49,9 @@ public sealed class PreviewShoppingListQueryHandler(
         if (days.Any(day => day.HasUnavailableMeals)) {
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(MealPlanErrors.RecipeUnavailable);
         }
-        MealPlanMealReadModel[] meals = [.. days.SelectMany(day => day.Meals.OrderBy(meal => meal.Id))];
         var ingredients = new ShoppingListIngredientAggregation();
-        if (await ingredients.AddPreviewAsync(meals, reader, owner, cancellationToken) is { } error) {
+        if (await ingredients.AddPreviewAsync(days, reader, owner, cancellationToken) is { } error) {
             return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(error);
-        }
-        foreach (MealPlanProductReadModel product in days.SelectMany(day => day.Products.OrderBy(item => item.Id))) {
-            if (ingredients.AddProduct(product.Product, product.Amount, cancellationToken) is { } productError) {
-                return Result.Failure<IReadOnlyList<PlannedIngredientModel>>(productError);
-            }
         }
         IReadOnlyList<ShoppingListCreationItem> items = ingredients.ToItems();
         if (items.Count == 0) {

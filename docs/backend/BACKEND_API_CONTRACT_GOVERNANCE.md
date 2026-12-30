@@ -149,6 +149,17 @@ The table lists every action using `EnableIdempotency`. The key column applies t
 
 `POST /api/v1/auth/refresh` uses session rotation. Do not rely on a cached response or reuse an old refresh token after an ambiguous result.
 
+`POST /api/v1/meals/repeat-day` checks the selected source revisions and the
+target day's meal list and revisions before copying. To recover a lost response,
+retry with the same `Idempotency-Key` and unchanged request. Replay returns the
+original receipt without extending its 30-second undo window.
+
+For `POST /api/v1/meals/repeat-day/undo`, send the receipt's `undoToken` in the
+request body before `undoUntilUtc`. The server checks the owner, expiry and
+every copy's revision under lock. If any copy is missing, edited or saved to
+favorites, the entire undo fails with HTTP 409. A second undo after success
+also returns 409. This action does not replay the previous response.
+
 `POST /api/v1/auth/email-code/request` reserves one active code per mailbox in the
 same transaction as the outbound email. A repeat during cooldown returns 204
 without sending a second email. A later send replaces the proof.
@@ -230,6 +241,7 @@ Three routes need additional checks when a response is replayed.
 | POST | `/api/v1/meal-plans` | optional | receipt |
 | POST | `/api/v1/meals/planned/products` | optional | cache |
 | POST | `/api/v1/meals/planned` | optional | cache |
+| POST | `/api/v1/meals/repeat-day` | optional | receipt |
 | POST | `/api/v1/meals/{id:guid}/repeat` | optional | receipt |
 | POST | `/api/v1/meals` | optional | receipt |
 | POST | `/api/v1/notifications/test/schedule` | optional | cache |
