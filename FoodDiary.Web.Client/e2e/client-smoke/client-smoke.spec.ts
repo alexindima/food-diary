@@ -764,7 +764,7 @@ test.describe('shared responsive density', () => {
                     await prepareResponsivePageAsync(page, routePath);
                     await page.goto(routePath);
                     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'en');
-                    await expect(page.locator('main h1').first(), routePath).toBeVisible();
+                    await expectAuthenticatedHeadingAsync(page, routePath);
                     await expect(page).toHaveURL(url => url.pathname === routePath);
                     const observation = await page.evaluate(() => {
                         const heading = document.querySelector('main h1');
@@ -1008,9 +1008,20 @@ function observeNetworkAudit(page: Page): {
     };
 }
 
+async function expectAuthenticatedHeadingAsync(page: Page, route: string): Promise<void> {
+    // The catalog first renders a guest heading until the browser restores the session.
+    const scope = route === '/explore' ? page.locator('fd-public-recipe-catalog fd-page-header') : page;
+    const heading = scope.getByRole('heading', { level: 1 }).first();
+    await expect(heading, route).toBeVisible();
+    await expect(heading, route).toHaveAccessibleName(/\S+/u);
+    if (route === '/explore') {
+        await expect(page.locator('fd-public-catalog-intro')).toHaveCount(0);
+    }
+}
+
 async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESSIBILITY_ROUTES)[number]): Promise<void> {
-    await expect(page.locator('body')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', /^(?:en|ru)$/u);
+    await expectAuthenticatedHeadingAsync(page, route);
     if (route === '/dashboard' || route === '/meals') {
         const entry = page.locator(route === '/dashboard' ? 'fd-dashboard-quick-add' : 'fd-meal-list fd-ai-input-action-bar');
         await expect(entry.getByRole('button', { name: 'Manually', exact: true })).toBeVisible();
