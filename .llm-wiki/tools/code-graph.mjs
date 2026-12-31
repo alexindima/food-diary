@@ -556,18 +556,36 @@ function openDatabaseForBuild(databasePath) {
 // category dirties all its SQLite indexes and makes the WAL checkpoint dominate
 // the refresh. Keep exact rows and remove obsolete keys before inserting any
 // replacements: a stable search key can move to a different ordinal.
-function reconcileCatalogRows(scope, rows, keyColumns, select, remove, insert) {
+function reconcileCatalogRows(scope, rows, keyColumns, select, remove, insert, move) {
   const keyOf = row => JSON.stringify(row.slice(0, keyColumns));
   const pending = new Map();
   // Match INSERT OR REPLACE's last-write-wins semantics for duplicate keys.
   for (const row of rows) pending.set(keyOf(row), row);
+  // Generated record keys include the public position. Keep the original
+  // rowid and secondary indexes when only that position changes.
+  const bySearchKey = new Map();
+  if (move) for (const row of pending.values()) {
+    if (row[6] !== null) bySearchKey.set(row[6], row);
+  }
   select.setReturnArrays?.(true);
   for (const result of select.all(scope)) {
     const row = Array.isArray(result) ? result : Object.values(result);
     const key = keyOf(row);
     const next = pending.get(key);
-    if (next && row.every((value, i) => value === next[i])) pending.delete(key);
-    else remove.run(scope, ...row.slice(0, keyColumns));
+    if (next && row.every((value, i) => value === next[i])) {
+      pending.delete(key);
+      continue;
+    }
+    const shifted = bySearchKey.get(row[6]);
+    if (shifted && shifted[1] === row[1] && shifted[2] === row[2] &&
+        shifted[3] === row[3] && shifted[5] === row[5] &&
+        move.run(shifted[0], shifted[4], scope, row[6]).changes === 1) {
+      pending.delete(keyOf(shifted));
+      continue;
+    }
+    // A duplicate or reordered entry may still occupy the target slot.
+    // Fall back to the normal delete/insert path without evicting its row.
+    remove.run(scope, ...row.slice(0, keyColumns));
   }
   for (const row of pending.values()) insert.run(scope, ...row);
 }
@@ -619,6 +637,8 @@ function refreshQueryLayer(database, { byPath }, { frontendOnly = false } = {}) 
   const select = database.prepare(`SELECT record_key, path, source_path, record_kind, source_ordinal, payload_json, search_key
     FROM query_documents WHERE category = ?`);
   const remove = database.prepare('DELETE FROM query_documents WHERE category = ? AND record_key = ? AND path = ?');
+  const move = database.prepare(`UPDATE OR IGNORE query_documents SET record_key = ?, source_ordinal = ?
+    WHERE category = ? AND search_key = ?`);
   const insert = database.prepare(`
     INSERT OR REPLACE INTO query_documents(category, record_key, path, source_path, record_kind, source_ordinal, payload_json, search_key)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -721,7 +741,7 @@ function refreshQueryLayer(database, { byPath }, { frontendOnly = false } = {}) 
       }
       rows.push([String(key), String(record.path), sourcePath, record.kind, record.ordinal, payload, searchKey]);
     }
-    reconcileCatalogRows(category, rows, 2, select, remove, insert);
+    reconcileCatalogRows(category, rows, 2, select, remove, insert, move);
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run(metadataKey, contentHash);
     refreshed += 1;
   }

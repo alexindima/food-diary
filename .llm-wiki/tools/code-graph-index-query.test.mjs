@@ -113,6 +113,28 @@ test('removing and restoring generated JSON invalidates all query and compiled r
     writeFileSync(contracts, JSON.stringify({ consumerEdges: [edge] }));
     refresh(database);
     assert.equal(count(), 1);
+    database.exec(`DROP TRIGGER unchanged_edge;
+      CREATE UNIQUE INDEX fixture_keys ON query_documents(category, record_key, path);
+      CREATE UNIQUE INDEX fixture_search ON query_documents(search_key) WHERE search_key IS NOT NULL;`);
+    const stable = { contract: 'Item', consumerPath: 'Stable.cs' };
+    const replaceEdges = consumerEdges => {
+      writeFileSync(contracts, JSON.stringify({ consumerEdges }));
+      refresh(database);
+      assert.deepEqual(database.prepare('SELECT record_key,source_ordinal,payload_json FROM query_documents ORDER BY source_ordinal')
+        .all().map(row => Object.values(row)), consumerEdges.map((item, i) =>
+          [`consumer:${item.contract}:${item.consumerPath}:${i}`, i, JSON.stringify(item)]));
+    };
+    replaceEdges([edge, edge, stable]);
+    database.exec(`CREATE TABLE fixture_churn(event);
+      CREATE TRIGGER shifted_remove AFTER DELETE ON query_documents WHEN OLD.path='Stable.cs'
+        BEGIN INSERT INTO fixture_churn VALUES('delete'); END;
+      CREATE TRIGGER shifted_insert AFTER INSERT ON query_documents WHEN NEW.path='Stable.cs'
+        BEGIN INSERT INTO fixture_churn VALUES('insert'); END`);
+    replaceEdges([{ ...edge, contract: 'First' }, edge, edge, stable]);
+    replaceEdges([edge, stable, edge]);
+    assert.equal(database.prepare('SELECT COUNT(*) n FROM fixture_churn').get().n, 0,
+      'A shifted document with an unchanged search identity was deleted or inserted');
+    replaceEdges([{ ...stable, isTest: true }, edge, edge]);
     rmSync(contracts);
     refresh(database);
     assert.equal(database.prepare('SELECT COUNT(*) n FROM module_contract_edges').get().n, 0);
