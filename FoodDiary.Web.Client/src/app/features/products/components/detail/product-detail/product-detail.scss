@@ -2,152 +2,70 @@
 
 :host {
     --fd-dialog-header-border: var(--fd-border-strong);
-    --fd-space-dialog-header-margin-bottom: var(--fd-space-md);
     --fd-dialog-body-padding-block: 0;
 }
+
 .product-detail {
     display: grid;
-    gap: var(--fd-space-lg);
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-card-group-gap);
     align-items: start;
 
     &--with-photo {
-        grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+        grid-template-columns: min(32%, 15rem) minmax(0, 1fr);
     }
 
-    > fd-product-detail-summary {
-        min-width: 0;
+    &--with-photo.product-detail--compact {
+        grid-template-columns: min(30%, 7.5rem) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--fd-space-card-section-gap);
     }
 
-    &__footer {
-        border-top: var(--fd-border-strong);
-        padding-top: var(--fd-space-dialog-footer-padding-top);
-        margin-top: var(--fd-space-dialog-footer-margin-top);
+    &__header-row {
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--fd-space-card-inline-gap);
     }
-    &__header-row,
+
     &__title-group {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-inline-gap);
         min-width: 0;
     }
-    &__header-row {
-        justify-content: space-between;
-    }
+
     &__title {
         margin: 0;
         font-size: var(--fd-text-section-title-size);
         line-height: var(--fd-text-section-title-line-height);
         overflow-wrap: anywhere;
     }
-    &__hero-value {
-        font-size: var(--fd-text-title-md-size);
-        color: var(--fd-color-text);
-    }
-    &__macro-summary {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-        gap: var(--fd-space-md);
-        margin: var(--fd-space-sm) 0;
-    }
-    &__macro-summary dt {
-        display: flex;
-        align-items: center;
-        gap: var(--fd-space-xs);
-        color: var(--fd-color-text-muted);
-    }
-    &__macro-summary dd {
-        margin: var(--fd-space-xs) 0 0;
-        font-weight: var(--fd-font-weight-semibold);
-    }
-    &__nutrient-dot {
-        width: var(--fd-space-xs);
-        height: var(--fd-space-xs);
-        border-radius: var(--fd-radius-pill);
-    }
-    &__quality-row {
-        display: flex;
-        align-items: center;
-        gap: var(--fd-space-sm);
-    }
-    &__quality-bar {
-        flex: 1;
-        --fd-progress-height: var(--fd-size-progress-height-md);
-    }
-    &__quality-fill--green {
-        background: var(--fd-bg-quality-good);
-    }
-    &__quality-fill--yellow {
-        background: var(--fd-bg-quality-warning);
-    }
-    &__quality-fill--red {
-        background: var(--fd-bg-quality-danger);
-    }
-    &__metadata {
-        display: grid;
-        gap: var(--fd-space-sm);
-        margin: var(--fd-space-lg) 0 0;
-    }
-    &__metadata > div {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: var(--fd-space-xs);
-    }
-    &__metadata dt {
-        color: var(--fd-color-text-muted);
-    }
-    &__metadata dd {
-        margin: 0;
-        overflow-wrap: anywhere;
-    }
-    &__warning {
-        color: var(--fd-color-text-muted);
-    }
-    &__favorite-btn {
-        --fd-button-host-width: var(--fd-size-control-xs);
-        --fd-button-host-min-width: var(--fd-size-control-xs);
-        --fd-button-width: var(--fd-size-control-xs);
-        --fd-button-min-width: var(--fd-size-control-xs);
-        --fd-button-height: var(--fd-size-control-xs);
-        --fd-button-height-explicit: var(--fd-size-control-xs);
-        --fd-button-padding-x: 0;
-        --fd-button-border-radius: var(--fd-radius-pill);
-        --fd-button-transform-hover: scale(1.05);
-        --fd-button-transform-active: none;
-        --fd-button-disabled-opacity: 0.7;
-        --fd-button-secondary-text-background-default: transparent;
-        --fd-button-secondary-text-background-hover: transparent;
-        --fd-button-secondary-text-background-active: transparent;
-        --fd-button-secondary-text-background-disabled: transparent;
-        --fd-button-secondary-text-border-default: transparent;
-        --fd-button-secondary-text-border-hover: transparent;
-        --fd-button-secondary-text-border-active: transparent;
-        --fd-button-secondary-text-border-disabled: transparent;
-        --fd-button-secondary-text-text-default: var(--fd-color-favorite-muted);
-        --fd-button-secondary-text-text-hover: var(--fd-color-amber-500);
-        --fd-button-secondary-text-text-active: var(--fd-color-amber-500);
-        --fd-button-secondary-text-text-disabled: var(--fd-color-favorite-muted);
-        --fd-button-text-default: var(--fd-color-favorite-muted);
-        --fd-button-text-hover: var(--fd-color-amber-500);
-        --fd-button-text-active: var(--fd-color-amber-500);
-        --fd-button-text-disabled: var(--fd-color-favorite-muted);
-        flex: 0 0 auto;
 
-        &--active {
-            --fd-button-secondary-text-text-default: var(--fd-color-amber-500);
-            --fd-button-secondary-text-text-hover: var(--fd-color-amber-500);
-            --fd-button-secondary-text-text-active: var(--fd-color-amber-500);
-            --fd-button-secondary-text-text-disabled: var(--fd-color-amber-500);
-            --fd-button-text-default: var(--fd-color-amber-500);
-            --fd-button-text-hover: var(--fd-color-amber-500);
-            --fd-button-text-active: var(--fd-color-amber-500);
-            --fd-button-text-disabled: var(--fd-color-amber-500);
-        }
+    &__favorite-btn {
+        --fd-favorite-target-size: var(--fd-size-control-touch);
+    }
+
+    &__header-row > fd-ui-button {
+        --fd-button-host-width: var(--fd-size-control-touch);
+        --fd-button-host-min-width: var(--fd-size-control-touch);
+    }
+
+    &__footer {
+        width: 100%;
+    }
+
+    &__footer--compact {
+        --fd-button-host-width: 100%;
+        --fd-button-width: 100%;
     }
 }
 
-@media #{variables.$media-tablet} {
-    .product-detail--with-photo {
-        grid-template-columns: minmax(0, 1fr);
+@media #{variables.$media-phone} {
+    :host {
+        --fd-space-dialog-padding-lg: var(--fd-space-dialog-padding-sm);
+        --fd-space-dialog-header-padding-bottom: var(--fd-space-card-inline-gap);
+        --fd-space-dialog-header-margin-bottom: var(--fd-space-card-item-gap);
     }
 }

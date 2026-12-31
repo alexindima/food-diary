@@ -288,6 +288,7 @@ export default {
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
+                'src/app/features/products/components/{detail,public-product-gallery}/**/*.scss',
                 'src/app/features/products/{pages,components}/list/**/*.scss',
                 'src/app/features/recipes/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/components/public-{card,gallery,ingredients,nutrition,steps}/**/*.scss',
@@ -323,6 +324,11 @@ export default {
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // Only the product dialog shell can switch to the compact panel padding.
+            files: ['src/app/features/products/components/detail/product-detail/product-detail.scss'],
+            rules: cardSpacing(['--fd-space-dialog-padding-sm'], true),
         },
         {
             // Align the product table header with the favorite and add columns.

@@ -13,12 +13,16 @@ button {
 }
 button:focus-visible {
     outline: var(--fd-border-width-strong) solid var(--fd-color-primary);
-    outline-offset: var(--fd-space-xxs);
+    outline-offset: var(--fd-outline-offset);
 }
 .cover {
     width: 100%;
     height: min(240px, 28dvh);
     cursor: zoom-in;
+}
+:host(.square-cover) .cover {
+    height: auto;
+    aspect-ratio: 1;
 }
 .cover img {
     object-fit: contain;
@@ -33,8 +37,14 @@ img {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, var(--fd-size-control-lg)));
     align-items: start;
-    gap: var(--fd-space-xs);
-    margin-top: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
+    margin-top: var(--fd-space-card-section-gap);
+}
+:host(.square-cover) .thumbnails {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--fd-size-control-touch);
+    overflow-x: auto;
 }
 .thumbnails button {
     aspect-ratio: 1;

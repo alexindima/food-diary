@@ -1,0 +1,16 @@
+:host {
+    display: block;
+}
+
+.product-detail__warning {
+    color: var(--fd-color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+:host(.compact) {
+    margin-top: var(--fd-space-card-group-gap);
+
+    .product-detail__actions {
+        justify-content: center;
+    }
+}

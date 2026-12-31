@@ -19,8 +19,8 @@ describe('ProductDetailActionsComponent', () => {
         });
 
         const buttons = fixture.debugElement.queryAll(By.css('fd-ui-button'));
+        requiredItem(buttons, 0).triggerEventHandler('click');
         requiredItem(buttons, 1).triggerEventHandler('click');
-        requiredItem(buttons, 2).triggerEventHandler('click');
 
         expect(getText(fixture)).toContain('PRODUCT_DETAIL.EDIT_BUTTON');
         expect(getText(fixture)).toContain('PRODUCT_DETAIL.DELETE_BUTTON');
@@ -35,7 +35,7 @@ describe('ProductDetailActionsComponent', () => {
             duplicateCount += 1;
         });
 
-        requiredItem(fixture.debugElement.queryAll(By.css('fd-ui-button')), 1).triggerEventHandler('click');
+        requiredItem(fixture.debugElement.queryAll(By.css('fd-ui-button')), 0).triggerEventHandler('click');
 
         expect(getText(fixture)).toContain('PRODUCT_DETAIL.DUPLICATE_BUTTON');
         expect(duplicateCount).toBe(1);

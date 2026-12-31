@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 
 @Component({
     selector: 'fd-product-detail-actions',
-    imports: [TranslatePipe, FdUiDialogFooterDirective, FdUiButtonComponent],
+    imports: [TranslatePipe, FdUiButtonComponent],
     templateUrl: './product-detail-actions.html',
-    styleUrl: '../product-detail/product-detail.scss',
+    styleUrl: './product-detail-actions.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailActionsComponent {

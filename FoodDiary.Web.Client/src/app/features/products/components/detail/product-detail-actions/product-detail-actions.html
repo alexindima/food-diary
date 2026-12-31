@@ -1,9 +1,7 @@
-<div fdUiDialogFooter class="product-detail__footer fd-stack fd-gap-sm">
+<div class="fd-stack fd-gap-card-item">
     <span class="product-detail__warning fd-ui-body-sm" [hidden]="warningMessage() === null">{{ warningMessage() | translate }}</span>
     <div class="product-detail__actions fd-ui-actions fd-ui-actions--end">
-        <fd-ui-button variant="secondary" fill="outline" icon="restaurant" (click)="addToMeal.emit()">{{
-            'PRODUCT_CARD.ADD_TO_MEAL' | translate
-        }}</fd-ui-button>
+        <ng-content />
         @if (canModify()) {
             <fd-ui-button size="md" variant="secondary" icon="edit" (click)="edit.emit()">
                 {{ 'PRODUCT_DETAIL.EDIT_BUTTON' | translate }}

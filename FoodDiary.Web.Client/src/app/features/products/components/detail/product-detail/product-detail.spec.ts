@@ -155,6 +155,24 @@ describe('ProductDetailComponent summary state', () => {
 });
 
 describe('ProductDetailComponent actions', () => {
+    it.each([true, false])('renders one working add button in the pinned footer when compact is %s', compact => {
+        component['compact'].set(compact);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const add = vi.spyOn(TestBed.inject(QuickMealService), 'addProduct');
+        const footer = requiredItem(Array.from(root.querySelectorAll('.fd-ui-dialog__footer')), 0);
+        expect(root.querySelectorAll('fd-product-detail-actions')).toHaveLength(1);
+        expect(footer.querySelectorAll('fd-product-detail-actions')).toHaveLength(compact ? 0 : 1);
+        const buttons = Array.from(root.querySelectorAll('button')).filter(button =>
+            button.textContent.includes('PRODUCT_CARD.ADD_TO_MEAL'),
+        );
+        expect(buttons).toHaveLength(1);
+        const button = requiredItem(buttons, 0);
+        expect(footer.contains(button)).toBe(true);
+        button.click();
+        expect(add).toHaveBeenCalledExactlyOnceWith(mockProduct);
+    });
+
     it('keeps the product open if its amount cannot be added to the draft', () => {
         const add = vi.spyOn(TestBed.inject(QuickMealService), 'addProduct').mockReturnValue(false);
         component['addToMeal']();

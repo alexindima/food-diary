@@ -1,10 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    type ElementRef,
+    inject,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { type FieldTree, form } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogHeaderDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-header.directive';
 
 import type { NutritionFormModel, NutritionMacroState } from '../../../../../components/shared/nutrition-editor/nutrition-editor';
@@ -19,6 +31,8 @@ import { ProductDetailActionsComponent } from '../product-detail-actions/product
 import { buildProductDetailNutritionViewModel, type ProductDetailMacroBlock } from '../product-detail-lib/product-detail-nutrition.mapper';
 import { ProductDetailSummaryComponent } from '../product-detail-summary/product-detail-summary';
 
+const MIN_SPLIT_WIDTH = 608;
+
 @Component({
     selector: 'fd-product-detail',
     imports: [
@@ -26,6 +40,8 @@ import { ProductDetailSummaryComponent } from '../product-detail-summary/product
         FdUiHintDirective,
         FdUiDialogComponent,
         FdUiDialogHeaderDirective,
+        FdUiDialogFooterDirective,
+        NgTemplateOutlet,
         FdUiButtonComponent,
 
         ProductDetailSummaryComponent,
@@ -40,7 +56,10 @@ import { ProductDetailSummaryComponent } from '../product-detail-summary/product
 export class ProductDetailComponent {
     private readonly productDetailFacade = inject(ProductDetailFacade);
     private readonly quickMeal = inject(QuickMealService);
+    private readonly destroyRef = inject(DestroyRef);
     protected readonly product = inject<Product>(FD_UI_DIALOG_DATA);
+    private readonly layout = viewChild.required<ElementRef<HTMLElement>>('layout');
+    protected readonly compact = signal(false);
 
     protected readonly isFavorite = this.productDetailFacade.isFavorite;
     protected readonly isFavoriteLoading = this.productDetailFacade.isFavoriteLoading;
@@ -74,6 +93,25 @@ export class ProductDetailComponent {
     protected readonly nutritionForm: FieldTree<NutritionFormModel>;
     protected readonly macroBarState: NutritionMacroState;
     public constructor() {
+        // The dialog can be narrower than the viewport. Keep a single instance of each action when moving between slots.
+        afterNextRender({
+            read: () => {
+                if (typeof ResizeObserver === 'undefined') {
+                    return;
+                }
+                const layout = this.layout().nativeElement;
+                this.compact.set(layout.clientWidth < MIN_SPLIT_WIDTH);
+                const observer = new ResizeObserver(([entry]) => {
+                    if (entry !== undefined) {
+                        this.compact.set(entry.contentRect.width < MIN_SPLIT_WIDTH);
+                    }
+                });
+                observer.observe(layout);
+                this.destroyRef.onDestroy(() => {
+                    observer.disconnect();
+                });
+            },
+        });
         this.productDetailFacade.initialize(this.product);
         this.productTypeKey = buildProductTypeTranslationKey(this.product.productType ?? this.product.category ?? null);
         this.baseUnitKey = `GENERAL.UNITS.${this.product.baseUnit}`;

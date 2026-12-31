@@ -11,7 +11,7 @@ import type { ProductDetailMacroBlock } from '../product-detail-lib/product-deta
     selector: 'fd-product-detail-summary',
     imports: [TranslatePipe, FdUiHintDirective, LocalizedNumberPipe],
     templateUrl: './product-detail-summary.html',
-    styleUrl: '../product-detail/product-detail.scss',
+    styleUrl: './product-detail-summary.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailSummaryComponent {

@@ -97,7 +97,9 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
     { directory: 'features/lessons', recursive: true },
+    { directory: 'features/products/components/detail', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/list', recursive: true, checkOffsets: true },
+    { directory: 'features/products/components/public-product-gallery', recursive: true, checkOffsets: true },
     { directory: 'features/products/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/profile/components/account-deletion-offer', recursive: true },
     { directory: 'features/profile/components/privacy-consent-row', recursive: true },
@@ -174,7 +176,9 @@ for (const { directory, recursive, checkOffsets } of [
 for (const feature of [
     'cycle-tracking',
     'fasting',
+    'products/components/detail',
     'products/components/list',
+    'products/components/public-product-gallery',
     'products/pages/list',
     'recipes/components/list',
     'recipes/components/manage',
@@ -192,6 +196,20 @@ for (const feature of [
         }
     });
 }
+
+test('the product dialog can use compact panel padding without leaking it into the shared gallery', async () => {
+    const components = join(app, 'features/products/components');
+    const compact = '--fd-space-dialog-padding-lg: var(--fd-space-dialog-padding-sm);';
+    const rejected = [
+        '--fd-space-dialog-header-margin-bottom: var(--fd-space-md);',
+        'margin-top: var(--fd-space-dialog-footer-margin-top);',
+        'gap: var(--fd-space-page-card-gap);',
+        'padding-inline-end: var(--fd-size-control-touch);',
+        'inset-inline-end: 4px;',
+    ];
+    await checkSpacingCases(join(components, 'detail/product-detail/product-detail.scss'), [compact], rejected);
+    await checkSpacingCases(join(components, 'public-product-gallery/public-product-gallery.scss'), [], [compact, ...rejected]);
+});
 
 test('the product list limits page gaps to peer groups and reserves two touch targets in the catalog header', async () => {
     const products = join(app, 'features/products');

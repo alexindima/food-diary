@@ -1,4 +1,4 @@
-<fd-ui-dialog size="lg">
+<fd-ui-dialog size="lg" [bodyScrollInset]="compact() ? 'edge' : 'default'">
     <header fdUiDialogHeader class="product-detail__header">
         <div class="product-detail__header-row">
             <div class="product-detail__title-group">
@@ -9,7 +9,6 @@
                     fill="text"
                     iconSize="sm"
                     [icon]="favoriteIcon()"
-                    [class.product-detail__favorite-btn--active]="isFavorite()"
                     [class.fd-favorite-button--active]="isFavorite()"
                     [disabled]="isFavoriteLoading()"
                     [fdUiHint]="favoriteAriaLabelKey() | translate"
@@ -29,11 +28,14 @@
         </div>
     </header>
 
-    <div class="product-detail" [class.product-detail--with-photo]="images.length > 0">
+    <div #layout class="product-detail" [class.product-detail--with-photo]="images.length > 0" [class.product-detail--compact]="compact()">
         @if (images.length > 0) {
-            <fd-public-product-gallery [images]="images" [name]="product.name" />
+            <fd-public-product-gallery class="square-cover" [images]="images" [name]="product.name" />
         }
         <fd-product-detail-summary
+            [class.with-photo]="images.length > 0"
+            [class.compact-photo]="compact() && images.length > 0"
+            [class.compact]="compact()"
             [product]="product"
             [calories]="calories"
             [baseUnitKey]="baseUnitKey"
@@ -44,14 +46,32 @@
         />
     </div>
 
-    <fd-product-detail-actions
-        [canModify]="canModify"
-        [canChangeVisibility]="product.isOwnedByCurrentUser"
-        [warningMessage]="warningMessage"
-        [isDuplicateInProgress]="isDuplicateInProgress()"
-        (addToMeal)="addToMeal()"
-        (edit)="onEdit()"
-        (delete)="onDelete()"
-        (duplicate)="onDuplicate()"
-    />
+    <ng-template #add>
+        <fd-ui-button variant="secondary" fill="outline" icon="restaurant" (click)="addToMeal()">{{
+            'PRODUCT_CARD.ADD_TO_MEAL' | translate
+        }}</fd-ui-button>
+    </ng-template>
+    <ng-template #actions>
+        <fd-product-detail-actions
+            [class.compact]="compact()"
+            [canModify]="canModify"
+            [canChangeVisibility]="product.isOwnedByCurrentUser"
+            [warningMessage]="warningMessage"
+            [isDuplicateInProgress]="isDuplicateInProgress()"
+            (edit)="onEdit()"
+            (delete)="onDelete()"
+            (duplicate)="onDuplicate()"
+        >
+            @if (!compact()) {
+                <ng-container [ngTemplateOutlet]="add" />
+            }
+        </fd-product-detail-actions>
+    </ng-template>
+
+    @if (compact()) {
+        <ng-container [ngTemplateOutlet]="actions" />
+    }
+    <div fdUiDialogFooter class="product-detail__footer" [class.product-detail__footer--compact]="compact()">
+        <ng-container [ngTemplateOutlet]="compact() ? add : actions" />
+    </div>
 </fd-ui-dialog>
