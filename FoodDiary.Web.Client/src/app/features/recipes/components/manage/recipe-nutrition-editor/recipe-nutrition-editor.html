@@ -1,7 +1,7 @@
 <fd-ui-card class="recipe-manage__card recipe-manage__card--facts">
     <div class="fd-stack fd-gap-card-content">
-        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xxs">
-            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-card-inline">
+            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
                 <fd-ui-icon name="bar_chart" />
                 {{ 'RECIPE_MANAGE.NUTRITION_GROUP_TITLE' | translate }}
             </h2>
@@ -41,7 +41,7 @@
                 [showManualHint]="true"
                 [warning]="nutritionWarning()"
             >
-                <div nutrition-before class="manual-scale fd-stack fd-gap-xs">
+                <div nutrition-before class="manual-scale fd-stack fd-gap-card-item">
                     <span class="fd-ui-body-sm">{{ 'RECIPE_MANAGE.NUTRITION_VIEW.MANUAL_INPUT' | translate }}</span>
                     <fd-ui-segmented-toggle
                         appearance="soft"

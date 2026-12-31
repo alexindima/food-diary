@@ -22,6 +22,7 @@
     }
 
     &__form {
+        container: recipe-editor / inline-size;
         padding: 0;
     }
 
@@ -34,7 +35,7 @@
         margin: 0;
         padding: 0;
         border: 0;
-        grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--fd-space-page-card-gap);
         align-items: start;
     }
@@ -43,9 +44,16 @@
         min-width: 0;
         gap: var(--fd-space-page-card-gap);
     }
-    .secondary {
-        position: sticky;
-        top: var(--fd-space-md);
+
+    // The navigation rail can take space away as the viewport gets wider.
+    @container recipe-editor (width > 800px) {
+        &__grid {
+            grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
+        }
+        .secondary {
+            position: sticky;
+            top: var(--fd-space-page-card-gap);
+        }
     }
     .phone-tabs,
     .phone-footer {
@@ -67,20 +75,14 @@
         }
         .phone-tabs {
             display: block;
-            --fd-segmented-toggle-padding-inline: var(--fd-space-xxs);
+            --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
         }
         .phone-footer {
             display: flex;
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
             > :first-child {
                 margin-inline-end: auto;
             }
-        }
-        &__grid {
-            grid-template-columns: minmax(0, 1fr);
-        }
-        .secondary {
-            position: static;
         }
         [data-section='main'] .editor-steps,
         [data-section='steps'] .secondary,
@@ -99,7 +101,9 @@
 }
 .recipe-manage__import-card > summary {
     list-style: none;
-    padding: var(--fd-space-md);
+    box-sizing: border-box;
+    min-block-size: var(--fd-size-control-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border-radius: inherit;
     color: var(--fd-color-primary-600);
     cursor: pointer;
@@ -117,15 +121,9 @@
     transform: rotate(180deg);
 }
 .recipe-manage__import {
-    padding: 0 var(--fd-space-md) var(--fd-space-md);
+    padding: 0 var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
 }
 .recipe-manage__import-card > summary:focus-visible {
     outline: var(--fd-outline-focus);
     outline-offset: var(--fd-outline-offset);
-}
-
-.recipe-manage__grid,
-.recipe-manage__column,
-.recipe-manage__sticky-stack {
-    gap: var(--fd-space-page-card-gap);
 }

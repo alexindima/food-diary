@@ -1,5 +1,5 @@
 <fd-ui-card class="composition" [class.inactive]="section() !== 'ingredients'">
-    <div class="head fd-row fd-gap-xs">
+    <div class="head fd-row fd-gap-card-item">
         <fd-ui-icon name="restaurant" size="sm" />
         <h2 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.INGREDIENTS' | translate }}</h2>
         <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!hasIngredients() || energy() === null"
@@ -27,12 +27,12 @@
         }
     </div>
     @if (!hasIngredients()) {
-        <div class="first-ingredient fd-row fd-gap-sm">
+        <div class="first-ingredient fd-row fd-gap-card-section">
             <img src="assets/images/recipes/plate-avocado.svg" width="64" height="64" alt="" />
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'RECIPE_MANAGE.EDITOR.START_COMPOSITION' | translate }}</span>
         </div>
     }
-    <div class="add-actions fd-row fd-wrap fd-gap-xs" [class.is-empty]="!hasIngredients()">
+    <div class="add-actions fd-row fd-wrap fd-gap-card-item" [class.is-empty]="!hasIngredients()">
         <fd-ui-button
             type="button"
             icon="add"
@@ -47,7 +47,7 @@
     </div>
 </fd-ui-card>
 <fd-ui-card class="instructions" [class.inactive]="section() !== 'steps'">
-    <div class="head fd-row fd-gap-xs">
+    <div class="head fd-row fd-gap-card-item">
         <fd-ui-icon name="menu_book" size="sm" />
         <h2 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.EDITOR.COOKING' | translate }}</h2>
         <fd-ui-button type="button" icon="add" variant="primary" fill="text" (click)="onAddStep()">{{
@@ -56,7 +56,7 @@
     </div>
     <div
         #dragBoundary
-        class="recipe-steps-list__steps fd-stack fd-gap-sm"
+        class="recipe-steps-list__steps fd-stack fd-gap-card-section"
         cdkDropList
         [cdkDropListData]="steps()"
         (cdkDropListDropped)="onStepDrop($event)"

@@ -19,7 +19,7 @@
             @if (row.selected) {
                 <button
                     type="button"
-                    class="linked-name fd-row fd-gap-xs fd-ui-action-text"
+                    class="linked-name fd-row fd-gap-card-item fd-ui-action-text"
                     [fdUiHint]="'RECIPE_MANAGE.REPLACE_INGREDIENT' | translate"
                     (click)="onProductSelectClick(row.index, row.itemType)"
                 >
@@ -58,7 +58,7 @@
             }
         </div>
 
-        <div class="recipe-ingredient__amount fd-row fd-align-start fd-gap-sm">
+        <div class="recipe-ingredient__amount fd-row fd-align-start fd-gap-card-section">
             @if (row.itemType === 'Text') {
                 <fd-ui-input
                     size="md"

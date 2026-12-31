@@ -1,4 +1,4 @@
-<div class="fd-stack fd-gap-md" [attr.aria-busy]="facade.busy()">
+<div class="fd-stack fd-gap-card-group" [attr.aria-busy]="facade.busy()">
     <fd-recipe-video-input
         [enabled]="videoMode()"
         [busy]="facade.busy()"
@@ -14,7 +14,7 @@
         (checkedChange)="setClipboardEnabled($event)"
     />
     @if (clipboard.suggestion()) {
-        <div class="fd-ui-notice-surface fd-stack fd-gap-sm" role="status">
+        <div class="fd-ui-notice-surface fd-stack fd-gap-card-section" role="status">
             <p class="fd-ui-body-sm">{{ 'RECIPE_MANAGE.IMPORT.CLIPBOARD_FOUND' | translate }}</p>
             <div class="fd-ui-actions">
                 <fd-ui-button
@@ -60,7 +60,7 @@
         <fd-ui-inline-alert severity="danger" role="alert" [message]="facade.errorKey() | translate" />
     }
     @if (reviewKeys().length > 0) {
-        <div class="fd-ui-notice-surface fd-stack fd-gap-sm" role="status">
+        <div class="fd-ui-notice-surface fd-stack fd-gap-card-section" role="status">
             @for (key of reviewKeys(); track key) {
                 <p class="fd-ui-body-sm">{{ key | translate }}</p>
             }

@@ -59,7 +59,7 @@ p {
 dt::before {
     content: '';
     flex-shrink: 0;
-    width: var(--fd-space-sm);
+    width: var(--fd-size-status-dot);
     aspect-ratio: 1;
     border-radius: var(--fd-radius-xs);
     background: var(--nutrient-color);
@@ -89,7 +89,7 @@ dd {
 
 @container (max-width: 18rem) {
     .nutrition-summary {
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     .nutrition-summary__center strong {

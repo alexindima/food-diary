@@ -11,7 +11,7 @@
     />
     <div aria-live="polite" aria-atomic="true">
         @if (breakdown(); as data) {
-            <div class="nutrition-summary fd-row fd-align-center fd-justify-between fd-gap-md">
+            <div class="nutrition-summary fd-row fd-align-center fd-justify-between fd-gap-card-group">
                 <div
                     class="nutrition-summary__ring"
                     [class.nutrition-summary__ring--empty]="data.ring.empty"
@@ -24,10 +24,13 @@
                         <span class="fd-ui-caption fd-ui-text-muted">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
                     </div>
                 </div>
-                <dl class="nutrition-summary__legend fd-stack fd-gap-sm">
+                <dl class="nutrition-summary__legend fd-stack fd-gap-card-section">
                     @for (row of data.rows; track row.key) {
-                        <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
-                            <dt class="fd-ui-body-sm fd-ui-text-muted fd-row fd-align-center fd-gap-xs" [attr.data-nutrient]="row.key">
+                        <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
+                            <dt
+                                class="fd-ui-body-sm fd-ui-text-muted fd-row fd-align-center fd-gap-card-item"
+                                [attr.data-nutrient]="row.key"
+                            >
                                 {{ `NUTRITION_EDITOR.FIELD_LABELS.${row.key}` | translate }}
                             </dt>
                             <dd class="fd-ui-body-sm">

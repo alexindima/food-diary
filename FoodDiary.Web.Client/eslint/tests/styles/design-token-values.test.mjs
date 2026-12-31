@@ -112,8 +112,10 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
     { directory: 'features/recipes/components/list', recursive: true, checkOffsets: true },
+    { directory: 'features/recipes/components/manage', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/components/public-card', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/pages/list', recursive: true, checkOffsets: true },
+    { directory: 'features/recipes/pages/manage', recursive: true, checkOffsets: true },
     { directory: 'features/shopping-lists', recursive: true },
     { directory: 'features/statistics', recursive: true },
     { directory: 'features/waist-history', recursive: true },
@@ -171,7 +173,9 @@ for (const feature of [
     'cycle-tracking',
     'fasting',
     'recipes/components/list',
+    'recipes/components/manage',
     'recipes/pages/list',
+    'recipes/pages/manage',
     'recipes/components/public-card',
     'recipes/pages/public-catalog',
 ]) {
@@ -213,6 +217,33 @@ test('the recipe library keeps the page gap on grids and reserves the favorite b
         await checkSpacingCases(file, [], [outer, favorite, ...rejected]);
     }
     assert.match(await readFile(join(recipes, 'pages/list/recipe-list.html'), 'utf8'), /\bfd-compact-cards\b/);
+});
+
+test('recipe creation and editing share compact cards and reserve the page gap for stacks of peer cards', async () => {
+    const editor = join(app, 'features/recipes/components/manage');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const card = 'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);';
+    const rejected = [
+        'padding: var(--fd-space-md);',
+        'padding: 0 12px;',
+        'gap: var(--editor-gap);',
+        'inset-block-start: var(--fd-space-md);',
+        '--fd-segmented-toggle-padding-inline: var(--fd-space-xxs);',
+    ];
+    const stacks = ['recipe-manage', 'recipe-review', 'recipe-steps-list'].map(name => join(name, name + '.scss'));
+    for (const file of await readdir(editor, { recursive: true })) {
+        if (!file.endsWith('.scss')) {
+            continue;
+        }
+        if (stacks.includes(file)) {
+            await checkSpacingCases(join(editor, file), [outer, card], rejected);
+        } else {
+            await checkSpacingCases(join(editor, file), [card], [outer, ...rejected]);
+        }
+    }
+    const template = await readFile(join(editor, 'recipe-manage/recipe-manage.html'), 'utf8');
+    const classes = [...template.matchAll(/\bclass="([^"]+)"/g)].map(match => match[1].split(/\s+/));
+    assert.ok(classes.some(names => names.includes('recipe-manage') && names.includes('fd-compact-cards')));
 });
 
 test('the recipe catalog separates page, card, action and guest spacing', async () => {

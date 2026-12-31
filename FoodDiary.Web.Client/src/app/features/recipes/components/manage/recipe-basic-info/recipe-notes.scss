@@ -19,7 +19,7 @@ details[open] .arrow {
     transform: rotate(180deg);
 }
 .access {
-    margin-block-start: var(--fd-space-sm);
+    margin-block-start: var(--fd-space-card-section-gap);
     justify-content: center;
     color: var(--fd-color-text-muted);
 }
@@ -27,6 +27,6 @@ details[open] .arrow {
     color: inherit;
 }
 .recipe-basic-info__basic-grid {
-    margin-top: var(--fd-space-md);
+    margin-top: var(--fd-space-card-group-gap);
     grid-template-columns: minmax(0, 1fr);
 }

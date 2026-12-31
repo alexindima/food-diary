@@ -24,7 +24,7 @@ fd-ui-select {
 @container (width < 34rem) {
     .intro__form {
         grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
     .category {
         grid-column: 1/-1;

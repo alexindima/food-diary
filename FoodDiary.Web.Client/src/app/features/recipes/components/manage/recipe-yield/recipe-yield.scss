@@ -17,7 +17,7 @@ fd-ui-icon {
 .amounts {
     grid-template-columns: minmax(12rem, 1fr) minmax(13.5rem, 1.2fr);
     align-items: start;
-    margin-block: var(--fd-space-md) var(--fd-space-sm);
+    margin-block: var(--fd-space-card-group-gap) var(--fd-space-card-section-gap);
 }
 .counter,
 fd-ui-input {

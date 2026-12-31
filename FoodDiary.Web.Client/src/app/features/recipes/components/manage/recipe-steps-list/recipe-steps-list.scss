@@ -13,10 +13,10 @@
     }
 }
 .add-actions {
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
 }
 .first-ingredient {
-    padding-block: var(--fd-space-xs);
+    padding-block: var(--fd-space-card-item-gap);
     img {
         flex-shrink: 0;
     }

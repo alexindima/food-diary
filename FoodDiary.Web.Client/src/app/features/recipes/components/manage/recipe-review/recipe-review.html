@@ -1,10 +1,10 @@
 @let data = recipe();
 <fd-ui-card>
-    <div class="fd-row fd-gap-md">
+    <div class="fd-row fd-gap-card-group">
         @if (photos()[0]; as cover) {
             <img class="cover" [src]="cover" [alt]="data.name" />
         }
-        <div class="intro fd-stack fd-gap-xxs">
+        <div class="intro fd-stack fd-gap-card-inline">
             <h2 class="fd-ui-card-title">{{ data.name }}</h2>
             <p class="fd-ui-body-sm">
                 {{ 'RECIPE_MANAGE.SERVINGS' | translate }} · {{ data.servings }}
@@ -38,7 +38,7 @@
         />
     </div>
     @for (row of ingredients(); track row.item) {
-        <div class="line fd-row fd-gap-sm fd-justify-between">
+        <div class="line fd-row fd-gap-card-section fd-justify-between">
             <span>{{ row.item.foodName }}</span>
             <b>{{ row.item.amountText ?? (row.item.amount | localizedNumber: locale() : 0 : 3) }} {{ row.unit | translate }}</b>
         </div>

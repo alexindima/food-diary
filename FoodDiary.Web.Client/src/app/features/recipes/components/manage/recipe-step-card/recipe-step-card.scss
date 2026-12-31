@@ -3,7 +3,7 @@
     min-width: 0;
 }
 .recipe-step-card {
-    padding-block: var(--fd-space-xs);
+    padding-block: var(--fd-space-card-item-gap);
     overflow-wrap: anywhere;
     &__header-left {
         flex: 1;
@@ -21,15 +21,15 @@
         color: var(--fd-color-text-muted);
     }
     &__tags:not(:empty) {
-        margin-top: var(--fd-space-xs);
+        margin-top: var(--fd-space-card-item-gap);
     }
     &__content {
-        margin-top: var(--fd-space-xs);
+        margin-top: var(--fd-space-card-item-gap);
     }
 }
 .step-tag {
     background: var(--fd-bg-surface-muted);
-    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-sm);
     color: var(--fd-color-text-muted);
 }
@@ -64,7 +64,7 @@
 .recipe-step-card:not(.is-expanded) {
     display: grid;
     grid-template-columns: 1.75rem minmax(0, 1fr) auto;
-    column-gap: var(--fd-space-xs);
+    column-gap: var(--fd-space-card-item-gap);
     align-items: center;
     .recipe-step-card__header,
     .recipe-step-card__header-left {
@@ -81,7 +81,7 @@
     .photo-count {
         grid-column: 2;
         grid-row: 3;
-        margin-top: var(--fd-space-xxs);
+        margin-top: var(--fd-space-card-inline-gap);
     }
     .recipe-step-card__tags {
         grid-column: 2/-1;

@@ -21,10 +21,10 @@ p {
 }
 .line,
 .description {
-    padding-block: var(--fd-space-sm);
+    padding-block: var(--fd-space-card-section-gap);
     border-top: var(--fd-border-muted);
     white-space: pre-line;
 }
 .description {
-    margin-top: var(--fd-space-sm);
+    margin-top: var(--fd-space-card-section-gap);
 }

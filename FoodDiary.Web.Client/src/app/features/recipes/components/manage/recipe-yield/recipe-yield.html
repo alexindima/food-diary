@@ -1,7 +1,7 @@
 @let tree = form();
 <fd-ui-card>
-    <div class="fd-row fd-wrap fd-gap-xs fd-justify-between">
-        <h2 class="fd-row fd-gap-xs fd-ui-card-title">
+    <div class="fd-row fd-wrap fd-gap-card-item fd-justify-between">
+        <h2 class="fd-row fd-gap-card-item fd-ui-card-title">
             <fd-ui-icon name="scale" size="sm" />{{ 'RECIPE_MANAGE.EDITOR.YIELD' | translate }}
         </h2>
         @if (perServing(); as grams) {
@@ -11,8 +11,8 @@
             >
         }
     </div>
-    <div class="amounts fd-grid fd-gap-sm">
-        <div class="counter fd-row fd-gap-xxs fd-align-start">
+    <div class="amounts fd-grid fd-gap-card-section">
+        <div class="counter fd-row fd-gap-card-inline fd-align-start">
             <fd-ui-button
                 type="button"
                 variant="secondary"

@@ -1,4 +1,4 @@
-<div class="recipe-manage fd-stack" fdPageContainer [fdUiPreventUnload]="recipeSignalForm().dirty()">
+<div class="recipe-manage fd-stack fd-compact-cards" fdPageContainer [fdUiPreventUnload]="recipeSignalForm().dirty()">
     <fd-page-header
         class="recipe-manage__header"
         [attr.inert]="isFormLocked() ? '' : null"
@@ -7,7 +7,7 @@
         [backAriaLabel]="'PRODUCT_MANAGE.CANCEL_BUTTON' | translate"
         (back)="onCancelAsync()"
     >
-        <div class="desktop-actions fd-row fd-gap-sm" data-tour-id="recipe-manage-actions">
+        <div class="desktop-actions fd-row fd-gap-page-header-actions" data-tour-id="recipe-manage-actions">
             <fd-ui-button
                 type="button"
                 variant="secondary"
@@ -55,7 +55,7 @@
         <form
             #manageForm
             method="post"
-            class="recipe-manage__form fd-stack fd-gap-lg"
+            class="recipe-manage__form fd-stack fd-gap-page-card"
             [formRoot]="recipeSignalForm"
             [attr.aria-busy]="isFormLocked() || anyPhotosUploading()"
             (submit)="onFormSubmit($event)"
@@ -99,19 +99,17 @@
 
                         @if (isImportPanelVisible()) {
                             <details class="recipe-manage__import-card">
-                                <summary class="fd-row fd-gap-sm fd-ui-action-text">
+                                <summary class="fd-row fd-gap-card-section fd-ui-action-text">
                                     <fd-ui-icon name="description" />
                                     {{ 'RECIPE_MANAGE.IMPORT.TITLE' | translate }}
                                     <fd-ui-icon name="expand_more" class="chevron" />
                                 </summary>
-                                <div class="recipe-manage__import fd-stack fd-gap-md">
-                                    <div class="recipe-manage__import-header fd-stack fd-gap-xxs">
-                                        <p class="recipe-manage__import-subtitle fd-ui-body-sm">
-                                            {{ 'RECIPE_MANAGE.IMPORT.SUBTITLE' | translate }}
-                                        </p>
-                                    </div>
+                                <div class="recipe-manage__import fd-stack fd-gap-card-content">
+                                    <p class="recipe-manage__import-subtitle fd-ui-body-sm">
+                                        {{ 'RECIPE_MANAGE.IMPORT.SUBTITLE' | translate }}
+                                    </p>
 
-                                    <div class="recipe-manage__import-grid fd-grid fd-gap-md">
+                                    <div class="recipe-manage__import-grid fd-grid fd-gap-card-group">
                                         <fd-ui-input
                                             size="lg"
                                             [value]="importUrl()"

@@ -1,7 +1,7 @@
 @let recipeForm = form(); @let errors = fieldErrors();
 <fd-ui-card class="recipe-basic-info__card">
-    <div class="fd-stack fd-gap-md">
-        <div class="intro__heading fd-row fd-gap-xs">
+    <div class="fd-stack fd-gap-card-group">
+        <div class="intro__heading fd-row fd-gap-card-item">
             <fd-ui-icon name="restaurant_menu" size="sm" />
             <h2 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.EDITOR.MAIN' | translate }}</h2>
             <span class="photo-count fd-ui-body-sm fd-ui-text-muted" aria-live="polite" aria-atomic="true">{{
@@ -20,7 +20,7 @@
                 (uploadingChange)="photosUploading.emit($event)"
             />
         }
-        <div class="intro__form fd-grid fd-gap-md">
+        <div class="intro__form fd-grid fd-gap-card-group">
             <fd-ui-input
                 class="name"
                 [formField]="recipeForm.name"

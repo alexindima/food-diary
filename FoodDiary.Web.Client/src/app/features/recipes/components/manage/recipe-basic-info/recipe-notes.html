@@ -1,11 +1,11 @@
 @let recipeForm = form(); @let errors = fieldErrors();
 <fd-ui-card>
     <details class="recipe-basic-info__additional">
-        <summary class="fd-row fd-gap-xs fd-ui-action-text">
+        <summary class="fd-row fd-gap-card-item fd-ui-action-text">
             <fd-ui-icon name="edit_note" size="sm" />{{ 'RECIPE_MANAGE.EDITOR.MORE_INFO' | translate
             }}<fd-ui-icon class="arrow" name="expand_more" size="sm" />
         </summary>
-        <div class="recipe-basic-info__basic-grid fd-grid fd-gap-md">
+        <div class="recipe-basic-info__basic-grid fd-grid fd-gap-card-group">
             <fd-ui-textarea
                 class="recipe-basic-info__description"
                 [formField]="recipeForm.description"
@@ -24,7 +24,7 @@
                     { value: 'en', label: 'RECIPE_LANGUAGE.EN' | translate },
                 ]"
             />
-            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-xs" [hidden]="privateOnly()">
+            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-card-item" [hidden]="privateOnly()">
                 <fd-ui-select
                     size="lg"
                     [formField]="recipeForm.visibility"
@@ -33,7 +33,7 @@
                     [error]="errors.visibility"
                 />
             </div>
-            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-xs">
+            <div class="recipe-basic-info__field recipe-basic-info__field--full fd-stack fd-gap-card-item">
                 <fd-ui-textarea
                     [formField]="recipeForm.comment"
                     [label]="'RECIPE_MANAGE.COMMENT' | translate"
@@ -46,7 +46,7 @@
         </div>
     </details>
 </fd-ui-card>
-<div class="access fd-row fd-gap-xs fd-ui-caption">
+<div class="access fd-row fd-gap-card-item fd-ui-caption">
     <fd-ui-icon size="sm" [name]="recipeForm.visibility().value() === 'Public' ? 'public' : 'lock'" />
     {{ 'RECIPE_MANAGE.VISIBILITY' | translate }} · {{ selectedVisibility() }}
 </div>

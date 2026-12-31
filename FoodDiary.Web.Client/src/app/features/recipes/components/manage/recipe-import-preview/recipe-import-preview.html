@@ -1,18 +1,18 @@
 <fd-ui-dialog [title]="'RECIPE_MANAGE.IMPORT.PREVIEW_TITLE' | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
-    <div class="recipe-import-preview fd-stack fd-gap-md">
+    <div class="recipe-import-preview fd-stack fd-gap-card-content">
         @if (data.replacesSteps) {
             <fd-ui-inline-alert severity="warning" [message]="'RECIPE_MANAGE.IMPORT.REPLACES_STEPS' | translate" />
         }
-        <div class="fd-stack fd-gap-xxs">
+        <div class="fd-stack fd-gap-card-inline">
             <h3 class="fd-ui-section-title">{{ data.draft.name }}</h3>
             <p class="fd-ui-body-sm" [hidden]="!data.draft.description">{{ data.draft.description }}</p>
         </div>
-        <section class="fd-stack fd-gap-xs" [hidden]="ingredients().length === 0">
+        <section class="fd-stack fd-gap-card-item" [hidden]="ingredients().length === 0">
             <h4 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.INGREDIENTS' | translate }}</h4>
             <span class="fd-ui-caption" [hidden]="!data.keepsIngredients">{{ 'RECIPE_MANAGE.IMPORT.KEEPS_INGREDIENTS' | translate }}</span>
             <span class="fd-ui-caption" [hidden]="!hasText()">{{ 'RECIPE_MANAGE.IMPORT.TEXT_INGREDIENTS_HINT' | translate }}</span>
             @for (row of ingredients(); track row.item) {
-                <div class="recipe-import-preview__row fd-row fd-gap-sm">
+                <div class="recipe-import-preview__row fd-row fd-gap-card-section">
                     <span class="recipe-import-preview__name">{{ row.item.foodName }}</span>
                     <strong class="fd-ui-body-sm">
                         {{ row.item.amountText ?? (row.item.amount | localizedNumber: language() : 0 : 20) }}
@@ -36,7 +36,7 @@
         </section>
         <section [hidden]="instructions().length === 0">
             <h4 class="fd-ui-card-title">{{ 'RECIPE_MANAGE.STEPS_SECTION_TITLE' | translate }}</h4>
-            <ol class="fd-stack fd-gap-xs">
+            <ol class="fd-stack fd-gap-card-item">
                 @for (step of instructions(); track step) {
                     <li>{{ step.description }}</li>
                 }
