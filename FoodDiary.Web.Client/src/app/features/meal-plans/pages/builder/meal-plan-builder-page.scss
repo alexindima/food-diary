@@ -6,7 +6,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     container-type: inline-size;
 
-    @container (max-width: 30rem) {
+    @container (width < 25rem) {
         > fd-ui-input,
         > fd-ui-button {
             grid-column: 1 / -1;

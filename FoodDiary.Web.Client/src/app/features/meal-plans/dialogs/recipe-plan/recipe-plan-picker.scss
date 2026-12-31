@@ -1,6 +1,7 @@
 :host {
     display: grid;
-    gap: var(--fd-space-sm);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-card-item-gap);
     min-width: 0;
     container-type: inline-size;
 }
@@ -26,20 +27,20 @@
 
 .taken::before {
     vertical-align: middle;
-    margin-inline-end: var(--fd-space-xxs);
+    margin-inline-end: var(--fd-space-card-inline-gap);
 }
 
 .dates {
-    margin-block-start: var(--fd-space-xxs);
+    margin-block-start: var(--fd-space-card-tight-gap);
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
 }
 
 .date {
     position: relative;
     place-content: center;
     min-height: var(--fd-size-control-xl);
-    padding: var(--fd-space-xxs) 0;
+    padding: var(--fd-space-card-tight-gap) 0;
     border: 0;
     border-radius: var(--fd-radius-lg);
     background: var(--fd-bg-surface-muted);
@@ -79,25 +80,25 @@
 
     fd-ui-icon {
         position: absolute;
-        right: var(--fd-space-xxs);
-        top: var(--fd-space-xxs);
+        inset-inline-end: var(--fd-space-card-tight-gap);
+        inset-block-start: var(--fd-space-card-tight-gap);
         font-size: var(--fd-text-caption-size);
     }
 
     &.occupied::after {
         position: absolute;
-        right: var(--fd-space-xxs);
-        bottom: var(--fd-space-xxs);
+        inset-inline-end: var(--fd-space-card-inline-gap);
+        inset-block-end: var(--fd-space-card-inline-gap);
     }
 }
 
 .pager {
-    margin-block-start: var(--fd-space-xxs);
+    margin-block-start: var(--fd-space-card-tight-gap);
 }
 
 .meals {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: var(--fd-space-xxs);
+    padding: var(--fd-space-card-tight-gap);
     background: var(--fd-bg-surface-muted);
     border-radius: var(--fd-radius-lg);
 
@@ -108,7 +109,7 @@
         --fd-button-secondary-text-default: var(--fd-color-text-muted);
         --fd-button-text-hover: var(--fd-color-primary-700);
         --fd-button-text-active: var(--fd-color-primary-700);
-        --fd-button-padding-x: var(--fd-space-micro);
+        --fd-button-padding-x: var(--fd-space-card-tight-gap);
         --fd-button-font-size: var(--fd-text-body-xs-size);
         --fd-button-font-weight: var(--fd-text-label-weight);
         --fd-button-shadow-default: var(--fd-shadow-none);
@@ -127,30 +128,46 @@
     }
 }
 
-@container (max-width: 29rem) {
-    .dates {
-        gap: var(--fd-space-xxs);
+@container (max-width: 32rem) {
+    .week-heading {
+        gap: 0;
     }
 
+    .week-label {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
+    .dates {
+        gap: var(--fd-space-card-tight-gap);
+    }
+
+    .date {
+        min-height: var(--fd-size-control-touch);
+    }
+
+    .meals fd-ui-button {
+        --fd-button-height: var(--fd-size-control-touch);
+    }
+}
+
+@container (max-width: 29rem) {
     .date {
         font-size: var(--fd-text-helper-size);
 
         fd-ui-icon {
-            top: 0;
-            right: var(--fd-space-micro);
             font-size: var(--fd-size-status-dot);
         }
 
         &.occupied::after {
             width: var(--fd-size-progress-height-sm);
             height: var(--fd-size-progress-height-sm);
-            bottom: var(--fd-space-micro);
-            right: calc(50% - var(--fd-space-micro));
+            inset-block-end: var(--fd-space-card-tight-gap);
+            inset-inline: 0;
+            margin-inline: auto;
         }
     }
 
     .meals fd-ui-button {
-        --fd-button-height: var(--fd-size-control-lg);
         --fd-button-font-size: var(--fd-text-helper-size);
     }
 
@@ -160,12 +177,22 @@
     }
 }
 
-@container (max-width: 19rem) {
-    .undated .date {
-        min-height: var(--fd-size-control-touch);
+@container (19rem < width <= 24rem) {
+    // Leave the repeated day label clear by placing the check beside the number.
+    .undated .date fd-ui-icon {
+        inset-block-start: auto;
+        inset-block-end: var(--fd-space-card-item-gap);
+    }
+}
 
-        span {
-            display: none;
-        }
+@container (max-width: 19rem) {
+    fd-ui-select {
+        --fd-space-control-affix-padding-x: var(--fd-size-control-sm);
+        --fd-space-control-prefix-inset-inline: var(--fd-space-card-item-gap);
+        --fd-space-control-suffix-inset-inline: var(--fd-space-card-item-gap);
+    }
+
+    .undated .date span {
+        display: none;
     }
 }

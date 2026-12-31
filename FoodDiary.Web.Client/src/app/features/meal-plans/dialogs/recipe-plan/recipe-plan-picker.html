@@ -1,5 +1,5 @@
 @if (vm.planId() === null) {
-    <div class="plan-name fd-row fd-gap-xs">
+    <div class="plan-name fd-row fd-gap-card-inline">
         <fd-ui-input
             prefixIcon="edit"
             prefixIconColor="var(--fd-color-primary-600)"
@@ -37,8 +37,8 @@
 @let page = week();
 <div role="status" [hidden]="!vm.readOnlyPlan()">{{ 'MEAL_PLANS.RECIPE_STATUS.INCOMPLETE_PLAN' | translate }}</div>
 <div class="calendar" [hidden]="vm.readOnlyPlan()">
-    <div class="fd-row fd-gap-xs fd-justify-between fd-wrap">
-        <div class="fd-row fd-gap-sm fd-wrap">
+    <div class="week-heading fd-row fd-gap-card-inline fd-justify-between fd-wrap">
+        <div class="week-label fd-row fd-gap-card-item fd-wrap">
             <strong>{{ page.heading }}</strong>
             <span class="taken fd-ui-caption fd-ui-text-muted" [hidden]="!page.hasOccupied">{{
                 'MEAL_PLANS.RECIPE.OCCUPIED' | translate
@@ -51,7 +51,7 @@
         @for (day of page.dates; track day.number) {
             <button
                 type="button"
-                class="date fd-grid fd-gap-micro"
+                class="date fd-grid fd-gap-card-tight"
                 [attr.aria-label]="day.label"
                 [attr.aria-pressed]="day.selected"
                 [class.occupied]="day.occupied"
@@ -66,7 +66,7 @@
         }
     </div>
     @if (page.more) {
-        <div class="pager fd-center fd-gap-xs fd-ui-caption fd-ui-text-muted">
+        <div class="pager fd-center fd-gap-card-inline fd-ui-caption fd-ui-text-muted">
             <fd-ui-button
                 size="sm"
                 icon="chevron_left"
@@ -93,7 +93,12 @@
         </div>
     }
 </div>
-<div class="meals fd-grid fd-gap-micro" role="group" [hidden]="vm.readOnlyPlan()" [attr.aria-label]="'MEAL_PLANS.RECIPE.MEAL' | translate">
+<div
+    class="meals fd-grid fd-gap-card-inline"
+    role="group"
+    [hidden]="vm.readOnlyPlan()"
+    [attr.aria-label]="'MEAL_PLANS.RECIPE.MEAL' | translate"
+>
     @for (meal of meals; track meal.type) {
         <fd-ui-button
             variant="secondary"
@@ -103,7 +108,7 @@
             [class.active]="vm.mealType() === meal.type"
             (click)="vm.selectMeal(meal.type)"
         >
-            <span class="meal fd-center fd-gap-xxs"> <fd-ui-icon size="sm" [name]="meal.icon" />{{ meal.label | translate }} </span>
+            <span class="meal fd-center fd-gap-card-tight"> <fd-ui-icon size="sm" [name]="meal.icon" />{{ meal.label | translate }} </span>
         </fd-ui-button>
     }
 </div>

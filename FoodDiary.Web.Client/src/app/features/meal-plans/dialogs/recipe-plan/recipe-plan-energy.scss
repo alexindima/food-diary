@@ -1,6 +1,6 @@
 :host {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     container-type: inline-size;
     --gain: var(--fd-color-primary-600);
     --warning: color-mix(in srgb, var(--fd-color-amber-600) 50%, var(--fd-color-text));
@@ -11,7 +11,7 @@
 }
 
 .conflict {
-    padding: var(--fd-space-xs) var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap);
     background: var(--fd-bg-warning-soft);
     border-radius: var(--fd-radius-lg);
     font-size: var(--fd-text-body-xs-size);
@@ -19,7 +19,7 @@
 
 .dish {
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--fd-space-xs);
+    column-gap: var(--fd-space-card-inline-gap);
     color: var(--warning);
     overflow-wrap: anywhere;
 
@@ -29,7 +29,7 @@
 }
 
 .choices {
-    row-gap: 0;
+    column-gap: var(--fd-space-card-section-gap);
 
     input {
         cursor: pointer;
@@ -61,7 +61,7 @@
 
 .totals {
     border-top: var(--fd-border-default);
-    padding-block-start: var(--fd-space-md);
+    padding-block-start: var(--fd-space-card-item-gap);
 }
 
 .legend {
@@ -79,7 +79,7 @@
 }
 
 .row {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 9rem;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
     align-items: center;
     font-size: var(--fd-text-body-xs-size);
 }
@@ -128,7 +128,6 @@
 
 @container (max-width: 29rem) {
     .row {
-        grid-template-columns: 5rem minmax(0, 1fr) 7rem;
         font-size: var(--fd-text-caption-size);
     }
 

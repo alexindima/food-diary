@@ -1,6 +1,6 @@
 <fd-ui-card>
-    <div class="fd-stack fd-gap-sm">
-        <div role="group" class="days fd-grid fd-gap-xxs" [attr.aria-label]="'MEAL_PLANS.RECIPE.DAYS' | translate">
+    <div class="fd-stack fd-gap-card-item" [class.with-copy]="vm.canCopy()">
+        <div role="group" class="days fd-grid fd-gap-card-inline" [attr.aria-label]="'MEAL_PLANS.RECIPE.DAYS' | translate">
             @for (day of vm.days(); track day.number) {
                 <fd-ui-button
                     fullWidth
@@ -14,11 +14,11 @@
                     [ariaPressed]="vm.day() === day.number"
                     (click)="vm.day.set(day.number)"
                 >
-                    <span class="number" [class.filled]="day.filled" [class.invalid]="day.invalid">{{ day.number }}</span>
+                    <span class="number" [class.filled]="day.filled && !day.invalid" [class.invalid]="day.invalid">{{ day.number }}</span>
                 </fd-ui-button>
             }
         </div>
-        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-sm">
+        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-card-item">
             <h2 class="fd-ui-title-sm">{{ 'MEAL_PLANS.DAY' | translate: { number: vm.day() } }}</h2>
             <fd-ui-button
                 size="sm"
@@ -31,13 +31,11 @@
                 >{{ 'MEAL_PLANS.BUILDER.COPY' | translate }}</fd-ui-button
             >
         </div>
-        <fd-ui-menu #choices="fdUiMenu">
-            @for (day of vm.copyTargets(); track day.number) {
-                <fd-ui-menu-item (itemClick)="vm.copy(day.number)">{{
-                    'MEAL_PLANS.DAY' | translate: { number: day.number }
-                }}</fd-ui-menu-item>
-            }
-        </fd-ui-menu>
         <fd-builder-nutrition [nutrition]="vm.nutrition()" [goal]="vm.goal()" />
     </div>
 </fd-ui-card>
+<fd-ui-menu #choices="fdUiMenu">
+    @for (day of vm.copyTargets(); track day.number) {
+        <fd-ui-menu-item (itemClick)="vm.copy(day.number)">{{ 'MEAL_PLANS.DAY' | translate: { number: day.number } }}</fd-ui-menu-item>
+    }
+</fd-ui-menu>

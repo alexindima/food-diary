@@ -1,8 +1,8 @@
 @let calories = (vm.nutrition().calories | localizedNumber: language()) || '—';
 @let unit = 'GENERAL.UNITS.KCAL' | translate;
 @for (conflict of conflicts(); track conflict.number) {
-    <div class="conflict fd-row fd-justify-between fd-wrap fd-gap-xs">
-        <div class="dish fd-grid fd-gap-xxs">
+    <div class="conflict fd-row fd-justify-between fd-wrap fd-gap-card-inline">
+        <div class="dish fd-grid fd-gap-card-tight">
             <fd-ui-icon name="repeat" size="md" />
             <strong [id]="conflict.group">{{ 'MEAL_PLANS.RECIPE.CONFLICT' | translate: { day: conflict.label, meal: meal() } }}</strong>
             <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!conflict.blocked">{{ 'MEAL_PLANS.RECIPE.BLOCKED' | translate }}</span>
@@ -14,8 +14,8 @@
         </div>
         @if (!conflict.blocked) {
             <!-- The kit's full-width radio cards don't support inline options alongside each day's dish. -->
-            <div class="choices fd-row fd-wrap fd-gap-sm" role="radiogroup" [attr.aria-labelledby]="conflict.group">
-                <div class="fd-row fd-gap-xxs">
+            <div class="choices fd-row fd-wrap" role="radiogroup" [attr.aria-labelledby]="conflict.group">
+                <div class="fd-row fd-gap-card-tight">
                     <input
                         type="radio"
                         [name]="conflict.group"
@@ -25,7 +25,7 @@
                     />
                     <label [for]="`${conflict.group}-skip`">{{ 'MEAL_PLANS.RECIPE.SKIP' | translate }}</label>
                 </div>
-                <div class="fd-row fd-gap-xxs">
+                <div class="fd-row fd-gap-card-tight">
                     <input
                         type="radio"
                         [name]="conflict.group"
@@ -39,28 +39,28 @@
         }
     </div>
 }
-<div class="totals fd-stack fd-gap-xs" aria-live="polite">
+<div class="totals fd-stack fd-gap-card-inline" aria-live="polite">
     @if (!selected().length) {
-        <div class="fd-row fd-gap-xs fd-ui-text-muted">
+        <div class="fd-row fd-gap-card-inline fd-ui-text-muted">
             <fd-ui-icon name="calendar_month" size="md" />{{ 'MEAL_PLANS.RECIPE.NO_DAYS' | translate }}
         </div>
     } @else if (vm.planId() === null) {
-        <div class="fd-row fd-justify-between fd-wrap fd-gap-xs">
+        <div class="fd-row fd-justify-between fd-wrap fd-gap-card-inline">
             <strong>{{ meal() }} · {{ days() }}</strong>
             <span class="fd-ui-text-muted">{{ 'MEAL_PLANS.RECIPE.TOTAL' | translate: { servings: servings() } }}</span>
         </div>
-        <div class="fd-row fd-gap-xs fd-ui-caption fd-ui-text-muted">
+        <div class="fd-row fd-gap-card-inline fd-ui-caption fd-ui-text-muted">
             <fd-ui-icon name="calendar_month" size="md" />{{ 'MEAL_PLANS.RECIPE.START_LATER' | translate }}
         </div>
     } @else {
-        <div class="fd-row fd-justify-between fd-gap-xs fd-wrap">
+        <div class="fd-row fd-justify-between fd-gap-card-inline fd-wrap">
             <strong>{{ 'MEAL_PLANS.RECIPE.CALORIES' | translate }}</strong>
-            <span class="legend fd-row fd-gap-xxs fd-ui-caption fd-ui-text-muted">
+            <span class="legend fd-row fd-gap-card-tight fd-ui-caption fd-ui-text-muted">
                 <span class="fd-truncate">{{ shortName() }}</span> · {{ calories }} {{ unit }}
             </span>
         </div>
         @for (day of rows(); track day.number) {
-            <div class="row fd-grid fd-gap-xs" [class.over]="day.over">
+            <div class="row fd-grid fd-gap-card-item" [class.over]="day.over">
                 <span>{{ day.label }}</span>
                 <span class="note fd-ui-text-muted" [hidden]="!day.skipped">
                     {{ 'MEAL_PLANS.RECIPE.SKIPPED' | translate }}

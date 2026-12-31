@@ -1,6 +1,23 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     min-width: 0;
+    container-type: inline-size;
+}
+
+@container (width >= 21rem) {
+    .empty {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--fd-space-card-inline-gap);
+    }
+}
+
+.actions {
+    gap: var(--fd-space-card-action-gap);
 }
 
 h3 {
@@ -14,6 +31,21 @@ h3 {
 .entry {
     grid-template-columns: minmax(0, 1fr) minmax(6rem, 30%) auto;
     border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-item-gap);
     overflow-wrap: anywhere;
+}
+
+@media #{variables.$media-phone} {
+    .entry,
+    .actions {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
+    .entry.invalid {
+        grid-template-columns: minmax(0, 1fr) minmax(7.75rem, 38%) auto;
+    }
+
+    .entry fd-ui-input {
+        min-width: 0;
+    }
 }

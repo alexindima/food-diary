@@ -290,7 +290,8 @@ export default {
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
-                'src/app/features/meal-plans/pages/{detail,list}/**/*.scss',
+                'src/app/features/meal-plans/dialogs/**/*.scss',
+                'src/app/features/meal-plans/pages/{builder,detail,list}/**/*.scss',
                 'src/app/features/nutrition-assistant/**/*.scss',
                 'src/app/features/products/components/{detail,public-product-gallery}/**/*.scss',
                 'src/app/features/products/{pages,components}/{list,manage}/**/*.scss',
@@ -342,6 +343,11 @@ export default {
                 'src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // At narrow widths the plan selector keeps room for its suffix button.
+            files: ['src/app/features/meal-plans/dialogs/recipe-plan/recipe-plan-picker.scss'],
+            rules: cardSpacing(['--fd-size-control-sm'], true),
         },
         {
             // The catalog introduction leaves the right edge for the illustration.

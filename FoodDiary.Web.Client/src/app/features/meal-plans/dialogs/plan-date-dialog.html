@@ -1,5 +1,5 @@
 <fd-ui-dialog [title]="titleKey | translate" [dismissible]="!action.busy()">
-    <div class="fd-stack fd-gap-md">
+    <div class="fd-stack fd-gap-card-item">
         <h3 class="fd-ui-section-title">{{ data.plan.name }}</h3>
         @if (!data.finish) {
             <fd-ui-segmented-toggle

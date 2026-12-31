@@ -10,8 +10,8 @@
             <fd-builder-preview [preview]="preview" />
         } @else {
             <fd-ui-card>
-                <div class="fd-stack fd-gap-sm">
-                    <div class="overview fd-grid fd-gap-sm fd-align-center">
+                <div class="fd-stack fd-gap-card-item">
+                    <div class="overview fd-grid fd-gap-card-item fd-align-center">
                         <fd-ui-input
                             floatLabel="always"
                             [formField]="vm.nameField"
@@ -42,7 +42,7 @@
             </fd-ui-card>
             <div class="fd-stack fd-gap-page-card" [attr.inert]="vm.busy() ? '' : null">
                 <fd-builder-day />
-                <div class="slots fd-grid fd-gap-page-card">
+                <div class="slots fd-grid fd-gap-page-card fd-align-start">
                     @for (slot of vm.slots(); track slot.type) {
                         <fd-builder-slot [slot]="slot" />
                     }

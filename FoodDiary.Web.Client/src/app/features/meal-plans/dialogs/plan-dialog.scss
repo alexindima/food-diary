@@ -10,11 +10,10 @@ p,
 .dish,
 .summary,
 .ingredient,
-.step,
-.nutrition {
+.step {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
 }
 .dish img {
     object-fit: cover;
@@ -23,8 +22,7 @@ p,
     height: 4.5rem;
 }
 .summary,
-.ingredient,
-.nutrition {
+.ingredient {
     justify-content: space-between;
     flex-wrap: wrap;
 }
@@ -33,12 +31,25 @@ p,
     text-align: center;
 }
 .nutrition {
-    padding: var(--fd-space-sm);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+    align-items: center;
+    padding: var(--fd-space-card-item-gap);
     background: var(--fd-bg-brand-tint);
     border-radius: var(--fd-radius-md);
+    overflow-wrap: anywhere;
+
+    span:nth-child(even) {
+        text-align: end;
+    }
+
+    span:only-child {
+        grid-column: 1 / -1;
+    }
 }
 .ingredient {
-    padding-block: var(--fd-space-sm);
+    padding-block: var(--fd-space-card-item-gap);
     border-top: var(--fd-border-default);
     overflow-wrap: anywhere;
     span {
@@ -53,5 +64,5 @@ p,
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
 }

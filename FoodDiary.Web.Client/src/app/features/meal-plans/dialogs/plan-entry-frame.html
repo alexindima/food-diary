@@ -1,5 +1,5 @@
 <fd-ui-dialog [title]="`${(mealTypeKey() | translate)} · ${data.caption}`" [dismissible]="!busy()">
-    <div class="fd-stack fd-gap-md">
+    <div class="fd-stack fd-gap-card-item">
         <ng-content select=".dish" />
         <div class="nutrition fd-ui-body-sm">
             @for (item of nutrition(); track item.prefix) {

@@ -90,6 +90,7 @@ fd-recipe-plan-energy {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: var(--fd-space-card-inline-gap);
 
         span {
             color: var(--fd-color-text);
@@ -99,8 +100,8 @@ fd-recipe-plan-energy {
     }
 
     .actions {
-        --fd-actions-gap: var(--fd-space-xs);
-        --fd-button-padding-x: var(--fd-space-sm);
+        --fd-actions-gap: var(--fd-space-card-item-gap);
+        --fd-button-padding-x: var(--fd-space-card-item-gap);
     }
 
     .summary {

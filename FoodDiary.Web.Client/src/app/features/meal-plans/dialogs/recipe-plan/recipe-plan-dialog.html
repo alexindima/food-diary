@@ -9,24 +9,24 @@
     } @else if (vm.error(); as error) {
         <p role="alert" class="fd-ui-body-sm">{{ error | translate }}</p>
     } @else {
-        <div class="editor fd-grid fd-gap-md fd-ui-body-sm" [attr.inert]="vm.saving() ? '' : null">
-            <div class="dish fd-row fd-gap-sm">
+        <div class="editor fd-grid fd-gap-card-item fd-ui-body-sm" [attr.inert]="vm.saving() ? '' : null">
+            <div class="dish fd-row fd-gap-card-item">
                 @if (image(); as src) {
                     <!-- Owner-only recipe covers come from an authorized data URL. -->
                     <img width="84" height="84" alt="" [src]="src" (error)="failure.markFailed(src)" />
                 } @else {
                     <span class="illustration" aria-hidden="true" [style.background-image]="vm.recipe()?.illustration"></span>
                 }
-                <div class="fd-stack fd-gap-xxs">
+                <div class="fd-stack fd-gap-card-tight">
                     <h3 class="fd-ui-section-title">{{ vm.recipe()?.name }}</h3>
-                    <div class="fd-row fd-wrap fd-gap-xs">
+                    <div class="fd-row fd-wrap fd-gap-card-item">
                         @let nutrition = vm.nutrition();
                         <strong
                             >{{ (nutrition.calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
                         >
-                        <div class="fd-row fd-wrap fd-gap-xs fd-ui-caption fd-ui-text-muted">
+                        <div class="fd-row fd-wrap fd-gap-card-item fd-ui-caption fd-ui-text-muted">
                             @for (macro of macros; track macro.type) {
-                                <span [class]="`macro fd-row fd-gap-xxs ${macro.type}`">
+                                <span [class]="`macro fd-row fd-gap-card-tight ${macro.type}`">
                                     {{ macro.key | translate }} {{ (nutrition[macro.type] | localizedNumber: language() : 0 : 1) || '—' }}
                                     {{ 'GENERAL.UNITS.G' | translate }}
                                 </span>
@@ -36,9 +36,9 @@
                 </div>
             </div>
             <fd-recipe-plan-picker />
-            <div class="counter fd-grid fd-gap-xxs" [hidden]="vm.readOnlyPlan()">
+            <div class="counter fd-grid fd-gap-card-tight" [hidden]="vm.readOnlyPlan()">
                 <span class="fd-ui-caption fd-ui-text-muted">{{ 'MEAL_PLANS.RECIPE.SERVINGS' | translate }}</span>
-                <div class="fd-row fd-gap-micro">
+                <div class="fd-row fd-gap-card-tight">
                     <fd-ui-button
                         size="sm"
                         variant="secondary"

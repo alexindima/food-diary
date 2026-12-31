@@ -1,7 +1,7 @@
 <fd-ui-card>
-    <section class="fd-stack fd-gap-sm" [attr.aria-label]="slot().label | translate">
-        <div class="fd-row fd-align-center fd-justify-between fd-gap-sm">
-            <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-xs">
+    <section class="fd-stack fd-gap-card-item" [class.empty]="slot().items.length === 0" [attr.aria-label]="slot().label | translate">
+        <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
+            <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-card-inline">
                 <fd-ui-icon [name]="slot().icon" />{{ slot().label | translate }}
             </h3>
             <span class="fd-ui-caption-strong" [hidden]="slot().items.length === 0"
@@ -10,8 +10,8 @@
         </div>
         @for (item of slot().items; track item.key) {
             @if (vm.fields[item.index]; as field) {
-                <div class="entry fd-grid fd-align-center fd-gap-xs">
-                    <div class="fd-stack fd-gap-xxs">
+                <div class="entry fd-grid fd-align-center fd-gap-card-item" [class.invalid]="item.invalid">
+                    <div class="fd-stack fd-gap-card-tight">
                         <strong class="fd-ui-body-sm">{{ item.name }}</strong>
                         <span class="fd-ui-caption fd-ui-text-muted"
                             >{{ (item.nutrition.calories | localizedNumber: language() : 0 : 1) || '—' }}
@@ -44,7 +44,7 @@
                 </div>
             }
         }
-        <div class="fd-row fd-gap-xs fd-wrap">
+        <div class="actions fd-row fd-wrap">
             <fd-ui-button
                 size="sm"
                 variant="secondary"

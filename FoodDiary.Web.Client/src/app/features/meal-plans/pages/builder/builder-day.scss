@@ -1,5 +1,17 @@
+@use 'variables' as variables;
+
 .days {
     grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.with-copy {
+    gap: var(--fd-space-card-inline-gap);
+}
+
+@media #{variables.$media-xs} {
+    .days {
+        gap: var(--fd-space-card-tight-gap);
+    }
 }
 
 h2 {
@@ -12,20 +24,21 @@ h2 {
     &.filled::after {
         content: '';
         position: absolute;
-        bottom: calc(-1 * var(--fd-space-xxs));
+        bottom: calc(-1 * var(--fd-space-card-inline-gap));
         left: 50%;
-        width: var(--fd-space-xxs);
-        height: var(--fd-space-xxs);
+        width: var(--fd-size-accent-thickness-horizontal);
+        height: var(--fd-size-accent-thickness-horizontal);
         border-radius: var(--fd-radius-pill);
         background: currentColor;
         transform: translateX(-50%);
     }
 
-    &.invalid::after {
-        content: '!';
-        background: none;
-        left: 100%;
-        top: 0;
-        transform: none;
+    &.invalid {
+        display: inline-flex;
+        gap: var(--fd-space-card-tight-gap);
+
+        &::after {
+            content: '!';
+        }
     }
 }

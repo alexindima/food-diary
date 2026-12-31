@@ -99,6 +99,8 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
     { directory: 'features/lessons', recursive: true },
+    { directory: 'features/meal-plans/dialogs', recursive: true, checkOffsets: true },
+    { directory: 'features/meal-plans/pages/builder', recursive: true, checkOffsets: true },
     { directory: 'features/meal-plans/pages/detail', recursive: true, checkOffsets: true },
     { directory: 'features/meal-plans/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/nutrition-assistant', recursive: true, checkOffsets: true },
@@ -185,6 +187,8 @@ for (const feature of [
     'cycle-tracking',
     'dietologist',
     'fasting',
+    'meal-plans/dialogs',
+    'meal-plans/pages/builder',
     'meal-plans/pages/detail',
     'meal-plans/pages/list',
     'nutrition-assistant',
@@ -290,6 +294,42 @@ test('weekly check-in reserves the page gap for the layout and keeps cards, repo
         }
     }
     assert.match(await readFile(`${layout}.html`, 'utf8'), /\bfd-compact-cards\b/);
+});
+
+test('meal plan builder and dialogs reserve select clearance for the recipe picker and page gaps for peer cards', async () => {
+    const plans = join(app, 'features/meal-plans');
+    const builder = join(plans, 'pages/builder');
+    const picker = join(plans, 'dialogs/recipe-plan/recipe-plan-picker.scss');
+    const clearance = '--fd-space-control-affix-padding-x: var(--fd-size-control-sm);';
+    const card = ['inset-inline-end: var(--fd-space-card-tight-gap);', '--fd-actions-gap: var(--fd-space-card-item-gap);'];
+    const rejected = [
+        'gap: var(--fd-space-page-card-gap);',
+        'margin-block-start: var(--fd-space-xxs);',
+        'inset-block-end: 2px;',
+        'inset-inline-end: var(--fd-space-micro);',
+        '--fd-actions-gap: var(--fd-space-xs);',
+        '--fd-space-control-affix-padding-x: var(--fd-size-control-lg);',
+    ];
+    for (const root of [builder, join(plans, 'dialogs')]) {
+        for (const file of await readdir(root, { recursive: true })) {
+            const filename = join(root, file);
+            if (file.endsWith('.scss')) {
+                if (filename === picker) {
+                    await checkSpacingCases(filename, [...card, clearance], rejected);
+                } else {
+                    await checkSpacingCases(filename, card, [clearance, ...rejected]);
+                }
+            } else if (file.endsWith('.html')) {
+                const template = await readFile(filename, 'utf8');
+                if (root === builder && ['meal-plan-builder-page.html', 'builder-preview.html'].includes(file)) {
+                    assert.match(template, /\bfd-gap-page-card\b/, file);
+                } else {
+                    assert.doesNotMatch(template, /\bfd-gap-page-card\b/, file);
+                }
+            }
+        }
+    }
+    assert.match(await readFile(join(builder, 'meal-plan-builder-page.html'), 'utf8'), /\bfd-compact-cards\b/);
 });
 
 test('meal plan details keep page gaps on peer cards and reserve the menu button width only in the header', async () => {

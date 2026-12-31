@@ -1,17 +1,17 @@
 :host {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     container-type: inline-size;
 }
 
 .summary {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-brand-tint-subtle);
     overflow-wrap: anywhere;
 
-    @container (max-width: 23rem) {
+    @container (width < 21rem) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

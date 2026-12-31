@@ -1,6 +1,6 @@
-<div class="summary fd-grid fd-gap-xs">
+<div class="summary fd-grid fd-gap-card-item">
     @for (metric of metrics; track metric.key) {
-        <div class="fd-stack fd-gap-xxs">
+        <div class="fd-stack fd-gap-card-tight">
             <span class="fd-ui-caption fd-ui-text-muted">{{ metric.label | translate }}</span>
             <strong class="fd-ui-body-sm"
                 >{{ (nutrition()[metric.key] | localizedNumber: language() : 0 : 1) || '—' }} {{ metric.unit | translate }}</strong

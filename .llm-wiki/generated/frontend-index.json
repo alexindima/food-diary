@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3708,
+    "typescriptFiles": 3709,
     "symbols": 1201,
     "routes": 124,
     "features": 48,
-    "specs": 1146,
+    "specs": 1147,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
