@@ -12,7 +12,7 @@
             />
         }
         @if (isLoading()) {
-            <div class="notifications-dialog__state fd-place-center fd-gap-sm" role="status" aria-live="polite">
+            <div class="notifications-dialog__state fd-place-center fd-gap-card-section" role="status" aria-live="polite">
                 <fd-ui-icon name="hourglass_top" />
                 <p class="fd-ui-body-sm">{{ 'COMMON.LOADING' | translate }}</p>
             </div>
@@ -20,7 +20,7 @@
             <fd-notifications-dialog-list [items]="notificationItems()" (notificationOpen)="openNotification($event)" />
         } @else if (!loadFailed()) {
             <div
-                class="notifications-dialog__state notifications-dialog__state--empty fd-place-center fd-gap-sm"
+                class="notifications-dialog__state notifications-dialog__state--empty fd-place-center fd-gap-card-section"
                 role="status"
                 aria-live="polite"
             >

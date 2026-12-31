@@ -19,6 +19,13 @@ const restrictedValueRules = {
     [componentRawColorProperties]: rawColorValues,
 };
 
+const componentValueRules = {
+    ...restrictedValueRules,
+    height: [/100vh/],
+    position: [/fixed/],
+    width: [/100vw/],
+};
+
 // Components may use shared card spacing and a short list of geometry variables.
 // Keep these exact names scoped to the owner so other widgets cannot reuse them.
 const cardSpacing = (spacingVariables = [], checkInsets = false, extraPrefixes = []) => ({
@@ -58,12 +65,7 @@ export default {
         ],
         'declaration-block-no-redundant-longhand-properties': null,
         'declaration-no-important': true,
-        'declaration-property-value-disallowed-list': {
-            ...restrictedValueRules,
-            height: [/100vh/],
-            position: [/fixed/],
-            width: [/100vw/],
-        },
+        'declaration-property-value-disallowed-list': componentValueRules,
         'declaration-property-value-keyword-no-deprecated': true,
         'font-family-no-duplicate-names': true,
         'font-family-no-missing-generic-family-keyword': true,
@@ -155,6 +157,56 @@ export default {
             // The upload field owns the crop dialog. Gallery tiles use card spacing only.
             files: ['src/app/components/shared/image-upload-field/**/*.scss'],
             rules: cardSpacing([], true, ['--fd-space-dialog-']),
+        },
+        {
+            // Composite cards support nested property fallbacks and percentage-based illustration geometry.
+            // Restrict spacing references everywhere, including action offsets and fallback values.
+            files: ['src/app/components/shared/{entity-card,media-card}/**/*.scss'],
+            rules: {
+                'declaration-property-value-disallowed-list': {
+                    ...componentValueRules,
+                    '/^.*$/': [fdVarFallbackValue, /--fd-space-(?!card-)/],
+                },
+            },
+        },
+        {
+            files: [
+                'src/app/components/shared/ai-consent-dialog/**/*.scss',
+                'src/app/components/shared/app-update-notice/**/*.scss',
+                'src/app/components/shared/barcode-scanner/**/*.scss',
+                'src/app/components/shared/confirm-delete-dialog/**/*.scss',
+                'src/app/components/shared/error-state/**/*.scss',
+                'src/app/components/shared/health-consent-dialog/**/*.scss',
+                'src/app/components/shared/marketing-consent/**/*.scss',
+                'src/app/components/shared/notifications-dialog/**/*.scss',
+                'src/app/components/shared/pwa-install-{actions,banner,card}/**/*.scss',
+                'src/app/components/shared/{skeleton,skeleton-card}/**/*.scss',
+                'src/app/components/shared/unsaved-changes-dialog/**/*.scss',
+            ],
+            rules: {
+                ...cardSpacing([], true),
+                // Physical offsets, size calculations and custom geometry properties also consume spacing.
+                'declaration-property-value-disallowed-list': {
+                    ...componentValueRules,
+                    '/^.*$/': [fdVarFallbackValue, /--fd-space-(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/],
+                },
+            },
+        },
+        {
+            files: ['src/app/components/shared/error-state/error-state.scss'],
+            rules: cardSpacing(['--fd-space-empty-state-padding'], true),
+        },
+        {
+            files: ['src/app/components/shared/marketing-consent/marketing-consent.scss'],
+            rules: cardSpacing(['--fd-space-toast-viewport-inset'], true),
+        },
+        {
+            files: ['src/app/components/shared/notifications-dialog/notifications-dialog.scss'],
+            rules: cardSpacing(['--fd-space-inline-alert-notice-padding'], true),
+        },
+        {
+            files: ['src/app/components/shared/unsaved-changes-dialog/unsaved-changes-dialog.scss'],
+            rules: cardSpacing(['--fd-space-dialog-padding'], true),
         },
         {
             files: ['src/app/components/shared/page-header/**/*.scss', 'src/app/components/shared/header-actions-overflow/**/*.scss'],

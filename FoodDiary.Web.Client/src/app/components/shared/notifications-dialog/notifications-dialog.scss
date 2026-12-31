@@ -5,7 +5,7 @@
 }
 
 .notifications-dialog__load-error {
-    margin-block-end: var(--fd-space-sm);
+    margin-block-end: var(--fd-space-card-section-gap);
 }
 
 .notifications-dialog__state {
@@ -31,7 +31,7 @@
 }
 
 .notifications-dialog__list {
-    padding-right: var(--fd-space-lg);
+    padding-right: var(--fd-space-card-wide-gap);
 }
 
 .notifications-dialog__item {
@@ -64,7 +64,7 @@
     }
 
     &--without-icon {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     &--dietologist {
@@ -153,30 +153,30 @@
     width: fit-content;
     max-width: 100%;
     --fd-pill-min-height: var(--fd-size-pill-height-tiny);
-    --fd-pill-padding-inline: calc(var(--fd-space-xs) + var(--fd-space-micro));
+    --fd-pill-padding-inline: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));
     --fd-pill-bg: var(--fd-bg-category-teal);
     --fd-pill-border: transparent;
     --fd-pill-color: var(--fd-color-teal-700);
 }
 
 .notifications-dialog__item-cta {
-    margin-top: var(--fd-space-xxs);
+    margin-top: var(--fd-space-card-inline-gap);
     width: fit-content;
     --fd-pill-min-height: var(--fd-size-control-xs);
-    --fd-pill-padding-inline: calc(var(--fd-space-xs) + var(--fd-space-micro));
+    --fd-pill-padding-inline: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));
     --fd-pill-bg: var(--fd-bg-category-teal);
     --fd-pill-border: transparent;
     --fd-pill-color: var(--fd-color-teal-700);
 }
 
 .notifications-dialog__footer {
-    padding: 0 var(--fd-space-lg);
+    padding: 0 var(--fd-space-card-wide-gap);
 }
 
 @media #{variables.$media-phablet} {
     .notifications-dialog__item-head {
         flex-direction: column;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     .notifications-dialog__item {

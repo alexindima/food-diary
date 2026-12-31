@@ -1,4 +1,4 @@
-<div class="fd-stack fd-gap-md">
+<div class="fd-stack fd-gap-card-group">
     @if (pwa.installMode() === 'prompt' || pwa.isInstalling()) {
         <fd-ui-button icon="download" [loading]="pwa.isInstalling()" (click)="promotion.installAsync()">
             {{ 'PWA.INSTALL.BUTTON' | translate }}
@@ -14,7 +14,7 @@
             {{ 'PWA.INSTALL.IOS_BUTTON' | translate }}
         </fd-ui-button>
         @if (showIosInstructions()) {
-            <ol class="fd-stack fd-gap-sm" [id]="instructionsId()">
+            <ol class="fd-stack fd-gap-card-section" [id]="instructionsId()">
                 <li>{{ 'PWA.INSTALL.IOS_SAFARI' | translate }}</li>
                 <li>{{ 'PWA.INSTALL.IOS_SHARE' | translate }}</li>
                 <li>{{ 'PWA.INSTALL.IOS_ADD' | translate }}</li>

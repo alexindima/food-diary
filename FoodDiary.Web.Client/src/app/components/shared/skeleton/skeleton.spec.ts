@@ -33,7 +33,7 @@ describe('SkeletonComponent', () => {
 
         expect(fixture.componentInstance['styles']()).toEqual({
             width: RECT_WIDTH,
-            height: 'calc((var(--fd-size-control-xl) * 2) + var(--fd-space-xs))',
+            height: 'calc((var(--fd-size-control-xl) * 2) + var(--fd-space-card-item-gap))',
             'border-radius': CUSTOM_RADIUS,
         });
     });

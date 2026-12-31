@@ -11,7 +11,7 @@ export type SkeletonVariant = 'text' | 'circle' | 'rect';
 export class SkeletonComponent {
     private readonly defaultTextHeight = 'var(--fd-text-body-size)';
     private readonly defaultRadius = 'var(--fd-radius-xs)';
-    private readonly defaultRectHeight = 'calc((var(--fd-size-control-xl) * 2) + var(--fd-space-xs))';
+    private readonly defaultRectHeight = 'calc((var(--fd-size-control-xl) * 2) + var(--fd-space-card-item-gap))';
     private readonly defaultRectRadius = 'var(--fd-radius-md)';
 
     public readonly width = input<string>('100%');

@@ -14,6 +14,23 @@ const mealResultDirectories = [
     'components/shared/meal-details-fields',
     'components/shared/meal-satiety-fields',
 ];
+const compositeCards = ['entity-card', 'media-card'];
+const sharedSpacingComponents = [
+    'ai-consent-dialog',
+    'app-update-notice',
+    'barcode-scanner',
+    'confirm-delete-dialog',
+    'error-state',
+    'health-consent-dialog',
+    'marketing-consent',
+    'notifications-dialog',
+    'pwa-install-actions',
+    'pwa-install-banner',
+    'pwa-install-card',
+    'skeleton',
+    'skeleton-card',
+    'unsaved-changes-dialog',
+];
 const setupCard = join(app, 'features/dashboard/components/dashboard-setup-card/dashboard-setup-card');
 const profile = join(app, 'features/profile/pages/user-manage-sections');
 const labelDialog = join(app, 'features/products/dialogs/product-ai-recognition-dialog');
@@ -24,12 +41,12 @@ const gapUtilities = new Set(Array.from(utilities.matchAll(/^\.(fd-gap-[\w-]+)\s
 const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
 const cardSpacing = new Set(Array.from(tokens.matchAll(/(--fd-space-card-[\w-]+):/g), ([, name]) => name));
 
-async function lintSpacing(codeFilename, declarations) {
+async function lintSpacing(codeFilename, declarations, rule = ruleName) {
     const result = await stylelint.lint({
         code: `.entry {\n${declarations}\n}`,
         codeFilename,
     });
-    return result.results[0].warnings.filter(warning => warning.rule === ruleName);
+    return result.results[0].warnings.filter(warning => warning.rule === rule);
 }
 
 async function checkTemplateSpacing(filename) {
@@ -43,14 +60,87 @@ async function checkTemplateSpacing(filename) {
     return template;
 }
 
-async function checkSpacingCases(filename, allowed, rejected) {
-    const warnings = await lintSpacing(filename, [...allowed, ...rejected].join('\n'));
+async function checkSpacingCases(filename, allowed, rejected, rule = ruleName) {
+    const warnings = await lintSpacing(filename, [...allowed, ...rejected].join('\n'), rule);
     assert.deepEqual(
         warnings.map(warning => warning.line),
         rejected.map((_, index) => allowed.length + index + 2),
         filename,
     );
 }
+
+test('shared spacing exceptions stay local to the component that owns them', async () => {
+    const exceptions = new Map([
+        ['error-state', 'padding: var(--fd-space-empty-state-padding);'],
+        ['marketing-consent', 'inset-inline: var(--fd-space-toast-viewport-inset);'],
+        ['notifications-dialog', 'padding: var(--fd-space-inline-alert-notice-padding);'],
+        ['unsaved-changes-dialog', 'padding-inline: var(--fd-space-dialog-padding);'],
+    ]);
+    for (const component of sharedSpacingComponents) {
+        const own = exceptions.get(component);
+        await checkSpacingCases(
+            join(app, 'components/shared', component, `${component}.scss`),
+            ['inset-inline-end: var(--fd-space-card-item-gap);', ...(own ? [own] : [])],
+            ['inset-block-start: 6px;', ...Array.from(exceptions.values()).filter(value => value !== own)],
+        );
+    }
+});
+
+test('shared spacing also covers Angular hosts and skeleton size defaults', async () => {
+    for (const component of [...sharedSpacingComponents, ...compositeCards]) {
+        const root = join(app, 'components/shared', component);
+        for (const file of await readdir(root, { recursive: true })) {
+            if (file.endsWith('.ts') && !file.endsWith('.spec.ts')) {
+                await checkTemplateSpacing(join(root, file));
+            }
+        }
+    }
+});
+
+test('shared spacing covers physical offsets and notification pill geometry', async () => {
+    const filename = join(app, 'components/shared/notifications-dialog/notifications-dialog.scss');
+    await checkSpacingCases(
+        filename,
+        ['--fd-pill-padding-inline: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));'],
+        ['--fd-pill-padding-inline: 4px;', '--fd-pill-padding-inline: var(--fd-space-xs);'],
+    );
+    await checkSpacingCases(
+        filename,
+        ['top: var(--fd-space-card-inline-gap);', '--fd-pill-min-height: var(--fd-size-control-xs);'],
+        ['top: var(--fd-space-xs);', '--fd-pill-min-height: calc(var(--fd-size-control-xs) + var(--fd-space-sm));'],
+        'declaration-property-value-disallowed-list',
+    );
+});
+
+test('composite cards keep illustration geometry but only accept card spacing in fallbacks and offsets', async () => {
+    for (const component of compositeCards) {
+        const root = join(app, 'components/shared', component);
+        for (const file of await readdir(root, { recursive: true })) {
+            if (!/\.(?:html|scss)$/.test(file)) {
+                continue;
+            }
+            const filename = join(root, file);
+            await checkTemplateSpacing(filename);
+            if (file.endsWith('.scss')) {
+                await checkSpacingCases(
+                    filename,
+                    ['padding: var(--media-card-padding, var(--fd-space-card-group-gap));', 'padding: 12%;', 'top: 50%;'],
+                    [
+                        'gap: var(--fd-space-sm);',
+                        'padding: var(--media-card-padding, var(--fd-space-xs));',
+                        'inset-inline-end: var(--fd-space-2xs);',
+                        'top: var(--fd-space-md);',
+                        'right: var(--fd-space-dialog-padding);',
+                        '--entity-card-action-divider-space: calc(var(--fd-space-card-item-gap) + var(--fd-space-micro));',
+                        'gap: var(--fd-space-card-item-gap, 4px);',
+                        'position: fixed;',
+                    ],
+                    'declaration-property-value-disallowed-list',
+                );
+            }
+        }
+    }
+});
 
 test('navigation and page headers accept their own semantic spacing and reject unrelated gaps', async () => {
     await checkSpacingCases(
@@ -139,6 +229,7 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
 
 for (const { directory, recursive, checkOffsets } of [
     ...mealResultDirectories.map(directory => ({ directory, recursive: true, checkOffsets: true })),
+    ...sharedSpacingComponents.map(name => ({ directory: `components/shared/${name}`, recursive: true, checkOffsets: true })),
     { directory: 'components/shared/client-task-list', recursive: true, checkOffsets: true },
     { directory: 'components/shared/dashboard-widget-frame', recursive: true },
     { directory: 'components/shared/dashboard-widget-header', recursive: true },
@@ -1456,7 +1547,7 @@ test('card spacing is defined once without widget-specific theme aliases', async
 });
 
 test('unrelated components retain the standard spacing rule', async () => {
-    const filename = join(app, 'components/shared/ai-consent-dialog/ai-consent-dialog.scss');
+    const filename = join(app, 'components/shared/fasting-panorama/fasting-panorama.scss');
     const warnings = await lintSpacing(filename, 'gap: var(--fd-space-sm);\npadding: 8px;');
     assert.deepEqual(
         warnings.map(warning => warning.line),

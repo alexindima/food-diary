@@ -2,10 +2,10 @@
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-skeleton-card);
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     box-shadow: var(--fd-shadow-md);
 }
 
 .fd-skeleton-card__content {
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
 }

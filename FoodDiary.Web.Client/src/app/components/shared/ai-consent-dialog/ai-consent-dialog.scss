@@ -2,7 +2,7 @@
     &__body {
         max-height: 60vh;
         overflow-y: auto;
-        padding: 0 var(--fd-space-xxs) 0 0;
+        padding: 0 var(--fd-space-card-inline-gap) 0 0;
         @media (prefers-reduced-motion: no-preference) {
             scroll-behavior: smooth;
         }
@@ -13,7 +13,7 @@
     }
 
     &__text h3 {
-        margin: var(--fd-space-md) 0 var(--fd-space-xs);
+        margin: var(--fd-space-card-group-gap) 0 var(--fd-space-card-item-gap);
         font-size: var(--fd-text-card-title-size);
         line-height: var(--fd-text-card-title-line-height);
         font-weight: var(--fd-text-card-title-weight);
@@ -21,25 +21,25 @@
     }
 
     &__text p {
-        margin: 0 0 var(--fd-space-sm);
+        margin: 0 0 var(--fd-space-card-section-gap);
     }
 
     &__text ul {
-        margin: 0 0 var(--fd-space-sm);
-        padding-left: var(--fd-space-lg);
+        margin: 0 0 var(--fd-space-card-section-gap);
+        padding-left: var(--fd-space-card-wide-gap);
     }
 
     &__text li {
-        margin-bottom: var(--fd-space-xxs);
+        margin-bottom: var(--fd-space-card-inline-gap);
     }
 
     &__checkbox {
-        margin-top: var(--fd-space-md);
+        margin-top: var(--fd-space-card-group-gap);
         cursor: pointer;
         color: var(--fd-color-text);
 
         input[type='checkbox'] {
-            margin-top: var(--fd-space-micro);
+            margin-top: var(--fd-space-card-tight-gap);
             width: var(--fd-size-icon-md);
             height: var(--fd-size-icon-md);
             flex-shrink: 0;

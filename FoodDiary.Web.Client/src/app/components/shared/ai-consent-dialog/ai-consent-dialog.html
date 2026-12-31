@@ -1,12 +1,12 @@
 <fd-ui-dialog class="ai-consent-dialog" [title]="'AI_CONSENT.TITLE' | translate">
     <div class="ai-consent-dialog__body">
         <div class="ai-consent-dialog__text fd-ui-body-sm" [innerHTML]="'AI_CONSENT.TEXT' | translate"></div>
-        <div class="ai-consent-dialog__checkbox fd-row fd-align-start fd-gap-xs">
+        <div class="ai-consent-dialog__checkbox fd-row fd-align-start fd-gap-card-item">
             <input #agreement id="ai-consent-agree" type="checkbox" [checked]="isAgreed()" (change)="isAgreed.set(agreement.checked)" />
             <label class="fd-ui-body-sm" for="ai-consent-agree">{{ 'AI_CONSENT.AGREE_LABEL' | translate }}</label>
         </div>
     </div>
-    <div fdUiDialogFooter class="ai-consent-dialog__footer fd-row fd-justify-end fd-gap-sm">
+    <div fdUiDialogFooter class="ai-consent-dialog__footer fd-row fd-justify-end fd-gap-card-section">
         <fd-ui-button type="button" fill="ghost" variant="secondary" (click)="onCancel()">
             {{ 'AI_CONSENT.CANCEL' | translate }}
         </fd-ui-button>

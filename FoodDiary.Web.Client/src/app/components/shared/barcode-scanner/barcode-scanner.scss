@@ -18,7 +18,7 @@
 }
 
 .barcode-scanner__message {
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-wide-gap);
     background: var(--fd-bg-surface-raised);
     text-align: center;
 
@@ -30,6 +30,6 @@
 }
 
 .barcode-scanner__loading {
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-wide-gap);
     background: var(--fd-bg-surface-raised);
 }

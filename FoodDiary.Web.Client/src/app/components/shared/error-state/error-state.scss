@@ -1,6 +1,6 @@
 .fd-error-state {
     text-align: center;
-    padding: var(--fd-space-xxl) var(--fd-space-md);
+    padding: var(--fd-space-empty-state-padding);
 }
 
 .fd-error-state__icon {
@@ -8,7 +8,7 @@
     width: var(--fd-size-icon-empty);
     height: var(--fd-size-icon-empty);
     color: var(--fd-color-text-muted);
-    margin-bottom: var(--fd-space-xs);
+    margin-bottom: var(--fd-space-card-item-gap);
 }
 
 .fd-error-state__title {
@@ -18,5 +18,5 @@
 .fd-error-state__message {
     color: var(--fd-color-text-muted);
     max-width: 320px;
-    margin-bottom: var(--fd-space-xs);
+    margin-bottom: var(--fd-space-card-item-gap);
 }

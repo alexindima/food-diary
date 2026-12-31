@@ -1,6 +1,6 @@
 @if (visible()) {
     <fd-ui-card density="compact">
-        <section #notice class="marketing-consent fd-stack fd-gap-sm" tabindex="-1" aria-labelledby="marketing-consent-title">
+        <section #notice class="marketing-consent fd-stack fd-gap-card-section" tabindex="-1" aria-labelledby="marketing-consent-title">
             <h2 id="marketing-consent-title" class="fd-ui-title-sm">{{ 'MARKETING_CONSENT.SHORT_TITLE' | translate }}</h2>
             <p class="fd-ui-body-sm">{{ 'MARKETING_CONSENT.SUMMARY' | translate }}</p>
             <!-- Native disclosure: the UI kit has no expandable text primitive. -->
@@ -8,7 +8,7 @@
                 <summary>{{ 'MARKETING_CONSENT.DETAILS' | translate }}</summary>
                 <p>{{ 'MARKETING_CONSENT.TEXT' | translate }}</p>
             </details>
-            <div class="marketing-consent__actions fd-row fd-gap-sm">
+            <div class="marketing-consent__actions fd-row fd-gap-card-section">
                 <fd-ui-button type="button" variant="secondary" fullWidth (click)="choose(false)">{{
                     'MARKETING_CONSENT.REJECT_SHORT' | translate
                 }}</fd-ui-button>

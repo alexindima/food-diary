@@ -10,7 +10,7 @@
 }
 
 .unsaved-changes-dialog__footer {
-    --fd-actions-gap: var(--fd-space-sm);
+    --fd-actions-gap: var(--fd-space-card-section-gap);
     padding: 0 var(--fd-space-dialog-padding) var(--fd-space-dialog-padding);
     width: 100%;
 }
