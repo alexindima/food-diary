@@ -1,20 +1,22 @@
 @let key = 'WEEKLY_CHECK_IN.ANALYSIS.NUTRIENTS.';
 @if (rows(); as nutrients) {
-    <section class="fd-stack fd-gap-sm">
-        <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-xs"><fd-ui-icon name="eco" />{{ `${key}TITLE` | translate }}</h3>
+    <section class="fd-stack fd-gap-card-item">
+        <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-card-inline">
+            <fd-ui-icon name="eco" />{{ `${key}TITLE` | translate }}
+        </h3>
         @if (nutrients.length) {
             <p class="fd-ui-body-sm">{{ `${key}COVERAGE` | translate }}</p>
             <dl class="fd-stack">
                 @for (item of nutrients; track item.metric) {
                     @let unit = key + item.unit | translate;
-                    <div class="metric fd-grid fd-gap-xs" [attr.data-nutrient]="item.metric">
-                        <dt class="fd-stack fd-gap-xxs">
+                    <div class="metric fd-grid fd-gap-card-inline" [attr.data-nutrient]="item.metric">
+                        <dt class="fd-stack fd-gap-card-tight">
                             <strong>{{ key + item.metric | translate }}</strong>
                             <span class="fd-ui-caption">{{
                                 `${key}DAYS` | translate: { count: item.days, total: report().loggedDays }
                             }}</span>
                         </dt>
-                        <dd class="fd-stack fd-gap-xxs">
+                        <dd class="fd-stack fd-gap-card-tight">
                             <strong>{{ item.average | localizedNumber: language() : 0 : 2 }}&nbsp;{{ unit }}</strong>
                             <span class="fd-ui-caption"
                                 >{{ key + item.referenceLabel | translate }}

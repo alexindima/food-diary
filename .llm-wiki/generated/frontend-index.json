@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3698,
+    "typescriptFiles": 3699,
     "symbols": 1196,
     "routes": 124,
     "features": 48,
-    "specs": 1144,
+    "specs": 1145,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -9169,7 +9169,7 @@
       "role": "Component",
       "selector": "fd-analysis-removal",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "AnalysisReportComponent",

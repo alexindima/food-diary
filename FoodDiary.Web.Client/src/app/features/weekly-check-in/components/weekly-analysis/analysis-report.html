@@ -1,11 +1,11 @@
 @if (vm.reading(); as result) {
-    <article class="weekly-print fd-stack fd-gap-md">
+    <article class="weekly-print fd-stack fd-gap-card-section">
         <h2 class="print-title">
             {{ (result.period.trial ? 'WEEKLY_CHECK_IN.ANALYSIS.TRIAL_REPORT' : 'WEEKLY_CHECK_IN.ANALYSIS.READER_TITLE') | translate }}
         </h2>
-        <header class="overview fd-stack fd-gap-sm">
-            <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-sm">
-                <strong class="dates fd-row fd-align-center fd-gap-xs"><fd-ui-icon name="calendar_month" />{{ dates() }}</strong>
+        <header class="overview fd-stack fd-gap-card-item">
+            <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-card-item">
+                <strong class="dates fd-row fd-align-center fd-gap-card-inline"><fd-ui-icon name="calendar_month" />{{ dates() }}</strong>
                 <span class="coverage fd-ui-body-sm">{{
                     'WEEKLY_CHECK_IN.ANALYSIS.LOGGED' | translate: { count: result.loggedDays }
                 }}</span>
@@ -15,7 +15,7 @@
             <p class="notice fd-ui-body-sm" [hidden]="!result.diaryChanged">{{ 'WEEKLY_CHECK_IN.ANALYSIS.CHANGED' | translate }}</p>
         </header>
         <fd-analysis-advice />
-        <footer class="fd-ui-body-sm fd-row fd-gap-sm">
+        <footer class="fd-ui-body-sm fd-row fd-gap-card-item">
             <fd-ui-icon name="info_outline" />
             <span>{{ 'WEEKLY_CHECK_IN.ANALYSIS.DISCLAIMER' | translate }}</span>
         </footer>
@@ -26,7 +26,7 @@
         <fd-analysis-facts [report]="result" />
         @if (assistantAvailable() && !result.diaryChanged) {
             <a
-                class="assistant-link fd-row fd-align-center fd-gap-xs"
+                class="assistant-link fd-row fd-align-center fd-gap-card-inline"
                 routerLink="/nutrition-assistant"
                 [queryParams]="{ report: result.period.id }"
             >

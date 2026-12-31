@@ -20730,11 +20730,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
-      "nonBlankLines": 15,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
@@ -20770,11 +20770,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-goal-dialog/weekly-goal-dialog.ts",
-      "nonBlankLines": 89,
+      "nonBlankLines": 90,
       "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.28
+      "structuralRiskScore": 15.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-review-dialog/weekly-review-dialog.ts",

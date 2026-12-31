@@ -1,19 +1,19 @@
 @let key = 'WEEKLY_CHECK_IN.ANALYSIS.';
 @for (section of vm.sections(); track section.key) {
     <section [attr.data-kind]="section.key">
-        <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-sm">
+        <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-card-item">
             <span class="icon"><fd-ui-icon [name]="section.icon" /></span>
             {{ key + section.key | translate }}
         </h3>
         <p class="fd-ui-body-sm" [hidden]="section.key !== 'QUALITY'">{{ `${key}PREFERENCES` | translate }}</p>
         @for (item of section.items; track $index) {
-            <div class="item fd-stack fd-gap-xxs">
+            <div class="item fd-stack fd-gap-card-tight">
                 <strong>{{ item.title }}</strong>
                 @if (item.description) {
                     <p>{{ item.description }}</p>
                 }
                 @if (item.suggestedFoods?.length) {
-                    <div class="meal fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+                    <div class="meal fd-row fd-align-center fd-gap-card-inline fd-ui-body-sm">
                         <fd-ui-icon name="restaurant" size="sm" />
                         <span
                             ><strong>{{ key + section.foodLabel | translate }}</strong> · {{ item.suggestedFoods?.join(', ') }}</span

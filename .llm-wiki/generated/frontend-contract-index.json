@@ -26724,7 +26724,9 @@
       "feature": "weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.scss"
+      ],
       "inputs": [
         {
           "name": "compact",
@@ -62509,7 +62511,8 @@
         "ariaLabel",
         "fullWidth",
         "options",
-        "selectedValue"
+        "selectedValue",
+        "stackOnNarrow"
       ],
       "outputsHandled": [
         "selectedValueChange"

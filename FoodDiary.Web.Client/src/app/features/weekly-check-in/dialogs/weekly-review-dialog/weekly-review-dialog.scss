@@ -1,35 +1,40 @@
 @use 'variables' as variables;
 
 .weekly-review-dialog {
-    &__section + &__section,
-    &__metrics + &__section,
-    &__section + &__metrics {
-        margin-top: var(--fd-space-lg);
+    section + section,
+    .changes,
+    &__focus {
+        margin-top: var(--fd-space-card-section-gap);
+    }
+
+    &__section {
+        display: grid;
+        gap: var(--fd-space-card-inline-gap);
     }
 
     &__section h3,
-    &__summary,
+    &__section p,
     &__focus p {
         margin: 0;
     }
 
     &__summary {
-        margin-top: var(--fd-space-xs);
         color: var(--fd-color-text-muted);
     }
 
     &__metrics {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-item-gap);
     }
 
     &__metric {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
-        gap: var(--fd-space-xxs) var(--fd-space-sm);
+        gap: var(--fd-space-card-tight-gap) var(--fd-space-card-inline-gap);
+        align-content: start;
         align-items: center;
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap);
         border: var(--fd-border-default);
         border-radius: var(--fd-radius-card);
         background: var(--fd-bg-surface-raised);
@@ -39,21 +44,24 @@
             color: var(--fd-color-primary-500);
         }
 
+        strong {
+            font-variant-numeric: tabular-nums;
+        }
+
         span {
             color: var(--fd-color-text-muted);
         }
     }
 
     &__insights {
-        margin-top: var(--fd-space-xs);
         border-top: var(--fd-border-subtle);
     }
 
     &__insight {
         display: flex;
         align-items: center;
-        gap: var(--fd-space-sm);
-        padding: var(--fd-space-sm) 0;
+        gap: var(--fd-space-card-item-gap);
+        padding-block: var(--fd-space-card-inline-gap);
         border-bottom: var(--fd-border-subtle);
     }
 
@@ -81,28 +89,47 @@
 
     &__focus {
         display: grid;
-        gap: var(--fd-space-xs);
-        margin-top: var(--fd-space-lg);
-        padding: var(--fd-space-md);
+        gap: var(--fd-space-card-inline-gap);
+        padding: var(--fd-space-card-item-gap);
         border-radius: var(--fd-radius-card);
         background: var(--fd-bg-brand-soft);
     }
 
-    @media #{variables.$media-mobile} {
-        &__metrics {
-            grid-template-columns: minmax(0, 1fr);
+    @media #{variables.$media-phone} {
+        &__section {
+            gap: var(--fd-space-card-item-gap);
+        }
+
+        &__metric {
+            fd-ui-icon {
+                grid-row: 1;
+            }
+
+            strong,
+            span {
+                font-size: var(--fd-text-body-sm-size);
+            }
+
+            span {
+                grid-column: 1 / -1;
+                line-height: var(--fd-text-body-sm-line-height);
+            }
+        }
+
+        &__insight {
+            padding-block: var(--fd-space-card-item-gap);
         }
     }
 }
 
 .changes {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
     margin: 0;
     div {
         display: flex;
         justify-content: space-between;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-item-gap);
     }
     dd {
         margin: 0;

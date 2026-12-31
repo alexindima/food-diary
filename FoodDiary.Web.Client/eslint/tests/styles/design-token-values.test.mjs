@@ -130,6 +130,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/shopping-lists', recursive: true },
     { directory: 'features/statistics', recursive: true },
     { directory: 'features/waist-history', recursive: true },
+    { directory: 'features/weekly-check-in', recursive: true, checkOffsets: true },
     { directory: 'features/weight-history', recursive: true },
     { directory: 'shared/ui/time-zone-picker', recursive: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
@@ -199,6 +200,7 @@ for (const feature of [
     'recipes/pages/manage',
     'recipes/components/public-card',
     'recipes/pages/public-catalog',
+    'weekly-check-in',
 ]) {
     test(`${feature.replaceAll('-', ' ')} uses shared spacing on Angular component hosts as well as in templates`, async () => {
         const root = join(app, 'features', feature);
@@ -262,11 +264,9 @@ test('the nutrition assistant uses compact cards and positions the reply hint wi
     assert.match(clearance, /var\(--fd-space-card-item-gap\)/);
 });
 
-test('the weekly check-in keeps the page gap between cards and uses shared spacing inside the overview and AI preview', async () => {
+test('weekly check-in reserves the page gap for the layout and keeps cards, reports and dialogs on card spacing', async () => {
     const weekly = join(app, 'features/weekly-check-in');
-    const page = join(weekly, 'pages/weekly-check-in-page');
-    const analysis = join(weekly, 'components/weekly-analysis');
-    const layout = join(page, 'weekly-check-in-page');
+    const layout = join(weekly, 'pages/weekly-check-in-page/weekly-check-in-page');
     const outer = 'gap: var(--fd-space-page-card-gap);';
     const card = [
         'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);',
@@ -282,22 +282,11 @@ test('the weekly check-in keeps the page gap between cards and uses shared spaci
         'inset-block-start: var(--fd-space-xxs);',
         '--fd-button-padding-x: var(--fd-space-md);',
     ];
-    for (const component of [
-        layout,
-        join(page, 'weekly-overview'),
-        join(page, 'weekly-days'),
-        join(page, 'weekly-goal-content'),
-        join(analysis, 'weekly-analysis'),
-        join(analysis, 'analysis-status'),
-        join(analysis, 'analysis-trial'),
-    ]) {
-        if (component === layout) {
-            await checkSpacingCases(`${component}.scss`, [...card, outer], rejected);
-        } else {
-            await checkSpacingCases(`${component}.scss`, card, [outer, ...rejected]);
-        }
-        for (const ext of ['scss', 'html', 'ts']) {
-            await checkTemplateSpacing(`${component}.${ext}`);
+    await checkSpacingCases(`${layout}.scss`, [...card, outer], rejected);
+    for (const file of await readdir(weekly, { recursive: true })) {
+        const filename = join(weekly, file);
+        if (file.endsWith('.scss') && filename !== `${layout}.scss`) {
+            await checkSpacingCases(filename, card, [outer, ...rejected]);
         }
     }
     assert.match(await readFile(`${layout}.html`, 'utf8'), /\bfd-compact-cards\b/);

@@ -13,8 +13,8 @@
         [class.selected]="row.selected"
         (click)="select(row)"
     >
-        <span class="row fd-row fd-align-center fd-justify-between fd-gap-xs">
-            <span class="label fd-stack fd-gap-xxs">
+        <span class="row fd-row fd-align-center fd-justify-between fd-gap-card-inline">
+            <span class="label fd-stack">
                 <strong>{{ row.title || ('WEEKLY_CHECK_IN.ANALYSIS.TRIAL' | translate) }}</strong>
                 <span class="fd-ui-caption">{{ row.status | translate }}</span>
             </span>

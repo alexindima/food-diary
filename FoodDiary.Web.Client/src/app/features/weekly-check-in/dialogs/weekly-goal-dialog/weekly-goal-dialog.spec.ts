@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { firstValueFrom, Subject } from 'rxjs';
@@ -9,7 +10,10 @@ import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import type { WeeklyGoal } from '../../models/weekly-goal.data';
 import { WeeklyGoalDialogComponent, type WeeklyGoalDialogData } from './weekly-goal-dialog';
 
-function setup(disableClose = false): {
+function setup(
+    disableClose = false,
+    period?: string,
+): {
     fixture: ComponentFixture<WeeklyGoalDialogComponent>;
     component: WeeklyGoalDialogComponent;
     pending: Subject<WeeklyGoal | null>;
@@ -26,7 +30,13 @@ function setup(disableClose = false): {
             { provide: FdUiDialogRef, useValue: dialogRef },
             {
                 provide: FD_UI_DIALOG_DATA,
-                useValue: { weekStart: calendarDate('2026-09-28'), titleKey: 'COMMON.SAVE', goal: null, saveGoalAsync },
+                useValue: {
+                    weekStart: calendarDate('2026-09-28'),
+                    titleKey: 'WEEKLY_CHECK_IN.PAGE.DATED_GOAL',
+                    period,
+                    goal: null,
+                    saveGoalAsync,
+                },
             },
         ],
     });
@@ -35,7 +45,18 @@ function setup(disableClose = false): {
     return { fixture, component: fixture.componentInstance, pending, saveGoalAsync, dialogRef };
 }
 
-describe('Weekly goal save recovery', () => {
+describe('Weekly goal dialog', () => {
+    it('keeps both year suffixes attached when the title spans New Year', () => {
+        const { fixture } = setup(false, '28 дек. 2026 г. – 3 янв. 2027 г.');
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('ru', { WEEKLY_CHECK_IN: { PAGE: { DATED_GOAL: 'Цель на {{period}}' } } });
+        translate.use('ru');
+        fixture.detectChanges();
+
+        const title = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog__title');
+        expect(title?.textContent).toBe('Цель на 28 дек. 2026\u00A0г. – 3 янв. 2027\u00A0г.');
+    });
+
     it('keeps a failed save visible, preserves the draft and allows retry', async () => {
         const { fixture, component, pending, saveGoalAsync, dialogRef } = setup();
         component['selectedTarget'].set('3');

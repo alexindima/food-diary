@@ -45,6 +45,7 @@ export class WeeklyGoalDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<WeeklyGoalDialogComponent, WeeklyGoal | null>);
     protected readonly data = inject<WeeklyGoalDialogData>(FD_UI_DIALOG_DATA);
 
+    protected readonly titlePeriod = this.data.period?.replaceAll(/(\d{4})\s(?=\p{L}\.)/gu, '$1\u00A0');
     protected readonly targetOptions: FdUiSegmentedToggleOption[] = [
         { value: '3', labelKey: 'WEEKLY_CHECK_IN.GOAL.TARGET_3' },
         { value: '5', labelKey: 'WEEKLY_CHECK_IN.GOAL.TARGET_5' },

@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "a707ab1e065426b91dfc983d5edf7ae01c364709b66067a796683055d30b356b",
-          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
+          "sha256": "dd463906ef9eb38b88833168770a9afb9accf8fb37412687c13afe890914f515",
+          "reviewReason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "reason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed.",
       "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:06.4810373Z"
+      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
+      "reviewedAtUtc": "2026-12-31T12:18:25.6126487Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "606c4815aa65ab289d3a07f42c51b0e709d855a1c8147b70951b5116b397e7a4",
-          "reviewReason": "Verified the dietologist client card stylesheet ownership, the numeric input, icon and checkbox consumers and the validation message moved out of the template. The existing index schema and consumer queries still cover these contracts."
+          "sha256": "14536e3863d5a73ec00ac4ee6e1671cded09bb4ad1518c3d79b792182417e140",
+          "reviewReason": "The weekly analysis confirmation now has local spacing styles and the existing segmented toggle keeps its three options inline. The public Angular inputs and outputs and the indexing rules still match the documented contract."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Verified the dietologist client card stylesheet ownership, the numeric input, icon and checkbox consumers and the validation message moved out of the template. The existing index schema and consumer queries still cover these contracts.",
+      "reason": "The weekly analysis confirmation now has local spacing styles and the existing segmented toggle keeps its three options inline. The public Angular inputs and outputs and the indexing rules still match the documented contract.",
       "baseRef": "HEAD",
-      "gitHead": "52d7aae3a5e6785e4c8b16f6fe5f78ea013a4424",
-      "reviewedAtUtc": "2026-12-31T11:33:38.3766905Z"
+      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
+      "reviewedAtUtc": "2026-12-31T12:17:47.5330164Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,14 +406,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "eee50c40571041c588859165edbe793df60eda962c8800b265437d5c936b8781",
-          "reviewReason": "Checked the reduced branch and line counts in the dietologist client list after adopting signal form validation and moving card styles. The quality analysis rules and risk score interpretation are unchanged."
+          "sha256": "7075bf8500f77bd7278d7809d54350a5b925be0fffa145cf1cedde85077629d4",
+          "reviewReason": "The report confirmation stylesheet and nonbreaking title year suffix add one line each to two components. The recorded structural scores reflect the new line counts. Decision counts and the documented scoring method are unchanged."
         }
       ],
-      "reason": "Checked the reduced branch and line counts in the dietologist client list after adopting signal form validation and moving card styles. The quality analysis rules and risk score interpretation are unchanged.",
+      "reason": "The report confirmation stylesheet and nonbreaking title year suffix add one line each to two components. The recorded structural scores reflect the new line counts. Decision counts and the documented scoring method are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "52d7aae3a5e6785e4c8b16f6fe5f78ea013a4424",
-      "reviewedAtUtc": "2026-12-31T11:33:39.8945629Z"
+      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
+      "reviewedAtUtc": "2026-12-31T12:17:48.7536005Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -628,8 +628,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "a707ab1e065426b91dfc983d5edf7ae01c364709b66067a796683055d30b356b",
-          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
+          "sha256": "dd463906ef9eb38b88833168770a9afb9accf8fb37412687c13afe890914f515",
+          "reviewReason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -642,10 +642,10 @@
           "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "reason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed.",
       "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:10.5252935Z"
+      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
+      "reviewedAtUtc": "2026-12-31T12:18:26.4342083Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

@@ -1,10 +1,10 @@
 :host {
     display: grid;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap);
 
     @media print {
         break-inside: avoid;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 }
 
@@ -28,7 +28,7 @@ p,
 }
 
 p {
-    margin: var(--fd-space-xs) 0 0;
+    margin: var(--fd-space-card-inline-gap) 0 0;
 }
 
 .line {
@@ -60,7 +60,7 @@ p {
     position: relative;
     background: var(--fd-bg-muted-tint-strong);
     border-radius: var(--fd-radius-pill);
-    height: var(--fd-space-xs);
+    height: var(--fd-size-progress-height-md);
 
     span {
         display: block;
@@ -71,9 +71,10 @@ p {
 
     i {
         position: absolute;
-        inset-block: calc(-1 * var(--fd-space-xxs));
+        top: 50%;
+        height: 200%;
         border-inline-start: var(--fd-border-width-strong) solid var(--fd-color-text-muted);
-        transform: translateX(-50%);
+        transform: translate(-50%, -50%);
     }
 }
 

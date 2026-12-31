@@ -1,7 +1,12 @@
+@use 'variables' as variables;
+
 .weekly-goal-dialog {
+    text-wrap: balance;
+
     &__section {
         display: grid;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-inline-gap);
+        text-wrap: wrap;
 
         h3,
         p {
@@ -13,30 +18,36 @@
         }
 
         fd-ui-segmented-toggle {
-            margin-top: var(--fd-space-xs);
+            margin-top: var(--fd-space-card-tight-gap);
+
+            @media #{variables.$media-phone} {
+                --fd-segmented-toggle-item-min-width: 0;
+                --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
+                --fd-size-control-lg: var(--fd-size-control-touch);
+            }
         }
     }
 
     &__reminder {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        margin-top: var(--fd-space-lg);
-        padding-top: var(--fd-space-md);
+        margin-top: var(--fd-space-card-section-gap);
+        padding-top: var(--fd-space-card-item-gap);
         border-top: var(--fd-border-default);
     }
 
     fd-ui-time-input {
         display: block;
-        margin-top: var(--fd-space-md);
+        margin-top: var(--fd-space-card-section-gap);
     }
 
     &__timezone {
-        margin: var(--fd-space-xxs) 0 0;
+        margin: var(--fd-space-card-inline-gap) 0 0;
         color: var(--fd-color-text-muted);
     }
 
     &__error {
-        margin: var(--fd-space-sm) 0 0;
+        margin: var(--fd-space-card-section-gap) 0 0;
         color: var(--fd-color-danger);
     }
 

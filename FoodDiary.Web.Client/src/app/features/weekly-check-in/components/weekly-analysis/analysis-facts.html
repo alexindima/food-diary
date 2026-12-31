@@ -1,13 +1,13 @@
 @let key = 'WEEKLY_CHECK_IN.ANALYSIS.';
 @if (rows().length) {
-    <section class="fd-stack fd-gap-md">
-        <h3 class="fd-ui-section-title fd-row fd-gap-sm fd-align-center">
+    <section class="fd-stack fd-gap-card-section">
+        <h3 class="fd-ui-section-title fd-row fd-gap-card-item fd-align-center">
             <fd-ui-icon name="bar_chart" />
             {{ `${key}FACTS` | translate }}
         </h3>
         @for (fact of rows(); track fact.metric) {
-            <div class="fact fd-stack fd-gap-xs" [attr.data-metric]="fact.metric">
-                <div class="line fd-ui-body-sm fd-row fd-justify-between fd-wrap fd-gap-xs">
+            <div class="fact fd-stack fd-gap-card-inline" [attr.data-metric]="fact.metric">
+                <div class="line fd-ui-body-sm fd-row fd-justify-between fd-wrap fd-gap-card-inline">
                     <strong>{{ `${key}METRICS.${fact.metric}` | translate }}</strong>
                     <span>{{ `${key}SAMPLE` | translate: { count: fact.days } }}</span>
                 </div>
@@ -15,7 +15,7 @@
                     <span [style.width.%]="fact.width"></span>
                     <i [style.inset-inline-start.%]="fact.target"></i>
                 </div>
-                <div class="line fd-ui-body-sm fd-row fd-justify-between fd-wrap fd-gap-xs">
+                <div class="line fd-ui-body-sm fd-row fd-justify-between fd-wrap fd-gap-card-inline">
                     <strong>{{ fact.recorded | localizedNumber: language() : 0 : 1 }}</strong>
                     <span>{{ `${key}GOAL_VALUE` | translate: { target: (fact.goal | localizedNumber: language() : 0 : 1) } }}</span>
                 </div>

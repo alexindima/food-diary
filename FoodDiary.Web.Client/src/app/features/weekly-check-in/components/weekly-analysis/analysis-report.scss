@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -22,9 +24,15 @@ footer {
     color: var(--fd-color-primary);
 }
 
+@media #{variables.$media-phone} {
+    .overview {
+        gap: var(--fd-space-card-inline-gap);
+    }
+}
+
 footer {
     align-items: flex-start;
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-item-gap);
     color: var(--fd-color-text-muted);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-brand-tint);
@@ -47,7 +55,7 @@ footer {
 }
 
 .notice {
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-item-gap);
     border-inline-start: var(--fd-border-width-strong) solid var(--fd-color-orange-500);
     background: var(--fd-bg-category-orange);
     border-radius: var(--fd-radius-sm);
@@ -59,7 +67,7 @@ footer {
 
 @media print {
     .weekly-print {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 
     .print-title {

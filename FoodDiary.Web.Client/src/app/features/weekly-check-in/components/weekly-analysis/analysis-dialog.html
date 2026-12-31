@@ -1,8 +1,10 @@
 <fd-ui-dialog [title]="title() | translate" [disableClose]="vm.deleting()">
     <div [class.reader]="reading()">
-        <div class="history fd-stack fd-gap-sm">
+        <div class="history fd-stack fd-gap-card-item">
             @if (reading()) {
-                <h3 class="fd-ui-section-title fd-row fd-gap-sm fd-align-center">{{ 'WEEKLY_CHECK_IN.ANALYSIS.ARCHIVE' | translate }}</h3>
+                <h3 class="fd-ui-section-title fd-row fd-gap-card-item fd-align-center">
+                    {{ 'WEEKLY_CHECK_IN.ANALYSIS.ARCHIVE' | translate }}
+                </h3>
             }
             <fd-analysis-history [reportsOnly]="mode() !== 'weeks'" (chooseWeek)="dialog.close($event)" (openReport)="openReport($event)" />
         </div>

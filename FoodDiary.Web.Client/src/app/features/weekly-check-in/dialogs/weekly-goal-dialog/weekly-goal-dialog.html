@@ -1,7 +1,7 @@
 <fd-ui-dialog
     class="weekly-goal-dialog"
     size="md"
-    [title]="data.titleKey | translate: { period: data.period }"
+    [title]="data.titleKey | translate: { period: titlePeriod }"
     [subtitle]="'WEEKLY_CHECK_IN.GOAL.DIALOG_SUBTITLE' | translate"
     [dismissible]="!isSaving()"
 >
@@ -11,6 +11,7 @@
         <fd-ui-segmented-toggle
             [options]="targetOptions"
             [fullWidth]="true"
+            [stackOnNarrow]="false"
             [ariaLabel]="'WEEKLY_CHECK_IN.GOAL.FREQUENCY_ARIA' | translate"
             [(selectedValue)]="selectedTarget"
         />

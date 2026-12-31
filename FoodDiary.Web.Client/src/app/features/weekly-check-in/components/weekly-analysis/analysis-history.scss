@@ -1,12 +1,16 @@
 :host {
     display: grid;
     min-width: 0;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
     align-content: start;
+}
+fd-ui-button {
+    --fd-button-padding-x: var(--fd-space-card-item-gap);
 }
 .row {
     width: 100%;
-    padding: var(--fd-space-sm) var(--fd-space-xs);
+    min-height: var(--fd-size-control-touch);
+    padding-block: var(--fd-space-card-inline-gap);
 }
 .label {
     text-align: start;

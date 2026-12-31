@@ -18,7 +18,7 @@ header fd-ui-icon {
 
 .measurement {
     border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-item-gap);
     font-variant-numeric: tabular-nums;
     break-inside: avoid;
 }
@@ -26,7 +26,7 @@ header fd-ui-icon {
 .comparison {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
     align-items: center;
     fd-ui-icon {
         grid-area: 1 / 2;
@@ -39,6 +39,6 @@ header fd-ui-icon {
 
 .delta {
     border-radius: var(--fd-radius-sm);
-    padding: var(--fd-space-xxs) var(--fd-space-sm);
+    padding: var(--fd-space-card-tight-gap) var(--fd-space-card-item-gap);
     background: var(--fd-bg-muted-tint-strong);
 }

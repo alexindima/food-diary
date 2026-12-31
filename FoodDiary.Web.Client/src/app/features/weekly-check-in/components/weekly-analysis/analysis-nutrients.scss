@@ -25,7 +25,7 @@ fd-ui-icon {
 .metric {
     grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
     border-top: var(--fd-border-muted);
-    padding-block: var(--fd-space-sm);
+    padding-block: var(--fd-space-card-inline-gap);
     font-variant-numeric: tabular-nums;
 }
 

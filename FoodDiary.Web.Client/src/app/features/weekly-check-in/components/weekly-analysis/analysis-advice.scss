@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host:empty {
     display: none;
 }
@@ -5,9 +7,13 @@
 section {
     --accent: var(--fd-color-primary);
     display: grid;
-    gap: var(--fd-space-sm);
-    padding-block: var(--fd-space-md);
+    gap: var(--fd-space-card-inline-gap);
+    padding-block: var(--fd-space-card-item-gap);
     border-top: var(--fd-border-muted);
+
+    &:last-child:not([data-kind='QUALITY']) {
+        padding-bottom: 0;
+    }
 }
 
 [data-kind='STRENGTHS'] {
@@ -18,12 +24,16 @@ section {
     --accent: var(--fd-color-teal-700);
     border-top: 0;
     background: var(--fd-bg-category-teal);
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-md);
     .item + .item {
         border-top: var(--fd-border-muted);
-        padding-top: var(--fd-space-sm);
+        padding-top: var(--fd-space-card-item-gap);
     }
+}
+
+[data-kind='QUALITY'] + section {
+    border-top: 0;
 }
 
 [data-kind='RECOMMENDATIONS'] {
@@ -37,7 +47,7 @@ section {
 :host:not(:has([data-kind='QUALITY'])) [data-kind='FOCUS'] {
     border-top: 0;
     background: var(--fd-bg-category-purple);
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-md);
 }
 
@@ -61,9 +71,13 @@ p {
 }
 .item {
     break-inside: avoid;
+
+    @media #{variables.$media-phone} {
+        gap: var(--fd-space-card-inline-gap);
+    }
 }
 .meal {
-    margin-block: var(--fd-space-xs);
+    margin-block: var(--fd-space-card-inline-gap);
     fd-ui-icon {
         color: var(--accent);
     }
@@ -74,8 +88,8 @@ p {
 
 @media print {
     section[data-kind] {
-        padding-block: var(--fd-space-sm);
-        gap: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-section-gap);
+        gap: var(--fd-space-card-item-gap);
         break-inside: avoid;
     }
 }

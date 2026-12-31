@@ -8,8 +8,9 @@ import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
     selector: 'fd-analysis-removal',
     imports: [TranslatePipe, FdUiButtonComponent],
     templateUrl: './analysis-removal.html',
+    styleUrl: './analysis-removal.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-row fd-wrap fd-gap-sm fd-justify-end' },
+    host: { class: 'fd-row fd-wrap fd-gap-card-item fd-justify-end' },
 })
 export class AnalysisRemovalComponent {
     protected readonly vm = inject(WeeklyAnalysisFacade);
