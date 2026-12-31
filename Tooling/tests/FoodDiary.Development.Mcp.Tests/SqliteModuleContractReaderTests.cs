@@ -581,6 +581,67 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_ModelUsedByAnOwnerServiceRetainsItsExternalCallerAndRelevantSuite() {
+        const string service = "Modules/OpenFoodFacts/Infrastructure/Providers/Services/OpenFoodFactsService.cs";
+        const string handler = "Modules/OpenFoodFacts/Application/Queries/SearchByBarcode/SearchByBarcodeQueryHandler.cs";
+        const string external = "Modules/Products/Application/SearchSuggestions/OpenFoodFactsProductSearchSuggestionProvider.cs";
+        const string model = "OpenFoodFactsProductModel";
+        const string declaration = "Modules/OpenFoodFacts/Contracts/Models/OpenFoodFactsProductModel.cs";
+        const string suite = "Modules/OpenFoodFacts/tests/Infrastructure/Services/OpenFoodFactsServiceTests.cs";
+        const string callerSuite = "Modules/Products/tests/Application/ProductSearchSuggestionTests.cs";
+        foreach (string path in new[] { service, handler, external }) { AddEdge(path, model, [declaration]); }
+        AddEdge(service, "CacheEntry", ["Modules/OpenFoodFacts/Contracts/Models/CacheEntry.cs"]);
+        AddEdge(service, "PrivateModel", ["Modules/OpenFoodFacts/Infrastructure/Contracts/Models/PrivateModel.cs"]);
+        AddEdge(external, "PrivateModel", ["Modules/OpenFoodFacts/Infrastructure/Contracts/Models/PrivateModel.cs"]);
+        AddEdge(callerSuite, model, [declaration], isTest: true);
+        AddEdge("Modules/OpenFoodFacts/tests/Application/OpenFoodFactsFeatureTests.cs", model, [declaration], isTest: true);
+        AddEdge("Modules/OpenFoodFacts/tests/Infrastructure/Integrations/OpenFoodFactsExternalFoodServiceTests.cs",
+            model, [declaration], isTest: true);
+        AddEdge(suite, model, [declaration], isTest: true);
+        var reader = new SqliteModuleContractReader(_root, queryTerms: ["openfoodfactsservice", "tests"], requestsTests: true);
+        ModuleContractScope scope = await reader.ReadAsync([Create, service], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links, row => string.Equals(row.Symbol, model, StringComparison.Ordinal));
+        Assert.Multiple(
+            () => Assert.Equal(2, scope.MatchingContracts),
+            () => Assert.Equal([service, handler], link.OwnerReferencePaths),
+            () => Assert.Equal([external], link.ConsumerPaths),
+            () => Assert.Equal([suite, callerSuite], link.TestPaths),
+            () => Assert.Equal(4, link.TestCount),
+            () => Assert.Equal(["tests"], scope.TruncationReasons));
+    }
+
+    [Fact]
+    public async Task ReadAsync_NamedModelKeepsOwnerEvidenceAndTheRequestedIntegrationSuiteWithinTheBroadLimit() {
+        const string repository = "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs";
+        const string projection = "MealProjectionReadModel";
+        const string declaration = "Modules/Meals/Contracts/Models/MealProjectionReadModel.cs";
+        const string caller = "Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs";
+        const string suite = "Modules/Meals/tests/Infrastructure/MealDaySummaryIntegrationTests.cs";
+        const string exportSuite = "Modules/Export/tests/ExportFeatureTests.cs";
+        AddEdge(repository, projection, [declaration]);
+        AddEdge(caller, projection, [declaration]);
+        AddEdge(exportSuite, projection, [declaration], isTest: true);
+        AddEdge("Modules/Meals/tests/Application/MealsFeatureTests.cs", projection, [declaration], isTest: true);
+        AddEdge("Modules/Meals/tests/Infrastructure/MealDaySummaryArchiveIntegrationTests.cs", projection, [declaration], isTest: true);
+        AddEdge(suite, projection, [declaration], isTest: true);
+        for (int i = 0; i < 7; i++) {
+            string port = FormattableString.Invariant($"IReader{i}");
+            AddEdge(repository, port, [$"Modules/Products/Contracts/{port}.cs"]);
+        }
+        var reader = new SqliteModuleContractReader(_root, queryTerms: ["mealprojectionreadmodel", "meal", "day", "summary", "tests"],
+            requestsTests: true);
+        ModuleContractScope scope = await reader.ReadAsync([repository], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links, row => string.Equals(row.Symbol, projection, StringComparison.Ordinal));
+        Assert.Multiple(
+            () => Assert.Equal(8, scope.MatchingContracts),
+            () => Assert.Equal(6, scope.Links.Count),
+            () => Assert.Equal([repository], link.OwnerReferencePaths),
+            () => Assert.Equal([suite, exportSuite], link.TestPaths),
+            () => Assert.Equal(4, link.TestCount),
+            () => Assert.Equal(["links", "tests"], scope.TruncationReasons));
+    }
+
+    [Fact]
     public async Task ReadAsync_NamedOperationKeepsFocusedTestsAcrossCallersAndPrioritizesNamedIntegrationSuite() {
         const string suite = "Platform/tests/Infrastructure/SharedRecencyContextCompositionIntegrationTests.cs";
         AddEdge(suite, isTest: true);
@@ -953,6 +1014,26 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         AddEdge("Modules/Meals/Infrastructure/ModuleRegistration.cs", "IUserDataParticipant", [Participant]);
         AddEdge(Test, "IUserDataParticipant", [Participant], isTest: true);
         AddEdge(Provider, "IUnrelated", ["Modules/Other/Contracts/IUnrelated.cs"]);
+    }
+
+    [Fact]
+    public async Task ReadAsync_NamedImplementationKeepsItsPortEvenWhenTheSeedIsAnotherCaller() {
+        AddImplementationGraph();
+        const string caller = "FoodDiary.ReadModel.Composition/Dashboard/CompositionReader.cs";
+        AddEdge(caller, "IUserDataParticipant", [Participant]);
+        for (int i = 0; i < 7; i++) {
+            string symbol = FormattableString.Invariant($"ICatalogReader{i}");
+            AddEdge(caller, symbol, [$"Modules/Products/Contracts/{symbol}.cs"]);
+        }
+        var reader = new SqliteModuleContractReader(_root, queryTerms: ["mealcleanup"]);
+        ModuleContractScope result = await reader.ReadAsync([caller], "current", CancellationToken.None);
+        ModuleContractLink port = Assert.Single(result.Links, row =>
+            string.Equals(row.DeclarationPath, Participant, StringComparison.Ordinal));
+        Assert.Multiple(
+            () => Assert.Equal([Provider], port.ImplementationPaths),
+            () => Assert.Equal(6, result.Links.Count),
+            () => Assert.Equal(8, result.MatchingContracts),
+            () => Assert.Equal(["links"], result.TruncationReasons));
     }
 
     [Fact]

@@ -120,9 +120,12 @@ public sealed record DevelopmentContext(
         ModuleContractLink[] focused = [];
         if (ExactFileNameMatch is true && !first.Ambiguous && first.SameNameCandidateCount == 1 &&
             ExpandedScopePaths.Count > 0 && string.Equals(first.Path, ExpandedScopePaths[0], StringComparison.Ordinal)) {
+            bool model = ModuleContractLink.IsModuleModel(first.Path);
             focused = [.. contracts.Links.Where(link =>
                 string.Equals(link.DeclarationPath, first.Path, StringComparison.Ordinal) ||
-                string.Equals(link.Via?.DeclarationPath, first.Path, StringComparison.Ordinal))];
+                string.Equals(link.Via?.DeclarationPath, first.Path, StringComparison.Ordinal) ||
+                (model && ModuleContractLink.IsModuleModel(link.DeclarationPath) &&
+                    link.OwnerReferencePaths?.Contains(first.Path, StringComparer.Ordinal) is true))];
         }
 
         // Keep explicit identifiers and never turn a sample of only IDs into

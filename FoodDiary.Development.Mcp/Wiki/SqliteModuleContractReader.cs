@@ -207,7 +207,9 @@ internal sealed class SqliteModuleContractReader(
         bool broadSearch = explicitSource is null && seeds.Length > 1;
         static bool DirectOperation(Candidate c, string seed) =>
             c.IsOperation && !c.Shared && c.Via is null && (c.Consumers.ContainsKey(seed) || c.OwnerReferences.Contains(seed));
-        bool NamedAnchor(Candidate c) => c.NamedReference || ((c.IsIdentifier || c.IsOperation) && _terms.Contains(c.Symbol));
+        bool NamedAnchor(Candidate c) => c.NamedReference ||
+            ((c.IsIdentifier || c.IsOperation || c.IsModel) && _terms.Contains(c.Symbol)) ||
+            c.Implementations.Any(IsNamedPath);
         bool IncidentalIdentifier(Candidate c) => c.IsIdentifier && !NamedAnchor(c) &&
             !seeds.Contains(c.Declaration, StringComparer.Ordinal) &&
             c.Consumers.Values.Distinct(StringComparer.Ordinal).Skip(ConsumerLimit).Any();
@@ -492,6 +494,7 @@ internal sealed class SqliteModuleContractReader(
         public bool NamedReference { get; set; }
         public bool IsPort { get; } = ModuleContractLink.IsPortSymbol(symbol);
         public bool IsIdentifier { get; } = ModuleContractLink.IsIdentifier(symbol);
+        public bool IsModel { get; } = ModuleContractLink.IsModuleModel(declaration);
         private bool IsMessage { get; } = symbol.EndsWith("Command", StringComparison.Ordinal) ||
             symbol.EndsWith("Query", StringComparison.Ordinal);
         public bool IsOperation => IsPort || (IsMessage && OwnerReferences.Count > 0);
@@ -510,7 +513,7 @@ internal sealed class SqliteModuleContractReader(
 
         public bool IsOwnerReference(string path) {
             if (Shared) { return false; }
-            if (IsPort) {
+            if (IsPort || IsModel) {
                 return !path.EndsWith("ModuleRegistration.cs", StringComparison.Ordinal) &&
                     !path.EndsWith("/DependencyInjection.cs", StringComparison.Ordinal);
             }
@@ -523,7 +526,10 @@ internal sealed class SqliteModuleContractReader(
         public bool Relevant(string[] seeds) {
             if (Conflicting || Owner is null || Consumers.Count == 0) { return false; }
             if (seeds.Contains(Declaration, StringComparer.Ordinal)) { return true; }
+            // A model can connect an owner-side query or repository to a
+            // foreign reader even if the model is not itself a ranked seed.
             return NamedReference || Origins.Count > 0 || Via is not null || seeds.Any(Consumers.ContainsKey) ||
+                (IsModel && seeds.Any(OwnerReferences.Contains)) ||
                 (seeds.Length > 0 && OwnerReferences.Contains(seeds[0]));
         }
     }
@@ -534,6 +540,22 @@ internal sealed class SqliteModuleContractReader(
         ReadOnlySpan<char> stem = Path.GetFileNameWithoutExtension(path.AsSpan());
         return _terms.Count > 0 && stem.Length > 1 && stem[1..].ContainsAnyInRange('A', 'Z') &&
             _terms.GetAlternateLookup<ReadOnlySpan<char>>().Contains(stem);
+    }
+
+    private bool MatchesTestSubject(string path) {
+        if (!requestsTests || _terms.Count == 0) { return false; }
+        ReadOnlySpan<char> stem = Path.GetFileNameWithoutExtension(path.AsSpan());
+        if (!stem.EndsWith("Tests", StringComparison.Ordinal)) { return false; }
+        ReadOnlySpan<char> subject = stem[..^"Tests".Length];
+        if (subject.EndsWith("Integration", StringComparison.Ordinal)) {
+            subject = subject[..^"Integration".Length];
+        }
+        // Never promote a generic token such as "service". Accept either
+        // the compound subject or every word of its camel-case expansion.
+        if (subject.Length < 2 || !subject[1..].ContainsAnyInRange('A', 'Z')) { return false; }
+        if (_terms.GetAlternateLookup<ReadOnlySpan<char>>().Contains(subject)) { return true; }
+        string[] words = SqliteContextSearchReader.ExpandSearchText(subject.ToString()).Split(' ');
+        return words.Length >= 3 && words.Skip(1).All(_terms.Contains);
     }
 
     private string[] SelectConsumers(Candidate candidate, string[] seeds, int limit, HashSet<string> sampled) {
@@ -576,6 +598,7 @@ internal sealed class SqliteModuleContractReader(
         (string Path, int Area, int Rank)[] ordered = [.. tests
             .Select(path => (Path: path, Area: AreaRank(path), Rank: testRanks.GetValueOrDefault(path)))
             .OrderByDescending(item => IsNamedPath(item.Path))
+            .ThenByDescending(item => MatchesTestSubject(item.Path))
             .ThenByDescending(item => item.Rank == RequestedHandlerRank)
             .ThenBy(item => item.Path.StartsWith("Tooling/tests/", StringComparison.Ordinal))
             .ThenByDescending(item => item.Rank)

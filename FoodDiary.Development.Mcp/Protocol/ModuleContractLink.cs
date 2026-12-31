@@ -19,6 +19,9 @@ public sealed record ModuleContractLink(
     int OwnerReferenceCount = 0) {
     internal static bool IsPortSymbol(string symbol) => symbol.Length > 2 && symbol[0] == 'I' && char.IsUpper(symbol[1]);
 
+    internal static bool IsModuleModel(string path) =>
+        path.Split('/', 5) is ["Modules", _, "Contracts", "Models", _];
+
     // An identifier is incidental only when the sample cannot show even one
     // consumer per area. A port such as IResolveUserId still represents behavior.
     internal static bool IsIdentifier(string symbol) =>

@@ -198,6 +198,28 @@ public sealed class ProtocolCompactionTests {
     }
 
     [Fact]
+    public void CompactNavigation_ExactModelKeepsItsDirectCrossModuleChildButDropsUnrelatedModels() {
+        const string parent = "Modules/Meals/Contracts/Models/MealProjectionReadModel.cs";
+        const string child = "Modules/Meals/Contracts/Models/MealItemProjectionReadModel.cs";
+        ModuleContractLink declaration = new("Meals", "MealProjectionReadModel", parent, ["ExportDiaryQueryHandler.cs"], []);
+        ModuleContractLink item = new("Meals", "MealItemProjectionReadModel", child, ["DiaryPdfGenerator.cs"], [],
+            OwnerReferencePaths: [parent], OwnerReferenceCount: 1);
+        ModuleContractLink indirect = item with {
+            Symbol = "MealNutrient", DeclarationPath = "Modules/Meals/Contracts/Models/MealNutrient.cs",
+            OwnerReferencePaths = [child], TestCount = 5,
+        };
+        ModuleContractScope contracts = new(Ready: true, [declaration, item, indirect], Truncated: true, 0, MatchingContracts: 3) {
+            TruncationReasons = ["tests"],
+        };
+        ModuleContractScope compact = Assert.IsType<ModuleContractScope>(CreateNavigation(parent, contracts).ToCompact().ModuleContracts);
+        Assert.Multiple(
+            () => Assert.Equal([declaration, item], compact.Links),
+            () => Assert.Equal(1, compact.CompactOmittedLinks),
+            () => Assert.Equal(3, compact.MatchingContracts),
+            () => Assert.Equal(["compact"], compact.TruncationReasons));
+    }
+
+    [Fact]
     public void CompactNavigation_ExactPortRetainsEvidenceThroughItsImplementation() {
         const string path = "Modules/Users/Contracts/IUserCleanup.cs";
         ModuleContractLink declaration = new("Users", "IUserCleanup", path, ["RunCleanupJob.cs"], []);
