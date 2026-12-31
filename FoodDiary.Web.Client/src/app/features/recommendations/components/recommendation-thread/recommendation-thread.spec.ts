@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { of, Subject, throwError } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
@@ -242,6 +243,63 @@ describe('RecommendationThreadComponent client discussions', () => {
         fixture.componentInstance['draft'].set('Unavailable');
         fixture.componentInstance['submit']();
         expect(facade.createComment).not.toHaveBeenCalled();
+    });
+});
+
+describe('RecommendationThreadComponent timeline', () => {
+    it('groups replies by local day and exposes the time and author for each message', async () => {
+        const late = createComment({ createdAtUtc: utcInstant(new Date('2026-07-23T23:59:00').toISOString()) });
+        const midnight = createComment({
+            id: entityId<'recommendation-comment'>('midnight'),
+            authorUserId: entityId<'user'>('dietitian'),
+            createdAtUtc: utcInstant(new Date('2026-07-24T00:01:00').toISOString()),
+        });
+        const morning = createComment({
+            id: entityId<'recommendation-comment'>('morning'),
+            createdAtUtc: utcInstant(new Date('2026-07-24T10:30:00').toISOString()),
+        });
+        facade.getCommentPage.mockReturnValueOnce(of(commentPage([morning, midnight, late])));
+        const { fixture, host } = createClientView();
+        fixture.detectChanges();
+        const dates = (): string[] => [...host.querySelectorAll('.day:not([hidden])')].map(day => day.textContent.trim());
+        expect(dates()).toEqual(['July 23, 2026', 'July 24, 2026']);
+        await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
+        fixture.detectChanges();
+        expect(dates()).toHaveLength(2);
+        expect(dates()[0]).toContain('23 июля');
+        expect(dates()[1]).toContain('24 июля');
+        expect([...host.querySelectorAll('article time')].map(time => time.textContent.trim())).toEqual(['23:59', '00:01', '10:30']);
+        expect(host.querySelector('article time')?.closest('.fd-visually-hidden-focusable')).toBeNull();
+        expect([...host.querySelectorAll('article')].map(row => row.classList.contains('own'))).toEqual([true, false, true]);
+    });
+
+    it('keeps provider-side author and full timestamp visible without client day headings', () => {
+        const fixture = createComponent();
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.day:not([hidden])')).toBeNull();
+        expect(host.querySelector('article strong')?.textContent).toContain('Ada Lovelace');
+        expect(host.querySelector('article time')?.textContent).toContain('/26');
+    });
+
+    it('signals the newest rendered message even when the selected advice still says it has been read', async () => {
+        const pending = new Subject<PageOf<RecommendationComment>>();
+        facade.getCommentPage.mockReturnValueOnce(pending);
+        const { fixture, opened } = createClientView();
+        const previous = createComment();
+        const advice = { ...recommendation('recommendation-1'), isRead: true, hasUnreadReplies: false, lastCommentId: previous.id };
+        fixture.componentRef.setInput('recommendation', advice);
+        fixture.detectChanges();
+        expect(opened).not.toHaveBeenCalled();
+        const latest = createComment({
+            id: entityId<'recommendation-comment'>('latest'),
+            authorUserId: advice.dietologistUserId,
+        });
+        pending.next(commentPage([latest, previous]));
+        pending.complete();
+        await waitForAsyncTasksAsync();
+        fixture.detectChanges();
+        expect(opened).toHaveBeenCalledExactlyOnceWith({ recommendationId: advice.id, lastCommentId: latest.id });
     });
 });
 

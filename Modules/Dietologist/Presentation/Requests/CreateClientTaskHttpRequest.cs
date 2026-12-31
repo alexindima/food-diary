@@ -4,4 +4,5 @@ public sealed record CreateClientTaskHttpRequest(
     string Title,
     string? Details,
     DateTime? DueAtUtc,
-    Guid? RecommendationId = null);
+    Guid? RecommendationId = null,
+    DateOnly? DueDate = null);

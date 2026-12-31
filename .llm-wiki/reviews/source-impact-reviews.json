@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "39914758f231d5c1454bd842ec551eaa3f43ac145877940aec78f4e9b3bf445d",
-          "reviewReason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json, the generated recommendations and client task services and the Angular mapper. The same SDK and HttpClient boundary handles optional archive, date and item filters and the reply cursor. No change to generation instructions or the admin and bot exports."
+          "sha256": "6c0d815a143f7b2abc72862e8cd3f668792962623a8fedc712b18cbc5761ca65",
+          "reviewReason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json and the generated recommendations service and task request. The new optional filter and calendar date stay within the same SDK generation and transport boundary. The client handles markers on late replies and immediate local dates without changes to the build guide."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json, the generated recommendations and client task services and the Angular mapper. The same SDK and HttpClient boundary handles optional archive, date and item filters and the reply cursor. No change to generation instructions or the admin and bot exports.",
+      "reason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json and the generated recommendations service and task request. The new optional filter and calendar date stay within the same SDK generation and transport boundary. The client handles markers on late replies and immediate local dates without changes to the build guide.",
       "baseRef": "HEAD",
-      "gitHead": "16040e680aa85d7a94b933d4ac42b1f0e29883e4",
-      "reviewedAtUtc": "2026-12-31T15:50:21.9378449Z"
+      "gitHead": "011c7a1a836047204d5f6622ac6d36e2d452dd6d",
+      "reviewedAtUtc": "2026-12-31T16:23:21.9073608Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "5e00e1797f4402f52fdfefc5259af6b3c9d396048b3a5cf93a6e42fc90b7cb44",
-          "reviewReason": "Reviewed the full endpoint snapshot and corresponding Dietologist controllers. Extra filters and reply cursor are optional and there are no new required headers. The existing client task limit defaults to 20, still bounded to 100, and the new page requests explicit sizes. The comparison workflow and SDK export tests remain applicable."
+          "sha256": "635a1bff87ee5cd6b6d9da6682a18926f8a03bf329e3e0761f8b9e36a9d026c8",
+          "reviewReason": "Checked the Dietologist request and query contract against openapi-full-contract.json. Calendar dueDate is optional alongside the existing legacy timestamp, unreadOnly defaults to false, and no routes, required fields or result types change. Existing SDK and snapshot checks still apply."
         }
       ],
-      "reason": "Reviewed the full endpoint snapshot and corresponding Dietologist controllers. Extra filters and reply cursor are optional and there are no new required headers. The existing client task limit defaults to 20, still bounded to 100, and the new page requests explicit sizes. The comparison workflow and SDK export tests remain applicable.",
+      "reason": "Checked the Dietologist request and query contract against openapi-full-contract.json. Calendar dueDate is optional alongside the existing legacy timestamp, unreadOnly defaults to false, and no routes, required fields or result types change. Existing SDK and snapshot checks still apply.",
       "baseRef": "HEAD",
-      "gitHead": "16040e680aa85d7a94b933d4ac42b1f0e29883e4",
-      "reviewedAtUtc": "2026-12-31T15:50:22.8547736Z"
+      "gitHead": "011c7a1a836047204d5f6622ac6d36e2d452dd6d",
+      "reviewedAtUtc": "2026-12-31T16:23:22.6913063Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

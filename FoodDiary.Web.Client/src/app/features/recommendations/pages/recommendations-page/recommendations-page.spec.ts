@@ -42,7 +42,7 @@ const advice: DietologistRecommendation = {
 
 class PlanApiStub {
     public readonly advicePage = vi.fn(() => of([advice]));
-    public readonly taskPage = vi.fn(() => of([task]));
+    public readonly taskPage = vi.fn<RecommendationsFacade['taskPage']>(() => of([task]));
     public readonly getMyTasks = vi.fn(() => of([task]));
     public readonly markAsRead = vi.fn(() => of(undefined));
     public readonly changeTaskStatus = vi.fn(() => of(task));
@@ -81,6 +81,18 @@ describe('Client plan', () => {
         expect(api.markAsRead).not.toHaveBeenCalled();
         expect(adviceTitle(advice)).toBe('Lunch.');
     });
+    it('acknowledges a reply that was added between opening a previously read recommendation and loading its messages', () => {
+        const { api, plan } = setup();
+        const visible = entityId<'recommendation-comment'>('latest');
+        const read = { ...advice, isRead: true };
+        plan.advice.acknowledge(read, null);
+        plan.advice.acknowledge({ ...read, lastCommentId: visible }, visible);
+        expect(api.markAsRead).not.toHaveBeenCalled();
+        api.advicePage.mockReturnValue(of([{ ...read, lastCommentId: visible }]));
+        plan.advice.acknowledge(read, visible);
+        expect(api.markAsRead).toHaveBeenCalledExactlyOnceWith(advice.id, visible);
+        expect(api.advicePage).toHaveBeenCalledWith(1, { recommendationId: advice.id });
+    });
     it('recovers from an unsuccessful page without dropping prior rows or duplicating moved records', () => {
         const first = Array.from({ length: 12 }, (_, id) => ({ id: String(id) }));
         const load = vi
@@ -97,6 +109,9 @@ describe('Client plan', () => {
         expect(pages.rows()).toHaveLength(first.length + 1);
         expect(load).toHaveBeenLastCalledWith(false, 2);
     });
+});
+
+describe('Task controls', () => {
     it('keeps archive tasks read-only even when the detail response allows a status change', async () => {
         const { api, fixture, plan } = setup();
         await TestBed.inject(Router).navigate([], { queryParams: { archive: '1', taskId: task.id } });
@@ -122,6 +137,55 @@ describe('Client plan', () => {
         result.error(new Error('conflict'));
         expect(plan.pending().size).toBe(0);
     });
+});
+
+describe('Recommendation list states', () => {
+    it('keeps week navigation available when the only task was completed in an earlier week', async () => {
+        const { api, fixture } = setup();
+        api.taskPage.mockImplementation((_page, filter) =>
+            of(
+                filter.archived === false && filter.openOnly !== true && filter.undatedOnly !== true
+                    ? [{ ...task, status: 'Completed' as const }]
+                    : [],
+            ),
+        );
+        api.getMyTasks.mockReturnValue(of([]));
+        api.advicePage.mockReturnValue(of([]));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).querySelector('fd-task-week')).not.toBeNull();
+    });
+    it('refreshes both affected lists if a linked undated task changed elsewhere', async () => {
+        const { api, fixture, plan } = setup();
+        const linked = { ...task, dueAtUtc: null, recommendationId: advice.id };
+        api.taskPage.mockReturnValue(of([linked]));
+        api.advicePage.mockReturnValue(of([]));
+        await TestBed.inject(Router).navigate([], { queryParams: { recommendationId: advice.id } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(plan.linked.rows()).toEqual([linked]);
+        api.taskPage.mockReturnValue(of([]));
+        api.changeTaskStatus.mockReturnValue(throwError(() => new Error('conflict')));
+        plan.toggle(linked);
+        expect(plan.linked.rows()).toEqual([]);
+        expect(plan.tasks.rows()).toEqual([]);
+    });
+    it('applies the confirmed read state to an older page that arrives late', () => {
+        const result = new Subject<DietologistRecommendation[]>();
+        const pages = TestBed.runInInjectionContext(
+            () =>
+                new RecommendationPages(
+                    () => false,
+                    () => result,
+                ),
+        );
+        TestBed.tick();
+        pages.patch(advice.id, { isRead: true });
+        result.next([advice]);
+        result.complete();
+        expect(pages.rows()[0]?.isRead).toBe(true);
+    });
     it.each([
         [null, 'CONNECT'],
         ['Pending', 'PENDING'],
@@ -134,7 +198,9 @@ describe('Client plan', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
-        expect((fixture.nativeElement as HTMLElement).textContent).toContain(`RECOMMENDATIONS.PLAN.${key}`);
+        const page = fixture.nativeElement as HTMLElement;
+        expect(page.textContent).toContain(`RECOMMENDATIONS.PLAN.${key}`);
+        expect(page.querySelector('fd-advice-list, fd-task-week')).toBeNull();
     });
 });
 

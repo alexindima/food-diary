@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,10 +7,11 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, map, timer } from 'rxjs';
 
 import { withoutSetItem } from '../../../shared/lib/without-set-item';
-import type { ClientTask, DietologistRecommendation, RecommendationComment } from '../../../shared/models/dietologist.data';
+import type { ClientTask, RecommendationComment } from '../../../shared/models/dietologist.data';
 import { entityId, type RecommendationCommentId, type RecommendationId } from '../../../shared/models/semantics/entity-id';
 import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/relationship-actions';
+import { RecommendationInbox } from './recommendation-inbox';
 import { RecommendationPages } from './recommendation-pages';
 import { adviceTitle, shiftDay, WEEK_LENGTH, weekWindow } from './recommendation-view';
 import { RecommendationsFacade } from './recommendations.facade';
@@ -22,6 +24,7 @@ export class RecommendationsPlanFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+    private readonly location = inject(Location);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     public readonly today = inject(CurrentLocalDayService).today;
@@ -38,10 +41,7 @@ export class RecommendationsPlanFacade {
         params: () => (this.archived() ? undefined : true),
         stream: () => this.connection.getRelationship(),
     });
-    public readonly advice = new RecommendationPages(
-        () => this.archived(),
-        (archived, page) => this.api.advicePage(page, { archived }),
-    );
+    public readonly advice = new RecommendationInbox(this.archived, this.api);
     public readonly tasks = new RecommendationPages(
         () => this.archived(),
         (archived, page) => this.api.taskPage(page, archived ? { archived } : { archived, undatedOnly: true }),
@@ -74,8 +74,46 @@ export class RecommendationsPlanFacade {
     public readonly dates = computed(() =>
         (this.scheduled.hasValue() ? this.scheduled.value() : []).filter(task => task.status !== 'Cancelled'),
     );
+    // A completely empty week may still have completed tasks outside the current window.
+    private readonly checkHistory = computed(
+        () =>
+            this.relationship.hasValue() &&
+            this.relationship.value()?.status === 'Accepted' &&
+            this.nearest.hasValue() &&
+            this.nearest.value() === null &&
+            !this.advice.initial() &&
+            !this.advice.failed() &&
+            this.advice.rows().length === 0 &&
+            !this.archived(),
+    );
+    private readonly history = rxResource({
+        params: () => (this.checkHistory() ? true : undefined),
+        stream: () => this.api.taskPage(1, { archived: false }, 1).pipe(map(items => items.length > 0)),
+    });
+    private readonly hasTaskHistory = computed(
+        () =>
+            this.history.error() !== undefined ||
+            (this.history.hasValue() && this.history.value()) ||
+            this.tasks.failed() ||
+            this.tasks.rows().length > 0 ||
+            this.scheduled.error() !== undefined ||
+            this.dates().length > 0,
+    );
+    public readonly showLists = computed(
+        () =>
+            this.archived() ||
+            this.advice.rows().length > 0 ||
+            this.advice.failed() ||
+            this.error() !== undefined ||
+            (this.nearest.hasValue() && this.nearest.value() !== null) ||
+            (this.checkHistory() && this.hasTaskHistory()),
+    );
     public readonly loading = computed(
-        () => this.advice.initial() || this.relationship.status() === 'loading' || this.nearest.status() === 'loading',
+        () =>
+            this.advice.initial() ||
+            this.relationship.status() === 'loading' ||
+            this.nearest.status() === 'loading' ||
+            (this.checkHistory() && !this.hasTaskHistory() && !this.history.hasValue()),
     );
     public readonly error = computed(() => this.relationship.error() ?? this.nearest.error());
 
@@ -84,12 +122,39 @@ export class RecommendationsPlanFacade {
         this.week.set(weekWindow(next));
         this.day.set(offset === 0 ? this.today() : null);
     }
-    public open(adviceId: string | null = null, taskId: string | null = null, archive = this.archived()): void {
+    public back(): void {
+        if (this.parentUrl() !== null) {
+            this.location.back();
+            return;
+        }
+        const detail = this.adviceId() !== null || this.taskId() !== null;
         void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { recommendationId: null, taskId: null, archive: detail && this.archived() ? '1' : null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+        });
+    }
+    private parentUrl(): string | null {
+        const state = this.location.getState();
+        return state !== null &&
+            typeof state === 'object' &&
+            'recommendationsParent' in state &&
+            typeof state.recommendationsParent === 'string'
+            ? state.recommendationsParent
+            : null;
+    }
+    public open(adviceId: string | null = null, taskId: string | null = null, archive = this.archived()): void {
+        const target = this.router.createUrlTree([], {
             relativeTo: this.route,
             queryParams: { recommendationId: adviceId, taskId, archive: archive ? '1' : null },
             queryParamsHandling: 'merge',
         });
+        if (this.router.serializeUrl(target) === this.parentUrl()) {
+            this.location.back();
+            return;
+        }
+        void this.router.navigateByUrl(target, { state: { recommendationsParent: this.router.url } });
     }
     public retry(): void {
         this.relationship.reload();
@@ -122,41 +187,31 @@ export class RecommendationsPlanFacade {
                     this.detail.reload();
                     this.nearest.reload();
                     this.scheduled.reload();
+                    if (
+                        this.adviceId() !== null &&
+                        (task.recommendationId === this.adviceId() || this.linked.rows().some(item => item.id === task.id))
+                    ) {
+                        this.linked.reload();
+                    }
+                    if (task.dueAtUtc === null) {
+                        this.tasks.reload();
+                    }
                 },
             });
     }
     public acknowledge(event: { recommendationId: RecommendationId; lastCommentId: RecommendationCommentId | null }): void {
         const current = this.selected.hasValue() ? this.selected.value() : null;
-        if (current?.id !== event.recommendationId || (current.isRead && current.hasUnreadReplies !== true)) {
-            return;
+        if (current?.id === event.recommendationId) {
+            this.advice.acknowledge(current, event.lastCommentId);
         }
-        this.api
-            .markAsRead(current.id, event.lastCommentId ?? undefined)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: () => {
-                    this.patchAdvice(current.id, { isRead: true, hasUnreadReplies: false });
-                },
-                error: () => this.toast.error(this.translate.instant('RECOMMENDATIONS.MARK_READ_ERROR')),
-            });
     }
     public replied(reply: RecommendationComment): void {
-        const row = this.advice.rows().find(item => item.id === reply.recommendationId);
-        this.patchAdvice(reply.recommendationId, {
-            lastCommentText: reply.text,
-            lastCommentAtUtc: reply.createdAtUtc,
-            lastCommentAuthorUserId: reply.authorUserId,
-            lastCommentId: reply.id,
-            commentCount: (row?.commentCount ?? 0) + 1,
-        });
-    }
-    private patchAdvice(id: RecommendationId, patch: Partial<DietologistRecommendation>): void {
-        this.advice.rows.update(items => items.map(item => (item.id === id ? { ...item, ...patch } : item)));
+        this.advice.replied(reply);
     }
     private replaceTask(task: ClientTask): void {
         const swap = (item: ClientTask): ClientTask => (item.id === task.id ? task : item);
-        this.tasks.rows.update(items => items.map(swap));
-        this.linked.rows.update(items => items.map(swap));
+        this.tasks.patch(task.id, task);
+        this.linked.patch(task.id, task);
         if (this.scheduled.hasValue()) {
             this.scheduled.set(this.scheduled.value().map(swap));
         }

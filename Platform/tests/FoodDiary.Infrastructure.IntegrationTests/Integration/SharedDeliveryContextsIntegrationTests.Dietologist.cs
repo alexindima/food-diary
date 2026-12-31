@@ -21,6 +21,7 @@ using FoodDiary.Modules.Notifications.Domain.Entities;
 using FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.PersistenceModel;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -134,7 +135,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
             var invitations = new DietologistInvitationRepository(context);
             var tasks = new ClientTaskRepository(context.ClientTasks);
             var create = new CreateClientTaskCommandHandler(
-                tasks, invitations, new RecommendationRepository(context.Recommendations), access, writer, TimeProvider.System);
+                tasks, invitations, new RecommendationRepository(context.Recommendations), access, writer,
+                Substitute.For<IUserCalendarProfileReadService>(), TimeProvider.System);
             Result<ClientTaskModel> created = await create.Handle(
                 new CreateClientTaskCommand(specialist.Id.Value, client.Id.Value, "Measure", Details: null, DueAtUtc: null), CancellationToken.None);
             Assert.True(created.IsSuccess);

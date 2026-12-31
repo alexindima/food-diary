@@ -25,9 +25,10 @@ export class RecommendationsFacade {
 
     public advicePage(
         page: number,
-        filter: { archived?: boolean; recommendationId?: RecommendationId },
+        filter: { archived?: boolean; recommendationId?: RecommendationId; unreadOnly?: boolean },
+        limit = PLAN_PAGE_SIZE,
     ): Observable<DietologistRecommendation[]> {
-        return this.recommendationsService.getPage(page, filter);
+        return this.recommendationsService.getPage(page, filter, limit);
     }
 
     public taskPage(page: number, filter: TaskFilter, limit = PLAN_PAGE_SIZE): Observable<ClientTask[]> {

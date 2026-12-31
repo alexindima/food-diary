@@ -133,6 +133,7 @@ export type CreateClientTaskRequest = {
     recommendationId?: RecommendationId | null;
     title: string;
     details?: string | null;
+    dueDate?: string | null;
     dueAtUtc?: string | null;
 };
 

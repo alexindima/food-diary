@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -22,6 +22,8 @@ export class PlanHeroComponent {
         const data = this.plan.taskId() !== null ? this.plan.detail : this.plan.nearest;
         return data.hasValue() ? data.value() : null;
     });
+    private readonly description = viewChild<ElementRef<HTMLElement>>('description');
+    protected readonly clipped = signal(false);
     protected readonly doctor = computed(() => {
         const item = this.task();
         return item === null ? '' : doctorName(item);
@@ -43,4 +45,26 @@ export class PlanHeroComponent {
         }
         return { heading: 'RECOMMENDATIONS.PLAN.CONNECT', body: 'RECOMMENDATIONS.PLAN.CONNECT_TEXT' };
     });
+    public constructor() {
+        afterRenderEffect({
+            read: cleanup => {
+                const element = this.description()?.nativeElement;
+                if (element === undefined || this.plan.taskId() !== null || (this.task()?.details ?? '') === '') {
+                    this.clipped.set(false);
+                    return;
+                }
+                const measure = (): void => {
+                    this.clipped.set(element.scrollHeight > element.clientHeight);
+                };
+                measure();
+                if (typeof ResizeObserver !== 'undefined') {
+                    const observer = new ResizeObserver(measure);
+                    observer.observe(element);
+                    cleanup(() => {
+                        observer.disconnect();
+                    });
+                }
+            },
+        });
+    }
 }

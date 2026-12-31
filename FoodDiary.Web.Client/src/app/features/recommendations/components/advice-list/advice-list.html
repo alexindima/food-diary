@@ -1,7 +1,8 @@
 <div class="heading">
     <h2 class="fd-ui-card-title">{{ 'RECOMMENDATIONS.PLAN.ADVICE' | translate }}</h2>
-    <span class="pill fd-ui-caption" [hidden]="!unread()">{{
-        (plan.advice.more() ? 'RECOMMENDATIONS.PLAN.HAS_UNREAD' : 'RECOMMENDATIONS.PLAN.UNREAD') | translate: { count: unread() }
+    <span class="pill fd-ui-caption" [hidden]="!plan.advice.hasUnread()">{{
+        (plan.advice.more() ? 'RECOMMENDATIONS.PLAN.HAS_UNREAD' : 'RECOMMENDATIONS.PLAN.UNREAD')
+            | translate: { count: plan.advice.unread() }
     }}</span>
 </div>
 @for (row of rows(); track row.item.id) {
@@ -11,7 +12,7 @@
         [attr.aria-current]="row.item.id === plan.adviceId() ? 'true' : null"
         (click)="plan.open(row.item.id)"
     >
-        <span class="symbol"><fd-ui-icon [name]="row.icon" /></span>
+        <span class="symbol"><fd-ui-icon name="lightbulb_outline" aria-hidden="true" /></span>
         <span class="text">
             <strong
                 >{{ row.title }}

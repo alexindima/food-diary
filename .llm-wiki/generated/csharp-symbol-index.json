@@ -13446,7 +13446,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
-      "line": 15
+      "line": 18
     },
     {
       "name": "CreateClientTaskCommandValidator",

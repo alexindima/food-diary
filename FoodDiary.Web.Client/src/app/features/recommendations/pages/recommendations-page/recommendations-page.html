@@ -2,7 +2,7 @@
     <fd-page-header
         [title]="title() | translate"
         [backVisible]="inDetail() || plan.archived()"
-        [backAriaLabel]="'RECOMMENDATIONS.PLAN.BACK' | translate"
+        [backAriaLabel]="'RECOMMENDATIONS.PLAN.NAV_BACK' | translate"
         (back)="back()"
     >
         @if (!inDetail() && !plan.archived()) {
@@ -53,7 +53,7 @@
         } @else {
             <div class="layout">
                 <fd-plan-hero class="wide" [hidden]="plan.archived()" />
-                @if (showLists()) {
+                @if (plan.showLists()) {
                     <fd-ui-card density="profile" data-tour-id="recommendations-list"><fd-advice-list /></fd-ui-card>
                     <fd-ui-card density="profile"><fd-task-week /></fd-ui-card>
                 }

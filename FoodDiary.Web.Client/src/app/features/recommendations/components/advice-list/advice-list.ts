@@ -6,10 +6,10 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import { RecommendationDraftsFacade } from '../../lib/recommendation-drafts.facade';
+import { isUnread } from '../../lib/recommendation-inbox';
 import { adviceTitle, doctorName, previewFor } from '../../lib/recommendation-view';
 import { RecommendationsPlanFacade } from '../../lib/recommendations-plan.facade';
 
-const TOPICS = ['restaurant', 'eco', 'local_cafe'];
 @Component({
     selector: 'fd-advice-list',
     imports: [TranslatePipe, UserDateTimePipe, FdUiButtonComponent, FdUiIconComponent],
@@ -22,7 +22,7 @@ export class AdviceListComponent {
     private readonly drafts = inject(RecommendationDraftsFacade);
     protected readonly locale = injectCurrentLanguage();
     protected readonly rows = computed(() =>
-        this.plan.advice.rows().map((item, index) => ({
+        this.plan.advice.rows().map(item => ({
             item,
             title: adviceTitle(item),
             preview: previewFor(item),
@@ -34,9 +34,7 @@ export class AdviceListComponent {
                 item.lastCommentAuthorUserId !== undefined &&
                 item.lastCommentAuthorUserId !== item.dietologistUserId,
             draft: this.drafts.draftIds().has(item.id),
-            icon: TOPICS[index % TOPICS.length] ?? 'restaurant',
-            unread: !item.isRead || item.hasUnreadReplies === true,
+            unread: isUnread(item),
         })),
     );
-    protected readonly unread = computed(() => this.rows().filter(row => row.unread).length);
 }

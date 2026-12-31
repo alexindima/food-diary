@@ -1374,6 +1374,11 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "dueDate": {
+                        "format": "date",
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "recommendationId": {
                         "format": "uuid",
                         "nullable": true,
@@ -48771,6 +48776,14 @@
                         "in": "query",
                         "name": "archived",
                         "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "unreadOnly",
+                        "schema": {
+                            "default": false,
                             "type": "boolean"
                         }
                     },

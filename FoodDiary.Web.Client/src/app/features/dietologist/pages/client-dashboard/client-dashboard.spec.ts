@@ -7,7 +7,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import type { Observable } from 'rxjs';
 import { of, Subject, throwError } from 'rxjs';
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { nutritionMealFixture, nutritionSnapshotFixture } from '../../../../../testing/nutrition-details.fixtures';
 import { requiredItem } from '../../../../../testing/required-item';
@@ -39,10 +39,6 @@ const SELECTED_DAY = 22;
 const PERIOD_START_DAY = 16;
 const MAY_MONTH_INDEX = 4;
 const OVERLONG_TEMPLATE_NAME_LENGTH = 121;
-const DEADLINE_HOUR = 23;
-const DEADLINE_MINUTE = 59;
-const DEADLINE_SECOND = 59;
-const DEADLINE_MILLISECOND = 999;
 let dietologistService: {
     getMyClients: ReturnType<typeof vi.fn>;
     getClientDashboard: ReturnType<typeof vi.fn>;
@@ -591,7 +587,7 @@ describe('ClientDashboardComponent development period and due date', () => {
             expect(dietologistService.createTask).toHaveBeenCalledExactlyOnceWith('client-1', {
                 title: draft.title,
                 details: draft.details,
-                dueAtUtc: new Date('2026-10-25T23:59:59.999').toISOString(),
+                dueDate: '2026-10-25',
             });
         });
     });
@@ -1265,24 +1261,22 @@ describe('ClientDashboardComponent task deadlines', () => {
         expect(taskButton?.disabled).toBe(false);
     });
 
-    it.each(['2026-10-02', '2026-03-29', '2026-10-25'])('keeps the whole selected due day available: %s', async dueDate => {
-        createComponent('client-1');
-        dietologistService.createTask.mockReturnValue(of({ id: 'task-1' }));
-        component['taskModel'].set({ title: 'Daily task', details: '', dueDate });
+    it.each(['2026-10-02', '2026-03-29', '2026-10-25'])(
+        'sends the selected calendar date without the dietitian time zone: %s',
+        async dueDate => {
+            createComponent('client-1');
+            dietologistService.createTask.mockReturnValue(of({ id: 'task-1' }));
+            component['taskModel'].set({ title: 'Daily task', details: '', dueDate });
 
-        await component['submitTaskAsync']();
+            await component['submitTaskAsync']();
 
-        const [year, month, day] = dueDate.split('-').map(Number);
-        assert.isDefined(year);
-        assert.isDefined(month);
-        expect(dietologistService.createTask).toHaveBeenCalledWith('client-1', {
-            title: 'Daily task',
-            details: null,
-            dueAtUtc: utcInstant(
-                new Date(year, month - 1, day, DEADLINE_HOUR, DEADLINE_MINUTE, DEADLINE_SECOND, DEADLINE_MILLISECOND).toISOString(),
-            ),
-        });
-    });
+            expect(dietologistService.createTask).toHaveBeenCalledWith('client-1', {
+                title: 'Daily task',
+                details: null,
+                dueDate,
+            });
+        },
+    );
 
     it('preserves an optional absent deadline', async () => {
         createComponent('client-1');

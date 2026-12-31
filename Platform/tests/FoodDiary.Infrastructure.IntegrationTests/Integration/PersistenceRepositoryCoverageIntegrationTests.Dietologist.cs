@@ -43,6 +43,58 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
     }
 
     [RequiresDockerFact]
+    public async Task Recommendations_FilterUnreadAndOrderByActivityBeforePaging_StaleReadKeepsNewReplyUnread() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        (UserId provider, UserId client) = await AddCollaborationUsersAsync(context);
+        var invitation = DietologistInvitation.Create(client, "provider@example.com", "activity",
+            DateTime.UtcNow.AddDays(7), DietologistPermissions.AllEnabled);
+        invitation.Accept(provider);
+        context.Add(invitation);
+
+        DateTime start = DateTime.UtcNow.AddDays(-2);
+        var first = Recommendation.Create(provider, client, "Initial advice", invitation.Id);
+        var visible = RecommendationComment.Create(first.Id, provider, "First answer");
+        first.MarkAsRead(visible.Id);
+        context.AddRange(first, visible);
+        context.Entry(first).Property(x => x.CreatedOnUtc).CurrentValue = start;
+        context.Entry(visible).Property(x => x.CreatedOnUtc).CurrentValue = start.AddMinutes(1);
+        for (int i = 1; i <= 12; i++) {
+            var read = Recommendation.Create(provider, client, $"Read {i}", invitation.Id);
+            read.MarkAsRead();
+            context.Add(read);
+            context.Entry(read).Property(x => x.CreatedOnUtc).CurrentValue = start.AddHours(i);
+        }
+        context.Add(Recommendation.Create(provider, client, "Archived"));
+        await context.SaveChangesAsync();
+        var reader = new RecommendationReadService(context);
+        var comments = new RecommendationCommentReadService(context);
+        Assert.Empty(await reader.GetByClientReadModelsAsync(client, archived: false, unreadOnly: true));
+        Assert.Equal(first.Id.Value, Assert.Single(await reader.GetByClientReadModelsAsync(client, limit: 12, page: 2, archived: false)).RecommendationId);
+
+        var reply = RecommendationComment.Create(first.Id, provider, "New answer");
+        context.Add(reply);
+        await context.SaveChangesAsync();
+        Assert.Null(await comments.GetVisibleReplyAsync(first.Id, provider, visible.Id, CancellationToken.None));
+        RecommendationReadModel head = Assert.Single(await reader.GetByClientReadModelsAsync(client, limit: 1, archived: false));
+        Assert.Equal(first.Id.Value, head.RecommendationId);
+        Assert.Equal(reply.Id.Value, head.LastCommentId);
+        Assert.True(head.HasUnreadReplies);
+
+        // A later conversation without provider replies must not hide the unread thread on the next page.
+        var other = Recommendation.Create(provider, client, "Read recently", invitation.Id);
+        other.MarkAsRead();
+        context.Add(other);
+        context.Entry(other).Property(x => x.CreatedOnUtc).CurrentValue = reply.CreatedOnUtc.AddMinutes(1);
+        await context.SaveChangesAsync();
+        Assert.Equal(other.Id.Value, Assert.Single(await reader.GetByClientReadModelsAsync(client, limit: 1, archived: false)).RecommendationId);
+        Assert.Equal(first.Id.Value, Assert.Single(await reader.GetByClientReadModelsAsync(client, limit: 1, archived: false, unreadOnly: true)).RecommendationId);
+        first.MarkAsRead(await comments.GetVisibleReplyAsync(first.Id, provider, reply.Id, CancellationToken.None));
+        await context.SaveChangesAsync();
+        Assert.Empty(await reader.GetByClientReadModelsAsync(client, archived: false, unreadOnly: true));
+        Assert.Single(await reader.GetByClientReadModelsAsync(client, archived: true, unreadOnly: true));
+    }
+
+    [RequiresDockerFact]
     public async Task Recommendations_KeepClientHistoryAndUnreadProviderRepliesWithoutReopeningAnOldRelationship() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         (UserId provider, UserId client) = await AddCollaborationUsersAsync(context);

@@ -104,11 +104,16 @@ export class RecommendationThreadComponent {
     });
     protected readonly rows = computed(() => {
         const item = this.recommendation();
+        let previousDay: string | undefined;
         return this.comments().map(comment => {
+            const localDay = new Date(comment.createdAtUtc).toDateString();
+            const dayStart = item !== undefined && previousDay !== localDay ? comment.createdAtUtc : null;
+            previousDay = localDay;
             const name = [comment.authorFirstName, comment.authorLastName].filter(Boolean).join(' ').trim();
             const fallback = item !== undefined ? this.author().name : comment.authorEmail;
             return {
                 ...comment,
+                dayStart,
                 own: item !== undefined && comment.authorUserId !== item.dietologistUserId,
                 name: name.length > 0 ? name : fallback,
             };

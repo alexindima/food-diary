@@ -3,6 +3,11 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
 public static class DietologistErrors {
+    public static Error InvalidTaskDeadline => new(
+        "Dietologist.InvalidTaskDeadline",
+        "The deadline cannot be resolved in the client's calendar.",
+        Kind: ErrorKind.Validation);
+
     public static Error BulkContentConflict => new(
         "Dietologist.BulkContentConflict",
         "The idempotency key was already used with different recommendation text.",

@@ -3,10 +3,13 @@ using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 
@@ -18,6 +21,7 @@ public sealed class CreateClientTaskCommandHandler(
     IRecommendationReadRepository recommendations,
     ICurrentUserAccessService userContextService,
     INotificationWriter notificationWriter,
+    IUserCalendarProfileReadService calendars,
     TimeProvider timeProvider)
     : ICommandHandler<CreateClientTaskCommand, Result<ClientTaskModel>> {
     public async Task<Result<ClientTaskModel>> Handle(
@@ -55,12 +59,21 @@ public sealed class CreateClientTaskCommandHandler(
             }
         }
 
+        DateTime? dueAtUtc = command.DueAtUtc;
+        if (command.DueDate is { } dueDate) {
+            Result<DateTime> deadline = await ResolveDeadlineAsync(clientIdResult.Value, dueDate, cancellationToken);
+            if (deadline.IsFailure) {
+                return Result.Failure<ClientTaskModel>(deadline.Error);
+            }
+            dueAtUtc = deadline.Value;
+        }
+
         var task = ClientTask.Create(
             dietologistIdResult.Value,
             clientIdResult.Value,
             command.Title,
             command.Details,
-            command.DueAtUtc,
+            dueAtUtc,
             accessResult.Value,
             recommendation?.Id);
         await taskRepository.AddAsync(task, cancellationToken);
@@ -68,5 +81,24 @@ public sealed class CreateClientTaskCommandHandler(
             DietologistNotificationFactory.CreateNewClientTask(task.ClientUserId, task.Id.Value),
             cancellationToken: cancellationToken);
         return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime));
+    }
+
+    private async Task<Result<DateTime>> ResolveDeadlineAsync(
+        UserId clientId, DateOnly dueDate, CancellationToken cancellationToken) {
+        Result<UserCalendarProfileModel> profile = await calendars.GetCalendarProfileAsync(clientId, cancellationToken);
+        if (profile.IsFailure) {
+            return Result.Failure<DateTime>(DietologistErrors.AccessDenied);
+        }
+
+        if (dueDate == DateOnly.MaxValue ||
+            !LocalCalendar.TryResolve(profile.Value.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
+            return Result.Failure<DateTime>(DietologistErrors.InvalidTaskDeadline);
+        }
+
+        // Anchor to the following local midnight, including on 23- and 25-hour days.
+        DateTime deadline = LocalCalendar.StartOfDayUtc(dueDate.AddDays(1), zone).AddMilliseconds(-1);
+        return LocalCalendar.DateAt(deadline, zone) == dueDate
+            ? Result.Success(deadline)
+            : Result.Failure<DateTime>(DietologistErrors.InvalidTaskDeadline);
     }
 }

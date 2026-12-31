@@ -110,8 +110,8 @@ public static class DietologistHttpMappings {
                 new(userId, search, includeArchived, page, limit);
 
         public GetMyRecommendationsQuery ToMyRecommendationsQuery(
-                int page = 1, int limit = 50, Guid? recommendationId = null, bool? archived = null) =>
-                new(userId, page, limit, recommendationId, archived);
+                int page = 1, int limit = 50, Guid? recommendationId = null, bool? archived = null, bool unreadOnly = false) =>
+                new(userId, page, limit, recommendationId, archived, unreadOnly);
     }
 
     extension(DisconnectClientHttpRequest request) {
@@ -151,7 +151,7 @@ public static class DietologistHttpMappings {
         public CreateClientTaskCommand ToCommand(
                 Guid userId,
                 Guid clientUserId) =>
-                new(userId, clientUserId, request.Title, request.Details, request.DueAtUtc, request.RecommendationId);
+                new(userId, clientUserId, request.Title, request.Details, request.DueAtUtc, request.RecommendationId, request.DueDate);
     }
 
     extension(ChangeClientTaskStatusHttpRequest request) {

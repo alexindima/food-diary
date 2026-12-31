@@ -8,8 +8,8 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3735,
-    "symbols": 1216,
+    "typescriptFiles": 3736,
+    "symbols": 1217,
     "routes": 124,
     "features": 48,
     "specs": 1156,
@@ -19,7 +19,7 @@
       "Component": 759,
       "Directive": 25,
       "Facade": 117,
-      "Other": 58,
+      "Other": 59,
       "Pipe": 8,
       "Service": 248
     }
@@ -1859,6 +1859,7 @@
         "PlanDetailComponent",
         "PlanHeroComponent",
         "RecommendationDraftsFacade",
+        "RecommendationInbox",
         "RecommendationMessages",
         "RecommendationPages",
         "RecommendationReplies",
@@ -8909,6 +8910,13 @@
       "line": 7
     },
     {
+      "name": "RecommendationInbox",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-inbox.ts",
+      "line": 16
+    },
+    {
       "name": "RecommendationMessages",
       "role": "Other",
       "selector": null,
@@ -8934,7 +8942,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations-plan.facade.ts",
-      "line": 19
+      "line": 21
     },
     {
       "name": "RecommendationsFacade",
@@ -9872,7 +9880,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recommendations.service.ts",
-      "line": 60
+      "line": 61
     },
     {
       "name": "ReportsSdk",
@@ -11272,8 +11280,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6172,
-      "russianProperties": 6172,
+      "englishProperties": 6173,
+      "russianProperties": 6173,
       "countsMatch": true
     },
     {

@@ -13,7 +13,7 @@
                 <fd-ui-button fill="ghost" (click)="record().reload()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
             } @else {
                 <p>{{ 'RECOMMENDATIONS.PLAN.MISSING' | translate }}</p>
-                <fd-ui-button fill="ghost" (click)="plan.open()">{{ 'RECOMMENDATIONS.PLAN.BACK' | translate }}</fd-ui-button>
+                <fd-ui-button fill="ghost" (click)="plan.back()">{{ 'RECOMMENDATIONS.PLAN.NAV_BACK' | translate }}</fd-ui-button>
             }
         </div>
     </fd-ui-card>

@@ -1,7 +1,7 @@
 import { formatDate } from '@angular/common';
 import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 
-import { normalizeEndOfLocalDay, parseLocalDateInputValue } from '../../../../../shared/lib/local-date.utils';
+import { formatDateInputValue, parseLocalDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import type { CreateClientTaskRequest, DietologistRecommendation } from '../../../../../shared/models/dietologist.data';
 import type { RecommendationId } from '../../../../../shared/models/semantics/entity-id';
 
@@ -43,6 +43,6 @@ export function clientTaskRequest(value: TaskFormModel, recommendationId: Recomm
         ...(recommendationId === null ? {} : { recommendationId }),
         title: value.title.trim(),
         details: value.details.trim() === '' ? null : value.details.trim(),
-        dueAtUtc: dueDate === null ? null : normalizeEndOfLocalDay(dueDate).toISOString(),
+        ...(dueDate === null ? { dueAtUtc: null } : { dueDate: formatDateInputValue(dueDate) }),
     };
 }

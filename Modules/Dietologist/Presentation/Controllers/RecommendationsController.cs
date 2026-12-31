@@ -20,8 +20,9 @@ public sealed class RecommendationsController(ISender mediator) : AuthorizedCont
         [FromCurrentUser] Guid userId,
         [FromQuery] GetRecommendationsHttpQuery? query = null,
         [FromQuery] Guid? recommendationId = null,
-        [FromQuery] bool? archived = null) =>
-        HandleOk(userId.ToMyRecommendationsQuery(query?.Page ?? 1, query?.Limit ?? 50, recommendationId, archived),
+        [FromQuery] bool? archived = null,
+        [FromQuery] bool unreadOnly = false) =>
+        HandleOk(userId.ToMyRecommendationsQuery(query?.Page ?? 1, query?.Limit ?? 50, recommendationId, archived, unreadOnly),
             static value => value.Select(x => x.ToHttpResponse()).ToList());
 
     [HttpPut("{recommendationId:guid}/read")]

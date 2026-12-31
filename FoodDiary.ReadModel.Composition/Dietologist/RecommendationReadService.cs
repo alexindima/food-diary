@@ -11,16 +11,16 @@ namespace FoodDiary.ReadModel.Composition.Dietologist;
 internal sealed class RecommendationReadService(ICompositionReadContext context) : IRecommendationReadModelRepository {
     public Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
         UserId clientUserId, int limit = 50, int page = 1, RecommendationId? recommendationId = null,
-        bool? archived = null, CancellationToken cancellationToken = default) =>
-        ReadAsync(clientUserId, dietologistId: null, limit, page, recommendationId, archived, cancellationToken);
+        bool? archived = null, bool unreadOnly = false, CancellationToken cancellationToken = default) =>
+        ReadAsync(clientUserId, dietologistId: null, limit, page, recommendationId, archived, unreadOnly, cancellationToken);
 
     public Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(
         UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
-        ReadAsync(clientUserId, dietologistUserId, limit, page, recommendationId: null, archived: false, cancellationToken);
+        ReadAsync(clientUserId, dietologistUserId, limit, page, recommendationId: null, archived: false, unreadOnly: false, cancellationToken);
 
     private async Task<IReadOnlyList<RecommendationReadModel>> ReadAsync(
         UserId clientId, UserId? dietologistId, int limit, int page, RecommendationId? recommendationId,
-        bool? archived, CancellationToken cancellationToken) {
+        bool? archived, bool unreadOnly, CancellationToken cancellationToken) {
         IQueryable<Recommendation> recommendations = context.Recommendations.AsNoTracking().Where(r => r.ClientUserId == clientId);
         if (dietologistId is { } author) {
             recommendations = recommendations.Where(r => r.DietologistUserId == author);
@@ -46,9 +46,30 @@ internal sealed class RecommendationReadService(ICompositionReadContext context)
             rows = rows.Where(row => row.Current != history);
         }
 
-        // Page before reading discussion summaries. Provider reads are restricted to the original active invitation.
+        // Rank the client's conversations by activity before paging. Keep the provider's creation order.
         IQueryable<RecommendationComment> comments = context.RecommendationComments.AsNoTracking();
-        var summaries = rows.OrderByDescending(row => row.Advice.CreatedOnUtc)
+        bool clientView = dietologistId is null;
+        var conversations = from row in rows
+                            let hasUnreadReplies = comments
+                                .Where(c => c.RecommendationId == row.Advice.Id && c.AuthorUserId == row.Advice.DietologistUserId)
+                                .OrderByDescending(c => c.CreatedOnUtc).ThenByDescending(c => c.Id)
+                                .Take(1).Any(c => c.Id != row.Advice.LastReadReplyId)
+                            select new {
+                                row.Advice,
+                                row.FirstName,
+                                row.LastName,
+                                row.Current,
+                                HasUnreadReplies = clientView && hasUnreadReplies,
+                                ActivityUtc = clientView
+                                    ? comments.Where(c => c.RecommendationId == row.Advice.Id)
+                                        .OrderByDescending(c => c.CreatedOnUtc)
+                                        .Select(c => (DateTime?)c.CreatedOnUtc).FirstOrDefault() ?? row.Advice.CreatedOnUtc
+                                    : row.Advice.CreatedOnUtc,
+                            };
+        if (unreadOnly) {
+            conversations = conversations.Where(row => !row.Advice.IsRead || row.HasUnreadReplies);
+        }
+        var summaries = conversations.OrderByDescending(row => row.ActivityUtc)
             .ThenByDescending(row => row.Advice.Id)
             .Skip((page - 1) * limit)
             .Take(limit);
@@ -60,7 +81,7 @@ internal sealed class RecommendationReadService(ICompositionReadContext context)
                         .Select(c => (RecommendationCommentId?)c.Id).FirstOrDefault()
                     join comment in comments on lastId equals comment.Id into matches
                     from latest in matches.DefaultIfEmpty()
-                    orderby row.Advice.CreatedOnUtc descending, row.Advice.Id descending
+                    orderby row.ActivityUtc descending, row.Advice.Id descending
                     select new {
                         row.Advice.Id,
                         row.Advice.DietologistUserId,
@@ -71,10 +92,7 @@ internal sealed class RecommendationReadService(ICompositionReadContext context)
                         row.Advice.CreatedOnUtc,
                         row.Advice.ReadAtUtc,
                         row.Current,
-                        row.Advice.LastReadReplyId,
-                        LatestReply = comments.Where(c => c.RecommendationId == row.Advice.Id && c.AuthorUserId == row.Advice.DietologistUserId)
-                            .OrderByDescending(c => c.CreatedOnUtc).ThenByDescending(c => c.Id)
-                            .Select(c => (RecommendationCommentId?)c.Id).FirstOrDefault(),
+                        row.HasUnreadReplies,
                         Count = comments.Count(c => c.RecommendationId == row.Advice.Id),
                         LastId = latest == null ? null : (RecommendationCommentId?)latest.Id,
                         LastText = latest == null ? null : latest.Text,
@@ -86,7 +104,7 @@ internal sealed class RecommendationReadService(ICompositionReadContext context)
         return results.ConvertAll(r => new RecommendationReadModel(
             r.Id.Value, r.DietologistUserId.Value, r.FirstName, r.LastName,
             r.Text, r.IsRead, r.CreatedOnUtc, r.ReadAtUtc, r.Current,
-            dietologistId is null && r.LatestReply.HasValue && r.LatestReply != r.LastReadReplyId,
+            r.HasUnreadReplies,
             r.Count, r.LastText, r.LastDate, r.LastAuthor?.Value, r.LastId?.Value));
     }
 }

@@ -30495,7 +30495,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recommendations",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.ts",
-      "line": 40,
+      "line": 41,
       "publicMethod": "getPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recommendations",
@@ -30507,7 +30507,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recommendations/{recommendationId}/read",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.ts",
-      "line": 46,
+      "line": 47,
       "publicMethod": "markAsRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recommendations",
@@ -30519,7 +30519,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recommendations/{recommendationId}/comments",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.ts",
-      "line": 61,
+      "line": 62,
       "publicMethod": "createComment",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recommendations",
@@ -30531,7 +30531,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recommendations/{recommendationId}/comments",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.ts",
-      "line": 71,
+      "line": 72,
       "publicMethod": "getCommentPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recommendations",
@@ -30543,7 +30543,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recommendations/{recommendationId}/comments",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.ts",
-      "line": 83,
+      "line": 84,
       "publicMethod": "readCommentPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recommendations",
@@ -38079,8 +38079,8 @@
       "keys": [
         "ERRORS.RETRY",
         "RECOMMENDATIONS.LOAD_ERROR",
-        "RECOMMENDATIONS.PLAN.BACK",
-        "RECOMMENDATIONS.PLAN.MISSING"
+        "RECOMMENDATIONS.PLAN.MISSING",
+        "RECOMMENDATIONS.PLAN.NAV_BACK"
       ]
     },
     {
@@ -38149,7 +38149,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/recommendations-page.html",
       "keys": [
         "RECOMMENDATIONS.PLAN.ARCHIVE",
-        "RECOMMENDATIONS.PLAN.BACK",
+        "RECOMMENDATIONS.PLAN.NAV_BACK",
         "RECOMMENDATIONS.TOUR.START_TOUR"
       ]
     },

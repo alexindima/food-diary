@@ -104,8 +104,8 @@ const list = [
     { ...author, id: FIRST_RECOMMENDATION_ID, text: FIRST_RECOMMENDATION_TEXT },
     { ...author, id: SECOND_RECOMMENDATION_ID, text: SECOND_RECOMMENDATION_TEXT, isRead: true, hasUnreadReplies: true },
 ] satisfies RecommendationHttpResponse[];
-function loadBase(http: HttpTestingController): void {
-    http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('archived') === 'false').flush(list);
+function loadBase(http: HttpTestingController, items: RecommendationHttpResponse[] = list): void {
+    http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('archived') === 'false').flush(items);
     http.expectOne(r => r.url === TASKS_URL && r.params.get('openOnly') === 'true').flush([firstTask]);
     http.expectOne(r => r.url === TASKS_URL && r.params.get('undatedOnly') === 'true').flush([secondTask]);
     http.expectOne(r => r.url === TASKS_URL && r.params.has('fromUtc') && r.params.has('toUtc')).flush([]);
@@ -150,9 +150,35 @@ describe('Recommendations route', () => {
                 r.url === `${RECOMMENDATIONS_URL}/${SECOND_RECOMMENDATION_ID}/read` &&
                 r.params.get('lastCommentId') === COMMENT_ID,
         ).flush(null);
+        // The reply that arrived during the PUT has not been displayed.
+        http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('recommendationId') === SECOND_RECOMMENDATION_ID).flush([
+            { ...list[1], lastCommentId: '194ca0f0-2c2d-47d9-8ae1-000000000002', hasUnreadReplies: true },
+        ]);
         await harness.navigateByUrl(RECOMMENDATIONS_PATH);
+        expect(view(harness).querySelectorAll('.advice .dot:not([hidden])')).toHaveLength(list.length);
         expect(view(harness).querySelector('fd-recommendation-thread')).toBeNull();
     });
+    it('finds a new answer beyond a full read page without loading every discussion', async () => {
+        const harness = await renderRecommendationsAsync();
+        const http = TestBed.inject(HttpTestingController);
+        const items = Array.from({ length: 12 }, (_, index) => ({ ...list[0], id: String(index), isRead: true }));
+        loadBase(http, items);
+        await waitForAsyncTasksAsync();
+        view(harness);
+        http.expectOne(
+            r =>
+                r.url === RECOMMENDATIONS_URL &&
+                r.params.get('unreadOnly') === 'true' &&
+                r.params.get('limit') === '1' &&
+                r.params.get('archived') === 'false',
+        ).flush([list[1]]);
+        await waitForAsyncTasksAsync();
+        expect(view(harness).querySelector('.pill:not([hidden])')?.textContent).toContain('RECOMMENDATIONS.PLAN.HAS_UNREAD');
+        expect(view(harness).querySelectorAll('.advice')).toHaveLength(items.length);
+    });
+});
+
+describe('Recommendation task routes', () => {
     it('opens the precise notification task even outside this week and serializes a double click', async () => {
         const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?taskId=${FIRST_TASK_ID}`);
         const http = TestBed.inject(HttpTestingController);

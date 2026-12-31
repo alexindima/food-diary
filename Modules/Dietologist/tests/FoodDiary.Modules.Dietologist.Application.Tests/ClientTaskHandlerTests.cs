@@ -13,6 +13,8 @@ using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetClientTasksForDietologist;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClientTasks;
 using FoodDiary.Modules.Users.Application.Common;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -49,7 +51,7 @@ public sealed class ClientTaskHandlerTests {
         IClientTaskWriteRepository tasks = Substitute.For<IClientTaskWriteRepository>();
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         var handler = new CreateClientTaskCommandHandler(tasks, ForTask(invitation), recommendations,
-            CreateUserContext(dietologist), notifications, new FixedTimeProvider(UtcNow));
+            CreateUserContext(dietologist), notifications, Substitute.For<IUserCalendarProfileReadService>(), new FixedTimeProvider(UtcNow));
 
         Result<ClientTaskModel> result = await handler.Handle(new CreateClientTaskCommand(
             dietologist.Id.Value, clientId.Value, "Share feedback", null, null, advice.Id.Value), CancellationToken.None);
@@ -73,12 +75,14 @@ public sealed class ClientTaskHandlerTests {
         DietologistInvitation invitation = Accepted(dietologist.Id, clientId);
         IClientTaskRepository tasks = Substitute.For<IClientTaskRepository>();
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
         var handler = new CreateClientTaskCommandHandler(
             tasks,
             ForTask(invitation),
             Substitute.For<IRecommendationReadRepository>(),
             CreateUserContext(dietologist),
             notifications,
+            calendars,
             new FixedTimeProvider(UtcNow));
         DateTime dueAt = UtcNow.AddDays(1);
 
@@ -95,8 +99,10 @@ public sealed class ClientTaskHandlerTests {
         Assert.Multiple(
             () => Assert.Equal("Keep a diary", result.Value.Title),
             () => Assert.Equal("Every meal", result.Value.Details),
+            () => Assert.Equal(dueAt, result.Value.DueAtUtc),
             () => Assert.Equal(ClientTaskStatus.Open, result.Value.Status),
             () => Assert.False(result.Value.IsOverdue));
+        await calendars.DidNotReceiveWithAnyArgs().GetCalendarProfileAsync(default, default);
         await tasks.Received(1).AddAsync(
             Arg.Is<ClientTask>(task => task != null && task.ClientUserId == clientId && task.InvitationId == invitation.Id),
             Arg.Any<CancellationToken>());
@@ -105,6 +111,67 @@ public sealed class ClientTaskHandlerTests {
                 notification.Type == NotificationTypes.NewClientTask && notification.ReferenceId == result.Value.Id.ToString("D")),
             false,
             Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData("Asia/Yekaterinburg", 2027, 1, 3, 0, 18, 59)]
+    [InlineData("Asia/Kathmandu", 2028, 2, 29, 0, 18, 14)]
+    [InlineData("America/New_York", 2026, 3, 8, 1, 3, 59)]
+    [InlineData("America/New_York", 2026, 11, 1, 1, 4, 59)]
+    [InlineData(null, 2026, 12, 31, 0, 23, 59)]
+    public async Task CreateClientTask_CalendarDeadlineEndsOnClientDay(
+        string? zone, int year, int month, int day, int dayOffset, int hour, int minute) {
+        var dietologist = User.Create("dietologist@example.com", "hash");
+        var clientId = UserId.New();
+        IClientTaskWriteRepository tasks = Substitute.For<IClientTaskWriteRepository>();
+        IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
+        using var cancellation = new CancellationTokenSource();
+        calendars.GetCalendarProfileAsync(clientId, cancellation.Token)
+            .Returns(Result.Success(new UserCalendarProfileModel(clientId.Value, zone)));
+        var handler = new CreateClientTaskCommandHandler(
+            tasks, ForTask(Accepted(dietologist.Id, clientId)), Substitute.For<IRecommendationReadRepository>(),
+            CreateUserContext(dietologist), Substitute.For<INotificationWriter>(), calendars, new FixedTimeProvider(UtcNow));
+        var date = new DateOnly(year, month, day);
+        var command = new CreateClientTaskCommand(dietologist.Id.Value, clientId.Value, "Task", null, null, DueDate: date);
+
+        Result<ClientTaskModel> result = await handler.Handle(command, cancellation.Token);
+
+        ResultAssert.Success(result);
+        DateTime expected = new DateTime(year, month, day, hour, minute, 59, 999, DateTimeKind.Utc).AddDays(dayOffset);
+        Assert.Equal(expected, result.Value.DueAtUtc);
+        await tasks.Received(1).AddAsync(Arg.Is<ClientTask>(task => task.DueAtUtc == expected), cancellation.Token);
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("invalid")]
+    [InlineData("blank")]
+    [InlineData("maximum")]
+    public async Task CreateClientTask_UnresolvableCalendarDoesNotCreateOrNotify(string scenario) {
+        var dietologist = User.Create("dietologist@example.com", "hash");
+        var clientId = UserId.New();
+        IClientTaskWriteRepository tasks = Substitute.For<IClientTaskWriteRepository>();
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
+        string zone = scenario switch {
+            "invalid" => "Invalid/Zone",
+            "blank" => " ",
+            _ => "UTC",
+        };
+        calendars.GetCalendarProfileAsync(clientId, Arg.Any<CancellationToken>()).Returns(scenario is "missing"
+            ? Result.Failure<UserCalendarProfileModel>(new Error("Users.Missing", "Unavailable"))
+            : Result.Success(new UserCalendarProfileModel(clientId.Value, zone)));
+        var handler = new CreateClientTaskCommandHandler(
+            tasks, ForTask(Accepted(dietologist.Id, clientId)), Substitute.For<IRecommendationReadRepository>(),
+            CreateUserContext(dietologist), notifications, calendars, new FixedTimeProvider(UtcNow));
+        DateOnly date = scenario is "maximum" ? DateOnly.MaxValue : new DateOnly(2026, 12, 30);
+        var command = new CreateClientTaskCommand(dietologist.Id.Value, clientId.Value, "Task", null, null, DueDate: date);
+
+        Result<ClientTaskModel> result = await handler.Handle(command, CancellationToken.None);
+
+        ResultAssert.Failure(result, scenario is "missing" ? DietologistErrors.AccessDenied.Code : DietologistErrors.InvalidTaskDeadline.Code);
+        await tasks.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+        await notifications.DidNotReceiveWithAnyArgs().AddAsync(default!, default, default);
     }
 
     [Theory]
@@ -123,6 +190,7 @@ public sealed class ClientTaskHandlerTests {
             Substitute.For<IRecommendationReadRepository>(),
             userContext,
             Substitute.For<INotificationWriter>(),
+            Substitute.For<IUserCalendarProfileReadService>(),
             new FixedTimeProvider(UtcNow));
 
         Result<ClientTaskModel> result = await handler.Handle(
@@ -140,19 +208,22 @@ public sealed class ClientTaskHandlerTests {
     [Fact]
     public async Task CreateClientTask_WhenRelationshipIsInactive_ReturnsAccessDenied() {
         var dietologist = User.Create("dietologist@example.com", "hash");
+        IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
         var handler = new CreateClientTaskCommandHandler(
             Substitute.For<IClientTaskRepository>(),
             Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<IRecommendationReadRepository>(),
             CreateUserContext(dietologist),
             Substitute.For<INotificationWriter>(),
+            calendars,
             new FixedTimeProvider(UtcNow));
 
         Result<ClientTaskModel> result = await handler.Handle(
-            new CreateClientTaskCommand(dietologist.Id.Value, Guid.NewGuid(), "Task", null, null),
+            new CreateClientTaskCommand(dietologist.Id.Value, Guid.NewGuid(), "Task", null, null, DueDate: new DateOnly(2026, 7, 26)),
             CancellationToken.None);
 
         ResultAssert.Failure(result, DietologistErrors.AccessDenied.Code);
+        await calendars.DidNotReceiveWithAnyArgs().GetCalendarProfileAsync(default, default);
     }
 
     [Fact]
@@ -164,12 +235,15 @@ public sealed class ClientTaskHandlerTests {
             new CreateClientTaskCommand(null, Guid.NewGuid(), new string('x', 200), null, null));
         TestValidationResult<CreateClientTaskCommand> unspecifiedDueAt = validator.TestValidate(
             new CreateClientTaskCommand(null, Guid.NewGuid(), "Task", null, new DateTime(2026, 8, 19)));
+        var datedTask = new CreateClientTaskCommand(null, Guid.NewGuid(), "Task", null, null, DueDate: new DateOnly(2026, 7, 25));
 
         Assert.Multiple(
             () => invalid.ShouldHaveValidationErrorFor(command => command.ClientUserId),
             () => invalid.ShouldHaveValidationErrorFor(command => command.Title),
             () => invalid.ShouldHaveValidationErrorFor(command => command.Details),
             () => unspecifiedDueAt.ShouldHaveValidationErrorFor(command => command.DueAtUtc),
+            () => validator.TestValidate(datedTask).ShouldNotHaveAnyValidationErrors(),
+            () => validator.TestValidate(datedTask with { DueAtUtc = UtcNow }).ShouldHaveValidationErrorFor(command => command.DueDate),
             () => valid.ShouldNotHaveAnyValidationErrors());
     }
 

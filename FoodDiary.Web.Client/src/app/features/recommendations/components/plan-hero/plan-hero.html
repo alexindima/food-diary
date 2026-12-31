@@ -9,7 +9,7 @@
                 <span [hidden]="!doctor()">{{ doctor() }} · {{ 'RECOMMENDATIONS.EYEBROW' | translate }}</span>
             </div>
             <h2>{{ item.title }}</h2>
-            <p [hidden]="!item.details" [class.truncate]="!plan.taskId()">{{ item.details }}</p>
+            <p #description [hidden]="!item.details" [class.truncate]="!plan.taskId()">{{ item.details }}</p>
             <div class="actions">
                 @if (!plan.archived() && item.canChangeStatus && item.status !== 'Cancelled') {
                     <fd-ui-button
@@ -34,11 +34,18 @@
                     }}</span>
                 }
                 @if (item.recommendationId) {
-                    <fd-ui-button size="sm" fill="ghost" icon="chat_bubble_outline" (click)="plan.open(item.recommendationId)">{{
-                        (!plan.archived() && item.canChangeStatus ? 'RECOMMENDATIONS.PLAN.DISCUSS' : 'RECOMMENDATIONS.PLAN.SEE') | translate
-                    }}</fd-ui-button>
+                    <fd-ui-button
+                        size="sm"
+                        fill="ghost"
+                        icon="chat_bubble_outline"
+                        (click)="plan.open(item.recommendationId, null, false)"
+                        >{{
+                            (!plan.archived() && item.canChangeStatus ? 'RECOMMENDATIONS.PLAN.DISCUSS' : 'RECOMMENDATIONS.PLAN.SEE')
+                                | translate
+                        }}</fd-ui-button
+                    >
                 }
-                @if (!plan.taskId() && item.details && item.details.length > 100) {
+                @if (!plan.taskId() && clipped()) {
                     <fd-ui-button fill="ghost" size="sm" (click)="plan.open(null, item.id)">{{
                         'RECOMMENDATIONS.PLAN.DETAILS' | translate
                     }}</fd-ui-button>

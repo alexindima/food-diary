@@ -11,6 +11,7 @@ public interface IRecommendationReadModelRepository {
         int page = 1,
         RecommendationId? recommendationId = null,
         bool? archived = null,
+        bool unreadOnly = false,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(

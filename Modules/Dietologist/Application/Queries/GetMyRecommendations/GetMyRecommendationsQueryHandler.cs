@@ -31,6 +31,7 @@ public sealed class GetMyRecommendationsQueryHandler(
             page: PaginationPolicy.NormalizePage(query.Page),
             recommendationId: query.RecommendationId is Guid id ? new RecommendationId(id) : null,
             archived: query.Archived,
+            unreadOnly: query.UnreadOnly,
             cancellationToken: cancellationToken);
         var models = recommendations.Select(recommendation => recommendation.ToModel()).ToList();
         return Result.Success<IReadOnlyList<RecommendationModel>>(models);

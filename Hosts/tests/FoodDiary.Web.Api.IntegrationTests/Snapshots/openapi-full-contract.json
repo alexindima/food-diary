@@ -22170,6 +22170,13 @@
               "Required": false,
               "Type": "string",
               "Format": "uuid"
+            },
+            {
+              "Name": "unreadOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             }
           ],
           "PathParameters": [
@@ -33463,6 +33470,13 @@
           "Required": false,
           "Type": "string",
           "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "dueDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
           "Nullable": true
         },
         {

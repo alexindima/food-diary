@@ -57,17 +57,6 @@ export class RecommendationsPageComponent {
         }
         return this.plan.archived() ? 'RECOMMENDATIONS.PLAN.ARCHIVE' : 'RECOMMENDATIONS.TITLE';
     });
-    protected readonly showLists = computed(() => {
-        const relation = this.plan.relationship;
-        return (
-            this.plan.archived() ||
-            (relation.hasValue() && relation.value()?.status === 'Accepted') ||
-            this.plan.advice.rows().length > 0 ||
-            this.plan.advice.failed() ||
-            this.plan.error() !== undefined ||
-            (this.plan.nearest.hasValue() && this.plan.nearest.value() !== null)
-        );
-    });
     protected readonly cards = computed(() => (this.plan.archived() ? ['advice', 'week'] : ['hero', 'advice', 'week']));
     public constructor() {
         inject(RecommendationDraftsFacade)
@@ -85,6 +74,6 @@ export class RecommendationsPageComponent {
         this.tour.start(this.localizedTour.build(RECOMMENDATIONS_TOUR), { force: true });
     }
     protected back(): void {
-        this.plan.open(null, null, this.inDetail() && this.plan.archived());
+        this.plan.back();
     }
 }

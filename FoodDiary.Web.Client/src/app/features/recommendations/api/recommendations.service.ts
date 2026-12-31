@@ -35,10 +35,11 @@ export class RecommendationsService {
 
     public getPage(
         page: number,
-        filter: { archived?: boolean; recommendationId?: RecommendationId },
+        filter: { archived?: boolean; recommendationId?: RecommendationId; unreadOnly?: boolean },
+        limit = PLAN_PAGE_SIZE,
     ): Observable<DietologistRecommendation[]> {
         return this.sdk.client
-            .getRecommendations({ version: this.sdk.version, page, limit: PLAN_PAGE_SIZE, ...filter })
+            .getRecommendations({ version: this.sdk.version, page, limit, ...filter })
             .pipe(map(values => values.map(recommendationFromSdk)));
     }
 

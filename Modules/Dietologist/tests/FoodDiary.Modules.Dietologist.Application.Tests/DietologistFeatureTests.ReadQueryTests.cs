@@ -1167,6 +1167,30 @@ public partial class DietologistFeatureTests {
     }
 
     [Fact]
+    public async Task GetMyRecommendations_UnreadOnlyAppliesToTheSelectedClientAndArchiveBeforePaging() {
+        var clientId = UserId.New();
+        var dietologistId = UserId.New();
+        var users = new InMemoryUserRepository();
+        users.Seed(CreateUser(clientId));
+        var recommendations = new InMemoryRecommendationRepository();
+        DietologistInvitation invitation = CreateAcceptedInvitation(clientId, dietologistId);
+        var read = Recommendation.Create(dietologistId, clientId, "Opened", invitation.Id);
+        read.MarkAsRead();
+        var unread = Recommendation.Create(dietologistId, clientId, "New", invitation.Id);
+        recommendations.Seed(Recommendation.Create(dietologistId, UserId.New(), "Another client"));
+        recommendations.Seed(Recommendation.Create(dietologistId, clientId, "Archived"));
+        recommendations.Seed(read);
+        recommendations.Seed(unread);
+        GetMyRecommendationsQueryHandler handler = CreateGetMyRecommendationsHandler(recommendations, users);
+
+        Result<IReadOnlyList<RecommendationModel>> result = await handler.Handle(
+            new GetMyRecommendationsQuery(clientId.Value, Limit: 1, Archived: false, UnreadOnly: true), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(unread.Id.Value, Assert.Single(result.Value).Id);
+    }
+
+    [Fact]
     public async Task GetRecommendationsForClient_WithSecondPage_PreservesRelationshipScope() {
         var dietologistId = UserId.New();
         var clientId = UserId.New();

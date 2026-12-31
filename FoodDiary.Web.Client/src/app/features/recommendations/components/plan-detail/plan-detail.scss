@@ -28,6 +28,6 @@ aside {
     }
     .discussion {
         grid-template-columns: minmax(0, 1fr);
-        height: calc(100dvh - 11.5rem - env(safe-area-inset-bottom));
+        height: calc(100dvh - 9rem - env(safe-area-inset-bottom));
     }
 }

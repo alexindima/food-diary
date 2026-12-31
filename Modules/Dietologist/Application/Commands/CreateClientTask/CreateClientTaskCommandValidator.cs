@@ -11,5 +11,8 @@ public sealed class CreateClientTaskCommandValidator : AbstractValidator<CreateC
         RuleFor(command => command.DueAtUtc)
             .Must(static value => !value.HasValue || value.Value.Kind != DateTimeKind.Unspecified)
             .WithMessage("DueAtUtc must include a UTC offset.");
+        RuleFor(command => command.DueDate)
+            .Must(static (command, dueDate) => dueDate is null || command.DueAtUtc is null)
+            .WithMessage("Specify either DueDate or DueAtUtc.");
     }
 }

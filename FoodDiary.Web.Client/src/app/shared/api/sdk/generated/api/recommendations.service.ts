@@ -32,6 +32,7 @@ export interface GetRecommendationsRequestParams {
     limit?: number;
     recommendationId?: string;
     archived?: boolean;
+    unreadOnly?: boolean;
 }
 
 export interface GetRecommendationsByRecommendationIdCommentsRequestParams {
@@ -105,6 +106,7 @@ export class RecommendationsSdk extends BaseService {
         const limit = requestParameters?.limit;
         const recommendationId = requestParameters?.recommendationId;
         const archived = requestParameters?.archived;
+        const unreadOnly = requestParameters?.unreadOnly;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -121,6 +123,8 @@ export class RecommendationsSdk extends BaseService {
         );
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'archived', <any>archived, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'unreadOnly', <any>unreadOnly, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

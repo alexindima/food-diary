@@ -169,6 +169,11 @@ public sealed class DietologistNewEndpointsCoverageTests {
         Assert.Equal(start.UtcDateTime.AddDays(1), query.Filter.ToUtc);
         Assert.Equal(adviceId, new CreateClientTaskHttpRequest("Task", null, null, adviceId)
             .ToCommand(userId, Guid.NewGuid()).RecommendationId);
+        var deadline = new DateOnly(2026, 12, 31);
+        CreateClientTaskCommand dated = new CreateClientTaskHttpRequest("Task", null, null, adviceId, deadline)
+            .ToCommand(userId, Guid.NewGuid());
+        Assert.Equal(deadline, dated.DueDate);
+        Assert.Null(dated.DueAtUtc);
     }
 
     [Fact]
@@ -449,11 +454,12 @@ public sealed class DietologistNewEndpointsCoverageTests {
         var userId = Guid.NewGuid();
 
         var recommendationId = Guid.NewGuid();
-        await controller.GetMyRecommendations(userId, new GetRecommendationsHttpQuery(page, limit), recommendationId, archived: true);
+        await controller.GetMyRecommendations(userId, new GetRecommendationsHttpQuery(page, limit), recommendationId, archived: true, unreadOnly: true);
 
         GetMyRecommendationsQuery query = Assert.IsType<GetMyRecommendationsQuery>(sentRequest);
         Assert.Equal(recommendationId, query.RecommendationId);
         Assert.True(query.Archived);
+        Assert.True(query.UnreadOnly);
         Assert.Equal(userId, query.UserId);
         Assert.Equal(page, query.Page);
         Assert.Equal(limit, query.Limit);

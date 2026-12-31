@@ -796,11 +796,12 @@ public partial class DietologistFeatureTests {
 
         public Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
             UserId clientUserId, int limit = 50, int page = 1, RecommendationId? recommendationId = null,
-            bool? archived = null, CancellationToken cancellationToken = default) =>
+            bool? archived = null, bool unreadOnly = false, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<RecommendationReadModel>>(
                 _recommendations.Where(r => r.ClientUserId == clientUserId)
                     .Where(r => !recommendationId.HasValue || r.Id == recommendationId)
                     .Where(r => !archived.HasValue || archived != r.InvitationId.HasValue)
+                    .Where(r => !unreadOnly || !r.IsRead)
                     .Skip((page - 1) * limit)
                     .Take(limit)
                     .Select(ToReadModel)

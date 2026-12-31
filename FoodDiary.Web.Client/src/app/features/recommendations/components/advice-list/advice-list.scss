@@ -59,14 +59,6 @@
     justify-content: center;
     border-radius: var(--fd-radius-md);
 }
-.advice:nth-of-type(3n + 2) .symbol {
-    color: var(--fd-color-teal-700);
-    background: var(--fd-bg-category-teal);
-}
-.advice:nth-of-type(3n) .symbol {
-    color: var(--fd-color-amber-700);
-    background: var(--fd-bg-category-orange);
-}
 .text {
     display: grid;
     min-width: 0;

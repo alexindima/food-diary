@@ -44,19 +44,23 @@
         }
         <div class="messages fd-stack fd-gap-md" role="log" [attr.aria-label]="'RECOMMENDATIONS.DISCUSSION.TITLE' | translate">
             @for (comment of rows(); track comment.id) {
+                <time class="day fd-ui-caption" [hidden]="!comment.dayStart" [attr.datetime]="comment.dayStart">{{
+                    comment.dayStart | userDateTime: 'longDate' : locale()
+                }}</time>
                 <article
                     class="bubble fd-stack fd-gap-xxs"
+                    [class.message]="client()"
                     [class.own]="comment.own"
                     [attr.title]="comment.createdAtUtc | userDateTime: 'short' : locale()"
                 >
-                    <div class="fd-row fd-justify-between fd-gap-xs fd-wrap" [class.fd-visually-hidden-focusable]="client()">
-                        <strong class="fd-ui-caption">{{
+                    <div class="metadata fd-row fd-justify-between fd-gap-xs fd-wrap">
+                        <strong class="fd-ui-caption" [class.fd-visually-hidden-focusable]="client()">{{
                             comment.own
                                 ? ('RECOMMENDATIONS.DISCUSSION.YOU' | translate)
                                 : comment.name || ('RECOMMENDATIONS.DISCUSSION.UNNAMED_AUTHOR' | translate)
                         }}</strong>
                         <time class="fd-ui-caption" [attr.datetime]="comment.createdAtUtc">{{
-                            comment.createdAtUtc | userDateTime: 'short' : locale()
+                            comment.createdAtUtc | userDateTime: (client() ? 'shortTime' : 'short') : locale()
                         }}</time>
                     </div>
                     <p class="fd-ui-body">{{ comment.text }}</p>
