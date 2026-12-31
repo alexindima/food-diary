@@ -132,7 +132,8 @@ test('a late delete conflict never replaces the selected diary day', async ({ pa
     await page.goto(`/meals?dateFrom=${earlier}&dateTo=${earlier}`);
     await page.locator('fd-meal-card button').first().click();
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
-    await page.getByRole('dialog').last().getByRole('button', { name: 'Delete', exact: true }).click();
+    const confirmation = page.getByRole('dialog', { name: 'Delete meal?', exact: true });
+    await confirmation.getByRole('button', { name: 'Delete', exact: true }).click();
     await blocked;
     const dates: Array<string | null> = [];
     page.on('request', request => {
