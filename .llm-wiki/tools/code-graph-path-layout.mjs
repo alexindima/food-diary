@@ -144,6 +144,26 @@ function fileIdentityWords(value) {
   return stem.replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
+// A module name can dominate all ten results with similarly named DTOs.
+// Keep the specific operation when every qualifier is present. Collection
+// subjects such as diagnoses can be expressed in the singular (diagnosis).
+export function namedQuerySubject(path, subjects) {
+  const words = fileIdentityWords(path);
+  if (words.at(-1) !== 'handler' || words.at(-2) !== 'query') return false;
+  const subject = words.slice(0, -2).filter(word => !['get', 'by', 'search'].includes(word));
+  return subject.length > 0 && subject.every(word => subjects.has(word) ||
+    (word.endsWith('ses') && subjects.has(word.slice(0, -2) + 'is')));
+}
+
+// "Repeat stock" identifies StockRepeater even though "repeat" was
+// supplied as an action. Keep this expansion local to the file identity.
+export function namedServiceAction(path, subjects, terms) {
+  const words = fileIdentityWords(path);
+  if (words.length < 2 || !words.at(-1).endsWith('er')) return false;
+  words[words.length - 1] = words.at(-1).slice(0, -2);
+  return words.every(word => subjects.has(word) || terms.includes(word));
+}
+
 // In prose the subject and role can be reversed. A specialized implementation
 // must still have its qualifiers named, apart from connecting words.
 export function fullyNamedRole(value, directTerms, stopTerms) {

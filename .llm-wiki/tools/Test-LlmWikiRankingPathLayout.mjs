@@ -14,6 +14,15 @@ assert.equal(layout.fullyNamedRole('ReserveCommandHandler.cs', reservationTerms,
 assert.equal(layout.fullyNamedRole('ReserveWithHoldCommandHandler.cs', reservationTerms, ['with']), false);
 assert.equal(layout.fullyNamedRole('ReserveWithHoldCommandHandler.cs', [...reservationTerms, 'hold'], ['with']), true);
 assert.equal(layout.fullyNamedRole('ReserveHandler.cs', reservationTerms, ['with']), false);
+const diagnosis = new Set(['diagnosis', 'code']);
+assert.equal(layout.namedQuerySubject('GetDiagnosesQueryHandler.cs', diagnosis), true);
+assert.equal(layout.namedQuerySubject('SearchByCodeQueryHandler.cs', diagnosis), true);
+assert.equal(layout.namedQuerySubject('SearchByArchivedCodeQueryHandler.cs', diagnosis), false);
+assert.equal(layout.namedQuerySubject('GetQueryHandler.cs', diagnosis), false);
+assert.equal(layout.namedQuerySubject('GetDiagnosesCommandHandler.cs', diagnosis), false);
+assert.equal(layout.namedServiceAction('StockRepeater.cs', new Set(['stock']), ['repeat']), true);
+assert.equal(layout.namedServiceAction('StockRepeater.cs', new Set(['stock']), []), false);
+assert.equal(layout.namedServiceAction('StockHistoryRepeater.cs', new Set(['stock']), ['repeat']), false);
 const moved = [
   ['Modules/Inventory/Application/Commands/Reserve/ReserveHandler.cs', 'FoodDiary.Application.Inventory/Commands/Reserve/ReserveHandler.cs'],
   ['Modules/Inventory/Application/Abstractions/Stock/IStockStore.cs', 'FoodDiary.Application.Abstractions/Stock/IStockStore.cs'],

@@ -256,8 +256,26 @@ public sealed class SqliteContextSearchReader {
                 candidateLimit,
                 policy.IdentityCandidatePoolLimit,
                 cancellationToken, hasCompactFeatures, transaction);
-            if (sourceFiles.Length > 0) {
-                await RecallSourceFilesAsync(connection, transaction, rawCandidates, sourceFiles, cancellationToken);
+            // Broad route queries can bury a short service basename in all
+            // three OR pools. Probe only simple Angular names. Inferred names
+            // must not count as explicit sources for confidence calibration.
+            bool frontendProbe = scopePaths is null or { Count: 0 } && string.IsNullOrEmpty(module) &&
+                !prepared.Ranking.Contains("test", StringComparer.Ordinal) && !RequestsGuidance(prepared.Ranking) &&
+                prepared.NegativeRoles.Count == 0 && changeType.ToLowerInvariant() is "any" or "frontend" &&
+                prepared.Direct.Any(term => term is "angular" or "frontend" or "ssr" or "routes");
+            string[] probes = sourceFiles;
+            if (frontendProbe && sourceFiles.Length == 0) {
+                List<string> names = [];
+                if (prepared.Direct.Contains("ssr", StringComparer.Ordinal)) { names.Add("server.ts"); }
+                if (prepared.Direct.Any(term => term is "routes" or "routing" or "service" or "ssr")) {
+                    names.AddRange(prepared.Direct.Where(term => term.Length >= 3 && term.All(char.IsAsciiLetterLower))
+                        .Take(8).Select(term => term + ".service.ts"));
+                }
+                probes = [.. names.Where(name => !rawCandidates.Any(item => item.RecordType is "code" &&
+                    string.Equals(Path.GetFileName(item.Path), name, StringComparison.OrdinalIgnoreCase)))];
+            }
+            if (probes.Length > 0) {
+                await RecallSourceFilesAsync(connection, transaction, rawCandidates, probes, cancellationToken);
             }
             WikiContextSearchCandidate[] candidates = Rank(
                 rawCandidates,
@@ -267,6 +285,7 @@ public sealed class SqliteContextSearchReader {
                 prepared.Ranking,
                 prepared.NegativeRoles,
                 sourceFiles,
+                frontendProbe,
                 limit,
                 candidateLimit,
                 changeType,
@@ -608,11 +627,12 @@ public sealed class SqliteContextSearchReader {
             : [];
         // C# bodies contain identifiers, not log text. Recall the first symptom
         // of a mixed report only with both subjects and a logging token.
-        bool diagnostic = !RequestsGuidance(rankingTerms) && !rankingTerms.Contains("test", StringComparer.Ordinal) &&
+        bool workerIncident = IsWorkerIncident(directQueryTerms, rankingTerms);
+        bool diagnostic = workerIncident || (!RequestsGuidance(rankingTerms) && !rankingTerms.Contains("test", StringComparer.Ordinal) &&
             directQueryTerms.Count >= 3 &&
             directQueryTerms.Take(2).All(term => term.Length >= 3 && term.All(char.IsAsciiLetterLower)) &&
             directQueryTerms.Skip(2).Take(4).Any(term => term is "paused" or "stalled" or "failed" ||
-                term.EndsWith("exception", StringComparison.Ordinal));
+                term.EndsWith("exception", StringComparison.Ordinal)));
         // FTS tokenizes selectors on hyphens. Check the exact field in the compact
         // payload before LIMIT. The body also contains normalized search text.
         bool consumerLookup = !diagnostic && !RequestsGuidance(rankingTerms) &&
@@ -644,6 +664,8 @@ public sealed class SqliteContextSearchReader {
             (string subjectMatch, string subjectKind, int subjectLimit) = (consumers.Length, diagnostic) switch {
                 ( > 0, _) => (string.Join(" OR ", consumers.Select(term => term.Contains('-', StringComparison.Ordinal)
                     ? $"body : \"selector {term}\"" : $"title : \"consumer {term}\"")), "query-document", candidateLimit),
+                (_, true) when workerIncident => ("body : ((Intake OR GetUpdates OR \"Dead Letter\" OR TerminalFailure) AND (LogWarning OR LogError OR LogCritical))",
+                    "code", Math.Min(identityCandidateLimit, 8)),
                 (_, true) => ($"body : (\"{directQueryTerms[0]}\" AND \"{directQueryTerms[1]}\" AND (LogWarning OR LogError OR LogCritical))",
                     "code", Math.Min(identityCandidateLimit, 8)),
                 _ => (string.Join(" AND ", guidanceSubjects.Select(term => $"body : \"{term}\"*")), "agent-guide", identityCandidateLimit),
@@ -803,6 +825,14 @@ public sealed class SqliteContextSearchReader {
                 terms.Overlaps(["repository", "project", "module", "convention", "access", "readonly"]));
     }
 
+    // A mixed intake and delivery incident needs evidence from both workers.
+    // Its leading terms alone often identify an unrelated HTTP client.
+    private static bool IsWorkerIncident(IReadOnlyList<string> direct, IReadOnlyList<string> ranking) =>
+        !RequestsGuidance(ranking) && !ranking.Contains("test", StringComparer.Ordinal) &&
+        direct.Any(term => term is "polling" or "intake") &&
+        (direct.Any(term => term is "deadletter" or "terminalfailure") ||
+            (direct.Contains("dead", StringComparer.Ordinal) && direct.Contains("letter", StringComparer.Ordinal)));
+
     private static WikiContextSearchCandidate[] Rank(
         IReadOnlyList<RawCandidate> candidates,
         string query,
@@ -811,6 +841,7 @@ public sealed class SqliteContextSearchReader {
         IReadOnlyList<string> rankingTerms,
         IReadOnlyList<HashSet<string>> negativeRoleGroups,
         string[] sourceFiles,
+        bool frontendProbe,
         int limit,
         int candidateLimit,
         string changeType,
@@ -824,6 +855,7 @@ public sealed class SqliteContextSearchReader {
             .Select(path => NormalizePath(path).ToLowerInvariant())];
         HashSet<string> terms = [with(rankingTerms, StringComparer.Ordinal)];
         bool requestsGuidance = RequestsGuidance(rankingTerms);
+        bool workerIncident = IsWorkerIncident(directQueryTerms, rankingTerms);
         HashSet<string> directTerms = [with(directQueryTerms, StringComparer.Ordinal)];
         StructuralRoleBoost[] applicableStructuralRoleBoosts = [.. (policy.StructuralRoleBoosts ?? []).Where(boost => {
             HashSet<string> eligibleTerms = boost.DirectOnly ? directTerms : terms;
@@ -1082,8 +1114,9 @@ public sealed class SqliteContextSearchReader {
             // Mirror code-graph.mjs. Match an artifact by role and filename,
             // not a fixture, helper or handler that merely mentions it.
             if (candidate.RecordType is "code") {
-                if (candidate.BodySubjectMatch && !isTest) {
-                    score += 500;
+                if (candidate.BodySubjectMatch && !isTest &&
+                    (!workerIncident || directTerms.Any(term => term.Length >= 4 && fileIdentityWords.Contains(term)))) {
+                    score += workerIncident ? 1200 : 500;
                     reasons.Add("diagnostic subjects with logging evidence");
                 }
                 bool isEndToEndSpec = browserSpec && normalizedPath.Contains("/e2e/", StringComparison.Ordinal) &&
@@ -1097,11 +1130,15 @@ public sealed class SqliteContextSearchReader {
                         reasons.Add("requested artifact kind");
                     }
                 }
-                if (normalizedPath.EndsWith(".py", StringComparison.Ordinal) && !isTest && !explicitlyRequestsTest) {
+                if (normalizedPath.EndsWith(".py", StringComparison.Ordinal) && !isTest) {
                     string[] words = fileName[..^3].ToLowerInvariant().Split('_');
                     if (words.Length > 1 && words.All(terms.Contains)) {
-                        score += 500;
-                        reasons.Add("complete script identity");
+                        if (!explicitlyRequestsTest) {
+                            score += 500;
+                            reasons.Add("complete script identity");
+                        } else if (preserveSubjects && !requestsDocumentation) {
+                            subjectMatches[candidate.Path] = 10;
+                        }
                     }
                 }
                 if (frontendFiles && normalizedPath.StartsWith("fooddiary.web.client/", StringComparison.Ordinal) &&
@@ -1121,14 +1158,35 @@ public sealed class SqliteContextSearchReader {
                     string source = stylesheet || normalizedPath.EndsWith(".html", StringComparison.Ordinal)
                         ? Path.ChangeExtension(normalizedPath, ".ts") : normalizedPath;
                     bool relatedDialog = namedComponents.Count == 0 && relatedDialogs.Contains(source);
+                    bool featurePage = stylesheet && !partialStyle && stemWords[^1] is "page" && stemWords.Length > 1 &&
+                        styleSubjects is not null && stemWords[..^1].All(styleSubjects.Contains) &&
+                        normalizedPath.Contains("/features/" + string.Join('-', stemWords[..^1]) + "/", StringComparison.Ordinal) &&
+                        normalizedPath.EndsWith($"/{stemName}/{stemName}.scss", StringComparison.Ordinal);
+                    if (!spec && !explicitlyRequestsTest && !browserSpec && !styles && !template && !requestsDocumentation && !directTerms.Contains("backend") &&
+                        normalizedScopes.Length == 0 && moduleTerm.Length == 0 && negativeRoleGroups.Count == 0 &&
+                        normalizedPath.EndsWith(".ts", StringComparison.Ordinal)) {
+                        bool service = stemWords is [string subject, "service"] && sourceNames.Contains(subject);
+                        bool facade = stemWords[^1] is "facade" && stemWords.Length > 1 &&
+                            directTerms.Contains(string.Concat(stemWords[..^1]));
+                        if (directTerms.Contains("ssr") && normalizedPath.EndsWith("/src/server.ts", StringComparison.Ordinal)) {
+                            subjectMatches[candidate.Path] = 12;
+                        } else if (service && directTerms.Contains("service") && frontendProbe) {
+                            score += 200;
+                            reasons.Add("complete Angular service name");
+                        } else if (facade || (service && (frontendProbe || directTerms.Any(term => term.EndsWith("facade", StringComparison.Ordinal))))) {
+                            subjectMatches[candidate.Path] = 10;
+                        }
+                    }
                     if (spec && (sourceNames.Contains(fileName) ||
                         (explicitlyRequestsTest && !browserSpec && stemWords.Length > 1 && complete) ||
                         (routeTest && stemName.EndsWith(".routes.integration", StringComparison.Ordinal) && (terms.Contains("integration") || complete)))) {
                         score += 700;
                         reasons.Add("named frontend test");
                     } else if (stylesheet && !isTest && !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
-                        ((styles && complete && stemWords.Length > 1) || (namedComponents.Contains(source) && (styles || !template)))) {
-                        score += styles ? 1200 : 160;
+                        ((styles && complete && stemWords.Length > 1) || (namedComponents.Contains(source) && (styles || !template)) ||
+                         (featurePage && namedComponents.Count == 0 && !template))) {
+                        int styleScore = complete || namedComponents.Contains(source) ? 1200 : 850;
+                        score += styles ? styleScore : 160;
                         reasons.Add("named component styles");
                     } else if (stylesheet && !isTest && !partialStyle && styleSubjects is not null &&
                         IsRelatedComponentStyle(normalizedPath, stemWords, view, styleSubjects, namedComponents)) {
@@ -1510,6 +1568,29 @@ public sealed class SqliteContextSearchReader {
                     subjectMatches[candidate.Path] = (hits * 2) + (hits == words.Length ? 1 : 0);
                 }
             }
+            // Keep the test lane's first six results. Reuse the four subject
+            // slots for explicit production sources and matching operations.
+            if (preserveSubjects && !requestsDocumentation && normalizedPath.EndsWith(".cs", StringComparison.Ordinal)) {
+                string stem = fileStem.ToLowerInvariant();
+                bool owner = compoundModules.Contains(topLevelModuleIdentity) || directTerms.Contains(topLevelModuleIdentity);
+                if (explicitlyRequestsTest && !isTest && sourceNames.Contains(stem) && CamelBoundary.IsMatch(fileName)) {
+                    subjectMatches[candidate.Path] = 20;
+                } else if (owner && !isTest && roleIdentity.Length > 0 &&
+                    !string.Equals(stem, "get" + topLevelModuleIdentity + "queryhandler", StringComparison.Ordinal) &&
+                    HasNamedQuerySubject(fileWords, subjectTerms)) {
+                    subjectMatches[candidate.Path] = 14;
+                } else if (owner && explicitlyRequestsTest && string.Equals(stem, topLevelModuleIdentity + "controller", StringComparison.Ordinal)) {
+                    subjectMatches[candidate.Path] = 11;
+                } else if (owner && explicitlyRequestsTest && isTest && string.Equals(stem, topLevelModuleIdentity + "servicetests", StringComparison.Ordinal) &&
+                    directTerms.Any(term => term.Length >= 4 && !stem.Contains(term, StringComparison.Ordinal) && normalizedTitle.Contains(term, StringComparison.Ordinal))) {
+                    subjectMatches[candidate.Path] = 13;
+                } else if (!isTest && !explicitlyRequestsTest && normalizedPath.Contains("/application/services/", StringComparison.Ordinal) &&
+                    stem.Length >= 8 && HasNamedServiceAction(fileWords, subjectTerms, terms)) {
+                    subjectMatches[candidate.Path] = 12;
+                }
+                if (workerIncident && owner && !isTest && stem.EndsWith("diagnostics", StringComparison.Ordinal) &&
+                    directFileNameMatches.Length >= 2) { subjectMatches[candidate.Path] = 15; }
+            }
             if (conversational && matchedRankingPolicy && explicitRoleMatches.Length > 0) {
                 // Prose can reorder the subject and role, but must name all qualifiers.
                 string[] roleWords = [.. fileWords.Where(word => !policy.StopTerms.Contains(word, StringComparer.Ordinal))];
@@ -1764,6 +1845,28 @@ public sealed class SqliteContextSearchReader {
     }
 
     // Keep this rule aligned with completeReadSubject in code-graph-path-layout.mjs.
+    // Mirror namedQuerySubject and namedServiceAction in code-graph-path-layout.mjs.
+    private static bool HasNamedQuerySubject(string[] words, HashSet<string> subjects) {
+        if (words is not [.., "query", "handler"]) { return false; }
+        bool matched = false;
+        for (int index = 0; index < words.Length - 2; index++) {
+            string word = words[index];
+            if (word is "get" or "by" or "search") { continue; }
+            if (!subjects.Contains(word) && !(word.EndsWith("ses", StringComparison.Ordinal) && subjects.Contains(word[..^2] + "is"))) {
+                return false;
+            }
+            matched = true;
+        }
+        return matched;
+    }
+
+    private static bool HasNamedServiceAction(string[] words, HashSet<string> subjects, HashSet<string> terms) {
+        if (words.Length < 2 || !words[^1].EndsWith("er", StringComparison.Ordinal)) { return false; }
+        string action = words[^1][..^2];
+        return (subjects.Contains(action) || terms.Contains(action)) &&
+            words.Take(words.Length - 1).All(word => subjects.Contains(word) || terms.Contains(word));
+    }
+
     private static bool HasCompleteReadSubject(string[] words, HashSet<string> subjects) {
         if (words is not ["get", .., "query", "handler"]) { return false; }
         int end = words.Length - 2;

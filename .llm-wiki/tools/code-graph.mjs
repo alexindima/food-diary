@@ -17,7 +17,7 @@ import { buildStableSnapshot, changeSetFingerprint, collectGraphInputs, csharpEx
 import { discoverProjectOwnership, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
-import { applicationRoleIdentity, completeFileIdentityMatches, completeReadSubject, compoundModuleMention, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, relatedComponentStyle, testIdentityWeights } from './code-graph-path-layout.mjs';
+import { applicationRoleIdentity, completeFileIdentityMatches, completeReadSubject, compoundModuleMention, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, namedQuerySubject, namedServiceAction, rankingModuleIdentity, rankingPathIdentities, relatedComponentStyle, testIdentityWeights } from './code-graph-path-layout.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const defaultDatabasePath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
@@ -2766,9 +2766,15 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   // In a mixed incident report, broad OR recall can bury the first symptom.
   // C# bodies contain identifiers, not log text. Require both leading terms
   // and a warning/error logging token in the same indexed source.
-  const diagnostic = !requestsGuidance && !explicitlyRequestsTest && directTerms.length >= 3 &&
+  // For a combined intake and delivery incident, match failure evidence from
+  // both workers. The first words alone often identify an unrelated HTTP client.
+  const workerIncident = !requestsGuidance && !explicitlyRequestsTest &&
+    directTerms.some(term => term === 'polling' || term === 'intake') &&
+    (directTerms.some(term => term === 'deadletter' || term === 'terminalfailure') ||
+      (directTerms.includes('dead') && directTerms.includes('letter')));
+  const diagnostic = workerIncident || (!requestsGuidance && !explicitlyRequestsTest && directTerms.length >= 3 &&
     directTerms.slice(0, 2).every(term => /^[a-z]{3,}$/.test(term)) &&
-    directTerms.slice(2, 6).some(term => ['paused', 'stalled', 'failed'].includes(term) || term.endsWith('exception'));
+    directTerms.slice(2, 6).some(term => ['paused', 'stalled', 'failed'].includes(term) || term.endsWith('exception')));
   // The component declaration and hundreds of unrelated templates can fill
   // the lexical pool. Use indexed consumer contracts only on explicit requests.
   const consumerLookup = !diagnostic && !requestsGuidance && !explicitlyRequestsTest &&
@@ -2779,7 +2785,9 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const consumerKeys = new Set();
   if (guidanceSubjects.length > 0 || diagnostic || consumers.length) {
     const subjectMatch = consumers.length ? consumers.map(term =>
-      term.includes('-') ? `body : "selector ${term}"` : `title : "consumer ${term}"`).join(' OR ') : diagnostic
+      term.includes('-') ? `body : "selector ${term}"` : `title : "consumer ${term}"`).join(' OR ') : workerIncident
+      ? 'body : ((Intake OR GetUpdates OR "Dead Letter" OR TerminalFailure) AND (LogWarning OR LogError OR LogCritical))'
+      : diagnostic
       ? `body : ("${directTerms[0]}" AND "${directTerms[1]}" AND (LogWarning OR LogError OR LogCritical))`
       : guidanceSubjects.map(term => `body : "${term}"*`).join(' AND ');
     const recalled = database.prepare(`
@@ -2840,7 +2848,22 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const scopePaths = String(filters.path ?? '').split(';').filter(Boolean).map((path) => path.replaceAll('\\', '/').toLowerCase());
   const changeType = String(filters.changeType ?? 'Any').toLowerCase();
   const sourceFiles = explicitSourceFiles(query, changeType, moduleTerm, scopePaths, explicitlyRequestsTest);
-  if (sourceFiles.length) {
+  // A large routes query can push a single-word service out of every OR
+  // pool. Probe a bounded number of Angular basenames without marking them
+  // as explicit files or inferring confidence from the match.
+  const frontendProbe = !scopePaths.length && !moduleTerm && !explicitlyRequestsTest && !requestsGuidance &&
+    !negativeRoleGroups.length && ['any', 'frontend'].includes(changeType) &&
+    directTerms.some(term => ['angular', 'frontend', 'ssr', 'routes'].includes(term));
+  const probes = new Set(sourceFiles);
+  if (frontendProbe && !sourceFiles.length) {
+    if (directTerms.includes('ssr')) probes.add('server.ts');
+    if (directTerms.some(term => ['routes', 'routing', 'service', 'ssr'].includes(term))) {
+      for (const term of directTerms.filter(value => /^[a-z]{3,}$/.test(value)).slice(0, 8)) {
+        probes.add(term + '.service.ts');
+      }
+    }
+  }
+  if (probes.size) {
     // The OR pool may contain only common roles. Probe the indexed path once
     // per requested basename, keeping a second match to detect ambiguity.
     const probe = database.prepare(`
@@ -2854,7 +2877,9 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       ORDER BY context_search.path, context_search.rowid LIMIT 2
     `);
     const keys = new Set(candidates.map(item => item.recordType + '\0' + item.recordKey + '\0' + item.path));
-    for (const file of sourceFiles) {
+    for (const file of probes) {
+      if (!sourceFiles.length && candidates.some(item => item.recordType === 'code' &&
+          basename(item.path).toLowerCase() === file)) continue;
       for (const item of probe.all('path : "' + file + '"', file)) {
         const key = item.recordType + '\0' + item.recordKey + '\0' + item.path;
         if (!keys.has(key)) candidates.push(item);
@@ -3067,8 +3092,9 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     // Prefer the requested executable artifact to helpers mentioning it.
     // File words disambiguate specs and workflows in the same directory.
     if (item.recordType === 'code') {
-      if (item.diagnosticSubjectMatch && !isTest) {
-        score += 500;
+      if (item.diagnosticSubjectMatch && !isTest &&
+          (!workerIncident || directTerms.some(term => term.length >= 4 && fileIdentityWords.has(term)))) {
+        score += workerIncident ? 1200 : 500;
         reasons.push('diagnostic subjects with logging evidence');
       }
       const e2eSpec = browserSpec && normalizedPath.includes('/e2e/') && normalizedPath.endsWith('.spec.ts');
@@ -3081,11 +3107,15 @@ function searchContext(database, query, limit, filters = {}, batchState) {
           reasons.push('requested artifact kind');
         }
       }
-      if (normalizedPath.endsWith('.py') && !isTest && !explicitlyRequestsTest) {
+      if (normalizedPath.endsWith('.py') && !isTest) {
         const words = fileName.slice(0, -3).toLowerCase().split('_');
         if (words.length > 1 && words.every(term => boostTerms.includes(term))) {
-          score += 500;
-          reasons.push('complete script identity');
+          if (!explicitlyRequestsTest) {
+            score += 500;
+            reasons.push('complete script identity');
+          } else if (preserveSubjects && !requestsDocumentation) {
+            subjectMatches.set(path, 10);
+          }
         }
       }
       // Match the complete feature name before choosing a component's source, template, styles or tests.
@@ -3102,14 +3132,32 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         const complete = words.every(word => (translated ? boostTerms : directTerms).includes(word));
         const source = stylesheet || normalizedPath.endsWith('.html') ? normalizedPath.slice(0, normalizedPath.lastIndexOf('.')) + '.ts' : normalizedPath;
         const relatedDialog = !namedComponents.size && relatedDialogs.has(source);
+        const featurePage = stylesheet && !partialStyle && words.at(-1) === 'page' && words.length > 1 &&
+          words.slice(0, -1).every(word => styleSubjects?.has(word)) &&
+          normalizedPath.includes('/features/' + words.slice(0, -1).join('-') + '/') &&
+          normalizedPath.endsWith('/' + stem + '/' + stem + '.scss');
+        if (!spec && !explicitlyRequestsTest && !browserSpec && !styles && !template && !requestsDocumentation && !directTerms.includes('backend') &&
+            !scopePaths.length && !moduleTerm && !negativeRoleGroups.length && normalizedPath.endsWith('.ts')) {
+          const service = words.length === 2 && words[1] === 'service' && sourceNames.has(words[0]);
+          const facade = words.at(-1) === 'facade' && words.length > 1 && directTerms.includes(words.slice(0, -1).join(''));
+          if (directTerms.includes('ssr') && normalizedPath.endsWith('/src/server.ts')) {
+            subjectMatches.set(path, 12);
+          } else if (service && directTerms.includes('service') && frontendProbe) {
+            score += 200;
+            reasons.push('complete Angular service name');
+          } else if (facade || (service && (frontendProbe || directTerms.some(term => term.endsWith('facade'))))) {
+            subjectMatches.set(path, 10);
+          }
+        }
         if (spec && (sourceNames.has(fileName.toLowerCase()) ||
             (explicitlyRequestsTest && !browserSpec && words.length > 1 && complete) ||
             (routeTest && stem.endsWith('.routes.integration') && (boostTerms.includes('integration') || complete)))) {
           score += 700;
           reasons.push('named frontend test');
         } else if (stylesheet && !isTest && !explicitlyRequestsTest && !browserSpec && !requestsDocumentation &&
-                   ((styles && complete && words.length > 1) || (namedComponents.has(source) && (styles || !template)))) {
-          score += styles ? 1200 : 160;
+                   ((styles && complete && words.length > 1) || (namedComponents.has(source) && (styles || !template)) ||
+                     (featurePage && !namedComponents.size && !template))) {
+          score += styles ? (complete || namedComponents.has(source) ? 1200 : 850) : 160;
           reasons.push('named component styles');
         } else if (stylesheet && !isTest && !partialStyle && styleSubjects &&
                    relatedComponentStyle(normalizedPath, words, view, styleSubjects, namedComponents)) {
@@ -3386,6 +3434,29 @@ function searchContext(database, query, limit, filters = {}, batchState) {
           (namedModule || path.startsWith('Shared/'))))) {
         subjectMatches.set(path, hits * 2 + (hits === words.length ? 1 : 0));
       }
+    }
+    // The test lane keeps the first six results. Reserve its existing tail for
+    // named production sources and a module's actual operation, not every DTO
+    // sharing the same module prefix. Preserve a service test naming the operation.
+    if (preserveSubjects && !requestsDocumentation && normalizedPath.endsWith('.cs')) {
+      const stem = fileName.slice(0, -3).toLowerCase();
+      const owner = compoundModules.has(topLevelModuleIdentity) || directTerms.includes(topLevelModuleIdentity);
+      if (explicitlyRequestsTest && !isTest && sourceNames.has(stem) && /[a-z0-9][A-Z]/.test(fileName)) {
+        subjectMatches.set(path, 20);
+      } else if (owner && !isTest && applicationRole && stem !== 'get' + topLevelModuleIdentity + 'queryhandler' &&
+                 namedQuerySubject(path, subjectTerms)) {
+        subjectMatches.set(path, 14);
+      } else if (owner && explicitlyRequestsTest && stem === topLevelModuleIdentity + 'controller') {
+        subjectMatches.set(path, 11);
+      } else if (owner && explicitlyRequestsTest && isTest && stem === topLevelModuleIdentity + 'servicetests' &&
+                 directTerms.some(term => term.length >= 4 && !stem.includes(term) && normalizedTitle.includes(term))) {
+        subjectMatches.set(path, 13);
+      } else if (!isTest && !explicitlyRequestsTest && normalizedPath.includes('/application/services/') &&
+                 stem.endsWith('er') && stem.length >= 8 && namedServiceAction(path, subjectTerms, boostTerms)) {
+        subjectMatches.set(path, 12);
+      }
+      if (workerIncident && owner && !isTest && stem.endsWith('diagnostics') &&
+          directFileNameMatches.length >= 2) subjectMatches.set(path, 15);
     }
     if (conversational && matchedRankingPolicy && explicitRoleMatches.length &&
         fullyNamedRole(path, directTerms, contextSearchRanking.stopTerms)) {
