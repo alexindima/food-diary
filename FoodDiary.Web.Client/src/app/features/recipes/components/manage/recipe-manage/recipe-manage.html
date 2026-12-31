@@ -90,15 +90,16 @@
             >
                 <div class="recipe-manage__column fd-stack">
                     <div class="editor-main fd-stack" [hidden]="review()">
-                        <fd-recipe-basic-info
-                            data-tour-id="recipe-manage-basic-info"
-                            [form]="recipeSignalForm"
-                            [photoOwnerId]="photoOwnerId()"
-                            (photosUploading)="photosUploading.set($event)"
-                        />
-
-                        @if (isImportPanelVisible()) {
-                            <details class="recipe-manage__import-card">
+                        <ng-template #basicInfo>
+                            <fd-recipe-basic-info
+                                data-tour-id="recipe-manage-basic-info"
+                                [form]="recipeSignalForm"
+                                [photoOwnerId]="photoOwnerId()"
+                                (photosUploading)="photosUploading.set($event)"
+                            />
+                        </ng-template>
+                        <ng-template #importForm>
+                            <details class="recipe-manage__import-card" [open]="importFirst()">
                                 <summary class="fd-row fd-gap-card-section fd-ui-action-text">
                                     <fd-ui-icon name="description" />
                                     {{ 'RECIPE_MANAGE.IMPORT.TITLE' | translate }}
@@ -165,6 +166,9 @@
                                     </div>
                                 </div>
                             </details>
+                        </ng-template>
+                        @for (panel of mainPanels(); track panel) {
+                            <ng-container [ngTemplateOutlet]="panel === 'basic' ? basicInfo : importForm" />
                         }
                     </div>
                     <div class="editor-steps" [hidden]="review()">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
@@ -44,7 +44,7 @@ export class PremiumPlansCardComponent {
     public readonly retryPrices = output();
     public readonly readTerms = output();
 
-    protected readonly preferredProvider = signal<BillingProvider | null>(null);
+    public readonly preferredProvider = model<BillingProvider | null>(null);
     protected readonly preferredPlan = signal<BillingPlan | null>(null);
     protected readonly providers = computed(() => {
         const labels = new Map(this.cards().flatMap(card => card.providerOptions.map(option => [option.provider, option.label] as const)));

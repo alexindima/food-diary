@@ -11,7 +11,7 @@ import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 
 import { CANCELLATION_REASONS, type CancellationFeedback } from '../../models/cancellation.models';
 
-export type PremiumCancelDialogData = { periodEnd: string | null; immediate: boolean };
+export type PremiumCancelDialogData = { periodEnd: string | null; messageKey: string | null };
 
 @Component({
     selector: 'fd-premium-cancel-dialog',

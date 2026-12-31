@@ -19,6 +19,7 @@ export class RecipeAddComponent implements UnsavedEditor {
     private readonly auth = this.info instanceof RecipeSuggestion ? inject(AuthService) : null;
     private readonly editor = viewChild(RecipeManageComponent);
     public readonly draft = input<Recipe | null>(null);
+    public readonly mode = input<string>();
     protected readonly suggestion = computed(() => (this.draft() === null && this.info instanceof RecipeSuggestion ? this.info : null));
     protected readonly canEdit = computed(() => {
         const suggestion = this.suggestion();

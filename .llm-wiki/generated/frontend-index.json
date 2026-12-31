@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3710,
-    "symbols": 1201,
+    "typescriptFiles": 3716,
+    "symbols": 1204,
     "routes": 124,
     "features": 48,
-    "specs": 1148,
+    "specs": 1151,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 751,
+      "Component": 752,
       "Directive": 25,
-      "Facade": 114,
+      "Facade": 115,
       "Other": 55,
       "Pipe": 8,
-      "Service": 247
+      "Service": 248
     }
   },
   "features": [
@@ -1360,7 +1360,10 @@
         "PremiumPreviewDialogComponent",
         "PremiumPricingNoteComponent",
         "PremiumSupportCardComponent",
-        "PremiumTrialDialogComponent"
+        "PremiumTrialDialogComponent",
+        "PremiumTrialProgressFacade",
+        "PremiumTrialProgressService",
+        "PremiumTrialReportComponent"
       ],
       "routes": [
         ""
@@ -1372,6 +1375,8 @@
         "FoodDiary.Web.Client/src/app/features/premium/lib/paddle-price-preview.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/lib/premium-plan-pricing.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-agreement.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.spec.ts",
@@ -1379,6 +1384,7 @@
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-lib/premium-access-error.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-lib/premium-access-view.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-tour.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/premium-route.integration.spec.ts"
       ]
     },
@@ -7169,6 +7175,13 @@
       "line": 24
     },
     {
+      "name": "PremiumTrialProgressService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/premium/api/premium-trial-progress.service.ts",
+      "line": 20
+    },
+    {
       "name": "PremiumCancellationActionsComponent",
       "role": "Component",
       "selector": "fd-premium-cancellation-actions",
@@ -7225,6 +7238,13 @@
       "line": 9
     },
     {
+      "name": "PremiumTrialProgressFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/premium/lib/premium-trial-progress.facade.ts",
+      "line": 19
+    },
+    {
       "name": "PremiumAccessBannersComponent",
       "role": "Component",
       "selector": "fd-premium-access-banners",
@@ -7236,7 +7256,14 @@
       "role": "Component",
       "selector": "fd-premium-benefits-card",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.ts",
-      "line": 21
+      "line": 22
+    },
+    {
+      "name": "PremiumTrialReportComponent",
+      "role": "Component",
+      "selector": "fd-premium-trial-report",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.ts",
+      "line": 17
     },
     {
       "name": "PremiumDetailsCardComponent",
@@ -7278,14 +7305,14 @@
       "role": "Component",
       "selector": "fd-premium-support-card",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "PremiumAccessPageComponent",
       "role": "Component",
       "selector": "fd-premium-access-page",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "line": 74
+      "line": 82
     },
     {
       "name": "FavoriteProductService",
@@ -8433,7 +8460,7 @@
       "role": "Component",
       "selector": "fd-recipe-manage",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.ts",
-      "line": 110
+      "line": 112
     },
     {
       "name": "RecipeNutritionBreakdownComponent",
@@ -11149,8 +11176,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6100,
-      "russianProperties": 6100,
+      "englishProperties": 6119,
+      "russianProperties": 6119,
       "countsMatch": true
     },
     {

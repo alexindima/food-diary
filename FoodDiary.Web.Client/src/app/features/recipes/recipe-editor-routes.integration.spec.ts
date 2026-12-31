@@ -174,6 +174,31 @@ it(
     LAZY_ROUTE_TEST_TIMEOUT_MS,
 );
 
+it('opens the import panel first from the Premium link and keeps the controls across mode changes', async () => {
+    const harness = await RouterTestingHarness.create(`${ADD_RECIPE}?mode=import`);
+    const host = harness.routeNativeElement;
+    const panel = host?.querySelector('.editor-main > details');
+    if (!(panel instanceof HTMLDetailsElement)) {
+        throw new Error('Expected the recipe import panel');
+    }
+    expect(panel.open).toBe(true);
+    expect(panel.nextElementSibling?.matches('fd-recipe-basic-info')).toBe(true);
+    expect(panel.querySelector('input[aria-label="RECIPE_MANAGE.IMPORT.URL_LABEL"]')).toBeInstanceOf(HTMLInputElement);
+    expect(panel.querySelector('textarea')).toBeInstanceOf(HTMLTextAreaElement);
+    const name = recipeName(harness);
+    await harness.navigateByUrl(ADD_RECIPE);
+    expect(recipeName(harness)).toBe(name);
+    expect(panel.open).toBe(false);
+    expect(panel.previousElementSibling?.matches('fd-recipe-basic-info')).toBe(true);
+    expect(createRecipe).not.toHaveBeenCalled();
+});
+
+it('ignores an import link when editing an existing recipe', async () => {
+    const harness = await RouterTestingHarness.create(`${EDIT_RECIPE}?mode=import`);
+    expect(recipeName(harness).value).toBe(RECIPE.name);
+    expect(harness.routeNativeElement?.querySelector('.recipe-manage__import-card')).toBeNull();
+});
+
 it('keeps a manually replaced recipe source when an older clipboard paste finishes', async () => {
     const manuallyEntered = 'https://example.test/new-source';
     const explicitPaste = 'https://example.test/next-paste';

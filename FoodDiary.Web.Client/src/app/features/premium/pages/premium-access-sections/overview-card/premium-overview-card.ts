@@ -47,6 +47,8 @@ export class PremiumOverviewCardComponent {
     public readonly checkPayment = output();
 
     protected readonly pending = computed(() => this.paymentPending() || this.viewModel().checkoutBlockReason === 'checkout_pending');
+    protected readonly awaitingRenewal = computed(() => this.viewModel().checkoutBlockReason === 'renewal_pending');
+    protected readonly manageableAccount = computed(() => (!this.pending() || this.awaitingRenewal() ? this.overview() : null));
     protected readonly headline = computed(() => premiumHeadline(this.viewModel(), this.overview(), this.paymentPending()));
     protected readonly hint = computed(() => premiumHint(this.viewModel(), this.overview(), this.paymentPending()));
     protected readonly showPeriod = computed(

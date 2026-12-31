@@ -7,8 +7,8 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiDialogShellComponent } from 'fd-ui-kit/dialog-shell/fd-ui-dialog-shell';
 
 export type PremiumManageDialogData = {
-    readonly renewalEnabled: boolean;
-    readonly immediate: boolean;
+    readonly renewalEnabled: boolean | null;
+    readonly messageKey: string;
 };
 
 @Component({

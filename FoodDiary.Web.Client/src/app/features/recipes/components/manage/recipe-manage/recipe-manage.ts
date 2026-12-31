@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -82,6 +83,7 @@ import { RECIPE_MANAGE_TOUR } from './recipe-manage-tour';
 @Component({
     selector: 'fd-recipe-manage',
     imports: [
+        NgTemplateOutlet,
         TranslatePipe,
         FdUiHintDirective,
         FdUiIconComponent,
@@ -151,6 +153,7 @@ export class RecipeManageComponent implements UnsavedEditor {
     public readonly recipe = input<Recipe | null>(null);
     public readonly suggestion = input<RecipeSuggestion | null>(null);
     public readonly draft = input<Recipe | null>(null);
+    public readonly importFirst = input(false);
     // A draft provides form data only. The recipe input alone authorizes the edit path.
     private readonly source = computed(() => this.recipe() ?? this.draft());
     private readonly recipeChanges = toObservable(this.source);
@@ -167,6 +170,12 @@ export class RecipeManageComponent implements UnsavedEditor {
     protected readonly importErrorKey = signal<string | null>(null);
     protected readonly recognitionReviewKeys = signal<string[]>([]);
     protected readonly isImportPanelVisible = computed(() => this.source() === null && this.suggestion() === null);
+    protected readonly mainPanels = computed(() => {
+        if (!this.isImportPanelVisible()) {
+            return ['basic'];
+        }
+        return this.importFirst() ? ['import', 'basic'] : ['basic', 'import'];
+    });
     protected readonly publicationNotice = computed(() => {
         const recipe = this.recipe();
         const status = recipe?.publicationStatus;

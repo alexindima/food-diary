@@ -19,8 +19,10 @@
     <div id="premium-subscription-terms" class="fd-stack fd-gap-sm" [hidden]="!expanded()">
         <h2 class="premium-access-page__title fd-ui-section-title">{{ 'PREMIUM_PAGE.SUPPORT.AI' | translate }}</h2>
         <p class="premium-access-page__text fd-ui-body-sm">{{ 'PREMIUM_PAGE.SUPPORT.AI_HINT' | translate }}</p>
-        <h2 class="premium-access-page__title fd-ui-section-title">{{ 'PREMIUM_PAGE.STARS.TERMS_TITLE' | translate }}</h2>
-        <p class="premium-access-page__text fd-ui-body-sm">{{ 'PREMIUM_PAGE.STARS.TERMS_DETAIL' | translate }}</p>
+        @if (terms(); as prefix) {
+            <h2 class="premium-access-page__title fd-ui-section-title">{{ `${prefix}.TERMS_TITLE` | translate }}</h2>
+            <p class="premium-access-page__text fd-ui-body-sm">{{ `${prefix}.TERMS_DETAIL` | translate }}</p>
+        }
         <h3 class="premium-access-page__title fd-ui-card-title">{{ 'PREMIUM_PAGE.SUPPORT.TITLE' | translate }}</h3>
         <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm">
             {{ 'PREMIUM_PAGE.SUPPORT.PAYMENT_HELP' | translate }}

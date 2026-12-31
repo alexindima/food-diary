@@ -1,5 +1,5 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, PLATFORM_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, PLATFORM_ID, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -7,7 +7,7 @@ import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, interval, map, NEVER, type Observable, timer } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
@@ -43,9 +43,16 @@ import type {
 } from './premium-access-lib/premium-access.types';
 import { formatCheckoutDeadline, formatPremiumMediumDate, premiumTrialDaysLeft } from './premium-access-lib/premium-access-date.utils';
 import { resolvePremiumErrorMessage } from './premium-access-lib/premium-access-error.utils';
-import { hasConfirmedPayment, isPaymentPending, premiumCheckoutBlock, premiumPeriodEnd } from './premium-access-lib/premium-access-policy';
+import {
+    hasConfirmedPayment,
+    isPaymentPending,
+    matchesPremiumOrder,
+    nextPremiumRefresh,
+    premiumCheckoutBlock,
+    premiumPeriodEnd,
+} from './premium-access-lib/premium-access-policy';
 import { buildPremiumOverviewCardViewModel, buildPremiumPlanCards } from './premium-access-lib/premium-access-view.mapper';
-import { PREMIUM_ACCESS_TOUR } from './premium-access-tour';
+import { premiumAccessTour } from './premium-access-tour';
 
 type PremiumRetry = 'overview' | 'trial' | 'portal' | 'resume' | 'status' | PremiumCheckoutRequest;
 
@@ -70,6 +77,7 @@ type PremiumRetry = 'overview' | 'trial' | 'portal' | 'resume' | 'status' | Prem
     styleUrl: './premium-access-page.scss',
     providers: [PremiumPlanPricingFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '(document:visibilitychange)': 'onVisibilityChange()' },
 })
 export class PremiumAccessPageComponent {
     private static readonly CheckoutActivationPollAttempts = 6;
@@ -103,6 +111,10 @@ export class PremiumAccessPageComponent {
     protected readonly portalLoading = signal(false);
     protected readonly trialLoading = signal(false);
     protected readonly checkingPayment = signal(false);
+    private readonly refreshAt = signal<number | null>(null);
+    protected readonly selectedProvider = signal<BillingProvider | null>(null);
+    protected readonly supportRequest = signal(0);
+    private actionToast: FdUiToastRef | undefined;
     private readonly awaitingPayment = signal(false);
     private readonly checkoutBlockReason = computed(() => premiumCheckoutBlock(this.overview()));
     protected readonly paymentPending = computed(() => this.awaitingPayment() || isPaymentPending(this.checkoutBlockReason()));
@@ -150,6 +162,27 @@ export class PremiumAccessPageComponent {
         }
         return vm.state === 'free' || vm.state === 'expired' || vm.state === 'trial';
     });
+    protected readonly priorityDetails = computed(() => {
+        const vm = this.overviewViewModel();
+        return (
+            vm.subscriptionEnded ||
+            this.paymentPending() ||
+            vm.checkoutBlockReason === 'email_required' ||
+            vm.checkoutBlockReason === 'telegram_required'
+        );
+    });
+
+    protected readonly supportProvider = computed(() => {
+        if (this.checkoutBlockReason() === 'telegram_required') {
+            return 'telegramstars';
+        }
+        const options = this.availableProviders();
+        const selected = this.showPlans()
+            ? options.find(provider => provider === this.selectedProvider())
+            : this.overview()?.subscriptionProvider;
+        return (selected ?? options[0])?.toLowerCase() ?? null;
+    });
+
     protected readonly currentPeriodEndLabel = computed(() => {
         this.languageChange();
         return this.formatMediumDate(premiumPeriodEnd(this.overview()));
@@ -173,7 +206,46 @@ export class PremiumAccessPageComponent {
     );
 
     public constructor() {
+        if (this.isBrowser) {
+            effect(onCleanup => {
+                const at = this.refreshAt();
+                // Use the existing minute clock for distant dates, then schedule the exact boundary.
+                if (at === null || at - this.now() > MS_PER_MINUTE || this.accessActivationBusy()) {
+                    return;
+                }
+                const expiry = timer(Math.max(0, at - Date.now())).subscribe(() => {
+                    if (this.refreshAt() === at && !this.accessActivationBusy()) {
+                        this.refreshAt.set(null);
+                        void this.loadOverviewAsync(false, true);
+                    }
+                });
+                onCleanup(() => {
+                    expiry.unsubscribe();
+                });
+            });
+        }
         void this.initializePageAsync();
+    }
+
+    protected showSupport(): void {
+        this.supportRequest.update(value => value + 1);
+    }
+
+    protected onVisibilityChange(): void {
+        if (
+            this.isBrowser &&
+            this.document.visibilityState === 'visible' &&
+            this.overview() !== null &&
+            !this.accessActivationBusy() &&
+            !this.portalLoading()
+        ) {
+            void this.loadOverviewAsync(false, true);
+        }
+    }
+
+    private updateOverview(overview: BillingOverview): void {
+        this.overview.set(overview);
+        this.refreshAt.set(nextPremiumRefresh(overview, Date.now()));
     }
 
     protected async startCheckoutAsync(plan: BillingPlan, provider?: BillingProvider): Promise<void> {
@@ -200,6 +272,10 @@ export class PremiumAccessPageComponent {
         try {
             const session = await this.readBillingResponseAsync(this.billingService.createCheckoutSession(plan, selectedProvider));
             if (this.isPageActive() && owner === this.invitations.account()) {
+                if (session.plan !== plan) {
+                    await this.loadOverviewAsync();
+                    return;
+                }
                 await this.openCheckoutProviderAsync(session.url, selectedProvider, activationOwner);
             }
         } catch (error) {
@@ -248,10 +324,16 @@ export class PremiumAccessPageComponent {
         }
         if (state === 'paid' || state === 'pending') {
             await this.verifyCheckoutAsync(activationOwner);
-        } else if (state === 'cancelled') {
-            this.reportCanceledCheckout();
-        } else {
-            this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT', this.retry);
+            return;
+        }
+        // Closing the invoice in the Mini App leaves the server reservation intact.
+        const retry = this.retry;
+        if (await this.loadOverviewAsync()) {
+            if (state === 'cancelled') {
+                this.reportCanceledCheckout();
+            } else {
+                this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT', retry);
+            }
         }
     }
 
@@ -298,19 +380,29 @@ export class PremiumAccessPageComponent {
                 return;
             }
             this.applyBillingChange(overview);
-            await this.refreshTrialAsync(overview, owner);
+            await this.refreshTrialAsync(owner);
         } catch (error) {
-            const key = this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_TRIAL');
-            this.showErrorMessage(key, key === 'PREMIUM_PAGE.ERROR_TRIAL' ? 'trial' : 'overview');
+            if (!this.isPageActive() || owner !== this.invitations.account()) {
+                return;
+            }
+            await this.reconcileTrialFailureAsync(error);
         } finally {
             this.trialLoading.set(false);
         }
     }
 
-    private async refreshTrialAsync(overview: BillingOverview, owner: string | null): Promise<void> {
-        if (this.showPlans()) {
-            this.loadPlanPrices(overview);
+    private async reconcileTrialFailureAsync(error: unknown): Promise<void> {
+        const key = this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_TRIAL');
+        if (key === 'PREMIUM_PAGE.ERROR_TRIAL_UNAVAILABLE' || key === 'PREMIUM_PAGE.ERROR_ACTIVE_SUBSCRIPTION') {
+            if ((await this.loadOverviewAsync()) && !this.isPremium()) {
+                this.toastService.info(this.translateService.instant(key));
+            }
+            return;
         }
+        this.showErrorMessage(key, key === 'PREMIUM_PAGE.ERROR_TRIAL' ? 'trial' : 'overview');
+    }
+
+    private async refreshTrialAsync(owner: string | null): Promise<void> {
         if (!(await this.refreshAccountAccessAsync(this.overviewRevision)) || owner !== this.invitations.account()) {
             return;
         }
@@ -362,20 +454,45 @@ export class PremiumAccessPageComponent {
         const retry = this.retry;
         if (retry === 'portal') {
             await this.openPortalAsync();
-        } else if (retry === 'trial') {
-            await this.startTrialAsync();
         } else if (retry === 'status') {
             await this.checkPaymentAsync();
-        } else if (await this.loadOverviewAsync()) {
+        } else {
+            await this.retryAfterRefreshAsync(retry);
+        }
+    }
+
+    private async retryAfterRefreshAsync(retry: Exclude<PremiumRetry, 'portal' | 'status'>): Promise<void> {
+        const owner = this.invitations.account();
+        const transactionId = this.overview()?.paddleTransactionId;
+        if (!(await this.loadOverviewAsync()) || owner !== this.invitations.account()) {
+            return;
+        }
+        if (retry === 'trial') {
+            await this.retryTrialAsync(owner);
+        } else if (retry === 'resume') {
+            if (typeof transactionId === 'string' && transactionId === this.overview()?.paddleTransactionId) {
+                await this.resumeCheckoutAsync();
+            }
+        } else {
             await this.retryCheckoutAsync(retry);
         }
     }
 
-    private async retryCheckoutAsync(retry: 'overview' | 'resume' | PremiumCheckoutRequest): Promise<void> {
+    private async retryTrialAsync(owner: string | null): Promise<void> {
+        if (this.overviewViewModel().state === 'trial' && this.overview()?.premiumTrialActive === true) {
+            this.invitations.afterTrial(owner);
+        } else {
+            await this.startTrialAsync();
+        }
+    }
+
+    private async retryCheckoutAsync(retry: 'overview' | PremiumCheckoutRequest): Promise<void> {
         if (retry === 'overview') {
             await this.handlePaddleTransactionCheckoutAsync();
-        } else if (retry === 'resume' || this.overviewViewModel().canResumeCheckout) {
-            await this.resumeCheckoutAsync();
+        } else if (this.overviewViewModel().canResumeCheckout) {
+            if (matchesPremiumOrder(this.overview(), retry.plan, retry.provider)) {
+                await this.resumeCheckoutAsync();
+            }
         } else if (this.showPlans() && !this.checkoutBlocked()) {
             await this.startCheckoutFromViewAsync(retry);
         }
@@ -385,7 +502,15 @@ export class PremiumAccessPageComponent {
         if (!this.isBrowser || this.accessActivationBusy() || this.paymentPending() || !this.overviewViewModel().canResumeCheckout) {
             return;
         }
-        const transactionId = this.overview()?.paddleTransactionId?.trim();
+        const until = this.overview()?.pendingCheckoutUntilUtc;
+        if (Date.parse(until ?? '') <= Date.now()) {
+            await this.checkPaymentAsync();
+            return;
+        }
+        await this.resumeOrderAsync(this.overview()?.paddleTransactionId?.trim());
+    }
+
+    private async resumeOrderAsync(transactionId?: string): Promise<void> {
         if (transactionId !== undefined && transactionId.length > 0) {
             await this.handlePaddleTransactionCheckoutAsync(transactionId);
             return;
@@ -410,15 +535,20 @@ export class PremiumAccessPageComponent {
 
     protected applyBillingChange(overview: BillingOverview): void {
         this.overviewRevision++;
-        this.overview.set(overview);
+        this.updateOverview(overview);
         this.isLoading.set(false);
         this.awaitingPayment.set(false);
         this.errorMessageKey.set(null);
         this.retry = 'overview';
+        if (this.showPlans()) {
+            this.loadPlanPrices(overview);
+        }
     }
 
     protected startPremiumTour(force = true): void {
-        this.tourService.start(this.localizedTour.build(PREMIUM_ACCESS_TOUR), { force });
+        this.tourService.start(this.localizedTour.build(premiumAccessTour(this.showPlans(), this.supportProvider() === 'telegramstars')), {
+            force,
+        });
     }
 
     private formatMediumDate(value: string | null | undefined): string | null {
@@ -477,10 +607,10 @@ export class PremiumAccessPageComponent {
     }
 
     // Startup can open checkout with the configured token after a failed load. Error recovery waits for a successful load and access refresh.
-    private async loadOverviewAsync(manualCheck = false): Promise<boolean> {
+    private async loadOverviewAsync(manualCheck = false, background = false): Promise<boolean> {
         const revision = ++this.overviewRevision;
         this.isLoading.set(true);
-        this.errorMessageKey.set(null);
+        const previous = background ? this.overview() : null;
 
         let overview: BillingOverview;
         try {
@@ -488,6 +618,7 @@ export class PremiumAccessPageComponent {
             if (!this.isCurrentOverview(revision)) {
                 return false;
             }
+            this.reconcileActionError(previous, overview);
             await this.synchronizeOverviewAsync(overview, revision, manualCheck);
         } catch (error) {
             if (this.isCurrentOverview(revision)) {
@@ -500,11 +631,38 @@ export class PremiumAccessPageComponent {
             }
         }
 
+        return this.finishOverviewRead(revision, overview, previous);
+    }
+
+    private reconcileActionError(previous: BillingOverview | null, overview: BillingOverview): void {
+        if (
+            previous?.isPremium !== overview.isPremium ||
+            premiumCheckoutBlock(previous) !== premiumCheckoutBlock(overview) ||
+            previous.canStartPremiumTrial !== overview.canStartPremiumTrial
+        ) {
+            this.clearActionError();
+        }
+    }
+
+    private finishOverviewRead(revision: number, overview: BillingOverview, previous: BillingOverview | null): boolean {
         const loaded = this.isCurrentOverview(revision) && this.errorMessage() === null;
-        if (loaded && this.showPlans()) {
+        if (loaded && this.showPlans() && !this.samePriceConfiguration(previous, overview)) {
             this.loadPlanPrices(overview);
         }
         return loaded;
+    }
+
+    private samePriceConfiguration(previous: BillingOverview | null, overview: BillingOverview): boolean {
+        return (
+            previous !== null &&
+            premiumCheckoutBlock(previous) === null &&
+            previous.accessState === overview.accessState &&
+            previous.isPremium === overview.isPremium &&
+            previous.paddleClientToken === overview.paddleClientToken &&
+            previous.paddleMonthlyPriceId === overview.paddleMonthlyPriceId &&
+            previous.paddleYearlyPriceId === overview.paddleYearlyPriceId &&
+            previous.availableProviders.join(',') === overview.availableProviders.join(',')
+        );
     }
 
     private async synchronizeOverviewAsync(overview: BillingOverview, revision: number, manualCheck: boolean): Promise<void> {
@@ -513,7 +671,7 @@ export class PremiumAccessPageComponent {
             await this.confirmPaymentAsync(overview);
             return;
         }
-        this.overview.set(overview);
+        this.updateOverview(overview);
         const blockReason = premiumCheckoutBlock(overview);
         if (manualCheck && blockReason !== 'checkout_pending' && !isPaymentPending(blockReason)) {
             this.awaitingPayment.set(false);
@@ -584,7 +742,7 @@ export class PremiumAccessPageComponent {
                     await this.confirmPaymentAsync(overview);
                     return;
                 }
-                this.overview.set(overview);
+                this.updateOverview(overview);
                 this.isLoading.set(false);
 
                 await this.delayCheckoutActivationPollAsync();
@@ -666,6 +824,12 @@ export class PremiumAccessPageComponent {
         return token !== undefined && token.length > 0 ? token : null;
     }
 
+    private clearActionError(): void {
+        this.actionToast?.dismiss();
+        this.actionToast = undefined;
+        this.errorMessageKey.set(null);
+    }
+
     private showErrorMessage(key: string, retry: PremiumRetry = 'overview'): void {
         if (!this.isPageActive()) {
             return;
@@ -680,6 +844,7 @@ export class PremiumAccessPageComponent {
             key: 'premium-action-error',
             action: this.translateService.instant('PREMIUM_PAGE.RETRY_ACTION'),
         });
+        this.actionToast = toast;
         toast
             .onAction()
             .pipe(takeUntilDestroyed(this.destroyRef))

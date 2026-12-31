@@ -23,7 +23,16 @@ export class PremiumDetailsCardComponent {
     public readonly manageBilling = output();
     public readonly readSupport = output();
 
-    protected readonly emailRequired = computed(() => this.vm().checkoutBlockReason === 'email_required');
+    protected readonly accountAction = computed(() => {
+        const reason = this.reason();
+        if (reason === 'EMAIL') {
+            return { path: '/profile', query: null, label: 'PREMIUM_PAGE.DETAILS.PROFILE' };
+        }
+        if (reason === 'TELEGRAM') {
+            return { path: '/auth/telegram', query: { returnUrl: '/premium' }, label: 'PREMIUM_PAGE.DETAILS.LINK_TELEGRAM' };
+        }
+        return null;
+    });
     protected readonly portal = computed(() => !this.paymentPending() && this.vm().showManageBilling);
     protected readonly details = computed(() => {
         if (this.paymentPending()) {
@@ -32,7 +41,7 @@ export class PremiumDetailsCardComponent {
         if (this.vm().checkoutBlockReason === 'checkout_pending') {
             return this.vm().details;
         }
-        if (this.vm().isFreePlan || this.vm().state === 'trial') {
+        if (this.vm().isFreePlan || (this.vm().state === 'trial' && this.account().premiumTrialActive)) {
             return [];
         }
         return this.vm().details;
@@ -45,7 +54,7 @@ export class PremiumDetailsCardComponent {
         if (vm.checkoutBlockReason === 'checkout_pending') {
             return 'RESERVED';
         }
-        if (this.emailRequired()) {
+        if (vm.checkoutBlockReason === 'email_required') {
             return 'EMAIL';
         }
         if (vm.checkoutBlockReason === 'telegram_required') {

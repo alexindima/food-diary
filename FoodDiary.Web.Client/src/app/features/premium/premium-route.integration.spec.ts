@@ -19,7 +19,9 @@ import { AuthService } from '../../services/auth.service';
 import type { BillingOverviewHttpResponse } from '../../shared/api/sdk/generated/model/billing-overview-http-response';
 import { TelegramWebAppService } from '../../shared/auth/telegram-web-app.service';
 import type { BillingOverview, CheckoutSessionResponse, PortalSessionResponse } from '../../shared/models/billing.models';
+import { PrivacyConsentFacade } from '../../shared/privacy/privacy-consent.facade';
 import { PremiumBillingService } from './api/premium-billing.service';
+import { PremiumTrialProgressService } from './api/premium-trial-progress.service';
 import { PaddleCheckoutService } from './lib/paddle-checkout.service';
 import premiumRoutes from './premium.routes';
 
@@ -1254,6 +1256,7 @@ async function renderPremiumAsync(
     const createCheckout = vi.fn<PremiumBillingService['createCheckoutSession']>();
     const createPortal = vi.fn<PremiumBillingService['createPortalSession']>();
     const startTrial = vi.fn<PremiumBillingService['startPremiumTrial']>();
+    const readTrial = vi.fn<PremiumTrialProgressService['read']>().mockReturnValue(of({ state: 'unknown' as const, days: null }));
     const openInvoice = vi.fn<TelegramWebAppService['openInvoiceAsync']>().mockResolvedValue('cancelled');
     const openWidget = vi.fn<PaddleCheckoutService['openTransactionCheckoutAsync']>().mockResolvedValue(undefined);
     const previewPrices = vi.fn<PaddleCheckoutService['previewPlanPricesAsync']>().mockResolvedValue({
@@ -1283,6 +1286,8 @@ async function renderPremiumAsync(
             ]),
             provideTranslateTesting(),
             ...billingProviders,
+            { provide: PrivacyConsentFacade, useValue: { state: signal(null) } },
+            { provide: PremiumTrialProgressService, useValue: { read: readTrial } },
             { provide: TelegramWebAppService, useValue: { isMiniAppLaunch: (): boolean => isTelegram, openInvoiceAsync: openInvoice } },
             {
                 provide: PaddleCheckoutService,

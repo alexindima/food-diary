@@ -1,10 +1,14 @@
 <fd-ui-dialog-shell size="sm" [title]="'PREMIUM_PAGE.OVERVIEW.MANAGE_ACTION' | translate">
     <div class="fd-stack fd-gap-sm">
-        <strong
-            >{{ 'PREMIUM_PAGE.OVERVIEW.RENEWAL' | translate }} ·
-            {{ (data.renewalEnabled ? 'PREMIUM_PAGE.OVERVIEW.RENEWAL_ON' : 'PREMIUM_PAGE.OVERVIEW.RENEWAL_OFF') | translate }}</strong
-        >
-        <span>{{ (data.immediate ? 'PREMIUM_PAGE.CANCELLATION.IMMEDIATE_MESSAGE' : 'PREMIUM_PAGE.DETAILS.MANAGEMENT') | translate }}</span>
+        @if (data.renewalEnabled === null) {
+            <strong>{{ 'PREMIUM_PAGE.HERO.RENEWING' | translate }}</strong>
+        } @else {
+            <strong
+                >{{ 'PREMIUM_PAGE.OVERVIEW.RENEWAL' | translate }} ·
+                {{ (data.renewalEnabled ? 'PREMIUM_PAGE.OVERVIEW.RENEWAL_ON' : 'PREMIUM_PAGE.OVERVIEW.RENEWAL_OFF') | translate }}</strong
+            >
+        }
+        <span>{{ data.messageKey | translate }}</span>
     </div>
     <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
         <fd-ui-button variant="secondary" fill="text" (click)="ref.close()">{{ 'COMMON.CLOSE' | translate }}</fd-ui-button>

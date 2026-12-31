@@ -1,6 +1,6 @@
 import type { LocalizedTourConfig } from '../../../../shared/tours/localized-tour-definition.service';
 
-export const PREMIUM_ACCESS_TOUR: LocalizedTourConfig = {
+const PREMIUM_ACCESS_TOUR: LocalizedTourConfig = {
     id: 'premium-access',
     translationRoot: 'PREMIUM_PAGE.TOUR',
     steps: [
@@ -34,3 +34,24 @@ export const PREMIUM_ACCESS_TOUR: LocalizedTourConfig = {
         },
     ],
 };
+
+export function premiumAccessTour(showPlans: boolean, stars: boolean): LocalizedTourConfig {
+    return {
+        ...PREMIUM_ACCESS_TOUR,
+        steps: PREMIUM_ACCESS_TOUR.steps.map(step => {
+            if (step.id !== 'plans') {
+                return step;
+            }
+            if (!showPlans) {
+                return {
+                    ...step,
+                    id: 'details',
+                    target: 'premium-details',
+                    titleKey: 'DETAILS_TITLE',
+                    descriptionKey: 'DETAILS_DESCRIPTION',
+                };
+            }
+            return stars ? { ...step, descriptionKey: 'STARS_DESCRIPTION' } : step;
+        }),
+    };
+}

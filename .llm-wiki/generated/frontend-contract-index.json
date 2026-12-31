@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 763,
+    "components": 764,
     "componentsWithoutDirectSpecs": 306,
-    "inputs": 2632,
+    "inputs": 2639,
     "outputs": 865,
-    "apiCalls": 386,
+    "apiCalls": 387,
     "templatesWithTranslations": 572,
-    "translationKeys": 3071,
-    "consumerEdges": 2188,
-    "consumedComponents": 543,
+    "translationKeys": 3068,
+    "consumerEdges": 2190,
+    "consumedComponents": 544,
     "unconsumedComponents": 219
   },
   "components": [
@@ -16027,6 +16027,11 @@
           "required": false
         },
         {
+          "name": "trialActive",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "loading",
           "type": "",
           "required": false
@@ -16080,6 +16085,11 @@
         },
         {
           "name": "management",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "awaitingRenewal",
           "type": "",
           "required": false
         }
@@ -16347,6 +16357,11 @@
           "name": "checkoutBlocked",
           "type": "",
           "required": false
+        },
+        {
+          "name": "preferredProvider",
+          "type": "BillingProvider | null",
+          "required": false
         }
       ],
       "outputs": [
@@ -16361,6 +16376,10 @@
         {
           "name": "readTerms",
           "type": ""
+        },
+        {
+          "name": "preferredProviderChange",
+          "type": "BillingProvider | null"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.spec.ts"
@@ -16437,17 +16456,17 @@
       ],
       "inputs": [
         {
-          "name": "expanded",
+          "name": "openRequest",
           "type": "",
+          "required": false
+        },
+        {
+          "name": "provider",
+          "type": "string | null",
           "required": false
         }
       ],
-      "outputs": [
-        {
-          "name": "expandedChange",
-          "type": ""
-        }
-      ],
+      "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.spec.ts"
     },
     {
@@ -16460,6 +16479,19 @@
       "inputs": [],
       "outputs": [],
       "specPath": null
+    },
+    {
+      "class": "PremiumTrialReportComponent",
+      "selector": "fd-premium-trial-report",
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.spec.ts"
     },
     {
       "class": "FavoriteProductRowComponent",
@@ -20404,6 +20436,11 @@
           "name": "draft",
           "type": "Recipe | null",
           "required": false
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false
         }
       ],
       "outputs": [],
@@ -21071,6 +21108,11 @@
         {
           "name": "draft",
           "type": "Recipe | null",
+          "required": false
+        },
+        {
+          "name": "importFirst",
+          "type": "",
           "required": false
         }
       ],
@@ -25514,6 +25556,11 @@
           "required": false
         },
         {
+          "name": "importFirst",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "suggestion",
           "type": "RecipeSuggestion | null",
           "required": false
@@ -28429,18 +28476,6 @@
       "feature": "auth",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 102,
-      "publicMethod": "beginMiniApp",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
-    },
-    {
-      "feature": "auth",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
       "line": 102,
@@ -28448,6 +28483,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
       "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
+    },
+    {
+      "feature": "auth",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 102,
+      "publicMethod": "beginMiniApp",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
+      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
     },
     {
       "feature": "auth",
@@ -29804,6 +29851,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.billing",
       "resolvedUrlExpression": "/api/v{version}/billing/portal-session"
+    },
+    {
+      "feature": "premium",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/weekly-check-in/analyses",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/api/premium-trial-progress.service.ts",
+      "line": 27,
+      "publicMethod": "read",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/weekly-check-in/analyses"
     },
     {
       "feature": "products",
@@ -35914,7 +35973,6 @@
       "keys": [
         "PREMIUM_PAGE.CANCELLATION.COMMENT",
         "PREMIUM_PAGE.CANCELLATION.CONFIRM",
-        "PREMIUM_PAGE.CANCELLATION.IMMEDIATE_MESSAGE",
         "PREMIUM_PAGE.CANCELLATION.KEEP",
         "PREMIUM_PAGE.CANCELLATION.OPTIONAL_HINT",
         "PREMIUM_PAGE.CANCELLATION.PAID_MESSAGE",
@@ -35929,6 +35987,7 @@
       "keys": [
         "COMMON.CLOSE",
         "PREMIUM_PAGE.CANCELLATION.ACTION",
+        "PREMIUM_PAGE.HERO.RENEWING",
         "PREMIUM_PAGE.OVERVIEW.MANAGE_ACTION",
         "PREMIUM_PAGE.OVERVIEW.RENEWAL"
       ]
@@ -35972,7 +36031,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.html",
       "keys": [
         "PREMIUM_PAGE.CANCELLATION.PAYMENTS_ACTION",
-        "PREMIUM_PAGE.DETAILS.PROFILE",
         "PREMIUM_PAGE.DETAILS.TITLE"
       ]
     },
@@ -36020,8 +36078,6 @@
       "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.html",
       "keys": [
-        "PREMIUM_PAGE.STARS.TERMS_DETAIL",
-        "PREMIUM_PAGE.STARS.TERMS_TITLE",
         "PREMIUM_PAGE.SUPPORT.AI",
         "PREMIUM_PAGE.SUPPORT.AI_HINT",
         "PREMIUM_PAGE.SUPPORT.DISCLOSURE_TITLE",
@@ -68419,7 +68475,8 @@
         "accessActive",
         "canTry",
         "hasPlans",
-        "loading"
+        "loading",
+        "trialActive"
       ],
       "outputsHandled": [
         "trial",
@@ -68434,6 +68491,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "awaitingRenewal",
         "management",
         "overview"
       ],
@@ -68519,6 +68577,7 @@
         "checkoutBlocked",
         "loading",
         "preferTrial",
+        "preferredProvider",
         "prices",
         "pricesLoading",
         "pricesUnavailable",
@@ -68527,6 +68586,7 @@
       ],
       "outputsHandled": [
         "checkout",
+        "preferredProviderChange",
         "readTerms",
         "retryPrices"
       ]
@@ -68556,6 +68616,19 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "openRequest",
+        "provider"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PremiumTrialReportComponent",
+      "selector": "fd-premium-trial-report",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -69634,6 +69707,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "draft",
+        "importFirst",
         "suggestion"
       ],
       "outputsHandled": []
@@ -70731,6 +70805,18 @@
       "inputsUsed": [
         "height",
         "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.html",
+      "occurrences": 2,
+      "inputsUsed": [
         "width"
       ],
       "outputsHandled": []

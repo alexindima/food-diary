@@ -1,7 +1,7 @@
 @if (overview()?.cancellationAvailable) {
     <fd-ui-button
         [variant]="management() ? 'primary' : 'danger'"
-        [fill]="management() ? 'solid' : 'text'"
+        [fill]="management() && !awaitingRenewal() ? 'solid' : 'text'"
         [loading]="loading()"
         (click)="cancelAsync()"
     >

@@ -68,13 +68,20 @@ describe('Premium benefits', () => {
         expect(plans).toHaveBeenCalledOnce();
     });
 
-    it('opens meal entry, weekly review and recipe creation directly with active access', () => {
+    it('opens meal entry, weekly review and recipe import directly with active access', () => {
         const { card, navigate, open } = renderBenefits(true);
         for (const action of card.querySelectorAll<HTMLButtonElement>('.entry button')) {
             action.click();
         }
-        expect(navigate.mock.calls).toEqual([['/meals/add'], ['/weekly-check-in'], ['/recipes/add']]);
+        expect(navigate.mock.calls).toEqual([['/meals/add'], ['/weekly-check-in'], ['/recipes/add?mode=import']]);
         expect(open).not.toHaveBeenCalled();
+    });
+
+    it('opens the same recipe import from the active Premium example', () => {
+        const { card, result, navigate } = renderBenefits(true);
+        card.querySelector<HTMLButtonElement>('fd-ui-button:not(.entry) button')?.click();
+        result.next(premiumFeatures[2]);
+        expect(navigate).toHaveBeenCalledExactlyOnceWith('/recipes/add?mode=import');
     });
 
     it('closes an open preview on navigation and ignores any late action', () => {

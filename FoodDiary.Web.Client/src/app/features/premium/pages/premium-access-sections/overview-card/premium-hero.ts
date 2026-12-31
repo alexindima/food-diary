@@ -75,7 +75,7 @@ export function premiumHint(vm: PremiumOverviewCardViewModel, account: BillingOv
 }
 function accessHint(vm: PremiumOverviewCardViewModel, renewalEnabled: boolean): string | null {
     if (vm.state === 'trial') {
-        return renewalEnabled ? null : `${hero}TRIAL_HINT`;
+        return renewalEnabled ? `${hero}TRIAL_RENEWS` : `${hero}TRIAL_HINT`;
     }
     if (vm.accessActive && vm.copyState.showRenewalOffNotice) {
         return 'PREMIUM_PAGE.BANNERS.CANCEL_AT_PERIOD_END_MESSAGE';

@@ -124,3 +124,20 @@ export function hasConfirmedPayment(overview: BillingOverview): boolean {
     }
     return typeof overview.accessState !== 'string' || overview.accessState === 'paid';
 }
+
+/** Only future boundaries can trigger a refresh. An unchanged, expired agreement must not cause a request loop. */
+export function nextPremiumRefresh(overview: BillingOverview, now: number): number | null {
+    const orderEnd = premiumCheckoutBlock(overview) === 'checkout_pending' ? overview.pendingCheckoutUntilUtc : null;
+    const accessEnd = overview.isPremium ? premiumPeriodEnd(overview) : null;
+    const deadlines = [orderEnd, accessEnd].map(value => Date.parse(value ?? '')).filter(time => time > now);
+    return deadlines.length === 0 ? null : Math.min(...deadlines);
+}
+
+export function matchesPremiumOrder(overview: BillingOverview | null, plan: string | null, provider?: string | null): boolean {
+    return (
+        typeof provider === 'string' &&
+        plan !== null &&
+        overview?.plan === plan &&
+        overview.subscriptionProvider?.toLowerCase() === provider.toLowerCase()
+    );
+}

@@ -17,9 +17,9 @@
             </div>
         }
     </dl>
-    @if (emailRequired()) {
-        <a routerLink="/profile" class="fd-row fd-gap-xxs fd-align-center"
-            >{{ 'PREMIUM_PAGE.DETAILS.PROFILE' | translate }}<fd-ui-icon name="chevron_right" size="sm"
+    @if (accountAction(); as action) {
+        <a class="fd-row fd-gap-xxs fd-align-center" [routerLink]="action.path" [queryParams]="action.query"
+            >{{ action.label | translate }}<fd-ui-icon name="chevron_right" size="sm"
         /></a>
     } @else if (portal()) {
         <fd-ui-button variant="secondary" fullWidth icon="credit_card" [loading]="portalLoading()" (click)="manageBilling.emit()">{{

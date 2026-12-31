@@ -9,6 +9,8 @@ describe('Subscription terms disclosure', () => {
     it('keeps legal details out of the initial view and exposes them through a keyboard-accessible button', async () => {
         const fixture = await renderAsync();
         const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('provider', 'TelegramStars');
+        fixture.detectChanges();
         const toggle = requireElement(host, 'button');
         const content = requireElement(host, '#premium-subscription-terms');
 
@@ -30,12 +32,31 @@ describe('Subscription terms disclosure', () => {
         const fixture = await renderAsync();
         const host = fixture.nativeElement as HTMLElement;
 
-        fixture.componentInstance.expanded.set(true);
+        fixture.componentRef.setInput('openRequest', 1);
         fixture.detectChanges();
 
         expect(requireElement(host, 'button').getAttribute('aria-expanded')).toBe('true');
         expect(host.querySelector<HTMLElement>('#premium-subscription-terms')?.hidden).toBe(false);
-        expect(document.activeElement).toBe(host.querySelector('button'));
+        const toggle = requireElement(host, 'button');
+        expect(document.activeElement).toBe(toggle);
+        requireElement(host, 'a').focus();
+        fixture.componentRef.setInput('openRequest', 2);
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(toggle);
+    });
+
+    it('only explains the currently selected payment provider', async () => {
+        const fixture = await renderAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('openRequest', 1);
+        fixture.componentRef.setInput('provider', 'Paddle');
+        fixture.detectChanges();
+        expect(host.textContent).toContain('PREMIUM_PAGE.SUPPORT.PADDLE.TERMS_DETAIL');
+        expect(host.textContent).not.toContain('PREMIUM_PAGE.STARS.TERMS_DETAIL');
+        fixture.componentRef.setInput('provider', 'telegramstars');
+        fixture.detectChanges();
+        expect(host.textContent).toContain('PREMIUM_PAGE.STARS.TERMS_DETAIL');
+        expect(host.textContent).not.toContain('PREMIUM_PAGE.SUPPORT.PADDLE.TERMS_DETAIL');
     });
 
     it('links to the default support address when this environment has no override', async () => {

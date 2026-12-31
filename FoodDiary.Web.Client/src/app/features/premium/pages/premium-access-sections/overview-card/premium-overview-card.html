@@ -12,7 +12,7 @@
         } @else {
             <div class="tag fd-row fd-align-center fd-gap-xs" [class.active]="vm.accessActive && !vm.statusNeedsAttention">
                 <fd-ui-icon size="sm" [name]="pending() ? 'schedule' : vm.accessActive ? 'check_circle' : 'star'" />
-                {{ vm.badges.statusLabelKey | translate }}
+                {{ (paymentPending() ? 'PREMIUM_PAGE.STATUS.PROCESSING' : vm.badges.statusLabelKey) | translate }}
             </div>
             <h2>{{ headline() | translate: { count: vm.trialDaysLeft } }}</h2>
             <div class="description fd-stack fd-gap-xxs">
@@ -67,12 +67,13 @@
                     <fd-ui-button [hidden]="!help()" (click)="readSupport.emit()">{{
                         'PREMIUM_PAGE.OVERVIEW.PAYMENT_HELP_ACTION' | translate
                     }}</fd-ui-button>
-                    <fd-premium-cancellation-actions
-                        [overview]="overview()"
-                        [management]="true"
-                        (overviewChanged)="overviewChanged.emit($event)"
-                    />
                 }
+                <fd-premium-cancellation-actions
+                    [overview]="manageableAccount()"
+                    [management]="true"
+                    [awaitingRenewal]="awaitingRenewal()"
+                    (overviewChanged)="overviewChanged.emit($event)"
+                />
             </div>
         }
     </div>

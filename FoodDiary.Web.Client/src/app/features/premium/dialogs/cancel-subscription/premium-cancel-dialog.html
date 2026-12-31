@@ -1,7 +1,7 @@
 <fd-ui-dialog-shell size="sm" [title]="'PREMIUM_PAGE.CANCELLATION.TITLE' | translate">
     <div class="fd-stack fd-gap-md">
-        @if (data.immediate) {
-            <p>{{ 'PREMIUM_PAGE.CANCELLATION.IMMEDIATE_MESSAGE' | translate }}</p>
+        @if (data.messageKey; as key) {
+            <p>{{ key | translate }}</p>
         } @else if (data.periodEnd) {
             <p>{{ 'PREMIUM_PAGE.CANCELLATION.PAID_MESSAGE' | translate: { date: data.periodEnd } }}</p>
         } @else {

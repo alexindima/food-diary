@@ -153,14 +153,15 @@ function buildScheduleDetails(
     state: ReturnType<typeof buildPremiumAccessState>,
 ): PremiumSubscriptionDetail[] {
     const details: PremiumSubscriptionDetail[] = [];
+    const localTrial = state.state === 'trial' && overview.premiumTrialActive;
     if (!state.paymentIssue && !(state.accessActive && overview.cancelAtPeriodEnd)) {
-        details.push({ labelKey: 'PREMIUM_PAGE.OVERVIEW.RENEWAL', value: getRenewalLabelKey(overview), translateValue: true });
+        details.push({ labelKey: 'PREMIUM_PAGE.OVERVIEW.RENEWAL', value: getRenewalLabelKey(overview, localTrial), translateValue: true });
     }
     const period = state.accessActive ? null : buildPeriodDetail(dates, state.subscriptionEnded);
     if (period !== null) {
         details.push(period);
     }
-    if (dates.nextBillingAttempt !== null && shouldShowNextBillingAttempt(overview)) {
+    if (dates.nextBillingAttempt !== null && shouldShowNextBillingAttempt(overview, localTrial)) {
         details.push({ labelKey: 'PREMIUM_PAGE.OVERVIEW.NEXT_CHARGE', value: dates.nextBillingAttempt, translateValue: false });
     }
     return details;
@@ -182,15 +183,15 @@ function buildPeriodDetail(dates: PremiumSubscriptionDates, subscriptionEnded: b
     };
 }
 
-function shouldShowNextBillingAttempt(overview: BillingOverview): boolean {
-    return overview.renewalEnabled && !overview.cancelAtPeriodEnd && premiumAccessState(overview, overview.isPremium) !== 'trial';
+function shouldShowNextBillingAttempt(overview: BillingOverview, localTrial: boolean): boolean {
+    return overview.renewalEnabled && !overview.cancelAtPeriodEnd && !localTrial;
 }
 
-function getRenewalLabelKey(overview: BillingOverview): string {
+function getRenewalLabelKey(overview: BillingOverview, localTrial: boolean): string {
     if (overview.cancelAtPeriodEnd) {
         return 'PREMIUM_PAGE.OVERVIEW.RENEWAL_OFF';
     }
-    if (premiumAccessState(overview, overview.isPremium) === 'trial') {
+    if (localTrial) {
         return 'PREMIUM_PAGE.OVERVIEW.RENEWAL_TRIAL';
     }
     return overview.renewalEnabled ? 'PREMIUM_PAGE.OVERVIEW.RENEWAL_ON' : 'PREMIUM_PAGE.OVERVIEW.RENEWAL_NONE';

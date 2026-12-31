@@ -24,7 +24,18 @@
                         </span>
                         <span class="copy fd-stack fd-gap-xxs">
                             <strong>{{ key + (accessActive() ? '.ACTION' : '.TITLE') | translate }}</strong>
-                            <span class="hint fd-ui-body-sm">{{ key + (accessActive() ? '.HINT' : '.DESCRIPTION') | translate }}</span>
+                            <span class="hint fd-ui-body-sm">
+                                @if (item.id === 'WEEK' && trialActive()) {
+                                    <fd-premium-trial-report />
+                                } @else {
+                                    {{
+                                        (item.id === 'WEEK' && canTry()
+                                            ? 'PREMIUM_PAGE.TRIAL_REPORT.OFFER'
+                                            : key + (accessActive() ? '.HINT' : '.DESCRIPTION')
+                                        ) | translate
+                                    }}
+                                }
+                            </span>
                         </span>
                         <fd-ui-icon size="sm" [name]="accessActive() ? 'chevron_right' : 'info_outline'" />
                     </span>

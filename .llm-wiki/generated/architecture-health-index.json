@@ -10836,6 +10836,11 @@
           "required": false
         },
         {
+          "name": "importFirst",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "suggestion",
           "type": "RecipeSuggestion | null",
           "required": false

@@ -36,6 +36,7 @@ export class PremiumCancellationActionsComponent {
 
     public readonly overview = input.required<BillingOverview | null>();
     public readonly management = input(false);
+    public readonly awaitingRenewal = input(false);
     public readonly overviewChanged = output<BillingOverview>();
     protected readonly loading = signal(false);
 
@@ -87,7 +88,10 @@ export class PremiumCancellationActionsComponent {
         const manage = this.dialog.open<PremiumManageDialogComponent, PremiumManageDialogData, boolean>(PremiumManageDialogComponent, {
             preset: 'detail',
             size: 'sm',
-            data: { renewalEnabled: overview.renewalEnabled, immediate: this.isImmediateCancellation() },
+            data: {
+                renewalEnabled: this.awaitingRenewal() ? null : overview.renewalEnabled,
+                messageKey: this.cancellationNotice() ?? 'PREMIUM_PAGE.DETAILS.MANAGEMENT',
+            },
         });
         const unregister = this.destroyRef.onDestroy(() => {
             manage.close();
@@ -121,7 +125,7 @@ export class PremiumCancellationActionsComponent {
                             timeStyle: 'short',
                         },
                     ),
-                    immediate: this.isImmediateCancellation(),
+                    messageKey: this.cancellationNotice(),
                 },
             },
         );
@@ -131,12 +135,18 @@ export class PremiumCancellationActionsComponent {
         return dialog.afterClosed().pipe(finalize(unregisterClose));
     }
 
-    private isImmediateCancellation(): boolean {
+    private cancellationNotice(): string | null {
+        if (this.awaitingRenewal()) {
+            return 'PREMIUM_PAGE.CANCELLATION.RENEWAL_PENDING';
+        }
         const overview = this.overview();
-        return (
+        if (
             overview?.subscriptionProvider?.toLowerCase() !== 'telegramstars' &&
             (overview?.subscriptionStatus === 'past_due' || overview?.subscriptionStatus === 'paused')
-        );
+        ) {
+            return 'PREMIUM_PAGE.CANCELLATION.IMMEDIATE_MESSAGE';
+        }
+        return null;
     }
 
     private saveFeedback(cancellationId: CancellationId, feedback: CancellationFeedback): void {

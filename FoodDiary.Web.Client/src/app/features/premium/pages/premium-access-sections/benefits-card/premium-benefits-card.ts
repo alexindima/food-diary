@@ -10,10 +10,11 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
 import { PremiumPreviewDialogComponent } from '../../../dialogs/preview/premium-preview-dialog';
 import { type PremiumFeature, premiumFeatures, type PremiumPreviewData, type PremiumPreviewResult } from '../../../models/premium-features';
+import { PremiumTrialReportComponent } from './premium-trial-report';
 
 @Component({
     selector: 'fd-premium-benefits-card',
-    imports: [FdUiCardComponent, FdUiIconComponent, FdUiButtonComponent, TranslatePipe, SkeletonComponent],
+    imports: [FdUiCardComponent, FdUiIconComponent, FdUiButtonComponent, TranslatePipe, SkeletonComponent, PremiumTrialReportComponent],
     templateUrl: './premium-benefits-card.html',
     styleUrl: './premium-benefits-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +24,7 @@ export class PremiumBenefitsCardComponent {
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
     public readonly accessActive = input(false);
+    public readonly trialActive = input(false);
     public readonly loading = input(false);
     public readonly canTry = input(false);
     public readonly hasPlans = input(false);
