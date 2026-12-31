@@ -523,7 +523,10 @@ public sealed class DashboardSnapshotBuilderTests {
                 new DashboardStatisticsBucketReadModel(date, date.AddDays(6), 3800, 28, 16, 60, 7, TotalProteins: 200, TotalFats: 120, TotalCarbs: 420, TotalFiber: 50, TrackedDayCount: 2),
                 new DashboardStatisticsBucketReadModel(date.AddDays(1), date.AddDays(1), 2400, 150, 80, 260, 30),
             ],
-            [],
+            [
+                new DashboardStatisticsBucketReadModel(date, date, 1400, 50, 40, 160, 20, MealCount: 1),
+                new DashboardStatisticsBucketReadModel(date.AddDays(1), date.AddDays(1), 2400, 150, 80, 260, 30, TrackedDayCount: 1),
+            ],
             new DashboardBodyReadModel([], [], [], [], HydrationTotalMl: 0),
             new DashboardMealsReadModel([], Page: 1, Limit: 10, TotalPages: 0, TotalItems: 0));
         IDashboardReadService readService = Substitute.For<IDashboardReadService>();

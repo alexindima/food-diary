@@ -1,0 +1,39 @@
+.layout.without-tasks {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.detail {
+    overflow-wrap: anywhere;
+}
+
+.active {
+    background: var(--fd-bg-brand-tint);
+    color: var(--fd-color-primary);
+    border-color: transparent;
+}
+
+.task-meta {
+    font-size: var(--fd-text-body-sm-size);
+
+    .bar:where(:not(.late)) fd-ui-icon {
+        color: var(--fd-color-text-muted);
+    }
+}
+
+.task-advice {
+    background: var(--fd-bg-brand-tint-subtle);
+    border-inline-start: var(--fd-border-width-strong) solid var(--fd-color-primary);
+    border-radius: var(--fd-radius-md);
+    padding: var(--fd-space-card-section-gap);
+
+    .bar {
+        color: var(--fd-color-primary);
+    }
+}
+
+.task-actions {
+    border-block-start: var(--fd-border-muted);
+    padding-block-start: var(--fd-space-card-item-gap);
+    display: flex;
+    justify-content: flex-end;
+}

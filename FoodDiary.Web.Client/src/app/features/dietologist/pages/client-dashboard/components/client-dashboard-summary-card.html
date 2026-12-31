@@ -44,14 +44,19 @@
             <div class="nutrients fd-grid fd-gap-card-item" [hidden]="!nutrients().length">
                 @for (metric of nutrients(); track metric.label) {
                     <span class="fd-ui-body-sm">{{ metric.label | translate }}</span>
-                    <span class="track" aria-hidden="true" [class.track--inactive]="metric.progress === null">
-                        <span [style.background]="metric.color" [style.width.%]="metric.progress"></span>
+                    <span class="track" aria-hidden="true" [style.color]="metric.color" [class.track--inactive]="metric.progress === null">
+                        <span class="within" [style.width.%]="metric.progress"></span>
+                        <span class="excess" [style.width.%]="metric.excess" [hidden]="!metric.excess"></span>
                     </span>
                     <strong class="fd-ui-caption-strong">
                         {{ metric.value ?? '—' }}<span class="fd-ui-text-muted" [hidden]="!metric.target"> / {{ metric.target }}</span>
                         {{ 'GENERAL.UNITS.G' | translate }}
                     </strong>
                 }
+                <span class="over-goal fd-row fd-align-center fd-gap-card-inline fd-ui-caption" [hidden]="!showExcess()">
+                    <span class="excess" aria-hidden="true"></span>
+                    {{ 'CLIENT_CARD.OVER_GOAL' | translate }}
+                </span>
             </div>
             <div class="measures fd-grid fd-gap-card-section" [hidden]="!measures().length">
                 @for (metric of measures(); track metric.label) {

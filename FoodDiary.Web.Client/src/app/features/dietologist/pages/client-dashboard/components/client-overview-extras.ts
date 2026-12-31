@@ -17,6 +17,7 @@ import { ClientDashboardHydrationCardComponent } from './client-dashboard-hydrat
 })
 export class ClientOverviewExtrasComponent {
     public readonly permissions = input.required<DietologistPermissions>();
+    public readonly timeZoneId = input<string | null | undefined>(null);
     public readonly showPeriod = input.required<boolean>();
     public readonly hasAnyPermission = input.required<boolean>();
     public readonly hydration = input<ClientHydrationView | null>(null);

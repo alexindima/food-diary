@@ -35,6 +35,9 @@ export class ClientAdviceListComponent {
     public readonly hasMore = input.required<boolean>();
     public readonly shareMeals = input.required<boolean>();
     public readonly relatedTasks = input.required<readonly ClientTask[]>();
+    public readonly relatedBusy = input(false);
+    public readonly moreRelated = input(false);
+    public readonly loadRelated = output();
     public readonly loadMore = output();
     public readonly discussionSelected = output<RecommendationId>();
     public readonly backRequested = output();

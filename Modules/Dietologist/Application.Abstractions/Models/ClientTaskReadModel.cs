@@ -21,4 +21,7 @@ public sealed record ClientTaskReadModel(
     DateOnly? MealDate = null,
     Guid? LinkedMealId = null,
     bool CanViewMeals = false,
-    DateOnly? LinkedMealDate = null);
+    DateOnly? LinkedMealDate = null,
+    DateOnly? DueDate = null,
+    DateOnly? CreatedDate = null,
+    DateOnly? StatusChangedDate = null);

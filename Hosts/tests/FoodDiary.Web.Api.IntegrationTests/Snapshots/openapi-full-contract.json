@@ -12892,6 +12892,13 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "recommendationId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
             }
           ],
           "PathParameters": [
@@ -33141,6 +33148,12 @@
           "Nullable": false
         },
         {
+          "Name": "latestReply",
+          "Required": false,
+          "Reference": "#/components/schemas/RecommendationHttpResponse",
+          "Nullable": false
+        },
+        {
           "Name": "openTaskCount",
           "Required": false,
           "Type": "integer",
@@ -33153,6 +33166,13 @@
           "Type": "array",
           "Nullable": true,
           "ItemReference": "#/components/schemas/AttentionSignalHttpResponse"
+        },
+        {
+          "Name": "taskPreview",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/ClientTaskHttpResponse"
         },
         {
           "Name": "timeZoneId",
@@ -33274,6 +33294,13 @@
           "Nullable": false
         },
         {
+          "Name": "createdDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": true
+        },
+        {
           "Name": "details",
           "Required": false,
           "Type": "string",
@@ -33303,6 +33330,13 @@
           "Required": false,
           "Type": "string",
           "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "dueDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
           "Nullable": true
         },
         {
@@ -33369,6 +33403,13 @@
           "Required": false,
           "Type": "string",
           "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "statusChangedDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
           "Nullable": true
         },
         {

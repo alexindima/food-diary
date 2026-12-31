@@ -51,6 +51,8 @@ export type ClientSummary = {
     signals?: AttentionSignal[];
     openTaskCount?: number;
     completedTaskCount?: number;
+    taskPreview?: ClientTask[];
+    latestReply?: DietologistRecommendation | null;
     invitationId: DietologistInvitationId;
     userId: UserId;
     email: string | null;
@@ -139,6 +141,9 @@ export type ClientTask = {
     clientUserId: UserId;
     title: string;
     details: string | null;
+    dueDate?: CalendarDate | null;
+    createdDate?: CalendarDate | null;
+    statusChangedDate?: CalendarDate | null;
     dueAtUtc: UtcInstant | null;
     status: ClientTaskStatus;
     isOverdue: boolean;

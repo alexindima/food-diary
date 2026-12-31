@@ -83,6 +83,11 @@ export class DietologistService {
                     signals: data.signals.map(attentionSignalFromSdk),
                     openTaskCount: data.openTaskCount,
                     completedTaskCount: data.completedTaskCount,
+                    taskPreview: data.taskPreview?.map(clientTaskFromSdk),
+                    latestReply:
+                        data.latestReply === null || data.latestReply === undefined
+                            ? data.latestReply
+                            : recommendationFromSdk(data.latestReply),
                 };
             }),
         );
@@ -173,9 +178,15 @@ export class DietologistService {
         ).pipe(map(recommendationFromSdk));
     }
 
-    public getTasksForClient(clientUserId: UserId, page = 1): Observable<ClientTask[]> {
+    public getTasksForClient(clientUserId: UserId, page = 1, recommendationId?: string): Observable<ClientTask[]> {
         return this.sdk.client
-            .getDietologistClientsByClientUserIdTasks({ version: this.sdk.version, clientUserId, page, limit: CLIENT_SECTION_PAGE_SIZE })
+            .getDietologistClientsByClientUserIdTasks({
+                version: this.sdk.version,
+                clientUserId,
+                page,
+                limit: CLIENT_SECTION_PAGE_SIZE,
+                recommendationId,
+            })
             .pipe(map(values => values.map(clientTaskFromSdk)));
     }
 

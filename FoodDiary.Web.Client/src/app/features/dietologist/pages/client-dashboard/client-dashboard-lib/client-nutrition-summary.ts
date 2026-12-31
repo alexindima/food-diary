@@ -41,7 +41,31 @@ export function clientMeasures(
     ].filter(item => item.current !== null || item.target !== null);
 }
 
-type ClientNutrient = { label: string; color: string; value: string | null; target: string | null; progress: number | null };
+type ClientNutrient = {
+    label: string;
+    color: string;
+    value: string | null;
+    target: string | null;
+    progress: number | null;
+    excess: number;
+};
+
+function nutrientProgress(average: number | undefined, target: number | null | undefined): Pick<ClientNutrient, 'progress' | 'excess'> {
+    if (average === undefined || !present(target) || target <= 0) {
+        return { progress: null, excess: 0 };
+    }
+    // Use the same whole grams as the adjacent labels so equal values never show an overage.
+    const value = Math.max(0, Math.round(average));
+    const goal = Math.round(target);
+    if (goal === 0) {
+        return { progress: null, excess: 0 };
+    }
+    if (value <= goal) {
+        return { progress: (PERCENT * value) / goal, excess: 0 };
+    }
+    const progress = (PERCENT * goal) / value;
+    return { progress, excess: PERCENT - progress };
+}
 
 export function clientNutrients(
     snapshot: DietologistDashboardSnapshot | null,
@@ -63,7 +87,7 @@ export function clientNutrients(
         color: nutrientColor(key),
         value: average === undefined ? null : format.number(average),
         target: present(target) ? format.number(target) : null,
-        progress: average !== undefined && present(target) && target > 0 ? Math.min(PERCENT, (PERCENT * average) / target) : null,
+        ...nutrientProgress(average, target),
     });
     return [
         metric('proteins', stats?.averageProteins, goal(proteinGoal, proteinTarget)),

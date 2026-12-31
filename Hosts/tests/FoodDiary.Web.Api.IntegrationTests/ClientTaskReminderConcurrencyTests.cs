@@ -63,6 +63,9 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         string url = $"/api/v1/dietologist/clients/{client.Id.Value}";
         ClientProfileHttpResponse? profile = await browser.GetFromJsonAsync<ClientProfileHttpResponse>(url);
         Assert.NotNull(profile);
+        Assert.Null(profile.LatestReply);
+        Assert.NotNull(profile.TaskPreview);
+        Assert.Equal([open.Id.Value, done.Id.Value], profile.TaskPreview.Select(task => task.Id));
         Assert.Multiple(
             () => Assert.Equal(current.Id.Value, profile.Client.InvitationId),
             () => Assert.Equal("Anna", profile.Client.FirstName),
@@ -93,6 +96,73 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         await db.SaveChangesAsync();
         using HttpResponseMessage revoked = await browser.GetAsync(url);
         Assert.Equal(HttpStatusCode.Forbidden, revoked.StatusCode);
+    }
+
+    [RequiresDockerFact]
+    public async Task ClientProfile_PrioritizesCurrentUrgentTasksAndUnreadClientRepliesAcrossPagesAsync() {
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        await using FoodDiaryDbContext db = TransactionWait.CreateWriter(scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>());
+        var owner = User.Create($"owner-{Guid.NewGuid():N}@example.com", "hash");
+        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
+        DateTime now = DateTime.UtcNow;
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, now);
+        var previous = DietologistInvitation.Create(client.Id, owner.Email!, Guid.NewGuid().ToString("N"), now.AddDays(1), DietologistPermissions.AllEnabled);
+        previous.Accept(owner.Id);
+        var archived = Recommendation.Create(owner.Id, client.Id, "Earlier", previous.Id);
+        previous.Revoke();
+        var current = DietologistInvitation.Create(client.Id, owner.Email!, Guid.NewGuid().ToString("N"), now.AddDays(1), DietologistPermissions.AllEnabled);
+        current.Accept(owner.Id);
+        var urgent = Recommendation.Create(owner.Id, client.Id, "Breakfast", current.Id);
+        var question = RecommendationComment.Create(urgent.Id, client.Id, "Please clarify");
+        var latest = Recommendation.Create(owner.Id, client.Id, "Lunch", current.Id);
+        var seen = RecommendationComment.Create(latest.Id, client.Id, "Understood");
+        latest.MarkClientReplyAsRead(seen.Id);
+        var response = RecommendationComment.Create(urgent.Id, owner.Id, "Thank you");
+        var overdue = ClientTask.Create(owner.Id, client.Id, "Overdue", details: null, now.AddDays(-1), current.Id, urgent.Id);
+        var upcoming = ClientTask.Create(owner.Id, client.Id, "Upcoming", details: null, now.AddDays(1), current.Id, urgent.Id);
+        var undated = ClientTask.Create(owner.Id, client.Id, "Undated", details: null, dueAtUtc: null, current.Id);
+        db.AddRange(owner, client, previous, archived, RecommendationComment.Create(archived.Id, client.Id, "Archived"),
+            ClientTask.Create(owner.Id, client.Id, "Previous", details: null, now.AddDays(-2), previous.Id, archived.Id),
+            current, urgent, question, latest, seen, response, overdue, upcoming, undated);
+        db.Entry(overdue).Property(task => task.CreatedOnUtc).CurrentValue = now.AddDays(-2);
+        db.Entry(question).Property(c => c.CreatedOnUtc).CurrentValue = now.AddHours(-3);
+        db.Entry(seen).Property(c => c.CreatedOnUtc).CurrentValue = now.AddHours(-2);
+        db.Entry(response).Property(c => c.CreatedOnUtc).CurrentValue = now.AddHours(-1);
+        for (int index = 0; index < 25; index++) {
+            var closed = ClientTask.Create(owner.Id, client.Id, "Done", details: null, dueAtUtc: null, current.Id);
+            closed.Complete();
+            db.AddRange(closed, Recommendation.Create(owner.Id, client.Id, "Newer advice", current.Id));
+        }
+        await db.SaveChangesAsync();
+
+        using HttpClient browser = factory.CreateClient();
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.AuthenticateHeader, "true");
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.UserIdHeader, owner.Id.Value.ToString());
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.RoleHeader, RoleNames.Dietologist);
+        string url = $"/api/v1/dietologist/clients/{client.Id.Value}";
+        ClientProfileHttpResponse? profile = await browser.GetFromJsonAsync<ClientProfileHttpResponse>(url);
+        Assert.NotNull(profile);
+        Assert.NotNull(profile.TaskPreview);
+        Assert.Equal([overdue.Id.Value, upcoming.Id.Value, undated.Id.Value], profile.TaskPreview.Select(task => task.Id));
+        Assert.Equal(urgent.Id.Value, profile.TaskPreview[0].RecommendationId);
+        Assert.Equal(urgent.Id.Value, profile.LatestReply?.Id);
+        Assert.True(profile.LatestReply?.HasUnreadReplies);
+        Assert.Equal(question.Text, profile.LatestReply?.LastClientReplyText);
+        Assert.Equal(response.Text, profile.LatestReply?.LastCommentText);
+
+        string filter = $"{url}/tasks?recommendationId={urgent.Id.Value}&limit=1";
+        Assert.Equal(upcoming.Id.Value, Assert.Single((await browser.GetFromJsonAsync<ClientTaskHttpResponse[]>($"{filter}&page=1"))!).Id);
+        Assert.Equal(overdue.Id.Value, Assert.Single((await browser.GetFromJsonAsync<ClientTaskHttpResponse[]>($"{filter}&page=2"))!).Id);
+        Assert.Empty((await browser.GetFromJsonAsync<ClientTaskHttpResponse[]>($"{filter}&page=3"))!);
+        Assert.Empty((await browser.GetFromJsonAsync<ClientTaskHttpResponse[]>($"{url}/tasks?recommendationId={archived.Id.Value}"))!);
+
+        urgent.MarkClientReplyAsRead(question.Id);
+        await db.SaveChangesAsync();
+        ClientProfileHttpResponse? refreshed = await browser.GetFromJsonAsync<ClientProfileHttpResponse>(url);
+        Assert.NotNull(refreshed);
+        Assert.Equal(latest.Id.Value, refreshed.LatestReply?.Id);
+        Assert.False(refreshed.LatestReply?.HasUnreadReplies);
+        Assert.Equal(seen.Text, refreshed.LatestReply?.LastClientReplyText);
     }
 
     [RequiresDockerFact]

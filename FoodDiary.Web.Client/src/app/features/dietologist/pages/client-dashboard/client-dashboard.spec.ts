@@ -59,6 +59,7 @@ let dietologistService: {
 let router: { events: Observable<never>; url: string; navigate: ReturnType<typeof vi.fn> };
 let toastService: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
 let getCommentPage: ReturnType<typeof vi.fn>;
+let markAsRead: ReturnType<typeof vi.fn>;
 let dialogService: { open: ReturnType<typeof vi.fn> };
 
 beforeEach(() => {
@@ -99,6 +100,7 @@ beforeEach(() => {
         error: vi.fn(),
         info: vi.fn(),
     };
+    markAsRead = vi.fn(() => of(undefined));
     getCommentPage = vi.fn(() => of({ page: 1, totalPages: 1, data: [] }));
     dialogService = {
         open: vi.fn(() => ({ afterClosed: (): Observable<boolean> => of(true) })),
@@ -482,6 +484,150 @@ describe('Client dashboard recommendation template response order', () => {
             older.name,
         ]);
         expect(name.value).toBe('');
+    });
+});
+
+function createOverviewScenario(): { advice: DietologistRecommendation; task: ClientTask; firstPage: ClientTask[] } {
+    const createdAtUtc = utcInstant('2026-05-23T08:00:00Z');
+    const advice: DietologistRecommendation = {
+        id: entityId<'recommendation'>('older-reply'),
+        dietologistUserId: entityId<'user'>('diet-1'),
+        dietologistFirstName: null,
+        dietologistLastName: null,
+        text: 'Prepare lunch',
+        isRead: true,
+        readAtUtc: createdAtUtc,
+        createdAtUtc,
+        lastCommentId: entityId<'recommendation-comment'>('comment-1'),
+        lastClientReplyText: 'A question',
+        lastClientReplyAtUtc: createdAtUtc,
+        hasUnreadReplies: true,
+    };
+    const task: ClientTask = {
+        id: entityId<'client-task'>('urgent'),
+        clientUserId: createClient().userId,
+        dietologistUserId: advice.dietologistUserId,
+        title: 'Take a lunch photo',
+        details: null,
+        dueAtUtc: null,
+        createdAtUtc,
+        statusChangedAtUtc: null,
+        status: 'Open',
+        isOverdue: false,
+        recommendationId: advice.id,
+    };
+    const firstPage = Array.from({ length: 12 }, (_, i) => ({
+        ...task,
+        id: entityId<'client-task'>(String(i)),
+        status: 'Cancelled' as const,
+        recommendationId: null,
+    }));
+
+    return { advice, task, firstPage };
+}
+
+describe('ClientDashboardComponent independent overview and refreshed pages', () => {
+    const { advice, task, firstPage } = createOverviewScenario();
+
+    it('opens a priority task and client reply outside both first pages and pages just the linked tasks', () => {
+        dietologistService.getClientProfile.mockReturnValue(of(createClient({ taskPreview: [task], latestReply: advice })));
+        dietologistService.getTasksForClient
+            .mockReturnValueOnce(of(firstPage))
+            .mockReturnValueOnce(of(firstPage.map(item => ({ ...item, recommendationId: advice.id }))))
+            .mockReturnValueOnce(of([task]));
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([])).mockReturnValueOnce(of([advice]));
+        createComponent('client-1');
+        expect(component['visibleTasks']()).toEqual([task]);
+        expect(component['latestReply']()).toBe(advice);
+        component['showDiscussion'](advice.id);
+        fixture.detectChanges();
+        expect(dietologistService.getTasksForClient).toHaveBeenLastCalledWith('client-1', 1, advice.id);
+        expect(component['moreRelated']()).toBe(true);
+        component['loadRelated']();
+        expect(dietologistService.getTasksForClient).toHaveBeenLastCalledWith('client-1', 2, advice.id);
+        expect(component['relatedTasks']()).toContain(task);
+        expect(component['moreRelated']()).toBe(false);
+        component['showTask'](task);
+        expect(component['selectedTask']()).toBe(task);
+    });
+
+    it('replaces stale statuses, recommendations and counts after retry', () => {
+        const done = { ...task, status: 'Completed' as const };
+        const updated = { ...advice, hasUnreadReplies: false };
+        dietologistService.getClientProfile
+            .mockReturnValueOnce(of(createClient({ taskPreview: [task], latestReply: advice, openTaskCount: 1 })))
+            .mockReturnValueOnce(of(createClient({ taskPreview: [done], latestReply: updated, completedTaskCount: 1 })));
+        dietologistService.getTasksForClient.mockReturnValueOnce(of([task, ...firstPage])).mockReturnValueOnce(of([done]));
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice])).mockReturnValueOnce(of([updated]));
+        createComponent('client-1');
+        component['retry']();
+        expect(component['taskCount']()).toEqual({ open: 0, done: 1 });
+        expect(component['tasks']()).toEqual([done]);
+        expect(component['visibleTasks']()).toEqual([done]);
+        expect(component['recommendations']()).toEqual([updated]);
+        expect(component['latestReply']()).toEqual(updated);
+    });
+
+    it.each([true, false])('rechecks an accepted receipt when a new reply arrived = %s', hasNewReply => {
+        const confirmed = {
+            ...advice,
+            hasUnreadReplies: hasNewReply,
+            lastCommentId: hasNewReply ? entityId<'recommendation-comment'>('comment-2') : advice.lastCommentId,
+        };
+        dietologistService.getClientProfile
+            .mockReturnValueOnce(of(createClient({ latestReply: advice })))
+            .mockReturnValueOnce(of(createClient({ latestReply: confirmed })));
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice])).mockReturnValueOnce(of([confirmed]));
+        createComponent('client-1');
+        component['showDiscussion'](advice.id);
+        component['markOpened']({ recommendationId: advice.id, lastCommentId: advice.lastCommentId ?? null });
+        expect(dietologistService.getRecommendationsForClient).toHaveBeenLastCalledWith('client-1', 1, advice.id);
+        expect(component['selectedTopic']()).toEqual(confirmed);
+        expect(component['latestReply']()).toEqual(confirmed);
+    });
+});
+
+describe('ClientDashboardComponent concurrent client changes', () => {
+    const { advice, task, firstPage } = createOverviewScenario();
+
+    it('uses the comment actually seen when a cached thread used to be read', () => {
+        const latest = entityId<'recommendation-comment'>('just-rendered');
+        const read = { ...advice, hasUnreadReplies: false };
+        const confirmed = { ...read, lastCommentId: latest };
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([read])).mockReturnValueOnce(of([confirmed]));
+        createComponent('client-1');
+        component['showDiscussion'](advice.id);
+        component['markOpened']({ recommendationId: advice.id, lastCommentId: latest });
+        expect(markAsRead).toHaveBeenCalledWith(advice.id, latest);
+        expect(component['selectedTopic']()).toEqual(confirmed);
+    });
+
+    it('keeps unread state when current server state cannot be confirmed', () => {
+        dietologistService.getRecommendationsForClient
+            .mockReturnValueOnce(of([advice]))
+            .mockReturnValueOnce(throwError(() => new Error('gone offline')));
+        createComponent('client-1');
+        component['showDiscussion'](advice.id);
+        component['markOpened']({ recommendationId: advice.id, lastCommentId: advice.lastCommentId ?? null });
+        expect(component['selectedTopic']()?.hasUnreadReplies).toBe(true);
+        expect(toastService.error).toHaveBeenCalled();
+    });
+
+    it('cancels a pending second page when a task has been completed on another device', () => {
+        const pending = new Subject<ClientTask[]>();
+        const done = { ...task, status: 'Completed' as const };
+        dietologistService.getTasksForClient
+            .mockReturnValueOnce(of([task, ...firstPage.slice(1)]))
+            .mockReturnValueOnce(pending)
+            .mockReturnValueOnce(of([done]));
+        dietologistService.cancelTask.mockReturnValueOnce(throwError(() => ({ status: HttpStatusCode.Conflict })));
+        createComponent('client-1');
+        component['loadTasks'](2);
+        component['cancelTask'](task);
+        pending.next(firstPage);
+        expect(component['tasks']()).toEqual([done]);
+        expect(component['taskPage']()).toBe(1);
+        expect(component['tasksBusy']()).toBe(false);
     });
 });
 
@@ -1994,7 +2140,7 @@ function createComponent(clientId: string, fullAccess = false, language: 'en' | 
         providers: [
             provideTranslateTesting(),
             { provide: DietologistFacade, useValue: dietologistService },
-            { provide: RecommendationsFacade, useValue: { getCommentPage } },
+            { provide: RecommendationsFacade, useValue: { getCommentPage, markAsRead } },
             { provide: Router, useValue: router },
             { provide: FdUiToastService, useValue: toastService },
             { provide: FdUiDialogService, useValue: dialogService },

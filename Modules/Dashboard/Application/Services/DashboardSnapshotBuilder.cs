@@ -81,14 +81,16 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
         Result<TdeeInsightModel>? tdeeInsightResult = await _dataLoader.LoadTdeeAsync(request, context, readModel.Body, exercise, cancellationToken);
         Result<CycleModel?>? currentCycleResult = await _dataLoader.LoadCycleAsync(request, context, cancellationToken);
         UserDailyGoals[] dailyGoals = GetDailyGoals(context);
+        IReadOnlyList<DailyCaloriesModel> calories = DashboardMapping.ToWeeklyCalories(
+            readModel.WeeklyStatistics, context.CurrentUser, context.Calendar.TimeZone);
 
         return Result.Success(new DashboardSnapshotModel(
             context.DayStart,
             context.DayEndStart,
             context.CurrentUser.GetCalorieTargetForDate(context.Calendar.Date) ?? 0,
             GetPeriodCalorieGoal(context),
-            BuildStatistics(readModel.Statistics, context, dailyGoals, request.ForDietologist),
-            DashboardMapping.ToWeeklyCalories(readModel.WeeklyStatistics, context.CurrentUser, context.Calendar.TimeZone),
+            BuildStatistics(readModel.Statistics, context, dailyGoals, request.ForDietologist ? calories : null),
+            calories,
             BuildWeight(readModel.Body, context),
             BuildWaist(readModel.Body, context),
             DashboardMapping.ToMealsModel(readModel.Meals),
@@ -112,14 +114,19 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
         IReadOnlyList<DashboardStatisticsBucketReadModel> statistics,
         DashboardBuildContext context,
         IReadOnlyList<UserDailyGoals> dailyGoals,
-        bool averageRecordedDays) {
+        IReadOnlyList<DailyCaloriesModel>? clientDays) {
         if (!context.Sections.IncludeStatistics) {
             return new DashboardStatisticsModel(0, 0, 0, 0, 0, ProteinGoal: null, FatGoal: null, CarbGoal: null, FiberGoal: null);
         }
 
         DashboardStatisticsBucketReadModel? first = statistics.Count > 0 ? statistics[0] : null;
         DashboardStatisticsModel statisticsModel = DashboardMapping.ToStatisticsModel(first, context.CurrentUser);
-        if (averageRecordedDays && first is { TrackedDayCount: > 0 }) {
+        if (clientDays is not null && first is { TrackedDayCount: > 0 }) {
+            // A one-day report also carries the previous six days for the chart.
+            var start = DateOnly.FromDateTime(context.Calendar.Date);
+            var recorded = clientDays.Where(day => day.HasMeals).Select(day => day.CalendarDate).ToHashSet();
+            UserDailyGoals[] comparable = [.. dailyGoals.Where((_, index) => recorded.Contains(start.AddDays(index)))];
+            dailyGoals = comparable.Length == first.TrackedDayCount ? comparable : [];
             statisticsModel = statisticsModel with {
                 AverageProteins = first.TotalProteins / first.TrackedDayCount,
                 AverageFats = first.TotalFats / first.TrackedDayCount,

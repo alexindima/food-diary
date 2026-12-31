@@ -12,6 +12,11 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.ReadModel.Composition.Dietologist;
 
 internal sealed class ClientTaskReadService(ICompositionReadContext context) : IClientTaskReadModelRepository, IClientTaskMealReader {
+    public Task<IReadOnlyList<ClientTaskReadModel>> GetPreviewAsync(
+        UserId dietologistUserId, UserId clientUserId, DietologistInvitationId invitationId,
+        int limit, CancellationToken cancellationToken) =>
+        ReadAsync(clientUserId, dietologistUserId, page: 1, limit, filter: null, cancellationToken, invitationId);
+
     public Task<ClientTaskMealReadModel?> FindAsync(UserId clientId, Guid mealId, CancellationToken cancellationToken) {
         var id = new MealId(mealId);
         return context.Meals.AsNoTracking()
@@ -35,8 +40,13 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
         UserId dietologistUserId, UserId clientUserId, int page, int limit, CancellationToken cancellationToken = default) =>
         ReadAsync(clientUserId, dietologistUserId, page, limit, filter: null, cancellationToken);
 
+    public Task<IReadOnlyList<ClientTaskReadModel>> GetForRecommendationAsync(
+        UserId dietologistUserId, UserId clientUserId, Guid recommendationId, int page, int limit, CancellationToken cancellationToken) =>
+        ReadAsync(clientUserId, dietologistUserId, page, limit, new ClientTaskFilter(RecommendationId: recommendationId), cancellationToken);
+
     private async Task<IReadOnlyList<ClientTaskReadModel>> ReadAsync(
-        UserId clientId, UserId? dietologistId, int page, int limit, ClientTaskFilter? filter, CancellationToken cancellationToken) {
+        UserId clientId, UserId? dietologistId, int page, int limit, ClientTaskFilter? filter,
+        CancellationToken cancellationToken, DietologistInvitationId? previewFor = null) {
         IQueryable<ClientTask> tasks = context.ClientTasks.AsNoTracking().Where(task => task.ClientUserId == clientId);
         if (filter?.TaskId is { } taskId) {
             var id = new ClientTaskId(taskId);
@@ -61,9 +71,8 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
 
         // A meal can move after completion. Resolve its current day without moving the assigned day.
         var mealDates = from meal in context.Meals.AsNoTracking()
-                        join client in context.Users.AsNoTracking() on meal.UserId equals client.Id
                         where meal.UserId == clientId
-                        select new { meal.Id, meal.Date, client.Preferences.TimeZoneId };
+                        select new { meal.Id, meal.Date };
 
         // A new invitation for the same pair never restores access to the previous relationship.
         var rows = from task in tasks
@@ -72,6 +81,7 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
                    from invitation in matches.DefaultIfEmpty()
                    join user in context.Users.AsNoTracking() on task.DietologistUserId equals user.Id into authors
                    from author in authors.DefaultIfEmpty()
+                   join client in context.Users.AsNoTracking() on task.ClientUserId equals client.Id
                    join meal in mealDates on task.LinkedMealId equals meal.Id into linkedMeals
                    from linkedMeal in linkedMeals.DefaultIfEmpty()
                    select new {
@@ -80,7 +90,7 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
                            invitation.DietologistUserId == task.DietologistUserId,
                        ShareMeals = invitation != null && invitation.ShareMeals,
                        LinkedMealUtc = (DateTime?)linkedMeal.Date,
-                       linkedMeal.TimeZoneId,
+                       client.Preferences.TimeZoneId,
                        FirstName = author == null ? null : author.FirstName,
                        LastName = author == null ? null : author.LastName,
                    };
@@ -99,9 +109,19 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
         var ordered = filter?.OpenOnly is true
             ? rows.Where(row => row.Current && row.Task.Status == ClientTaskStatus.Open)
                 .OrderBy(row => row.Task.DueAtUtc == null).ThenBy(row => row.Task.DueAtUtc)
-                .ThenByDescending(row => row.Task.CreatedOnUtc).ThenByDescending(row => row.Task.Id)
-            : rows.OrderByDescending(row => row.Task.CreatedOnUtc).ThenByDescending(row => row.Task.Id);
-        return await ordered.Skip((page - 1) * limit).Take(limit)
+                .ThenByDescending(row => row.Task.CreatedOnUtc)
+            : rows.OrderByDescending(row => row.Task.CreatedOnUtc);
+        if (previewFor is { } invitationId) {
+            // Earliest open deadlines first (including overdue), then the latest completions.
+            ordered = rows.Where(row => row.Task.InvitationId == invitationId &&
+                    (row.Task.Status == ClientTaskStatus.Open || row.Task.Status == ClientTaskStatus.Completed))
+                .OrderBy(row => row.Task.Status != ClientTaskStatus.Open)
+                .ThenBy(row => row.Task.Status == ClientTaskStatus.Open && row.Task.DueAtUtc == null)
+                .ThenBy(row => row.Task.Status == ClientTaskStatus.Open ? row.Task.DueAtUtc : null)
+                .ThenByDescending(row => row.Task.Status == ClientTaskStatus.Completed ? row.Task.StatusChangedAtUtc : null)
+                .ThenByDescending(row => row.Task.CreatedOnUtc);
+        }
+        return await ordered.ThenByDescending(row => row.Task.Id).Skip((page - 1) * limit).Take(limit)
             .Select(row => new ClientTaskReadModel(
                 row.Task.Id.Value, row.Task.DietologistUserId.Value, row.Task.ClientUserId.Value,
                 row.Task.Title, row.Task.Details, row.Task.DueAtUtc, row.Task.Status, row.Task.CreatedOnUtc,
@@ -116,7 +136,10 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
                     ? row.Task.LinkedMealId.Value.Value : null,
                 row.Current && row.ShareMeals,
                 row.LinkedMealUtc.HasValue && (dietologistId == null || row.ShareMeals)
-                    ? UserCalendar.DateAt(row.LinkedMealUtc.Value, row.TimeZoneId) : null))
+                    ? UserCalendar.DateAt(row.LinkedMealUtc.Value, row.TimeZoneId) : null,
+                row.Task.DueAtUtc.HasValue ? UserCalendar.DateAt(row.Task.DueAtUtc.Value, row.TimeZoneId) : null,
+                UserCalendar.DateAt(row.Task.CreatedOnUtc, row.TimeZoneId),
+                row.Task.StatusChangedAtUtc.HasValue ? UserCalendar.DateAt(row.Task.StatusChangedAtUtc.Value, row.TimeZoneId) : null))
             .ToListAsync(cancellationToken);
     }
 }

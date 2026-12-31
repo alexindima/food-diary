@@ -28,18 +28,45 @@
 }
 
 .track {
+    display: flex;
+    overflow: hidden;
     height: var(--fd-space-xs);
     background: var(--fd-color-border);
     border-radius: var(--fd-radius-pill);
 
-    span {
-        display: block;
-        height: 100%;
+    .within {
+        background: currentColor;
         border-radius: inherit;
+    }
+
+    .within:where(:has(+ .excess:not([hidden]))) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .excess {
+        min-width: var(--fd-space-xs);
+        border-inline-start: var(--fd-border-width-strong) solid var(--fd-bg-surface-raised);
     }
 
     &--inactive {
         visibility: hidden;
+    }
+}
+
+.excess {
+    background:
+        repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 4px), color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.over-goal {
+    grid-column: 1 / -1;
+    justify-self: end;
+
+    .excess {
+        width: var(--fd-space-md);
+        height: var(--fd-space-xs);
+        border-radius: var(--fd-radius-pill);
     }
 }
 

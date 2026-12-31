@@ -107,6 +107,7 @@
                             [counts]="taskCount()"
                             [tasks]="visibleTasks()"
                             [busy]="tasksBusy()"
+                            (assignRequested)="openPanel('task')"
                             (taskSelected)="showTask($event)"
                             (showAll)="selectTab('tasks')" /></fd-client-overview
                 ></ng-template>
@@ -142,12 +143,14 @@
                 >
                 <ng-template #taskList
                     ><fd-client-task-list
+                        [recommendations]="recommendations()"
                         [tasks]="tasks()"
                         [selectedTask]="selectedTask()"
                         [busy]="tasksBusy()"
                         [hasMore]="moreTasks()"
                         [shareMeals]="person.permissions.shareMeals"
                         [changingTaskIds]="changingTaskIds()"
+                        (assignRequested)="openPanel('task')"
                         (loadMore)="loadTasks(taskPage() + 1)"
                         (taskSelected)="showTask($event)"
                         (backRequested)="selectedTaskId.set(null)"
@@ -163,6 +166,9 @@
                         [hasMore]="moreAdvice()"
                         [shareMeals]="person.permissions.shareMeals"
                         [relatedTasks]="relatedTasks()"
+                        [moreRelated]="moreRelated()"
+                        [relatedBusy]="relatedBusy()"
+                        (loadRelated)="loadRelated()"
                         (loadMore)="loadAdvice(advicePage() + 1)"
                         (discussionSelected)="showDiscussion($event)"
                         (backRequested)="openDiscussionId.set(null)"

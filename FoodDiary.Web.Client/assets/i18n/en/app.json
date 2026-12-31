@@ -6178,6 +6178,10 @@
         "ERROR": "Failed to send the recommendation. Retry is safe."
     },
     "CLIENT_CARD": {
+        "ASSIGN_TASK": "Assign task",
+        "TASK_CREATED": "Created {{date}}",
+        "TASK_ADVICE": "Linked recommendation",
+        "OVER_GOAL": "Above goal",
         "REPLY_CLIENT": "Reply to client…",
         "CLIENTS": "My clients",
         "MORE": "More",

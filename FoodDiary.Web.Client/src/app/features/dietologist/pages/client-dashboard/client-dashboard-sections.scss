@@ -70,6 +70,12 @@ h2 {
     grid-area: preview;
     --fd-card-content-justify: flex-start;
 }
+.preview.compact {
+    align-self: start;
+    height: auto;
+    --fd-card-height: auto;
+    --fd-card-content-height: auto;
+}
 .preview fd-client-task-rows {
     display: grid;
     flex: 1;
@@ -78,7 +84,7 @@ h2 {
     grid-auto-rows: minmax(min-content, 1fr);
     align-self: start;
 }
-:host-context(fd-client-tasks-preview) .rows:where(:has(.item:nth-child(3))) {
+:host-context(fd-client-tasks-preview) .rows:where(:has(.item:nth-child(2)), :has(.task-empty)) {
     align-self: stretch;
 }
 .preview,
@@ -245,9 +251,6 @@ fd-client-overview-extras {
     }
 }
 @media (max-width: 600px) {
-    .preview fd-client-task-row:not(:first-child) {
-        display: none;
-    }
     .quote {
         background: none;
         padding: 0;

@@ -55,6 +55,14 @@
                             task.title
                         }}</fd-ui-button>
                     }
+                    <fd-ui-button
+                        fill="text"
+                        size="sm"
+                        [hidden]="!moreRelated() && !relatedBusy()"
+                        [loading]="relatedBusy()"
+                        (click)="loadRelated.emit()"
+                        >{{ 'CLIENT_CARD.LOAD' | translate }}</fd-ui-button
+                    >
                     <fd-ui-button icon="add" fill="text" size="sm" (click)="taskRequested.emit(topic.id)">{{
                         'CLIENT_CARD.TASK' | translate
                     }}</fd-ui-button>

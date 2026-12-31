@@ -119,13 +119,33 @@ public sealed class DashboardGoalHistoryTests {
                 HasMeals: false, CalendarDate: new DateOnly(2026, 10, 30)), day));
     }
 
+    [Theory]
+    [InlineData(29, false)]
+    [InlineData(30, true)]
+    public async Task Snapshot_ForDietologist_MatchesGoalDaysToLocalRecordedDays(int firstDay, bool previousDayHasMeals) {
+        var thursday = new DateTime(2026, 10, 28, 18, 15, 0, DateTimeKind.Utc);
+        DateTime friday = thursday.AddDays(1);
+        DashboardSnapshotModel snapshot = await BuildAsync(firstDay, 30, offsetMinutes: 345, weekly: [
+            new(thursday, friday.AddTicks(-1), 0, 0, 0, 0, 0, MealCount: previousDayHasMeals ? 1 : 0),
+            new(friday, friday.AddDays(1).AddTicks(-1), 0, 0, 0, 0, 0, TrackedDayCount: 1),
+        ], scaleMacros: true, clientSummary: new DashboardStatisticsBucketReadModel(
+            previousDayHasMeals ? friday : thursday, friday, 0, 0, 0, 0, 0, TrackedDayCount: 1));
+
+        Assert.Multiple(
+            () => Assert.Equal(139.21, snapshot.Statistics.ProteinGoal),
+            () => Assert.Equal(87.01, snapshot.Statistics.FatGoal),
+            () => Assert.Equal(290.02, snapshot.Statistics.CarbGoal),
+            () => Assert.Equal(30, snapshot.Statistics.FiberGoal));
+    }
+
     private static async Task<DashboardSnapshotModel> BuildAsync(
         int fromDay,
         int toDay,
         bool missingOldWater = false,
         int offsetMinutes = 0,
         IReadOnlyList<DashboardStatisticsBucketReadModel>? weekly = null,
-        bool scaleMacros = false) {
+        bool scaleMacros = false,
+        DashboardStatisticsBucketReadModel? clientSummary = null) {
         var start = new DateTime(2026, 10, fromDay, 0, 0, 0, DateTimeKind.Utc);
         var end = new DateTime(2026, 10, toDay, 0, 0, 0, DateTimeKind.Utc);
         var userId = UserId.New();
@@ -137,6 +157,7 @@ public sealed class DashboardGoalHistoryTests {
         UserDailyGoals newGoals = oldGoals with {
             CalorieSchedule = newSchedule,
             ProteinTarget = 120,
+            FiberTarget = clientSummary is null ? 25 : 30,
             WaterGoal = 2500,
             ScaleMacrosWithCalories = scaleMacros,
         };
@@ -149,7 +170,7 @@ public sealed class DashboardGoalHistoryTests {
         IDashboardReadService read = Substitute.For<IDashboardReadService>();
         read.GetSnapshotDataAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(),
             Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<DashboardReadSections>(), Arg.Any<CancellationToken>(),
-            Arg.Any<DashboardCalendarRange?>()).Returns(Result.Success(new DashboardReadModel([], weekly ?? [],
+            Arg.Any<DashboardCalendarRange?>()).Returns(Result.Success(new DashboardReadModel(clientSummary is null ? [] : [clientSummary], weekly ?? [],
             new DashboardBodyReadModel([], [], [], [], 0), new DashboardMealsReadModel([], 1, 10, 0, 0))));
         var builder = new DashboardSnapshotBuilder(Substitute.For<ISender>(), Substitute.For<IDashboardUserContextService>(),
             read, NullLogger<DashboardSnapshotBuilder>.Instance);
@@ -157,6 +178,6 @@ public sealed class DashboardGoalHistoryTests {
             IncludeWaist: false, IncludeHydration: true, IncludeFasting: false, IncludeAdvice: false, IncludeLayout: false,
             IncludeExercise: false, IncludeTdee: false, IncludeCycle: false);
         return ResultAssert.Success(await builder.BuildAsync(new DashboardSnapshotRequest(userId.Value, start, end, "en", 7, 1, 10,
-            sections, TimeZoneOffsetMinutes: offsetMinutes, UserContext: user)));
+            sections, TimeZoneOffsetMinutes: offsetMinutes, UserContext: user, ForDietologist: clientSummary is not null)));
     }
 }

@@ -87,6 +87,7 @@ export class ClientDashboardSummaryCardComponent {
             hasMeals: this.days().some(day => day.hasMeals === true),
         }),
     );
+    protected readonly showExcess = computed(() => this.nutrients().some(metric => metric.excess > 0));
     protected readonly measures = computed(() =>
         clientMeasures(this.snapshot(), this.access(), this.sharedGoals(), { system: this.system, format: this.format() }),
     );

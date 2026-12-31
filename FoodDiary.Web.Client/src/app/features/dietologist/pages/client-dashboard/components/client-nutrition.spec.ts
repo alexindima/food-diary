@@ -64,6 +64,30 @@ describe('Client nutrition summary', () => {
         expect(days.every(day => day.hasMeals === null)).toBe(true);
     });
 
+    it('splits the filled bar at the goal and hides the overage when goal access is revoked', () => {
+        const fixture = TestBed.createComponent(ClientDashboardSummaryCardComponent);
+        const ref = fixture.componentRef;
+        const root = fixture.nativeElement as HTMLElement;
+        ref.setInput('client', client);
+        ref.setInput('dateFrom', start);
+        ref.setInput('dateTo', end);
+        ref.setInput('snapshot', {
+            ...snapshot,
+            statistics: { ...snapshot.statistics, averageProteins: 125, proteinGoal: 100, averageFats: 50, fatGoal: 50 },
+        });
+        fixture.detectChanges();
+        const over = '.track .excess:not([hidden])';
+        expect(root.querySelectorAll(over)).toHaveLength(1);
+        expect(root.querySelector<HTMLElement>('.track .within')?.style.width).toBe('80%');
+        expect(root.querySelector<HTMLElement>(over)?.style.width).toBe('20%');
+        expect(root.querySelector('.over-goal:not([hidden])')).not.toBeNull();
+        ref.setInput('client', createClient({ permissions: { ...client.permissions, shareGoals: false } }));
+        fixture.detectChanges();
+        expect(root.querySelector(over)).toBeNull();
+        expect(root.querySelector('.over-goal:not([hidden])')).toBeNull();
+        expect(root.querySelector('.track:not(.track--inactive)')).toBeNull();
+    });
+
     it('counts a zero-calorie meal, excludes empty days and opens the exact client date from a column', () => {
         const fixture = TestBed.createComponent(ClientDashboardSummaryCardComponent);
         const ref = fixture.componentRef;

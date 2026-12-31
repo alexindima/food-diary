@@ -46,12 +46,11 @@ public sealed class GetClientTasksForDietologistQueryHandler(
 
         int page = PaginationPolicy.NormalizePage(query.Page);
         int limit = PaginationPolicy.NormalizePageSize(query.Limit);
-        IReadOnlyList<ClientTaskReadModel> tasks = await taskRepository.GetByDietologistAndClientAsync(
-            dietologistIdResult.Value,
-            clientIdResult.Value,
-            page,
-            limit,
-            cancellationToken);
+        IReadOnlyList<ClientTaskReadModel> tasks = query.RecommendationId is Guid recommendationId
+            ? await taskRepository.GetForRecommendationAsync(
+                dietologistIdResult.Value, clientIdResult.Value, recommendationId, page, limit, cancellationToken)
+            : await taskRepository.GetByDietologistAndClientAsync(
+                dietologistIdResult.Value, clientIdResult.Value, page, limit, cancellationToken);
         DateTime utcNow = timeProvider.GetUtcNow().UtcDateTime;
         return Result.Success<IReadOnlyList<ClientTaskModel>>(
             tasks.Select(task => task.ToModel(utcNow, forDietologist: true)).ToList());

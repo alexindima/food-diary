@@ -237,12 +237,13 @@ public sealed class DietologistNewEndpointsCoverageTests {
             new DietologistClientTasksController(SubstituteSender.Create(
                 Result.Success<IReadOnlyList<ClientTaskModel>>([moved]),
                 request => listRequest = request)));
-        IActionResult list = await listController.GetTasksForClient(clientId, userId);
+        var linkedAdvice = Guid.NewGuid();
+        IActionResult list = await listController.GetTasksForClient(clientId, userId, recommendationId: linkedAdvice);
         ClientTaskHttpResponse linked = Assert.Single(Assert.IsType<List<ClientTaskHttpResponse>>(Assert.IsType<OkObjectResult>(list).Value));
         Assert.Equal(moved.MealDate, linked.MealDate);
         Assert.Equal(moved.LinkedMealId, linked.LinkedMealId);
         Assert.Equal(moved.LinkedMealDate, linked.LinkedMealDate);
-        Assert.IsType<GetClientTasksForDietologistQuery>(listRequest);
+        Assert.Equal(linkedAdvice, Assert.IsType<GetClientTasksForDietologistQuery>(listRequest).RecommendationId);
 
         IRequest<Result<ClientTaskModel>>? createRequest = null;
         DietologistClientTasksController createController = CreateController(

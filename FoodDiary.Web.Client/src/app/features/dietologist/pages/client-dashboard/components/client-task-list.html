@@ -1,49 +1,76 @@
-<div class="layout" data-section="tasks" [class.with-detail]="selectedTask()">
+<div class="layout" data-section="tasks" [class.with-detail]="selectedTask()" [class.without-tasks]="!tasks().length">
     <fd-ui-card class="list">
         <h2>{{ 'CLIENT_TASKS.TITLE' | translate }}</h2>
-        <fd-client-task-rows [tasks]="tasks()" [busy]="busy()" [selectedTask]="selectedTask()" (taskSelected)="taskSelected.emit($event)" />
+        <fd-client-task-rows
+            [tasks]="tasks()"
+            [busy]="busy()"
+            [selectedTask]="selectedTask()"
+            (assignRequested)="assignRequested.emit()"
+            (taskSelected)="taskSelected.emit($event)"
+        />
         @if (hasMore()) {
             <fd-ui-button fill="text" [loading]="busy()" (click)="loadMore.emit()">{{ 'CLIENT_CARD.LOAD' | translate }}</fd-ui-button>
         }
     </fd-ui-card>
     @if (selectedTask(); as task) {
         <fd-ui-card class="detail">
-            <div class="fd-stack fd-gap-card-item">
+            <div class="fd-stack fd-gap-card-section">
                 <fd-ui-button class="back" icon="arrow_back" size="sm" fill="text" (click)="backRequested.emit()">{{
                     'CLIENT_CARD.TASKS' | translate
                 }}</fd-ui-button>
-                <h2>{{ task.title }}</h2>
-                <p class="sub">
-                    {{ `CLIENT_CARD.STATE_${task.status}` | translate }} ·
-                    {{ task.createdAtUtc | userDateTime: 'mediumDate' : locale() }}
-                </p>
-                <p class="multiline" [hidden]="!task.details">{{ task.details }}</p>
-                <p [hidden]="!task.dueAtUtc">
-                    {{ 'CLIENT_TASKS.DUE' | translate }} {{ task.dueAtUtc | userDateTime: 'mediumDate' : locale() }}
-                </p>
-                <p [hidden]="!task.mealType">
-                    {{ (task.mealType ? `MEAL_TYPES.${task.mealType}` : '') | translate }} ·
-                    {{ mealDate() | calendarDate: 'd MMM' : locale() }}
-                    <span [hidden]="!task.requiresPhoto"> · {{ 'CLIENT_TASKS.WITH_PHOTO' | translate }}</span>
-                </p>
-                @if (task.canViewMeals && task.linkedMealId && shareMeals()) {
+                <div class="fd-stack fd-gap-card-item">
+                    <div class="bar wrap">
+                        <fd-ui-status-badge [tone]="taskStatus().tone" [class.active]="task.status === 'Open' && !task.isOverdue">
+                            {{ taskStatus().label | translate }}
+                        </fd-ui-status-badge>
+                        <span class="sub" [hidden]="!task.createdDate">
+                            {{ 'CLIENT_CARD.TASK_CREATED' | translate: { date: task.createdDate | calendarDate: 'mediumDate' : locale() } }}
+                        </span>
+                    </div>
+                    <h2>{{ task.title }}</h2>
+                    <p class="multiline" [hidden]="!task.details">{{ task.details }}</p>
+                </div>
+                <div class="task-meta fd-stack fd-gap-card-item" [hidden]="!task.dueDate && !task.mealType">
+                    <div class="bar" [class.late]="task.isOverdue" [hidden]="!task.dueDate">
+                        <fd-ui-icon name="calendar_today" size="sm" />
+                        <span>{{ 'CLIENT_TASKS.DUE' | translate }} {{ task.dueDate | calendarDate: 'mediumDate' : locale() }}</span>
+                    </div>
+                    <div class="bar" [hidden]="!task.mealType">
+                        <fd-ui-icon name="restaurant" size="sm" />
+                        <span>
+                            {{ mealLabel() | translate }}
+                            <span [hidden]="!mealDate()"> · {{ mealDate() | calendarDate: 'd MMM' : locale() }}</span>
+                            <span [hidden]="!task.requiresPhoto"> · {{ 'CLIENT_TASKS.WITH_PHOTO' | translate }}</span>
+                        </span>
+                    </div>
+                </div>
+                @if (canOpenMeal()) {
                     <fd-ui-button variant="secondary" icon="menu_book" (click)="mealSelected.emit(task)">{{
                         'CLIENT_TASKS.OPEN_MEAL' | translate
                     }}</fd-ui-button>
                 }
                 @if (task.recommendationId; as topicId) {
-                    <fd-ui-button fill="text" icon="chat_bubble_outline" (click)="discussionSelected.emit(topicId)">{{
-                        'CLIENT_CARD.DISCUSS' | translate
-                    }}</fd-ui-button>
+                    <div class="task-advice fd-stack fd-gap-card-item">
+                        <div class="bar">
+                            <fd-ui-icon name="chat_bubble_outline" size="sm" />
+                            <strong class="fd-ui-body-sm">{{ 'CLIENT_CARD.TASK_ADVICE' | translate }}</strong>
+                        </div>
+                        <p class="clamp" [hidden]="!linkedAdvice()">{{ linkedAdvice() }}</p>
+                        <fd-ui-button fill="text" size="sm" (click)="discussionSelected.emit(topicId)">
+                            {{ 'CLIENT_CARD.DISCUSS' | translate }} <fd-ui-icon name="chevron_right" size="sm" />
+                        </fd-ui-button>
+                    </div>
                 }
-                @if (task.status === 'Open' && task.canChangeStatus !== false) {
-                    <fd-ui-button fill="text" variant="danger" [loading]="changing()" (click)="cancelRequested.emit(task)">{{
-                        'CLIENT_TASKS.CANCEL' | translate
-                    }}</fd-ui-button>
+                @if (canCancel()) {
+                    <div class="task-actions">
+                        <fd-ui-button fill="text" variant="danger" [loading]="changing()" (click)="cancelRequested.emit(task)">{{
+                            'CLIENT_TASKS.CANCEL' | translate
+                        }}</fd-ui-button>
+                    </div>
                 }
             </div>
         </fd-ui-card>
     } @else {
-        <p class="hint">{{ 'CLIENT_CARD.SELECT_TASK' | translate }}</p>
+        <p class="hint" [hidden]="!tasks().length">{{ 'CLIENT_CARD.SELECT_TASK' | translate }}</p>
     }
 </div>

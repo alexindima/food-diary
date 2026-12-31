@@ -8,6 +8,7 @@ using FoodDiary.Modules.Dietologist.Application.Queries.GetClientProfile;
 using FoodDiary.Modules.Dietologist.Application.Services;
 using FoodDiary.Modules.Dietologist.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -111,8 +112,22 @@ public sealed class DietologistClientListBoundaryTests {
         IAuditEntryReadService audits = Substitute.For<IAuditEntryReadService>();
         audits.GetLatestForTargetsAsync(user.Value, "AttentionSignal", Arg.Any<IReadOnlyList<string>>(), cancellation.Token)
             .Returns([]);
+        var invitationId = new DietologistInvitationId(row.InvitationId);
+        IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
+        IRecommendationReadModelRepository advice = Substitute.For<IRecommendationReadModelRepository>();
+        var topicId = Guid.NewGuid();
+        tasks.GetPreviewAsync(user, client, invitationId, 3, cancellation.Token).Returns([
+            new ClientTaskReadModel(Guid.NewGuid(), user.Value, client.Value, "Review breakfast", Details: null, utc.AddDays(-1),
+                ClientTaskStatus.Open, utc.AddDays(-2), StatusChangedAtUtc: null, topicId, CanChangeStatus: true),
+            new ClientTaskReadModel(Guid.NewGuid(), user.Value, client.Value, "Done", Details: null, DueAtUtc: null,
+                ClientTaskStatus.Completed, utc.AddDays(-2), utc, CanChangeStatus: true),
+        ]);
+        advice.GetLatestClientReplyAsync(user, client, invitationId, cancellation.Token)
+            .Returns(new RecommendationReadModel(topicId, user.Value, DietologistFirstName: null, DietologistLastName: null,
+                "Breakfast", IsRead: true, utc.AddDays(-2), ReadAtUtc: null,
+                HasUnreadReplies: true, LastClientReplyText: "Please review", LastClientReplyAtUtc: utc));
         var handler = new GetClientProfileQueryHandler(invitations, Substitute.For<ICurrentUserAccessService>(),
-            new AttentionSignalReader(metrics, audits), clock);
+            new AttentionSignalReader(metrics, audits), clock, tasks, advice, new CommentReadSnapshot());
 
         ClientProfileModel result = ResultAssert.Success(await handler.Handle(
             new GetClientProfileQuery(user.Value, client.Value), cancellation.Token));
@@ -129,6 +144,16 @@ public sealed class DietologistClientListBoundaryTests {
             () => Assert.Equal(61, result.CompletedTaskCount));
         Assert.Equal(2, invitations.ReceivedCalls().Count());
         Assert.Single(metrics.ReceivedCalls());
+        Assert.Collection(result.TaskPreview,
+            open => {
+                Assert.True(open.IsOverdue);
+                Assert.True(open.CanChangeStatus);
+                Assert.Equal(topicId, open.RecommendationId);
+            },
+            completed => Assert.False(completed.CanChangeStatus));
+        Assert.Equal(topicId, result.LatestReply?.Id);
+        Assert.Equal("Please review", result.LatestReply?.LastClientReplyText);
+        Assert.True(result.LatestReply?.HasUnreadReplies);
     }
 
     [Theory]
@@ -153,10 +178,15 @@ public sealed class DietologistClientListBoundaryTests {
         IAttentionSignalMetricsReadService metrics = Substitute.For<IAttentionSignalMetricsReadService>();
         metrics.GetAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), CancellationToken.None)
             .Returns([]);
+        IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
+        IRecommendationReadModelRepository advice = Substitute.For<IRecommendationReadModelRepository>();
         var handler = new GetClientProfileQueryHandler(invitations, Substitute.For<ICurrentUserAccessService>(),
-            new AttentionSignalReader(metrics, Substitute.For<IAuditEntryReadService>()), TimeProvider.System);
+            new AttentionSignalReader(metrics, Substitute.For<IAuditEntryReadService>()), TimeProvider.System,
+            tasks, advice, new CommentReadSnapshot());
 
         ResultAssert.Failure(await handler.Handle(new GetClientProfileQuery(user.Value, client.Value), CancellationToken.None), code);
+        Assert.Empty(tasks.ReceivedCalls());
+        Assert.Empty(advice.ReceivedCalls());
         if (change is "missing") {
             Assert.Empty(metrics.ReceivedCalls());
         } else {

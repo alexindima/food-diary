@@ -160,7 +160,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
             var tasks = new ClientTaskRepository(context.ClientTasks);
             var change = new ChangeClientTaskStatusCommandHandler(tasks, invitations, access, writer, TimeProvider.System,
                 Substitute.For<IClientTaskMealReader>(), Substitute.For<IUserCalendarProfileReadService>());
-            var cancel = new CancelClientTaskCommandHandler(tasks, invitations, access, writer, TimeProvider.System);
+            var cancel = new CancelClientTaskCommandHandler(tasks, invitations, access, writer, TimeProvider.System,
+                Substitute.For<IUserCalendarProfileReadService>());
             Result<ClientTaskModel> reopened = await change.Handle(new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Open"), CancellationToken.None);
             Result<ClientTaskModel> cancelled = await cancel.Handle(new CancelClientTaskCommand(specialist.Id.Value, task.Id.Value), CancellationToken.None);
             Assert.Equal(DietologistErrors.AccessDenied.Code, reopened.Error.Code);

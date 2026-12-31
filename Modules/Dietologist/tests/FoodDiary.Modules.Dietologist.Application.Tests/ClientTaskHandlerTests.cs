@@ -203,6 +203,8 @@ public sealed class ClientTaskHandlerTests {
         IClientTaskRepository tasks = Substitute.For<IClientTaskRepository>();
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
+        calendars.GetCalendarProfileAsync(clientId, Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new UserCalendarProfileModel(clientId.Value, "Pacific/Kiritimati")));
         var handler = new CreateClientTaskCommandHandler(
             tasks,
             ForTask(invitation),
@@ -227,9 +229,10 @@ public sealed class ClientTaskHandlerTests {
             () => Assert.Equal("Keep a diary", result.Value.Title),
             () => Assert.Equal("Every meal", result.Value.Details),
             () => Assert.Equal(dueAt, result.Value.DueAtUtc),
+            () => Assert.Equal(UserCalendar.DateAt(dueAt, "Pacific/Kiritimati"), result.Value.DueDate),
             () => Assert.Equal(ClientTaskStatus.Open, result.Value.Status),
             () => Assert.False(result.Value.IsOverdue));
-        await calendars.DidNotReceiveWithAnyArgs().GetCalendarProfileAsync(default, default);
+        await calendars.Received(1).GetCalendarProfileAsync(clientId, Arg.Any<CancellationToken>());
         await tasks.Received(1).AddAsync(
             Arg.Is<ClientTask>(task => task != null && task.ClientUserId == clientId && task.InvitationId == invitation.Id),
             Arg.Any<CancellationToken>());
@@ -266,6 +269,8 @@ public sealed class ClientTaskHandlerTests {
         ResultAssert.Success(result);
         DateTime expected = new DateTime(year, month, day, hour, minute, 59, 999, DateTimeKind.Utc).AddDays(dayOffset);
         Assert.Equal(expected, result.Value.DueAtUtc);
+        Assert.Equal(date, result.Value.DueDate);
+        Assert.Equal(UserCalendar.DateAt(result.Value.CreatedAtUtc, zone), result.Value.CreatedDate);
         await tasks.Received(1).AddAsync(Arg.Is<ClientTask>(task => task.DueAtUtc == expected), cancellation.Token);
     }
 
@@ -382,12 +387,16 @@ public sealed class ClientTaskHandlerTests {
         var task = ClientTask.Create(dietologist.Id, clientId, "Task", null, UtcNow.AddDays(-1), invitation.Id);
         IClientTaskRepository tasks = CreateTaskRepository(task);
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
+        calendars.GetCalendarProfileAsync(clientId, Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new UserCalendarProfileModel(clientId.Value, "America/New_York")));
         var handler = new CancelClientTaskCommandHandler(
             tasks,
             ForTask(invitation),
             CreateUserContext(dietologist),
             notifications,
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow),
+            calendars);
 
         Result<ClientTaskModel> first = await handler.Handle(
             new CancelClientTaskCommand(dietologist.Id.Value, task.Id.Value),
@@ -400,6 +409,8 @@ public sealed class ClientTaskHandlerTests {
         ResultAssert.Success(second);
         Assert.Multiple(
             () => Assert.Equal(ClientTaskStatus.Cancelled, first.Value.Status),
+            () => Assert.Equal(UserCalendar.DateAt(first.Value.StatusChangedAtUtc!.Value, "America/New_York"), first.Value.StatusChangedDate),
+            () => Assert.Equal(first.Value.StatusChangedDate, second.Value.StatusChangedDate),
             () => Assert.False(first.Value.IsOverdue));
         await notifications.Received(1).AddAsync(
             Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == clientId &&
@@ -431,7 +442,7 @@ public sealed class ClientTaskHandlerTests {
             Substitute.For<IDietologistInvitationCreationRepository>(),
             failUser ? CreateFailingUserContext() : CreateUserContext(dietologist),
             Substitute.For<INotificationWriter>(),
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow), Substitute.For<IUserCalendarProfileReadService>());
 
         Result<ClientTaskModel> result = await handler.Handle(
             new CancelClientTaskCommand(dietologist.Id.Value, emptyTask ? Guid.Empty : Guid.NewGuid()),
@@ -454,7 +465,7 @@ public sealed class ClientTaskHandlerTests {
             return new[] { invitation };
         });
         var handler = new CancelClientTaskCommandHandler(
-            tasks, invitations, CreateUserContext(dietologist), notifications, TimeProvider.System);
+            tasks, invitations, CreateUserContext(dietologist), notifications, TimeProvider.System, Substitute.For<IUserCalendarProfileReadService>());
 
         Result<ClientTaskModel> result = await handler.Handle(
             new CancelClientTaskCommand(dietologist.Id.Value, task.Id.Value), CancellationToken.None);
@@ -477,7 +488,7 @@ public sealed class ClientTaskHandlerTests {
         var task = ClientTask.Create(dietologist.Id, clientId, "Task", null, null, invitation.Id);
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         var handler = new CancelClientTaskCommandHandler(
-            CreateTaskRepository(task), ForTask(invitation), CreateUserContext(dietologist), notifications, TimeProvider.System);
+            CreateTaskRepository(task), ForTask(invitation), CreateUserContext(dietologist), notifications, TimeProvider.System, Substitute.For<IUserCalendarProfileReadService>());
         var original = new CancelClientTaskCommand(dietologist.Id.Value, task.Id.Value);
         task.Complete();
         CancelClientTaskCommand completed = original with { ExpectedStatusChangedAtUtc = task.StatusChangedAtUtc };
@@ -506,7 +517,7 @@ public sealed class ClientTaskHandlerTests {
             Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(dietologist),
             Substitute.For<INotificationWriter>(),
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow), Substitute.For<IUserCalendarProfileReadService>());
 
         Result<ClientTaskModel> result = await handler.Handle(
             new CancelClientTaskCommand(dietologist.Id.Value, task.Id.Value),
@@ -753,6 +764,24 @@ public sealed class ClientTaskHandlerTests {
     }
 
     [Fact]
+    public async Task GetClientTasksForDietologist_FiltersBeforePagingForTheCurrentPair() {
+        var dietologist = User.Create("linked@example.test", "hash");
+        var clientId = UserId.New();
+        var advice = Guid.NewGuid();
+        IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
+        tasks.GetForRecommendationAsync(dietologist.Id, clientId, advice, 2, 12, Arg.Any<CancellationToken>())
+            .Returns([CreateReadModel(dietologist.Id, clientId, ClientTaskStatus.Open, null) with { RecommendationId = advice }]);
+        var handler = new GetClientTasksForDietologistQueryHandler(
+            tasks, CreateActiveInvitationRepository(dietologist.Id, clientId), CreateUserContext(dietologist), new FixedTimeProvider(UtcNow));
+
+        Result<IReadOnlyList<ClientTaskModel>> result = await handler.Handle(
+            new GetClientTasksForDietologistQuery(dietologist.Id.Value, clientId.Value, 2, 12, advice), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(advice, Assert.Single(result.Value).RecommendationId);
+    }
+
+    [Fact]
     public async Task GetClientTasksForDietologist_ReturnsMappedTasks() {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var clientId = UserId.New();
@@ -859,7 +888,7 @@ public sealed class ClientTaskHandlerTests {
         var reopen = new ChangeClientTaskStatusCommandHandler(tasks, next, CreateUserContext(client), notifications, TimeProvider.System,
             Substitute.For<IClientTaskMealReader>(),
             Substitute.For<IUserCalendarProfileReadService>());
-        var cancel = new CancelClientTaskCommandHandler(tasks, next, CreateUserContext(dietologist), notifications, TimeProvider.System);
+        var cancel = new CancelClientTaskCommandHandler(tasks, next, CreateUserContext(dietologist), notifications, TimeProvider.System, Substitute.For<IUserCalendarProfileReadService>());
 
         ResultAssert.Failure(await reopen.Handle(new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Open"),
             CancellationToken.None), DietologistErrors.AccessDenied.Code);

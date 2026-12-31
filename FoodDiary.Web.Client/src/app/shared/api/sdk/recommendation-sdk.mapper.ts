@@ -20,6 +20,9 @@ export function clientTaskFromSdk(response: ClientTaskHttpResponse): ClientTask 
                 : entityId<'recommendation'>(value.recommendationId),
         status: sdkEnum(value.status, ['Open', 'Completed', 'Cancelled'] as const),
         details: value.details ?? null,
+        dueDate: optionalCalendarDate(value.dueDate),
+        createdDate: optionalCalendarDate(value.createdDate),
+        statusChangedDate: optionalCalendarDate(value.statusChangedDate),
         dueAtUtc: optionalUtcInstant(value.dueAtUtc ?? null),
         statusChangedAtUtc: optionalUtcInstant(value.statusChangedAtUtc ?? null),
 

@@ -47,7 +47,12 @@ public sealed class DietologistClientsControllerTests {
         var today = new DateOnly(2026, 12, 4);
         var model = new ClientProfileModel(client, "Asia/Tokyo", today,
             [new("status", client.UserId, client.FirstName, "DiaryInactivity", "High", "NoRecentDiaryEntries",
-                client.AcceptedAtUtc, SnoozedUntilUtc: null)], 12, 75);
+                client.AcceptedAtUtc, SnoozedUntilUtc: null)], 12, 75,
+            [new(Guid.NewGuid(), userId, client.UserId, "Pending", Details: null, DueAtUtc: null, Status: default,
+                IsOverdue: false, client.AcceptedAtUtc, StatusChangedAtUtc: null)],
+            new(Guid.NewGuid(), userId, DietologistFirstName: null, DietologistLastName: null, "Advice",
+                IsRead: true, client.AcceptedAtUtc, ReadAtUtc: null,
+                HasUnreadReplies: true, LastClientReplyText: "Reply"));
         IRequest<Result<ClientProfileModel>>? sentRequest = null;
         DietologistClientsController controller = CreateController(
             SubstituteSender.Create(Result.Success(model), request => sentRequest = request));
@@ -58,6 +63,10 @@ public sealed class DietologistClientsControllerTests {
         ClientProfileHttpResponse response = Assert.IsType<ClientProfileHttpResponse>(ok.Value);
         Assert.Equal(new GetClientProfileQuery(userId, client.UserId), Assert.IsType<GetClientProfileQuery>(sentRequest));
         AttentionSignalHttpResponse signal = Assert.Single(response.Signals);
+        Assert.NotNull(response.TaskPreview);
+        Assert.Equal("Pending", Assert.Single(response.TaskPreview).Title);
+        Assert.Equal("Reply", response.LatestReply?.LastClientReplyText);
+        Assert.True(response.LatestReply?.HasUnreadReplies);
         Assert.Multiple(
             () => Assert.Equal(client.UserId, response.Client.UserId),
             () => Assert.Equal(client.InvitationId, response.Client.InvitationId),

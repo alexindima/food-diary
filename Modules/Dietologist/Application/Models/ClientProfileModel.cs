@@ -8,4 +8,6 @@ public sealed record ClientProfileModel(
     DateOnly CalendarToday,
     IReadOnlyList<AttentionSignalModel> Signals,
     int OpenTaskCount,
-    int CompletedTaskCount);
+    int CompletedTaskCount,
+    IReadOnlyList<ClientTaskModel> TaskPreview,
+    RecommendationModel? LatestReply);

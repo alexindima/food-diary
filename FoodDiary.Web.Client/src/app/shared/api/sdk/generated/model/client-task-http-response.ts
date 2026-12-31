@@ -13,11 +13,13 @@ export interface ClientTaskHttpResponse {
     canViewMeals?: boolean;
     clientUserId?: string;
     createdAtUtc?: string;
+    createdDate?: string | null;
     details?: string | null;
     dietologistFirstName?: string | null;
     dietologistLastName?: string | null;
     dietologistUserId?: string;
     dueAtUtc?: string | null;
+    dueDate?: string | null;
     id?: string;
     isOverdue?: boolean;
     linkedMealDate?: string | null;
@@ -28,5 +30,6 @@ export interface ClientTaskHttpResponse {
     requiresPhoto?: boolean;
     status?: string;
     statusChangedAtUtc?: string | null;
+    statusChangedDate?: string | null;
     title?: string;
 }

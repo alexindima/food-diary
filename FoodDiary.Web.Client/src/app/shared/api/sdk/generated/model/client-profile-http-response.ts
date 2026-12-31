@@ -9,12 +9,16 @@
  */
 import { AttentionSignalHttpResponse } from './attention-signal-http-response';
 import { ClientSummaryHttpResponse } from './client-summary-http-response';
+import { ClientTaskHttpResponse } from './client-task-http-response';
+import { RecommendationHttpResponse } from './recommendation-http-response';
 
 export interface ClientProfileHttpResponse {
     calendarToday?: string;
     client?: ClientSummaryHttpResponse;
     completedTaskCount?: number;
+    latestReply?: RecommendationHttpResponse | null;
     openTaskCount?: number;
     signals?: Array<AttentionSignalHttpResponse>;
+    taskPreview?: Array<ClientTaskHttpResponse> | null;
     timeZoneId?: string | null;
 }

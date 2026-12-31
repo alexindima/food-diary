@@ -1,4 +1,4 @@
-<fd-ui-card class="preview">
+<fd-ui-card class="preview" [class.compact]="tasks().length === 1">
     <div class="bar">
         <h2>{{ 'CLIENT_CARD.TASKS' | translate }}</h2>
         @if (total()) {
@@ -9,5 +9,10 @@
             >{{ 'CLIENT_CARD.ALL' | translate }} <fd-ui-icon name="chevron_right"
         /></fd-ui-button>
     </div>
-    <fd-client-task-rows [tasks]="tasks()" [busy]="busy()" (taskSelected)="taskSelected.emit($event)" />
+    <fd-client-task-rows
+        [tasks]="tasks()"
+        [busy]="busy()"
+        (taskSelected)="taskSelected.emit($event)"
+        (assignRequested)="assignRequested.emit()"
+    />
 </fd-ui-card>

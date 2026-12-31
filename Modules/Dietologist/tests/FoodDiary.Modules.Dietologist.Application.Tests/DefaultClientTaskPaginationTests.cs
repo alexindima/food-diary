@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Application.Tests;
@@ -50,6 +51,10 @@ public sealed class DefaultClientTaskPaginationTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class LegacyTaskReader(IReadOnlyList<ClientTaskReadModel> rows) : IClientTaskReadModelRepository {
+        public Task<IReadOnlyList<ClientTaskReadModel>> GetPreviewAsync(
+            UserId dietologistUserId, UserId clientUserId, DietologistInvitationId invitationId,
+            int limit, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public List<(UserId? Dietologist, UserId Client, CancellationToken Token)> Reads { get; } = [];
 
         public Task<IReadOnlyList<ClientTaskReadModel>> GetByClientAsync(UserId clientUserId, CancellationToken cancellationToken = default) {
@@ -64,5 +69,9 @@ public sealed class DefaultClientTaskPaginationTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class MissingTaskReader : IClientTaskReadModelRepository;
+    private sealed class MissingTaskReader : IClientTaskReadModelRepository {
+        public Task<IReadOnlyList<ClientTaskReadModel>> GetPreviewAsync(
+            UserId dietologistUserId, UserId clientUserId, DietologistInvitationId invitationId,
+            int limit, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
 }

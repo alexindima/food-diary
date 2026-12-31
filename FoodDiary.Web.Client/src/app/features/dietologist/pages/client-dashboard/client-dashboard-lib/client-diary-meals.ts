@@ -9,6 +9,7 @@ import {
     MealSourceType,
 } from '../../../../../shared/models/meal.data';
 import { type ClientValueFormatting, createClientValueFormatting } from '../../../lib/client-value-formatting';
+import { clientClock } from './client-clock';
 
 const QUANTITY_PRECISION = 20;
 type Translate = (key: string) => string;
@@ -25,22 +26,6 @@ export type DiaryMeal = {
     macros: string;
     ingredients: DiaryIngredient[];
 };
-
-function clientClock(client: ClientSummary, language: string): Intl.DateTimeFormat | null {
-    if (!client.permissions.shareProfile) {
-        return null;
-    }
-    try {
-        return new Intl.DateTimeFormat(language, {
-            timeZone: client.timeZoneId ?? 'UTC',
-            hour: '2-digit',
-            minute: '2-digit',
-            hourCycle: 'h23',
-        });
-    } catch {
-        return null;
-    }
-}
 
 function textOrNull(value: string | null | undefined): string | null {
     const clean = value?.trim() ?? '';
@@ -106,19 +91,18 @@ export function diaryMeals(
         return [];
     }
     const format = createClientValueFormatting(language, translate);
-    const clock = clientClock(client, language);
+    const clock = clientClock(language, client.permissions.shareProfile ? client.timeZoneId : null, 'meal');
     const plural = new Intl.PluralRules(language, { maximumFractionDigits: 1 });
     return [...items]
         .sort((left, right) => Date.parse(left.date) - Date.parse(right.date))
         .map(meal => {
             const ingredients = mealIngredients(meal, format, translate, plural);
             const type = normalizeMealType(meal.mealType) ?? 'OTHER';
-            const instant = Date.parse(meal.date);
             const comment = textOrNull(meal.comment);
             return {
                 id: meal.id,
                 title: translate(`MEAL_TYPES.${type}`),
-                time: Number.isFinite(instant) ? (clock?.format(instant) ?? null) : null,
+                time: clock(meal.date),
                 photo: textOrNull(meal.imageUrl),
                 plate: diaryMealPlate(type),
                 description:

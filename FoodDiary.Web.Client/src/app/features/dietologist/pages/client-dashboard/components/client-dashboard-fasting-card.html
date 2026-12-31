@@ -15,9 +15,7 @@
                         <span class="client-dashboard__detail-label fd-ui-caption">
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.FASTING.STARTED' | translate }}
                         </span>
-                        <strong class="client-dashboard__detail-value">{{
-                            fastingView.startedAtUtc | userDateTime: 'short' : locale()
-                        }}</strong>
+                        <strong class="client-dashboard__detail-value">{{ startedAt() }}</strong>
                     </div>
                     <div class="client-dashboard__detail">
                         <span class="client-dashboard__detail-label fd-ui-caption">
@@ -36,11 +34,8 @@
             }
             @if (history().length) {
                 <strong>{{ 'CLIENT_CARD.FAST_HISTORY' | translate }}</strong>
-                @for (fast of history(); track $index) {
-                    <div class="fd-ui-body-sm">
-                        {{ fast.startedAtUtc | userDateTime: 'd MMM, HH:mm' : locale() }} –
-                        {{ fast.endedAtUtc | userDateTime: 'd MMM, HH:mm' : locale() }}
-                    </div>
+                @for (fast of recent(); track $index) {
+                    <div class="fd-ui-body-sm">{{ fast.start }} – {{ fast.end }}</div>
                 }
             }
         </div>

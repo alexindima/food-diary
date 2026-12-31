@@ -11,6 +11,14 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.ReadModel.Composition.Dietologist;
 
 internal sealed class RecommendationReadService(ICompositionReadContext context) : IRecommendationReadModelRepository {
+    public async Task<RecommendationReadModel?> GetLatestClientReplyAsync(
+        UserId dietologistUserId, UserId clientUserId, DietologistInvitationId invitationId,
+        CancellationToken cancellationToken) {
+        IReadOnlyList<RecommendationReadModel> threads = await ReadAsync(clientUserId, dietologistUserId,
+            limit: 1, page: 1, recommendationId: null, archived: false, unreadOnly: false, cancellationToken, invitationId);
+        return threads.SingleOrDefault();
+    }
+
     public Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
         UserId clientUserId, int limit = 50, int page = 1, RecommendationId? recommendationId = null,
         bool? archived = null, bool unreadOnly = false, CancellationToken cancellationToken = default) =>
@@ -33,13 +41,26 @@ internal sealed class RecommendationReadService(ICompositionReadContext context)
 
     private async Task<IReadOnlyList<RecommendationReadModel>> ReadAsync(
         UserId clientId, UserId? dietologistId, int limit, int page, RecommendationId? recommendationId,
-        bool? archived, bool unreadOnly, CancellationToken cancellationToken) {
+        bool? archived, bool unreadOnly, CancellationToken cancellationToken, DietologistInvitationId? previewFor = null) {
         IQueryable<Recommendation> recommendations = context.Recommendations.AsNoTracking().Where(r => r.ClientUserId == clientId);
         if (dietologistId is { } author) {
             recommendations = recommendations.Where(r => r.DietologistUserId == author);
         }
         if (recommendationId is { } id) {
             recommendations = recommendations.Where(r => r.Id == id);
+        }
+
+        if (previewFor is { } invitationId) {
+            // Rank the latest client reply per thread, not the most recent activity by either participant.
+            recommendations = (from advice in recommendations
+                               where advice.InvitationId == invitationId
+                               from reply in context.RecommendationComments.AsNoTracking()
+                                   .Where(c => c.RecommendationId == advice.Id && c.AuthorUserId == clientId)
+                                   .OrderByDescending(c => c.CreatedOnUtc).ThenByDescending(c => c.Id)
+                                   .Take(1)
+                               orderby reply.Id != advice.LastReadClientReplyId descending,
+                                   reply.CreatedOnUtc descending, reply.Id descending
+                               select advice).Take(1);
         }
 
         IQueryable<DietologistInvitation> eligible = context.DietologistInvitations.AsNoTracking()

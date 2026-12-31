@@ -89,7 +89,8 @@ public static class DietologistHttpResponseMappings {
         public ClientProfileHttpResponse ToHttpResponse() =>
             new(model.Client.ToHttpResponse(), model.TimeZoneId, model.CalendarToday,
                 [.. model.Signals.Select(signal => signal.ToHttpResponse())],
-                model.OpenTaskCount, model.CompletedTaskCount);
+                model.OpenTaskCount, model.CompletedTaskCount,
+                [.. model.TaskPreview.Select(task => task.ToHttpResponse())], model.LatestReply?.ToHttpResponse());
     }
 
     extension(ClientSummaryModel model) {
@@ -151,7 +152,10 @@ public static class DietologistHttpResponseMappings {
                     model.MealDate,
                     model.LinkedMealId,
                     model.CanViewMeals,
-                    model.LinkedMealDate);
+                    model.LinkedMealDate,
+                    model.DueDate,
+                    model.CreatedDate,
+                    model.StatusChangedDate);
     }
 
     extension(RecommendationTemplateModel model) {

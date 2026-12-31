@@ -6,4 +6,6 @@ public sealed record ClientProfileHttpResponse(
     DateOnly CalendarToday,
     IReadOnlyList<AttentionSignalHttpResponse> Signals,
     int OpenTaskCount,
-    int CompletedTaskCount);
+    int CompletedTaskCount,
+    IReadOnlyList<ClientTaskHttpResponse>? TaskPreview = null,
+    RecommendationHttpResponse? LatestReply = null);

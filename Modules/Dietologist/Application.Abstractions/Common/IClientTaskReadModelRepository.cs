@@ -1,9 +1,14 @@
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
 public interface IClientTaskReadModelRepository {
+    Task<IReadOnlyList<ClientTaskReadModel>> GetPreviewAsync(
+        UserId dietologistUserId, UserId clientUserId, DietologistInvitationId invitationId,
+        int limit, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ClientTaskReadModel>> GetByClientAsync(
         UserId clientUserId,
         int page,
@@ -28,6 +33,10 @@ public interface IClientTaskReadModelRepository {
         UserId dietologistUserId,
         UserId clientUserId,
         CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
+    Task<IReadOnlyList<ClientTaskReadModel>> GetForRecommendationAsync(
+        UserId dietologistUserId, UserId clientUserId, Guid recommendationId, int page, int limit, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
     async Task<IReadOnlyList<ClientTaskReadModel>> GetByDietologistAndClientAsync(

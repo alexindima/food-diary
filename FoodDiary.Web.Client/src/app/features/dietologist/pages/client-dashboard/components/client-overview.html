@@ -20,6 +20,7 @@
 </div>
 <fd-client-overview-extras
     [permissions]="client().permissions"
+    [timeZoneId]="client().permissions.shareProfile ? client().timeZoneId : null"
     [showPeriod]="!hasNutrition() && hasPeriodFilterPermission()"
     [hasAnyPermission]="hasAnyPermission()"
     [hydration]="hydration()"

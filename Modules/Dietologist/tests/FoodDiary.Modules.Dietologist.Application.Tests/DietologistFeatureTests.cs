@@ -825,6 +825,10 @@ public partial class DietologistFeatureTests {
         public Task<DateOnly?> GetMealDateAsync(UserId clientId, Guid mealId, CancellationToken cancellationToken) =>
             Task.FromResult<DateOnly?>(null);
 
+        public Task<RecommendationReadModel?> GetLatestClientReplyAsync(
+            UserId dietologistUserId, UserId clientUserId, DietologistInvitationId invitationId,
+            CancellationToken cancellationToken) => Task.FromResult<RecommendationReadModel?>(null);
+
         public Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(
             UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1,
             RecommendationId? recommendationId = null, CancellationToken cancellationToken = default) =>

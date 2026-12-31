@@ -45,14 +45,14 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         var client = User.Create("meal-client@example.com", "hash");
         client.SetTimeZone("Europe/Moscow");
         var invitation = DietologistInvitation.Create(client.Id, author.Email!, "meal-task", DateTime.UtcNow.AddDays(1),
-            new DietologistPermissions(ShareMeals: false));
+            new DietologistPermissions(ShareMeals: false, ShareProfile: false));
         invitation.Accept(author.Id);
         var day = DateOnly.FromDateTime(UtcNow);
         var meal = Meal.Create(client.Id, UtcNow, MealType.Lunch, imageUrl: "https://example.com/lunch.jpg");
         var linked = ClientTask.Create(author.Id, client.Id, "Lunch photo", details: null, UtcNow, invitation.Id,
             mealType: MealType.Lunch, mealDate: day, requiresPhoto: true);
         linked.Complete(meal.Id);
-        var manual = ClientTask.Create(author.Id, client.Id, "Lunch photo", details: null, UtcNow, invitation.Id);
+        var manual = ClientTask.Create(author.Id, client.Id, "Lunch photo", details: null, UtcNow.AddHours(10), invitation.Id);
         var cancelled = ClientTask.Create(author.Id, client.Id, "Dinner", details: null, UtcNow, invitation.Id,
             mealType: MealType.Dinner, mealDate: day);
         cancelled.Cancel();
@@ -73,6 +73,12 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         ClientTaskReadModel hidden = await ReadAsAuthorAsync();
         Assert.Null(hidden.LinkedMealId);
         Assert.Null(hidden.LinkedMealDate);
+        ClientTaskReadModel standalone = Assert.Single(
+            await reader.GetByDietologistAndClientAsync(author.Id, client.Id, 1, 10), task => task.Id == manual.Id.Value);
+        Assert.Equal(day.AddDays(1), standalone.DueDate);
+        Assert.Equal(DateOnly.FromDateTime(standalone.CreatedAtUtc.AddHours(3)), standalone.CreatedDate);
+        Assert.Null(standalone.StatusChangedDate);
+        Assert.Equal(DateOnly.FromDateTime(hidden.StatusChangedAtUtc!.Value.AddHours(3)), hidden.StatusChangedDate);
         Assert.Null(await reader.FindAsync(author.Id, meal.Id.Value, CancellationToken.None));
         Assert.True((await reader.FindAsync(client.Id, meal.Id.Value, CancellationToken.None))?.HasPhoto);
         invitation.UpdatePermissions(DietologistPermissions.AllEnabled);

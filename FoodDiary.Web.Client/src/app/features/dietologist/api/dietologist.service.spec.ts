@@ -312,6 +312,45 @@ describe('DietologistService client list and attention', () => {
     });
 });
 
+describe('DietologistService client overview', () => {
+    it('maps client calendar days and overview links and requests only tasks for the selected discussion', async () => {
+        const task = {
+            ...makeTaskResponse(),
+            dueDate: '2026-05-23',
+            createdDate: '2026-05-22',
+            statusChangedDate: null,
+            dueAtUtc: '2026-05-24T03:59:59Z',
+            recommendationId: 'older',
+        };
+        const client = entityId<'user'>(task.clientUserId);
+        const profile = firstValueFrom(service.getClientProfile(client));
+        httpMock.expectOne(`${BASE_URL}/clients/${client}`).flush({
+            client: { userId: client, invitationId: 'invite', acceptedAtUtc: task.createdAtUtc, permissions: PERMISSIONS },
+            calendarToday: task.dueDate,
+            signals: [],
+            openTaskCount: 1,
+            completedTaskCount: 0,
+            taskPreview: [task],
+            latestReply: {
+                id: task.recommendationId,
+                dietologistUserId: task.dietologistUserId,
+                text: 'Lunch',
+                isRead: true,
+                createdAtUtc: task.createdAtUtc,
+                hasUnreadReplies: true,
+            },
+        });
+        const result = await profile;
+        expect(result.taskPreview?.[0]).toMatchObject(task);
+        expect(result.latestReply?.id).toBe(task.recommendationId);
+        const linked = firstValueFrom(service.getTasksForClient(client, 1, task.recommendationId));
+        const request = httpMock.expectOne(req => req.url === `${BASE_URL}/clients/${client}/tasks`);
+        expect(request.request.params.get('recommendationId')).toBe(task.recommendationId);
+        request.flush([task]);
+        expect(await linked).toEqual(result.taskPreview);
+    });
+});
+
 describe('DietologistService tasks and templates', () => {
     it('loads task pages on demand and preserves empty optional task fields', async () => {
         const task = makeTaskResponse();

@@ -65,9 +65,15 @@ public sealed class CreateClientTaskCommandHandler(
             }
         }
 
+        Result<UserCalendarProfileModel> profile = await calendars.GetCalendarProfileAsync(clientIdResult.Value, cancellationToken);
+        TimeZoneInfo? clientZone = profile is { IsSuccess: true } &&
+            LocalCalendar.TryResolve(profile.Value.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone) ? zone : null;
         DateTime? dueAtUtc = command.DueAtUtc;
         if (command.DueDate is { } dueDate) {
-            Result<DateTime> deadline = await ResolveDeadlineAsync(clientIdResult.Value, dueDate, cancellationToken);
+            if (profile.IsFailure) {
+                return Result.Failure<ClientTaskModel>(DietologistErrors.AccessDenied);
+            }
+            Result<DateTime> deadline = ResolveDeadline(dueDate, clientZone);
             if (deadline.IsFailure) {
                 return Result.Failure<ClientTaskModel>(deadline.Error);
             }
@@ -89,18 +95,11 @@ public sealed class CreateClientTaskCommandHandler(
         await notificationWriter.AddAsync(
             DietologistNotificationFactory.CreateNewClientTask(task.ClientUserId, task.Id.Value),
             cancellationToken: cancellationToken);
-        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals));
+        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals, clientZone));
     }
 
-    private async Task<Result<DateTime>> ResolveDeadlineAsync(
-        UserId clientId, DateOnly dueDate, CancellationToken cancellationToken) {
-        Result<UserCalendarProfileModel> profile = await calendars.GetCalendarProfileAsync(clientId, cancellationToken);
-        if (profile.IsFailure) {
-            return Result.Failure<DateTime>(DietologistErrors.AccessDenied);
-        }
-
-        if (dueDate == DateOnly.MaxValue ||
-            !LocalCalendar.TryResolve(profile.Value.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
+    private static Result<DateTime> ResolveDeadline(DateOnly dueDate, TimeZoneInfo? zone) {
+        if (dueDate == DateOnly.MaxValue || zone is null) {
             return Result.Failure<DateTime>(DietologistErrors.InvalidTaskDeadline);
         }
 

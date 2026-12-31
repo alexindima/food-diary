@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "87d0490e519804aaf475af56aeb99243a631a33b1c4ec7d5887c9778b94d9149",
-          "reviewReason": "Reviewed the generated user OpenAPI document for the dietologist client profile, meal links and client replies. The Angular client consumes these changes through its generated user SDK and existing dietologist feature services. The documented SDK ownership and browser session boundaries still apply."
+          "sha256": "292ee5482779d9aaf651b6bbe88c0e4b79832fbde52c450e06da66e025b15aef",
+          "reviewReason": "Reviewed the generated user SDK with the dietologist adapter. The profile accepts a missing or null task preview and latest reply. Client task calendar dates and the recommendationId query filter are optional. The existing SDK generation and browser session rules still apply."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed the generated user OpenAPI document for the dietologist client profile, meal links and client replies. The Angular client consumes these changes through its generated user SDK and existing dietologist feature services. The documented SDK ownership and browser session boundaries still apply.",
+      "reason": "Reviewed the generated user SDK with the dietologist adapter. The profile accepts a missing or null task preview and latest reply. Client task calendar dates and the recommendationId query filter are optional. The existing SDK generation and browser session rules still apply.",
       "baseRef": "HEAD",
-      "gitHead": "72385333cfc0804f3b4f8f0cc64d25329da1e540",
-      "reviewedAtUtc": "2026-12-31T19:48:27.8916113Z"
+      "gitHead": "081aaea705616ee037f682bd1b57fde202be8113",
+      "reviewedAtUtc": "2026-12-31T20:46:10.7876150Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "3808b5246dc743bb202a5595ec68c59d81d78bec43710c9dd91ac2b7e4e6ae84",
-          "reviewReason": "Compared the dietologist client endpoints and recommendation schemas in the host contract with the generated user SDK. The client profile, reply acknowledgement and task cancellation operations use the existing versioned API. Meal links and the recommendation filter are optional. The snapshot verification and compatibility review procedure still applies."
+          "sha256": "29c4b4a9cce3e416f6ca7ca6dd8cf19f2980ff122a1c71bb8c03e19198e7d543",
+          "reviewReason": "Compared the full host snapshot with the user OpenAPI schema. The optional recommendationId query parameter, profile task preview and latest reply, and three optional client task calendar dates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged."
         }
       ],
-      "reason": "Compared the dietologist client endpoints and recommendation schemas in the host contract with the generated user SDK. The client profile, reply acknowledgement and task cancellation operations use the existing versioned API. Meal links and the recommendation filter are optional. The snapshot verification and compatibility review procedure still applies.",
+      "reason": "Compared the full host snapshot with the user OpenAPI schema. The optional recommendationId query parameter, profile task preview and latest reply, and three optional client task calendar dates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "72385333cfc0804f3b4f8f0cc64d25329da1e540",
-      "reviewedAtUtc": "2026-12-31T19:48:29.4021156Z"
+      "gitHead": "f383371a44790648876002f15ff6b9344924d475",
+      "reviewedAtUtc": "2026-12-31T20:33:22.7540427Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

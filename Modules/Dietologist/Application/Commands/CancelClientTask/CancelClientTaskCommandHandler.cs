@@ -9,6 +9,8 @@ using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Dietologist.Application.Commands.CancelClientTask;
@@ -18,7 +20,8 @@ public sealed class CancelClientTaskCommandHandler(
     IDietologistInvitationCreationRepository invitationRepository,
     ICurrentUserAccessService currentUserAccessService,
     INotificationWriter notificationWriter,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IUserCalendarProfileReadService calendars)
     : ICommandHandler<CancelClientTaskCommand, Result<ClientTaskModel>> {
     public async Task<Result<ClientTaskModel>> Handle(
         CancelClientTaskCommand command,
@@ -70,6 +73,8 @@ public sealed class CancelClientTaskCommandHandler(
                 DietologistNotificationFactory.CreateClientTaskCancelled(task.ClientUserId, task.Id.Value),
                 cancellationToken: cancellationToken);
         }
-        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals));
+        Result<UserCalendarProfileModel> profile = await calendars.GetCalendarProfileAsync(task.ClientUserId, cancellationToken);
+        TimeZoneInfo? clientZone = profile is { IsSuccess: true } ? UserCalendar.ResolveTimeZone(profile.Value.TimeZoneId) : null;
+        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals, clientZone));
     }
 }

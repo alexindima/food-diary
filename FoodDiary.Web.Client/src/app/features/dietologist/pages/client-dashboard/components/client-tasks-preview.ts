@@ -18,5 +18,6 @@ export class ClientTasksPreviewComponent {
     public readonly busy = input(false);
     public readonly taskSelected = output<ClientTask>();
     public readonly showAll = output();
+    public readonly assignRequested = output();
     protected readonly total = computed(() => this.counts().open + this.counts().done);
 }

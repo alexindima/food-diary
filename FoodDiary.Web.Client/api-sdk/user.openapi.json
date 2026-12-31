@@ -1069,6 +1069,14 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "latestReply": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RecommendationHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "openTaskCount": {
                         "format": "int32",
                         "type": "integer"
@@ -1077,6 +1085,13 @@
                         "items": {
                             "$ref": "#/components/schemas/AttentionSignalHttpResponse"
                         },
+                        "type": "array"
+                    },
+                    "taskPreview": {
+                        "items": {
+                            "$ref": "#/components/schemas/ClientTaskHttpResponse"
+                        },
+                        "nullable": true,
                         "type": "array"
                     },
                     "timeZoneId": {
@@ -1162,6 +1177,11 @@
                         "format": "date-time",
                         "type": "string"
                     },
+                    "createdDate": {
+                        "format": "date",
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "details": {
                         "nullable": true,
                         "type": "string"
@@ -1180,6 +1200,11 @@
                     },
                     "dueAtUtc": {
                         "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "dueDate": {
+                        "format": "date",
                         "nullable": true,
                         "type": "string"
                     },
@@ -1222,6 +1247,11 @@
                     },
                     "statusChangedAtUtc": {
                         "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "statusChangedDate": {
+                        "format": "date",
                         "nullable": true,
                         "type": "string"
                     },
@@ -28791,6 +28821,14 @@
                             "maximum": 100,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "recommendationId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
                         }
                     },
                     {
