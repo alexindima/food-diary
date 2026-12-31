@@ -256,20 +256,25 @@ public sealed class SqliteContextSearchReader {
                 candidateLimit,
                 policy.IdentityCandidatePoolLimit,
                 cancellationToken, hasCompactFeatures, transaction);
-            // Broad route queries can bury a short service basename in all
-            // three OR pools. Probe only simple Angular names. Inferred names
-            // must not count as explicit sources for confidence calibration.
-            bool frontendProbe = scopePaths is null or { Count: 0 } && string.IsNullOrEmpty(module) &&
+            // Route and consumer records can crowd the source out of all OR pools.
+            // Recall bounded Angular basenames without treating them as explicit files.
+            bool canProbeAngular = scopePaths is null or { Count: 0 } && string.IsNullOrEmpty(module) &&
                 !prepared.Ranking.Contains("test", StringComparer.Ordinal) && !RequestsGuidance(prepared.Ranking) &&
-                prepared.NegativeRoles.Count == 0 && changeType.ToLowerInvariant() is "any" or "frontend" &&
-                prepared.Direct.Any(term => term is "angular" or "frontend" or "ssr" or "routes");
+                prepared.NegativeRoles.Count == 0 && changeType.ToLowerInvariant() is "any" or "frontend";
+            bool frontendProbe = canProbeAngular && prepared.Direct.Any(term => term is "angular" or "frontend" or "ssr" or "routes");
+            bool templateProbe = canProbeAngular && prepared.Ranking.Any(term => term is "template" or "html");
             string[] probes = sourceFiles;
-            if (frontendProbe && sourceFiles.Length == 0) {
+            if ((frontendProbe || templateProbe) && sourceFiles.Length == 0) {
                 List<string> names = [];
-                if (prepared.Direct.Contains("ssr", StringComparer.Ordinal)) { names.Add("server.ts"); }
-                if (prepared.Direct.Any(term => term is "routes" or "routing" or "service" or "ssr")) {
+                if (frontendProbe && prepared.Direct.Contains("ssr", StringComparer.Ordinal)) { names.Add("server.ts"); }
+                if (frontendProbe && prepared.Direct.Any(term => term is "routes" or "routing" or "service" or "ssr")) {
                     names.AddRange(prepared.Direct.Where(term => term.Length >= 3 && term.All(char.IsAsciiLetterLower))
                         .Take(8).Select(term => term + ".service.ts"));
+                }
+                if (templateProbe) {
+                    names.AddRange(prepared.Ranking.Where(term => term.Length >= 3 && char.IsAsciiLetterLower(term[0]) &&
+                        term.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-') &&
+                        term is not ("template" or "html" or "page")).Take(8).Select(term => term + ".html"));
                 }
                 probes = [.. names.Where(name => !rawCandidates.Any(item => item.RecordType is "code" &&
                     string.Equals(Path.GetFileName(item.Path), name, StringComparison.OrdinalIgnoreCase)))];

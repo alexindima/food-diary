@@ -52,6 +52,14 @@ const relationshipOwner = {
 };
 
 describe('Diary task composition', () => {
+    it('reports a missing task as null when the assigned task is no longer active', async () => {
+        const owner = { getPage: vi.fn(() => of([])) };
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: ClientTasksService, useValue: owner }] });
+        const id = entityId<'client-task'>('archived');
+        await expect(firstValueFrom(TestBed.inject(DIARY_TASKS).getTask(id))).resolves.toBeNull();
+        expect(owner.getPage).toHaveBeenCalledExactlyOnceWith(1, { taskId: id, archived: false }, 1);
+    });
+
     it('keeps diary reads scoped and passes the exact completion revision back on undo', async () => {
         const id = entityId<'client-task'>('task');
         const mealId = entityId<'meal'>('meal');

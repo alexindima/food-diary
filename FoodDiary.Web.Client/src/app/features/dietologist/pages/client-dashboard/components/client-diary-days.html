@@ -7,7 +7,7 @@
         @if (pageable()) {
             <fd-client-nutrition-week [week]="week()" (changeWeek)="daySelected.emit($event)" />
         }
-        <div class="days fd-grid fd-gap-xxs" role="group" [attr.aria-label]="'DIETOLOGIST_NUTRITION.DIARY' | translate">
+        <div class="days fd-grid fd-gap-card-inline" role="group" [attr.aria-label]="'DIETOLOGIST_NUTRITION.DIARY' | translate">
             <!-- The segmented toggle cannot show separate weekday, day number and diary status lines. -->
             @for (day of options(); track day.key) {
                 <button

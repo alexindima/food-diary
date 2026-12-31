@@ -695,6 +695,11 @@ describe('MealService day repeat receipts', () => {
         targetMeals: [{ mealId: 'breakfast', expectedRevision: 'v3' }],
     };
     const receipt = { count: 1, undoToken: 'receipt', undoUntilUtc: '2026-03-04T08:00:30Z' };
+    it('rejects a successful response with no receipt instead of claiming a day was repeated', async () => {
+        const pending = firstValueFrom(service.repeatDay(batch, 'repeat-empty'));
+        httpMock.expectOne(`${BASE_URL}/repeat-day`).flush(null);
+        await expect(pending).rejects.toThrow('Missing day repeat receipt');
+    });
     it('submits a single keyed batch and sends only the opaque receipt for undo', async () => {
         const start = 500;
         vi.spyOn(TestBed.inject(BrowserPerformanceService), 'now').mockReturnValueOnce(start);

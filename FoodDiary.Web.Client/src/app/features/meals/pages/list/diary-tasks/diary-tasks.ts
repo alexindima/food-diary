@@ -9,7 +9,6 @@ import { firstValueFrom } from 'rxjs';
 import { NavigationService } from '../../../../../services/navigation.service';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { parseLocalDateInputValue } from '../../../../../shared/lib/local-date.utils';
-import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import type { ClientTask } from '../../../../../shared/models/dietologist.data';
 import type { Meal } from '../../../../../shared/models/meal.data';
 import type { ClientTaskId, RecommendationId } from '../../../../../shared/models/semantics/entity-id';
@@ -116,7 +115,7 @@ export class DiaryTasksComponent {
         }
         if (action.kind === 'create') {
             this.editorOpening.emit();
-            await this.navigation.navigateToMealAddAsync(normalizeMealType(task.mealType) ?? undefined, {
+            await this.navigation.navigateToMealAddAsync(action.type, {
                 day,
                 instant: profileMealInstant(day, this.zone()),
                 taskId: task.id,

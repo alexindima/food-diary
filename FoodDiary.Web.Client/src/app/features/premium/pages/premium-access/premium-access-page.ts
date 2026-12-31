@@ -315,9 +315,6 @@ export class PremiumAccessPageComponent {
     }
 
     private async openCheckoutProviderAsync(url: string, provider: BillingProvider, activationOwner: string | null): Promise<void> {
-        if (!this.isPageActive()) {
-            return;
-        }
         if (url.trim().length === 0) {
             this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT', this.retry);
             return;
@@ -531,9 +528,11 @@ export class PremiumAccessPageComponent {
             await this.handlePaddleTransactionCheckoutAsync(transactionId);
             return;
         }
-        const stars = this.availableProviders().find(provider => provider.toLowerCase() === 'telegramstars');
-        if (stars !== undefined) {
-            await this.openSessionAsync('monthly', stars);
+        for (const provider of this.availableProviders()) {
+            if (provider.toLowerCase() === 'telegramstars') {
+                await this.openSessionAsync('monthly', provider);
+                return;
+            }
         }
     }
 

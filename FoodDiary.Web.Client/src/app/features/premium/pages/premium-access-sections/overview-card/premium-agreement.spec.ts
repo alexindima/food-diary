@@ -53,6 +53,27 @@ function renderDetails(account: BillingOverview): HTMLElement {
 }
 
 describe('Premium billing details', () => {
+    it.each([
+        { accessState: 'manual', reason: 'MANUAL' },
+        { accessState: 'free', reason: 'UNAVAILABLE' },
+    ] as const)('explains $accessState access without presenting a recurring charge', ({ accessState, reason }) => {
+        const view = renderDetails({
+            ...trial,
+            isPremium: accessState === 'manual',
+            accessState,
+            subscriptionProvider: null,
+            subscriptionStatus: null,
+            checkoutBlockReason: null,
+            plan: null,
+            renewalEnabled: false,
+            manageBillingAvailable: false,
+            cancellationAvailable: false,
+            nextBillingAttemptUtc: null,
+        });
+        expect(view.querySelector('.explanation p')?.textContent).toContain(`PREMIUM_PAGE.DETAILS.${reason}`);
+        expect(view.textContent).not.toContain('PREMIUM_PAGE.OVERVIEW.NEXT_CHARGE');
+    });
+
     it('shows the provider, plan, renewal and charge date during an auto-renewing trial', () => {
         const text = renderDetails(trial).textContent;
         expect(text).toContain('Paddle');

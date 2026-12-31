@@ -165,6 +165,7 @@ describe('MealListFacade', () => {
     registerFavoriteMutationTests();
     registerFavoriteCountRaceTests();
     registerListFailureTests();
+    registerListRecoveryTests();
     registerListRaceTests();
     registerLateMutationTests();
     registerLateRepeatTests();
@@ -503,6 +504,27 @@ function registerListFailureTests(): void {
         expect(toastService.error).toHaveBeenCalledExactlyOnceWith('MEAL_LIST.ENTRY_CHANGED');
     });
 
+    it('keeps the favorites picker open for a serving conflict without a generic retry', () => {
+        const refresh = vi.fn();
+        const added = vi.fn();
+        mealService.repeat.mockReturnValue(
+            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Recipe.ServingConflict' } })),
+        );
+        facade
+            .repeatMeal(
+                createFavorite({ mealRevision: 'seen' }),
+                { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'DINNER' },
+                emptyMealFilters(),
+                refresh,
+            )
+            .subscribe(added);
+        expect(added).not.toHaveBeenCalled();
+        expect(refresh).not.toHaveBeenCalled();
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('NUTRITION_COMPLETENESS.SERVING_CHANGED');
+    });
+}
+
+function registerListRecoveryTests(): void {
     it('clears obsolete data on initial failure and recovers on retry', () => {
         facade.favoriteTotalCount.set(1);
         facade.daySummaries.set([{ date: '2026-05-05', totalCalories: 1, mealCount: 1 }]);
@@ -819,6 +841,23 @@ function registerDetailActionTests(): void {
 }
 
 function registerDetailFavoriteRefreshTests(): void {
+    it('ignores confirmation after another day became active while the dialog was open', async () => {
+        const result = new Subject<{ date: ReturnType<typeof utcInstant>; mealType: string }>();
+        vi.spyOn(TestBed.inject(FdUiDialogService), 'open').mockReturnValue({
+            afterClosed: () => result,
+            close: vi.fn(),
+        } as unknown as ReturnType<FdUiDialogService['open']>);
+        const filters = emptyMealFilters({ diaryDate: '2026-05-05' });
+        facade.noteOverviewRequested(1, filters);
+        const pending = facade.openRepeatAsync(createMeal(), new Date('2026-05-05T08:00:00Z'), filters);
+        await vi.waitFor(() => {
+            expect(result.observed).toBe(true);
+        });
+        facade.noteOverviewRequested(1, emptyMealFilters({ diaryDate: '2026-05-06' }));
+        result.next({ date: utcInstant('2026-05-05T10:00:00Z'), mealType: 'DINNER' });
+        await expect(pending).resolves.toBe(false);
+        expect(mealService.repeat).not.toHaveBeenCalled();
+    });
     it('refreshes the star as well as the count after cancelling a repeat from details', async () => {
         const dialogs = TestBed.inject(FdUiDialogService);
         vi.spyOn(dialogs, 'open')

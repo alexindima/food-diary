@@ -1969,19 +1969,34 @@
       "capabilities": [
         "entity:Meal",
         "entity:User",
+        "entity:UserGoalRevision",
         "entity:UserNutritionProfile",
+        "entity:UserPreferences",
         "entity:WeightEntry"
       ],
-      "reason": "Relationship-authorized attention metrics read calorie targets from the Users-owned nutrition state and join Meals and BodyMetrics. Scalar projections only; no foreign writes."
+      "reason": "Permission-scoped attention metrics use the client's time zone and historical calorie targets to group meal and weight projections by local day."
+    },
+    "FoodDiary.ReadModel.Composition/Dietologist/DietologistInvitationReadService.List.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:ClientTask",
+        "entity:DietologistInvitation",
+        "entity:Recommendation",
+        "entity:RecommendationComment",
+        "entity:User"
+      ],
+      "reason": "The active client page projects a priority task and latest client reply for the original accepted invitation in the same read-only statement."
     },
     "FoodDiary.ReadModel.Composition/Dietologist/DietologistInvitationReadService.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
+        "entity:ClientTask",
         "entity:DietologistInvitation",
         "entity:User",
-        "entity:UserNutritionProfile"
+        "entity:UserNutritionProfile",
+        "entity:UserPreferences"
       ],
-      "reason": "Read-only joined Dietologist DTOs project Users-owned nutrition state after ADR 0052. Existing predicates, ordering and limits remain; application owns authorization."
+      "reason": "Read-only invitation and client overview projections use the client's nutrition profile, time zone and task totals scoped to the active invitation."
     },
     "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs": {
       "module": "ReadModelComposition",
@@ -1989,19 +2004,22 @@
         "entity:ClientTask",
         "entity:DietologistInvitation",
         "entity:Meal",
-        "entity:User"
+        "entity:User",
+        "entity:UserPreferences"
       ],
-      "reason": "Read-only tasks with current sharing permissions, plus an owner-scoped meal date, type and photo presence check for completion."
+      "reason": "Read-only tasks use the client's time zone for diary dates and current sharing permissions for linked meals. Completion checks meal ownership, type and photo presence."
     },
     "FoodDiary.ReadModel.Composition/Dietologist/RecommendationReadService.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
         "entity:DietologistInvitation",
+        "entity:Meal",
         "entity:Recommendation",
         "entity:RecommendationComment",
-        "entity:User"
+        "entity:User",
+        "entity:UserPreferences"
       ],
-      "reason": "Read-only recommendation pages with original invitation status and bounded discussion summaries."
+      "reason": "Read-only recommendation pages include invitation status, discussion summaries and the client-local date of an owned meal subject to sharing permissions."
     },
     "FoodDiary.ReadModel.Composition/Dietologist/RecommendationCommentReadService.cs": {
       "module": "ReadModelComposition",

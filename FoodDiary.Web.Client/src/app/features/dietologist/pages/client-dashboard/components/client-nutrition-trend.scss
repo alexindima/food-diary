@@ -13,8 +13,8 @@
 
 .key {
     display: inline-block;
-    width: var(--fd-space-sm);
-    height: var(--fd-space-sm);
+    width: var(--fd-space-card-section-gap);
+    height: var(--fd-space-card-section-gap);
     background: var(--fd-color-primary-600);
     flex-shrink: 0;
     border-radius: var(--fd-radius-xs);

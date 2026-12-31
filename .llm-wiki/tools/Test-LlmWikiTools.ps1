@@ -997,12 +997,16 @@ $photoPreviewContract = @($frontendContract.components | Where-Object class -eq 
 Assert-Wiki ($photoPreviewContract.Count -eq 1) 'Frontend contract index did not discover AiPhotoPreviewComponent.'
 Assert-Wiki (@($photoPreviewContract[0].inputs.name) -contains 'annotations') 'Frontend contract index did not parse a signal input with a nested generic type.'
 Assert-Wiki (@($photoPreviewContract[0].inputs.name) -contains 'annotationsVisible') 'Frontend contract index did not parse an inferred signal input.'
-Assert-Wiki (@($photoPreviewContract[0].outputs.name) -contains 'annotationsToggled') 'Frontend contract index did not parse an inferred signal output.'
 Assert-Wiki ($photoPreviewContract[0].feature -eq 'shared') 'Frontend contract index misclassified a shared application component.'
-$photoPreviewConsumer = @($frontendContract.consumerEdges | Where-Object component -eq 'AiPhotoPreviewComponent' | Select-Object -First 1)
+$photoHeaderContract = $frontendContract.components | Where-Object class -eq 'AiPhotoResultHeaderComponent'
+$toggleOutput = @($photoHeaderContract.outputs | Where-Object name -eq 'annotationsToggled')
+Assert-Wiki ($toggleOutput.Count -eq 1 -and $toggleOutput[0].type -eq '') 'Frontend contract index did not parse the inferred annotationsToggled output of AiPhotoResultHeaderComponent.'
+$photoResultEdges = @($frontendContract.consumerEdges | Where-Object consumerPath -eq 'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html')
+$photoPreviewConsumer = @($photoResultEdges | Where-Object component -eq 'AiPhotoPreviewComponent')
 Assert-Wiki (@($photoPreviewConsumer[0].inputsUsed) -contains 'annotations') 'Frontend consumer graph omitted a nested-generic signal binding.'
-Assert-Wiki (@($photoPreviewConsumer[0].outputsHandled) -contains 'annotationsToggled') 'Frontend consumer graph omitted an inferred signal output binding.'
 Assert-Wiki ($photoPreviewConsumer[0].consumerFeature -eq 'shared') 'Frontend consumer graph misclassified a shared application consumer.'
+$photoHeaderConsumer = @($photoResultEdges | Where-Object component -eq 'AiPhotoResultHeaderComponent')
+Assert-Wiki ($photoHeaderConsumer.Count -eq 1 -and @($photoHeaderConsumer[0].outputsHandled) -contains 'annotationsToggled') 'Frontend consumer graph omitted annotationsToggled after a comparison in a quoted binding.'
 $frontendTrace = & (Join-Path $toolsRoot 'Find-LlmWikiFrontendTrace.ps1') -Query AiPhotoPreviewComponent -Format Json | ConvertFrom-Json
 Assert-Wiki ([bool]$frontendTrace.matched) 'Frontend trace did not resolve AiPhotoPreviewComponent.'
 Assert-Wiki (@($frontendTrace.traces[0].upstreamConsumers.name) -contains 'AiPhotoResultComponent') 'Frontend trace omitted the direct component consumer.'

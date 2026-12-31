@@ -205,8 +205,10 @@ public sealed class ProtocolCompactionTests {
         ModuleContractLink item = new("Meals", "MealItemProjectionReadModel", child, ["DiaryPdfGenerator.cs"], [],
             OwnerReferencePaths: [parent], OwnerReferenceCount: 1);
         ModuleContractLink indirect = item with {
-            Symbol = "MealNutrient", DeclarationPath = "Modules/Meals/Contracts/Models/MealNutrient.cs",
-            OwnerReferencePaths = [child], TestCount = 5,
+            Symbol = "MealNutrient",
+            DeclarationPath = "Modules/Meals/Contracts/Models/MealNutrient.cs",
+            OwnerReferencePaths = [child],
+            TestCount = 5,
         };
         ModuleContractScope contracts = new(Ready: true, [declaration, item, indirect], Truncated: true, 0, MatchingContracts: 3) {
             TruncationReasons = ["tests"],

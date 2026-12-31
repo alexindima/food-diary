@@ -4,7 +4,8 @@
     class="fd-root"
     [class.fd-root--no-sidebar]="!usesAuthenticatedShell()"
     [class.fd-root--impersonating]="usesAuthenticatedShell() && isImpersonating()"
-    [class.fd-root--sidebar-collapsed]="isSidebarCollapsed()"
+    [class.fd-root--desktop-collapsed]="desktopCollapsed()"
+    [class.fd-root--tablet-collapsed]="tabletCollapsed()"
     [class.fd-root--public-site]="usesPublicSiteChrome()"
     [class.fd-theme-scope]="usesPublicSiteChrome()"
 >

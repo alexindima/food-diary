@@ -60,7 +60,7 @@ internal sealed class RecommendationReadService(ICompositionReadContext context)
                                    .Take(1)
                                orderby reply.Id != advice.LastReadClientReplyId descending,
                                    reply.CreatedOnUtc descending, reply.Id descending
-                               select advice).Take(1);
+                               select advice).AsNoTracking().Take(1);
         }
 
         IQueryable<DietologistInvitation> eligible = context.DietologistInvitations.AsNoTracking()

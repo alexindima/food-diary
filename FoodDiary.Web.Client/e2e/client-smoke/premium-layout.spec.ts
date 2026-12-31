@@ -13,9 +13,9 @@ const layouts = [
     { width: 320, columns: 1 },
     { width: tabletStart - 1, columns: 2 },
     { width: tabletStart, columns: 2 },
-    // The navigation sidebar opens above 768px, reducing the available card width.
+    // Beyond the narrowest rail layout, two cards fit next to the collapsed navigation.
     { width: tabletStart + 1, columns: 1 },
-    { width: 820, columns: 1 },
+    { width: 820, columns: 2 },
     { width: 1024, columns: 2 },
     { width: 1440, columns: 2 },
 ];

@@ -43,6 +43,7 @@ public sealed partial class MigrationSafetyIntegrationTests {
 
         await migrator.MigrateAsync(migration);
         Dictionary<string, DietologistInvitationId?> bindings = await context.ClientTasks.AsNoTracking()
+            .Select(task => new { task.Title, task.InvitationId })
             .ToDictionaryAsync(task => task.Title, task => task.InvitationId, StringComparer.Ordinal);
         Assert.Null(bindings["unknown"]);
         Assert.Null(bindings["overlap"]);

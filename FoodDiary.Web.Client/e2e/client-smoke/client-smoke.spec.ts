@@ -22,6 +22,7 @@ import {
     createMealsOverview,
     createOwnedProduct,
     createOwnedRecipe,
+    createRecommendations,
     createTdeeInsight,
     createUser,
     createUserOverview,
@@ -126,8 +127,10 @@ test.describe('client auth smoke', () => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto('/mobile/login');
 
-        await expect(page.getByRole('heading', { name: 'Food Diary', level: 1 })).toBeVisible();
         const auth = page.locator('fd-auth');
+        await expect(auth).toHaveCount(1);
+        await expect(auth.getByText('Food Diary', { exact: true })).toBeVisible();
+        await expect(auth.getByRole('heading', { name: 'Sign in or create an account', level: 1, exact: true })).toBeVisible();
         await expect(auth.getByLabel('Email', { exact: true })).toBeVisible();
         await expect(auth.getByTestId('email-code-entry')).toBeVisible();
         await expect(auth.getByTestId('password-entry')).toBeVisible();
@@ -171,13 +174,18 @@ test.describe('client auth smoke', () => {
         });
 
         await page.goto('/reset-password?userId=e6785a80-61a4-5114-a8db-66feada82a8f&token=invalid-token');
-        await page.getByLabel('New password', { exact: true }).fill('reviewPass123');
-        await page.getByLabel('Confirm new password', { exact: true }).fill('reviewPass123');
-        await page.getByRole('button', { name: 'Save new password' }).click();
+        const form = page.getByRole('region', { name: 'New password', exact: true }).locator('form');
+        const password = form.getByLabel('New password', { exact: true });
+        const confirmation = form.getByLabel('Confirm new password', { exact: true });
+        const save = form.getByRole('button', { name: 'Save new password', exact: true });
+        await password.fill('reviewPass123');
+        await confirmation.fill('reviewPass123');
+        await save.click();
 
-        await expect(page.getByText("We couldn't reset the password. Please try again.")).toBeVisible();
-        await expect(page.getByLabel('New password', { exact: true })).toHaveValue('reviewPass123');
-        await expect(page.getByRole('button', { name: 'Save new password' })).toBeEnabled();
+        await expect(form.getByText("We couldn't reset the password. Please try again.")).toBeVisible();
+        await expect(password).toHaveValue('reviewPass123');
+        await expect(confirmation).toHaveValue('reviewPass123');
+        await expect(save).toBeEnabled();
     });
 
     test('renders and updates email verification pending state on mobile', async ({ page }) => {
@@ -1244,15 +1252,29 @@ test.describe('authenticated feature smoke', () => {
 
         await mockAuthenticatedClientApiAsync(page);
 
+        const recommendationId = 'bbc948ab-4f01-5f7b-bc57-ad66195674ef';
         const reads = observeReadRequests(page);
-        await page.goto('/recommendations?recommendationId=bbc948ab-4f01-5f7b-bc57-ad66195674ef');
+        const selected = page.getByRole('button', { name: /Add a protein source to breakfast/u });
+        const unread = selected.getByRole('img', { name: 'New' });
+        await page.route('**/api/v1/recommendations?**', async route => {
+            const url = new URL(route.request().url());
+            if (reads.length === 0 || url.searchParams.get('recommendationId') !== recommendationId) {
+                await route.fallback();
+                return;
+            }
+            await expect(unread).toBeVisible();
+            await route.fulfill(jsonFixture(fixtureContract, 'GET', url.pathname, createRecommendations(true)));
+        });
+        await page.goto(`/recommendations?recommendationId=${recommendationId}`);
 
         await expect(page).toHaveURL(/\/recommendations\?recommendationId=bbc948ab-4f01-5f7b-bc57-ad66195674ef$/);
-        await expect(page.getByRole('heading', { name: 'Recommendations' })).toBeVisible();
-        await expect(page.getByText('Add a protein source to breakfast.')).toBeVisible();
-        await expect(page.getByText('From Ada Lovelace')).toBeVisible();
-        await expect(page.getByRole('button', { name: /From Ada Lovelace.*Read/s })).toBeVisible();
-        expect(reads).toEqual(['PUT /api/v1/recommendations/bbc948ab-4f01-5f7b-bc57-ad66195674ef/read']);
+        await expect(page.getByRole('heading', { name: 'Discussion' })).toBeVisible();
+        const thread = page.locator('fd-recommendation-thread');
+        await expect(thread.getByText('Add a protein source to breakfast.')).toBeVisible();
+        await expect(thread.getByText('Ada Lovelace')).toBeVisible();
+        await expect(selected).toHaveAttribute('aria-current', 'true');
+        await expect(unread).toBeHidden();
+        expect(reads).toEqual([`PUT /api/v1/recommendations/${recommendationId}/read`]);
     });
 
     test('keeps meal collage thumbnails inside the media slot', async ({ page }) => {
@@ -1866,6 +1888,7 @@ test.describe('goals native plan input', () => {
         const { monday, writes, errors } = await openCyclingWeekdayAsync(page, baseURL);
         await monday.selectText();
         await monday.pressSequentially('-');
+        await expect(monday).toHaveAttribute('aria-invalid', 'true');
         const nativeDraft = await readCyclingWeekdayAsync(monday);
         await testInfo.attach('incomplete-weekday', { body: JSON.stringify(nativeDraft), contentType: 'application/json' });
         expect(nativeDraft).toEqual({ value: '', badInput: true, ariaInvalid: 'true' });

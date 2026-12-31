@@ -285,6 +285,74 @@ describe('Premium cancellation recovery', () => {
     });
 });
 
+describe('Cancellation during navigation and account changes', () => {
+    it('ignores the original action when the signed-in account has gone away', async () => {
+        const { fixture, action } = await setupAsync();
+        getUserId.mockReturnValue(null);
+        action.click();
+        await stabilizeAsync(fixture);
+        expect(document.querySelector('fd-premium-cancel-dialog')).toBeNull();
+        expect(cancel).not.toHaveBeenCalled();
+    });
+
+    it('dismisses management on navigation without starting cancellation', async () => {
+        const { fixture, action } = await setupAsync();
+        fixture.componentRef.setInput('management', true);
+        fixture.detectChanges();
+        action.click();
+        await stabilizeAsync(fixture);
+        const dialog = document.querySelector('fd-premium-manage-dialog');
+        expect(dialog).toBeInstanceOf(HTMLElement);
+        fixture.destroy();
+        await vi.waitFor(() => {
+            expect(dialog?.isConnected).toBe(false);
+        });
+        expect(cancel).not.toHaveBeenCalled();
+        expect(document.querySelector('fd-premium-cancel-dialog')).toBeNull();
+    });
+
+    it.each(['accepted', 'failed'] as const)('ignores a late %s cancellation after switching accounts', async result => {
+        const pending = new Subject<CancellationConfirmation>();
+        cancel.mockReturnValueOnce(pending);
+        const { fixture, action, changed } = await setupAsync();
+        const dialog = await openDialogAsync(action, fixture);
+        enterComment(dialog, 'Optional feedback');
+        findButton('CONFIRM', dialog).click();
+        await stabilizeAsync(fixture);
+        expect(pending.observed).toBe(true);
+        getUserId.mockReturnValue('other-owner');
+        if (result === 'accepted') {
+            pending.next(confirmed);
+        } else {
+            pending.error(new Error('Unavailable'));
+        }
+        await waitForAvailableActionAsync(action, fixture);
+        expect(changed).not.toHaveBeenCalled();
+        expect(refreshSession).not.toHaveBeenCalled();
+        expect(feedback).not.toHaveBeenCalled();
+        expect(readOverview).not.toHaveBeenCalled();
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    it('does not surface reconciliation failures after leaving the page', async () => {
+        const pending = new Subject<BillingOverview>();
+        cancel.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        readOverview.mockReturnValueOnce(pending);
+        const { fixture, action } = await setupAsync();
+        await waitForAvailableActionAsync(action, fixture);
+        const cancellation = fixture.componentInstance['cancelAsync']();
+        await stabilizeAsync(fixture);
+        findButton('CONFIRM', document.body).click();
+        await stabilizeAsync(fixture);
+        expect(pending.observed).toBe(true);
+        fixture.destroy();
+        expect(pending.observed).toBe(false);
+        await cancellation;
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+});
+
 describe('Premium cancellation ownership', () => {
     it('does not submit an old confirmation after an account change', async () => {
         const { fixture, action } = await setupAsync();

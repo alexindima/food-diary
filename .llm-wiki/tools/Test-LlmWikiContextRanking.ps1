@@ -158,7 +158,9 @@ $ownerCases = @(
     ); maxRank = 1 },
     @{ query = 'дашборд голодание карточка'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts'); maxRank = 2 },
     @{ query = 'Dashboard hydration card'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.ts'); maxRank = 1 },
-    @{ query = 'где шаблон страницы dashboard'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html'); maxRank = 2 },
+    # Consumer edges can point at the same path. Template requests need the source itself.
+    @{ query = 'где шаблон страницы dashboard'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html'); maxRank = 2; recordType = 'code' },
+    @{ query = 'where is the statistics page template'; paths = @('FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html'); maxRank = 2; recordType = 'code' },
     @{ query = 'landing preview tour template'; paths = @('FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.html'); maxRank = 1 },
     @{ query = 'dashboard meals ai input bar photo recognition'; paths = @('FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html'); maxRank = 1 },
     @{ query = 'панель ввода AI на главной распознать еду'; paths = @('FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html'); maxRank = 1 },
@@ -211,6 +213,13 @@ foreach ($case in $ownerCases) {
     foreach ($path in $case.paths) {
         if (@($readerResult.records | Where-Object { $_.path -ceq $path -and $_.rank -le $case.maxRank }).Count -ne 1) {
             throw "Query did not retrieve '$path' in its first $($case.maxRank) results: $($case.query)"
+        }
+        if ($case.recordType) {
+            foreach ($result in @($nodeResult, $readerResult)) {
+                if (@($result.records | Where-Object { $_.path -ceq $path -and $_.recordType -ceq $case.recordType }).Count -ne 1) {
+                    throw "Expected a $($case.recordType) record for '$path': $($case.query)"
+                }
+            }
         }
     }
 }

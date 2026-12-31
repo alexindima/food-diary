@@ -405,6 +405,22 @@ describe('Premium activation return ownership', () => {
 });
 
 describe('Premium rendered account and plan controls', () => {
+    it('refreshes access when returning to the tab and stops listening on navigation', async () => {
+        const readOverview = vi.fn<PremiumBillingService['getOverview']>().mockReturnValue(of(overview()));
+        const { harness, createCheckout } = await renderPremiumAsync(PREMIUM_ROUTE, readOverview);
+        expect(premiumRoot(harness).textContent).toContain('PREMIUM_PAGE.OVERVIEW.TRIAL_OFFER_TITLE');
+        readOverview.mockReturnValue(of(overview({ canStartPremiumTrial: false })));
+        document.dispatchEvent(new Event('visibilitychange'));
+        await redrawAsync(harness);
+        expect(readOverview).toHaveBeenCalledTimes(2);
+        expect(premiumRoot(harness).textContent).toContain('PREMIUM_PAGE.HERO.DISCOVER');
+        await harness.navigateByUrl(OTHER_ROUTE);
+        document.dispatchEvent(new Event('visibilitychange'));
+        await redrawAsync(harness);
+        expect(readOverview).toHaveBeenCalledTimes(2);
+        expect(createCheckout).not.toHaveBeenCalled();
+    });
+
     it('starts the Premium help tour again after the user completed it', async () => {
         const { harness, createCheckout } = await renderPremiumAsync(PREMIUM_ROUTE);
         const tour = TestBed.inject(FdTourService);

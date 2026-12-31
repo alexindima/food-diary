@@ -61,6 +61,14 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('EmailVerificationPendingComponent resend', () => {
+    it('returns signed-out visitors without a destination to login without sending a new message', () => {
+        authServiceMock.isAuthenticated.mockReturnValue(false);
+        createComponent('true');
+        expect(navigationServiceMock.navigateToAuthAsync).toHaveBeenCalledExactlyOnceWith('login', undefined);
+        expect(userServiceMock.getInfo).not.toHaveBeenCalled();
+        expect(authServiceMock.resendEmailVerification).not.toHaveBeenCalled();
+    });
+
     it.each([
         { autoResend: undefined, resends: 0 },
         { autoResend: 'true', resends: 1 },

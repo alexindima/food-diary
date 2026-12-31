@@ -22,7 +22,7 @@
 
 .fd-root {
     display: grid;
-    grid-template-columns: var(--fd-layout-shell-sidebar-width) 1fr;
+    grid-template-columns: var(--fd-layout-sidebar-width) 1fr;
     height: 100dvh;
     min-height: 100dvh;
     background: var(--fd-bg-page);
@@ -135,6 +135,21 @@ html.cdk-global-scrollblock .fd-root__sidebar {
     overflow-y: auto;
 }
 
+// Select the saved width during layout, before the breakpoint observer updates the sidebar controls.
+.fd-root--desktop-collapsed {
+    --fd-layout-sidebar-width: var(--fd-layout-shell-sidebar-collapsed-width);
+}
+
+@media #{variables.$media-sidebar-rail} {
+    .fd-root {
+        --fd-layout-sidebar-width: var(--fd-layout-shell-sidebar-width);
+    }
+
+    .fd-root--tablet-collapsed {
+        --fd-layout-sidebar-width: var(--fd-layout-shell-sidebar-collapsed-width);
+    }
+}
+
 .fd-root--no-sidebar {
     grid-template-columns: 1fr;
     --fd-layout-sidebar-width: 0;
@@ -151,11 +166,6 @@ html.cdk-global-scrollblock .fd-root__sidebar {
     color: var(--fd-color-text);
 }
 
-.fd-root--sidebar-collapsed {
-    grid-template-columns: var(--fd-layout-shell-sidebar-collapsed-width) 1fr;
-    --fd-layout-sidebar-width: var(--fd-layout-shell-sidebar-collapsed-width);
-}
-
 .fd-root:not(.fd-root--no-sidebar) .fd-root__main {
     grid-row: 1 / span 1;
     grid-column: 2 / span 1;
@@ -168,10 +178,6 @@ html.cdk-global-scrollblock .fd-root__sidebar {
         min-height: 100dvh;
         --fd-layout-sidebar-width: 0;
         overflow: visible;
-    }
-
-    .fd-root--sidebar-collapsed {
-        --fd-layout-sidebar-width: 0;
     }
 
     .fd-root__sidebar {

@@ -91,8 +91,12 @@ export class AuthEmailCodeFormComponent {
     protected readonly retryAvailable = signal(false);
     protected readonly remaining = signal(0);
     protected readonly address = computed(() => this.values().email.trim());
+    private readonly resumableChallenge = computed(() => {
+        const challenge = this.challenge();
+        return challenge?.address === this.address().toLowerCase() ? challenge : null;
+    });
     // eslint-disable-next-line local/prefer-protected-template-members -- The password step labels its code action using the pending challenge.
-    public readonly resume = computed(() => this.challenge()?.address === this.address().toLowerCase());
+    public readonly resume = computed(() => this.resumableChallenge() !== null);
     private readonly submitFormAsync = async (): Promise<void> => {
         // The code step verifies edits directly. Enter must not repeat an attempt.
         if (this.busy() || this.sent()) {
@@ -106,8 +110,9 @@ export class AuthEmailCodeFormComponent {
         }
         this.clearError();
         this.checkExpiry();
-        if (this.resume()) {
-            this.showCode();
+        const challenge = this.resumableChallenge();
+        if (challenge !== null) {
+            this.showCode(challenge.expiresAt);
         } else {
             await this.sendAsync();
         }
@@ -214,8 +219,9 @@ export class AuthEmailCodeFormComponent {
             return;
         }
         this.checkExpiry();
-        if (this.sent() && this.resume() && this.address() === address) {
-            this.showCode();
+        const challenge = this.resumableChallenge();
+        if (challenge !== null && this.sent() && this.address() === address) {
+            this.showCode(challenge.expiresAt);
             return;
         }
         this.editAddress(address);
@@ -265,7 +271,7 @@ export class AuthEmailCodeFormComponent {
             timer: this.browser,
             document: this.document,
         });
-        this.showCode();
+        this.showCode(challenge.expiresAt);
     }
 
     private checkExpiry(): void {
@@ -300,16 +306,13 @@ export class AuthEmailCodeFormComponent {
         }
     }
 
-    private showCode(): void {
-        const challenge = this.challenge();
-        if (challenge !== null) {
-            this.pending.save({
-                address: this.address(),
-                sentAt: challenge.expiresAt - EMAIL_CODE_LIFETIME_MS,
-                existingAccountOnly: this.existingOnly(),
-                linking: this.linking(),
-            });
-        }
+    private showCode(expiresAt: number): void {
+        this.pending.save({
+            address: this.address(),
+            sentAt: expiresAt - EMAIL_CODE_LIFETIME_MS,
+            existingAccountOnly: this.existingOnly(),
+            linking: this.linking(),
+        });
         this.retryAvailable.set(false);
         this.fields.code().reset('');
         this.sent.set(true);

@@ -54,7 +54,7 @@
         @if (vm.isLoading()) {
             <fd-page-skeleton class="overview-loader"
                 ><fd-ui-card data-skeleton="overview">
-                    <div class="overview-placeholder fd-stack fd-gap-card-section">
+                    <div class="overview-placeholder fd-stack fd-gap-card-section" [class.past]="vm.isSelectedWeekPast()">
                         <fd-skeleton width="26%" />
                         <fd-skeleton width="52%" height="var(--fd-size-control-sm)" />
                         <fd-skeleton width="48%" />

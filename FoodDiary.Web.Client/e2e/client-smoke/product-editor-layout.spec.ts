@@ -46,7 +46,7 @@ async function openEditorAsync(page: Page, product: typeof yogurt | typeof used)
 
 async function checkLayoutAsync(page: Page, width: number): Promise<void> {
     await page.setViewportSize({ width, height });
-    const beside = width === phoneEnd || width === tabletStart || width >= wideTablet;
+    const beside = width === phoneEnd || width === tabletStart || width >= tablet;
     const grid = page.locator('.product-manage__grid');
     await expect
         .poll(
@@ -127,7 +127,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
                     const header = page.locator('.product-manage__header');
                     await expect(header.getByRole('button', { name: 'Сканировать штрихкод' })).toBeVisible();
                     await expect(header.getByRole('button', { name: 'С этикетки' })).toBeVisible();
-                    await expect(header.locator('.product-manage__tool-label').first()).toBeVisible({ visible: width === desktop });
+                    await expect(header.locator('.product-manage__tool-label').first()).toBeVisible({ visible: width >= wideTablet });
                 }
             }
         });

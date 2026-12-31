@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2545,
-      "decisionPoints": 977,
+      "nonBlankLines": 2550,
+      "decisionPoints": 986,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1516.4
+      "structuralRiskScore": 1530
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -56,11 +56,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "nonBlankLines": 1729,
-      "decisionPoints": 249,
+      "nonBlankLines": 1733,
+      "decisionPoints": 247,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 408.08
+      "structuralRiskScore": 405.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
@@ -96,11 +96,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "nonBlankLines": 835,
+      "nonBlankLines": 834,
       "decisionPoints": 210,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 331.7
+      "structuralRiskScore": 331.68
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
@@ -866,11 +866,11 @@
     },
     {
       "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
-      "nonBlankLines": 313,
+      "nonBlankLines": 316,
       "decisionPoints": 45,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 75.76
+      "structuralRiskScore": 75.82
     },
     {
       "path": ".llm-wiki/tools/Build-LlmWikiFrontendIndex.ps1",
@@ -3266,11 +3266,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2545,
-      "decisionPoints": 977,
+      "nonBlankLines": 2550,
+      "decisionPoints": 986,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1516.4
+      "structuralRiskScore": 1530
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -5002,11 +5002,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
-      "nonBlankLines": 132,
+      "nonBlankLines": 135,
       "decisionPoints": 31,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 49.14
+      "structuralRiskScore": 49.2
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
@@ -5402,11 +5402,11 @@
     },
     {
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "nonBlankLines": 53,
+      "nonBlankLines": 61,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.06
+      "structuralRiskScore": 1.22
     },
     {
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/CheckpointTelegramOperationHttpRequest.cs",
@@ -6514,11 +6514,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/client-api-fixtures.ts",
-      "nonBlankLines": 642,
+      "nonBlankLines": 663,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.34
+      "structuralRiskScore": 23.76
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/dialog-assertions.ts",
@@ -12786,11 +12786,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
-      "nonBlankLines": 311,
-      "decisionPoints": 36,
+      "nonBlankLines": 314,
+      "decisionPoints": 35,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 60.22
+      "structuralRiskScore": 58.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-legal-links/auth-legal-links.ts",
@@ -14339,10 +14339,10 @@
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-lib/client-clock.ts",
       "nonBlankLines": 23,
-      "decisionPoints": 3,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.96
+      "structuralRiskScore": 6.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-lib/client-dashboard-development.ts",
@@ -14394,11 +14394,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-lib/client-nutrition-comparison.ts",
-      "nonBlankLines": 133,
-      "decisionPoints": 22,
+      "nonBlankLines": 134,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 35.66
+      "structuralRiskScore": 32.68
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-lib/client-nutrition-days.ts",
@@ -14442,11 +14442,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "nonBlankLines": 1729,
-      "decisionPoints": 249,
+      "nonBlankLines": 1733,
+      "decisionPoints": 247,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 408.08
+      "structuralRiskScore": 405.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-access-summary.ts",
@@ -14515,10 +14515,10 @@
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.ts",
       "nonBlankLines": 108,
-      "decisionPoints": 15,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.66
+      "structuralRiskScore": 23.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.ts",
@@ -16722,19 +16722,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/list/diary-task-action.ts",
-      "nonBlankLines": 70,
+      "nonBlankLines": 71,
       "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.9
+      "structuralRiskScore": 17.92
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/list/diary-tasks.facade.ts",
       "nonBlankLines": 85,
-      "decisionPoints": 10,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.7
+      "structuralRiskScore": 15.2
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list-filter-chips.ts",
@@ -16946,11 +16946,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-tasks.ts",
-      "nonBlankLines": 175,
-      "decisionPoints": 33,
+      "nonBlankLines": 174,
+      "decisionPoints": 32,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 53
+      "structuralRiskScore": 51.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-week.ts",
@@ -17498,11 +17498,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "nonBlankLines": 835,
+      "nonBlankLines": 834,
       "decisionPoints": 210,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 331.7
+      "structuralRiskScore": 331.68
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-tour.ts",
@@ -20242,19 +20242,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-view.ts",
-      "nonBlankLines": 41,
-      "decisionPoints": 7,
+      "nonBlankLines": 43,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.32
+      "structuralRiskScore": 9.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations-plan.facade.ts",
-      "nonBlankLines": 277,
-      "decisionPoints": 64,
+      "nonBlankLines": 278,
+      "decisionPoints": 63,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 101.54
+      "structuralRiskScore": 100.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations.facade.ts",
@@ -34218,11 +34218,11 @@
     },
     {
       "path": "Modules/Billing/Application/Queries/GetBillingOverview/GetBillingOverviewQueryHandler.cs",
-      "nonBlankLines": 142,
+      "nonBlankLines": 144,
       "decisionPoints": 38,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 61.84
+      "structuralRiskScore": 61.88
     },
     {
       "path": "Modules/Billing/Application/Queries/GetUserPremiumForSupport/GetUserPremiumForSupportQueryHandler.cs",
@@ -40058,19 +40058,19 @@
     },
     {
       "path": "Modules/Dietologist/Presentation/Controllers/DietologistClientTasksController.cs",
-      "nonBlankLines": 50,
+      "nonBlankLines": 49,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6
+      "structuralRiskScore": 5.98
     },
     {
       "path": "Modules/Dietologist/Presentation/Controllers/DietologistClientsController.cs",
-      "nonBlankLines": 82,
+      "nonBlankLines": 79,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.64
+      "structuralRiskScore": 9.58
     },
     {
       "path": "Modules/Dietologist/Presentation/Controllers/DietologistController.cs",
@@ -40098,11 +40098,11 @@
     },
     {
       "path": "Modules/Dietologist/Presentation/Controllers/RecommendationsController.cs",
-      "nonBlankLines": 55,
+      "nonBlankLines": 54,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.1
+      "structuralRiskScore": 6.08
     },
     {
       "path": "Modules/Dietologist/Presentation/DietologistRequestLimits.cs",

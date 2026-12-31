@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "summary": {
     "components": 786,
-    "componentsWithoutDirectSpecs": 331,
+    "componentsWithoutDirectSpecs": 329,
     "inputs": 2740,
     "outputs": 926,
     "apiCalls": 390,
@@ -7317,7 +7317,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.spec.ts"
     },
     {
       "class": "ClientTaskRowsComponent",
@@ -23905,7 +23905,7 @@
           "type": "ClientTask"
         }
       ],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-list.spec.ts"
     },
     {
       "class": "ConfirmDeleteDialogComponent",
@@ -42069,11 +42069,15 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
       "occurrences": 1,
       "inputsUsed": [
+        "annotationsVisible",
         "hasAnnotations",
         "photo",
         "titleKey"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "annotationsToggled",
+        "dismissed"
+      ]
     },
     {
       "component": "AiPhotoResultRowsComponent",
@@ -44955,6 +44959,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/meal-card/meal-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "actionAriaLabel",
+        "actionIcon",
         "backgroundKey",
         "calories",
         "collageImages",
@@ -44972,11 +44978,17 @@
         "ownershipIcon",
         "previewable",
         "quality",
+        "showAction",
         "showFavorite",
         "title",
         "titleMuted"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "action",
+        "favoriteToggle",
+        "open",
+        "preview"
+      ]
     },
     {
       "component": "EntityCardComponent",
@@ -45025,11 +45037,14 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/recipe-card/recipe-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "actionAriaLabel",
+        "actionLabel",
         "backgroundKey",
         "calories",
         "caloriesUnitKey",
         "catalogLayout",
         "comment",
+        "compactAction",
         "description",
         "favoriteAriaLabel",
         "favoriteLoading",
@@ -45042,10 +45057,16 @@
         "ownershipIcon",
         "previewable",
         "quality",
+        "showAction",
         "showFavorite",
         "title"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "action",
+        "favoriteToggle",
+        "open",
+        "preview"
+      ]
     },
     {
       "component": "EntityCardThumbComponent",
@@ -47928,6 +47949,7 @@
       "inputsUsed": [
         "appearance",
         "disabled",
+        "disabledReason",
         "fill",
         "fullWidth",
         "loading",
@@ -49917,6 +49939,7 @@
       "inputsUsed": [
         "ariaLabel",
         "disabled",
+        "disabledReason",
         "fill",
         "icon",
         "size",
@@ -51628,6 +51651,7 @@
         "fill",
         "icon",
         "iconSize",
+        "loading",
         "size",
         "type"
       ],
@@ -51675,6 +51699,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "disabled",
+        "disabledReason",
         "loading",
         "type",
         "variant"
@@ -52596,6 +52621,7 @@
       "occurrences": 3,
       "inputsUsed": [
         "appearance",
+        "ariaExpanded",
         "ariaLabel",
         "ariaPressed",
         "fill",
@@ -62501,8 +62527,11 @@
       "occurrences": 1,
       "inputsUsed": [
         "autocomplete",
+        "error",
         "floatLabel",
+        "label",
         "maximumLength",
+        "placeholder",
         "prefixIcon",
         "prefixIconColor",
         "selectOnFocus"
@@ -62583,13 +62612,21 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-search.html",
       "occurrences": 1,
       "inputsUsed": [
+        "ariaLabel",
         "autocomplete",
         "floatLabel",
         "inputMode",
+        "maxLength",
+        "placeholder",
         "prefixIcon",
-        "suffixButtonIcon"
+        "suffixButtonAriaLabel",
+        "suffixButtonIcon",
+        "value"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "suffixButtonClicked",
+        "valueChange"
+      ]
     },
     {
       "component": "FdUiInputComponent",
@@ -63247,6 +63284,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
       "occurrences": 4,
       "inputsUsed": [
+        "ariaLabel",
         "enterKeyHint",
         "error",
         "floatLabel",
@@ -68176,9 +68214,27 @@
       "occurrences": 1,
       "inputsUsed": [
         "acceptedTypes",
-        "errorDisplay"
+        "appearance",
+        "cropEnabled",
+        "deleteOnClear",
+        "description",
+        "disabled",
+        "dropText",
+        "errorDisplay",
+        "fileSelectionLocked",
+        "keepPrivate",
+        "label",
+        "maxFiles",
+        "multiple",
+        "resizeMaxDimension",
+        "selectText",
+        "showRecommendation"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "batchUploading",
+        "imagesAdded",
+        "uploadErrorChange"
+      ]
     },
     {
       "component": "ImageUploadFieldComponent",
@@ -68796,9 +68852,15 @@
       "inputsUsed": [
         "arrayError",
         "hasExternalItems",
-        "items"
+        "items",
+        "renderVersion"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "amountChange",
+        "editItem",
+        "openItemSelect",
+        "removeItemEvent"
+      ]
     },
     {
       "component": "MealItemsSectionComponent",
@@ -71629,7 +71691,15 @@
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "baseUnitKey",
+        "calories",
+        "macroSummaryBlocks",
+        "product",
+        "productTypeKey",
+        "qualityGrade",
+        "qualityScore"
+      ],
       "outputsHandled": []
     },
     {
@@ -72766,11 +72836,28 @@
       "occurrences": 1,
       "inputsUsed": [
         "busy",
+        "canMoveDown",
         "choices",
+        "dragDisabled",
+        "focusActions",
+        "focusDescription",
+        "isExpanded",
         "optional",
-        "step"
+        "step",
+        "stepIndex"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "assign",
+        "fieldBlur",
+        "focusHandled",
+        "moveStep",
+        "photosUploading",
+        "removeStep",
+        "stepDescriptionChange",
+        "stepPhotosChange",
+        "stepTitleChange",
+        "toggleExpanded"
+      ]
     },
     {
       "component": "RecipeStepsListComponent",
@@ -73017,7 +73104,16 @@
         "renameRequestedListId",
         "selectedListId"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "clearListById",
+        "clearPurchased",
+        "createList",
+        "deleteListById",
+        "listSelected",
+        "mergeDuplicates",
+        "renameListById",
+        "renameRequestHandled"
+      ]
     },
     {
       "component": "ShoppingListSkeletonComponent",

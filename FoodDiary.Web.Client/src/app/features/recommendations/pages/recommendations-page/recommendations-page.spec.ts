@@ -1,5 +1,9 @@
+import { Location } from '@angular/common';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
+import { FdTourService } from 'fd-tour';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,7 +14,9 @@ import type { ClientTask, DietologistRecommendation } from '../../../../shared/m
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../../dietologist/contracts/relationship-actions';
+import { PlanHeroComponent } from '../../components/plan-hero/plan-hero';
 import { RecommendationDraftsFacade } from '../../lib/recommendation-drafts.facade';
+import { PLAN_PAGE_SIZE } from '../../lib/recommendation-page-size';
 import { RecommendationPages } from '../../lib/recommendation-pages';
 import { adviceTitle, isOverdue, taskDay, weekWindow } from '../../lib/recommendation-view';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
@@ -49,7 +55,10 @@ class PlanApiStub {
     public readonly markAsRead = vi.fn(() => of(undefined));
     public readonly changeTaskStatus = vi.fn(() => of(task));
 }
-function setup(status: string | null = 'Accepted'): {
+function setup(
+    status: string | null = 'Accepted',
+    profileZone?: string,
+): {
     api: PlanApiStub;
     fixture: ComponentFixture<RecommendationsPageComponent>;
     plan: RecommendationsPlanFacade;
@@ -61,7 +70,7 @@ function setup(status: string | null = 'Accepted'): {
             provideRouter([]),
             provideTranslateTesting(),
             RecommendationDraftsFacade,
-            { provide: UserService, useValue: { user: vi.fn(() => null) } },
+            { provide: UserService, useValue: { user: vi.fn(() => (profileZone === undefined ? null : { timeZoneId: profileZone })) } },
             { provide: AuthService, useValue: { getUserId: vi.fn(() => task.clientUserId) } },
             { provide: RecommendationsFacade, useValue: api },
             {
@@ -238,5 +247,221 @@ describe('Plan calendar', () => {
         expect(isOverdue({ ...task, dueAtUtc: null }, after)).toBe(false);
         expect(isOverdue({ ...task, canChangeStatus: false }, after)).toBe(false);
         expect(isOverdue({ ...task, status: 'Completed' }, after)).toBe(false);
+    });
+});
+
+const sent = {
+    id: entityId<'recommendation-comment'>('sent'),
+    recommendationId: advice.id,
+    authorUserId: task.clientUserId,
+    authorFirstName: null,
+    authorLastName: null,
+    authorEmail: null,
+    text: 'Question',
+    createdAtUtc: advice.createdAtUtc,
+};
+
+describe('Recommendation notifications and page continuity', () => {
+    it('does not overwrite a newer reply when overlapping acknowledgements complete out of order', async () => {
+        const { api, fixture, plan } = setup();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const first = new Subject<undefined>();
+        const second = new Subject<undefined>();
+        api.markAsRead.mockReturnValueOnce(first).mockReturnValueOnce(second);
+        plan.advice.acknowledge(advice, null);
+        plan.advice.acknowledge(advice, sent.id);
+        const updated = { ...advice, lastCommentId: sent.id, lastCommentText: sent.text, lastCommentAuthorUserId: sent.authorUserId };
+        api.advicePage.mockReturnValue(of([updated]));
+        plan.replied(sent);
+        fixture.detectChanges();
+        api.advicePage.mockReturnValueOnce(of([advice]));
+        first.next(undefined);
+        first.complete();
+        expect(plan.advice.rows()[0]?.lastCommentId).toBe(sent.id);
+        api.advicePage.mockReturnValueOnce(of([advice]));
+        second.next(undefined);
+        second.complete();
+        expect(plan.advice.rows()[0]?.lastCommentText).toBe(sent.text);
+    });
+    it('keeps unread status after a failed acknowledgement', async () => {
+        const { api, fixture, plan } = setup();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        api.markAsRead.mockReturnValueOnce(throwError(() => new Error('offline')));
+        plan.advice.acknowledge(advice, null);
+        expect(error).toHaveBeenCalledWith('RECOMMENDATIONS.MARK_READ_ERROR');
+        expect(plan.advice.unread()).toBe(1);
+    });
+    it('keeps the continuation across a full head refresh but resets it after a short one', async () => {
+        const { api, fixture, plan } = setup();
+        const page = (pageNumber: number): DietologistRecommendation[] =>
+            Array.from({ length: PLAN_PAGE_SIZE }, (_, i) => ({ ...advice, id: entityId<'recommendation'>(`page-${pageNumber}-${i}`) }));
+        api.advicePage.mockReturnValueOnce(of(page(1))).mockReturnValueOnce(of(page(2)));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        plan.advice.next();
+        const continuation = 3;
+        api.advicePage.mockReturnValueOnce(of(page(1))).mockReturnValueOnce(of(page(continuation)));
+        plan.replied(sent);
+        expect(plan.advice.rows()).toHaveLength(2 * PLAN_PAGE_SIZE);
+        plan.advice.next();
+        expect(api.advicePage).toHaveBeenLastCalledWith(continuation, { archived: false });
+        api.advicePage.mockReturnValueOnce(of([advice]));
+        plan.replied(sent);
+        expect(plan.advice.rows()).toEqual([advice]);
+        expect(plan.advice.more()).toBe(false);
+    });
+    it('keeps the archive unchanged on a delayed reply and shows its empty state', async () => {
+        const { api, fixture, plan } = setup();
+        api.taskPage.mockReturnValue(of([]));
+        await TestBed.inject(Router).navigate([], { queryParams: { archive: '1' } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const calls = api.advicePage.mock.calls.length;
+        plan.replied(sent);
+        expect(api.advicePage).toHaveBeenCalledTimes(calls);
+        expect(plan.advice.rows()).toEqual([advice]);
+        expect((fixture.nativeElement as HTMLElement).querySelector('fd-task-rows')).toBeInstanceOf(HTMLElement);
+    });
+    it('keeps the scheduled day independent of an absent deadline and clips only long titles', () => {
+        expect(taskDay({ ...task, dueAtUtc: null }, 'UTC')).toBeNull();
+        expect(adviceTitle({ ...advice, text: '  First line\nSecond line' })).toBe('First line');
+        const clippedLength = 83;
+        const fullLength = 100;
+        expect(adviceTitle({ ...advice, text: 'M'.repeat(fullLength) })).toBe(`${'M'.repeat(clippedLength)}…`);
+    });
+});
+
+describe('Plan routing and actions', () => {
+    it('opens the archive and returns through its parent history entry', () => {
+        const { plan, fixture } = setup();
+        const router = TestBed.inject(Router);
+        const location = TestBed.inject(Location);
+        const back = vi.spyOn(location, 'back').mockImplementation(() => undefined);
+        const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+        plan.open(null, null, true);
+        expect(navigate).toHaveBeenCalledWith(expect.anything(), { state: { recommendationsParent: router.url } });
+        vi.spyOn(location, 'getState').mockReturnValue({ recommendationsParent: router.url });
+        plan.open();
+        fixture.componentInstance['back']();
+        expect(back).toHaveBeenCalledTimes(2);
+    });
+    it.each([true, false])('falls back to the correct list without history (archive detail=%s)', async detail => {
+        const { plan } = setup();
+        const router = TestBed.inject(Router);
+        await router.navigate([], { queryParams: { archive: '1', taskId: detail ? task.id : null } });
+        vi.spyOn(TestBed.inject(Location), 'getState').mockReturnValue({});
+        const go = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        plan.back();
+        expect(go).toHaveBeenCalledWith(
+            [],
+            expect.objectContaining({ queryParams: { recommendationId: null, taskId: null, archive: detail ? '1' : null } }),
+        );
+    });
+    it('falls back to UTC and reissues the nearest task request when retrying', async () => {
+        const { plan, fixture, api } = setup('Accepted', 'Bad/Zone');
+        expect(plan.zone()).toBe('UTC');
+        expect(plan.selectedTitle()).toBe('');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        api.taskPage.mockClear();
+        plan.retry();
+        await fixture.whenStable();
+        expect(api.taskPage).toHaveBeenCalledWith(1, expect.objectContaining({ openOnly: true }), 1);
+        const tour = vi.spyOn(TestBed.inject(FdTourService), 'start').mockReturnValue(true);
+        fixture.componentInstance['startTour']();
+        expect(tour).toHaveBeenCalledWith(expect.anything(), { force: true });
+    });
+    it('presents a missing task as unavailable even with a valid nearest task', async () => {
+        const { plan, fixture, api } = setup();
+        api.taskPage.mockImplementation((_page, filter) => of(filter.taskId === undefined ? [task] : []));
+        await TestBed.inject(Router).navigate([], { queryParams: { taskId: 'removed' } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(plan.detail.value()).toBeNull();
+    });
+});
+
+describe('Calendar and linked task refresh', () => {
+    it('changes the weekly window from a day and sorts tasks with and without deadlines', async () => {
+        const { plan, fixture, api } = setup();
+        const router = TestBed.inject(Router);
+        const untimed: ClientTask = {
+            ...task,
+            id: entityId<'client-task'>('untimed'),
+            mealDate: '2026-05-01',
+            dueAtUtc: null,
+            title: 'Any time',
+        };
+        const later = { ...task, id: entityId<'client-task'>('later'), dueAtUtc: utcInstant('2026-05-01T17:00:00Z') };
+        api.getMyTasks.mockReturnValue(
+            of([task, untimed, { ...untimed, id: entityId<'client-task'>('extra'), title: 'Another task' }, later]),
+        );
+        api.taskPage.mockReturnValue(of([untimed]));
+        await router.navigate([], { queryParams: { day: '2026-05-01' } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const host = fixture.nativeElement as HTMLElement;
+        const toggle = Array.from(host.querySelectorAll('fd-task-week button')).find(button =>
+            button.textContent.includes('RECOMMENDATIONS.PLAN.WEEK'),
+        );
+        if (!(toggle instanceof HTMLButtonElement)) {
+            throw new Error('Missing week switch');
+        }
+        toggle.click();
+        await fixture.whenStable();
+        expect(plan.day()).toBeNull();
+        expect(router.url).toContain('week=2026-04-27');
+        const text = host.querySelector('fd-task-week')?.textContent ?? '';
+        expect(text).toContain(untimed.title);
+        expect(text.indexOf(untimed.title)).toBeLessThan(text.indexOf(task.title));
+    });
+    it('recovers linked task rows even when the old task had no recommendation id', async () => {
+        const { plan, fixture, api } = setup();
+        api.advicePage.mockReturnValue(of([]));
+        await TestBed.inject(Router).navigate([], { queryParams: { recommendationId: advice.id } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(plan.linked.rows()).toEqual([task]);
+        api.changeTaskStatus.mockReturnValue(throwError(() => new Error('conflict')));
+        api.taskPage.mockReturnValue(of([]));
+        plan.toggle(task);
+        expect(plan.linked.rows()).toEqual([]);
+    });
+});
+
+describe('Task description sizing', () => {
+    it.each([true, false])('remeasures after rendering and cleans up (observer support=%s)', async supported => {
+        const observe = vi.fn();
+        const disconnect = vi.fn();
+        class Observer {
+            public observe = observe;
+            public disconnect = disconnect;
+        }
+        vi.stubGlobal('ResizeObserver', supported ? Observer : undefined);
+        try {
+            const { fixture, api, plan } = setup();
+            const long = { ...task, details: 'A long description of the meal.' };
+            api.taskPage.mockReturnValue(of([long]));
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            const hero = fixture.debugElement.query(By.directive(PlanHeroComponent)).componentInstance as PlanHeroComponent;
+            const description = (fixture.nativeElement as HTMLElement).querySelector('fd-plan-hero p');
+            expect(description?.textContent).toBe(long.details);
+            if (supported) {
+                expect(observe).toHaveBeenCalledWith(description);
+            }
+            plan.nearest.set(null);
+            fixture.detectChanges();
+            expect(hero['doctor']()).toBe('');
+            if (supported) {
+                expect(disconnect).toHaveBeenCalled();
+            }
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });

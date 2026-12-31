@@ -4,7 +4,7 @@
     "domainTypes": 341,
     "entities": 121,
     "valueObjects": 147,
-    "invariants": 921,
+    "invariants": 924,
     "persistenceMappings": 117,
     "indexes": 222,
     "relationships": 51
@@ -827,7 +827,7 @@
       "name": "Recommendation",
       "role": "entity",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 8
+      "line": 9
     },
     {
       "area": "FoodDiary",
@@ -3809,37 +3809,44 @@
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Only an open task can be cancelled.\")",
+      "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
+      "line": 101
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A cancelled task cannot be changed by the client.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 115
+      "line": 118
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Task title is required.\", paramName)",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 144
+      "line": 147
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 149
+      "line": 152
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 160
+      "line": 163
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 166
+      "line": 169
     },
     {
       "area": "FoodDiary",
@@ -3907,23 +3914,37 @@
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"A meal link requires a meal and a relationship.\", nameof(linkedMealId))",
+      "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
+      "line": 34
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"A client reply is required.\", nameof(replyId))",
+      "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
+      "line": 68
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Recommendation text is required.\", nameof(value))",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 60
+      "line": 80
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Recommendation text must be at most {TextMaxLength} characters.\")",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 65
+      "line": 85
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", paramName)",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 71
+      "line": 91
     },
     {
       "area": "FoodDiary",

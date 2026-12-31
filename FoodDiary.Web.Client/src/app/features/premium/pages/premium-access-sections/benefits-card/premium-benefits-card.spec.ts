@@ -53,6 +53,18 @@ function renderBenefits(accessActive = false, weeklyAnalysisAvailable = true): R
 }
 
 describe('Premium benefits', () => {
+    it('forwards a confirmed trial choice while the account is still eligible', () => {
+        const { fixture, result, card, navigate } = renderBenefits();
+        const trial = vi.fn();
+        fixture.componentInstance.trial.subscribe(trial);
+        const preview = card.querySelector<HTMLButtonElement>('.entry button');
+        expect(preview).toBeInstanceOf(HTMLButtonElement);
+        preview?.click();
+        result.next('trial');
+        expect(trial).toHaveBeenCalledOnce();
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
     it('previews a feature before offering a trial and ignores a stale trial action', () => {
         const { fixture, result, open, navigate, card } = renderBenefits();
         const trial = vi.fn();

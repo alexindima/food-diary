@@ -11,7 +11,7 @@ export type ClientNutritionComparison = {
     current: CalorieAverage;
     previous: CalorieAverage;
     incomplete: boolean;
-    byDay: ReadonlyMap<string, ClientNutritionDay>;
+    byDay: ReadonlyMap<string, ClientNutritionDay | undefined>;
     change: string | null;
     percent: string | null;
     notice: string | null;
@@ -49,8 +49,13 @@ export function comparisonDifference(
     return (delta > 0 ? '+' : '') + format.number(delta);
 }
 
-function adjacentPeriod(days: readonly ClientNutritionDay[], data: ClientPeriodComparison, locale: string): ClientNutritionDay[] | null {
-    const start = parseCalendarDateUtc(days[0]?.key);
+function adjacentPeriod(
+    first: ClientNutritionDay,
+    count: number,
+    data: ClientPeriodComparison,
+    locale: string,
+): ClientNutritionDay[] | null {
+    const start = parseCalendarDateUtc(first.key);
     const previousEnd = parseCalendarDateUtc(data.previousTo);
     if (start === null || previousEnd === null || start.getTime() - previousEnd.getTime() !== MS_PER_DAY) {
         return null;
@@ -61,7 +66,7 @@ function adjacentPeriod(days: readonly ClientNutritionDay[], data: ClientPeriodC
         data.days.map(point => ({ ...point, date: point.calendarDate })),
         locale,
     );
-    return previous.length === days.length ? previous : null;
+    return previous.length === count ? previous : null;
 }
 
 function percentChange(current: number | null, prior: number | null, locale: string): string | null {
@@ -95,10 +100,12 @@ export function compareNutrition(
     locale: string,
     format: ClientValueFormatting,
 ): ClientNutritionComparison | null {
-    if (data === null) {
+    const first = days[0];
+    const last = days.at(-1);
+    if (data === null || first === undefined || last === undefined) {
         return null;
     }
-    const previous = adjacentPeriod(days, data, locale);
+    const previous = adjacentPeriod(first, days.length, data, locale);
     if (previous === null) {
         return null;
     }
@@ -107,18 +114,12 @@ export function compareNutrition(
     const current = currentAverage.value;
     const prior = previousAverage.value;
     // Align whole periods first so an incomplete first week does not shift the following dates.
-    const byDay = new Map<string, ClientNutritionDay>();
-    if (prior !== null) {
-        days.forEach((day, index) => {
-            const match = previous[index];
-            if (match !== undefined) {
-                byDay.set(day.key, match);
-            }
-        });
-    }
-    const lastDate = days.at(-1)?.key ?? '';
+    const byDay = new Map<string, ClientNutritionDay | undefined>(
+        prior === null ? [] : days.map((day, index) => [day.key, previous[index]] as const),
+    );
+    const lastDate = last.key;
     const includeYear = parseCalendarDateUtc(lastDate)?.getUTCFullYear() !== parseCalendarDateUtc(data.previousFrom)?.getUTCFullYear();
-    const currentLabel = periodLabel(days[0]?.key ?? '', lastDate, locale, includeYear);
+    const currentLabel = periodLabel(first.key, lastDate, locale, includeYear);
     const previousLabel = periodLabel(data.previousFrom, data.previousTo, locale, includeYear);
     return {
         includeYear,

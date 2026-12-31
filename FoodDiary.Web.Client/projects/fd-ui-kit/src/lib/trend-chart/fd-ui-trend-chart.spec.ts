@@ -1,6 +1,6 @@
 import { ViewEncapsulation } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FdUiBarChartCategory } from '../bar-chart/fd-ui-bar-chart.types';
 import { FdUiTrendChartComponent } from './fd-ui-trend-chart';
@@ -260,7 +260,7 @@ describe('Trend comparison', () => {
     });
 });
 
-it('moves labels clear of the target only when the actual plot is too short', async () => {
+it('moves labels clear of the target on short plots and keeps the last position during zero-height resizes', async () => {
     const callbacks = new Map<Element, () => void>();
     class PlotObserver {
         public readonly disconnect = vi.fn();
@@ -281,22 +281,29 @@ it('moves labels clear of the target only when the actual plot is too short', as
         const column = requiredElement(host, '.trend__column');
         const plot = requiredElement(host, '.trend__plot');
         const label = requiredElement(host, '.trend__value');
-        const height = vi.spyOn(plot, 'getBoundingClientRect');
+        const notify = callbacks.get(plot);
+        assert.isDefined(notify);
+        const plotBounds = vi.spyOn(plot, 'getBoundingClientRect');
+        const labelBounds = vi.spyOn(label, 'getBoundingClientRect');
         const lineHeight = 16;
         const compactHeight = 104;
         const tallHeight = 240;
-        vi.spyOn(label, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 0, lineHeight));
-        const gap = (pixels: number): number => {
-            height.mockReturnValue(new DOMRect(0, 0, 0, pixels));
-            callbacks.get(plot)?.();
+        const gap = (plotHeight: number, labelHeight = lineHeight): number => {
+            plotBounds.mockReturnValue(new DOMRect(0, 0, 0, plotHeight));
+            labelBounds.mockReturnValue(new DOMRect(0, 0, 0, labelHeight));
+            notify();
             fixture.detectChanges();
             return (
                 Number.parseFloat(column.style.getPropertyValue('--label-level')) -
                 Number.parseFloat(column.style.getPropertyValue('--level'))
             );
         };
-        expect(gap(compactHeight)).toBeGreaterThan(0);
+        const compactGap = gap(compactHeight);
+        expect(compactGap).toBeGreaterThan(0);
+        expect(gap(compactHeight, 0)).toBe(compactGap);
         expect(gap(tallHeight)).toBe(0);
+        expect(gap(0)).toBe(0);
+        expect(gap(compactHeight)).toBe(compactGap);
     } finally {
         vi.unstubAllGlobals();
         vi.restoreAllMocks();

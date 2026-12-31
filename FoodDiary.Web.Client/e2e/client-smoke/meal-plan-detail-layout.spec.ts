@@ -14,7 +14,7 @@ const dayLayouts = [
     { width: phone, columns: 1 },
     { width: 820, columns: 1 },
     { width: 901, columns: 1 },
-    { width: 1024, columns: 1 },
+    { width: 1024, columns: 2 },
     { width: 1100, columns: 1 },
     { width: narrowDesktop, columns: 1 },
     { width: 1200, columns: 2 },
@@ -22,7 +22,7 @@ const dayLayouts = [
 ];
 const weekLayouts = [
     { width: phone, columns: 1 },
-    { width: 820, columns: 2 },
+    { width: 820, columns: 4 },
     { width: 1024, columns: 4 },
     { width: 1440, columns: 4 },
 ];

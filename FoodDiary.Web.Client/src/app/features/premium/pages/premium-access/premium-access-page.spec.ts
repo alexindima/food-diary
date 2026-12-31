@@ -30,6 +30,7 @@ const CHECKOUT_URL = 'https://checkout.example/session';
 const PORTAL_URL = 'https://portal.example/session';
 const ASYNC_SETTLE_TURNS = 8;
 const CHECKOUT_POLL_DELAY_MS = 1500;
+const CHECKOUT_RETRY_READS = 3;
 const CHECKOUT_POLL_ATTEMPTS = 6;
 const DELAYED_ACTIVATION_OVERVIEW_READS = 2;
 const DEFAULT_PADDLE_CLIENT_TOKEN = environment.paddleClientToken;
@@ -73,6 +74,7 @@ let queryParams: Record<string, string>;
 let paddlePreview: ReturnType<typeof vi.fn<PaddleCheckoutService['previewPlanPricesAsync']>>;
 let paddleOpen: ReturnType<typeof vi.fn<PaddleCheckoutService['openTransactionCheckoutAsync']>>;
 let currentLanguage: string;
+const openTrialDialog = vi.fn();
 let miniApp: boolean;
 let openInvoice: ReturnType<typeof vi.fn<(url: string) => Promise<string>>>;
 
@@ -152,6 +154,136 @@ describe('Premium Telegram Stars', () => {
         expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_CHECKOUT');
         expect(authService.refreshSession).not.toHaveBeenCalled();
         expect(afterPremium).not.toHaveBeenCalled();
+    });
+});
+
+describe('Checkout session identity', () => {
+    beforeEach(resetMocks);
+
+    it('reloads the overview without redirecting when the provider returns another plan', async () => {
+        billingService.createCheckoutSession.mockReturnValueOnce(of({ sessionId: 'other', url: CHECKOUT_URL, plan: 'yearly' }));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startCheckoutAsync']('monthly', 'paddle');
+        expect(billingService.getOverview).toHaveBeenCalledTimes(2);
+        expect(fakeDocument.location.href).toBe('');
+        expect(checkoutOwner).toBeNull();
+        expect(component['checkoutBlocked']()).toBe(false);
+    });
+
+    it('does not submit a yearly plan when only Stars is available', async () => {
+        billingService.getOverview.mockReturnValue(of({ ...createOverview(), availableProviders: ['TelegramStars'] }));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startCheckoutAsync']('yearly');
+        expectCheckoutErrorToast();
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+    });
+
+    it('keeps the provider of a reserved Stars order and opens just one session without reactivating Premium', async () => {
+        const reserved = {
+            ...pendingOrder('monthly', 'TelegramStars'),
+            isPremium: true,
+            accessState: 'manual',
+            availableProviders: ['paddle', 'TelegramStars'],
+        };
+        authService.isPremium.set(true);
+        billingService.getOverview.mockReturnValue(of(reserved));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['resumeCheckoutAsync']();
+        expect(billingService.createCheckoutSession).toHaveBeenCalledExactlyOnceWith('monthly', 'TelegramStars');
+        expect(fakeDocument.location.href).toBe(CHECKOUT_URL);
+        expect(checkoutOwner).toBeNull();
+    });
+
+    it('does not associate a resumed Paddle checkout with an activation for an existing subscriber', async () => {
+        const reserved = { ...pendingOrder('monthly', 'paddle'), isPremium: true, accessState: 'manual' };
+        billingService.getOverview.mockReturnValue(of(reserved));
+        authService.isPremium.set(true);
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['resumeCheckoutAsync']();
+        expect(paddleOpen.mock.calls.map(([id]) => id)).toEqual(['txn_saved']);
+        expect(checkoutOwner).toBeNull();
+    });
+
+    it('keeps the Mini App in Telegram when a Paddle transaction is supplied in the URL', async () => {
+        miniApp = true;
+        queryParams = { _ptxn: 'txn_foreign' };
+        billingService.getOverview.mockReturnValue(of({ ...createOverview(), paddleClientToken: 'test_token' }));
+        setupComponent();
+        await settleAsync();
+        expect(paddleOpen).not.toHaveBeenCalled();
+        expectCheckoutErrorToast();
+        expect(router.navigate).not.toHaveBeenCalled();
+    });
+});
+
+describe('Premium status recovery', () => {
+    beforeEach(resetMocks);
+
+    it('retries a failed manual payment check without issuing checkout or concurrent reads', async () => {
+        billingService.getOverview.mockReturnValueOnce(of(pendingOrder('monthly', 'paddle')));
+        const { component } = setupComponent();
+        await settleAsync();
+        billingService.getOverview.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        await component['checkPaymentAsync']();
+        expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_GENERIC');
+        const status = new Subject<BillingOverview>();
+        billingService.getOverview.mockReturnValueOnce(status);
+        retryAction.next();
+        expect(component['checkingPayment']()).toBe(true);
+        await component['checkPaymentAsync']();
+        await component['retryAfterErrorAsync']();
+        expect(billingService.getOverview).toHaveBeenCalledTimes(CHECKOUT_RETRY_READS);
+        status.next(createOverview());
+        await settleAsync();
+        expect(component['checkingPayment']()).toBe(false);
+        expect(component['showPlans']()).toBe(true);
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+    });
+
+    it('does not replay checkout once a new overview blocks it', async () => {
+        billingService.createCheckoutSession.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startCheckoutAsync']('monthly');
+        billingService.getOverview.mockReturnValue(of({ ...createOverview(), checkoutBlockReason: 'telegram_required' }));
+        retryAction.next();
+        await settleAsync();
+        expect(component['supportProvider']()).toBe('telegramstars');
+        expect(component['showPlans']()).toBe(false);
+        expect(billingService.createCheckoutSession).toHaveBeenCalledOnce();
+    });
+
+    it('reports the failed status read instead of claiming that a Stars reservation was cancelled', async () => {
+        miniApp = true;
+        billingService.getOverview.mockReturnValueOnce(of({ ...createOverview(), availableProviders: ['TelegramStars'] }));
+        const { component } = setupComponent();
+        await settleAsync();
+        billingService.getOverview.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        await component['startCheckoutAsync']('monthly', 'TelegramStars');
+        expect(openInvoice).toHaveBeenCalledOnce();
+        expect(component['checkoutReturnState']()).toBeNull();
+        expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_GENERIC');
+        expect(toastService.info).not.toHaveBeenCalled();
+    });
+
+    it('ignores an activation refresh superseded by a more recent billing event', async () => {
+        queryParams = { checkout: 'success' };
+        const refresh = new Subject<boolean>();
+        authService.refreshSession.mockReturnValueOnce(refresh);
+        billingService.getOverview.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        const { component } = setupComponent();
+        await settleAsync();
+        expect(refresh.observed).toBe(true);
+        const update = paidOverview();
+        component['applyBillingChange'](update);
+        refresh.next(true);
+        await settleAsync();
+        expect(component['overview']()).toBe(update);
+        expect(billingService.getOverview).toHaveBeenCalledOnce();
     });
 });
 
@@ -486,6 +618,69 @@ describe('PremiumAccessPageComponent overview and portal', () => {
     });
 });
 
+describe('Premium trial confirmation and rejected actions', () => {
+    beforeEach(resetMocks);
+
+    it.each(['dismiss', 'switch', 'leave'])('abandons the trial confirmation on %s', async action => {
+        const { component } = setupComponent();
+        await settleAsync();
+        const result = new Subject<boolean>();
+        const close = vi.fn();
+        openTrialDialog.mockReturnValue({ afterClosed: (): Observable<boolean> => result, close });
+        component['requestTrial']();
+        expect(openTrialDialog).toHaveBeenCalledOnce();
+        if (action === 'leave') {
+            TestBed.resetTestingModule();
+            expect(close).toHaveBeenCalledOnce();
+        } else if (action === 'switch') {
+            currentAccount = 'replacement';
+        }
+        result.next(action !== 'dismiss');
+        expect(billingService.startPremiumTrial).not.toHaveBeenCalled();
+        expect(afterTrial).not.toHaveBeenCalled();
+    });
+
+    it('keeps confirmation closed while access is being checked', async () => {
+        const { component } = setupComponent();
+        await settleAsync();
+        const checking = component['checkPaymentAsync']();
+        component['requestTrial']();
+        await checking;
+        expect(openTrialDialog).not.toHaveBeenCalled();
+        expect(billingService.startPremiumTrial).not.toHaveBeenCalled();
+    });
+
+    it('recognizes active access on a rejected trial without reporting unavailable access', async () => {
+        const { component } = setupComponent();
+        await settleAsync();
+        billingService.startPremiumTrial.mockReturnValueOnce(throwError(() => ({ error: { error: 'Billing.SubscriptionAlreadyActive' } })));
+        billingService.getOverview.mockReturnValue(of(paidOverview()));
+        await component['startTrialAsync']();
+        expect(component['isPremium']()).toBe(true);
+        expect(toastService.info).not.toHaveBeenCalled();
+    });
+
+    it.each(['trial', 'checkout'])('refreshes access without repeating a %s rejected for missing email', async action => {
+        const { component } = setupComponent();
+        await settleAsync();
+        const failure = throwError(() => ({ error: { error: 'User.EmailRequired' } }));
+        if (action === 'trial') {
+            billingService.startPremiumTrial.mockReturnValueOnce(failure);
+            component['requestTrial']();
+        } else {
+            billingService.createCheckoutSession.mockReturnValueOnce(failure);
+            await component['startCheckoutAsync']('monthly');
+        }
+        await settleAsync();
+        expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_EMAIL_REQUIRED');
+        retryAction.next();
+        await settleAsync();
+        expect(billingService.getOverview).toHaveBeenCalledTimes(2);
+        expect(billingService.startPremiumTrial).toHaveBeenCalledTimes(action === 'trial' ? 1 : 0);
+        expect(billingService.createCheckoutSession).toHaveBeenCalledTimes(action === 'checkout' ? 1 : 0);
+    });
+});
+
 describe('Premium recovery actions', () => {
     beforeEach(resetMocks);
 
@@ -644,6 +839,77 @@ describe('Premium account changes', () => {
         await settleAsync();
         expect(billingService.createCheckoutSession).toHaveBeenCalledOnce();
         expect(fakeDocument.location.href).toBe('');
+    });
+});
+
+describe('Premium pricing freshness', () => {
+    beforeEach(resetMocks);
+
+    it('keeps the catalog on a background refresh until a price identifier changes', async () => {
+        const catalog = {
+            ...createOverview(),
+            paddleClientToken: 'test_token',
+            paddleMonthlyPriceId: 'pri_month',
+            paddleYearlyPriceId: 'pri_year',
+        };
+        billingService.getOverview.mockReturnValue(of(catalog));
+        const { component } = setupComponent();
+        await settleAsync();
+        TestBed.tick();
+        expect(paddlePreview).toHaveBeenCalledOnce();
+        component['onVisibilityChange']();
+        await settleAsync();
+        TestBed.tick();
+        expect(billingService.getOverview).toHaveBeenCalledTimes(2);
+        expect(paddlePreview).toHaveBeenCalledOnce();
+        billingService.getOverview.mockReturnValue(of({ ...catalog, paddleYearlyPriceId: 'pri_revised' }));
+        component['onVisibilityChange']();
+        await settleAsync();
+        TestBed.tick();
+        expect(paddlePreview).toHaveBeenCalledTimes(2);
+        expect(paddlePreview.mock.calls.at(-1)?.[0].yearly).toBe('pri_revised');
+    });
+});
+
+describe('Premium deadline scheduling', () => {
+    beforeEach(() => {
+        resetMocks();
+        vi.useFakeTimers();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('rechecks a distant deadline after the minute clock advances', async () => {
+        const minute = 60_000;
+        const deadline = new Date(Date.now() + minute + CHECKOUT_POLL_DELAY_MS).toISOString();
+        billingService.getOverview.mockReturnValueOnce(of({ ...activeTrial(), premiumTrialEndUtc: deadline }));
+        const { component } = setupComponent();
+        await settleAsync();
+        TestBed.tick();
+        await vi.advanceTimersByTimeAsync(minute);
+        TestBed.tick();
+        expect(billingService.getOverview).toHaveBeenCalledOnce();
+        await vi.advanceTimersByTimeAsync(CHECKOUT_POLL_DELAY_MS);
+        await settleAsync();
+        expect(billingService.getOverview).toHaveBeenCalledTimes(2);
+        expect(component['overviewViewModel']().state).toBe('free');
+    });
+
+    it('ignores the queued deadline after a replacement agreement arrives before the next render', async () => {
+        vi.useRealTimers();
+        vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+        const deadline = new Date(Date.now() + CHECKOUT_POLL_DELAY_MS).toISOString();
+        billingService.getOverview.mockReturnValueOnce(of({ ...activeTrial(), premiumTrialEndUtc: deadline }));
+        const { component } = setupComponent();
+        await settleAsync();
+        TestBed.tick();
+        const replacement = paidOverview();
+        component['applyBillingChange'](replacement);
+        vi.advanceTimersByTime(CHECKOUT_POLL_DELAY_MS);
+        await settleAsync();
+        expect(billingService.getOverview).toHaveBeenCalledOnce();
+        expect(component['overview']()).toBe(replacement);
     });
 });
 
@@ -1224,6 +1490,7 @@ function refreshPremium(): Observable<boolean> {
 }
 
 function resetMocks(): void {
+    openTrialDialog.mockReset().mockReturnValue({ afterClosed: () => of(true), close: vi.fn() });
     afterTrial.mockClear();
     afterPremium.mockClear();
     currentAccount = 'owner';
@@ -1315,7 +1582,7 @@ function getPremiumAccessPageProviders(platformId: 'browser' | 'server'): unknow
             },
         },
         { provide: AuthService, useValue: authService },
-        { provide: FdUiDialogService, useValue: { open: vi.fn() } },
+        { provide: FdUiDialogService, useValue: { open: openTrialDialog } },
         { provide: FdUiToastService, useValue: toastService },
         { provide: TranslateService, useValue: createTranslateServiceStub() },
         { provide: ActivatedRoute, useValue: routeStub },

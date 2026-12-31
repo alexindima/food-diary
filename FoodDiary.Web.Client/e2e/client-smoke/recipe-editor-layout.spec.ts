@@ -62,9 +62,9 @@ async function checkColumnsAsync(page: Page, width: number): Promise<void> {
         };
     });
     expect(layout, `Editor at ${width}px`).toEqual({
-        beside: width === desktop,
-        below: width !== desktop,
-        sticky: width === desktop,
+        beside: width >= wideTablet,
+        below: width < wideTablet,
+        sticky: width >= wideTablet,
         overflow: false,
     });
 }

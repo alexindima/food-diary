@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 import { assert, describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,7 @@ import { utcInstant } from '../../../../../../shared/models/semantics/date-value
 import { entityId } from '../../../../../../shared/models/semantics/entity-id';
 import type { MealDateGroupView } from '../../meal-list-lib/meal-list.types';
 import { MealListContentComponent } from './meal-list-content';
+import { MealListDayComponent } from './meal-list-day';
 
 const PAGE_INDEX = 2;
 const TOTAL_ITEMS = 25;
@@ -22,6 +24,19 @@ const TOTAL_PAGES = 3;
 const PAGE_SIZE = 10;
 
 describe('MealListContentComponent diary modes', () => {
+    it('shows the year for previous-year suggestions and uses the local short form otherwise', async () => {
+        const { fixture } = await setupComponentAsync();
+        fixture.componentRef.setInput('history', false);
+        fixture.componentRef.setInput('entries', []);
+        TestBed.inject(TranslateService).use('ru').subscribe();
+        fixture.componentRef.setInput('repeatSuggestion', { sourceDate: '2025-12-31', labelKey: 'PREVIOUS', includeYear: true });
+        fixture.detectChanges();
+        const day = fixture.debugElement.query(By.directive(MealListDayComponent)).componentInstance as MealListDayComponent;
+        expect(day['datePattern']()).toBe('mediumDate');
+        fixture.componentRef.setInput('repeatSuggestion', { sourceDate: '2026-01-01', labelKey: 'PREVIOUS', includeYear: false });
+        fixture.detectChanges();
+        expect(day['datePattern']()).toBe('d MMM');
+    });
     it('forwards day controls and meal repeat without opening the meal', async () => {
         const meal = createMeal();
         const { fixture, component } = await setupComponentAsync();

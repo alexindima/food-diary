@@ -44,7 +44,7 @@
                     }}</span>
                     <strong [hidden]="!goalLabel()">{{ 'DIETOLOGIST_NUTRITION.GOAL' | translate: { value: goalLabel() } }}</strong>
                     <fd-ui-button fill="text" size="sm" [hidden]="!access().shareMeals" (click)="daySelected.emit(day())">
-                        <span class="fd-row fd-align-center fd-gap-xxs"
+                        <span class="fd-row fd-align-center fd-gap-card-inline"
                             >{{ 'CLIENT_TASKS.OPEN_DIARY' | translate }}<fd-ui-icon name="chevron_right" size="sm"
                         /></span>
                     </fd-ui-button>

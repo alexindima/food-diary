@@ -52,7 +52,7 @@ fd-ui-checkbox {
 .track {
     display: flex;
     overflow: hidden;
-    height: var(--fd-space-xs);
+    height: var(--fd-size-progress-height-md);
     background: var(--fd-color-border);
     border-radius: var(--fd-radius-pill);
 
@@ -67,7 +67,7 @@ fd-ui-checkbox {
     }
 
     .excess {
-        min-width: var(--fd-space-xs);
+        min-width: var(--fd-size-progress-height-md);
         border-inline-start: var(--fd-border-width-strong) solid var(--fd-bg-surface-raised);
     }
 
@@ -86,8 +86,8 @@ fd-ui-checkbox {
     justify-self: end;
 
     .excess {
-        width: var(--fd-space-md);
-        height: var(--fd-space-xs);
+        width: var(--fd-space-card-group-gap);
+        height: var(--fd-size-progress-height-md);
         border-radius: var(--fd-radius-pill);
     }
 }

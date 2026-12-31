@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3762,
+    "typescriptFiles": 3765,
     "symbols": 1233,
     "routes": 123,
     "features": 48,
-    "specs": 1154,
+    "specs": 1157,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -864,9 +864,11 @@
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-route.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-fasting-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-sections.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-comparison.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-lib/dietologist-clients.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.spec.ts",
@@ -5673,7 +5675,7 @@
       "role": "Component",
       "selector": "fd-client-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "line": 188
+      "line": 189
     },
     {
       "name": "ClientAccessSummaryComponent",
@@ -7122,7 +7124,7 @@
       "role": "Component",
       "selector": "fd-diary-tasks",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-tasks.ts",
-      "line": 30
+      "line": 29
     },
     {
       "name": "DiaryWeekComponent",

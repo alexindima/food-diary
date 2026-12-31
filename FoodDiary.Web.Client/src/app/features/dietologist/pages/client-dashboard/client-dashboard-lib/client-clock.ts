@@ -8,7 +8,7 @@ export function clientClock(
     const date: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
     const zone = timeZoneId?.trim();
     let formatter: Intl.DateTimeFormat | undefined;
-    if (zone) {
+    if (zone !== undefined && zone !== '') {
         try {
             formatter = new Intl.DateTimeFormat(language, { ...time, ...(mode === 'fast' ? date : {}), timeZone: zone });
         } catch {

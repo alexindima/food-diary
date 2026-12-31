@@ -22,9 +22,9 @@ export class ClientDashboardFastingCardComponent {
     public readonly visible = input(false);
 
     private readonly clock = computed(() => clientClock(this.locale(), this.timeZoneId(), 'fast'));
-    protected readonly startedAt = computed(() => {
+    protected readonly formattedStartLabel = computed(() => {
         const active = this.fasting();
-        return active ? this.clock()(active.startedAtUtc) : null;
+        return active !== null ? this.clock()(active.startedAtUtc) : null;
     });
     protected readonly recent = computed(() => {
         const clock = this.clock();

@@ -59,8 +59,10 @@ public sealed class GetBillingOverviewQueryHandler(
         // An expired first reservation is not a previous subscription. Resolve payment and
         // reservation state from the full record before projecting the account for the UI.
         if (accessState is "expired" && userProfile.PremiumTrialEndsAtUtc <= nowUtc &&
-            subscription is { Status: "pending_checkout", HasPremiumPaymentHistory: false,
-                CurrentPeriodStartUtc: null, CurrentPeriodEndUtc: null, ExternalSubscriptionId: null, NextBillingAttemptUtc: null, } &&
+            subscription is {
+                Status: "pending_checkout", HasPremiumPaymentHistory: false,
+                CurrentPeriodStartUtc: null, CurrentPeriodEndUtc: null, ExternalSubscriptionId: null, NextBillingAttemptUtc: null,
+            } &&
             availability.BlockReason is null or "unavailable" or "email_required" or "telegram_required") {
             subscription = null;
             subscriptionStatus = null;

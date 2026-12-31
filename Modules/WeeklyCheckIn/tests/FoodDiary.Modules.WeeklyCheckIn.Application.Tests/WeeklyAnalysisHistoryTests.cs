@@ -328,8 +328,12 @@ public sealed class WeeklyAnalysisHistoryTests {
     private AnalysisReadRow SetTrial(string zone) {
         SetProfile(premium: false, start: -6, end: 1);
         AnalysisReadRow trial = SavedReport() with {
-            Trial = true, Status = AnalysisStatus.Pending, LocalStart = Monday.AddDays(1),
-            StartUtc = Now.AddDays(-6), EndUtc = Now.AddDays(1), TimeZoneId = zone,
+            Trial = true,
+            Status = AnalysisStatus.Pending,
+            LocalStart = Monday.AddDays(1),
+            StartUtc = Now.AddDays(-6),
+            EndUtc = Now.AddDays(1),
+            TimeZoneId = zone,
         };
         _reports.LatestTrialAsync(_owner, CancellationToken.None).Returns(trial);
         var goal = new UserDailyGoals(new UserCalorieSchedule(1800, CalorieCyclingEnabled: false, MondayCalories: null,

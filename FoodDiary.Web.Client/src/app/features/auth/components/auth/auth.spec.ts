@@ -189,6 +189,48 @@ function loginInput(element: HTMLElement, type: 'email' | 'password'): HTMLInput
     return input;
 }
 
+describe('Signing in to an existing account', () => {
+    it('restores the linking code on reload without resending or allowing registration', async () => {
+        const pending = { address: 'reader@example.test', sentAt: Date.now(), existingAccountOnly: true, linking: true };
+        sessionStorage.setItem('fd.auth.pendingEmail', JSON.stringify(pending));
+        const { fixture, authFlowFacadeSpy } = createComponent('login', {
+            existingAccountSignIn: true,
+            inlineSignIn: true,
+            hideTelegram: true,
+        });
+        const host = fixture.nativeElement as HTMLElement;
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(emailCodeInput(host, '#auth-email-code').value).toBe('');
+        expect(host.textContent).toContain(pending.address);
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+        expect(JSON.parse(sessionStorage.getItem('fd.auth.pendingEmail') ?? 'null')).toEqual(pending);
+        enterCode(host, '003456');
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({
+            email: pending.address,
+            code: '003456',
+            existingAccountOnly: true,
+            rememberMe: true,
+        });
+    });
+
+    it('returns from inline password entry to the email field before sending a code without an address', () => {
+        const { fixture, authFlowFacadeSpy } = createComponent('login', {
+            inlineSignIn: true,
+            existingAccountSignIn: true,
+            hideTelegram: true,
+        });
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('#current-password')).toBeInstanceOf(HTMLInputElement);
+        expect(host.querySelector('fd-auth-providers .auth__divider')).toBeNull();
+        action(host, 'email-code-entry').click();
+        fixture.detectChanges();
+        expect(host.querySelector('#current-password')).toBeNull();
+        expect(loginInput(host, 'email').value).toBe('');
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+    });
+});
+
 describe('Returning to Food Diary', () => {
     it('offers the last successful method once and restores the email form on request', async () => {
         const { fixture, remember } = createComponent('login', {}, { preferred: 'google', google: { ready: signal(true) } });
@@ -1314,6 +1356,10 @@ describe('Concurrent sign-in choices', () => {
         action(host, 'password-entry').click();
         fixture.debugElement.query(By.css('fd-auth-providers')).triggerEventHandler('telegramSelected');
         fixture.detectChanges();
+        const providers = fixture.debugElement.query(By.css('fd-auth-providers'));
+        providers.triggerEventHandler('emailSelected');
+        providers.query(By.css('fd-auth-method-button')).triggerEventHandler('selected');
+        expect(fixture.componentInstance['emailChosen']()).toBe(false);
         expect(startGoogle).not.toHaveBeenCalled();
         expect(action(host, 'google-login').disabled).toBe(true);
         expect(action(host, 'password-entry').disabled).toBe(true);
@@ -1517,6 +1563,21 @@ describe('Email code availability', () => {
 });
 
 describe('AuthComponent recovery alternatives', () => {
+    it.each([true, false])('ignores premature recovery code events and returns to empty credentials for inline=%s', inlineSignIn => {
+        const { fixture, authFlowFacadeSpy } = createComponent('login', { inlineSignIn, initialPasswordReset: true });
+        const host = fixture.nativeElement as HTMLElement;
+        const reset = fixture.debugElement.query(By.css('fd-auth-password-reset-form'));
+        reset.triggerEventHandler('passwordResetCode', 'stale@example.test');
+        fixture.detectChanges();
+        expect(host.querySelector('fd-auth-password-reset-form')).toBeInstanceOf(HTMLElement);
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+        reset.triggerEventHandler('passwordResetClose');
+        fixture.detectChanges();
+        expect(loginInput(host, 'email').value).toBe('');
+        expect(loginInput(host, 'password').value).toBe('');
+        expect(host.querySelector('[data-testid="email-code-entry"]') !== null).toBe(!inlineSignIn);
+    });
+
     it('uses the corrected address when going back and discards the previous password', () => {
         const { component, fixture } = createPasswordComponent();
         const host = fixture.nativeElement as HTMLElement;

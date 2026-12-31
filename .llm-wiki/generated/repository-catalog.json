@@ -17449,27 +17449,27 @@
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}",
-            "line": 38
+            "line": 37
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/dashboard",
-            "line": 49
+            "line": 48
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/goals",
-            "line": 61
+            "line": 60
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/recommendations",
-            "line": 68
+            "line": 66
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/recommendations",
-            "line": 82
+            "line": 79
           }
         ]
       },

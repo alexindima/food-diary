@@ -8,7 +8,9 @@
 >
     @for (period of periods(); track period.previous) {
         <div class="period" [class.previous]="period.previous">
-            <span class="caption fd-row fd-align-center fd-gap-xxs fd-ui-text-muted"><i aria-hidden="true"></i>{{ period.label }}</span>
+            <span class="caption fd-row fd-align-center fd-gap-card-inline fd-ui-text-muted"
+                ><i aria-hidden="true"></i>{{ period.label }}</span
+            >
             <div class="amount">
                 <strong class="average">{{ period.value ?? '—' }}{{ period.incomplete ? '*' : '' }}</strong>
                 <span class="caption" [hidden]="period.value === null">{{ unit }}</span>

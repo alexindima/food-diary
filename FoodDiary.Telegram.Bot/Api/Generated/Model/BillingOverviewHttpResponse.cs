@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 namespace FoodDiary.Telegram.Bot.Api.Generated.Model;
 
 internal sealed class BillingOverviewHttpResponse {
+    [JsonPropertyName("accessState")]
+    public string? AccessState { get; init; } = default!;
     [JsonPropertyName("agreementVersion")]
     public string? AgreementVersion { get; init; } = default!;
     [JsonPropertyName("availableProviders")]
@@ -15,6 +17,8 @@ internal sealed class BillingOverviewHttpResponse {
     public bool CancelAtPeriodEnd { get; init; } = default!;
     [JsonPropertyName("cancellationAvailable")]
     public bool CancellationAvailable { get; init; } = default!;
+    [JsonPropertyName("checkoutBlockReason")]
+    public string? CheckoutBlockReason { get; init; } = default!;
     [JsonPropertyName("currentPeriodEndUtc")]
     public DateTime? CurrentPeriodEndUtc { get; init; } = default!;
     [JsonPropertyName("currentPeriodStartUtc")]
@@ -30,8 +34,12 @@ internal sealed class BillingOverviewHttpResponse {
     public string? PaddleClientToken { get; init; } = default!;
     [JsonPropertyName("paddleMonthlyPriceId")]
     public string? PaddleMonthlyPriceId { get; init; } = default!;
+    [JsonPropertyName("paddleTransactionId")]
+    public string? PaddleTransactionId { get; init; } = default!;
     [JsonPropertyName("paddleYearlyPriceId")]
     public string? PaddleYearlyPriceId { get; init; } = default!;
+    [JsonPropertyName("pendingCheckoutUntilUtc")]
+    public DateTime? PendingCheckoutUntilUtc { get; init; } = default!;
     [JsonPropertyName("plan")]
     public string? Plan { get; init; } = default!;
     [JsonPropertyName("premiumTrialActive")]

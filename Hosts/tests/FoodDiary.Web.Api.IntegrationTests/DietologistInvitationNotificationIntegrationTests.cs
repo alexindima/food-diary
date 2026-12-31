@@ -114,6 +114,7 @@ public sealed class DietologistInvitationNotificationIntegrationTests(ApiWebAppl
     }
 
     [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.MarkRecommendationRead.MarkRecommendationReadCommand")]
     public async Task CreateRecommendation_CreatesClientNotification_WithTargetUrl_AndCanBeMarkedRead() {
         AuthenticatedUser clientUser = await CreateAuthenticatedClientAsync("client");
         AuthenticatedUser dietologistUser = await CreateAuthenticatedClientAsync("dietologist");
@@ -135,6 +136,7 @@ public sealed class DietologistInvitationNotificationIntegrationTests(ApiWebAppl
         Assert.Null(recommendationResponse.Headers.Location);
         RecommendationPayload? recommendation = await recommendationResponse.Content.ReadFromJsonAsync<RecommendationPayload>(JsonOptions);
         Assert.NotNull(recommendation);
+        Assert.False(recommendation.IsRead);
 
         List<NotificationPayload> notifications = await GetNotificationsAsync(clientUser.Client);
         NotificationPayload notification = Assert.Single(notifications, x => string.Equals(x.Type, "NewRecommendation", StringComparison.Ordinal));

@@ -226,6 +226,15 @@ describe('RecipeCardComponent content', () => {
         expect(fillEl?.style.width).toBe('64%');
     });
 
+    it('removes the previous quality score when a recipe has no rating', async () => {
+        const { el, fixture } = await setupRecipeCardAsync();
+        fixture.detectChanges();
+        expect(el.querySelector('.entity-card__quality-value')?.textContent.trim()).toBe('64');
+        fixture.componentRef.setInput('recipe', { ...MOCK_RECIPE, qualityScore: null });
+        fixture.detectChanges();
+        expect(el.querySelector('.entity-card__quality-value, .entity-card__quality-fill')).toBeNull();
+    });
+
     it('should display recipe comment', async () => {
         const { el, fixture } = await setupRecipeCardAsync();
         fixture.detectChanges();
@@ -233,6 +242,16 @@ describe('RecipeCardComponent content', () => {
         const commentEl = el.querySelector('.entity-card__comment');
         expect(commentEl).not.toBeNull();
         expect(commentEl?.textContent.trim()).toBe('Family weekend option');
+    });
+
+    it('replaces the personal badge with the group badge for a shared recipe', async () => {
+        const { el, fixture } = await setupRecipeCardAsync();
+        const badge = (): string | undefined => el.querySelector('.entity-card__ownership-badge-icon')?.textContent.trim();
+        fixture.detectChanges();
+        expect(badge()).toBe('person');
+        fixture.componentRef.setInput('recipe', { ...MOCK_RECIPE, isOwnedByCurrentUser: false });
+        fixture.detectChanges();
+        expect(badge()).toBe('groups');
     });
 
     it('should hide ownership badge when ownership display is disabled', async () => {

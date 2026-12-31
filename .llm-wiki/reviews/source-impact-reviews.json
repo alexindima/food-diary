@@ -74,8 +74,8 @@
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
-          "sha256": "c50e703eda2e05876c13afe4394b124807399134d900042f15aa397d1821bfa8",
-          "reviewReason": "Both user and bot SDK exports add optional weeklyAnalysisAvailable and weeklyAnalysisPushAvailable to the existing privacy response. The regenerated clients pass sdk:check and sdk:bot:check. UserService maps missing flags to false using the existing HTTP pipeline. SDK ownership and generation instructions still match the source."
+          "sha256": "5b1c9d3563c34fd3aaf37f8ead38a99cb9789e0c02920cd33c777b19bbaec101",
+          "reviewReason": "Reviewed the regenerated bot OpenAPI selection and BillingOverviewHttpResponse. Four nullable billing fields changed. The client endpoints, bot operation selection and generation commands remain as documented."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Regenerated the user SDK from the host export. Client summaries now expose the latest reply, task preview and overdue flag. An optional list of invitation IDs binds reviewed group recipients to their current relationship. The adapter handles absent previews, and the prior daily nutrition completeness fields remain available. Application DI, SDK ownership and generation paths stay the same.",
-      "baseRef": "HEAD",
-      "gitHead": "be0c18aa9d87a9792cdd64161bbdb1de6a820162",
-      "reviewedAtUtc": "2026-12-31T22:55:29.6915335Z"
+      "reason": "Reviewed the regenerated bot OpenAPI selection and BillingOverviewHttpResponse. Four nullable billing fields changed. The client endpoints, bot operation selection and generation commands remain as documented.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:49.0529748Z"
     },
     {
       "pageId": "module.mail-services",
@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "12dd6eff2659b11858b6b9d7a9145909f405c7110ebc49d99c39f8a2ddbe5677",
-          "reviewReason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable."
+          "sha256": "198d3ce1b59c46f67aad5e2679f2dd52e42ed121064d4deaeee1ffcc293410c9",
+          "reviewReason": "Checked the architecture health refresh for the client task meal dialog and other new direct specs. It updates counts and component evidence, not the rule for detecting missing direct specs."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable."
         }
       ],
-      "reason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable.",
+      "reason": "Checked the architecture health refresh for the client task meal dialog and other new direct specs. It updates counts and component evidence, not the rule for detecting missing direct specs.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:01:54.6617086Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:43:01.8834342Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,8 +244,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "8f925bf0969c8d9fde5d8662d1f11b15d5e35768fe1b1d8183b689a5ce32efb2",
-          "reviewReason": "Verified the client summary and attention projections, recommendation requests and call sites in the refreshed C# and contract indexes. These are additional consumers of the existing handler and projection conventions. The index remains navigation for the production and test sources."
+          "sha256": "450847a6d973a388cc9b798d7e29e7af99c3c453a6a66e013d8cecc326607e10",
+          "reviewReason": "Reviewed refreshed command and test consumer links, including MarkRecommendationReadCommand. The edge schema, ambiguity handling and source verification steps remain the same."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
@@ -253,10 +253,10 @@
           "reviewReason": "Verified the client summary and attention projections, recommendation requests and call sites in the refreshed C# and contract indexes. These are additional consumers of the existing handler and projection conventions. The index remains navigation for the production and test sources."
         }
       ],
-      "reason": "Verified the client summary and attention projections, recommendation requests and call sites in the refreshed C# and contract indexes. These are additional consumers of the existing handler and projection conventions. The index remains navigation for the production and test sources.",
+      "reason": "Reviewed refreshed command and test consumer links, including MarkRecommendationReadCommand. The edge schema, ambiguity handling and source verification steps remain the same.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:01:56.5618794Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:43:03.1066893Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -307,14 +307,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "c6c79d500964360145729176a666d688e9385f8cb5b7bf07a2e1f3c17686036e",
-          "reviewReason": "ClientTask validates the paired date and meal type and requires a matching link for completion. The migration adds a filtered day index and a nullable meal foreign key with deletion detachment. Domain index semantics are unchanged."
+          "sha256": "03107aa66c78a99de84d7b981b2d0206f33d660b8e067777bbf71bd5bcbaa54c",
+          "reviewReason": "Reviewed the three additional domain checks in the generated index. They cover cancelling an open task, linking a meal to a relationship and requiring a reply ID. The invariant representation and lookup commands have not changed."
         }
       ],
-      "reason": "ClientTask validates the paired date and meal type and requires a matching link for completion. The migration adds a filtered day index and a nullable meal foreign key with deletion detachment. Domain index semantics are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:25.8420921Z"
+      "reason": "Reviewed the three additional domain checks in the generated index. They cover cancelling an open task, linking a meal to a relationship and requiring a reply ID. The invariant representation and lookup commands have not changed.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:58.2577263Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -323,8 +323,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "837314a1c510524c310746e435ccf50f4fee0803a8cdb8f329da380f32a2f20d",
-          "reviewReason": "Reviewed Angular inputs, outputs and service calls for the roster, quick reply, threshold and bulk dialogs. The index tracks these new component relationships and generated API usage through the existing consumer graph."
+          "sha256": "aed611768f120ee1eabfe67dc94a739c281a6bcc31dd7ba352806a6e161c3ce7",
+          "reviewReason": "Checked the generator and refreshed contract records. A greater-than sign inside a quoted binding now stays inside the tag. The same component, input and output fields are available to consumers."
+        },
+        {
+          "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
+          "sha256": "4a101d8d4f87543cf6bf887151ac4a5c4823993e6f2be400da1f2cf4980a784d",
+          "reviewReason": "Checked the generator and refreshed contract records. A greater-than sign inside a quoted binding now stays inside the tag. The same component, input and output fields are available to consumers."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +337,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Reviewed Angular inputs, outputs and service calls for the roster, quick reply, threshold and bulk dialogs. The index tracks these new component relationships and generated API usage through the existing consumer graph.",
+      "reason": "Checked the generator and refreshed contract records. A greater-than sign inside a quoted binding now stays inside the tag. The same component, input and output fields are available to consumers.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:01:57.6923407Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:50.0302104Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +416,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "ef5325ce93c99bed9ebc1f8c3cb7009598e770b2cc67efb77bb3fdda38d67760",
-          "reviewReason": "Checked regenerated critical symbols and test references for the dietitian and dashboard changes. The projection and the extra tests change the inventory, while the documented distinction between indexed references and executed tests remains accurate."
+          "sha256": "af9ccb2685cfbb5029a4eebf5be45dbdaf7a02facbf4138e1c12e82e5b238082",
+          "reviewReason": "Checked changes to line and branch counts and the resulting structural risk scores. The index uses the same metrics and interpretation, and it does not replace test coverage."
         }
       ],
-      "reason": "Checked regenerated critical symbols and test references for the dietitian and dashboard changes. The projection and the extra tests change the inventory, while the documented distinction between indexed references and executed tests remains accurate.",
+      "reason": "Checked changes to line and branch counts and the resulting structural risk scores. The index uses the same metrics and interpretation, and it does not replace test coverage.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:01:58.9523244Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:43:03.8764049Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +478,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "72a5e1ced7b75251e6b5ce683dd0de008960f48671503575f485294ed5c5e22d",
-          "reviewReason": "The topology fingerprint and source file count changed with the new application code. The compared topology retains the same service, worker and HTTP client entries. No change to the described provider flows."
+          "sha256": "3fdb33e6ef6e2952984527bbc4c0fc5daca716bf240a37eafb32e60b95945a91",
+          "reviewReason": "Compared the runtime topology artifact to master. Only the source fingerprint changed. Service nodes, host connections and deployment paths are identical."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +502,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The topology fingerprint and source file count changed with the new application code. The compared topology retains the same service, worker and HTTP client entries. No change to the described provider flows.",
+      "reason": "Compared the runtime topology artifact to master. Only the source fingerprint changed. Service nodes, host connections and deployment paths are identical.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:01:59.6514900Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:58.8617366Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -509,8 +514,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "350c9e625e2b75592294dfe89e4e1a4f59a81246462b34928b981eb5d55a4436",
-          "reviewReason": "Checked the new health and private-content fields on task, reply and permission-dependent metrics and the billing timestamp candidates. The generated inventory remains a review aid with the same classification rules and does not grant access to any data."
+          "sha256": "64ae8bf30c9cf156b3d364447f441d32f95c28fa8fe2b063410a885ad10eeebe",
+          "reviewReason": "Checked the refreshed list of sensitive field candidates against the generated Telegram BillingOverviewHttpResponse. The additional billing properties use the same rules for inspecting provider identifiers, with no change to the index schema."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -518,10 +523,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "Checked the new health and private-content fields on task, reply and permission-dependent metrics and the billing timestamp candidates. The generated inventory remains a review aid with the same classification rules and does not grant access to any data.",
+      "reason": "Checked the refreshed list of sensitive field candidates against the generated Telegram BillingOverviewHttpResponse. The additional billing properties use the same rules for inspecting provider identifiers, with no change to the index schema.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:02:00.3427793Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:59.3948901Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -633,8 +638,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "12dd6eff2659b11858b6b9d7a9145909f405c7110ebc49d99c39f8a2ddbe5677",
-          "reviewReason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review."
+          "sha256": "198d3ce1b59c46f67aad5e2679f2dd52e42ed121064d4deaeee1ffcc293410c9",
+          "reviewReason": "Compared new direct spec evidence with the health review guidance. The component list and ranking have changed. Confirming live ownership and test coverage before cleanup is still required."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -647,10 +652,10 @@
           "reviewReason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review."
         }
       ],
-      "reason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review.",
+      "reason": "Compared new direct spec evidence with the health review guidance. The component list and ranking have changed. Confirming live ownership and test coverage before cleanup is still required.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:02:01.0420312Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:43:04.4969766Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -664,14 +669,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
-          "reviewReason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed."
+          "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
+          "reviewReason": "Checked the graph diff against backend contract navigation. File hints for Angular templates affect frontend discovery only. The route from a backend DTO to the handler and tests is unchanged."
         }
       ],
-      "reason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:56:59.6558303Z"
+      "reason": "Checked the graph diff against backend contract navigation. File hints for Angular templates affect frontend discovery only. The route from a backend DTO to the handler and tests is unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:50.8356019Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -718,28 +723,28 @@
     {
       "pageId": "workflow-code-graph",
       "pagePath": ".llm-wiki/workflows/code-graph.md",
-      "pageSha256": "fa0e3923eedb0f1cf940297bbe273e0c2b1a961910d888d83a68fa11b64aabb4",
+      "pageSha256": "9c2535ddd4e67c9ce99b428526e50af4029c66165846c7fc0a93383168f620ca",
       "sources": [
         {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "2a13004bb1c3658beb2b30cae4bb90c75d4473234f2a1b9e5ca496f3d56af1b9",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
+          "reviewReason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide."
         },
         {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
+          "sha256": "cba114d297abc2c0e7ac681f93bf9d809ad984c3819ca54cbbd551abefd63cc5",
+          "reviewReason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "e59e1c1664b6e36db85973de378ffe995bc9cb6be13492622ccb59c16421b4b1",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "0515d9f837561d5c512a83251bc620cf96338f46faa62c9f337924e3dc20aad7",
+          "reviewReason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:23.6795875Z"
+      "reason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:51.7048313Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -999,9 +1004,14 @@
       "pageSha256": "aabba6d025adb29b4e071a86316f373cc83a1d4358d6dcaae1c2aaa9f12b18ef",
       "sources": [
         {
+          "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
+          "sha256": "4a101d8d4f87543cf6bf887151ac4a5c4823993e6f2be400da1f2cf4980a784d",
+          "reviewReason": "Verified the template filename lookup and parsing of quoted Angular attributes against the development workflow. They improve navigation with the existing discovery, refresh and verification commands."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
-          "reviewReason": "Reviewed concurrent publication checks, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
+          "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
+          "reviewReason": "Verified the template filename lookup and parsing of quoted Angular attributes against the development workflow. They improve navigation with the existing discovery, refresh and verification commands."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -1009,10 +1019,10 @@
           "reviewReason": "Reviewed concurrent publication checks, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
         }
       ],
-      "reason": "Reviewed concurrent publication checks, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:56:59.9075024Z"
+      "reason": "Verified the template filename lookup and parsing of quoted Angular attributes against the development workflow. They improve navigation with the existing discovery, refresh and verification commands.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:52.5792759Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1021,8 +1031,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "c6c79d500964360145729176a666d688e9385f8cb5b7bf07a2e1f3c17686036e",
-          "reviewReason": "The new task invariants bind confirmation to a diary entry and retain completion history after entry deletion. The PostgreSQL check exercised owner isolation, revoked access and link detachment. No change to the review procedure is needed."
+          "sha256": "03107aa66c78a99de84d7b981b2d0206f33d660b8e067777bbf71bd5bcbaa54c",
+          "reviewReason": "Reviewed task cancellation and recommendation meal and reply guards in the refreshed domain data. The workflow still requires checking current entities, relationship constraints and integration tests for those invariants."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1030,10 +1040,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "The new task invariants bind confirmation to a diary entry and retain completion history after entry deletion. The PostgreSQL check exercised owner isolation, revoked access and link detachment. No change to the review procedure is needed.",
-      "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:34.1764308Z"
+      "reason": "Reviewed task cancellation and recommendation meal and reply guards in the refreshed domain data. The workflow still requires checking current entities, relationship constraints and integration tests for those invariants.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:43:00.6841658Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1147,8 +1157,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
-          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
+          "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
+          "reviewReason": "Checked the graph lookup changes. Narrower candidate retrieval for template filenames does not alter dependency traversal, impact categories or the requirement to confirm consumers in source."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1161,10 +1171,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:57:00.1071321Z"
+      "reason": "Checked the graph lookup changes. Narrower candidate retrieval for template filenames does not alter dependency traversal, impact categories or the requirement to confirm consumers in source.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:54.0590547Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1251,78 +1261,23 @@
     {
       "pageId": "workflow-index-pipeline",
       "pagePath": ".llm-wiki/workflows/index-pipeline.md",
-      "pageSha256": "5ca0961f5ac8eed96b51b21d15bb4f253e14125da1d71a3921a0fee90800ed8f",
+      "pageSha256": "c3bad880a1d9ab60f93b4b30d92bf4f91250e8dc5a0527637a153cc652dd92e7",
       "sources": [
         {
-          "path": ".github/workflows/ci-tests.yml",
-          "sha256": "cf25d01fb95338ebefece67895d951bab053a7055ba8c87a68ba9af42acb1b19",
-          "reviewReason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged."
+          "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
+          "sha256": "4a101d8d4f87543cf6bf887151ac4a5c4823993e6f2be400da1f2cf4980a784d",
+          "reviewReason": "Reviewed the generator diff and the updated photo header assertion in the tool checks. The contract artifact paths, index production order and refresh commands remain current."
         },
         {
-          "path": ".llm-wiki/tools/code-graph-index-query.mjs",
-          "sha256": "c7c21dab59957a2f9b3d75501aa76487dfd8ab7e7663f9ed463f579edce54af0",
-          "reviewReason": "Generated sources are captured only after the first snapshot. Valid UTF-8 without carriage returns has the same byte and text digest. Other inputs use the previous decoding and normalized hash. Query and compiled records remain keyed by those same hashes."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "2dc4a2bfcf12a2fcc69b40cf1bef2955ceb25054b71607fdd7bab727bf358659",
-          "reviewReason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph-process.mjs",
-          "sha256": "2a8d14fd1436498b3829ac9a1dca1b3f08ed7d3faf2f24e44436a76f18ff3fa4",
-          "reviewReason": "Independent TypeScript batches share the existing byte budget. The single-process command path still owns its timeout, cancellation, and output limit. Index generator ordering and transaction recovery are unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
-          "sha256": "a69f240f4b58539e5e7e917e01178826225410fbd220d4c462bd5c301aa120ae",
-          "reviewReason": "Reader reuse checks source identity and complete search projections. Explicit recovery, generation ordering, index publication and verification receipts are unchanged."
-        },
-        {
-          "path": ".llm-wiki/tools/Get-LlmWikiTestPlan.ps1",
-          "sha256": "ca734a27c2c0137805e28a1827529face6a3164d6224654feb33d4b25be48947",
-          "reviewReason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact."
-        },
-        {
-          "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
-          "sha256": "05df1c2def180036ea143b0e8c3c51469b58556b3630ab16009a1fced58b5068",
-          "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiChangeSetSnapshot.ps1",
-          "sha256": "9c74236de1483bb2bf0116b9db16fdbb225cfcbaeaeac8bb90fb6c17f4f71c9f",
-          "reviewReason": "The worktree probe preserves Git fallback and hashes exact bytes in ordered batches. The receipt consumer reuses that order. Neither the generated index contract nor the final freshness guards change."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiGitPaths.ps1",
-          "sha256": "2896c1b4e3cfaaafa3a11aed2ab007445e4c0e954f9bbd854dc791c469245097",
-          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
-          "sha256": "fc71e6b22dca42c3df2d0beb293994414d830f1678353b110d7c150b69338fe0",
-          "reviewReason": "Full snapshots use one status probe for simple worktrees and fall back to the original diff for mixed staging. File hashes, scoped keys, generator inputs and final index checks retain their roles."
-        },
-        {
-          "path": ".llm-wiki/tools/LlmWikiVerificationReceipts.ps1",
-          "sha256": "9534bef450b08222952d0dc01bdf355a0e3b25a2a55a714b1385ce1b4cff4328",
-          "reviewReason": "The worktree probe preserves Git fallback and hashes exact bytes in ordered batches. The receipt consumer reuses that order. Neither the generated index contract nor the final freshness guards change."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
-          "sha256": "f03444d06fb815b55c3a3a952eae8d561cb1e185b8eec3128b7d5d81fb2f9aa8",
-          "reviewReason": "Git confirms the private clone before refresh and before taking the existing index lock. The slot key skips an unused HEAD lookup but the content fingerprint still checks HEAD and refs. The planner continues to distinguish the cache and receipt fingerprints."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiSqlContextEvaluation.ps1",
-          "sha256": "1df6f3500b9ac29ade53b4ca0d5bc71dd5749f0a6abf473ebb211b70f7c54652",
-          "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
+          "path": ".llm-wiki/tools/Test-LlmWikiTools.ps1",
+          "sha256": "3b50993cf9ef8f5b39a4fa8c2a1e3a93cbf4cb66a37f6fcd53403c815e0ea11b",
+          "reviewReason": "Reviewed the generator diff and the updated photo header assertion in the tool checks. The contract artifact paths, index production order and refresh commands remain current."
         }
       ],
-      "reason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:20.0065207Z"
+      "reason": "Reviewed the generator diff and the updated photo header assertion in the tool checks. The contract artifact paths, index production order and refresh commands remain current.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:54.7973168Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1529,13 +1484,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "350c9e625e2b75592294dfe89e4e1a4f59a81246462b34928b981eb5d55a4436",
-          "reviewReason": "Reviewed the permission checks for food diary, weight and goal signals and the original invitation checks for remarks and group advice. The graph changes affect discovery and publication of indexed sources. The existing workflow still requires inspecting actual scopes and transfer boundaries."
+          "sha256": "64ae8bf30c9cf156b3d364447f441d32f95c28fa8fe2b063410a885ad10eeebe",
+          "reviewReason": "Verified the generated billing candidate fields and the template search adjustment. The provider identifiers remain subject to the existing transfer review. The local template lookup does not add an external data flow."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
-          "reviewReason": "Reviewed the permission checks for food diary, weight and goal signals and the original invitation checks for remarks and group advice. The graph changes affect discovery and publication of indexed sources. The existing workflow still requires inspecting actual scopes and transfer boundaries."
+          "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
+          "reviewReason": "Verified the generated billing candidate fields and the template search adjustment. The provider identifiers remain subject to the existing transfer review. The local template lookup does not add an external data flow."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -1553,10 +1508,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Reviewed the permission checks for food diary, weight and goal signals and the original invitation checks for remarks and group advice. The graph changes affect discovery and publication of indexed sources. The existing workflow still requires inspecting actual scopes and transfer boundaries.",
+      "reason": "Verified the generated billing candidate fields and the template search adjustment. The provider identifiers remain subject to the existing transfer review. The local template lookup does not add an external data flow.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:02:02.4939803Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:55.5364177Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1762,8 +1717,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "72a5e1ced7b75251e6b5ce683dd0de008960f48671503575f485294ed5c5e22d",
-          "reviewReason": "Compared the runtime topology with the remote master. Only its source fingerprint and source file count changed. The three schema migrations are handled by the existing deployment workflow and introduce no new runtime service or worker."
+          "sha256": "3fdb33e6ef6e2952984527bbc4c0fc5daca716bf240a37eafb32e60b95945a91",
+          "reviewReason": "Confirmed that the topology changes only its input fingerprint. There is no new service dependency or deployment target requiring a change to runtime review steps."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1776,10 +1731,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Compared the runtime topology with the remote master. Only its source fingerprint and source file count changed. The three schema migrations are handled by the existing deployment workflow and introduce no new runtime service or worker.",
+      "reason": "Confirmed that the topology changes only its input fingerprint. There is no new service dependency or deployment target requiring a change to runtime review steps.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:02:03.2791303Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:43:01.3086957Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1998,23 +1953,18 @@
     {
       "pageId": "workflow-trace-feature",
       "pagePath": ".llm-wiki/workflows/trace-feature.md",
-      "pageSha256": "dc292a01bd564d1b532d17b2bcfe55799f29b3d5fafa8a04b535d5beabc7780f",
+      "pageSha256": "cbed8046f1b8ad88b9403b3fba55cab70f37d2cb9a629af69e5e7a60bd728842",
       "sources": [
         {
           "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
-          "sha256": "cd9bdff847415e963da0b3ed321a4331604e321d99781118a937bfd532a6f1b0",
-          "reviewReason": "Checked the declaration and client method fixes against the frontend index. The selector and consumer queries, trace commands and runtime validation steps remain applicable."
-        },
-        {
-          "path": ".llm-wiki/tools/Build-LlmWikiFrontendIndex.ps1",
-          "sha256": "82eb15a172ef8a9f649f82c9681abd89619b7b9418c52214341dd3bc8f91bb64",
-          "reviewReason": "Checked the declaration and client method fixes against the frontend index. The selector and consumer queries, trace commands and runtime validation steps remain applicable."
+          "sha256": "4a101d8d4f87543cf6bf887151ac4a5c4823993e6f2be400da1f2cf4980a784d",
+          "reviewReason": "Verified the frontend generator keeps complete tags with quoted bindings. A feature trace still follows the same template, component, API and test sources."
         }
       ],
-      "reason": "Checked the declaration and client method fixes against the frontend index. The selector and consumer queries, trace commands and runtime validation steps remain applicable.",
-      "baseRef": "HEAD",
-      "gitHead": "81dc3b2304e329c7a8c941a80d90b3cc2fecc1d7",
-      "reviewedAtUtc": "2026-12-12T00:12:35.2828141Z"
+      "reason": "Verified the frontend generator keeps complete tags with quoted bindings. A feature trace still follows the same template, component, API and test sources.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:57.6601398Z"
     },
     {
       "pageId": "workflow-verification-planner",
@@ -2060,8 +2010,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "350c9e625e2b75592294dfe89e4e1a4f59a81246462b34928b981eb5d55a4436",
-          "reviewReason": "The rebuilt sensitive-data inventory now includes changes to diary, task and client summary fields. The existing privacy and HTTP contract review requirements still apply. The policy engine and evidence rules are unchanged."
+          "sha256": "64ae8bf30c9cf156b3d364447f441d32f95c28fa8fe2b063410a885ad10eeebe",
+          "reviewReason": "Checked the sensitive-data index diff and the billing model fields behind it. The existing privacy and API contract triggers cover these fields, and no new policy classification is needed."
         },
         {
           "path": "AGENTS.md",
@@ -2069,10 +2019,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "The rebuilt sensitive-data inventory now includes changes to diary, task and client summary fields. The existing privacy and HTTP contract review requirements still apply. The policy engine and evidence rules are unchanged.",
+      "reason": "Checked the sensitive-data index diff and the billing model fields behind it. The existing privacy and API contract triggers cover these fields, and no new policy classification is needed.",
       "baseRef": "origin/master",
-      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
-      "reviewedAtUtc": "2026-12-31T23:02:01.7651172Z"
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:43:00.0301653Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2142,6 +2092,11 @@
       "pageSha256": "e3ee3a28b72daac7a5dac76af538df2408496f7471e0007c13e45e6722fef9b7",
       "sources": [
         {
+          "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
+          "sha256": "4a101d8d4f87543cf6bf887151ac4a5c4823993e6f2be400da1f2cf4980a784d",
+          "reviewReason": "Checked quoted attribute handling against component bindings and the new photo result header owner. The workflow still requires tracing the template to its component and checking the actual input or output."
+        },
+        {
           "path": "docs/frontend/API_SDK.md",
           "sha256": "097b7a7a83aeee0ad150a4cc1b335113b79050dbfdd36eb6741e7f598e63e050",
           "reviewReason": "The separate email code group uses generated DTOs and the usual auth adapter. Reviewed admin SSO consumers and SDK generation and verified that the user and admin clients still build. The review process for external contracts stays applicable."
@@ -2152,41 +2107,41 @@
           "reviewReason": "The SPA rule distinguishes initial loading from refreshing a populated view. The existing contract checklist covers loading, empty, error and accessibility states. The new tests exercise the rendering transition without changing shared UI kit contracts."
         }
       ],
-      "reason": "The SPA rule distinguishes initial loading from refreshing a populated view. The existing contract checklist covers loading, empty, error and accessibility states. The new tests exercise the rendering transition without changing shared UI kit contracts.",
-      "baseRef": "HEAD",
-      "gitHead": "9d1d0dc38aed8fc1c64d8fa1b72fa4b689ff37db",
-      "reviewedAtUtc": "2026-12-26T01:12:22.1833624Z"
+      "reason": "Checked quoted attribute handling against component bindings and the new photo result header owner. The workflow still requires tracing the template to its component and checking the actual input or output.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:53.3450843Z"
     },
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "ba6eee1031354683f64443dd4a6d9ea9b726c905ca3baf664ff583613810c523",
+      "pageSha256": "05a690cadefe90f4ffbb0dec408bf3b1d6aad5eef495ac7bf2158fc26367d3ce",
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "2e5d186b625eb53f2a4b2da56bc3261494783346455f645e81add769948436c1",
-          "reviewReason": "The repository catalog now lists the meal domain contract references for Dietologist. The same module discovery and source verification steps locate the implementation and tests."
-        },
-        {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "2a13004bb1c3658beb2b30cae4bb90c75d4473234f2a1b9e5ca496f3d56af1b9",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "430f0643bbe7102a0bd787a525c80c2acda25790b199cec7b24f4ca6adc3b3eb",
+          "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
+          "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
+          "sha256": "cba114d297abc2c0e7ac681f93bf9d809ad984c3819ca54cbbd551abefd63cc5",
+          "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "e59e1c1664b6e36db85973de378ffe995bc9cb6be13492622ccb59c16421b4b1",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "0515d9f837561d5c512a83251bc620cf96338f46faa62c9f337924e3dc20aad7",
+          "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
         }
       ],
-      "reason": "The repository catalog now lists the meal domain contract references for Dietologist. The same module discovery and source verification steps locate the implementation and tests.",
-      "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:29.5034442Z"
+      "reason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:56.2204791Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2241,14 +2196,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
-          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
+          "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
+          "reviewReason": "Checked the graph discovery changes against the maintenance workflow. Existing verification, refresh and feedback commands apply to this lookup correction."
         }
       ],
-      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:57:00.7706959Z"
+      "reason": "Checked the graph discovery changes against the maintenance workflow. Existing verification, refresh and feedback commands apply to this lookup correction.",
+      "baseRef": "origin/master",
+      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
+      "reviewedAtUtc": "2026-12-31T23:42:56.9460878Z"
     }
   ]
 }

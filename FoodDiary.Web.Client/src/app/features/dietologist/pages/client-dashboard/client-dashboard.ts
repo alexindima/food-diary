@@ -69,6 +69,7 @@ import type {
     RecommendationComment,
     RecommendationTemplate,
 } from '../../../../shared/models/dietologist.data';
+import type { UtcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId, type MealId, type RecommendationCommentId, type RecommendationId } from '../../../../shared/models/semantics/entity-id';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
@@ -596,10 +597,13 @@ export class ClientDashboardComponent {
         this.overview()?.latestReply !== undefined
             ? (this.overview()?.latestReply ?? null)
             : (this.recommendations()
-                  .filter(item => Boolean(item.lastClientReplyAtUtc) && Boolean(item.lastClientReplyText))
+                  .filter(
+                      (item): item is DietologistRecommendation & { lastClientReplyAtUtc: UtcInstant } =>
+                          Boolean(item.lastClientReplyAtUtc) && Boolean(item.lastClientReplyText),
+                  )
                   .sort((a, b) => {
                       const priority = Number(b.hasUnreadReplies === true) - Number(a.hasUnreadReplies === true);
-                      return priority !== 0 ? priority : (b.lastClientReplyAtUtc ?? '').localeCompare(a.lastClientReplyAtUtc ?? '');
+                      return priority !== 0 ? priority : b.lastClientReplyAtUtc.localeCompare(a.lastClientReplyAtUtc);
                   })[0] ?? null),
     );
     protected readonly selectedTopic = computed(() => this.recommendations().find(t => t.id === this.openDiscussionId()) ?? null);

@@ -169,3 +169,24 @@ describe('Diary undo while reading recommendations', () => {
         expect(plan.detail.value()).toMatchObject({ status: 'Open', linkedMealId: null, linkedMealDate: null });
     });
 });
+
+describe('Diary notifications and task list ownership', () => {
+    it('does not apply live updates to an archived relationship', async () => {
+        const { changed, fixture, plan } = setup();
+        await TestBed.inject(Router).navigate([], { queryParams: { archive: '1' } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(plan.archived()).toBe(true);
+        changed.next(reopened);
+        expect(plan.tasks.rows().find(row => row.id === completed.id)?.status).toBe('Completed');
+    });
+    it('patches the linked task without affecting its siblings', async () => {
+        const { changed, fixture, plan, api } = setup();
+        const sibling = { ...completed, id: entityId<'client-task'>('sibling') };
+        api.getMyTasks.mockReturnValue(of([completed, sibling]));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        changed.next(reopened);
+        expect(plan.dates().map(row => row.status)).toEqual(['Open', 'Completed']);
+    });
+});

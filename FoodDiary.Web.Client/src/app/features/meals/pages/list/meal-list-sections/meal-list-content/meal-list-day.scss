@@ -1,5 +1,13 @@
 @use 'meal-list-section';
 
+.head {
+    min-height: var(--fd-size-control-sm);
+
+    @media (any-pointer: coarse) {
+        min-height: var(--fd-size-control-touch);
+    }
+}
+
 .day-actions {
     flex-wrap: wrap;
     justify-content: flex-end;

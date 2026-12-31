@@ -176,7 +176,7 @@ for (const style of ['modern', 'classic'] as const) {
                 expect(await preview.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
                 const rows = result.locator('.ai-photo-result__table-row');
                 const columns = await rows.evaluateAll(items => new Set(items.map(el => el.getBoundingClientRect().left)).size);
-                expect(columns).toBe(viewport.width === desktop ? 2 : 1);
+                expect(columns).toBe(viewport.width > phone ? 2 : 1);
                 await result.locator('.ai-photo-result__dismiss button').click();
                 await expect(result).toHaveCount(0);
 

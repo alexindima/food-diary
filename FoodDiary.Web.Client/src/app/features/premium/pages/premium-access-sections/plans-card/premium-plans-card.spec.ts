@@ -207,7 +207,13 @@ function createPlanCard(
 
 it('explains why checkout is blocked during another operation', () => {
     const { fixture, component } = setupComponent([createPlanCard()]);
+    const checkout = vi.fn();
+    component.checkout.subscribe(checkout);
+    const submit = requireButton(fixture.nativeElement as HTMLElement, '[data-testid="premium-checkout"] button');
+    expect(submit.disabled).toBe(false);
     fixture.componentRef.setInput('checkoutBlocked', true);
+    submit.click();
+    expect(checkout).not.toHaveBeenCalled();
     fixture.detectChanges();
     expect(component['checkoutDisabled']()).toBe(true);
     expect(component['checkoutDisabledReasonKey']()).toBe('DISABLED_HINTS.OPERATION_BUSY');

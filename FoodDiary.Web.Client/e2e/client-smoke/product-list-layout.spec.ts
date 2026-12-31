@@ -20,8 +20,8 @@ const layouts = [
     [tabletStart, 'medium'],
     // At 769px the navigation rail opens, so the available width decreases.
     [sidebarStart, 'compact'],
-    [tablet, 'compact'],
-    [wideTablet, 'medium'],
+    [tablet, 'medium'],
+    [wideTablet, 'table'],
     [desktop, 'table'],
 ] as const;
 const longName = 'Хлеб цельнозерновой с семенами подсолнечника и льна';
@@ -111,13 +111,13 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             for (const [width, layout] of layouts) {
                 await checkListAsync(page, width, layout);
                 const columns = await recent.evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().left)).size);
-                expect(columns, `Recent portions at ${width}px`).toBe(width === desktop ? products.length : 2);
+                expect(columns, `Recent portions at ${width}px`).toBe(layout === 'table' ? products.length : 2);
                 await expect(recent.first().locator('.recent-products__calories')).toBeVisible({ visible: width >= tabletStart });
             }
             await page.getByRole('radio', { name: 'Мои', exact: true }).click();
             await expect(recent).toHaveCount(0);
             await expect(page.locator('.product-list__results')).toHaveAttribute('aria-busy', 'false');
-            await checkListAsync(page, wideTablet, 'medium');
+            await checkListAsync(page, wideTablet, 'table');
             await page.locator('.product-catalog__add button').first().click({ trial: true });
         });
 

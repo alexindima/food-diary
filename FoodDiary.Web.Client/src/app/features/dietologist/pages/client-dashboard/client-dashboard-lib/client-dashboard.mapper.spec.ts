@@ -22,6 +22,9 @@ import {
     buildWaistView,
     buildWeightView,
 } from './client-dashboard.mapper';
+import { recommendationLinkOptions } from './client-dashboard-forms';
+import { diaryMeals } from './client-diary-meals';
+import { clientNutrients } from './client-nutrition-summary';
 
 const EXPECTED_METRIC_TILE_COUNT = 4;
 const PRODUCT_FRACTION = 0.25;
@@ -29,6 +32,37 @@ const RECIPE_FRACTION = 0.75;
 const AI_FRACTION = 37.51234;
 
 describe('client dashboard mapper', () => {
+    it('does not show empty metric groups or divide by a target displayed as zero', () => {
+        expect(buildNutritionTiles(null)).toEqual([]);
+        expect(buildBodyTiles(null)).toEqual([]);
+        expect(buildGoalTiles(null)).toEqual([]);
+        const snapshot = createDashboardSnapshot() as DietologistDashboardSnapshot;
+        const nutrients = clientNutrients(
+            snapshot,
+            { id: createClient().userId, proteinTarget: PRODUCT_FRACTION },
+            createClientValueFormatting('en', key => key),
+            { shareGoals: true, hasMeals: true },
+        );
+        expect(nutrients[0]).toMatchObject({ progress: null, excess: 0 });
+    });
+    it('shows unread status and clips a long linked recommendation without splitting its emoji', () => {
+        const previewLength = 84;
+        const advice = {
+            id: entityId<'recommendation'>('long'),
+            dietologistUserId: entityId<'user'>('author'),
+            dietologistFirstName: null,
+            dietologistLastName: null,
+            text: '🍏'.repeat(previewLength + 1),
+            canComment: true,
+            isRead: false,
+            readAtUtc: null,
+            createdAtUtc: createClient().acceptedAtUtc,
+        };
+        expect(buildRecommendationViews([advice])[0]?.statusKey).toBe('DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.UNREAD');
+        expect(recommendationLinkOptions([advice], 'en', 'None')[1]?.label).toContain(`${'🍏'.repeat(previewLength)}…`);
+    });
+});
+describe('Client profile permissions', () => {
     it('handles a Telegram-only profile without name or email', () => {
         const client = createClient({ firstName: null, lastName: null, email: null });
         expect(getClientTitle(client)).toBeNull();
@@ -119,6 +153,7 @@ describe('client dashboard wire projection', () => {
                         aiSessions: [
                             {
                                 items: [
+                                    { id: 'local', nameLocal: 'Рис', nameEn: 'Rice', amount: 1, unit: 'g', resolution: 'Accepted' },
                                     { id: 'ai-accepted', nameEn: 'Oats', amount: AI_FRACTION, unit: 'g', resolution: 'Accepted' },
                                     {
                                         id: 'ai-rejected',
@@ -135,6 +170,10 @@ describe('client dashboard wire projection', () => {
             },
         };
         const formatting = createClientValueFormatting(language, key => key);
+        const ingredients = diaryMeals(createClient(), snapshot.meals.items as never, language, key => key)[0]?.ingredients;
+        expect(ingredients?.map(item => item.name)).toContain('Рис');
+        expect(ingredients?.map(item => item.name)).toContain('Oats');
+        expect(ingredients?.map(item => item.name)).not.toContain('Rejected egg');
         const view = requiredItem(
             buildMealViews(snapshot as never, formatting, key => key, language),
             0,
@@ -192,6 +231,22 @@ describe('client dashboard archived meal projection', () => {
         };
         const snapshot = createDashboardSnapshot() as DietologistDashboardSnapshot;
         snapshot.meals = { items: [meal], total: 1 };
+        const client = createClient();
+        const missing = diaryMeals(client, [meal], 'en', key => key);
+        expect(missing[0]?.description).toBe('DIETOLOGIST_NUTRITION.UNKNOWN_ITEM');
+        expect(diaryMeals({ ...client, permissions: { ...client.permissions, shareMeals: false } }, [meal], 'en', key => key)).toEqual([]);
+        const base = { mealId: meal.id, amount: 1 };
+        const mix = {
+            ...meal,
+            items: [
+                { ...base, id: 'p', productName: 'Milk', productBaseUnit: 'ml' },
+                { ...base, id: 'r', recipeName: 'Toast' },
+            ],
+        };
+        const projected = diaryMeals(client, [mix], 'en', key => key);
+        expect(projected[0]?.description).toBe('Milk, Toast');
+        expect(projected[0]?.ingredients[0]?.quantity).toContain('GENERAL.UNITS.ML');
+        expect(projected[0]?.ingredients[1]?.quantity).toContain('SERVINGS_ONE');
 
         expect(buildMealViews(snapshot)).toEqual([
             expect.objectContaining({
@@ -205,6 +260,14 @@ describe('client dashboard archived meal projection', () => {
 });
 
 describe('client dashboard detail mapper', () => {
+    it('uses the recipe name in a hydrated meal with no product', () => {
+        const meal = { sourceType: 'Recipe', recipe: { name: 'Porridge', id: 'porridge' }, amount: 1 };
+        const snapshot = createDashboardSnapshot() as DietologistDashboardSnapshot;
+        const original = requiredItem(snapshot.meals.items, 0);
+        const detail = { ...original, items: [meal] };
+        const withRecipe = { ...snapshot, meals: { ...snapshot.meals, items: [detail] } };
+        expect(buildMealViews(withRecipe as DietologistDashboardSnapshot)[0]?.itemSummary).toContain('Porridge');
+    });
     it('maps shared dashboard details for meals, body, hydration and fasting', () => {
         const snapshot = createDashboardSnapshot();
 

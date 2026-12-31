@@ -1,4 +1,4 @@
-import { normalizeMealType } from '../../../../shared/lib/meal-type.util';
+import { type MealTypeOption, normalizeMealType } from '../../../../shared/lib/meal-type.util';
 import type { ClientTask } from '../../../../shared/models/dietologist.data';
 import type { Meal } from '../../../../shared/models/meal.data';
 import { profileInputFields } from '../../../../shared/platform/profile-instant';
@@ -12,7 +12,7 @@ type DiaryTaskAction = {
     hint: string;
     time: string;
 } & (
-    | { kind: 'create'; meal?: never; choices?: never }
+    | { kind: 'create'; type: MealTypeOption; meal?: never; choices?: never }
     | { kind: 'done'; meal: Meal | undefined; choices?: never }
     | { kind: 'link' | 'edit'; meal: Meal; choices?: never }
     | { kind: 'pick'; choices: Meal[]; meal?: never }
@@ -48,12 +48,13 @@ function completedAction(task: ClientTask, entries: readonly Meal[]): DiaryTaskA
     };
 }
 
-function createAction(task: ClientTask, type: string, today: boolean, zone: string): DiaryTaskAction {
+function createAction(task: ClientTask, type: MealTypeOption, today: boolean, zone: string): DiaryTaskAction {
     const needsPhoto = task.requiresPhoto === true;
     const deadline = task.dueAtUtc === null ? null : profileInputFields(new Date(task.dueAtUtc), zone);
     const hint = needsPhoto ? 'NEED_PHOTO' : 'NEED_ENTRY';
     return {
         kind: 'create',
+        type,
         label: `${PREFIX}ADD.${type}`,
         icon: needsPhoto ? 'photo_camera' : 'add',
         hint: PREFIX + (today && deadline !== null && deadline.date === task.mealDate ? 'DUE' : hint),

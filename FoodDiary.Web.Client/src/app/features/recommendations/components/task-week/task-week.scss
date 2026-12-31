@@ -71,7 +71,7 @@ h3 {
     outline: 2px solid var(--fd-color-primary);
 }
 .days button[aria-pressed='true'] {
-    color: var(--fd-color-white);
+    color: var(--fd-color-on-primary);
     background: var(--fd-color-primary);
 }
 .days span:first-child {

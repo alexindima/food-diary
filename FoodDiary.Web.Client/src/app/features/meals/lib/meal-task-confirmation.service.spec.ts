@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { firstValueFrom, Subject, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
@@ -104,5 +104,38 @@ describe('Linking an existing meal', () => {
         await refreshed;
         expect(ctx.complete).toHaveBeenCalledExactlyOnceWith(task.id, meal.id, task.statusChangedAtUtc);
         expect(ctx.error).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Undo protection', () => {
+    it.each([null, task.statusChangedAtUtc])('offers undo only for a versioned completion (%s)', async stamp => {
+        const retry = new Subject<void>();
+        const success = vi.fn(() => ({ onAction: vi.fn(() => retry) }));
+        const error = vi.fn();
+        const reopen = vi.fn(() => throwError(() => new Error('stale')));
+        const complete = vi.fn(() => of({ ...task, status: 'Completed', statusChangedAtUtc: stamp }));
+        TestBed.configureTestingModule({
+            providers: [
+                provideTranslateTesting(),
+                { provide: UserFacade, useValue: { user: signal({ timeZoneId: zone }) } },
+                { provide: DIARY_TASKS, useValue: { complete, reopen } },
+                { provide: FdUiDialogService, useValue: { open: vi.fn(() => ({ afterClosed: vi.fn(() => of(true)), close: vi.fn() })) } },
+                { provide: FdUiToastService, useValue: { error, success } },
+            ],
+        });
+        const service = TestBed.inject(MealTaskConfirmationService);
+        const changed = vi.fn();
+        const sub = service.changed$.subscribe(changed);
+        await expect(firstValueFrom(service.confirm(task, meal, true))).resolves.toBe(true);
+        retry.next();
+        if (stamp === null) {
+            expect(success).toHaveBeenCalledExactlyOnceWith('MEAL_TASK_CONFIRM.DONE');
+            expect(reopen).not.toHaveBeenCalled();
+        } else {
+            expect(reopen).toHaveBeenCalledExactlyOnceWith(task.id, stamp);
+            expect(error).toHaveBeenCalledWith('MEAL_TASK_CONFIRM.UNDO_FAILED');
+            expect(changed).toHaveBeenCalledTimes(2);
+        }
+        sub.unsubscribe();
     });
 });

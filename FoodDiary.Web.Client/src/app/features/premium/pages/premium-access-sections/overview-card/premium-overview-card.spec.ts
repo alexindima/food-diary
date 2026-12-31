@@ -27,6 +27,48 @@ const activeOverview: BillingOverview = {
     availableProviders: ['paddle'],
 };
 
+describe('Premium access headlines', () => {
+    it.each([
+        { days: 0, title: 'PREMIUM_PAGE.OVERVIEW.TRIAL_STATE' },
+        { days: 1, title: 'PREMIUM_PAGE.HERO.DAY' },
+        { days: 4, title: 'PREMIUM_PAGE.HERO.FEW_DAYS' },
+        { days: 5, title: 'PREMIUM_PAGE.HERO.DAYS' },
+    ])('announces the remaining trial period and renewal with $days days left', async ({ days, title }) => {
+        const trial = { ...activeOverview, subscriptionStatus: 'trialing', accessState: 'trial' };
+        const fixture = await renderOverviewAsync(trial);
+        fixture.componentRef.setInput('viewModel', { ...fixture.componentInstance.viewModel(), trialDaysLeft: days });
+        fixture.detectChanges();
+        expect(host(fixture).querySelector('h2')?.textContent.trim()).toBe(title);
+        expect(host(fixture).textContent).toContain('PREMIUM_PAGE.HERO.TRIAL_RENEWS');
+    });
+
+    it.each([
+        { accessState: 'expired', title: 'TRIAL_ENDED' },
+        { accessState: 'manual', title: 'ACTIVE' },
+        { accessState: 'paused', title: 'PAUSED' },
+    ] as const)('distinguishes $accessState access from a paid plan', async ({ accessState, title }) => {
+        const fixture = await renderOverviewAsync({
+            ...activeOverview,
+            accessState,
+            isPremium: accessState === 'manual',
+            subscriptionProvider: null,
+            subscriptionStatus: null,
+            premiumTrialEndUtc: accessState === 'expired' ? '2026-11-02T00:00:00Z' : null,
+            plan: null,
+            renewalEnabled: false,
+            manageBillingAvailable: false,
+        });
+        expect(host(fixture).querySelector('h2')?.textContent.trim()).toBe(`PREMIUM_PAGE.HERO.${title}`);
+    });
+
+    it('shows the reservation deadline when the provider supplies one', async () => {
+        const fixture = await renderOverviewAsync(pendingOrder('monthly', 'Paddle'));
+        fixture.componentRef.setInput('viewModel', { ...fixture.componentInstance.viewModel(), pendingCheckoutUntilLabel: 'Dec 1, 2026' });
+        fixture.detectChanges();
+        expect(host(fixture).textContent).toContain('PREMIUM_PAGE.HERO.RESERVED_UNTIL');
+    });
+});
+
 describe('Subscription overview actions', () => {
     it.each([
         { plan: 'monthly', provider: 'Paddle', expected: 'PREMIUM_PAGE.HERO.MONTH · Paddle' },

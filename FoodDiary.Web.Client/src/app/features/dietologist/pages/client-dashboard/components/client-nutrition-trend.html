@@ -8,7 +8,7 @@
         </div>
     </div>
     @if (target(); as value) {
-        <span class="target fd-ui-caption fd-row fd-align-center fd-gap-xxs">
+        <span class="target fd-ui-caption fd-row fd-align-center fd-gap-card-inline">
             {{ 'DIETOLOGIST_NUTRITION.GOAL' | translate: { value: `${value} ${unit}` } }}
         </span>
     }
@@ -36,7 +36,7 @@
     <span class="fd-ui-caption" [hidden]="comparison()">{{ 'DIETOLOGIST_NUTRITION.RECORDED' | translate: average() }}</span>
     <div class="readout fd-row fd-wrap fd-gap-card-item" aria-live="polite" [hidden]="!comparison()">
         @for (day of readout(); track day.key) {
-            <span class="fd-row fd-align-center fd-gap-xxs fd-ui-caption">
+            <span class="fd-row fd-align-center fd-gap-card-inline fd-ui-caption">
                 <i class="key" aria-hidden="true" [class.previous]="!$first"></i>
                 <span class="fd-ui-text-muted">{{ day.key | calendarDate: dayFormat() : locale() }}</span>
                 <strong>{{ day.value }}</strong>
@@ -45,7 +45,7 @@
     </div>
     @if (canOpen()) {
         <fd-ui-button fill="text" size="sm" (click)="daySelected.emit(active())">
-            <span class="fd-row fd-align-center fd-gap-xxs"
+            <span class="fd-row fd-align-center fd-gap-card-inline"
                 >{{ 'CLIENT_TASKS.OPEN_DIARY' | translate }}<fd-ui-icon name="chevron_right" size="sm"
             /></span>
         </fd-ui-button>

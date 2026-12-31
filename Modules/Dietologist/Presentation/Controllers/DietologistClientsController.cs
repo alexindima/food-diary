@@ -31,7 +31,6 @@ public sealed class DietologistClientsController(ISender mediator, TimeProvider 
     [HttpGet("{clientUserId:guid}")]
     [ProducesResponseType<ClientProfileHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     public Task<IActionResult> GetClientProfile(Guid clientUserId, [FromCurrentUser] Guid userId) =>
         HandleOk(clientUserId.ToClientProfileQuery(userId), static value => value.ToHttpResponse());
 
@@ -60,7 +59,6 @@ public sealed class DietologistClientsController(ISender mediator, TimeProvider 
 
     [HttpGet("{clientUserId:guid}/goals")]
     [ProducesResponseType<ClientGoalsHttpResponse>(StatusCodes.Status200OK)]
-    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> GetClientGoals(Guid clientUserId, [FromCurrentUser] Guid userId) =>
         HandleOk(clientUserId.ToClientGoalsQuery(userId), static value => value.ToHttpResponse());
@@ -68,7 +66,6 @@ public sealed class DietologistClientsController(ISender mediator, TimeProvider 
     [HttpPost("{clientUserId:guid}/recommendations")]
     [ProducesResponseType<RecommendationHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     [EnableIdempotency(ReplayCommitted = true)]
     public Task<IActionResult> CreateRecommendation(

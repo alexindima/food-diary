@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
+import { requiredItem } from '../../../../../../testing/required-item';
 import { MeasurementSystemService } from '../../../../../shared/measurements/measurement-system.service';
 import type { ClientPeriodComparison } from '../../../../../shared/models/dashboard.data';
 import { DEFAULT_DIETOLOGIST_PERMISSIONS } from '../../../../../shared/models/dietologist.data';
 import { calendarDate } from '../../../../../shared/models/semantics/date-value';
+import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { DEFAULT_CLIENT_VALUE_FORMATTING } from '../../../lib/client-value-formatting';
+import { compareNutrition, recordedCalories } from './client-nutrition-comparison';
+import { nutritionDays, nutritionWeek, periodLabel } from './client-nutrition-days';
+import { clientMeasures } from './client-nutrition-summary';
 import { clientPeriodMetrics } from './client-period-metrics';
 
 const WEEK = 7;
@@ -38,6 +43,47 @@ const formatting = {
 };
 
 describe('client period metric cards', () => {
+    it('keeps zero changes neutral and shows metric weights', () => {
+        const metrics = clientPeriodMetrics(
+            { ...periods, previousMetrics: periods.currentMetrics },
+            DEFAULT_DIETOLOGIST_PERMISSIONS,
+            WEEK,
+            formatting,
+        );
+        expect(metrics[0]).toMatchObject({ value: '72.4 kg', delta: '0 kg' });
+    });
+    it('converts body goals without changing the water and step targets', () => {
+        const system = new MeasurementSystemService();
+        system.setSystem('imperial');
+        const measures = clientMeasures(
+            null,
+            DEFAULT_DIETOLOGIST_PERMISSIONS,
+            { id: entityId<'user'>('client'), desiredWeightKg: 72.4, stepGoal: 9000, hydrationGoal: 2000 },
+            { ...formatting, system },
+        );
+        expect(measures.map(item => item.target)).toEqual(['159.6 lb', '2000 ml', '9000']);
+    });
+    it('rejects reversed or excessive ranges, and keeps missing averages distinct from zero', () => {
+        const start = '2026-01-02';
+        const end = '2026-01-01';
+        expect(periodLabel(start, end, 'en')).toBe('');
+        expect(nutritionDays(start, end, [], 'en')).toEqual([]);
+        expect(nutritionDays('2020-01-01', end, [], 'en')).toEqual([]);
+        expect(compareNutrition([], periods, 'en', formatting.format)).toBeNull();
+        const days = nutritionDays(
+            end,
+            start,
+            [
+                { date: end, calories: 0 },
+                { date: start, calories: 0, fiber: 2 },
+            ],
+            'en',
+        );
+        expect(days.map(day => day.hasMeals)).toEqual([false, true]);
+        expect(recordedCalories(days[1])).toBe(0);
+        expect(recordedCalories({ ...requiredItem(days, 1), hasMeals: true, point: undefined })).toBeNull();
+        expect(nutritionWeek(days, 'unknown').days).toEqual(days);
+    });
     it('only shows changes for authorized metrics with two values', () => {
         const metrics = clientPeriodMetrics(periods, { ...DEFAULT_DIETOLOGIST_PERMISSIONS, shareWeight: false }, WEEK, formatting);
         expect(metrics.map(metric => metric.key)).toEqual(['waist', 'hydration', 'fasting']);

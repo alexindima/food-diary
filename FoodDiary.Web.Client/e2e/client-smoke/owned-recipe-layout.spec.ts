@@ -164,6 +164,7 @@ for (const style of ['modern', 'classic'] as const) {
                 await detail.getByRole('radio', { name: 'Готовка' }).click();
                 const first = detail.locator('fd-recipe-cooking-checklist li').first();
                 await expect(first.locator('label')).toContainText('Подготовьте гранолу');
+                await expect(first.locator('label')).toBeVisible();
                 const target = await first.locator('label').boundingBox();
                 expect(target?.height).toBeGreaterThanOrEqual(touchHeight);
                 await first.locator('label').click();

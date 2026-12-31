@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { comparePremiumPlanPrices, mapPaddlePlanPrices } from './paddle-price-preview.mapper';
@@ -42,6 +42,28 @@ describe('mapPaddlePlanPrices', () => {
 });
 
 describe('comparePremiumPlanPrices', () => {
+    it('omits comparisons for unsupported currencies and prices below one rounded minor unit per month', () => {
+        const monthly = { currencyCode: 'USD', formattedTotal: '$1', totalMinor: 100 };
+        const yearly = { currencyCode: 'USD', formattedTotal: '$0.01', totalMinor: 1 };
+        expect(comparePremiumPlanPrices({ monthly, yearly }, 'en')).toBeNull();
+        const unsupported = { ...monthly, currencyCode: 'ZZZ' };
+        expect(comparePremiumPlanPrices({ monthly: unsupported, yearly: unsupported }, 'en')).toBeNull();
+    });
+
+    it('does not guess a currency scale when the formatter omits the precision', () => {
+        const options = new Intl.NumberFormat('en').resolvedOptions();
+        const formatter = vi.spyOn(Intl.NumberFormat.prototype, 'resolvedOptions').mockReturnValueOnce({
+            ...options,
+            maximumFractionDigits: undefined,
+        });
+        try {
+            const price = { currencyCode: 'USD', formattedTotal: '$10', totalMinor: 1000 };
+            expect(comparePremiumPlanPrices({ monthly: price, yearly: price }, 'en')).toBeNull();
+        } finally {
+            formatter.mockRestore();
+        }
+    });
+
     it('uses localized minor units and tax-inclusive totals without parsing the formatted text', () => {
         const response = createPreview();
         Object.assign(requiredItem(response.data.details.lineItems, 0), { totals: { total: '7990', discount: '0' }, quantity: 1 });

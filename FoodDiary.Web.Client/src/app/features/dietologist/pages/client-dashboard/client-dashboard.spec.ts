@@ -1,4 +1,4 @@
-import { HttpStatusCode } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { type TemplateRef, ViewContainerRef } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
@@ -103,7 +103,7 @@ beforeEach(() => {
     markAsRead = vi.fn(() => of(undefined));
     getCommentPage = vi.fn(() => of({ page: 1, totalPages: 1, data: [] }));
     dialogService = {
-        open: vi.fn(() => ({ afterClosed: (): Observable<boolean> => of(true) })),
+        open: vi.fn(() => ({ afterClosed: (): Observable<boolean> => of(true), close: vi.fn() })),
     };
 });
 
@@ -277,6 +277,7 @@ describe('ClientDashboardComponent linked meals', () => {
         expect(component['tab']()).toBe('overview');
         component['openLinkedMeal'](task);
         expect(component['tab']()).toBe('diary');
+        expect(component['returnLabel']()).toBe('CLIENT_CARD.BACK_TASK');
         expect(component['selectedMealId']()).toBe(task.linkedMealId);
         expect(component['selectedDay']()).toBe(task.mealDate);
         const moved = { ...task, linkedMealDate: calendarDate('2026-12-31') };
@@ -2139,7 +2140,7 @@ describe('ClientDashboardComponent recommendation permissions', () => {
     });
 });
 
-function createComponent(clientId: string, fullAccess = false, language: 'en' | 'ru' = 'en'): void {
+function createComponent(clientId: string, fullAccess = false, language: 'en' | 'ru' = 'en', section?: 'diary' | 'tasks'): void {
     if (fullAccess) {
         dietologistService.getClientProfile.mockReturnValueOnce(
             of(
@@ -2172,7 +2173,7 @@ function createComponent(clientId: string, fullAccess = false, language: 'en' | 
                 provide: ActivatedRoute,
                 useValue: {
                     paramMap: of(convertToParamMap({ clientId })),
-                    snapshot: { queryParamMap: convertToParamMap({}) },
+                    snapshot: { queryParamMap: convertToParamMap(section === undefined ? {} : { section }) },
                 },
             },
         ],
@@ -2308,3 +2309,445 @@ function getLastDashboardPeriod(): { dateFrom: Date; dateTo?: Date } | undefined
     const lastCall = calls.at(-1) as [string, { dateFrom: Date; dateTo?: Date }] | undefined;
     return lastCall?.[1];
 }
+
+describe('Client dashboard identity and shared data', () => {
+    it('does not request data or open an action for an empty route id', () => {
+        createComponent('');
+        component['loadTasks'](1);
+        component['loadAdvice'](1);
+        component['disconnectClient']();
+        expect(dietologistService.getClientProfile).not.toHaveBeenCalled();
+        expect(dietologistService.getTasksForClient).not.toHaveBeenCalled();
+        expect(dietologistService.getRecommendationsForClient).not.toHaveBeenCalled();
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(component['clientTitle']()).toBe('DIETOLOGIST.CLIENT_DASHBOARD.TITLE');
+        expect(component['selectedDayLabel']()).toBe('');
+    });
+
+    it('retries a failed profile before requesting any of its sections', async () => {
+        dietologistService.getClientProfile.mockReturnValueOnce(throwError(() => new Error('offline')));
+        createComponent('client-1');
+        expect(component['error']()).toBeTruthy();
+        expect(dietologistService.getTasksForClient).not.toHaveBeenCalled();
+        component['retry']();
+        expect(component['loading']()).toBe(true);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component['client']()?.userId).toBe('client-1');
+        expect(component['error']()).toBeNull();
+        expect(dietologistService.getTasksForClient).toHaveBeenCalledExactlyOnceWith('client-1', 1);
+    });
+
+    it.each(['diary', 'tasks'] as const)('opens the shared %s route section after resolving the client', section => {
+        createComponent('client-1', false, 'en', section);
+        expect(component['tab']()).toBe(section);
+        expect(component['diary']() !== null).toBe(section === 'diary');
+    });
+
+    it('keeps a private diary closed even when selected in the route', () => {
+        dietologistService.getClientProfile.mockReturnValueOnce(
+            of(createClient({ permissions: { ...createClient().permissions, shareMeals: false } })),
+        );
+        createComponent('client-1', false, 'en', 'diary');
+        expect(component['tab']()).toBe('overview');
+        expect(component['mealItems']()).toEqual([]);
+        expect(component['weightSummary']()).toBeNull();
+        expect(component['waistSummary']()).toBeNull();
+        expect(dietologistService.getClientDashboard).not.toHaveBeenCalled();
+    });
+
+    it('formats shared measurements and the read state of advice', () => {
+        const { advice } = createOverviewScenario();
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice]));
+        createComponent('client-1', true);
+        expect(component['weightSummary']()?.value).toBe('72 kg');
+        expect(component['waistSummary']()?.value).toBe('82 cm');
+        expect(component['recommendationItems']()).toEqual([
+            expect.objectContaining({
+                id: advice.id,
+                text: advice.text,
+                statusKey: 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.READ',
+            }),
+        ]);
+    });
+
+    it('uses the client birthday and discards unknown zones or offsets missing from the locale', () => {
+        const person = createClient({ calendarToday: '2026-05-22', birthDate: calendarDate('2000-05-23'), timeZoneId: 'Broken/Timezone' });
+        dietologistService.getClientProfile.mockReturnValueOnce(of(person));
+        createComponent('client-1');
+        expect(component['bio']()).toBe('25 years · 180 cm');
+        component['client'].set({ ...person, calendarToday: '2026-05-23', timeZoneId: 'UTC' });
+        const parts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValueOnce([]);
+        try {
+            expect(component['bio']()).toBe('26 years · 180 cm');
+        } finally {
+            parts.mockRestore();
+        }
+        component['client'].set({ ...person, birthDate: calendarDate('2027-05-23') });
+        expect(component['bio']()).toBe('180 cm');
+        component['client'].set({ ...person, timeZoneId: 'UTC' });
+        expect(component['bio']()).toMatch(/^25 years · 180 cm · GMT(?:\+0)?$/u);
+    });
+});
+
+describe('Client dashboard period and day recovery', () => {
+    it('restores a plain report if a comparison is missing and accepts a complete retry', async () => {
+        createComponent('client-1', true);
+        component['comparePrevious'].set(true);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component['comparePrevious']()).toBe(false);
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('CLIENT_PERIODS.LOAD_ERROR');
+        expect(component['dashboard']()?.statistics).toEqual(createDashboardSnapshot()['statistics']);
+        const metrics = { weight: null, waist: null, hydration: null, fasting: null };
+        const comparison = {
+            previousFrom: calendarDate('2026-05-10'),
+            previousTo: calendarDate('2026-05-16'),
+            days: [],
+            currentMetrics: metrics,
+            previousMetrics: metrics,
+            averageProteins: 0,
+            averageFats: 0,
+            averageCarbs: 0,
+            averageFiber: 0,
+        };
+        dietologistService.getClientDashboard.mockReturnValueOnce(of(nutritionSnapshotFixture([], { comparison })));
+        component['comparePrevious'].set(true);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component['dashboard']()?.comparison).toBe(comparison);
+        expect(component['comparePrevious']()).toBe(true);
+    });
+
+    it('retries the last period day after the first diary page fails and returns to overview', () => {
+        createComponent('client-1');
+        component['selectedDay'].set('');
+        dietologistService.getClientDashboard.mockReturnValueOnce(throwError(() => new Error('offline')));
+        component['selectTab']('diary');
+        expect(component['selectedDay']()).toBe(component['selectedDateTo']());
+        expect(component['diaryFailed']()).toBe(true);
+        expect(component['moreMealsError']()).toBe(false);
+        component['openDay'](component['selectedDay']());
+        expect(component['diaryFailed']()).toBe(false);
+        expect(component['diary']()?.meals.total).toBe(1);
+        component['returnFromDay']();
+        expect(component['tab']()).toBe('overview');
+    });
+
+    it('rejects stale meal links while preserving a new task link to its discussion', () => {
+        const { advice, task } = createOverviewScenario();
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice]));
+        createComponent('client-1');
+        component['showTopicMeal'](advice);
+        component['openLinkedMeal'](task);
+        expect(component['tab']()).toBe('overview');
+        component['openPanel']('write', 'removed-meal');
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(dietologistService.searchRecommendationTemplates).not.toHaveBeenCalled();
+        component['openPanel']('task', undefined, advice.id);
+        expect(component['taskLink']().value()).toBe(advice.id);
+        expect(dialogService.open).toHaveBeenCalledOnce();
+    });
+
+    it('retains the new editor when the previous dialog finishes closing late', () => {
+        const closed = new Subject<void>();
+        const first = { close: vi.fn(), afterClosed: (): Observable<void> => closed };
+        const second = { close: vi.fn(), afterClosed: (): Observable<void> => new Subject<void>() };
+        dialogService.open.mockReturnValueOnce(first).mockReturnValueOnce(second);
+        createComponent('client-1');
+        component['openPanel']('task');
+        component['openPanel']('write');
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        component['closeEditor']();
+        component['openPanel']('write');
+        closed.next();
+        component['closeEditor']();
+        expect(first.close).toHaveBeenCalledOnce();
+        expect(second.close).toHaveBeenCalledOnce();
+    });
+});
+
+function deniedRequests(): Array<[string, () => void]> {
+    const { advice, task } = createOverviewScenario();
+    const denied = throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Forbidden }));
+    return Object.entries({
+        goals: (): void => {
+            dietologistService.getClientGoals.mockReturnValueOnce(denied);
+            dietologistService.getClientProfile.mockReturnValueOnce(new Subject<ClientSummary>());
+            component['retry']();
+        },
+        tasks: (): void => {
+            dietologistService.getTasksForClient.mockReturnValueOnce(denied);
+            component['loadTasks'](2);
+        },
+        advice: (): void => {
+            dietologistService.getRecommendationsForClient.mockReturnValueOnce(denied);
+            component['loadAdvice'](1);
+        },
+        diary: (): void => {
+            dietologistService.getClientDashboard.mockReturnValueOnce(denied);
+            component['selectTab']('diary');
+        },
+        period: (): void => {
+            dietologistService.getClientDashboard.mockReturnValueOnce(denied);
+            component['showPreviousPeriod']();
+        },
+        discussion: (): void => {
+            dietologistService.getRecommendationsForClient.mockReturnValueOnce(denied);
+            component['showDiscussion']('missing');
+        },
+        receipt: (): void => {
+            dietologistService.getRecommendationsForClient.mockReturnValueOnce(denied);
+            component['showDiscussion'](advice.id);
+            component['markOpened']({ recommendationId: advice.id, lastCommentId: advice.lastCommentId ?? null });
+        },
+        'linked tasks': (): void => {
+            dietologistService.getTasksForClient.mockReturnValueOnce(denied);
+            component['showDiscussion'](advice.id);
+        },
+        overview: (): void => {
+            dietologistService.getClientProfile.mockReturnValueOnce(denied);
+            component['retry']();
+            expect(dietologistService.getTasksForClient).toHaveBeenCalledOnce();
+        },
+        cancel: (): void => {
+            dietologistService.cancelTask.mockReturnValueOnce(denied);
+            component['cancelTask'](task);
+        },
+        conflict: (): void => {
+            dietologistService.cancelTask.mockReturnValueOnce(throwError(() => ({ status: HttpStatusCode.Conflict })));
+            dietologistService.getTasksForClient.mockReturnValueOnce(denied);
+            component['cancelTask'](task);
+            expect(dietologistService.getClientProfile).toHaveBeenCalledOnce();
+        },
+    });
+}
+
+describe('Dashboard sections after access changes', () => {
+    const { advice, task, firstPage } = createOverviewScenario();
+    it.each(deniedRequests())('discards the profile and private rows when %s reports loss of access', async (_section, attempt) => {
+        dietologistService.getTasksForClient.mockReturnValueOnce(of([task, ...firstPage.slice(1)]));
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice]));
+        createComponent('client-1', true);
+        attempt();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component['client']()).toBeNull();
+        expect(component['tasks']()).toEqual([]);
+        expect(component['recommendations']()).toEqual([]);
+        expect(component['goals']()).toBeNull();
+        expect(component['diary']()).toBeNull();
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('CLIENT_CARD.REFRESH_ACCESS');
+    });
+
+    it.each(['permissions', 'invitation'] as const)('clears drafts before reloading a changed %s', async change => {
+        const old = createClient();
+        const next = createClient(
+            change === 'permissions'
+                ? { permissions: { ...old.permissions, shareMeals: false } }
+                : { invitationId: entityId<'dietologist-invitation'>('new') },
+        );
+        dietologistService.getClientProfile.mockReturnValueOnce(of(old)).mockReturnValueOnce(of(next)).mockReturnValueOnce(of(next));
+        createComponent('client-1');
+        component['recommendationModel'].set({ text: 'Old draft', templateName: '' });
+        component['retry']();
+        expect(component['client']()).toBeNull();
+        expect(component['recommendationModel']().text).toBe('');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component['client']()).toBe(next);
+        expect(dietologistService.getTasksForClient).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('Recoverable client section failures', () => {
+    const { advice, task, firstPage } = createOverviewScenario();
+    const offline = throwError(() => new Error('offline'));
+    it('coalesces section errors and retries goals, tasks and templates after an outage', () => {
+        const template = recommendationTemplate('first', 'Lunch');
+        dietologistService.getTasksForClient.mockReturnValueOnce(offline).mockReturnValueOnce(of([task]));
+        dietologistService.getClientGoals.mockReturnValueOnce(offline);
+        dietologistService.searchRecommendationTemplates.mockReturnValueOnce(offline).mockReturnValueOnce(of([template]));
+        createComponent('client-1', true);
+        component['openPanel']('write');
+        expect(component['goals']()).toBeNull();
+        expect(component['tasks']()).toEqual([]);
+        expect(component['recommendationTemplates']()).toEqual([]);
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR');
+        dietologistService.getClientProfile.mockReturnValueOnce(offline);
+        component['retry']();
+        component['openPanel']('write');
+        expect(component['sectionLoadError']()).toBeTruthy();
+        expect(component['goals']()?.dailyCalorieTarget).toBe(EXPECTED_DAILY_CALORIE_TARGET);
+        expect(component['tasks']()).toEqual([task]);
+        expect(component['recommendationTemplates']()).toEqual([template]);
+    });
+
+    it('offers a retry for related tasks without replacing the open topic or its local task', () => {
+        dietologistService.getTasksForClient
+            .mockReturnValueOnce(of([task, ...firstPage.slice(1)]))
+            .mockReturnValueOnce(offline)
+            .mockReturnValueOnce(of([task]));
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice]));
+        createComponent('client-1');
+        component['selectTab']('recommendations');
+        fixture.detectChanges();
+        component['loadRelated']();
+        expect(dietologistService.getTasksForClient).toHaveBeenCalledOnce();
+        component['toggleDiscussion'](advice.id);
+        fixture.detectChanges();
+        expect(component['sectionLoadError']()).toBeTruthy();
+        expect(component['relatedBusy']()).toBe(false);
+        expect(component['relatedTasks']()).toEqual([task]);
+        component['loadRelated']();
+        expect(dietologistService.getTasksForClient).toHaveBeenLastCalledWith('client-1', 1, advice.id);
+        expect(component['selectedTopic']()).toBe(advice);
+        expect(component['relatedTasks']()).toEqual([task]);
+    });
+});
+
+describe('Client dashboard list reconciliation', () => {
+    const { advice } = createOverviewScenario();
+    const recent = { ...advice, id: entityId<'recommendation'>('recent'), lastClientReplyAtUtc: utcInstant('2026-05-24T08:00:00Z') };
+
+    it('ranks unread replies by time ahead of newer read replies unless the overview explicitly reports none', () => {
+        const read = {
+            ...recent,
+            id: entityId<'recommendation'>('read'),
+            lastClientReplyAtUtc: utcInstant('2026-05-25T08:00:00Z'),
+            hasUnreadReplies: false,
+        };
+        dietologistService.getRecommendationsForClient.mockReturnValue(of([advice, recent, read]));
+        createComponent('client-1');
+        expect(component['latestReply']()).toBe(recent);
+        dietologistService.getClientProfile.mockReturnValueOnce(of(createClient({ latestReply: null })));
+        component['retry']();
+        expect(component['latestReply']()).toBeNull();
+    });
+
+    it('reloads the selected topic by id when a refresh pushes it past page one', () => {
+        dietologistService.getRecommendationsForClient
+            .mockReturnValueOnce(of([advice]))
+            .mockReturnValueOnce(of([recent]))
+            .mockReturnValueOnce(of([advice]));
+        createComponent('client-1');
+        component['showDiscussion'](advice.id);
+        component['retry']();
+        expect(dietologistService.getRecommendationsForClient).toHaveBeenLastCalledWith('client-1', 1, advice.id);
+        expect(component['recommendations']()).toEqual([recent, advice]);
+        expect(component['selectedTopic']()).toBe(advice);
+    });
+
+    it.each([true, false])('reconciles a failed receipt with the server without touching another thread, found = %s', found => {
+        markAsRead.mockReturnValueOnce(throwError(() => new Error('response lost')));
+        const confirmed = { ...advice, hasUnreadReplies: false };
+        dietologistService.getRecommendationsForClient
+            .mockReturnValueOnce(of([advice, recent]))
+            .mockReturnValueOnce(of(found ? [confirmed] : []));
+        createComponent('client-1');
+        component['showDiscussion'](advice.id);
+        component['markOpened']({ recommendationId: advice.id, lastCommentId: advice.lastCommentId ?? null });
+        expect(component['recommendations']()).toEqual([found ? confirmed : advice, recent]);
+        expect(component['sectionLoadError']() !== null).toBe(!found);
+    });
+});
+
+describe('Client task updates during pagination', () => {
+    const { task } = createOverviewScenario();
+    it('uses fresh overlapping page values but keeps a cancellation made while the page was pending', () => {
+        const other = { ...task, id: entityId<'client-task'>('other') };
+        const retained = { ...task, id: entityId<'client-task'>('retained') };
+        const added = { ...task, id: entityId<'client-task'>('added') };
+        const fresh = { ...other, title: 'Revised task' };
+        const cancelled = { ...task, status: 'Cancelled' as const };
+        const pending = new Subject<ClientTask[]>();
+        dietologistService.getTasksForClient.mockReturnValueOnce(of([task, other, retained])).mockReturnValueOnce(pending);
+        dietologistService.cancelTask.mockReturnValueOnce(of(cancelled));
+        createComponent('client-1');
+        component['loadTasks'](2);
+        component['cancelTask'](task);
+        pending.next([task, fresh, added]);
+        pending.complete();
+        expect(component['tasks']()).toEqual([cancelled, fresh, retained, added]);
+        expect(component['taskPage']()).toBe(2);
+    });
+
+    it('updates a server-provided preview immediately while replacing the previous profile refresh', async () => {
+        const first = new Subject<ClientSummary>();
+        const second = new Subject<ClientSummary>();
+        const older = { ...task, id: entityId<'client-task'>('older') };
+        dietologistService.getClientProfile
+            .mockReturnValueOnce(of(createClient({ taskPreview: [older], openTaskCount: 1 })))
+            .mockReturnValueOnce(first)
+            .mockReturnValueOnce(second);
+        dietologistService.createTask.mockReturnValueOnce(of(task));
+        dietologistService.cancelTask.mockReturnValueOnce(of({ ...task, status: 'Cancelled' }));
+        createComponent('client-1');
+        component['taskModel'].set({ title: task.title, details: '', dueDate: '' });
+        await component['submitTaskAsync']();
+        expect(component['visibleTasks']()).toEqual([task, older]);
+        expect(first.observed).toBe(true);
+        component['cancelTask'](task);
+        expect(first.observed).toBe(false);
+        expect(component['visibleTasks']()).toEqual([older]);
+        expect(component['taskCount']().open).toBe(1);
+        second.next(createClient({ taskPreview: [], completedTaskCount: 1 }));
+        second.complete();
+        expect(component['visibleTasks']()).toEqual([]);
+        expect(component['taskCount']()).toEqual({ open: 0, done: 1 });
+    });
+});
+
+describe('Client dashboard editor lifetime', () => {
+    it('skips a duplicate request for the applied period', () => {
+        createComponent('client-1');
+        component['openPanel']('period');
+        component['applyDateFilter']();
+        fixture.detectChanges();
+        expect(dietologistService.getClientDashboard).toHaveBeenCalledOnce();
+    });
+
+    it('refreshes the selected task without dropping other rows', () => {
+        const { task } = createOverviewScenario();
+        const other = { ...task, id: entityId<'client-task'>('other') };
+        dietologistService.getTasksForClient.mockReturnValueOnce(of([task, other]));
+        createComponent('client-1');
+        const updated = { ...task, status: 'Completed' as const };
+        component['showTask'](updated);
+        expect(component['selectedTask']()).toEqual(updated);
+        expect(component['tasks']()).toEqual([updated, other]);
+    });
+
+    it('rejects whitespace-only advice without dropping the optional template name', async () => {
+        createComponent('client-1');
+        component['recommendationModel'].set({ text: '  \t ', templateName: 'Keep' });
+        await component['submitRecommendationAsync']();
+        expect(component['recommendationModel']()).toEqual({ text: '', templateName: 'Keep' });
+        expect(component['recommendationForm'].text().touched()).toBe(true);
+        expect(dietologistService.createRecommendation).not.toHaveBeenCalled();
+    });
+
+    it.each(['task', 'advice'] as const)('blocks close while saving %s and suppresses a failure after destruction', async action => {
+        const request = new Subject<never>();
+        const closed = new Subject<void>();
+        let canClose: (() => boolean) | undefined;
+        dialogService.open.mockImplementationOnce((_template: TemplateRef<unknown>, options: { closePredicate: () => boolean }) => {
+            canClose = options.closePredicate;
+            return { afterClosed: (): Observable<void> => closed, close: vi.fn() };
+        });
+        dietologistService.createTask.mockReturnValueOnce(request);
+        dietologistService.createRecommendation.mockReturnValueOnce(request);
+        createComponent('client-1');
+        component['openPanel'](action === 'task' ? 'task' : 'write');
+        expect(canClose?.()).toBe(true);
+        component['recommendationModel'].set({ text: 'Drink water', templateName: '' });
+        component['taskModel'].set({ title: 'Log lunch', details: '', dueDate: '' });
+        const saving = action === 'task' ? component['submitTaskAsync']() : component['submitRecommendationAsync']();
+        expect(canClose?.()).toBe(false);
+        expect(request.observed).toBe(true);
+        request.error(new Error('offline'));
+        fixture.destroy();
+        await saving;
+        expect(toastService.error).not.toHaveBeenCalled();
+    });
+});

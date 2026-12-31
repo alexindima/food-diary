@@ -119,7 +119,8 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         latest.MarkClientReplyAsRead(seen.Id);
         var response = RecommendationComment.Create(urgent.Id, owner.Id, "Thank you");
         var overdue = ClientTask.Create(owner.Id, client.Id, "Overdue", details: null, now.AddDays(-1), current.Id, urgent.Id);
-        var upcoming = ClientTask.Create(owner.Id, client.Id, "Upcoming", details: null, now.AddDays(1), current.Id, urgent.Id);
+        // This fixture shares a database with the reminder workers. Keep preview data outside their 24-hour window.
+        var upcoming = ClientTask.Create(owner.Id, client.Id, "Upcoming", details: null, now.AddDays(3), current.Id, urgent.Id);
         var undated = ClientTask.Create(owner.Id, client.Id, "Undated", details: null, dueAtUtc: null, current.Id);
         db.AddRange(owner, client, previous, archived, RecommendationComment.Create(archived.Id, client.Id, "Archived"),
             ClientTask.Create(owner.Id, client.Id, "Previous", details: null, now.AddDays(-2), previous.Id, archived.Id),

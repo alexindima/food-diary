@@ -16,6 +16,9 @@ import { createClient } from '../../clients/dietologist-clients-lib/dietologist-
 import { compareNutrition } from '../client-dashboard-lib/client-nutrition-comparison';
 import { nutritionDays } from '../client-dashboard-lib/client-nutrition-days';
 import { ClientDashboardSummaryCardComponent } from './client-dashboard-summary-card';
+import { ClientNutritionTrendComponent } from './client-nutrition-trend';
+import { ClientNutritionWeekComponent } from './client-nutrition-week';
+import { ClientPeriodMetricsComponent } from './client-period-metrics';
 
 const client = createClient({ permissions: DEFAULT_DIETOLOGIST_PERMISSIONS });
 const from = '2026-10-22';
@@ -230,5 +233,95 @@ describe('Calendar alignment', () => {
         const result = compareNutrition(days, prior, 'en', DEFAULT_CLIENT_VALUE_FORMATTING);
         expect(result?.currentLabel).toContain('2026');
         expect(result?.previousLabel).toContain('2025');
+    });
+});
+
+describe('Nutrition chart period boundaries', () => {
+    it('labels both years, shows the empty current period, and respects dates with different calorie targets', () => {
+        const prior = {
+            ...previous,
+            previousFrom: calendarDate('2025-12-30'),
+            previousTo: calendarDate('2025-12-31'),
+            days: [{ calendarDate: calendarDate('2025-12-31'), hasMeals: true, calories: 1700 }],
+        };
+        const { fixture, ref, root, chart } = setup();
+        ref.setInput('dateFrom', '2026-01-01');
+        ref.setInput('dateTo', '2026-01-02');
+        const firstGoal = 1800;
+        const secondGoal = 1500;
+        ref.setInput('snapshot', {
+            ...snapshot,
+            comparison: prior,
+            weeklyCalories: [
+                { date: '2026-01-01', hasMeals: false, calories: 0, calorieGoal: firstGoal },
+                { date: '2026-01-02', hasMeals: false, calories: 0, calorieGoal: secondGoal },
+            ],
+        });
+        fixture.detectChanges();
+        expect(root.querySelector('.period .average')?.textContent).toBe('—');
+        expect(root.querySelector('.readout')?.textContent).toContain('2025');
+        expect(root.querySelector('.readout')?.textContent).toContain('2026');
+        expect(chart.categories()[1]?.ariaLabel).toContain('2025');
+        expect(chart.categories()[1]?.ariaLabel).toContain('2026');
+        expect(chart.referenceValues()).toEqual([firstGoal, secondGoal]);
+        ref.setInput('client', createClient({ permissions: { ...client.permissions, shareGoals: false } }));
+        fixture.detectChanges();
+        expect(chart.referenceValues()).toBeNull();
+        expect(chart.referenceValue()).toBeNull();
+    });
+
+    it('discards a stale selection after a refresh removes all chart points', () => {
+        const fixture = TestBed.createComponent(ClientNutritionTrendComponent);
+        const ref = fixture.componentRef;
+        const selected = vi.fn();
+        ref.instance.daySelected.subscribe(selected);
+        ref.setInput('days', nutritionDays(from, to, [], 'en'));
+        ref.setInput('selectedDay', 'out-of-range');
+        ref.setInput('canOpen', true);
+        fixture.detectChanges();
+        const chart = fixture.debugElement.query(By.directive(FdUiTrendChartComponent)).componentInstance as FdUiTrendChartComponent;
+        expect(chart.categories().at(-1)?.highlighted).toBe(true);
+        ref.setInput('days', []);
+        fixture.detectChanges();
+        chart.categorySelected.emit(0);
+        expect(chart.categories()).toEqual([]);
+        expect(selected).not.toHaveBeenCalled();
+    });
+
+    it('renders no range for an empty week and does not emit an absent navigation date', () => {
+        const fixture = TestBed.createComponent(ClientNutritionWeekComponent);
+        const ref = fixture.componentRef;
+        const root = fixture.nativeElement as HTMLElement;
+        const changed = vi.fn();
+        ref.instance.changeWeek.subscribe(changed);
+        ref.setInput('week', { days: [] });
+        fixture.detectChanges();
+        expect(root.querySelector('[aria-live]')?.textContent).toBe('');
+        const previousButton = root.querySelector('fd-ui-button');
+        expect(previousButton).toBeInstanceOf(HTMLElement);
+        previousButton?.dispatchEvent(new Event('click'));
+        expect(changed).not.toHaveBeenCalled();
+    });
+});
+
+describe('Client comparison metrics', () => {
+    it('shows both periods for shared history and clears the card for an invalid range', () => {
+        const fixture = TestBed.createComponent(ClientPeriodMetricsComponent);
+        const ref = fixture.componentRef;
+        const root = fixture.nativeElement as HTMLElement;
+        ref.setInput('permissions', client.permissions);
+        ref.setInput('dateFrom', from);
+        ref.setInput('dateTo', to);
+        ref.setInput('comparison', {
+            ...previous,
+            previousMetrics: { ...metrics, weight: { average: 73, count: 2 } },
+            currentMetrics: { ...metrics, weight: { average: 72, count: 1 } },
+        });
+        fixture.detectChanges();
+        expect(root.textContent).toContain('CLIENT_PERIODS.DATES');
+        expect(root.querySelector('.delta')?.textContent).toContain('−1');
+        ref.setInput('dateFrom', '2026-11-01');
+        fixture.detectChanges();
+        expect(root.querySelector('.periods')).toBeNull();
     });
 });

@@ -77,7 +77,8 @@ internal sealed class AttentionSignalMetricsReadService(ICompositionReadContext 
                     .Max(other => other.Revision)))
             .OrderByDescending(revision => revision.Revision)
             .Select(row => new {
-                row.UserId, row.EffectiveFrom,
+                row.UserId,
+                row.EffectiveFrom,
                 Schedule = new UserCalorieSchedule(row.DailyCalorieTarget, row.CalorieCyclingEnabled,
                     row.MondayCalories, row.TuesdayCalories, row.WednesdayCalories, row.ThursdayCalories,
                     row.FridayCalories, row.SaturdayCalories, row.SundayCalories),
@@ -95,7 +96,9 @@ internal sealed class AttentionSignalMetricsReadService(ICompositionReadContext 
         var meals = context.Meals.AsNoTracking()
             .Where(meal => Enumerable.Contains(ids, meal.UserId) && meal.Date >= start && meal.Date < end)
             .Select(meal => new {
-                meal.UserId, meal.Date, Calories = meal.ManualCalories ?? meal.TotalCalories,
+                meal.UserId,
+                meal.Date,
+                Calories = meal.ManualCalories ?? meal.TotalCalories,
                 Incomplete = meal.IsNutritionAutoCalculated && meal.Items.Any(item =>
                     (item.SnapshotUnknownNutrients & ProductNutrient.Calories) != ProductNutrient.None ||
                     !item.SnapshotBaseAmount.HasValue || !item.SnapshotCaloriesPerBase.HasValue),

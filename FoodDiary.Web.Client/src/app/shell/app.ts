@@ -105,8 +105,8 @@ export class AppComponent {
     private readonly sessionEvents = inject(SessionEventsService);
     private readonly dialogService = inject(FdUiDialogService);
 
-    private readonly tabletCollapsed = signal(true);
-    private readonly desktopCollapsed = signal(false);
+    protected readonly tabletCollapsed = signal(true);
+    protected readonly desktopCollapsed = signal(false);
     private readonly pageViewport = viewChild<ElementRef<HTMLElement>>('pageViewport');
     private readonly publicFooter = viewChild(PublicSiteFooterComponent);
     protected readonly marketingSettingsOpen = signal(false);

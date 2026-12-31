@@ -115,6 +115,29 @@ describe('AuthEmailCodeFormComponent', () => {
     });
 });
 
+describe('Hidden email challenge expiry', () => {
+    it('expires a hidden challenge without disturbing the new address or restoring a late retry', async () => {
+        const { fixture, host, response, request } = startRequest();
+        response.next('success');
+        await fixture.whenStable();
+        const component = fixture.componentInstance;
+        component.editAddress('other@example.test');
+        fixture.detectChanges();
+        const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + lifetimeMs);
+        try {
+            component.verificationFailed(true);
+        } finally {
+            clock.mockRestore();
+        }
+        fixture.detectChanges();
+        expect(host.querySelector<HTMLInputElement>('input[type=email]')?.value).toBe('other@example.test');
+        expect(host.querySelector('#auth-email-code, [role=alert], [data-testid="email-code-retry"]')).toBeNull();
+        component.editAddress(address);
+        expect(component.resume()).toBe(false);
+        expect(request).toHaveBeenCalledOnce();
+    });
+});
+
 describe('Active email challenge expiry', () => {
     it('offers a new code for the same address on resume, dropping the previous digits and retry state', async () => {
         const { fixture, host, response, request } = startRequest();

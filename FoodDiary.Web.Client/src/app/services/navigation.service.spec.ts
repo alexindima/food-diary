@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthMode } from '../shared/auth/auth.data';
 import { LocalizationService } from '../shared/i18n/localization.service';
 import { formatDateInputValue } from '../shared/lib/local-date.utils';
+import { entityId } from '../shared/models/semantics/entity-id';
 import { NavigationService } from './navigation.service';
 
 type RouterMock = {
@@ -213,6 +214,19 @@ function configureReturnRouter(): void {
     });
 }
 
+describe('Leaving a diary task', () => {
+    configureReturnRouter();
+
+    it.each([
+        ['navigateToGoalsAsync', '/goals'],
+        ['navigateToCycleTrackingAsync', '/cycle-tracking'],
+    ] as const)('opens %s without carrying a diary task into the destination', async (action, destination) => {
+        await RouterTestingHarness.create('/meals/add?taskId=assigned-task');
+        await TestBed.inject(NavigationService)[action]();
+        expect(TestBed.inject(Router).url).toBe(destination);
+    });
+});
+
 describe('Meal editor return navigation', () => {
     configureReturnRouter();
 
@@ -314,6 +328,21 @@ describe('Dashboard and direct meal editor navigation', () => {
         });
         await navigation.navigateToMealListAsync();
         expect(router.url).toBe(`/meals?dateFrom=${day}&dateTo=${day}`);
+    });
+
+    it('keeps the originating task in both meal editors and drops it on return to the diary', async () => {
+        await RouterTestingHarness.create('/dashboard');
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+        const day = new Date('2026-12-22T00:01:00');
+        const taskId = entityId<'client-task'>('assigned-task');
+        const dates = { dateFrom: '2026-12-22', dateTo: '2026-12-22' };
+        await navigation.navigateToMealAddAsync('LUNCH', { day, taskId });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ ...dates, taskId, mealType: 'LUNCH' });
+        await navigation.navigateToMealEditAsync('meal-1', day, taskId);
+        expect(router.parseUrl(router.url).queryParams).toEqual({ ...dates, taskId });
+        await navigation.navigateToMealListAsync();
+        expect(router.parseUrl(router.url).queryParams).toEqual(dates);
     });
 
     it.each(['add', 'edit'])('uses the selected local dashboard day through %s', async action => {

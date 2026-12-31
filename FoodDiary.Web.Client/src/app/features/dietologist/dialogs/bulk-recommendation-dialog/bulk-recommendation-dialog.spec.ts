@@ -103,7 +103,7 @@ describe('Bulk recommendation composer', () => {
         component['search'].set('maria@');
         select(second);
         expect(draft.selected().size).toBe(2);
-        component['search'].set('');
+        component['search'].set(null);
         const pageSize = component['pageSize'];
         expect(component['visible']()).toHaveLength(pageSize);
         for (const [index, client] of clients.entries()) {
@@ -111,6 +111,9 @@ describe('Bulk recommendation composer', () => {
             select(client);
         }
         expect(draft.selected().size).toBe(MAX_BULK_RECIPIENTS);
+        const overflow = requiredItem(component['recipients'](), MAX_BULK_RECIPIENTS);
+        draft.toggle(overflow, true);
+        expect(draft.selected().has(overflow.id)).toBe(false);
         expect(component['visible']().at(-1)?.disabled).toBe(true);
         component['pageIndex'].set(0);
         select(first, false);

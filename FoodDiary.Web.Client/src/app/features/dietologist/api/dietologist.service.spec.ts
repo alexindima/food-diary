@@ -9,6 +9,7 @@ import { requiredItem } from '../../../../testing/required-item';
 import type { DietologistRelationshipHttpResponse } from '../../../shared/api/sdk/generated/model/dietologist-relationship-http-response';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
+import { DietologistFacade } from '../lib/dietologist.facade';
 import { DietologistService } from './dietologist.service';
 
 const BASE_URL = environment.apiUrls.dietologist;
@@ -344,6 +345,30 @@ describe('DietologistService client list and attention', () => {
 });
 
 describe('DietologistService client overview', () => {
+    it('preserves nullable and linked replies when fetching the roster', async () => {
+        const task = makeTaskResponse();
+        const base = { userId: task.clientUserId, invitationId: 'invitation', acceptedAtUtc: task.createdAtUtc, permissions: PERMISSIONS };
+        const latestReply = {
+            id: 'advice',
+            dietologistUserId: task.dietologistUserId,
+            text: 'Meal',
+            isRead: true,
+            createdAtUtc: task.createdAtUtc,
+            lastCommentAtUtc: task.createdAtUtc,
+            lastCommentAuthorUserId: task.clientUserId,
+            linkedMealId: 'meal',
+        };
+        const roster = firstValueFrom(service.getMyClients());
+        httpMock
+            .expectOne(req => req.url === `${BASE_URL}/clients`)
+            .flush([
+                { ...base, latestReply },
+                { ...base, userId: 'no-reply', latestReply: null },
+            ]);
+        const result = await roster;
+        expect(result[0]?.latestReply).toMatchObject(latestReply);
+        expect(result[1]?.latestReply).toBeNull();
+    });
     it('maps client calendar days and overview links and requests only tasks for the selected discussion', async () => {
         const task = {
             ...makeTaskResponse(),
@@ -374,7 +399,7 @@ describe('DietologistService client overview', () => {
         const result = await profile;
         expect(result.taskPreview?.[0]).toMatchObject(task);
         expect(result.latestReply?.id).toBe(task.recommendationId);
-        const linked = firstValueFrom(service.getTasksForClient(client, 1, task.recommendationId));
+        const linked = firstValueFrom(TestBed.inject(DietologistFacade).getTasksForClient(client, 1, task.recommendationId));
         const request = httpMock.expectOne(req => req.url === `${BASE_URL}/clients/${client}/tasks`);
         expect(request.request.params.get('recommendationId')).toBe(task.recommendationId);
         request.flush([task]);

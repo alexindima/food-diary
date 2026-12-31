@@ -152,7 +152,9 @@ public partial class BillingFeatureTests {
         config.GetPublicConfig().Returns(new BillingPublicConfigModel(BillingProviderNames.Paddle, "token",
             [BillingProviderNames.Paddle, BillingProviderNames.Stripe, BillingProviderNames.YooKassa, BillingProviderNames.TelegramStars]));
         UserBillingProfileModel profile = CreateBillingProfile(User.Create("email@example.test", "hash")) with {
-            Email = email, TelegramUserId = telegram, IsEmailConfirmed = false,
+            Email = email,
+            TelegramUserId = telegram,
+            IsEmailConfirmed = false,
         };
         BillingCheckoutAvailability.Options result = await CreateCheckoutAvailability(config).ResolveAsync(profile,
             subscription: null, Now, CancellationToken.None);

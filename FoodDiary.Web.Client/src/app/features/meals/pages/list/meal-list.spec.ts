@@ -28,6 +28,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealService } from '../../api/meal.service';
 import { MealListFacade } from '../../lib/list/meal-list.facade';
+import { MealListRouteStateFacade } from '../../lib/list/meal-list-route-state.facade';
 import { MealListComponent } from './meal-list';
 import { MealDayMacrosComponent } from './meal-list-sections/meal-day-macros';
 import { MealListContentComponent } from './meal-list-sections/meal-list-content/meal-list-content';
@@ -223,6 +224,7 @@ describe('MealListComponent', () => {
     registerCalendarTests(context);
     registerDiaryReturnTests(context);
     registerRepeatTests(context);
+    registerRepeatOriginTests(context);
     registerRepeatTeardownTests(context);
     registerLoadingTests(context);
     registerNavigationTests(context);
@@ -1427,6 +1429,47 @@ function registerDiaryReturnTests(context: TestContext): void {
     });
 }
 
+function registerRepeatOriginTests(context: TestContext): void {
+    it('offers a prior recorded date for an empty current day', () => {
+        const component = context.component();
+        const today = component['selectedDate']();
+        const earlier = '2020-01-01';
+        mockMealService.queryOverview.mockReturnValue(
+            of({ ...createOverview([]), daySummaries: [{ date: today, mealCount: 0, totalCalories: 0 }], datesWithMeals: [earlier] }),
+        );
+        context.fixture().detectChanges();
+        expect(component['repeatSuggestion']()?.sourceDate).toBe(earlier);
+    });
+    it('does not mistake a filtered history group for the full source day', async () => {
+        const fixture = context.fixture();
+        const component = context.component();
+        profile.set({ timeZoneId: 'UTC' });
+        fixture.componentRef.setInput('view', 'history');
+        mockMealService.queryOverview.mockReturnValue(
+            of({ ...createOverview([createMockMeal()]), daySummaries: [{ date: '2024-03-15', mealCount: 3, totalCalories: 1500 }] }),
+        );
+        fixture.detectChanges();
+        await component['openRepeatDayAsync'](new Date('2024-03-15T00:00:00'));
+        expect(mockFdDialogService.open).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ data: expect.objectContaining({ filteredSource: true, sourceDate: '2024-03-15' }) as unknown }),
+        );
+    });
+    it('clears stale browser history before the editor opens from the current day', () => {
+        const fixture = context.fixture();
+        fixture.detectChanges();
+        const location = TestBed.inject(Location);
+        vi.spyOn(location, 'getState').mockReturnValue({ diaryQuery: { view: 'history', search: 'past' } });
+        const replace = vi.spyOn(location, 'replaceState');
+        context.component()['rememberEditorOrigin']();
+        expect(replace).toHaveBeenCalledWith(
+            expect.any(String),
+            '',
+            expect.objectContaining({ diaryQuery: undefined, diaryReturnToDay: true }),
+        );
+    });
+}
+
 function registerRepeatTests(context: TestContext): void {
     it('defaults to yesterday, clears a matching target and selects the completed day', async () => {
         const component = context.component();
@@ -1512,3 +1555,18 @@ function registerRepeatTeardownTests(context: TestContext): void {
         expect(mockMealService.repeat).not.toHaveBeenCalled();
     });
 }
+
+describe('Initial diary query', () => {
+    it('keeps the current URL visible without duplicate emissions before route inputs bind', () => {
+        TestBed.configureTestingModule({ providers: [provideRouter([]), MealListRouteStateFacade] });
+        const route = TestBed.inject(MealListRouteStateFacade);
+        const changed = vi.fn();
+        const sub = route.changes.subscribe(changed);
+        TestBed.tick();
+        expect(changed).toHaveBeenCalledExactlyOnceWith(route.initial);
+        route.bind(signal({ ...route.initial, page: 2 }));
+        TestBed.tick();
+        expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+        sub.unsubscribe();
+    });
+});

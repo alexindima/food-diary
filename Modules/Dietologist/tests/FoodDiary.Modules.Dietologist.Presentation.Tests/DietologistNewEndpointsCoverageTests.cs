@@ -189,8 +189,10 @@ public sealed class DietologistNewEndpointsCoverageTests {
         var userId = Guid.NewGuid();
         var clientId = Guid.NewGuid();
         ClientTaskModel model = CreateTaskModel() with {
-            RecommendationId = Guid.NewGuid(), CanChangeStatus = true,
-            DietologistFirstName = "Alex", DietologistLastName = "Fox",
+            RecommendationId = Guid.NewGuid(),
+            CanChangeStatus = true,
+            DietologistFirstName = "Alex",
+            DietologistLastName = "Fox",
         };
 
         IRequest<Result<IReadOnlyList<ClientTaskModel>>>? myRequest = null;
@@ -230,8 +232,12 @@ public sealed class DietologistNewEndpointsCoverageTests {
 
         IRequest<Result<IReadOnlyList<ClientTaskModel>>>? listRequest = null;
         ClientTaskModel moved = model with {
-            Status = ClientTaskStatus.Completed, MealType = "Lunch", MealDate = DateOnly.FromDateTime(UtcNow),
-            LinkedMealId = Guid.NewGuid(), LinkedMealDate = DateOnly.FromDateTime(UtcNow.AddDays(1)), CanViewMeals = true,
+            Status = ClientTaskStatus.Completed,
+            MealType = "Lunch",
+            MealDate = DateOnly.FromDateTime(UtcNow),
+            LinkedMealId = Guid.NewGuid(),
+            LinkedMealDate = DateOnly.FromDateTime(UtcNow.AddDays(1)),
+            CanViewMeals = true,
         };
         DietologistClientTasksController listController = CreateController(
             new DietologistClientTasksController(SubstituteSender.Create(

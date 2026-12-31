@@ -103,6 +103,26 @@ function signIn(): void {
 }
 
 describe('Email code browser sign-in', () => {
+    it('limits both email code steps to existing accounts in a Telegram Mini App', async () => {
+        TestBed.resetTestingModule();
+        window.history.replaceState({}, '', '/#tgWebAppData=synthetic-launch');
+        configureAuthTesting();
+        const email = login.email;
+        const sent = firstValueFrom(service.requestEmailLoginCode(email, 'ru'));
+        const send = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/email-code/request` }));
+        expect(send.request.body).toEqual({ email, language: 'ru', existingAccountOnly: true });
+        send.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
+        await sent;
+
+        const proof = { email, code: '001234', rememberMe: true };
+        const signedIn = firstValueFrom(service.loginWithEmailCode(proof));
+        const verify = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/email-code/login` }));
+        expect(verify.request.body).toEqual({ ...proof, existingAccountOnly: true });
+        verify.flush(response);
+        await signedIn;
+        expect(service.getSessionKey()).toBe(sessionId);
+    });
+
     it('only requests a localized code, without starting a new session', async () => {
         const pending = firstValueFrom(service.requestEmailLoginCode(login.email, 'ru'));
         const request = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/email-code/request` }));

@@ -214,7 +214,8 @@ public sealed partial class WikiQueryServiceTests {
             .Returns(CreateSqlContext(ready: true, fresh: true),
                 CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch"),
                 CreateSqlContext(ready: true, fresh: true) with {
-                    ChangeSetFingerprint = indexed, GitHead = "head",
+                    ChangeSetFingerprint = indexed,
+                    GitHead = "head",
                     Candidates = [new WikiContextSearchCandidate(1, "Latest.cs", "code", "symbol", 80, 1, [])],
                 });
         _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())

@@ -154,6 +154,76 @@ describe('ProductDetailComponent summary state', () => {
     });
 });
 
+describe('Product detail dialog layout', () => {
+    it('shows the cover once before other non-empty images', async () => {
+        const cover = '/cdn/cover.webp';
+        const photo = '/cdn/second.webp';
+        await createComponentAsync({
+            ...mockProduct,
+            imageUrl: cover,
+            images: [cover, ' ', photo].map(imageUrl => ({ imageAssetId: null, imageUrl })),
+        });
+        const root = fixture.nativeElement as HTMLElement;
+        const images = root.querySelectorAll('fd-public-product-gallery .thumbnails img');
+        expect(Array.from(images, image => image.getAttribute('src'))).toEqual([cover, photo]);
+    });
+
+    it('moves actions between slots as the dialog resizes and stops observing on close', async () => {
+        type Notify = (entries: Array<{ contentRect: DOMRect }>) => void;
+        const observers = new Map<Element, Notify>();
+        class DialogObserver {
+            public constructor(private readonly notify: Notify) {}
+            public observe(element: Element): void {
+                observers.set(element, this.notify);
+            }
+            public disconnect(): void {
+                for (const [element, notify] of observers) {
+                    if (notify === this.notify) {
+                        observers.delete(element);
+                    }
+                }
+            }
+        }
+        vi.stubGlobal('ResizeObserver', DialogObserver);
+        try {
+            await createComponentAsync();
+            const root = fixture.nativeElement as HTMLElement;
+            const dialog = requiredItem(Array.from(root.querySelectorAll('.product-detail')), 0);
+            const notify = observers.get(dialog);
+            if (notify === undefined) {
+                throw new Error('The product layout is not observed');
+            }
+            const footerActions = '.product-detail__footer fd-product-detail-actions';
+            const splitWidth = 608;
+            notify([{ contentRect: new DOMRect(0, 0, splitWidth) }]);
+            fixture.detectChanges();
+            expect(root.querySelector(footerActions)).toBeInstanceOf(HTMLElement);
+            notify([]);
+            fixture.detectChanges();
+            expect(root.querySelector(footerActions)).toBeInstanceOf(HTMLElement);
+            notify([{ contentRect: new DOMRect(0, 0, splitWidth - 1) }]);
+            fixture.detectChanges();
+            expect(root.querySelector(footerActions)).toBeNull();
+            expect(root.querySelectorAll('fd-product-detail-actions')).toHaveLength(1);
+            fixture.destroy();
+            expect(observers.has(dialog)).toBe(false);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('retains a usable footer without ResizeObserver', async () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        try {
+            await createComponentAsync();
+            const root = fixture.nativeElement as HTMLElement;
+            expect(root.querySelector('.product-detail__footer fd-product-detail-actions')).toBeInstanceOf(HTMLElement);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+});
+
 describe('ProductDetailComponent actions', () => {
     it.each([true, false])('renders one working add button in the pinned footer when compact is %s', compact => {
         component['compact'].set(compact);

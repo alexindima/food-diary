@@ -6,6 +6,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -214,6 +215,21 @@ describe('PasswordResetComponent completion and retry', () => {
         expect(component['isSubmitting']()).toBe(false);
     });
 
+    it('cancels an unfinished reset when leaving the page and does not open the diary', async () => {
+        const { component, fixture, authServiceSpy, navigationServiceSpy } = createComponent();
+        const request = new Subject<AuthResponse>();
+        authServiceSpy.confirmPasswordReset.mockReturnValue(request);
+        setValidPassword(component);
+        component['onSubmit']();
+        expect(request.observed).toBe(true);
+        fixture.destroy();
+        expect(request.observed).toBe(false);
+        request.next(AUTH_RESPONSE);
+        await waitForAsyncTasksAsync();
+        expect(navigationServiceSpy.navigateToHomeAsync).not.toHaveBeenCalled();
+        expect(component['errorMessage']()).toBeNull();
+    });
+
     it('keeps the successful reset and retries only opening the diary when navigation fails', async () => {
         const { component, fixture, authServiceSpy, navigationServiceSpy } = createComponent();
         const root = fixture.nativeElement as HTMLElement;
@@ -238,7 +254,9 @@ describe('PasswordResetComponent completion and retry', () => {
         expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.RESET.HOME_UNAVAILABLE');
         expect(root.textContent).not.toContain('AUTH.RESET.ERROR_GENERIC');
         expect(root.textContent).not.toContain('AUTH.RESET.REQUEST_NEW_LINK');
-        resetButton(root, 'AUTH.RESET.OPEN_DIARY').click();
+        const retry = resetButton(root, 'AUTH.RESET.OPEN_DIARY');
+        retry.click();
+        retry.click();
         await fixture.whenStable();
         fixture.detectChanges();
 
@@ -246,7 +264,9 @@ describe('PasswordResetComponent completion and retry', () => {
         expect(navigationServiceSpy.navigateToHomeAsync).toHaveBeenCalledTimes(2);
         expect(authServiceSpy.confirmPasswordReset).toHaveBeenCalledOnce();
     });
+});
 
+describe('Password reset request failures', () => {
     it('should handle submit error', async () => {
         const { authServiceSpy, component } = createComponent();
         authServiceSpy.confirmPasswordReset.mockReturnValue(throwError(() => new Error('fail')));

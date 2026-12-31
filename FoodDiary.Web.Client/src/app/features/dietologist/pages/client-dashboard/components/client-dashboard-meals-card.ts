@@ -72,7 +72,7 @@ export class ClientDashboardMealsCardComponent {
     protected readonly countKey = computed(
         () => `DIETOLOGIST.CLIENT_DASHBOARD.MEALS.COUNT_${new Intl.PluralRules(this.locale()).select(this.count()).toUpperCase()}`,
     );
-    private readonly format = computed(() => createClientValueFormatting(this.locale(), key => this.translate.instant(key)));
+    private readonly format = computed(() => createClientValueFormatting(this.locale(), this.translate.instant.bind(this.translate)));
     protected readonly calories = computed(() => {
         const snapshot = this.snapshot();
         return snapshot !== null && this.client().permissions.shareStatistics

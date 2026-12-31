@@ -1,5 +1,5 @@
-import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentRef, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -199,5 +199,83 @@ describe('Client diary', () => {
         ref.setInput('client', createClient({ permissions: { ...client.permissions, shareMeals: false } }));
         fixture.detectChanges();
         expect(root.textContent).not.toContain('Rice');
+    });
+});
+
+describe('Diary snapshots', () => {
+    function setupDiary(): {
+        fixture: ComponentFixture<ClientDashboardMealsCardComponent>;
+        ref: ComponentRef<ClientDashboardMealsCardComponent>;
+        root: HTMLElement;
+    } {
+        const fixture = TestBed.createComponent(ClientDashboardMealsCardComponent);
+        const ref = fixture.componentRef;
+        ref.setInput('client', client);
+        ref.setInput('dateFrom', start);
+        ref.setInput('dateTo', end);
+        ref.setInput('selectedDay', end);
+        return { fixture, ref, root: fixture.nativeElement as HTMLElement };
+    }
+    it('keeps an unavailable day empty until a snapshot arrives and honors an explicit missing daily target', () => {
+        const { fixture, ref, root } = setupDiary();
+        ref.setInput('selectedDay', '2026-10-30');
+        fixture.detectChanges();
+        expect(root.textContent).toContain('CLIENT_TASKS.UNAVAILABLE');
+        expect(ref.instance['dayLabel']()).toBe('2026-10-30');
+        expect(ref.instance['count']()).toBe(0);
+        expect(ref.instance['hasMore']()).toBe(false);
+        ref.setInput('selectedDay', end);
+        ref.setInput('snapshot', { ...snapshot, dailyGoal: undefined });
+        fixture.detectChanges();
+        expect(ref.instance['target']()).toBeNull();
+        ref.setInput('goals', { dailyCalorieTarget: 1800 });
+        fixture.detectChanges();
+        expect(ref.instance['target']()).toBe('1,800');
+        const point = { date: end, calories: 200, hasMeals: true };
+        ref.setInput('periodSnapshot', { ...snapshot, weeklyCalories: [{ ...point, calorieGoal: 1750 }] });
+        fixture.detectChanges();
+        expect(ref.instance['target']()).toBe('1,750');
+        ref.setInput('periodSnapshot', { ...snapshot, weeklyCalories: [{ ...point, calorieGoal: null }] });
+        fixture.detectChanges();
+        expect(ref.instance['target']()).toBeNull();
+    });
+    it('keeps a missing selection pending while there are more meals and marks it unavailable at the end', () => {
+        const { fixture, ref, root } = setupDiary();
+        ref.setInput('selectedMealId', 'missing');
+        ref.setInput('snapshot', { ...snapshot, meals: { items: [meal], total: 2 } });
+        fixture.detectChanges();
+        expect(root.querySelector('[role="status"]')?.hasAttribute('hidden')).toBe(true);
+        ref.setInput('snapshot', snapshot);
+        fixture.detectChanges();
+        expect(root.querySelector('[role="status"]:not([hidden])')?.textContent).toContain('CLIENT_TASKS.UNAVAILABLE');
+        expect(root.querySelector('fd-client-diary-meal-detail')).toBeNull();
+    });
+    it('falls back to the plate when a photo fails, and rejects a recommendation if access changed', () => {
+        const { fixture, ref, root } = setupDiary();
+        const recommend = vi.fn();
+        ref.instance.recommend.subscribe(recommend);
+        const photo = 'https://example.com/rice.jpg';
+        ref.setInput('snapshot', nutritionSnapshotFixture([{ ...meal, imageUrl: photo }]));
+        fixture.detectChanges();
+        const tile = root.querySelector('button.meal img');
+        const detail = root.querySelector('img.photo');
+        if (!(tile instanceof HTMLImageElement && detail instanceof HTMLImageElement)) {
+            throw new Error('Missing meal photos');
+        }
+        expect(tile.src).toBe(photo);
+        expect(detail.src).toBe(photo);
+        tile.dispatchEvent(new Event('error'));
+        detail.dispatchEvent(new Event('error'));
+        ref.setInput('canRecommend', false);
+        fixture.detectChanges();
+        expect(root.querySelector('img.photo')).toBeNull();
+        const plate = root.querySelector('img.plate:not([hidden])');
+        expect(plate).toBeInstanceOf(HTMLImageElement);
+        expect(tile.src).not.toBe(photo);
+        expect(tile.getAttribute('src')).toBe(plate?.getAttribute('src'));
+        const action = button(root, 'fd-client-diary-meal-detail button');
+        expect(action.closest('fd-ui-button')?.hasAttribute('hidden')).toBe(true);
+        action.click();
+        expect(recommend).not.toHaveBeenCalled();
     });
 });

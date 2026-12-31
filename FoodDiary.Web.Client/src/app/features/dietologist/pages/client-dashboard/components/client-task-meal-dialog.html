@@ -1,5 +1,5 @@
 <fd-ui-dialog-shell size="sm">
-    <div fdUiDialogHeader class="fd-row fd-align-center fd-justify-between fd-gap-sm">
+    <div fdUiDialogHeader class="fd-row fd-align-center fd-justify-between fd-gap-card-section">
         <h2 class="fd-ui-section-title">{{ 'CLIENT_TASKS.MEAL' | translate }}</h2>
         <fd-ui-button
             appearance="plain-icon"
@@ -13,8 +13,8 @@
     @if (result.isLoading()) {
         <fd-skeleton width="100%" />
     } @else if (meal(); as entry) {
-        <div class="fd-stack fd-gap-sm">
-            <div class="fd-row fd-justify-between fd-wrap fd-gap-sm">
+        <div class="fd-stack fd-gap-card-section">
+            <div class="fd-row fd-justify-between fd-wrap fd-gap-card-section">
                 <strong>{{ entry.title }} · {{ entry.date | userDateTime: 'short' : language() }}</strong>
                 <strong>{{ entry.calories }}</strong>
             </div>

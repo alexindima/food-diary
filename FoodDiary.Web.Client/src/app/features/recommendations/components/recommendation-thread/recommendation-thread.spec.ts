@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { DestroyRef, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
@@ -470,3 +470,79 @@ function createComment(overrides: Partial<RecommendationComment> = {}): Recommen
         ...overrides,
     };
 }
+
+describe('Conversation history and ownership', () => {
+    it('keeps a failed earlier page retryable and blocks duplicate reads while loading', () => {
+        const totalPages = 3;
+        const retry = new Subject<PageOf<RecommendationComment>>();
+        const latest = createComment();
+        const older = createComment({ id: entityId<'recommendation-comment'>('old'), text: 'Earlier' });
+        facade.getCommentPage
+            .mockReturnValueOnce(of(commentPage([latest], 1, totalPages)))
+            .mockReturnValueOnce(retry)
+            .mockReturnValueOnce(of(commentPage([older], 2, totalPages)));
+        const { fixture } = createClientView();
+        const messages = fixture.componentInstance['messages'];
+        messages.loadEarlier();
+        messages.loadEarlier();
+        expect(facade.getCommentPage).toHaveBeenCalledTimes(2);
+        retry.error(new Error('offline'));
+        expect(messages.earlier()).toMatchObject({ failed: true, loading: false, next: 2 });
+        messages.loadEarlier();
+        expect(messages.comments()).toEqual([older, latest]);
+        expect(messages.earlier()).toMatchObject({ failed: false, next: 3 });
+    });
+    it('does not apply a previous conversation’s page error after navigating', () => {
+        const pending = new Subject<PageOf<RecommendationComment>>();
+        facade.getCommentPage.mockReturnValueOnce(of(commentPage([createComment()], 1, 2))).mockReturnValueOnce(pending);
+        const { fixture } = createClientView();
+        const messages = fixture.componentInstance['messages'];
+        messages.loadEarlier();
+        fixture.componentRef.setInput('recommendation', recommendation('next'));
+        fixture.detectChanges();
+        pending.error(new Error('offline'));
+        expect(messages.earlier()).toMatchObject({ failed: false, next: null });
+    });
+    it('uses dietitian ownership for comments and never confirms a hidden discussion', () => {
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+        try {
+            const item = recommendation('recommendation-1');
+            const own = createComment({ authorUserId: item.dietologistUserId, authorFirstName: null, authorLastName: null });
+            facade.getCommentPage.mockReturnValue(of(commentPage([own])));
+            const { fixture, opened } = createClientView();
+            fixture.componentRef.setInput('dietitian', true);
+            fixture.detectChanges();
+            expect(fixture.componentInstance['rows']()).toMatchObject([{ own: true, name: null }]);
+            expect(opened).not.toHaveBeenCalled();
+            hidden.mockReturnValue(false);
+            document.dispatchEvent(new Event('visibilitychange'));
+            fixture.detectChanges();
+            expect(opened).toHaveBeenCalledWith({ recommendationId: item.id, lastCommentId: own.id });
+        } finally {
+            hidden.mockRestore();
+        }
+    });
+    it('clears the introduction when navigating out of a thread without a replacement id', () => {
+        const { fixture } = createClientView();
+        fixture.componentRef.setInput('recommendation', undefined);
+        fixture.detectChanges();
+        expect(fixture.componentInstance['introduction']()).toEqual({ body: '', heading: '' });
+        expect(facade.getComments).toHaveBeenLastCalledWith('');
+    });
+    it('blocks a duplicate delivery and ignores errors from an earlier account', () => {
+        const result = new Subject<RecommendationComment>();
+        facade.createComment.mockReturnValue(result);
+        const { drafts, owner, fixture } = createClientView();
+        const id = createComment().recommendationId;
+        const notify = vi.fn();
+        const destroy = fixture.debugElement.injector.get(DestroyRef);
+        drafts.send(id, 'hello', destroy, notify);
+        drafts.send(id, 'hello', destroy, notify);
+        expect(facade.createComment).toHaveBeenCalledOnce();
+        owner.set('new-user');
+        drafts.update(id, 'another draft');
+        result.error(new Error('late failure'));
+        expect(drafts.get(id)).toMatchObject({ text: 'another draft', failed: false });
+        expect(notify).not.toHaveBeenCalled();
+    });
+});

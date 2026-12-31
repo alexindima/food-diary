@@ -48,7 +48,6 @@ public sealed class RecommendationsController(ISender mediator) : AuthorizedCont
     [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<RecommendationCommentHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> CreateComment(
         Guid recommendationId,

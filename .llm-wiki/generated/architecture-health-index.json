@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 141,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 331,
+    "componentsWithoutDirectSpecs": 329,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -1142,7 +1142,7 @@
       "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.spec.ts"
     },
     {
       "class": "RosterMessageComponent",
@@ -5696,19 +5696,6 @@
           "required": true
         }
       ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "ClientTaskMealDialogComponent",
-      "selector": "fd-client-task-meal-dialog",
-      "feature": "dietologist",
-      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.scss"
-      ],
-      "inputs": [],
       "outputs": [],
       "specPath": null
     },
@@ -11474,42 +11461,6 @@
         {
           "name": "mealRequested",
           "type": ""
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "ClientTaskListComponent",
-      "selector": "fd-client-task-list",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-list.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-list.html",
-      "stylePaths": [],
-      "inputs": [
-        {
-          "name": "tasks",
-          "type": "readonly ClientTask[]",
-          "required": true
-        },
-        {
-          "name": "pendingIds",
-          "type": "ReadonlySet<string>",
-          "required": true
-        },
-        {
-          "name": "mode",
-          "type": "ClientTaskMode",
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "name": "actionRequested",
-          "type": "ClientTask"
-        },
-        {
-          "name": "mealRequested",
-          "type": "ClientTask"
         }
       ],
       "specPath": null

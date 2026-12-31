@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { BillingOverview } from '../../../../../shared/models/billing.models';
-import { hasConfirmedPayment, premiumPeriodEnd } from './premium-access-policy';
+import { canResumeCheckout, hasConfirmedPayment, paymentWaitEnded, premiumAccessState, premiumPeriodEnd } from './premium-access-policy';
 import {
     buildPremiumOverviewBadges,
     buildPremiumOverviewCardViewModel,
@@ -192,6 +192,26 @@ describe('premium account entitlement', () => {
 });
 
 describe('Premium lifecycle with old and current API snapshots', () => {
+    it('requires authoritative access state to release a legacy pending checkout without a manual check', () => {
+        const pending = { ...overview, isPremium: false, subscriptionStatus: 'pending_checkout' };
+        expect(premiumAccessState(pending, false)).toBe('expired');
+        expect(premiumAccessState({ ...pending, currentPeriodEndUtc: null }, false)).toBe('free');
+        expect(paymentWaitEnded('checkout_pending', pending, false)).toBe(false);
+        expect(paymentWaitEnded('checkout_pending', { ...pending, accessState: 'free' }, false)).toBe(true);
+    });
+
+    it('does not resume a reservation through a different provider', () => {
+        const pending = {
+            ...overview,
+            isPremium: false,
+            subscriptionStatus: 'pending_checkout',
+            checkoutBlockReason: 'checkout_pending',
+            paddleTransactionId: 'txn_reserved',
+        };
+        expect(canResumeCheckout(pending)).toBe(true);
+        expect(canResumeCheckout({ ...pending, availableProviders: ['TelegramStars'] })).toBe(false);
+    });
+
     const dates = { periodStart: null, periodEnd: 'Jun 1, 2026', nextBillingAttempt: 'Jun 1, 2026' };
 
     it('prioritizes the paid agreement when a trial overlaps an active subscription', () => {

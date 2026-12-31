@@ -38,6 +38,7 @@ import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
 import { DAILY_NUTRITION } from '../../../statistics/contracts/daily-nutrition';
 import { MEAL_DEVELOPMENT_TOOLS, type MealDevelopmentScreen, type MealDevelopmentTools } from '../../contracts/meal-development-tools';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
+import { MealTaskConfirmationService } from '../../lib/meal-task-confirmation.service';
 import { servingMassFromObservation } from '../../lib/recipe-serving/recipe-display-amount';
 import { MealGeneralInfoComponent } from './meal-general-info/meal-general-info';
 import { MealItemsSectionComponent } from './meal-items-section/meal-items-section';
@@ -892,6 +893,7 @@ async function setupComponentAsync(
             provideRouter([]),
             provideTranslateTesting(),
             { provide: MealManageFacade, useValue: mealManageFacade },
+            { provide: MealTaskConfirmationService, useValue: { confirm: vi.fn(() => of(false)) } },
             {
                 provide: PrivacyConsentFacade,
                 useValue: {
@@ -2227,6 +2229,39 @@ describe('Meal editor navigation after persistence', () => {
         expect(mealManageFacade.showSuccessToastAndRedirectAsync).toHaveBeenCalledWith(false, new Date('2026-05-02T00:00'));
     });
 
+    it.each([true, false])('offers task confirmation only to the active editor after a failed redirect (destroyed=%s)', async destroyed => {
+        const { component, fixture, mealManageFacade, navigationService } = await setupComponentAsync(undefined, {
+            profileZone: 'UTC',
+            picker: new Subject(),
+        });
+        renderRecognizedMeal(fixture);
+        const saved = createMeal({ date: utcInstant('2026-05-03T12:00:00Z'), mealType: 'LUNCH' });
+        fixture.componentRef.setInput('diaryTask', {
+            id: entityId<'client-task'>('task'),
+            mealDate: '2026-05-03',
+            mealType: 'Lunch',
+            status: 'Open',
+            canChangeStatus: true,
+            requiresPhoto: false,
+        });
+        const confirm = vi.spyOn(TestBed.inject(MealTaskConfirmationService), 'confirm');
+        mealManageFacade.submitMealAsync.mockResolvedValueOnce(saved);
+        const transition = new Subject<boolean>();
+        navigationService.navigateToMealListAsync.mockReturnValueOnce(firstValueFrom(transition));
+        const submitted = component['onSubmitAsync']();
+        await vi.waitFor(() => {
+            expect(navigationService.navigateToMealListAsync).toHaveBeenCalledOnce();
+        });
+        if (destroyed) {
+            fixture.destroy();
+        }
+        transition.error(new Error('navigation failed'));
+        await submitted;
+        expect(mealManageFacade.submitMealAsync).toHaveBeenCalledOnce();
+        expect(navigationService.navigateToMealListAsync).toHaveBeenCalledOnce();
+        expect(component['savedWithoutRedirect']()).toBe(!destroyed);
+        expect(confirm).toHaveBeenCalledTimes(destroyed ? 0 : 1);
+    });
     it.each(['cancel', 'error'])('only retries navigation after a committed save and router %s', async reason => {
         const { component, fixture, mealManageFacade, navigationService } = await setupComponentAsync();
         renderRecognizedMeal(fixture);

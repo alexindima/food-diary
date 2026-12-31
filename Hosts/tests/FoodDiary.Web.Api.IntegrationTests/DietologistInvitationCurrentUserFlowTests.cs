@@ -12,6 +12,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
@@ -72,24 +73,13 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         AuthenticatedUser expert = await CreateAuthenticatedClientAsync("dietologist");
         const string root = "/api/v1/dietologist";
 
-        async Task<Guid> ConnectAsync() {
-            using HttpResponseMessage invite = await owner.Client.PostAsJsonAsync($"{root}/invite",
-                new InviteDietologistHttpRequest(expert.Email, new DietologistPermissionsHttpRequest()));
-            await AssertStatusCodeAsync(HttpStatusCode.NoContent, invite);
-            Guid invitationId = (await GetRelationshipAsync(owner.Client)).InvitationId;
-            using HttpResponseMessage accept = await expert.Client.PostAsJsonAsync($"{root}/invitations/{invitationId}/accept-current-user", new { });
-            await AssertStatusCodeAsync(HttpStatusCode.NoContent, accept);
-            SetDietologistToken(expert);
-            return invitationId;
-        }
-
-        Guid first = await ConnectAsync();
+        Guid first = await ConnectAsync(owner, expert);
         JsonElement clients = await expert.Client.GetFromJsonAsync<JsonElement>($"{root}/clients");
         Guid displayed = Assert.Single(clients.EnumerateArray()).GetProperty("invitationId").GetGuid();
         Assert.Equal(first, displayed);
         using HttpResponseMessage remove = await owner.Client.DeleteAsync($"{root}/relationship?expectedInvitationId={first}");
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, remove);
-        Guid second = await ConnectAsync();
+        Guid second = await ConnectAsync(owner, expert);
         Assert.NotEqual(first, second);
 
         string path = $"{root}/clients/{owner.UserId}";
@@ -100,6 +90,37 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         Assert.Equal(second, (await GetRelationshipAsync(owner.Client)).InvitationId);
         using HttpResponseMessage current = await expert.Client.DeleteAsync($"{path}?expectedInvitationId={second}");
         await AssertStatusCodeAsync(HttpStatusCode.NoContent, current);
+    }
+
+    [RequiresDockerFact]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.AttentionSignals.Commands.SetAttentionSignalState.SetAttentionSignalStateCommand")]
+    public async Task AttentionSignal_AuditsOnlyTheCurrentInvitationAsync() {
+        AuthenticatedUser owner = await CreateAuthenticatedClientAsync();
+        AuthenticatedUser expert = await CreateAuthenticatedClientAsync("dietologist");
+        Guid previous = await ConnectAsync(owner, expert);
+        using HttpResponseMessage remove = await owner.Client.DeleteAsync($"/api/v1/dietologist/relationship?expectedInvitationId={previous}");
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, remove);
+        Guid current = await ConnectAsync(owner, expert);
+        DateTime? accepted = (await GetRelationshipAsync(owner.Client)).AcceptedAtUtc;
+        Assert.NotNull(accepted);
+        string Signal(Guid invitation) => string.Create(CultureInfo.InvariantCulture, $"DiaryInactivity:{invitation:N}:{accepted.Value:yyyyMMdd}");
+        Task<HttpResponseMessage> AcknowledgeAsync(Guid invitation) => expert.Client.PutAsJsonAsync(
+            $"/api/v1/dietologist/clients/attention/{Signal(invitation)}/state",
+            new SetAttentionSignalStateHttpRequest(owner.UserId, "Acknowledge", SnoozedUntilUtc: null));
+
+        using HttpResponseMessage stale = await AcknowledgeAsync(previous);
+        await AssertStatusCodeAsync(HttpStatusCode.Forbidden, stale);
+        using HttpResponseMessage acknowledged = await AcknowledgeAsync(current);
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, acknowledged);
+
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        string target = await db.Database.SqlQuery<string>($"""
+            SELECT "TargetId" AS "Value" FROM "AuditEntries"
+            WHERE "Action" = 'dietologist.attention.acknowledged' AND "TargetType" = 'AttentionSignal'
+              AND "ActorUserId" = {expert.UserId} AND "SubjectClientUserId" = {owner.UserId}
+            """).SingleAsync();
+        Assert.Equal(Signal(current), target);
     }
 
     [RequiresDockerFact]
@@ -426,6 +447,18 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
         }
 
         return registeredUser;
+    }
+
+    private async Task<Guid> ConnectAsync(AuthenticatedUser owner, AuthenticatedUser expert) {
+        using HttpResponseMessage invite = await owner.Client.PostAsJsonAsync("/api/v1/dietologist/invite",
+            new InviteDietologistHttpRequest(expert.Email, new DietologistPermissionsHttpRequest()));
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, invite);
+        Guid invitationId = (await GetRelationshipAsync(owner.Client)).InvitationId;
+        using HttpResponseMessage accept = await expert.Client.PostAsJsonAsync(
+            $"/api/v1/dietologist/invitations/{invitationId}/accept-current-user", new { });
+        await AssertStatusCodeAsync(HttpStatusCode.NoContent, accept);
+        SetDietologistToken(expert);
+        return invitationId;
     }
 
     private async Task EnsureDietologistRoleAsync() {

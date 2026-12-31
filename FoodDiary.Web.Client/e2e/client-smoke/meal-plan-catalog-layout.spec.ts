@@ -19,9 +19,9 @@ const layouts = [
     { width: 767, columns: 1 },
     { width: 768, columns: 2 },
     { width: 769, columns: 1 },
-    { width: 820, columns: 1 },
-    { width: 901, columns: 1 },
-    { width: 1024, columns: 2 },
+    { width: 820, columns: 2 },
+    { width: 901, columns: 2 },
+    { width: 1024, columns: 3 },
     { width: desktop, columns: 3 },
 ];
 const balanced = {
@@ -121,7 +121,7 @@ async function checkCardsAsync(page: Page, cards: Locator): Promise<Map<number, 
                     }),
                 { message: `Meal plan cards at ${width}px` },
             )
-            .toEqual({ columns, horizontal: width !== desktop, fits: true });
+            .toEqual({ columns, horizontal: columns < catalogSize, fits: true });
         heights.set(width, await cards.first().evaluate(element => element.getBoundingClientRect().height));
     }
     return heights;

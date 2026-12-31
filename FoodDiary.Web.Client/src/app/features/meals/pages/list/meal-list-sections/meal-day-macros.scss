@@ -7,10 +7,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-:host([hidden]) {
-    display: none;
-}
-
 .nutrient {
     display: inline-flex;
     gap: var(--fd-space-xxs);
@@ -57,6 +53,9 @@ strong {
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--fd-space-md);
+}
+:host([hidden]) {
+    display: none;
 }
 :host(.bars) .nutrient {
     display: flex;

@@ -25,10 +25,10 @@ export class DiaryTasksFacade {
     private readonly result = rxResource({
         params: () => {
             const date = this.day()?.();
-            return date !== undefined && this.api !== null ? { date, revision: this.revision() } : undefined;
+            return date !== undefined && this.api !== null ? { date, api: this.api, revision: this.revision() } : undefined;
         },
-        stream: ({ params: { date } }) =>
-            (this.api?.getDay(date) ?? of([])).pipe(
+        stream: ({ params: { date, api } }) =>
+            api.getDay(date).pipe(
                 map(tasks => tasks.filter(task => activeOn(task, date))),
                 catchError(() => {
                     this.failed();

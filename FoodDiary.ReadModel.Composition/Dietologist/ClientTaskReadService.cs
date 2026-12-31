@@ -64,14 +64,14 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
             // The meal stays on its assigned diary day even when its original deadline now
             // falls in another week. Keep exact deadline semantics for intraday filters.
             if (filter.FromUtc is { } start) {
-                tasks = CalendarBoundary(start, zone) is { } first
-                    ? tasks.Where(task => task.MealDate.HasValue ? task.MealDate >= first : task.DueAtUtc >= start)
-                    : tasks.Where(task => task.DueAtUtc >= start);
+                tasks = tasks.Where(CalendarBoundary(start, zone) is { } first
+                    ? task => task.MealDate.HasValue ? task.MealDate >= first : task.DueAtUtc >= start
+                    : task => task.DueAtUtc >= start);
             }
             if (filter.ToUtc is { } end) {
-                tasks = CalendarBoundary(end, zone) is { } afterLast
-                    ? tasks.Where(task => task.MealDate.HasValue ? task.MealDate < afterLast : task.DueAtUtc < end)
-                    : tasks.Where(task => task.DueAtUtc < end);
+                tasks = tasks.Where(CalendarBoundary(end, zone) is { } afterLast
+                    ? task => task.MealDate.HasValue ? task.MealDate < afterLast : task.DueAtUtc < end
+                    : task => task.DueAtUtc < end);
             }
         }
         if (filter?.UndatedOnly is true) {

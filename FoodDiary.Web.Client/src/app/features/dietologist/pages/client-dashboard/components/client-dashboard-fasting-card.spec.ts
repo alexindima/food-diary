@@ -28,6 +28,12 @@ describe('Client calendar', () => {
         expect(root.textContent).toContain('Mar 9, 2026, 03:15 UTC');
         expect(root.textContent).toContain('06:30 UTC');
         expect(root.textContent).toContain('07:30 UTC');
+
+        ref.setInput('fasting', null);
+        fixture.detectChanges();
+        expect(ref.instance['formattedStartLabel']()).toBeNull();
+        expect(root.textContent).not.toContain('03:15 UTC');
+        expect(root.textContent).toContain('07:30 UTC');
     });
 
     it('labels the UTC day for unavailable zones, without silently using the browser clock', () => {

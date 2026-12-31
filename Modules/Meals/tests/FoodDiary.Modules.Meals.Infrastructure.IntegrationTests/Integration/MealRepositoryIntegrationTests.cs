@@ -138,8 +138,16 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         Assert.Empty(context.ChangeTracker.Entries());
 
         static object Serving(MealItemProjectionReadModel row) => new {
-            row.RecipeId, row.RecipeServings, row.RecipeTotalGrams, row.UnknownNutrients,
-            row.RecipeTotalCalories, row.RecipeTotalProteins, row.RecipeTotalFats, row.RecipeTotalCarbs, row.RecipeTotalFiber, row.RecipeTotalAlcohol,
+            row.RecipeId,
+            row.RecipeServings,
+            row.RecipeTotalGrams,
+            row.UnknownNutrients,
+            row.RecipeTotalCalories,
+            row.RecipeTotalProteins,
+            row.RecipeTotalFats,
+            row.RecipeTotalCarbs,
+            row.RecipeTotalFiber,
+            row.RecipeTotalAlcohol,
         };
     }
 

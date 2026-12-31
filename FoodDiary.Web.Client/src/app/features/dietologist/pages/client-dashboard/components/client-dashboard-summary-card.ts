@@ -94,7 +94,7 @@ export class ClientDashboardSummaryCardComponent {
         clientNutrients(this.access().shareStatistics ? this.snapshot() : null, this.sharedGoals(), this.format(), {
             shareGoals: this.access().shareGoals,
             hasMeals: this.days().some(day => day.hasMeals === true),
-            comparison: this.compareNutrients() ? (this.snapshot()?.comparison ?? null) : null,
+            comparison: this.compareNutrients() ? this.snapshot()?.comparison : null,
             incomplete: this.comparison()?.incomplete === true,
         }),
     );

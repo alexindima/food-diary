@@ -48,8 +48,9 @@ export class RecommendationsPlanFacade {
     public readonly taskId = computed(() => this.query().get('taskId'));
     public readonly adviceId = computed(() => (this.taskId() !== null ? null : this.query().get('recommendationId')));
     private readonly selectedWeek = computed(() => calendarDate(this.query().get('week')));
-    public readonly day = computed(() => (this.selectedWeek() === null ? (calendarDate(this.query().get('day')) ?? this.today()) : null));
-    public readonly week = computed(() => weekWindow(this.selectedWeek() ?? this.day() ?? this.today(), this.zone()), {
+    private readonly calendarAnchor = computed(() => this.selectedWeek() ?? calendarDate(this.query().get('day')) ?? this.today());
+    public readonly day = computed(() => (this.selectedWeek() === null ? this.calendarAnchor() : null));
+    public readonly week = computed(() => weekWindow(this.calendarAnchor(), this.zone()), {
         equal: (a, b) => a.fromUtc === b.fromUtc && a.toUtc === b.toUtc,
     });
     public readonly pending = signal<ReadonlySet<string>>(new Set());

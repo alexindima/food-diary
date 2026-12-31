@@ -2869,12 +2869,12 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const scopePaths = String(filters.path ?? '').split(';').filter(Boolean).map((path) => path.replaceAll('\\', '/').toLowerCase());
   const changeType = String(filters.changeType ?? 'Any').toLowerCase();
   const sourceFiles = explicitSourceFiles(query, changeType, moduleTerm, scopePaths, explicitlyRequestsTest);
-  // A large routes query can push a single-word service out of every OR
-  // pool. Probe a bounded number of Angular basenames without marking them
-  // as explicit files or inferring confidence from the match.
-  const frontendProbe = !scopePaths.length && !moduleTerm && !explicitlyRequestsTest && !requestsGuidance &&
-    !negativeRoleGroups.length && ['any', 'frontend'].includes(changeType) &&
-    directTerms.some(term => ['angular', 'frontend', 'ssr', 'routes'].includes(term));
+  // Route and consumer records can crowd the source out of all OR pools.
+  // Recall bounded Angular basenames without treating them as explicit files.
+  const canProbeAngular = !scopePaths.length && !moduleTerm && !explicitlyRequestsTest && !requestsGuidance &&
+    !negativeRoleGroups.length && ['any', 'frontend'].includes(changeType);
+  const frontendProbe = canProbeAngular && directTerms.some(term => ['angular', 'frontend', 'ssr', 'routes'].includes(term));
+  const templateProbe = canProbeAngular && boostTerms.some(term => term === 'template' || term === 'html');
   const probes = new Set(sourceFiles);
   if (frontendProbe && !sourceFiles.length) {
     if (directTerms.includes('ssr')) probes.add('server.ts');
@@ -2883,6 +2883,10 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         probes.add(term + '.service.ts');
       }
     }
+  }
+  if (templateProbe && !sourceFiles.length) {
+    const names = boostTerms.filter(term => /^[a-z][a-z0-9-]{2,}$/.test(term) && !['template', 'html', 'page'].includes(term));
+    for (const name of names.slice(0, 8)) probes.add(name + '.html');
   }
   if (probes.size) {
     // The OR pool may contain only common roles. Probe the indexed path once

@@ -4,7 +4,7 @@ import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { Subject } from 'rxjs';
+import { type Observable, of, Subject } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
@@ -13,7 +13,16 @@ import { AuthService } from '../../../../../services/auth.service';
 import { parseLocalDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import { PrivacyConsentFacade } from '../../../../../shared/privacy/privacy-consent.facade';
 import { WeeklyAnalysisInvitationService } from '../../../../../shared/privacy/weekly-analysis-invitation.service';
+import type { PremiumPreviewData } from '../../../models/premium-features';
 import { PremiumBenefitsCardComponent } from './premium-benefits-card';
+
+type OpenPreview = (
+    component: unknown,
+    options: { data: PremiumPreviewData },
+) => {
+    afterClosed: () => Observable<undefined>;
+    close: () => void;
+};
 
 type TrialFixture = {
     root: HTMLElement;
@@ -23,6 +32,7 @@ type TrialFixture = {
     readPrivacy: Mock<() => Subject<{ weeklyAnalysisAvailable: boolean }>>;
     owner: WritableSignal<string | null>;
     http: HttpTestingController;
+    open: Mock<OpenPreview>;
 };
 
 type ConsentState = { weeklyAnalysisAcceptedAtUtc?: string; weeklyAnalysisAvailable?: boolean } | null;
@@ -35,6 +45,7 @@ function showBenefits(trial = true, initial: ConsentState = null): TrialFixture 
     const privacy = new Subject<{ weeklyAnalysisAvailable: boolean }>();
     const readPrivacy = vi.fn(() => privacy);
     const owner = signal<string | null>('tester');
+    const open = vi.fn<OpenPreview>(() => ({ afterClosed: (): Observable<undefined> => of(undefined), close: vi.fn() }));
     TestBed.configureTestingModule({
         imports: [PremiumBenefitsCardComponent],
         providers: [
@@ -42,7 +53,7 @@ function showBenefits(trial = true, initial: ConsentState = null): TrialFixture 
             provideRouter([]),
             provideHttpClient(),
             provideHttpClientTesting(),
-            { provide: FdUiDialogService, useValue: {} },
+            { provide: FdUiDialogService, useValue: { open } },
             { provide: AuthService, useValue: { getUserId: owner } },
             { provide: PrivacyConsentFacade, useValue: { state: consent } },
             { provide: WeeklyAnalysisInvitationService, useValue: { account: owner, read: readPrivacy } },
@@ -61,6 +72,7 @@ function showBenefits(trial = true, initial: ConsentState = null): TrialFixture 
         privacy,
         readPrivacy,
         http: TestBed.inject(HttpTestingController),
+        open,
     };
 }
 
@@ -100,6 +112,44 @@ describe('Weekly analysis availability before a trial', () => {
         await card.whenStable();
         expect(root.textContent).toContain('PREMIUM_PAGE.FEATURES.WEEK.ACTION');
         expect(root.textContent).not.toContain('PREMIUM_PAGE.TRIAL_REPORT.OFFER');
+        http.verify();
+    });
+});
+
+describe('Premium trial preview eligibility', () => {
+    it.each([
+        ['disabled', 'DISABLED', false],
+        ['unsupported', 'UNKNOWN', false],
+        ['consent_required', 'CONSENT', true],
+        ['trial', 'REQUIREMENTS', true],
+    ] as const)('keeps the preview aligned with %s availability without a pending analysis', async (availability, hint, available) => {
+        const { card, root, http, open } = showBenefits();
+        readTrial(http).flush({ availability, trialLoggedDays: MINIMUM_DAYS, weeks: [] });
+        await card.whenStable();
+        expect(root.textContent).toContain(`PREMIUM_PAGE.TRIAL_REPORT.${hint}`);
+        expect(root.querySelector('.meter')).toBeNull();
+        const preview = root.querySelector<HTMLButtonElement>('fd-ui-button:not(.entry) button');
+        expect(preview).toBeInstanceOf(HTMLButtonElement);
+        preview?.click();
+        expect(open).toHaveBeenCalledOnce();
+        expect(open.mock.calls[0]?.[1].data.weeklyAnalysisAvailable).toBe(available);
+        http.verify();
+    });
+
+    it.each([true, false])('cancels account lookups on sign-out with trial=%s', trial => {
+        const { root, http, owner, privacy, readPrivacy } = showBenefits(trial);
+        const progress = trial ? readTrial(http) : undefined;
+        expect(privacy.observed).toBe(!trial);
+        owner.set(null);
+        TestBed.tick();
+        if (trial) {
+            expect(progress?.cancelled).toBe(true);
+            expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.UNKNOWN');
+        } else {
+            expect(privacy.observed).toBe(false);
+            expect(readPrivacy).toHaveBeenCalledOnce();
+            expect(root.textContent).toContain('PREMIUM_PAGE.FEATURES.WEEK.BASIC_HINT');
+        }
         http.verify();
     });
 });

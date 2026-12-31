@@ -168,6 +168,38 @@ describe('TelegramAuthFacade explicit action admission', () => {
             cookieSession.mockRestore();
         }
     });
+});
+
+describe('Telegram sign-in request lifetime', () => {
+    it('discards a Mini App intent returned after the sign-in scope closes', async () => {
+        const pending = new Subject<TelegramIntent>();
+        browser.getTelegramInitData.mockReturnValue('signed-init-data');
+        api.beginMiniApp.mockReturnValue(pending);
+        const start = facade.beginAsync(false);
+        await vi.waitFor(() => {
+            expect(pending.observed).toBe(true);
+        });
+        TestBed.resetTestingModule();
+        pending.next(intent);
+        await start;
+        expect(facade.intent()).toBeNull();
+        expect(storage.setJson).not.toHaveBeenCalled();
+    });
+
+    it('does not redirect a different page after the original OIDC request has been abandoned', async () => {
+        const pending = new Subject<{ authorizationUrl: string }>();
+        browser.getTelegramInitData.mockReturnValue(null);
+        api.startOidc.mockReturnValue(pending);
+        const start = facade.beginAsync(false, '/dashboard');
+        await vi.waitFor(() => {
+            expect(pending.observed).toBe(true);
+        });
+        TestBed.resetTestingModule();
+        pending.next({ authorizationUrl: 'https://oauth.telegram.org/auth?state=attempt' });
+        await start;
+        expect(browser.open).not.toHaveBeenCalled();
+        expect(storage.setJson).not.toHaveBeenCalled();
+    });
 
     it('keeps the first Mini App start while a duplicate action arrives during its SDK request', async () => {
         const pending = new Subject<TelegramIntent>();

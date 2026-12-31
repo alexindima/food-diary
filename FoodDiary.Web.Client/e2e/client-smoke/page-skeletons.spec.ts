@@ -11,7 +11,8 @@ const defaultHorizontalTolerance = 20;
 const mobileViewport = { width: 390, height: 844 };
 const desktopViewport = { width: 1440, height: 950 };
 const viewports = [desktopViewport, mobileViewport];
-const viewportsWithTablet = [...viewports, { width: 820, height: 1100 }];
+const tabletViewport = { width: 820, height: 1100 };
+const viewportsWithTablet = [...viewports, tabletViewport];
 const wideTabletViewport = { width: 1024, height: 950 };
 const dashboardViewports = [...viewports, wideTabletViewport];
 const cycleViewports = [
@@ -41,6 +42,7 @@ type Section = {
     heightTolerance?: number;
     variableHeight?: boolean;
     desktopOnly?: boolean;
+    hideOnPhone?: boolean;
 };
 type MeasuredMonth = { month: string; desktopDayHeight: number; touchDayHeight: number };
 type Scenario = { path: string; apiPath?: string; response?: object; sections: Section[]; history?: MeasuredMonth };
@@ -214,7 +216,7 @@ const scenarios: Scenario[] = [
         response: shoppingOverview(),
         sections: [
             { selector: '.shopping-list__summary', tolerance: 32, heightTolerance: 1 },
-            { selector: '.shopping-list__rail', tolerance: 36, desktopOnly: true, variableHeight: true },
+            { selector: '.shopping-list__rail', tolerance: 36, hideOnPhone: true, variableHeight: true },
             { selector: '.shopping-list__workspace', tolerance: 36, variableHeight: true },
             {
                 selector: '.shopping-list__quick-add-row',
@@ -511,7 +513,10 @@ async function measureAsync(root: Locator, selector: string): Promise<Bounds> {
 
 async function measurePlaceholderAsync(skeleton: Locator, section: Section, viewportWidth: number): Promise<Bounds | null> {
     const selector = section.placeholderSelector ?? section.selector;
-    if (viewportWidth !== desktopViewport.width && section.desktopOnly === true) {
+    if (
+        (viewportWidth !== desktopViewport.width && section.desktopOnly === true) ||
+        (viewportWidth === mobileViewport.width && section.hideOnPhone === true)
+    ) {
         await expect(skeleton.locator(selector)).toBeHidden();
         return null;
     }
@@ -676,7 +681,7 @@ async function checkAcademyAsync(body: Locator, viewportWidth: number): Promise<
     await expect(categories).toHaveCount(directCategories);
     const first = await measureAsync(body, '.categories > button:first-child');
     const third = await measureAsync(body, '.categories > button:nth-child(3)');
-    if (viewportWidth === desktopViewport.width) {
+    if (viewportWidth !== mobileViewport.width) {
         expect(third.y).toBeCloseTo(first.y, 0);
     } else {
         expect(third.x).toBeCloseTo(first.x, 0);
@@ -705,7 +710,7 @@ async function checkShoppingListsAsync(body: Locator, viewportWidth: number): Pr
         expect(Math.min(menu.width, menu.height)).toBeGreaterThanOrEqual(minimumTarget);
     }
     const picker = '.shopping-list__picker button';
-    if (viewportWidth === desktopViewport.width) {
+    if (viewportWidth !== mobileViewport.width) {
         await expect(body.locator(picker)).toBeHidden();
         const rail = await measureAsync(body, '.shopping-list__rail');
         const workspace = await measureAsync(body, '.shopping-list__workspace');
@@ -724,8 +729,8 @@ async function checkHistoryAsync(body: Locator, width: number, style: string | n
     const desktop = width === desktopViewport.width;
     const phone = width === mobileViewport.width;
     const plot = await measureAsync(body, 'fd-measurement-history-plot [role="slider"]');
-    // The chart stretches to meet the calendar on desktop. The tablet straddles the plot's container breakpoint.
-    const expected = style === 'classic' ? { desktop: 184, tablet: 140, phone: 140 } : { desktop: 196, tablet: 180, phone: 140 };
+    // The compact rail leaves enough room for the taller plot in both tablet themes.
+    const expected = style === 'classic' ? { desktop: 184, tablet: 180, phone: 140 } : { desktop: 196, tablet: 180, phone: 140 };
     const expectedHeight = desktop ? expected.desktop : phone ? expected.phone : expected.tablet;
     expect(Math.abs(plot.height - expectedHeight), 'Chart drawing height').toBeLessThanOrEqual(1);
     await expect(body.locator('.calendar__day--measured')).toHaveCount(2);
@@ -758,7 +763,7 @@ async function checkCycleLayoutAsync(body: Locator, viewportWidth: number): Prom
     expect(await journal.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
     expect(link.x + link.width).toBeLessThanOrEqual(observations.x + observations.width);
     expect(day.width).toBeGreaterThanOrEqual(minCycleDayWidth);
-    if (viewportWidth >= wideTabletViewport.width) {
+    if (viewportWidth >= tabletViewport.width) {
         expect(observations.x).toBeGreaterThan(calendar.x + calendar.width);
         expect(observations.y).toBeCloseTo(calendar.y, 0);
     } else {

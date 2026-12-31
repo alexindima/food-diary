@@ -227,10 +227,13 @@ $selectorAlternation = @(
             @{ Expression = { Get-LlmWikiOrdinalSortKey $_ } } |
         ForEach-Object { [regex]::Escape($_) }
 ) -join '|'
+# An Angular binding can contain comparisons such as [visible]="count() > 0".
+# Only an unquoted '>' ends the opening tag.
+$usagePattern = '(?is)<(?<selector>' + $selectorAlternation + ')\b(?<attributes>(?:[^>"'']|"[^"]*"|''[^'']*'')*)>'
 foreach ($file in $templateFiles) {
     $content = $templateContents[$file.FullName]
     $usagesBySelector = @(
-        [regex]::Matches($content, "(?is)<(?<selector>$selectorAlternation)\b(?<attributes>[^>]*)>") |
+        [regex]::Matches($content, $usagePattern) |
             Group-Object { $_.Groups['selector'].Value }
     )
     foreach ($usageGroup in $usagesBySelector) {

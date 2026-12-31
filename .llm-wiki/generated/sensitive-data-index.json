@@ -6,11 +6,11 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2170,
+    "candidateFields": 2173,
     "credential": 203,
     "identity": 241,
     "health": 1053,
-    "financial": 222,
+    "financial": 225,
     "privateContent": 451,
     "boundaryFiles": 288,
     "potentialLoggingLeads": 8,
@@ -78,7 +78,7 @@
       "name": "PaddleClientToken",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 30
+      "line": 34
     },
     {
       "category": "credential",
@@ -1503,38 +1503,59 @@
     },
     {
       "category": "financial",
+      "name": "CheckoutBlockReason",
+      "type": "string?",
+      "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
+      "line": 21
+    },
+    {
+      "category": "financial",
       "name": "ManageBillingAvailable",
       "type": "bool",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 26
+      "line": 30
     },
     {
       "category": "financial",
       "name": "NextBillingAttemptUtc",
       "type": "DateTime?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 28
+      "line": 32
     },
     {
       "category": "financial",
       "name": "PaddleMonthlyPriceId",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 32
+      "line": 36
+    },
+    {
+      "category": "financial",
+      "name": "PaddleTransactionId",
+      "type": "string?",
+      "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
+      "line": 38
     },
     {
       "category": "financial",
       "name": "PaddleYearlyPriceId",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 34
+      "line": 40
+    },
+    {
+      "category": "financial",
+      "name": "PendingCheckoutUntilUtc",
+      "type": "DateTime?",
+      "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
+      "line": 42
     },
     {
       "category": "financial",
       "name": "SubscriptionStatus",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 52
+      "line": 60
     },
     {
       "category": "financial",
@@ -3179,21 +3200,21 @@
       "name": "Calories",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
-      "line": 113
+      "line": 116
     },
     {
       "category": "health",
       "name": "FirstWeightDate",
       "type": "DateTime",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
-      "line": 125
+      "line": 128
     },
     {
       "category": "health",
       "name": "Weights",
       "type": "List<AttentionSignalWeightPointReadModel>",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
-      "line": 132
+      "line": 135
     },
     {
       "category": "health",
@@ -10375,7 +10396,7 @@
       "name": "TelegramStarsPrice",
       "type": "int?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/BillingOverviewHttpResponse.cs",
-      "line": 54
+      "line": 62
     },
     {
       "category": "identity",
@@ -15244,7 +15265,7 @@
         "financial",
         "identity"
       ],
-      "fieldCount": 7
+      "fieldCount": 10
     },
     {
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/DiaryStatisticsDayHttpResponse.cs",

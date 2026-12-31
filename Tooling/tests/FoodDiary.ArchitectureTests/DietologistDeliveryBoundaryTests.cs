@@ -45,9 +45,34 @@ public sealed class DietologistDeliveryBoundaryTests {
             ArgumentSyntax invitation = Assert.Single(write.ArgumentList.Arguments,
                 argument => argument.NameColon?.Name.Identifier.ValueText is "invitationId");
             Assert.Equal("accessResult.Value.Id", invitation.Expression.ToString());
+        } else if (feature is "CancelClientTask") {
+            Assert.Equal("observed", check.ArgumentList.Arguments[3].Expression.ToString());
+            AssertCancellationReload(handler, check, write);
         } else {
             Assert.Equal("task", check.ArgumentList.Arguments[3].Expression.ToString());
         }
+    }
+
+    private static void AssertCancellationReload(
+        MethodDeclarationSyntax handler, InvocationExpressionSyntax check, InvocationExpressionSyntax write) {
+        InvocationExpressionSyntax Read(string name, string tracking) {
+            VariableDeclaratorSyntax local = Assert.Single(handler.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                variable => string.Equals(variable.Identifier.ValueText, name, StringComparison.Ordinal));
+            InvocationExpressionSyntax read = Call(local, "taskRepository.GetByIdAsync");
+            Assert.IsType<AwaitExpressionSyntax>(read.Parent);
+            Assert.Equal("taskIdResult.Value", read.ArgumentList.Arguments[0].Expression.ToString());
+            Assert.Equal(tracking, read.ArgumentList.Arguments[1].Expression.ToString());
+            return read;
+        }
+
+        // The detached observation identifies the lock. Only the revalidated, post-lock task may be cancelled.
+        Assert.True(Read("observed", "false").Span.End < check.SpanStart);
+        InvocationExpressionSyntax reload = Read("task", "true");
+        Assert.True(check.Span.End < reload.SpanStart);
+        Assert.Contains(handler.DescendantNodes().OfType<IfStatementSyntax>(), statement =>
+            statement.SpanStart > reload.Span.End && statement.Span.End < write.SpanStart &&
+            statement.Condition.ToString().Contains("task.InvitationId != accessResult.Value.Id", StringComparison.Ordinal) &&
+            statement.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>().Any());
     }
 
     [Fact]

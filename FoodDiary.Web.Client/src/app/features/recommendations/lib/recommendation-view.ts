@@ -31,7 +31,9 @@ export function isOverdue(task: ClientTask, now: number): boolean {
     return task.status === 'Open' && task.canChangeStatus === true && task.dueAtUtc !== null && Date.parse(task.dueAtUtc) < now;
 }
 export function adviceTitle(item: DietologistRecommendation): string {
-    const first = item.text.trim().split(/[\r\n]|(?<=[.!?])\s/u)[0] ?? '';
+    const text = item.text.trim();
+    const end = text.search(/[\r\n]|(?<=[.!?])\s/u);
+    const first = end < 0 ? text : text.slice(0, end);
     return first.length > MAX_TITLE ? `${first.slice(0, TITLE_CLIP).trimEnd()}…` : first;
 }
 export function previewFor(item: DietologistRecommendation): string {

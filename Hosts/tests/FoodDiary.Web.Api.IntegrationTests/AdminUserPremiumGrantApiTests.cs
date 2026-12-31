@@ -46,7 +46,8 @@ public sealed class AdminUserPremiumGrantApiTests(CookieExpiryApiWebApplicationF
         JsonElement overview = await user.GetFromJsonAsync<JsonElement>("/api/v1/billing/overview");
         Assert.True(overview.GetProperty("isPremium").GetBoolean());
         Assert.False(overview.GetProperty("renewalEnabled").GetBoolean());
-        Assert.Equal(JsonValueKind.Null, overview.GetProperty("currentPeriodEndUtc").ValueKind);
+        Assert.Equal("manual", overview.GetProperty("accessState").GetString());
+        Assert.Equal(shortenedEnd.UtcDateTime, overview.GetProperty("currentPeriodEndUtc").GetDateTime());
 
         DateTimeOffset paidEnd = now.AddDays(7);
         await ApiRoleSetup.GrantPremiumAsync(factory.Services, new UserId(target.Id), paidEnd.UtcDateTime);

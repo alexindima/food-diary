@@ -97,6 +97,27 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     },
     { path: '/client-tasks', createResponse: () => [] },
     {
+        path: '/dietologist/relationship',
+        createResponse: () => ({
+            invitationId: 'ac528092-46df-4832-954f-b6b11c2613a8',
+            status: 'Accepted',
+            createdAtUtc: '2026-04-10T10:00:00.000Z',
+            expiresAtUtc: '2026-04-17T10:00:00.000Z',
+            acceptedAtUtc: '2026-04-12T10:00:00.000Z',
+            dietologistUserId: 'f08a06d9-18ee-54ab-b5a1-a8a56a50c061',
+            permissions: {
+                shareProfile: true,
+                shareMeals: true,
+                shareStatistics: true,
+                shareWeight: true,
+                shareWaist: true,
+                shareGoals: true,
+                shareHydration: true,
+                shareFasting: true,
+            },
+        }),
+    },
+    {
         path: '/recommendations/bbc948ab-4f01-5f7b-bc57-ad66195674ef/comments',
         createResponse: createEmptyProductsPage,
     },
@@ -334,7 +355,7 @@ function createDailyMicronutrients(): Record<string, unknown> {
     };
 }
 
-function createRecommendations(): Array<Record<string, unknown>> {
+export function createRecommendations(isRead = false): Array<Record<string, unknown>> {
     return [
         {
             id: 'bbc948ab-4f01-5f7b-bc57-ad66195674ef',
@@ -342,9 +363,9 @@ function createRecommendations(): Array<Record<string, unknown>> {
             dietologistFirstName: 'Ada',
             dietologistLastName: 'Lovelace',
             text: 'Add a protein source to breakfast.',
-            isRead: false,
+            isRead,
             createdAtUtc: '2026-05-01T10:00:00.000Z',
-            readAtUtc: null,
+            readAtUtc: isRead ? '2026-05-01T10:05:00.000Z' : null,
         },
     ];
 }

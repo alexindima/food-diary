@@ -18,6 +18,14 @@ describe('RecommendationsFacade', () => {
         expect(service.getMyRecommendations).toHaveBeenCalledTimes(1);
     });
 
+    it('passes the same conversation id through comment loading and sending', async () => {
+        const { facade, service } = setupFacade();
+        const id = createRecommendation().id;
+        await expect(firstValueFrom(facade.getComments(id))).resolves.toEqual([]);
+        await firstValueFrom(facade.createComment(id, { text: 'Thanks' }));
+        expect(service.getComments).toHaveBeenCalledExactlyOnceWith(id);
+        expect(service.createComment).toHaveBeenCalledExactlyOnceWith(id, { text: 'Thanks' });
+    });
     it('marks the requested recommendation as read exactly once', async () => {
         const { facade, service } = setupFacade();
 
@@ -32,11 +40,15 @@ function setupFacade(recommendations: DietologistRecommendation[] = []): {
     service: {
         getMyRecommendations: ReturnType<typeof vi.fn>;
         markAsRead: ReturnType<typeof vi.fn>;
+        getComments: ReturnType<typeof vi.fn>;
+        createComment: ReturnType<typeof vi.fn>;
     };
 } {
     const service = {
         getMyRecommendations: vi.fn(() => of(recommendations)),
         markAsRead: vi.fn(() => of(void 0)),
+        getComments: vi.fn(() => of([])),
+        createComment: vi.fn(() => of({ text: 'Thanks' })),
     };
 
     TestBed.resetTestingModule();

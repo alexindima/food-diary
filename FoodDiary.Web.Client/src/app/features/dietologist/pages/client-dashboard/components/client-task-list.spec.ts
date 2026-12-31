@@ -53,18 +53,18 @@ function setupList(): ComponentFixture<ClientTaskListComponent> {
     return fixture;
 }
 
-describe('Dietologist client tasks', () => {
-    beforeEach(() => {
-        TestBed.configureTestingModule({ providers: provideTranslateTesting() });
-        const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', {
-            CLIENT_CARD: { TASK_CREATED: 'Created {{date}}', STATE_Open: 'Open' },
-            CLIENT_TASKS: { DUE: 'Due', MEAL: 'Meal', OVERDUE: 'Overdue' },
-            MEAL_TYPES: { LUNCH: 'Lunch' },
-        });
-        translate.use('en');
+beforeEach(() => {
+    TestBed.configureTestingModule({ providers: provideTranslateTesting() });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+        CLIENT_CARD: { TASK_CREATED: 'Created {{date}}', STATE_Open: 'Open' },
+        CLIENT_TASKS: { DUE: 'Due', MEAL: 'Meal', OVERDUE: 'Overdue' },
+        MEAL_TYPES: { LUNCH: 'Lunch' },
     });
+    translate.use('en');
+});
 
+describe('Dietologist client tasks', () => {
     it('uses client dates in both rows and details and normalizes meal names from the API', () => {
         const fixture = setupList();
         const ref = fixture.componentRef;
@@ -99,6 +99,33 @@ describe('Dietologist client tasks', () => {
         expect(root.querySelector('.task-advice')?.textContent).toContain(advice.text);
     });
 
+    it('shows overdue rows without a selection and opens a completed meal only with access', () => {
+        const fixture = setupList();
+        const ref = fixture.componentRef;
+        const root = fixture.nativeElement as HTMLElement;
+        const selected = vi.fn();
+        ref.instance.mealSelected.subscribe(selected);
+        ref.setInput('selectedTask', null);
+        ref.setInput('tasks', [{ ...task, isOverdue: true }]);
+        fixture.detectChanges();
+        expect(root.querySelector('[data-item="task"]')?.textContent).toContain('Overdue');
+        expect(root.querySelector('.detail')).toBeNull();
+        expect(ref.instance['taskStatus']().tone).toBe('muted');
+        const completed = { ...task, status: 'Completed' as const, canViewMeals: true, linkedMealId: entityId<'meal'>('meal') };
+        ref.setInput('tasks', [completed]);
+        ref.setInput('selectedTask', completed);
+        fixture.detectChanges();
+        const open = [...root.querySelectorAll('button')].find(button => button.textContent.includes('CLIENT_TASKS.OPEN_MEAL'));
+        expect(open).toBeInstanceOf(HTMLButtonElement);
+        open?.click();
+        expect(selected).toHaveBeenCalledExactlyOnceWith(completed);
+        ref.setInput('shareMeals', false);
+        fixture.detectChanges();
+        expect(root.textContent).not.toContain('CLIENT_TASKS.OPEN_MEAL');
+    });
+});
+
+describe('Dietologist task preview', () => {
     it('offers assignment only after loading and keeps a single task compact', () => {
         const fixture = TestBed.createComponent(ClientTasksPreviewComponent);
         const ref = fixture.componentRef;

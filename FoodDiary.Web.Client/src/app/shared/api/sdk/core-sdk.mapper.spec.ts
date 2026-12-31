@@ -7,6 +7,16 @@ import { dashboardSnapshotFromSdk } from './dashboard-sdk.mapper';
 import type { DashboardSnapshotHttpResponse } from './generated/model/dashboard-snapshot-http-response';
 
 describe('Dashboard SDK snapshots', () => {
+    it('keeps completed fasting instants and represents missing comparison proteins as unavailable', () => {
+        const recentCompletedFasts = [{ startedAtUtc: '2026-10-27T19:00:00Z', endedAtUtc: '2026-10-28T09:00:00Z' }];
+        const summary = dashboardSnapshotFromSdk({
+            ...waterSnapshot(),
+            recentCompletedFasts,
+            comparison: { previousFrom: '2026-10-27', previousTo: '2026-10-27', days: [], currentMetrics: {}, previousMetrics: {} },
+        });
+        expect(summary.recentCompletedFasts).toEqual(recentCompletedFasts);
+        expect(summary.comparison?.averageProteins).toBeNull();
+    });
     it('decodes water entry identities and instants without changing their order', () => {
         const response = waterSnapshot();
         const history = dashboardSnapshotFromSdk(response).hydrationHistory;

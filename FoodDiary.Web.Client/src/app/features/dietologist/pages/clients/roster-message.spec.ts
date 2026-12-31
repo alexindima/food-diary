@@ -8,11 +8,13 @@ import { expect, it, vi } from 'vitest';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { DietologistRecommendation } from '../../../../shared/models/dietologist.data';
+import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { RecommendationsFacade } from '../../../recommendations/contracts/recommendation-thread';
 import { DietologistFacade } from '../../lib/dietologist.facade';
 import { createClient } from './dietologist-clients-lib/dietologist-clients.test-data';
 import { rosterRows, visibleRows } from './dietologist-clients-lib/roster';
+import { RosterItemComponent } from './dietologist-clients-list/roster-item';
 import { RosterMessageComponent } from './roster-message';
 
 const reply: DietologistRecommendation = {
@@ -99,6 +101,7 @@ it('binds new recommendations to the reviewed invitation, rejects failed deliver
     const editor = TestBed.createComponent(RosterMessageComponent).componentInstance;
     editor['message'].text().value.set('   ');
     editor['send']();
+    expect(editor['error']()).toBeTruthy();
     expect(bulkCreateRecommendations).not.toHaveBeenCalled();
     editor['message'].text().value.set('Hello');
     editor['send']();
@@ -109,4 +112,62 @@ it('binds new recommendations to the reviewed invitation, rejects failed deliver
     expect(bulkCreateRecommendations).toHaveBeenCalledExactlyOnceWith([client.userId], 'Hello', expect.any(String), [client.invitationId]);
     expect(deliver).toHaveBeenCalledTimes(2);
     expect(close).toHaveBeenCalledExactlyOnceWith(true);
+});
+
+it('distinguishes unread replies from a read thread and shows today and the overdue task', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateTesting()] });
+    const client = createClient();
+    const today = utcInstant(new Date().toISOString());
+    const task = {
+        id: entityId<'client-task'>('task'),
+        title: 'Lunch',
+        dietologistUserId: reply.dietologistUserId,
+        clientUserId: client.userId,
+        details: null,
+        dueAtUtc: client.acceptedAtUtc,
+        createdAtUtc: client.acceptedAtUtc,
+        statusChangedAtUtc: null,
+        status: 'Open' as const,
+        isOverdue: true,
+    };
+    const rows = rosterRows(
+        [true, false].map(hasUnreadReplies =>
+            createClient({ taskPreview: [task], latestReply: { ...reply, hasUnreadReplies, lastClientReplyAtUtc: today } }),
+        ),
+        [],
+        'en',
+    );
+    const fixture = TestBed.createComponent(RosterItemComponent);
+    fixture.componentRef.setInput('item', requiredItem(rows, 0));
+    fixture.detectChanges();
+    expect(fixture.componentInstance['day']()).toBe('today');
+    expect(fixture.componentInstance['quick']()).toBe(true);
+    expect(fixture.componentInstance['tags']().map(tag => tag.key)).toEqual(['NEW', 'LATE']);
+    expect(requiredItem(rows, 0).excerpt).toBe('Question');
+    expect(requiredItem(rows, 1).excerpt).toBe('Lunch');
+    fixture.componentRef.setInput('item', requiredItem(rows, 1));
+    expect(fixture.componentInstance['quick']()).toBe(false);
+});
+
+it.each([false, true])('only sends to a writable thread and skips acknowledgement for an already read reply (%s)', canWrite => {
+    const row = requiredItem(rosterRows([createClient({ latestReply: { ...reply, hasUnreadReplies: false } })], [], 'en'), 0);
+    const createComment = vi.fn(() => of(undefined));
+    const markAsRead = vi.fn();
+    const close = vi.fn();
+    TestBed.configureTestingModule({
+        providers: [
+            provideTranslateTesting(),
+            { provide: FdUiDialogRef, useValue: { close } },
+            { provide: FD_UI_DIALOG_DATA, useValue: { ...row, canWrite } },
+            { provide: RecommendationsFacade, useValue: { createComment, markAsRead } },
+            { provide: DietologistFacade, useValue: {} },
+            { provide: FdUiToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        ],
+    });
+    const editor = TestBed.createComponent(RosterMessageComponent).componentInstance;
+    editor['message'].text().value.set('Hello');
+    editor['send']();
+    expect(markAsRead).not.toHaveBeenCalled();
+    expect(createComment).toHaveBeenCalledTimes(canWrite ? 1 : 0);
+    expect(close).toHaveBeenCalledTimes(canWrite ? 1 : 0);
 });

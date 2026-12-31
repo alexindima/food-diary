@@ -50,9 +50,17 @@
     min-height: calc(10rem + var(--fd-size-control-md));
     justify-content: space-between;
 }
+
+// Past weeks omit the goal action. Reserve the compact header and room for optional metrics.
+.overview-placeholder.past {
+    min-height: calc(10rem + var(--fd-space-card-item-gap));
+}
 @container (width <= 350px) {
     .overview-placeholder {
         min-height: calc(11rem + 2 * var(--fd-size-control-md));
+    }
+    .overview-placeholder.past {
+        min-height: calc(9rem + var(--fd-size-control-md));
     }
 }
 @container (580px < width <= 830px) {

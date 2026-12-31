@@ -9,7 +9,7 @@
     @if (item.details) {
         <p class="fd-ui-body-sm">{{ item.details }}</p>
     }
-    <div class="fd-row fd-wrap fd-align-center fd-gap-sm" [hidden]="!item.mealType">
+    <div class="fd-row fd-wrap fd-align-center fd-gap-card-section" [hidden]="!item.mealType">
         <span class="fd-ui-caption">{{ `MEAL_TYPES.${(item.mealType || 'Other' | uppercase)}` | translate }}</span>
         <span class="fd-ui-caption" [hidden]="!item.requiresPhoto">{{ 'CLIENT_TASKS.WITH_PHOTO' | translate }}</span>
         <fd-ui-button type="button" icon="restaurant" fill="ghost" size="sm" [hidden]="!showMeal()" (click)="mealRequested.emit()">
