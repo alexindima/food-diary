@@ -561,8 +561,9 @@ function reconcileCatalogRows(scope, rows, keyColumns, select, remove, insert, m
   const pending = new Map();
   // Match INSERT OR REPLACE's last-write-wins semantics for duplicate keys.
   for (const row of rows) pending.set(keyOf(row), row);
-  // Generated record keys include the public position. Keep the original
-  // rowid and secondary indexes when only that position changes.
+  // Generated record keys include the public position. When only that
+  // position changes, update both fields in one statement. SQLite still
+  // maintains the primary key and its secondary indexes.
   const bySearchKey = new Map();
   if (move) for (const row of pending.values()) {
     if (row[6] !== null) bySearchKey.set(row[6], row);

@@ -40,7 +40,11 @@ test('removing and restoring generated JSON invalidates all query and compiled r
       root, captureIndexSources, refreshStandaloneIndexes, hash, 'test', 'test');
     database.exec(`
       CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-      CREATE TABLE query_documents(category,record_key,path,source_path,record_kind,source_ordinal,payload_json,search_key);
+      CREATE TABLE query_documents(category TEXT NOT NULL,record_key TEXT NOT NULL,path TEXT NOT NULL,
+        source_path TEXT NOT NULL,record_kind TEXT NOT NULL,source_ordinal INTEGER NOT NULL,payload_json TEXT NOT NULL,
+        search_key TEXT, PRIMARY KEY(category,record_key,path)) WITHOUT ROWID;
+      CREATE INDEX fixture_paths ON query_documents(category,path COLLATE NOCASE);
+      CREATE UNIQUE INDEX fixture_search ON query_documents(search_key) WHERE search_key IS NOT NULL;
       CREATE TABLE compiled_indexes(index_name TEXT PRIMARY KEY,source_path,content_hash,payload_json);
       CREATE TABLE compiled_index_records(index_name,record_kind,record_key,path,source_ordinal,search_text,payload_json);
     `);
@@ -113,9 +117,7 @@ test('removing and restoring generated JSON invalidates all query and compiled r
     writeFileSync(contracts, JSON.stringify({ consumerEdges: [edge] }));
     refresh(database);
     assert.equal(count(), 1);
-    database.exec(`DROP TRIGGER unchanged_edge;
-      CREATE UNIQUE INDEX fixture_keys ON query_documents(category, record_key, path);
-      CREATE UNIQUE INDEX fixture_search ON query_documents(search_key) WHERE search_key IS NOT NULL;`);
+    database.exec('DROP TRIGGER unchanged_edge');
     const stable = { contract: 'Item', consumerPath: 'Stable.cs' };
     const replaceEdges = consumerEdges => {
       writeFileSync(contracts, JSON.stringify({ consumerEdges }));
