@@ -14666,11 +14666,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.ts",
-      "nonBlankLines": 67,
+      "nonBlankLines": 68,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.84
+      "structuralRiskScore": 5.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/explore/explore.routes.ts",
@@ -19058,11 +19058,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/favorite-recipe-row/favorite-recipe-row.ts",
-      "nonBlankLines": 68,
+      "nonBlankLines": 70,
       "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.86
+      "structuralRiskScore": 14.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.ts",
@@ -19474,11 +19474,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.ts",
-      "nonBlankLines": 29,
+      "nonBlankLines": 31,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.58
+      "structuralRiskScore": 0.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-lib/recipe-select-dialog.config.ts",
@@ -19506,11 +19506,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.ts",
-      "nonBlankLines": 28,
+      "nonBlankLines": 29,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.56
+      "structuralRiskScore": 0.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-diary.facade.ts",
@@ -19762,11 +19762,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-servings.utils.ts",
-      "nonBlankLines": 17,
-      "decisionPoints": 3,
+      "nonBlankLines": 20,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.84
+      "structuralRiskScore": 6.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-weight-dialog.ts",
@@ -25250,11 +25250,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.ts",
-      "nonBlankLines": 149,
-      "decisionPoints": 19,
+      "nonBlankLines": 162,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.48
+      "structuralRiskScore": 34.74
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/forms/ai-meal-input-draft.service.ts",

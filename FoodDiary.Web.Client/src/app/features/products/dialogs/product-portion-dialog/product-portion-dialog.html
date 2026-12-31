@@ -7,9 +7,9 @@
         @let unit = unitKey | translate;
         @let amountLabel = `${('MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT' | translate)}, ${unit}`;
         <div class="fd-stack fd-gap-card-content">
-            <div class="portion__product fd-row fd-gap-sm">
+            <div class="portion__product fd-row fd-gap-card-compact">
                 <fd-product-thumbnail [item]="thumbnail" />
-                <div class="fd-stack fd-gap-micro">
+                <div class="fd-stack fd-gap-card-tight">
                     <strong>{{ product.name }}</strong>
                     <span class="fd-ui-body-sm fd-ui-text-muted">
                         {{
@@ -24,9 +24,9 @@
                     </span>
                 </div>
             </div>
-            <div class="fd-stack fd-gap-xs">
+            <div class="fd-stack fd-gap-card-item">
                 <strong class="fd-ui-body-sm" aria-hidden="true">{{ amountLabel }}</strong>
-                <div class="portion__adjust fd-grid fd-gap-xs">
+                <div class="portion__adjust fd-grid fd-gap-card-item">
                     <fd-ui-button
                         type="button"
                         fill="outline"
@@ -56,7 +56,7 @@
                     />
                 </div>
             </div>
-            <div class="fd-row fd-wrap fd-gap-xs">
+            <div class="fd-row fd-wrap fd-gap-card-item">
                 @for (preset of presets; track preset) {
                     <fd-ui-button
                         type="button"
@@ -69,13 +69,13 @@
                     </fd-ui-button>
                 }
             </div>
-            <div class="portion__summary fd-stack fd-gap-sm" aria-live="polite" aria-atomic="true">
+            <div class="portion__summary fd-stack fd-gap-card-compact" aria-live="polite" aria-atomic="true">
                 <strong class="fd-ui-section-title"
                     >{{ (nutrition().calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
                 >
-                <dl class="portion__macros fd-grid fd-gap-xs">
+                <dl class="portion__macros fd-grid fd-gap-card-item">
                     @for (macro of nutrition().macros; track macro.key) {
-                        <div class="fd-stack fd-gap-micro">
+                        <div class="fd-stack fd-gap-card-tight">
                             <dt class="fd-ui-caption" [style.color]="macro.color">{{ macro.label | translate }}</dt>
                             <dd class="fd-ui-body-sm">
                                 <strong>

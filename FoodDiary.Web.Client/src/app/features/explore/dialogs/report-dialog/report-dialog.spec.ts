@@ -6,6 +6,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
@@ -51,10 +52,17 @@ beforeEach(() => {
 });
 
 describe('ReportDialogComponent', () => {
-    it('submits trimmed report reason and closes on success', () => {
-        component['form'].reason().value.set('  Spam  ');
+    it('submits a trimmed reason from the fixed footer outside the scrolling field', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const reason = requiredItem(host.querySelectorAll<HTMLTextAreaElement>('.fd-ui-dialog__body textarea'), 0);
+        expect(reason.labels[0]?.textContent).toContain('REPORT.REASON_LABEL');
+        reason.value = '  Spam  ';
+        reason.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
 
-        component['onSubmit']();
+        const actions = host.querySelectorAll<HTMLButtonElement>('.fd-ui-dialog__footer button');
+        expect(actions).toHaveLength(2);
+        requiredItem(actions, 1).click();
 
         expect(reportService.createReport).toHaveBeenCalledWith({
             target: { kind: 'recipe', recipeId: entityId<'recipe'>('recipe-1') },
@@ -114,9 +122,11 @@ describe('ReportDialogComponent', () => {
     });
 
     it('closes with false on cancel', () => {
-        component['onCancel']();
+        const host = fixture.nativeElement as HTMLElement;
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.fd-ui-dialog__footer button'), 0).click();
 
         expect(dialogRef.close).toHaveBeenCalledWith(false);
+        expect(reportService.createReport).not.toHaveBeenCalled();
     });
 
     it('uses injected reason max length validator', () => {

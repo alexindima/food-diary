@@ -22,6 +22,7 @@ import { RecipeWeightFacade } from '../../lib/recipe-weight.facade';
         SkeletonComponent,
     ],
     templateUrl: './recipe-weight.html',
+    styleUrl: './recipe-weight.scss',
     providers: [RecipeWeightFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

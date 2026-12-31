@@ -13,7 +13,7 @@
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         min-width: 0;
     }
 
@@ -22,7 +22,7 @@
         display: flex;
         flex-wrap: nowrap;
         width: 100%;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     .nutrient-badges__quality-bar {
@@ -47,7 +47,6 @@
 .nutrient-badges {
     --fd-nutrient-badges-border: var(--fd-border-default);
     --fd-nutrient-badges-shadow: var(--fd-shadow-none);
-    --fd-nutrient-badges-edge-padding-inline: var(--fd-space-xs);
     border-radius: var(--fd-radius-nutrient-bar);
     background: var(--fd-bg-surface);
     color: var(--fd-color-text);
@@ -62,7 +61,6 @@
 .nutrient-badges__chip {
     align-self: stretch;
     box-sizing: border-box;
-    padding: var(--fd-space-chip-select-item-padding);
     border-radius: 0;
     background: transparent;
     color: var(--fd-color-text);
@@ -89,7 +87,7 @@
 }
 
 .nutrient-badges__unit {
-    margin-left: var(--fd-space-micro);
+    margin-left: var(--fd-space-card-tight-gap);
 }
 
 .nutrient-badges__chip--protein {
@@ -173,28 +171,6 @@
     text-align: right;
 }
 
-.nutrient-badges--edge-to-edge {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    flex: 1 1 100%;
-    width: 100%;
-    min-width: 100%;
-    height: 100%;
-    padding-inline: var(--fd-nutrient-badges-edge-padding-inline);
-    border: 0;
-    border-top: var(--fd-border-default);
-    border-radius: 0 0 var(--fd-radius-card) 0;
-}
-
-.nutrient-badges--edge-to-edge .nutrient-badges__chip:first-child {
-    padding-left: var(--fd-space-sm);
-}
-
-.nutrient-badges--edge-to-edge .nutrient-badges__chip:last-child {
-    padding-right: var(--fd-space-sm);
-}
-
 .nutrient-badges--with-calories {
     grid-auto-columns: initial;
     grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(max-content, 1.35fr);
@@ -206,9 +182,7 @@
 
 @container (max-width: 760px) {
     .nutrient-badges {
-        --fd-nutrient-badges-edge-padding-inline: var(--fd-space-md);
         gap: 0;
-        padding: var(--fd-space-status-badge-padding);
         border-radius: var(--fd-radius-nutrient-bar-compact);
         background: var(--fd-bg-surface);
         display: inline-grid;
@@ -221,15 +195,9 @@
     .nutrient-badges__chip {
         flex-direction: column;
         justify-content: center;
-        gap: var(--fd-space-pill-compact-gap);
-        padding: var(--fd-space-status-badge-padding);
+        gap: var(--fd-space-card-inline-gap);
         border-right: var(--fd-border-width) solid var(--fd-color-border-divider-soft);
         min-width: 0;
-    }
-
-    .nutrient-badges--edge-to-edge .nutrient-badges__chip {
-        padding-top: var(--fd-space-xxs);
-        padding-bottom: var(--fd-space-xxs);
     }
 
     .nutrient-badges__chip:last-child {
@@ -246,24 +214,6 @@
     .nutrient-badges__chip-value {
         font-size: var(--fd-text-caption-size);
         line-height: var(--fd-text-caption-line-height);
-    }
-
-    .nutrient-badges--edge-to-edge {
-        display: grid;
-        flex: 1 1 100%;
-        width: 100%;
-        min-width: 100%;
-        height: 100%;
-        padding-inline: var(--fd-nutrient-badges-edge-padding-inline);
-        border-radius: 0 0 var(--fd-radius-card) var(--fd-radius-card);
-    }
-
-    .nutrient-badges--edge-to-edge .nutrient-badges__chip:first-child {
-        padding-left: var(--fd-space-md);
-    }
-
-    .nutrient-badges--edge-to-edge .nutrient-badges__chip:last-child {
-        padding-right: var(--fd-space-md);
     }
 
     .nutrient-badges--with-calories {
@@ -324,8 +274,8 @@
         align-content: center;
         align-items: center;
         justify-content: center;
-        column-gap: var(--fd-space-pill-compact-gap);
-        row-gap: var(--fd-space-pill-compact-gap);
+        column-gap: var(--fd-space-card-inline-gap);
+        row-gap: var(--fd-space-card-inline-gap);
     }
 
     .nutrient-badges__quality-icon {
@@ -350,7 +300,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--nutrient-badges-row-gap, var(--fd-space-xs)) var(--fd-space-md);
+    --row-spacing: var(--nutrient-badges-row-gap, var(--fd-space-card-item-gap));
+    gap: var(--row-spacing) var(--fd-space-card-group-gap);
     width: 100%;
     height: auto;
     padding: 0;
@@ -401,7 +352,7 @@
 
 @container (max-width: 420px) {
     .nutrient-badges--quiet {
-        row-gap: var(--nutrient-badges-row-gap, 0);
+        --row-spacing: var(--nutrient-badges-row-gap, 0);
     }
 }
 
@@ -410,7 +361,8 @@
     position: relative;
     z-index: 2;
     flex-shrink: 0;
-    margin-block: var(--nutrient-badges-help-margin-block, 0);
+    --help-offset: var(--nutrient-badges-help-margin-block, 0);
+    margin-block: var(--help-offset);
 }
 
 .nutrient-badges__quality-help-icon {
@@ -428,7 +380,7 @@
 @container (min-width: 760px) {
     :host(.nutrient-badges--split-quality) .nutrient-badges__macros {
         justify-content: flex-start;
-        gap: var(--fd-space-lg);
+        gap: var(--fd-space-card-wide-gap);
     }
 }
 
@@ -463,7 +415,8 @@
 
     @container (max-width: 548px) {
         .nutrient-badges__macros {
-            column-gap: clamp(var(--fd-space-card-inline-gap), 2.5cqi, var(--fd-space-card-section-gap));
+            --fluid-spacing: clamp(var(--fd-space-card-inline-gap), 2.5cqi, var(--fd-space-card-section-gap));
+            column-gap: var(--fluid-spacing);
         }
         .nutrient-badges__chip-value {
             font-size: var(--fd-text-helper-size);

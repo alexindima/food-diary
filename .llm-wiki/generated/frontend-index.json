@@ -5834,7 +5834,7 @@
       "role": "Component",
       "selector": "fd-report-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.ts",
-      "line": 27
+      "line": 28
     },
     {
       "name": "ExploreInteractionsFacade",
@@ -8382,7 +8382,7 @@
       "role": "Component",
       "selector": "fd-favorite-recipe-row",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/favorite-recipe-row/favorite-recipe-row.ts",
-      "line": 26
+      "line": 27
     },
     {
       "name": "RecipeListFiltersDialogComponent",
@@ -8648,7 +8648,7 @@
       "role": "Component",
       "selector": "fd-recipe-select-dialog-content",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "RecipeSelectDialogComponent",
@@ -8662,7 +8662,7 @@
       "role": "Component",
       "selector": "fd-recipe-weight-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.ts",
-      "line": 28
+      "line": 29
     },
     {
       "name": "CatalogDiaryFacade",
@@ -10181,7 +10181,7 @@
       "role": "Component",
       "selector": "fd-item-select-dialog",
       "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.ts",
-      "line": 42
+      "line": 44
     },
     {
       "name": "AiMealInputDraftService",
@@ -11280,8 +11280,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6173,
-      "russianProperties": 6173,
+      "englishProperties": 6175,
+      "russianProperties": 6175,
       "countsMatch": true
     },
     {

@@ -1,15 +1,12 @@
-.report-form {
-    padding: var(--fd-space-md) 0;
+@use 'variables' as variables;
+@use '../../../../shared/dialogs/item-select-dialog/picker-dialog';
+
+fd-ui-dialog {
+    @include picker-dialog.compact;
 }
 
-.report-label {
-    display: block;
-    margin-bottom: var(--fd-space-xs);
-}
-
-.report-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--fd-space-xs);
-    padding-top: var(--fd-space-xs);
+@media #{variables.$media-xs} {
+    .report-actions fd-ui-button {
+        --fd-button-padding-x: var(--fd-space-card-item-gap);
+    }
 }

@@ -126,7 +126,9 @@ describe('CatalogPortionComponent', () => {
     it('previews the portion and returns the selected meal type and amount', () => {
         const remaining = { calories: 80, protein: 6, fat: 3, carbs: 4 };
         const { host, close, click, selectMeal } = openDialog({ recipe, remaining, portions: 1, mealType: 'BREAKFAST' });
-        expect(host.querySelector('fd-ui-select')?.textContent).toContain('MEAL_TYPES.BREAKFAST');
+        expect(host.querySelector('.fd-ui-dialog--body-scroll-edge .fd-ui-dialog__body fd-ui-select')?.textContent).toContain(
+            'MEAL_TYPES.BREAKFAST',
+        );
         selectMeal('DINNER');
         expect(host.querySelector('.energy.over strong')?.textContent).toContain('20 GENERAL.UNITS.KCAL');
         expect(host.querySelector('.macros .over strong')?.textContent).toContain('6 GENERAL.UNITS.G');
@@ -137,7 +139,7 @@ describe('CatalogPortionComponent', () => {
         expect(host.querySelector('.nutrition strong')?.textContent).toContain('50 GENERAL.UNITS.KCAL');
         expect(host.querySelector('.energy strong')?.textContent).toContain('30 GENERAL.UNITS.KCAL');
         expect(host.querySelector('.macros .over strong')?.textContent).toContain('1 GENERAL.UNITS.G');
-        click('[fdUiDialogFooter] button', 1);
+        click('.fd-ui-dialog__footer button', 1);
         expect(close).toHaveBeenCalledExactlyOnceWith({ portions: half, mealType: 'DINNER' });
     });
 

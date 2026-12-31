@@ -1,0 +1,147 @@
+@use 'variables' as variables;
+
+@mixin layout {
+    &__title {
+        margin: 0;
+    }
+
+    &__controls {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    &__search-form {
+        min-width: 0;
+    }
+
+    &__search-input {
+        width: 100%;
+    }
+
+    &__filter-button {
+        white-space: nowrap;
+
+        @media #{variables.$media-phone} {
+            --fd-button-width: var(--fd-size-control-touch);
+            --fd-button-height: var(--fd-size-control-touch);
+            --fd-button-min-width: var(--fd-size-control-touch);
+            --fd-button-gap: 0;
+        }
+    }
+
+    &__filter-button--active {
+        color: var(--fd-color-primary-600);
+        border-color: var(--fd-color-primary-500);
+        background: var(--fd-bg-brand-tint-strong);
+    }
+
+    &__filter-label {
+        @media #{variables.$media-phone} {
+            // Keep the filter name available to assistive technology beside the count.
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+    }
+
+    &__filter-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: var(--fd-size-icon-md);
+        height: var(--fd-size-icon-md);
+        padding-inline: var(--fd-space-card-inline-gap);
+        border-radius: var(--fd-radius-pill);
+        background: var(--fd-color-primary-600);
+        color: var(--fd-color-on-primary);
+        font-size: var(--fd-text-caption-size);
+        line-height: 1;
+
+        @media #{variables.$media-phone} {
+            position: absolute;
+            inset-block-start: 0;
+            inset-inline-end: 0;
+        }
+    }
+
+    &__list {
+        gap: var(--fd-space-card-item-gap);
+
+        @media #{variables.$media-phone} {
+            gap: var(--fd-space-card-action-gap);
+        }
+    }
+
+    &__item {
+        position: relative;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
+        border-radius: var(--fd-radius-card);
+        border: var(--fd-border-subtle);
+        background: var(--fd-bg-surface-raised);
+        box-shadow: var(--fd-shadow-sm);
+        text-align: start;
+        cursor: pointer;
+
+        @media #{variables.$media-phone} {
+            padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+        }
+
+        &:focus-visible,
+        &:has(:focus-visible) {
+            outline: var(--fd-outline-focus);
+            outline-offset: var(--fd-outline-offset);
+        }
+    }
+
+    &__thumb {
+        width: var(--fd-size-control-touch);
+        height: var(--fd-size-control-touch);
+        border-radius: var(--fd-radius-input);
+        overflow: hidden;
+        background: var(--fd-bg-brand-soft);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__name,
+    &__meta {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+
+    &__name {
+        color: var(--fd-color-text-strong);
+    }
+
+    &__meta {
+        color: var(--fd-color-text-muted);
+    }
+
+    &__action {
+        width: var(--fd-size-control-sm);
+        height: var(--fd-size-control-sm);
+    }
+
+    &__no-results {
+        text-align: center;
+        color: var(--fd-color-text-muted);
+        justify-items: center;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    &__no-results-icon {
+        font-size: var(--fd-size-icon-xxl);
+        color: var(--fd-color-danger);
+    }
+}

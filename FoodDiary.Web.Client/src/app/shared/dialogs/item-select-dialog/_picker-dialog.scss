@@ -1,0 +1,13 @@
+@use 'variables' as variables;
+
+@mixin compact {
+    @media #{variables.$media-phone} {
+        --fd-space-dialog-padding: var(--fd-space-dialog-padding-sm);
+        --fd-space-dialog-header-margin-bottom: var(--fd-space-card-item-gap);
+        --fd-space-dialog-header-padding-bottom: var(--fd-space-card-inline-gap);
+        --fd-space-dialog-footer-margin-top: var(--fd-space-card-inline-gap);
+        --fd-space-dialog-footer-padding-top: var(--fd-space-card-item-gap);
+        --fd-space-card-compact-gap: var(--fd-space-card-item-gap);
+        --fd-space-card-content-gap: var(--fd-space-card-item-gap);
+    }
+}

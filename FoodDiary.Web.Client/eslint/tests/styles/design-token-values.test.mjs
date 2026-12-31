@@ -21,6 +21,8 @@ const labelStyles = join(labelDialog, 'product-ai-recognition-dialog.scss');
 const labelUnitGap = '--fd-space-sm: var(--fd-space-card-inline-gap);';
 const utilities = await readFile(join(app, '../styles/utilities.scss'), 'utf8');
 const gapUtilities = new Set(Array.from(utilities.matchAll(/^\.(fd-gap-[\w-]+)\s*\{/gm), ([, name]) => name));
+const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
+const cardSpacing = new Set(Array.from(tokens.matchAll(/(--fd-space-card-[\w-]+):/g), ([, name]) => name));
 
 async function lintSpacing(codeFilename, declarations) {
     const result = await stylelint.lint({
@@ -38,6 +40,7 @@ async function checkTemplateSpacing(filename) {
     for (const [name] of template.matchAll(/\bfd-gap-[\w-]+/g)) {
         assert.ok(gapUtilities.has(name), `${filename} uses an undefined spacing utility: ${name}`);
     }
+    return template;
 }
 
 async function checkSpacingCases(filename, allowed, rejected) {
@@ -268,6 +271,59 @@ test('food recognition and meal details use shared card spacing without profile 
         }
     }
 });
+
+for (const directory of [
+    'components/shared/nutrient-badges',
+    'features/explore/dialogs/report-dialog',
+    'features/products/components/favorite-product-row',
+    'features/products/dialogs/product-favorites-picker',
+    'features/products/dialogs/product-list-dialog',
+    'features/products/dialogs/product-portion-dialog',
+    'features/products/dialogs/public-product-preview',
+    'features/recipes/components/favorite-recipe-row',
+    'features/recipes/dialogs/catalog-portion',
+    'features/recipes/dialogs/recipe-favorites-picker',
+    'features/recipes/dialogs/recipe-select-dialog',
+    'features/recipes/dialogs/recipe-weight',
+    'shared/dialogs/item-select-dialog',
+    'shared/ui/favorites',
+]) {
+    test(`${directory} uses card spacing and keeps dialog and nutrient offsets in their owners`, async () => {
+        const root = join(app, directory);
+        const compact = '--fd-space-dialog-padding: var(--fd-space-dialog-padding-sm);';
+        const offsets = ['row-gap: var(--row-spacing);', 'margin-block: var(--help-offset);', 'column-gap: var(--fluid-spacing);'];
+        for (const file of await readdir(root, { recursive: true })) {
+            if (!/\.(?:scss|html|ts)$/.test(file) || file.endsWith('.spec.ts')) {
+                continue;
+            }
+            const filename = join(root, file);
+            const shell = filename === join(app, 'shared/dialogs/item-select-dialog/_picker-dialog.scss');
+            const source = await checkTemplateSpacing(filename);
+            const content = shell ? source.replace(compact, '') : source;
+            assert.doesNotMatch(content, /\bfd-gap-(?!card-)|(?:\bfd-gap-|--fd-space-)card-profile\b/, filename);
+            for (const [, name] of content.matchAll(/var\(\s*(--fd-space-[\w-]+)/g)) {
+                assert.ok(cardSpacing.has(name), `${filename} uses a spacing token outside the shared card scale: ${name}`);
+            }
+            if (file.endsWith('.scss')) {
+                const allowed = [
+                    'gap: var(--fd-space-card-item-gap);',
+                    'padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);',
+                    'inset-inline-end: var(--fd-space-card-inline-gap);',
+                ];
+                const rejected = [
+                    'row-gap: var(--fd-space-page-card-gap);',
+                    'padding: 0 6px;',
+                    'inset-block-start: 4px;',
+                    '--fd-actions-gap: var(--fd-space-sm);',
+                    '--fd-space-dialog-padding: var(--fd-space-dialog-padding-lg);',
+                ];
+                (shell ? allowed : rejected).push(compact);
+                (filename === join(app, 'components/shared/nutrient-badges/nutrient-badges.scss') ? allowed : rejected).push(...offsets);
+                await checkSpacingCases(filename, allowed, rejected);
+            }
+        }
+    });
+}
 
 test('dietologist page gutters stay outside nested cards, the bulk review and shared client tasks', async () => {
     const root = join(app, 'features/dietologist');
@@ -1191,7 +1247,6 @@ test('profile and settings grids use the shared gap between peer cards', async (
 });
 
 test('card spacing is defined once without widget-specific theme aliases', async () => {
-    const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
     assert.doesNotMatch(tokens, /--fd-space-fasting-[\w-]+:/);
     assert.doesNotMatch(
         tokens,

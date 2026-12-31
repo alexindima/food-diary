@@ -21,6 +21,11 @@ describe('resolveServingsUnitKey', () => {
     it.each(CASES)('formats %s servings', (count, suffix) => {
         expect(resolveServingsUnitKey(Number(count))).toBe(`RECIPE_DETAIL.SUMMARY.SERVINGS_${suffix}`);
     });
+
+    it('uses singular only for one serving in English', () => {
+        expect(resolveServingsUnitKey(1, 'en')).toBe('RECIPE_DETAIL.SUMMARY.SERVINGS_ONE');
+        expect(resolveServingsUnitKey(TWENTY_ONE, 'en')).toBe('RECIPE_DETAIL.SUMMARY.SERVINGS_MANY');
+    });
 });
 
 describe('resolveIngredientUnitKey', () => {

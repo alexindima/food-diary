@@ -63,7 +63,7 @@ describe('PublicProductPreviewComponent', () => {
 
     it('shows the legacy cover without a thumbnail strip', async () => {
         const { element } = await setupAsync({ ...product, imageUrl: 'cover.webp' });
-        expect(element.querySelector('.cover img')?.getAttribute('src')).toBe('cover.webp');
+        expect(element.querySelector('.fd-ui-dialog--body-scroll-edge .cover img')?.getAttribute('src')).toBe('cover.webp');
         expect(element.querySelector('.thumbnails')).toBeNull();
     });
 

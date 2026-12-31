@@ -1,6 +1,6 @@
 @if (removed()) {
     <div class="favorite-row__undo">
-        <div class="favorite-row__undo-copy fd-stack fd-gap-xs" role="status" aria-live="polite">
+        <div class="favorite-row__undo-copy fd-stack fd-gap-card-item" role="status" aria-live="polite">
             <span>{{ undoMessageKey() | translate }}</span>
             <span class="favorite-row__composition fd-ui-meta-text">{{ name() }} &middot; {{ composition() }}</span>
         </div>
@@ -20,14 +20,14 @@
         </fd-ui-button>
     </div>
 } @else {
-    <div class="favorite-row__media" [class.favorite-row__media--collage]="images().length > 1">
+    <div class="favorite-row__media">
         @for (url of images(); track url) {
             <img class="favorite-row__image" alt="" width="64" height="64" loading="lazy" [src]="url" (error)="imageFailed(url)" />
         } @empty {
             <fd-ui-icon name="restaurant_menu" size="lg" aria-hidden="true" />
         }
     </div>
-    <div class="favorite-row__content fd-stack fd-gap-xs">
+    <div class="favorite-row__content fd-stack">
         <div class="favorite-row__heading">
             <strong>{{ name() }}</strong>
             <span class="favorite-row__calories"
@@ -39,7 +39,7 @@
             <span class="favorite-row__composition fd-ui-meta-text" [title]="composition()">{{ composition() }}</span>
         }
         <span class="fd-ui-meta-text">
-            {{ recipe().servings }} {{ 'RECIPE_LIST.FAVORITE_SERVINGS' | translate }}
+            {{ recipe().servings }} {{ servingsUnitKey() | translate }}
             @if (recipe().totalTimeMinutes; as minutes) {
                 &middot; {{ minutes }} {{ 'RECIPE_LIST.FAVORITE_MINUTES' | translate }}
             }

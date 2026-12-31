@@ -1,6 +1,6 @@
-<fd-ui-dialog size="lg" [title]="'PUBLIC_RECIPES.PRODUCT_DETAILS' | translate" (close)="ref.close()">
+<fd-ui-dialog size="lg" bodyScrollInset="edge" [title]="'PUBLIC_RECIPES.PRODUCT_DETAILS' | translate" (close)="ref.close()">
     @if (product(); as item) {
-        <div class="product-layout" [class.with-photo]="images().length > 0">
+        <div class="product-layout fd-grid fd-gap-card-compact" [class.with-photo]="images().length > 0">
             @if (images().length > 0) {
                 <fd-public-product-gallery [images]="images()" [name]="item.name" />
             }

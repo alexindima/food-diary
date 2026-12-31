@@ -105,10 +105,13 @@ function registerUndoPositionTests(): void {
 }
 
 function registerPickerTests(): void {
-    it('loads only one page on opening', () => {
+    it('loads one page and aligns saved recipes with the search field inside the dialog body', () => {
         const fixture = TestBed.createComponent(RecipeFavoritesPickerComponent);
         TestBed.tick();
-        expect(fixture.componentInstance).toBeTruthy();
+        fixture.detectChanges();
+        const body = (fixture.nativeElement as HTMLElement).querySelector('.fd-ui-dialog--body-scroll-edge .fd-ui-dialog__body');
+        expect(body?.querySelector('fd-ui-input input')).toBeInstanceOf(HTMLInputElement);
+        expect(body?.querySelectorAll('fd-favorite-recipe-row')).toHaveLength(1);
         expect(api.getPage).toHaveBeenCalledExactlyOnceWith(1, PAGE_SIZE, '');
     });
     it('blocks double submission and closes only after successful adding', () => {

@@ -7,7 +7,7 @@
     "outputs": 868,
     "apiCalls": 389,
     "templatesWithTranslations": 580,
-    "translationKeys": 3089,
+    "translationKeys": 3088,
     "consumerEdges": 2217,
     "consumedComponents": 551,
     "unconsumedComponents": 219
@@ -21661,7 +21661,9 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.scss"
+      ],
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-weight/recipe-weight.spec.ts"
@@ -37536,8 +37538,7 @@
         "RECIPE_FAVORITES.BUSY",
         "RECIPE_FAVORITES.NUTRITION_LABEL",
         "RECIPE_FAVORITES.UNDO",
-        "RECIPE_LIST.FAVORITE_MINUTES",
-        "RECIPE_LIST.FAVORITE_SERVINGS"
+        "RECIPE_LIST.FAVORITE_MINUTES"
       ]
     },
     {
@@ -54334,6 +54335,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "title"
       ],
       "outputsHandled": []
@@ -54543,6 +54545,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/public-product-preview/public-product-preview.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "size",
         "title"
       ],
@@ -54677,6 +54680,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/catalog-portion/catalog-portion.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "title"
       ],
       "outputsHandled": []
@@ -54921,6 +54925,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "closeAriaLabel",
         "size",
         "title"
@@ -55237,6 +55242,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "disableClose",
         "dismissible",
         "size",
@@ -55252,6 +55258,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "disableClose",
         "dismissible",
         "size",
@@ -64690,7 +64697,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/tabs/fd-ui-tabs.ts",
       "consumerFeature": "shell",
       "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
         "mode",
@@ -69326,7 +69333,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog.ts",
       "consumerFeature": "shell",
       "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "embedded"
       ],
@@ -70434,7 +70441,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.ts",
       "consumerFeature": "shell",
       "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "embedded",
         "excludedRecipeId"

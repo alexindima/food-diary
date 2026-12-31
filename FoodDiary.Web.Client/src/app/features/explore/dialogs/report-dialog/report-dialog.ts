@@ -5,6 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -19,7 +20,7 @@ export type ReportDialogData = {
 
 @Component({
     selector: 'fd-report-dialog',
-    imports: [FormField, TranslatePipe, FdUiButtonComponent, FdUiTextareaComponent, FdUiDialogComponent],
+    imports: [FormField, TranslatePipe, FdUiButtonComponent, FdUiTextareaComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
     templateUrl: './report-dialog.html',
     styleUrl: './report-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

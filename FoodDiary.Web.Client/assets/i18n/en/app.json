@@ -1597,6 +1597,8 @@
         "ADD_PRODUCT": "Add product",
         "ITEM_SELECT_DIALOG": {
             "TITLE": "Select what to add",
+            "PRODUCT_TITLE": "Choose a product",
+            "RECIPE_TITLE": "Choose a recipe",
             "PRODUCTS_TAB": "Products",
             "RECIPES_TAB": "Recipes"
         },
@@ -1829,7 +1831,7 @@
     },
     "RECIPE_SELECT_DIALOG": {
         "TITLE": "Choose a recipe",
-        "SEARCH_PLACEHOLDER": "Type recipe name",
+        "SEARCH_PLACEHOLDER": "Search recipes",
         "SEARCH_CLEAR": "Clear search",
         "ONLY_MY_RECIPES": "Only my recipes",
         "ADD_RECIPE_BUTTON": "Create recipe",
@@ -6232,7 +6234,7 @@
         "NUTRITION_LABEL": "Proteins: {{proteins}} g; fats: {{fats}} g; carbs: {{carbs}} g; fiber: {{fiber}} g",
         "TITLE": "Favorite recipes",
         "OPEN": "Favorites",
-        "SEARCH": "Search by name or ingredients",
+        "SEARCH": "Name or ingredients",
         "LOADING": "Loading favorites…",
         "LOAD_ERROR": "Could not load favorites.",
         "RETRY": "Retry",
@@ -6252,7 +6254,7 @@
         "NUTRITION_LABEL": "Proteins: {{proteins}} g; fats: {{fats}} g; carbs: {{carbs}} g; fiber: {{fiber}} g",
         "TITLE": "Favorite products",
         "OPEN": "Favorites",
-        "SEARCH": "Search by name, brand or barcode",
+        "SEARCH": "Name, brand, barcode",
         "LOADING": "Loading favorites…",
         "LOAD_ERROR": "Could not load favorites.",
         "RETRY": "Retry",

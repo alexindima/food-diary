@@ -7,6 +7,7 @@ import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-la
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { recipeNutrientPerServing } from '../../../../shared/lib/recipe-nutrition-display.utils';
 import type { FavoriteRecipe } from '../../../../shared/models/recipe.data';
+import { resolveServingsUnitKey } from '../../lib/recipe-servings.utils';
 
 @Component({
     selector: 'fd-favorite-recipe-row',
@@ -41,6 +42,7 @@ export class FavoriteRecipeRowComponent {
     public readonly disabled = input(false);
     public readonly add = output<FavoriteRecipe>();
     protected readonly locale = injectCurrentLanguage();
+    protected readonly servingsUnitKey = computed(() => resolveServingsUnitKey(this.recipe().servings, this.locale()));
     protected readonly calories = computed(() => recipeNutrientPerServing(this.recipe().totalCalories, this.recipe().servings));
     protected readonly nutrition = computed(() => {
         const recipe = this.recipe();

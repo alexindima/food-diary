@@ -1,0 +1,5 @@
+@use '../../../../shared/dialogs/item-select-dialog/picker-dialog';
+
+fd-ui-dialog {
+    @include picker-dialog.compact;
+}

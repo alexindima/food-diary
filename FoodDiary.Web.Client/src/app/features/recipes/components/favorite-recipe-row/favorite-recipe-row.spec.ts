@@ -1,4 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -27,6 +29,24 @@ function setup(overrides: Partial<FavoriteRecipe> = {}): ComponentFixture<Favori
     fixture.detectChanges();
     return fixture;
 }
+
+it('updates the favorite recipe serving unit when the count or language changes in an open picker', async () => {
+    const fixture = setup();
+    const root = fixture.nativeElement as HTMLElement;
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('ru', { RECIPE_DETAIL: { SUMMARY: { SERVINGS_FEW: 'порции', SERVINGS_ONE: 'порция' } } });
+    translate.setTranslation('en', { RECIPE_DETAIL: { SUMMARY: { SERVINGS_MANY: 'servings' } } });
+
+    await firstValueFrom(translate.use('ru'));
+    fixture.detectChanges();
+    expect(root.textContent).toContain('2 порции');
+    fixture.componentRef.setInput('recipe', { ...recipe, servings: 21 });
+    fixture.detectChanges();
+    expect(root.textContent).toContain('21 порция');
+    await firstValueFrom(translate.use('en'));
+    fixture.detectChanges();
+    expect(root.textContent).toContain('21 servings');
+});
 
 describe('FavoriteRecipeRowComponent', () => {
     it('shows per-serving calories and macros without changing the favorite passed to meal actions', () => {

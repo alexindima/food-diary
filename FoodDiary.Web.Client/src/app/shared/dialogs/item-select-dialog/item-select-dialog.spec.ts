@@ -122,11 +122,11 @@ describe('ItemSelectDialogComponent', () => {
         expect(configureComponent({ dialogData: { initialTab: 'Recipe' } }).componentInstance['activeTab']()).toBe('Recipe');
     });
 
-    it('locks tab navigation when initial tab is fixed by caller', () => {
-        const component = configureComponent({ dialogData: { initialTab: 'Recipe', lockInitialTab: true } }).componentInstance;
-
-        expect(component['activeTab']()).toBe('Recipe');
+    it.each(['Product', 'Recipe'] as const)('locks the %s tab and names its dialog', initialTab => {
+        const component = configureComponent({ dialogData: { initialTab, lockInitialTab: true } }).componentInstance;
+        expect(component['activeTab']()).toBe(initialTab);
         expect(component['isInitialTabLocked']).toBe(true);
+        expect(component['titleKey']).toBe(`MEAL_MANAGE.ITEM_SELECT_DIALOG.${initialTab.toUpperCase()}_TITLE`);
     });
 
     it('closes dialog with selected product in dialog mode', () => {
@@ -301,6 +301,8 @@ describe('Rendered item picker recipe actions', () => {
         const existingRecipe = requiredPickerElement(host, '.recipe-select__item', HTMLButtonElement);
         expect(existingRecipe.textContent).toContain(recipe.name);
 
+        expect(host.querySelector('.fd-ui-dialog--has-footer')).toBeNull();
+        expect(host.querySelector('.fd-ui-dialog__footer')?.childElementCount).toBe(0);
         const unsupportedCreate = Array.from(host.querySelectorAll('button')).find(
             button => button.closest('[hidden]') === null && button.textContent.includes('RECIPE_SELECT_DIALOG.ADD_RECIPE_BUTTON'),
         );

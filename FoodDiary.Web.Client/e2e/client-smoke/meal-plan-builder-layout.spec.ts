@@ -58,6 +58,9 @@ function planFor(dish: typeof recipe): MealPlanHttpResponse {
 
 async function installPickerApiAsync(page: Page): Promise<void> {
     const onePage = { page: 1, limit: 20, totalItems: 1, totalPages: 1 };
+    await page.route(/\/api\/v1\/products(?:\/overview)?(?:\?|$)/u, async route =>
+        route.fulfill(createClientApiResponse(api, 'GET', new URL(route.request().url()).pathname)),
+    );
     await page.route(/\/api\/v1\/(?:goals|meal-plans\/active)$/u, async route =>
         route.fulfill(createClientApiResponse(api, 'GET', new URL(route.request().url()).pathname)),
     );
@@ -120,6 +123,45 @@ async function chooseRecipeAsync(page: Page): Promise<void> {
         .click();
 }
 
+async function checkPickerLayoutAsync(page: Page, kind: 'product' | 'recipe'): Promise<void> {
+    const isProduct = kind === 'product';
+    const slot = page.locator('fd-builder-slot').first();
+    await slot.getByRole('button', { name: isProduct ? 'Продукт' : 'Рецепт', exact: true }).click();
+    const picker = page.locator('fd-item-select-dialog');
+    await expect(picker.getByRole('heading', { name: isProduct ? 'Выбор продукта' : 'Выбор рецепта' })).toBeVisible();
+    const footer = picker.locator('.fd-ui-dialog__footer');
+    await expect(footer).toBeVisible({ visible: isProduct });
+    const filter = picker.getByRole('button', { name: 'Фильтры', exact: true });
+    const row = picker.locator(`.${kind}-select__item`).first();
+    await expect(row).toBeVisible();
+    for (const width of [narrow, phone, tablet, desktop]) {
+        await page.setViewportSize({ width, height });
+        await expectFitsAsync(picker.locator('.fd-ui-dialog__body'));
+        await expectFitsAsync(row);
+        const searchBox = await picker.locator('input').first().boundingBox();
+        const buttonBox = await filter.boundingBox();
+        if (searchBox === null || buttonBox === null) {
+            throw new Error('Missing search or filter control');
+        }
+        expect(buttonBox.x).toBeGreaterThanOrEqual(searchBox.x + searchBox.width);
+        expect(buttonBox.y + buttonBox.height / 2).toBeCloseTo(searchBox.y + searchBox.height / 2, 0);
+        expect(buttonBox.height).toBeGreaterThanOrEqual(touch);
+        if (width <= phone) {
+            expect(buttonBox.width).toBe(touch);
+        } else {
+            expect(buttonBox.width).toBeGreaterThan(touch);
+        }
+        await expect(row.locator(`.${kind}-select__action`)).toHaveCSS('width', '32px');
+    }
+    await page.setViewportSize({ width: phone, height });
+    await filter.click();
+    await expect(page.locator('.fd-ui-dialog')).toHaveCount(2);
+    await page.locator('.fd-ui-dialog__close-button').last().click();
+    await expect(page.locator('.fd-ui-dialog')).toHaveCount(1);
+    await row.click();
+    await expect(picker).toHaveCount(0);
+}
+
 async function checkEmptyLayoutAsync(page: Page, breakfast: Locator): Promise<void> {
     const summaryPanel = page.locator('fd-builder-day .summary');
     for (const width of [narrow, small, phone, tablet, desktop]) {
@@ -147,6 +189,12 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             const session = await installClientAuthApiAsync(page, userFixture({ language: 'ru', timeZoneId: 'UTC', uiStyle }));
             session.authenticated = true;
             await installPickerApiAsync(page);
+        });
+
+        test('keeps both food pickers aligned with usable filters and only a product footer', async ({ page }) => {
+            await page.goto('/meal-plans/new');
+            await checkPickerLayoutAsync(page, 'product');
+            await checkPickerLayoutAsync(page, 'recipe');
         });
 
         test('keeps the day gap stable, stacks narrow controls and pairs preview days on wide screens', async ({ page }) => {

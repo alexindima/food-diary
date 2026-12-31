@@ -1,5 +1,5 @@
-<fd-ui-dialog [title]="data.recipe.name">
-    <div class="fd-stack fd-gap-md">
+<fd-ui-dialog bodyScrollInset="edge" [title]="data.recipe.name">
+    <div class="fd-stack fd-gap-card-compact">
         @if (image(); as cover) {
             <div class="cover">
                 <img alt="" fill [ngSrc]="cover" (error)="image.set(null)" />
@@ -17,7 +17,7 @@
             [value]="mealType()"
             (optionSelected)="mealType.set($event.value)"
         />
-        <div class="fd-stack fd-gap-xs">
+        <div class="fd-stack fd-gap-card-item">
             <div class="count">
                 <strong>{{ 'PUBLIC_RECIPES.PORTION.COUNT' | translate }}</strong>
                 <div class="step">
@@ -49,7 +49,7 @@
                 'PUBLIC_RECIPES.PORTION.RESET' | translate: { count: resetLabel() }
             }}</fd-ui-button>
         </div>
-        <div class="fd-stack fd-gap-md fd-ui-body-sm" aria-live="polite" aria-atomic="true">
+        <div class="fd-stack fd-gap-card-compact fd-ui-body-sm" aria-live="polite" aria-atomic="true">
             @if (nutrition(); as serving) {
                 <div class="nutrition">
                     <strong>{{ serving.calories | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
@@ -87,7 +87,7 @@
             }
         </div>
     </div>
-    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-card-section">
         <fd-ui-button variant="secondary" fill="outline" (click)="ref.close()">{{
             'PUBLIC_RECIPES.PORTION.CANCEL' | translate
         }}</fd-ui-button>

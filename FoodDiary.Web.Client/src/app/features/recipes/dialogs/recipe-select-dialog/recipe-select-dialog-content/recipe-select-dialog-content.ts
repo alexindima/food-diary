@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { readRecipeCalories } from '../../../../../shared/lib/recipe-nutrition-display.utils';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import { recipeCategoryKey } from '../../../../../shared/models/recipe-category';
@@ -17,6 +18,8 @@ import type { RecipeSelectItemViewModel } from '../recipe-select-dialog-lib/reci
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeSelectDialogContentComponent {
+    private readonly language = injectCurrentLanguage();
+
     public readonly isLoading = input.required<boolean>();
     public readonly items = input.required<readonly RecipeSelectItemViewModel[]>();
 
@@ -25,7 +28,7 @@ export class RecipeSelectDialogContentComponent {
             ...item,
             calories: readRecipeCalories(item.recipe),
             categoryKey: recipeCategoryKey(item.recipe.category),
-            servingsUnitKey: resolveServingsUnitKey(item.recipe.servings),
+            servingsUnitKey: resolveServingsUnitKey(item.recipe.servings, this.language()),
         })),
     );
 

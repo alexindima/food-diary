@@ -145,7 +145,7 @@ describe('ProductPortionDialogComponent', () => {
         requiredItem(host.querySelectorAll<HTMLButtonElement>('button[aria-pressed="false"]'), 0).click();
         fixture.detectChanges();
         expect(input.value).toBe('100');
-        requiredItem(host.querySelectorAll<HTMLButtonElement>('.fd-ui-actions button'), 0).click();
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.fd-ui-dialog__footer button'), 0).click();
         expect(close).toHaveBeenCalledWith();
     });
 });

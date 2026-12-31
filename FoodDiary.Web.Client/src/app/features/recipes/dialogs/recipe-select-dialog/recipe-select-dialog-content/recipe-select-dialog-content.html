@@ -2,11 +2,11 @@
     <fd-ui-loader class="recipe-select__loader" />
 } @else {
     @if (items().length > 0) {
-        <div class="recipe-select__list fd-stack fd-gap-sm">
+        <div class="recipe-select__list fd-stack">
             @for (item of rows(); track item.recipe.id) {
                 <button
                     type="button"
-                    class="recipe-select__item fd-grid fd-gap-sm fd-align-center"
+                    class="recipe-select__item fd-grid fd-gap-card-item fd-align-center"
                     (click)="recipeSelected.emit(item.recipe)"
                 >
                     <div class="recipe-select__thumb fd-place-center">
@@ -17,8 +17,8 @@
                         }
                     </div>
                     <div class="recipe-select__info fd-min-w-0">
-                        <div class="recipe-select__name fd-ui-action-text fd-truncate">{{ item.recipe.name }}</div>
-                        <div class="recipe-select__meta fd-ui-caption fd-truncate">
+                        <div class="recipe-select__name fd-ui-action-text">{{ item.recipe.name }}</div>
+                        <div class="recipe-select__meta fd-ui-caption">
                             @if (item.recipe.category) {
                                 {{ item.categoryKey | translate }} ·
                             }
@@ -37,7 +37,7 @@
             }
         </div>
     } @else {
-        <div class="recipe-select__no-results fd-grid fd-gap-xs">
+        <div class="recipe-select__no-results fd-grid fd-gap-card-item">
             <fd-ui-icon class="recipe-select__no-results-icon" name="search_off" size="lg" />
             {{ 'RECIPE_SELECT_DIALOG.NO_RECIPES_FOUND' | translate }}
         </div>

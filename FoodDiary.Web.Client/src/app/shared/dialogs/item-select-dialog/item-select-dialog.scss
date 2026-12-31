@@ -1,4 +1,8 @@
-@use 'variables' as variables;
+@use './picker-dialog';
+
+fd-ui-dialog {
+    @include picker-dialog.compact;
+}
 
 .meal-item-select {
     &__tabs {
@@ -8,10 +12,5 @@
     &__content {
         flex: 1;
         min-height: 0;
-    }
-
-    &__footer {
-        --fd-actions-gap: var(--fd-space-sm);
-        padding-top: var(--fd-space-sm);
     }
 }

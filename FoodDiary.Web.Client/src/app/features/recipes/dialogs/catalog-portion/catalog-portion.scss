@@ -1,3 +1,10 @@
+@use 'variables' as variables;
+@use '../../../../shared/dialogs/item-select-dialog/picker-dialog';
+
+fd-ui-dialog {
+    @include picker-dialog.compact;
+}
+
 .cover {
     position: relative;
     height: clamp(6rem, 19vh, 10rem);
@@ -22,7 +29,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     font-variant-numeric: tabular-nums;
 }
 .step {
@@ -37,15 +44,15 @@
     white-space: nowrap;
 }
 .balance {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-compact-gap);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-brand-tint);
 }
 .macros {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--fd-space-sm);
-    margin-top: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
+    margin-top: var(--fd-space-card-item-gap);
     overflow-wrap: anywhere;
     strong {
         display: block;
@@ -54,14 +61,8 @@
 .over {
     color: var(--fd-color-notice-warning-action);
 }
-[fdUiDialogFooter] {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: var(--fd-space-sm);
-}
 
-@media (max-width: 520px) {
+@media #{variables.$media-compact} {
     .cover {
         height: clamp(5rem, 12dvh, 7rem);
     }
@@ -71,7 +72,6 @@
     }
     .nutrition {
         display: grid;
-        gap: var(--fd-space-xs) var(--fd-space-sm);
     }
     .nutrition > strong {
         grid-column: 1/-1;
@@ -82,14 +82,8 @@
     }
 }
 
-@media (max-width: 520px) and (max-height: 780px) {
+@media #{variables.$media-compact} and (max-height: 780px) {
     .cover {
         display: none;
-    }
-    .balance {
-        padding: var(--fd-space-sm);
-    }
-    .energy {
-        gap: var(--fd-space-xxs);
     }
 }

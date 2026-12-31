@@ -5,6 +5,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -112,8 +113,11 @@ describe('RecipeWeightDialogComponent', () => {
         const { fixture, component, api, recipe } = setup({ usageCount: 1, cookedWeightGrams: null });
         await fixture.whenStable();
         component.grams.set(cookedGrams);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.fd-ui-dialog__body [aria-live="polite"]')?.textContent).toContain('RECIPE_MANAGE.EDITOR.PER');
         expect(component.perServing()).toBe(updatedPortion);
-        component.save();
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.fd-ui-dialog__footer button'), 1).click();
         expect(api.updateCookedWeight).toHaveBeenCalledExactlyOnceWith(recipe, cookedGrams, 'original');
     });
 

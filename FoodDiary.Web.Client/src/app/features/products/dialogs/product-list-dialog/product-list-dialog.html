@@ -1,4 +1,4 @@
-<div #container class="product-select fd-stack fd-gap-md">
+<div #container class="product-select fd-stack fd-gap-card-item">
     @if (!embedded()) {
         <div class="product-select__header fd-row fd-justify-between">
             <div>
@@ -8,7 +8,7 @@
         </div>
     }
 
-    <div class="product-select__controls fd-grid fd-gap-sm fd-align-center">
+    <div class="product-select__controls fd-grid fd-gap-card-item fd-align-center">
         <form method="post" class="product-select__search-form" [formRoot]="searchForm">
             <fd-ui-input
                 class="product-select__search-input"
@@ -28,7 +28,7 @@
             [class.product-select__filter-button--active]="hasActiveFilters()"
             (click)="openFilters()"
         >
-            {{ 'PRODUCT_LIST.FILTERS_TITLE' | translate }}
+            <span class="product-select__filter-label">{{ 'PRODUCT_LIST.FILTERS_TITLE' | translate }}</span>
             @if (activeFilterCount() > 0) {
                 <span class="product-select__filter-count">{{ activeFilterCount() }}</span>
             }

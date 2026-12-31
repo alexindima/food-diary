@@ -2,9 +2,9 @@
     <fd-ui-loader class="product-select__loader" />
 } @else {
     @if (items().length > 0) {
-        <div class="product-select__list fd-stack fd-gap-sm" role="list">
+        <div class="product-select__list fd-stack" role="list">
             @for (item of rows(); track item.product.id) {
-                <div class="product-select__item fd-grid fd-gap-sm fd-align-center" role="listitem">
+                <div class="product-select__item fd-grid fd-gap-card-item fd-align-center" role="listitem">
                     <div class="product-select__thumb fd-place-center">
                         @if (item.imageUrl && !imageFailures.unavailable().has(item.imageUrl)) {
                             <img
@@ -19,8 +19,8 @@
                         }
                     </div>
                     <div class="product-select__info fd-min-w-0">
-                        <div class="product-select__name fd-ui-action-text fd-truncate">{{ item.product.name }}</div>
-                        <div class="product-select__meta fd-ui-caption fd-truncate">
+                        <div class="product-select__name fd-ui-action-text">{{ item.product.name }}</div>
+                        <div class="product-select__meta fd-ui-caption">
                             @if (item.product.brand) {
                                 {{ item.product.brand }} &middot;
                             }
@@ -43,7 +43,7 @@
             }
         </div>
     } @else {
-        <div class="product-select__no-results fd-grid fd-gap-xs fd-ui-body-sm">
+        <div class="product-select__no-results fd-grid fd-gap-card-item fd-ui-body-sm">
             <fd-ui-icon class="product-select__no-results-icon" name="search_off" size="lg" />
             {{ 'PRODUCT_LIST.NO_PRODUCTS_FOUND' | translate }}
             <p>{{ 'PRODUCT_LIST.SEARCH_HELP' | translate }}</p>

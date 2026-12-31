@@ -1,6 +1,9 @@
 import { resolveRussianPluralCategory } from '../../../shared/i18n/russian-plural.utils';
 
-export function resolveServingsUnitKey(count: number): string {
+export function resolveServingsUnitKey(count: number, language = 'ru'): string {
+    if (language === 'en') {
+        return count === 1 ? 'RECIPE_DETAIL.SUMMARY.SERVINGS_ONE' : 'RECIPE_DETAIL.SUMMARY.SERVINGS_MANY';
+    }
     const category = Number.isInteger(count) ? resolveRussianPluralCategory(count) : 'few';
     return `RECIPE_DETAIL.SUMMARY.SERVINGS_${category.toUpperCase()}`;
 }

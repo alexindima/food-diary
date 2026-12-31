@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -27,6 +28,7 @@ const MAX_TEXT_NAME_LENGTH = 256;
 @Component({
     selector: 'fd-item-select-dialog',
     imports: [
+        NgTemplateOutlet,
         FdUiTabsComponent,
         TranslatePipe,
         ProductListDialogComponent,
@@ -57,7 +59,7 @@ export class ItemSelectDialogComponent {
     protected readonly canUseText = computed(
         () => this.allowText && this.textQuery().trim().length > 0 && this.textQuery().trim().length <= MAX_TEXT_NAME_LENGTH,
     );
-    protected readonly titleKey = this.allowText ? 'RECIPE_MANAGE.INGREDIENT_PICKER_TITLE' : 'MEAL_MANAGE.ITEM_SELECT_DIALOG.TITLE';
+    protected readonly titleKey = pickerTitleKey(this.dialogData);
     protected useText(): void {
         const name = this.textQuery().trim();
         if (this.allowText && name.length > 0 && name.length <= MAX_TEXT_NAME_LENGTH) {
@@ -161,4 +163,16 @@ export class ItemSelectDialogComponent {
             this.recipeSelected.emit(selection.recipe);
         }
     }
+}
+
+function pickerTitleKey(data: ItemSelectDialogData | null): string {
+    if (data?.allowText === true) {
+        return 'RECIPE_MANAGE.INGREDIENT_PICKER_TITLE';
+    }
+    if (data?.lockInitialTab === true) {
+        return data.initialTab === 'Recipe'
+            ? 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPE_TITLE'
+            : 'MEAL_MANAGE.ITEM_SELECT_DIALOG.PRODUCT_TITLE';
+    }
+    return 'MEAL_MANAGE.ITEM_SELECT_DIALOG.TITLE';
 }

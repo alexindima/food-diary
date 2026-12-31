@@ -1,4 +1,4 @@
-﻿<div #container class="recipe-select fd-stack fd-gap-md">
+﻿<div #container class="recipe-select fd-stack fd-gap-card-item">
     @if (!embedded()) {
         <div class="recipe-select__header fd-row fd-justify-between">
             <div>
@@ -7,7 +7,7 @@
         </div>
     }
 
-    <div class="recipe-select__controls fd-grid fd-gap-sm fd-align-center">
+    <div class="recipe-select__controls fd-grid fd-gap-card-item fd-align-center">
         <form method="post" class="recipe-select__search-form" [formRoot]="searchForm">
             <fd-ui-input
                 class="recipe-select__search-input"
@@ -29,7 +29,7 @@
             [class.recipe-select__filter-button--active]="hasActiveFilters()"
             (click)="openFilters()"
         >
-            {{ 'RECIPE_LIST.FILTERS_TITLE' | translate }}
+            <span class="recipe-select__filter-label">{{ 'RECIPE_LIST.FILTERS_TITLE' | translate }}</span>
             @if (activeFilterCount() > 0) {
                 <span class="recipe-select__filter-count">{{ activeFilterCount() }}</span>
             }

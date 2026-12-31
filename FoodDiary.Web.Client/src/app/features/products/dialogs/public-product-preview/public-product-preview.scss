@@ -1,12 +1,18 @@
 @use 'variables' as variables;
+@use '../../../../shared/dialogs/item-select-dialog/picker-dialog';
+
+fd-ui-dialog {
+    @include picker-dialog.compact;
+}
 
 .product-layout {
-    display: grid;
-    gap: var(--fd-space-lg);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
 }
-.with-photo {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+@media #{variables.$media-tablet-up} {
+    .with-photo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 .product-details {
     min-width: 0;
@@ -21,23 +27,23 @@ dd {
 h2 {
     font-size: var(--fd-text-section-title-size);
 }
-.brand {
-    margin-top: var(--fd-space-xs);
+.brand,
+.description,
+.nutrition-heading {
+    margin-top: var(--fd-space-card-item-gap);
 }
 .description {
-    margin-top: var(--fd-space-sm);
     white-space: pre-line;
 }
 .nutrition-heading {
-    margin-top: var(--fd-space-lg);
-    margin-bottom: var(--fd-space-xs);
+    margin-bottom: var(--fd-space-card-inline-gap);
     font-weight: var(--fd-font-weight-medium);
 }
 dl > div {
     display: flex;
     justify-content: space-between;
-    gap: var(--fd-space-md);
-    padding-block: var(--fd-space-xxs);
+    gap: var(--fd-space-card-section-gap);
+    padding-block: var(--fd-space-card-inline-gap);
     border-bottom: var(--fd-border-muted);
 }
 dl > div:last-child {
@@ -52,12 +58,4 @@ dd {
 }
 .calories dd {
     font-weight: var(--fd-font-weight-bold);
-}
-@media #{variables.$media-tablet} {
-    .with-photo {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .product-layout {
-        gap: var(--fd-space-md);
-    }
 }

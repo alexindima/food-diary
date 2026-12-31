@@ -1,3 +1,9 @@
+@use '../../../../shared/dialogs/item-select-dialog/picker-dialog';
+
+fd-ui-dialog {
+    @include picker-dialog.compact;
+}
+
 .portion__product {
     overflow-wrap: anywhere;
 
@@ -21,7 +27,7 @@
 .portion__summary {
     container-type: inline-size;
     border-radius: var(--fd-radius-md);
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-compact-gap);
     background: var(--fd-bg-surface-muted);
     text-align: center;
 }

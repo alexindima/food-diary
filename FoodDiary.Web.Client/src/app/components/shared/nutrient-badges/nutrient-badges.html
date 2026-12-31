@@ -4,32 +4,32 @@
     [class.nutrient-badges--with-quality]="quality() !== null"
 >
     <div class="nutrient-badges__macros">
-        <span class="nutrient-badges__chip nutrient-badges__chip--protein fd-inline-center fd-gap-pill">
+        <span class="nutrient-badges__chip nutrient-badges__chip--protein fd-inline-center fd-gap-card-inline">
             <fd-ui-icon class="nutrient-badges__chip-icon" name="fitness_center" />
             <span class="nutrient-badges__chip-value fd-ui-body-sm">
                 {{ proteins() | number: '1.0-0' : locale() }}<span class="nutrient-badges__unit">{{ 'GENERAL.UNITS.G' | translate }}</span>
             </span>
         </span>
-        <span class="nutrient-badges__chip nutrient-badges__chip--fat fd-inline-center fd-gap-pill">
+        <span class="nutrient-badges__chip nutrient-badges__chip--fat fd-inline-center fd-gap-card-inline">
             <fd-ui-icon class="nutrient-badges__chip-icon" name="opacity" />
             <span class="nutrient-badges__chip-value fd-ui-body-sm">
                 {{ fats() | number: '1.0-0' : locale() }}<span class="nutrient-badges__unit">{{ 'GENERAL.UNITS.G' | translate }}</span>
             </span>
         </span>
-        <span class="nutrient-badges__chip nutrient-badges__chip--carb fd-inline-center fd-gap-pill">
+        <span class="nutrient-badges__chip nutrient-badges__chip--carb fd-inline-center fd-gap-card-inline">
             <fd-ui-icon class="nutrient-badges__chip-icon" name="grain" />
             <span class="nutrient-badges__chip-value fd-ui-body-sm">
                 {{ carbs() | number: '1.0-0' : locale() }}<span class="nutrient-badges__unit">{{ 'GENERAL.UNITS.G' | translate }}</span>
             </span>
         </span>
-        <span class="nutrient-badges__chip nutrient-badges__chip--fiber fd-inline-center fd-gap-pill">
+        <span class="nutrient-badges__chip nutrient-badges__chip--fiber fd-inline-center fd-gap-card-inline">
             <fd-ui-icon class="nutrient-badges__chip-icon" name="spa" />
             <span class="nutrient-badges__chip-value fd-ui-body-sm">
                 {{ fiber() | number: '1.0-0' : locale() }}<span class="nutrient-badges__unit">{{ 'GENERAL.UNITS.G' | translate }}</span>
             </span>
         </span>
         @if (alcohol() > 0) {
-            <span class="nutrient-badges__chip nutrient-badges__chip--alcohol fd-inline-center fd-gap-pill">
+            <span class="nutrient-badges__chip nutrient-badges__chip--alcohol fd-inline-center fd-gap-card-inline">
                 <fd-ui-icon class="nutrient-badges__chip-icon" name="wine_bar" />
                 <span class="nutrient-badges__chip-value fd-ui-body-sm">
                     {{ alcohol() | number: '1.0-0' : locale()
@@ -40,7 +40,7 @@
     </div>
     @if (quality(); as cardQuality) {
         <span
-            class="nutrient-badges__chip nutrient-badges__chip--quality entity-card__quality fd-inline-center fd-gap-pill"
+            class="nutrient-badges__chip nutrient-badges__chip--quality entity-card__quality fd-inline-center fd-gap-card-inline"
             [class.nutrient-badges__chip--quality-green]="cardQuality.grade === 'green'"
             [class.nutrient-badges__chip--quality-yellow]="cardQuality.grade === 'yellow'"
             [class.nutrient-badges__chip--quality-red]="cardQuality.grade === 'red'"
@@ -72,7 +72,7 @@
         </span>
     }
     @if (calories() !== null) {
-        <span class="nutrient-badges__chip nutrient-badges__chip--calories fd-inline-center fd-gap-pill">
+        <span class="nutrient-badges__chip nutrient-badges__chip--calories fd-inline-center fd-gap-card-inline">
             <fd-ui-icon class="nutrient-badges__chip-icon" name="local_fire_department" />
             <span class="nutrient-badges__chip-value fd-ui-body-sm">
                 <span class="entity-card__calories-value">{{ calories() | number: '1.0-0' : locale() }}</span><span
