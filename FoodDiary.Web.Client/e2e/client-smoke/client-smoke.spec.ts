@@ -7099,14 +7099,15 @@ test.describe('scoped frontend owners', () => {
         expect(profileAccessibility.violations).toEqual([]);
         await page.screenshot({ path: testInfo.outputPath('profile-subscription-link.png') });
         await subscriptionLink.click();
-        await expect(page.getByRole('heading', { name: 'Subscription', exact: true, level: 1 })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Premium', exact: true, level: 1 })).toBeVisible();
         const subscriptionPage = page.locator('fd-premium-access-page');
         const retry = subscriptionPage.getByRole('button', { name: 'Try again', exact: true });
         await expect(retry).toBeVisible({ timeout: API_RETRY_EXHAUSTION_TIMEOUT_MS });
         const failedAttempts = billingAttempts;
         billingCanSucceed = true;
         await retry.click();
-        await expect(subscriptionPage.getByRole('heading', { name: 'Free plan', exact: true, level: 2 })).toBeVisible();
+        await expect(subscriptionPage.getByRole('heading', { name: '7 days of Premium for free', exact: true, level: 2 })).toBeVisible();
+        await expect(subscriptionPage.locator('fd-premium-overview-card .tag')).toContainText('Free plan');
         await expect(subscriptionPage.getByRole('button', { name: 'Start for free', exact: true })).toBeVisible();
         const terms = subscriptionPage.getByRole('button', { name: 'Subscription terms and help', exact: true });
         await terms.click();

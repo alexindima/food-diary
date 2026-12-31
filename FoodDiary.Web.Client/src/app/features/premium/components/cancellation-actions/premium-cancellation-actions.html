@@ -1,5 +1,10 @@
 @if (overview()?.cancellationAvailable) {
-    <fd-ui-button variant="danger" fill="text" [loading]="loading()" (click)="cancelAsync()">
-        {{ 'PREMIUM_PAGE.CANCELLATION.ACTION' | translate }}
+    <fd-ui-button
+        [variant]="management() ? 'primary' : 'danger'"
+        [fill]="management() ? 'solid' : 'text'"
+        [loading]="loading()"
+        (click)="cancelAsync()"
+    >
+        {{ (management() ? 'PREMIUM_PAGE.OVERVIEW.MANAGE_ACTION' : 'PREMIUM_PAGE.CANCELLATION.ACTION') | translate }}
     </fd-ui-button>
 }

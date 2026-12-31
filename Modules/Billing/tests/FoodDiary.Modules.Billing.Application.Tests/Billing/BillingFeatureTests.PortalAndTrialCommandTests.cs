@@ -154,7 +154,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             userRepository,
             new InMemoryBillingSubscriptionRepository(),
-            new FakeBillingPublicConfigProvider("pri_month", "pri_year"),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider("pri_month", "pri_year")),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(user.Id.Value), CancellationToken.None);
@@ -180,7 +180,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             new FakeUserRepository(user),
             new InMemoryBillingSubscriptionRepository(),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(user.Id.Value), CancellationToken.None);
@@ -194,7 +194,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             new FakeUserRepository(),
             new InMemoryBillingSubscriptionRepository(),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(Guid.Empty), CancellationToken.None);
@@ -208,7 +208,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             new FakeUserRepository(),
             new InMemoryBillingSubscriptionRepository(),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(Guid.NewGuid()), CancellationToken.None);
@@ -228,7 +228,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             userContextService,
             new InMemoryBillingSubscriptionRepository(),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(userId.Value), CancellationToken.None);
@@ -259,7 +259,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             userContextService,
             new InMemoryBillingSubscriptionRepository(),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(
@@ -290,7 +290,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             userRepository,
             new InMemoryBillingSubscriptionRepository(subscription),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(user.Id.Value), CancellationToken.None);
@@ -327,7 +327,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             userRepository,
             new InMemoryBillingSubscriptionRepository(subscription),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(user.Id.Value), CancellationToken.None);
@@ -356,7 +356,7 @@ public partial class BillingFeatureTests {
         var handler = new StartPremiumTrialCommandHandler(
             userRepository,
             new InMemoryBillingSubscriptionRepository(subscription),
-            new FakeBillingPublicConfigProvider(),
+            CreateCheckoutAvailability(new FakeBillingPublicConfigProvider()),
             new FixedDateTimeProvider(Now));
 
         Result<BillingOverviewModel> result = await handler.Handle(new StartPremiumTrialCommand(user.Id.Value), CancellationToken.None);

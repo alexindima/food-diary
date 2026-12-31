@@ -3,8 +3,9 @@ import { ApplicationRef, PLATFORM_ID, signal, type WritableSignal } from '@angul
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { NEVER, type Observable, of, throwError } from 'rxjs';
+import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
@@ -48,7 +49,7 @@ type AuthServiceMock = {
 type ToastServiceMock = {
     success: ReturnType<typeof vi.fn<(message: string) => void>>;
     info: ReturnType<typeof vi.fn<(message: string) => void>>;
-    error: ReturnType<typeof vi.fn<(message: string) => void>>;
+    error: ReturnType<typeof vi.fn<(message: string, options?: { action?: string }) => { onAction: () => Observable<void> }>>;
 };
 
 type RouterMock = {
@@ -64,6 +65,7 @@ type FakeDocument = Pick<Document, 'getElementById'> & {
 let billingService: BillingServiceMock;
 let authService: AuthServiceMock;
 let toastService: ToastServiceMock;
+let retryAction: Subject<void>;
 let router: RouterMock;
 let routeStub: { snapshot: { queryParamMap: ReturnType<typeof convertToParamMap> } };
 let fakeDocument: FakeDocument;
@@ -176,7 +178,7 @@ describe('PremiumAccessPageComponent checkout', () => {
 
         expect(fakeDocument.location.href).toBe('');
         expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_CHECKOUT');
-        expect(toastService.error).toHaveBeenCalledWith('PREMIUM_PAGE.ERROR_CHECKOUT');
+        expectCheckoutErrorToast();
     });
 
     it('does not create a second checkout session while checkout is loading', async () => {
@@ -354,6 +356,53 @@ describe('PremiumAccessPageComponent prices', () => {
     });
 });
 
+describe('Premium payment recovery with current checkout policy', () => {
+    beforeEach(resetMocks);
+
+    it.each(['unpaid', 'past_due'])('offers payment repair instead of a duplicate checkout for a manageable %s agreement', async status => {
+        billingService.getOverview.mockReturnValue(
+            of({
+                ...createOverview(),
+                accessState: 'expired',
+                checkoutBlockReason: null,
+                subscriptionStatus: status,
+                subscriptionProvider: 'paddle',
+                canStartPremiumTrial: false,
+                manageBillingAvailable: true,
+            }),
+        );
+        const { component } = setupComponent();
+        await settleAsync();
+        expect(component['showPlans']()).toBe(false);
+        expect(component['overviewViewModel']().showManageBilling).toBe(true);
+        await component['startCheckoutAsync']('monthly', 'paddle');
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+        await component['openPortalAsync']();
+        expect(fakeDocument.location.href).toBe(PORTAL_URL);
+    });
+
+    it.each(['unpaid', 'past_due'])(
+        'can resubscribe after %s when the server permits checkout and no portal is available',
+        async status => {
+            billingService.getOverview.mockReturnValue(
+                of({
+                    ...createOverview(),
+                    accessState: 'expired',
+                    checkoutBlockReason: null,
+                    subscriptionStatus: status,
+                    canStartPremiumTrial: false,
+                    manageBillingAvailable: false,
+                }),
+            );
+            const { component } = setupComponent();
+            await settleAsync();
+            expect(component['showPlans']()).toBe(true);
+            await component['startCheckoutAsync']('monthly', 'paddle');
+            expect(billingService.createCheckoutSession).toHaveBeenCalledExactlyOnceWith('monthly', 'paddle');
+        },
+    );
+});
+
 describe('PremiumAccessPageComponent overview and portal', () => {
     beforeEach(resetMocks);
 
@@ -428,13 +477,151 @@ describe('PremiumAccessPageComponent overview and portal', () => {
     });
 });
 
+describe('Premium recovery actions', () => {
+    beforeEach(resetMocks);
+
+    it('retries the failed portal request from the toast without replacing it with an unrelated overview load', async () => {
+        billingService.createPortalSession.mockReturnValueOnce(throwError(() => new Error('timeout')));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['openPortalAsync']();
+
+        retryAction.next();
+        await settleAsync();
+        expect(billingService.createPortalSession).toHaveBeenCalledTimes(2);
+        expect(billingService.getOverview).toHaveBeenCalledOnce();
+        expect(fakeDocument.location.href).toBe(PORTAL_URL);
+    });
+
+    it('retries the failed trial request and never starts a second trial after success', async () => {
+        billingService.startPremiumTrial
+            .mockReturnValueOnce(throwError(() => new Error('timeout')))
+            .mockReturnValueOnce(of({ ...createOverview(), isPremium: true, premiumTrialActive: true, canStartPremiumTrial: false }));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startTrialAsync']();
+        retryAction.next();
+        await settleAsync();
+        await component['startTrialAsync']();
+        expect(billingService.startPremiumTrial).toHaveBeenCalledTimes(2);
+        expect(afterTrial).toHaveBeenCalledOnce();
+    });
+
+    it('reloads eligibility before retrying the exact selected provider and plan', async () => {
+        billingService.createCheckoutSession.mockReturnValueOnce(throwError(() => new Error('timeout')));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startCheckoutAsync']('yearly', 'paddle');
+        retryAction.next();
+        await settleAsync();
+        expect(billingService.getOverview).toHaveBeenCalledTimes(2);
+        expect(billingService.createCheckoutSession.mock.calls).toEqual([
+            ['yearly', 'paddle'],
+            ['yearly', 'paddle'],
+        ]);
+        expect(fakeDocument.location.href).toBe(CHECKOUT_URL);
+    });
+
+    it('never replays a failed checkout after changing accounts', async () => {
+        billingService.createCheckoutSession.mockReturnValueOnce(throwError(() => new Error('timeout')));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startCheckoutAsync']('monthly', 'paddle');
+        currentAccount = 'other';
+        retryAction.next();
+        await settleAsync();
+        expect(billingService.createCheckoutSession).toHaveBeenCalledOnce();
+        expect(fakeDocument.location.href).toBe('');
+    });
+});
+
+describe('Premium checkout policy', () => {
+    beforeEach(resetMocks);
+
+    it('recovers an abandoned Paddle overlay and lets the user choose plans again after the reservation expires', async () => {
+        const pending = {
+            ...createOverview(),
+            accessState: 'free',
+            checkoutBlockReason: 'checkout_pending',
+            subscriptionStatus: 'pending_checkout',
+            subscriptionProvider: 'paddle',
+            manageBillingAvailable: true,
+            paddleTransactionId: 'txn_saved',
+            paddleClientToken: 'test_token',
+        };
+        queryParams = { _ptxn: 'txn_saved' };
+        billingService.getOverview.mockReturnValueOnce(of(pending));
+        const { component } = setupComponent();
+        await settleAsync();
+        expect(component['showPlans']()).toBe(false);
+        expect(component['checkoutBlocked']()).toBe(true);
+        expect(component['overviewViewModel']().canResumeCheckout).toBe(true);
+        await component['startCheckoutAsync']('monthly', 'paddle');
+        await component['resumeCheckoutAsync']();
+        expect(paddleOpen.mock.calls.map(([id]) => id)).toEqual(['txn_saved', 'txn_saved']);
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+        billingService.getOverview.mockReturnValueOnce(of({ ...pending, checkoutBlockReason: null, paddleTransactionId: null }));
+        await component['checkPaymentAsync']();
+        expect(component['checkoutBlocked']()).toBe(false);
+        expect(component['showPlans']()).toBe(true);
+        expect(component['overviewViewModel']().canResumeCheckout).toBe(false);
+    });
+
+    it('does not open a returned transaction when the authoritative reservation belongs to another checkout', async () => {
+        queryParams = { _ptxn: 'txn_other' };
+        billingService.getOverview.mockReturnValue(
+            of({
+                ...createOverview(),
+                accessState: 'free',
+                checkoutBlockReason: 'checkout_pending',
+                subscriptionProvider: 'paddle',
+                paddleTransactionId: 'txn_own',
+                paddleClientToken: 'test_token',
+            }),
+        );
+        setupComponent();
+        await settleAsync();
+        expect(paddleOpen).not.toHaveBeenCalled();
+    });
+
+    it.each(['renewal_pending', 'payment_pending', 'email_required', 'telegram_required', 'paused'])(
+        'honors the server block %s even when the provider is configured',
+        async reason => {
+            billingService.getOverview.mockReturnValue(of({ ...createOverview(), accessState: 'free', checkoutBlockReason: reason }));
+            const { component } = setupComponent();
+            await settleAsync();
+            expect(component['showPlans']()).toBe(false);
+            await component['startCheckoutAsync']('monthly', 'paddle');
+            expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+        },
+    );
+
+    it('prevents duplicate Stars renewal even for an older API without checkout policy fields', async () => {
+        miniApp = true;
+        billingService.getOverview.mockReturnValue(
+            of({
+                ...createOverview(),
+                subscriptionProvider: 'TelegramStars',
+                subscriptionStatus: 'past_due',
+                availableProviders: ['TelegramStars'],
+                telegramStarsPrice: 500,
+            }),
+        );
+        const { component } = setupComponent();
+        await settleAsync();
+        expect(component['paymentPending']()).toBe(true);
+        await component['startCheckoutAsync']('monthly', 'TelegramStars');
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+    });
+});
+
 describe('PremiumAccessPageComponent trial pricing on checkout return', () => {
     beforeEach(resetMocks);
     afterEach(() => {
         vi.useRealTimers();
     });
 
-    it('loads plan prices without a paid invitation when only the trial remains after polling', async () => {
+    it('keeps access to the trial but blocks another payment until the provider response is confirmed', async () => {
         vi.useFakeTimers();
         authService.isPremium.set(true);
         queryParams = { checkout: 'success' };
@@ -459,8 +646,13 @@ describe('PremiumAccessPageComponent trial pricing on checkout return', () => {
 
         expect(billingService.getOverview).toHaveBeenCalledTimes(CHECKOUT_POLL_ATTEMPTS + 1);
         expect(afterPremium).not.toHaveBeenCalled();
-        expect(paddlePreview).toHaveBeenCalledOnce();
-        expect(component['pricing'].prices().monthly?.formattedTotal).toBe('$8.00');
+        expect(paddlePreview).not.toHaveBeenCalled();
+        expect(component['paymentPending']()).toBe(true);
+        expect(component['showPlans']()).toBe(false);
+        expect(component['checkoutReturnState']()).toBeNull();
+        expect(toastService.success).not.toHaveBeenCalled();
+        await component['startCheckoutAsync']('monthly', 'paddle');
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
     });
 });
 
@@ -588,6 +780,25 @@ describe('PremiumAccessPageComponent activation polling recovery', () => {
         vi.useRealTimers();
     });
 
+    it('reports payment only on a confirmed manual recheck after an unconfirmed provider return', async () => {
+        const { component } = setupComponent();
+        await settleAsync();
+        expect(component['paymentPending']()).toBe(true);
+        expect(component['checkingPayment']()).toBe(true);
+        await vi.advanceTimersByTimeAsync(CHECKOUT_POLL_DELAY_MS * CHECKOUT_POLL_ATTEMPTS);
+        expect(component['checkingPayment']()).toBe(false);
+        expect(component['paymentPending']()).toBe(true);
+        expect(component['checkoutReturnState']()).toBeNull();
+        expect(toastService.success).not.toHaveBeenCalled();
+        authService.refreshSession.mockImplementation(refreshPremium);
+        billingService.getOverview.mockReturnValue(of({ ...paidOverview(), accessState: 'paid' }));
+        await component['checkPaymentAsync']();
+        expect(toastService.success).toHaveBeenCalledExactlyOnceWith('PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE');
+        expect(component['paymentPending']()).toBe(false);
+        expect(component['checkoutReturnState']()).toBe('success');
+        expect(afterPremium).toHaveBeenCalledExactlyOnceWith('owner');
+    });
+
     it('stops activation polling at its limit and refreshes the session once before the normal overview load', async () => {
         const { component } = setupComponent();
         await settleAsync();
@@ -703,7 +914,7 @@ describe('PremiumAccessPageComponent Paddle transaction return', () => {
         await settleAsync();
         expect(paddleOpen).not.toHaveBeenCalled();
         expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_CHECKOUT');
-        expect(toastService.error).toHaveBeenCalledWith('PREMIUM_PAGE.ERROR_CHECKOUT');
+        expectCheckoutErrorToast();
         expect(router.navigate).not.toHaveBeenCalled();
     });
 });
@@ -721,7 +932,7 @@ describe('PremiumAccessPageComponent Paddle transaction failures and SSR', () =>
         await settleAsync();
         expect(paddleOpen).toHaveBeenCalledOnce();
         expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_CHECKOUT');
-        expect(toastService.error).toHaveBeenCalledWith('PREMIUM_PAGE.ERROR_CHECKOUT');
+        expectCheckoutErrorToast();
         expect(router.navigate).not.toHaveBeenCalled();
     });
 
@@ -742,6 +953,13 @@ let checkoutOwner: string | null;
 
 function paidOverview(): BillingOverview {
     return { ...createOverview(), isPremium: true, subscriptionStatus: 'active' };
+}
+
+function expectCheckoutErrorToast(): void {
+    expect(toastService.error).toHaveBeenCalledWith(
+        'PREMIUM_PAGE.ERROR_CHECKOUT',
+        expect.objectContaining({ action: 'PREMIUM_PAGE.RETRY_ACTION' }),
+    );
 }
 
 function refreshPremium(): Observable<boolean> {
@@ -774,10 +992,11 @@ function resetMocks(): void {
         isPremium: signal(false),
         refreshSession: vi.fn<() => Observable<boolean>>(() => of(true)),
     };
+    retryAction = new Subject<void>();
     toastService = {
         success: vi.fn(),
         info: vi.fn(),
-        error: vi.fn(),
+        error: vi.fn(() => ({ onAction: (): Observable<void> => retryAction.asObservable() })),
     };
     router = {
         navigate: vi.fn(async () => {
@@ -839,6 +1058,7 @@ function getPremiumAccessPageProviders(platformId: 'browser' | 'server'): unknow
             },
         },
         { provide: AuthService, useValue: authService },
+        { provide: FdUiDialogService, useValue: { open: vi.fn() } },
         { provide: FdUiToastService, useValue: toastService },
         { provide: TranslateService, useValue: createTranslateServiceStub() },
         { provide: ActivatedRoute, useValue: routeStub },
@@ -930,13 +1150,13 @@ describe('Premium access invitation lifecycle', () => {
 describe('Premium weekly invitation after payment', () => {
     beforeEach(resetMocks);
 
-    it('does not save a new activation for a subscriber renewing an existing plan', async () => {
+    it('blocks stale checkout actions for an already paid subscriber', async () => {
         billingService.getOverview.mockReturnValue(of(paidOverview()));
         authService.isPremium.set(true);
         const { component } = setupComponent();
         await settleAsync();
         await component['startCheckoutAsync']('monthly', 'paddle');
-        expect(billingService.createCheckoutSession).toHaveBeenCalledOnce();
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
         expect(checkoutOwner).toBeNull();
         expect(afterPremium).not.toHaveBeenCalled();
     });

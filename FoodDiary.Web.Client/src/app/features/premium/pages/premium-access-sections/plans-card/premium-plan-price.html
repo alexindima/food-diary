@@ -1,23 +1,33 @@
-<div class="fd-grid fd-gap-card-header" role="status" aria-live="polite" [attr.aria-busy]="loading()">
-    @if (starsPrice(); as stars) {
-        <p class="premium-access-page__text">
-            <strong class="fd-ui-section-title">{{ stars }}</strong>
-            <span class="fd-ui-body-sm"> {{ 'PREMIUM_PAGE.STARS.PRICE_INTERVAL' | translate }}</span>
-        </p>
-    }
-    @if (loading()) {
-        <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm">
-            {{ 'PREMIUM_PAGE.PLANS.PRICE_LOADING' | translate }}
-        </p>
-    } @else if (price(); as currentPrice) {
-        <p class="premium-access-page__text">
-            <strong class="fd-ui-section-title">{{ currentPrice.formattedTotal }}</strong>
-            <span class="fd-ui-body-sm"> {{ currentPrice.currencyCode }} {{ periodKey() | translate }}</span>
-        </p>
-        @if (showProvider()) {
-            <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm">
-                {{ 'PREMIUM_PAGE.PLANS.PRICE_PROVIDER' | translate }}
-            </p>
-        }
-    }
-</div>
+@if (stars()) {
+    <span class="price price--stars fd-row fd-gap-xs">
+        <fd-ui-icon class="price__star" name="star" />
+        <span class="fd-ui-body">{{ 'PREMIUM_PAGE.STARS.TITLE' | translate }}</span>
+        <span class="price__sum fd-stack" [hidden]="starsPrice() === null">
+            <strong class="fd-ui-section-title">{{ starsPrice() }}</strong>
+            <span class="fd-ui-caption fd-ui-text-muted">{{ 'PREMIUM_PAGE.STARS.PRICE_INTERVAL' | translate }}</span>
+        </span>
+    </span>
+} @else {
+    <span class="price fd-row fd-gap-xs">
+        <span class="price__indicator" aria-hidden="true" [class.price__indicator--selected]="selected()"></span>
+        <span class="price__name fd-row fd-gap-xxs">
+            {{ nameKey() | translate }}
+            @if (yearlyComparison()?.percentage; as percent) {
+                <span class="price__saving fd-ui-pill fd-ui-pill--success fd-ui-pill--compact fd-ui-caption-strong">−{{ percent }}%</span>
+            }
+        </span>
+        <span class="price__sum fd-stack" role="status" aria-live="polite" [attr.aria-busy]="loading()">
+            @if (loading()) {
+                <span class="fd-ui-caption fd-ui-text-muted">{{ 'PREMIUM_PAGE.PLANS.PRICE_LOADING' | translate }}</span>
+            } @else if (amount(); as currentPrice) {
+                <strong class="fd-ui-section-title">{{ currentPrice }}</strong>
+                <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!!yearlyComparison()">
+                    {{ periodKey() | translate }}
+                </span>
+                <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!yearlyComparison()">
+                    {{ 'PREMIUM_PRICING.EQUIVALENT' | translate: { amount: yearlyComparison()?.monthlyEquivalent } }}
+                </span>
+            }
+        </span>
+    </span>
+}

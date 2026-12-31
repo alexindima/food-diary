@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { FIXTURE_USER_ID } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
-import { createClientApiResponse, createDashboardSnapshot, createOwnedRecipe } from '../support/client-api-fixtures';
+import { createBillingOverview, createClientApiResponse, createDashboardSnapshot, createOwnedRecipe } from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 import { shoppingOverview } from '../support/shopping-list-fixtures';
 
@@ -48,6 +48,16 @@ type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
 const scenarios: Scenario[] = [
+    {
+        path: '/premium',
+        apiPath: '/billing/overview',
+        response: { ...createBillingOverview(), availableProviders: ['Paddle'] },
+        sections: [
+            { selector: 'fd-premium-overview-card', tolerance: 4, heightTolerance: 20 },
+            { selector: 'fd-premium-benefits-card', tolerance: 20, heightTolerance: 32 },
+            { selector: 'fd-premium-plans-card', tolerance: 32, heightTolerance: 36 },
+        ],
+    },
     {
         path: '/recipes',
         apiPath: recipesApiPath,
@@ -849,7 +859,11 @@ const layouts = scenarios.flatMap(scenario => {
         scenario.path === '/statistics' ||
         scenario.path === '/shopping-lists';
     const styles =
-        includeTablet || scenario.path === '/dashboard' || scenario.path === '/products' || scenario.path.startsWith('/meal-plans')
+        includeTablet ||
+        scenario.path === '/dashboard' ||
+        scenario.path === '/products' ||
+        scenario.path === '/premium' ||
+        scenario.path.startsWith('/meal-plans')
             ? ['modern', 'classic']
             : [null];
     const sizes = scenarioViewports(scenario, includeTablet);
@@ -875,7 +889,9 @@ for (const { scenario, uiStyle, viewport } of layouts) {
             });
             await routeScenarioResponseAsync(page, scenario, pending);
 
-            const skeleton = page.locator(scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton:not(fd-diary-plan *)');
+            const skeleton = page.locator(
+                scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton:not(fd-diary-plan *)',
+            );
             const body = page.locator('fd-page-body');
             const before: Array<{ section: Section; placeholder: Bounds | null }> = [];
             let quickAdd: Bounds | null = null;

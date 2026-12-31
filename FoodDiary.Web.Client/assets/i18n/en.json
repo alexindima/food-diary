@@ -9556,11 +9556,28 @@
             "CARD_LINE_TWO": "To get AI access, email"
         }
     },
+    "PREMIUM_PRICING": {
+        "PAID_PLANS": "Paid plans",
+        "RENEWAL": "Renew Premium",
+        "TELEGRAM": "Pay in Telegram",
+        "PROVIDER": "Payment method",
+        "PERIOD": "Billing period",
+        "MONTH": "Month",
+        "YEAR": "Year",
+        "EQUIVALENT": "≈ {{amount}} per month",
+        "SAVINGS": "Save {{amount}} a year with annual billing",
+        "BILLED_MONTHLY": "Billed monthly until canceled.",
+        "BILLED_YEARLY": "Billed annually until canceled.",
+        "PRICE_NOTE": "Your billing address and discounts may affect the final price.",
+        "CHECK_TOTAL": "Check the total before you pay.",
+        "SUBSCRIBE_FOR": "Subscribe for {{amount}}",
+        "RESUME_FOR": "Renew for {{amount}}"
+    },
     "PREMIUM_PAGE": {
-        "TITLE": "Subscription",
+        "TITLE": "Premium",
         "SUBTITLE": "Your plan, payments and subscription management",
         "STATUS_LOADING": "Loading subscription details...",
-        "ERROR_TITLE": "Billing is temporarily unavailable",
+        "ERROR_TITLE": "Couldn’t load your subscription",
         "ERROR_GENERIC": "We couldn't load billing details right now. Please try again.",
         "ERROR_CHECKOUT": "We couldn't start checkout. Please try again or contact support.",
         "ERROR_TRIAL": "We couldn't activate your Premium trial. Please try again.",
@@ -9569,9 +9586,9 @@
         "RETRY_ACTION": "Try again",
         "BANNERS": {
             "CHECKOUT_SUCCESS_TITLE": "Payment received",
-            "CHECKOUT_SUCCESS_MESSAGE": "Your subscription is updating. Premium access should appear in a few seconds.",
+            "CHECKOUT_SUCCESS_MESSAGE": "Payment confirmed. Your Premium subscription is active.",
             "CHECKOUT_CANCELED_TITLE": "Checkout canceled",
-            "CHECKOUT_CANCELED_MESSAGE": "No payment was charged. You can return anytime and choose a plan again.",
+            "CHECKOUT_CANCELED_MESSAGE": "Checkout canceled. You can choose a plan later.",
             "TRIAL_STARTED_MESSAGE": "Your 7-day Premium trial is active.",
             "CANCEL_AT_PERIOD_END_TITLE": "Subscription ends later",
             "CANCEL_AT_PERIOD_END_MESSAGE": "Auto-renewal is off. Your access continues until the end of the paid period."
@@ -9587,10 +9604,10 @@
             "MANAGE_HINT": "Manage your subscription and payments below.",
             "TRIAL_HINT": "Try personalized recommendations, advanced analytics, and Premium AI reports.",
             "TRIAL_USED_HINT": "The free Premium trial has already been used.",
-            "CHECKOUT_HINT": "Choose a plan below to start Premium through the payment form.",
+            "CHECKOUT_HINT": "Choose how often to pay.",
             "CHECKOUT_UNAVAILABLE_HINT": "Premium checkout is temporarily unavailable.",
             "START_TRIAL_ACTION": "Start for free",
-            "MANAGE_ACTION": "Manage or cancel subscription",
+            "MANAGE_ACTION": "Manage subscription",
             "ACCESS_HINT": "Premium features are available for your account.",
             "PROVIDER": "Billed through",
             "RENEWAL": "Auto-renewal",
@@ -9607,19 +9624,20 @@
             "PERIOD": "Current period",
             "ACCESS_UNTIL": "Access until",
             "PERIOD_END": "Current period ends on",
-            "TRIAL_OFFER_TITLE": "7 days free",
+            "TRIAL_OFFER_TITLE": "7 days of Premium for free",
             "TRIAL_NO_CHARGES": "No card or automatic charges.",
-            "SUBSCRIPTION_ENDED": "Subscription ended",
+            "SUBSCRIPTION_ENDED": "Premium was available until",
             "PREVIOUS_PERIOD": "Previous period",
             "RESUME_HINT": "Restart your subscription to use Premium features again.",
             "RESUME_ACTION": "Restart Premium",
             "PAYMENT_ISSUE_WITH_ACCESS": "We couldn't renew Premium. You still have access. Check your payment method to renew your subscription.",
             "PAYMENT_ISSUE_WITHOUT_ACCESS": "We couldn't renew Premium. Check your payment method to restore access.",
             "FIX_PAYMENT_ACTION": "Fix payment",
-            "PAYMENT_HELP_ACTION": "Get payment help"
+            "PAYMENT_HELP_ACTION": "Get payment help",
+            "PAUSED_HINT": "Check your options for resuming the subscription or contact support."
         },
         "STATUS": {
-            "ACTIVE": "Active",
+            "ACTIVE": "Subscription active",
             "TRIALING": "Trial",
             "PAST_DUE": "Payment overdue",
             "CANCELED": "Canceled",
@@ -9627,8 +9645,9 @@
             "INCOMPLETE": "Incomplete",
             "NONE": "Free plan",
             "ACCESS_ACTIVE": "Access active",
-            "EXPIRED": "Expired",
-            "PAYMENT_ISSUE": "Payment issue"
+            "EXPIRED": "Free plan",
+            "PAYMENT_ISSUE": "Payment issue",
+            "PAUSED": "Paused"
         },
         "PLANS": {
             "TITLE": "Choose a plan",
@@ -9671,9 +9690,11 @@
         },
         "SUPPORT": {
             "TITLE": "Need help with payments or your subscription?",
-            "PAYMENT_HELP": "Questions about Paddle or Telegram Stars payments? Email us with the payment date and receipt ID. Never send passwords or sign-in codes.",
+            "PAYMENT_HELP": "If you need help, send the payment date and receipt number. Never send passwords or sign-in codes.",
             "MANAGEMENT_HELP": "If you cannot open subscription management or cancel your subscription, we can help.",
-            "DISCLOSURE_TITLE": "Subscription terms and help"
+            "DISCLOSURE_TITLE": "Subscription terms and help",
+            "AI": "How AI works in Premium",
+            "AI_HINT": "AI features require separate consent. Usage limits differ for trial and paid access. Review the results before saving."
         },
         "TOUR": {
             "START_TOUR": "Show subscription tips",
@@ -9682,7 +9703,7 @@
             "PLANS_TITLE": "Available plans",
             "PLANS_DESCRIPTION": "Compare monthly and yearly options when checkout is available.",
             "BENEFITS_TITLE": "Premium benefits",
-            "BENEFITS_DESCRIPTION": "Review what Premium unlocks across insights, AI features, and collaboration.",
+            "BENEFITS_DESCRIPTION": "Explore examples of meal logging, weekly reviews and recipe imports. With Premium you can open each feature directly.",
             "BALANCE_LEFT": "remaining",
             "BALANCE_OVER": "over goal",
             "HELP_TITLE": "Replay this tour anytime",
@@ -9724,6 +9745,105 @@
             "TITLE": "Premium for 30 days",
             "ACCESS_HINT": "Access lasts until the end of the paid period. Manage automatic renewal here or in Telegram.",
             "PERIOD": "30 days"
+        },
+        "ERROR_EMAIL_REQUIRED": "Verify your email in your profile before subscribing.",
+        "ERROR_ACTIVE_SUBSCRIPTION": "You already have a subscription. Check its status before paying again.",
+        "ERROR_PENDING_CHECKOUT": "Checkout has already started. Check the status before trying again.",
+        "HERO": {
+            "RENEWING": "Checking renewal",
+            "CHECKING": "Checking payment",
+            "UNFINISHED": "Checkout incomplete",
+            "PAYMENT": "Check your payment method",
+            "TRIAL_ENDED": "Your trial has ended",
+            "EXPIRED": "Your subscription has ended",
+            "PAUSED": "Subscription paused",
+            "YEAR": "Annual Premium",
+            "MONTH": "Monthly Premium",
+            "ACTIVE": "Premium is active",
+            "DISCOVER": "Explore Premium",
+            "DAY": "1 day left",
+            "FEW_DAYS": "{{count}} days left",
+            "DAYS": "{{count}} days left",
+            "WAIT_HINT": "Waiting for payment confirmation. You don’t need to pay again.",
+            "RESERVED_UNTIL": "This checkout stays open until {{until}}. You can choose a different plan after that.",
+            "RESERVED": "Check the status of your order before starting checkout again.",
+            "SAVED": "Your diary entries and recipes are saved.",
+            "TRIAL_HINT": "You’ll return to the free plan after the trial. You won’t be charged.",
+            "CONTINUE": "Continue",
+            "CHECK": "Check status"
+        },
+        "DETAILS": {
+            "TITLE": "Subscription details",
+            "RESERVED_TITLE": "Already paid?",
+            "RESERVED": "Check the status of your order. Your subscription will appear here once payment is confirmed.",
+            "PENDING_TITLE": "Awaiting confirmation",
+            "PENDING": "You can leave this page and come back later. Your subscription details will appear here once the payment is confirmed.",
+            "EMAIL_TITLE": "Verify your email",
+            "EMAIL": "A verified email address is required to subscribe.",
+            "TELEGRAM_TITLE": "Pay with Telegram",
+            "TELEGRAM": "Link your Telegram account to pay with Stars.",
+            "MANUAL_TITLE": "Access granted",
+            "MANUAL": "Contact support to make changes to your access.",
+            "UNAVAILABLE_TITLE": "Purchases unavailable",
+            "UNAVAILABLE": "No payment methods are currently available. Try again later or contact us.",
+            "PROFILE": "Open profile",
+            "MANAGEMENT": "Turning off auto-renewal keeps Premium available until the end of your paid period. You’ll then return to the free plan."
+        },
+        "FEATURES": {
+            "MEAL": {
+                "TITLE": "Photo and voice logging",
+                "DESCRIPTION": "Show or describe a meal. AI suggests ingredients and portion sizes.",
+                "ACTION": "Add food",
+                "HINT": "Take a photo or describe what you ate."
+            },
+            "WEEK": {
+                "TITLE": "AI weekly review",
+                "DESCRIPTION": "Discover patterns in your meals and get ideas for next week.",
+                "ACTION": "Weekly review",
+                "HINT": "Explore your eating habits and ideas for next week."
+            },
+            "RECIPE": {
+                "TITLE": "Recipe import",
+                "DESCRIPTION": "Paste a link or text. AI organizes ingredients and cooking steps.",
+                "ACTION": "Import a recipe",
+                "HINT": "Save a recipe from a link or text."
+            }
+        },
+        "EXAMPLES": {
+            "TITLE": "See examples",
+            "COMPARE": "Compare plans",
+            "COMPARE_TITLE": "Compare plans",
+            "FEATURE": "Features",
+            "FREE": "Free",
+            "YES": "Included",
+            "NO": "Unavailable",
+            "SAMPLE": "AI example",
+            "ROWS": {
+                "DIARY": "Diary and goals",
+                "BODY": "Weight and measurements",
+                "OWN": "Your recipes",
+                "MEAL": "AI logging",
+                "WEEK": "AI weekly review",
+                "RECIPE": "AI recipe import"
+            },
+            "MEAL": {
+                "TAB": "Meal",
+                "TITLE": "Egg with avocado and tomatoes",
+                "DESCRIPTION": "The photo shows one egg, half an avocado and three cherry tomatoes. This breakfast contains about 210 kcal.",
+                "HINT": "You can adjust the foods and portions before logging."
+            },
+            "WEEK": {
+                "TAB": "Week",
+                "TITLE": "Three dinners after 8 pm",
+                "DESCRIPTION": "You had over six hours between lunch and dinner on Monday, Wednesday and Thursday. You logged a snack at 5 pm on Wednesday.",
+                "HINT": "If you expect a late dinner, try packing yogurt and an apple as you did on Wednesday."
+            },
+            "RECIPE": {
+                "TAB": "Recipe",
+                "TITLE": "Avocado and egg toast",
+                "DESCRIPTION": "For one serving, use a slice of bread, half an avocado and an egg.",
+                "HINT": "Toast the bread, mash the avocado and spread it on top. Add the sliced boiled egg."
+            }
         }
     },
     "LESSONS": {

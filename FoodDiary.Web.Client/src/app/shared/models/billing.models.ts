@@ -3,6 +3,10 @@ export type BillingProvider = string;
 
 export type BillingOverview = {
     isPremium: boolean;
+    accessState?: string | null;
+    checkoutBlockReason?: string | null;
+    pendingCheckoutUntilUtc?: string | null;
+    paddleTransactionId?: string | null;
     subscriptionStatus: string | null;
     plan: BillingPlan | null;
     subscriptionProvider: string | null;

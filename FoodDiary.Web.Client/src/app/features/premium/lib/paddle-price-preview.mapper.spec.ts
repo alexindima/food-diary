@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
-import { mapPaddlePlanPrices } from './paddle-price-preview.mapper';
+import { comparePremiumPlanPrices, mapPaddlePlanPrices } from './paddle-price-preview.mapper';
 
 const PRICE_IDS = { monthly: 'pri_month', yearly: 'pri_year' };
 
@@ -39,6 +39,65 @@ describe('mapPaddlePlanPrices', () => {
             expect(() => mapPaddlePlanPrices(response, PRICE_IDS)).toThrow();
         },
     );
+});
+
+describe('comparePremiumPlanPrices', () => {
+    it('uses localized minor units and tax-inclusive totals without parsing the formatted text', () => {
+        const response = createPreview();
+        Object.assign(requiredItem(response.data.details.lineItems, 0), { totals: { total: '7990', discount: '0' }, quantity: 1 });
+        Object.assign(requiredItem(response.data.details.lineItems, 1), { totals: { total: '949', discount: '0' }, quantity: 1 });
+        const prices = mapPaddlePlanPrices(response, PRICE_IDS);
+        expect(comparePremiumPlanPrices(prices, 'en-US')).toEqual({
+            annualSavings: '€33.98',
+            percentage: 30,
+            monthlyEquivalent: '€6.66',
+        });
+        expect(comparePremiumPlanPrices(prices, 'ru')?.monthlyEquivalent).toContain('6,66');
+    });
+
+    it('omits trailing decimals for whole amounts and keeps fractional monthly equivalents', () => {
+        const prices = {
+            monthly: { currencyCode: 'RUB', formattedTotal: '349 ₽', totalMinor: 34_900 },
+            yearly: { currencyCode: 'RUB', formattedTotal: '2 990 ₽', totalMinor: 299_000 },
+        };
+        expect(comparePremiumPlanPrices(prices, 'ru')).toEqual({
+            annualSavings: '1\u00A0198\u00A0₽',
+            percentage: 29,
+            monthlyEquivalent: '249,17\u00A0₽',
+        });
+    });
+
+    it('handles zero decimal currencies and suppresses savings when annual billing is not cheaper', () => {
+        const prices = {
+            monthly: { currencyCode: 'JPY', formattedTotal: '¥500', totalMinor: 500 },
+            yearly: { currencyCode: 'JPY', formattedTotal: '¥7,000', totalMinor: 7000 },
+        };
+        expect(comparePremiumPlanPrices(prices, 'en-US')).toEqual({
+            annualSavings: null,
+            percentage: null,
+            monthlyEquivalent: '¥583',
+        });
+        expect(comparePremiumPlanPrices({ ...prices, monthly: { ...prices.monthly, currencyCode: 'EUR' } }, 'en')).toBeNull();
+    });
+
+    it.each(['', '-100', '0', '8.50', '€949', '9007199254740995'])('skips an untrusted raw total %s', total => {
+        const response = createPreview();
+        Object.assign(requiredItem(response.data.details.lineItems, 1), { totals: { total } });
+        const prices = mapPaddlePlanPrices(response, PRICE_IDS);
+        expect(prices.monthly.totalMinor).toBeUndefined();
+        expect(prices.monthly.formattedTotal).toBe('€9.49');
+    });
+
+    it('does not extrapolate an introductory discount or trial over 12 months', () => {
+        const response = createPreview();
+        Object.assign(requiredItem(response.data.details.lineItems, 0), { totals: { total: '7990', discount: '250' } });
+        const monthly = requiredItem(response.data.details.lineItems, 1);
+        Object.assign(monthly, { totals: { total: '949' } });
+        Object.assign(monthly.price, { trialPeriod: { interval: 'day', frequency: 3 } });
+        const prices = mapPaddlePlanPrices(response, PRICE_IDS);
+        expect(prices.monthly.totalMinor).toBeUndefined();
+        expect(prices.yearly.totalMinor).toBeUndefined();
+    });
 });
 
 function createPreview(): {

@@ -12,4 +12,6 @@ public sealed record BillingSubscriptionOverviewReadModel(
     bool CancelAtPeriodEnd,
     DateTime? NextBillingAttemptUtc,
     string? ExternalSubscriptionId = null,
-    bool HasPremiumPaymentHistory = false);
+    bool HasPremiumPaymentHistory = false,
+    DateTime? CheckoutChangedUtc = null,
+    string? PendingPaddleTransactionId = null);

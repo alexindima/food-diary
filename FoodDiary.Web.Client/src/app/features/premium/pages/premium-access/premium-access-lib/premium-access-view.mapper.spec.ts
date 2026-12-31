@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { BillingOverview } from '../../../../../shared/models/billing.models';
+import { hasConfirmedPayment, premiumPeriodEnd } from './premium-access-policy';
 import {
     buildPremiumOverviewBadges,
     buildPremiumOverviewCardViewModel,
@@ -187,5 +188,99 @@ describe('premium account entitlement', () => {
         expect(result.hintKey).toBe('PREMIUM_PAGE.OVERVIEW.ACCESS_HINT');
         expect(result.showStartTrial).toBe(false);
         expect(result.showManageBilling).toBe(false);
+    });
+});
+
+describe('Premium lifecycle with old and current API snapshots', () => {
+    const dates = { periodStart: null, periodEnd: 'Jun 1, 2026', nextBillingAttempt: 'Jun 1, 2026' };
+
+    it('prioritizes the paid agreement when a trial overlaps an active subscription', () => {
+        const paid = { ...overview, premiumTrialActive: true, premiumTrialEndUtc: '2026-05-05T00:00:00Z' };
+        const vm = buildPremiumOverviewCardViewModel(paid, true, false, dates);
+        expect(vm.state).toBe('paid');
+        expect(vm.badges.statusLabelKey).toBe('PREMIUM_PAGE.STATUS.ACTIVE');
+        expect(vm.copyState.periodLabelKey).toBe('PREMIUM_PAGE.OVERVIEW.RENEWS_ON');
+        expect(vm.details.map(item => item.value)).toContain('PREMIUM_PAGE.OVERVIEW.RENEWAL_ON');
+        expect(vm.details.map(item => item.value)).toContain(dates.nextBillingAttempt);
+        expect(premiumPeriodEnd(paid)).toBe(overview.currentPeriodEndUtc);
+    });
+
+    it('shows the end of the free trial without inventing a renewal or repeating the trial offer', () => {
+        const ended = {
+            ...overview,
+            subscriptionProvider: null,
+            subscriptionStatus: null,
+            currentPeriodEndUtc: null,
+            isPremium: false,
+            plan: null,
+            premiumTrialUsed: true,
+            premiumTrialEndUtc: '2026-06-01T00:00:00Z',
+            manageBillingAvailable: false,
+        };
+        const vm = buildPremiumOverviewCardViewModel(ended, false, true, dates);
+        expect(vm).toMatchObject({ state: 'expired', expiredTrial: true, subscriptionEnded: true, showStartTrial: false, details: [] });
+        expect(premiumPeriodEnd(ended)).toBe(ended.premiumTrialEndUtc);
+    });
+
+    it('preserves a paused subscription and its available management action', () => {
+        const paused = { ...overview, subscriptionStatus: 'paused', isPremium: false };
+        const vm = buildPremiumOverviewCardViewModel(paused, false, false, dates);
+        expect(vm).toMatchObject({ state: 'paused', isFreePlan: false, showManageBilling: true, checkoutBlockReason: 'paused' });
+        expect(vm.badges.statusLabelKey).toBe('PREMIUM_PAGE.STATUS.PAUSED');
+    });
+
+    it.each([
+        { subscriptionStatus: 'past_due', accessState: 'paid' },
+        { subscriptionStatus: 'active', accessState: 'trial' },
+        { subscriptionStatus: 'trialing', accessState: 'trial' },
+        { subscriptionStatus: 'active', accessState: 'manual' },
+        { subscriptionStatus: 'active', accessState: 'paid', checkoutBlockReason: 'payment_pending' },
+    ])('does not mistake access for a confirmed payment with %j', state => {
+        expect(hasConfirmedPayment({ ...overview, ...state })).toBe(false);
+    });
+});
+
+describe('Premium trial and subscription history', () => {
+    const dates = { periodStart: 'May 1, 2026', periodEnd: 'Jun 1, 2026', nextBillingAttempt: 'Jun 1, 2026' };
+    const afterTrial = {
+        ...overview,
+        premiumTrialUsed: true,
+        premiumTrialEndUtc: '2026-01-01T00:00:00Z',
+        premiumTrialActive: false,
+    };
+
+    it.each([
+        { subscriptionStatus: 'pending_checkout', currentPeriodEndUtc: overview.currentPeriodEndUtc },
+        { subscriptionStatus: 'pending_checkout', currentPeriodEndUtc: null },
+        { subscriptionStatus: null, currentPeriodEndUtc: null },
+    ])('does not mistake an expired agreement for an earlier local trial with %j', history => {
+        const expired = { ...afterTrial, ...history, accessState: 'expired', isPremium: false };
+        const vm = buildPremiumOverviewCardViewModel(expired, false, true, dates);
+        expect(vm).toMatchObject({ state: 'expired', expiredTrial: false, subscriptionEnded: true });
+        expect(vm.badges.statusLabelKey).toBe('PREMIUM_PAGE.STATUS.EXPIRED');
+        expect(premiumPeriodEnd(expired)).toBe(history.currentPeriodEndUtc);
+    });
+
+    it('uses the provider period for a provider trial after a local trial', () => {
+        const trial = { ...afterTrial, subscriptionStatus: 'trialing', accessState: 'trial', checkoutBlockReason: 'active' };
+        const vm = buildPremiumOverviewCardViewModel(trial, true, true, dates);
+        expect(vm.state).toBe('trial');
+        expect(vm.expiredTrial).toBe(false);
+        expect(vm.badges.statusLabelKey).toBe('PREMIUM_PAGE.STATUS.TRIALING');
+        expect(premiumPeriodEnd(trial)).toBe(overview.currentPeriodEndUtc);
+        expect(hasConfirmedPayment(trial)).toBe(false);
+    });
+
+    it.each(['free', 'expired', 'trial'])('limits a pending order to its actual plan and provider during %s access', accessState => {
+        const account = {
+            ...afterTrial,
+            accessState,
+            isPremium: accessState === 'trial',
+            subscriptionStatus: 'pending_checkout',
+            checkoutBlockReason: 'checkout_pending',
+            plan: 'monthly' as const,
+        };
+        const vm = buildPremiumOverviewCardViewModel(account, account.isPremium, true, dates);
+        expect(vm.details.map(item => item.value)).toEqual(['PREMIUM_PAGE.PLANS.MONTHLY.TITLE', 'Paddle']);
     });
 });

@@ -14,6 +14,7 @@ import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import { getRecordProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { BillingOverview } from '../../../../shared/models/billing.models';
 import { PremiumCancelDialogComponent, type PremiumCancelDialogData } from '../../dialogs/cancel-subscription/premium-cancel-dialog';
+import { PremiumManageDialogComponent, type PremiumManageDialogData } from '../../dialogs/manage/premium-manage-dialog';
 import { PremiumBillingFacade } from '../../lib/premium-billing.facade';
 import type { CancellationFeedback, CancellationId } from '../../models/cancellation.models';
 
@@ -34,17 +35,30 @@ export class PremiumCancellationActionsComponent {
     private readonly destroyRef = inject(DestroyRef);
 
     public readonly overview = input.required<BillingOverview | null>();
+    public readonly management = input(false);
     public readonly overviewChanged = output<BillingOverview>();
     protected readonly loading = signal(false);
 
-    protected async cancelAsync(): Promise<void> {
+    private cancellableAgreement(): { overview: BillingOverview; version: string } | null {
         const overview = this.overview();
         const version = overview?.agreementVersion;
         if (typeof version !== 'string' || this.loading() || overview?.cancellationAvailable !== true) {
+            return null;
+        }
+        return { overview, version };
+    }
+
+    protected async cancelAsync(): Promise<void> {
+        const agreement = this.cancellableAgreement();
+        if (agreement === null) {
             return;
         }
+        const { overview, version } = agreement;
         this.loading.set(true);
         try {
+            if (this.management() && !(await this.confirmManagementAsync(overview))) {
+                return;
+            }
             const feedback = await firstValueFrom(this.openCancellationDialog());
             if (feedback === undefined) {
                 return;
@@ -67,6 +81,19 @@ export class PremiumCancellationActionsComponent {
         } finally {
             this.loading.set(false);
         }
+    }
+
+    private async confirmManagementAsync(overview: BillingOverview): Promise<boolean> {
+        const manage = this.dialog.open<PremiumManageDialogComponent, PremiumManageDialogData, boolean>(PremiumManageDialogComponent, {
+            preset: 'detail',
+            size: 'sm',
+            data: { renewalEnabled: overview.renewalEnabled, immediate: this.isImmediateCancellation() },
+        });
+        const unregister = this.destroyRef.onDestroy(() => {
+            manage.close();
+        });
+        const proceed = await firstValueFrom(manage.afterClosed().pipe(finalize(unregister)));
+        return proceed === true && !this.destroyRef.destroyed && this.overview()?.agreementVersion === overview.agreementVersion;
     }
 
     private async refreshOnConflictAsync(error: unknown): Promise<void> {

@@ -48,7 +48,9 @@ describe('Subscription overview actions', () => {
         const fixture = await renderOverviewAsync({ ...activeOverview, manageBillingAvailable: false, renewalEnabled: false });
 
         expect(host(fixture).textContent).toContain('PREMIUM_PAGE.OVERVIEW.SUPPORT_MANAGED');
-        expect(host(fixture).textContent).toContain('PREMIUM_PAGE.OVERVIEW.RENEWAL_NONE');
+        expect(fixture.componentInstance.viewModel().details).toContainEqual(
+            expect.objectContaining({ value: 'PREMIUM_PAGE.OVERVIEW.RENEWAL_NONE' }),
+        );
     });
 
     it('does not expose stale actions while the overview is reloading', async () => {
@@ -57,7 +59,8 @@ describe('Subscription overview actions', () => {
         fixture.detectChanges();
 
         expect(host(fixture).querySelector('button')).toBeNull();
-        expect(host(fixture).textContent).toContain('PREMIUM_PAGE.STATUS_LOADING');
+        const placeholderCount = 4;
+        expect(host(fixture).querySelectorAll('fd-skeleton')).toHaveLength(placeholderCount);
     });
 });
 
@@ -77,6 +80,7 @@ describe('Subscription renewal details', () => {
     it('describes a card-free trial without automatic charges or a support cancellation request', async () => {
         const fixture = await renderOverviewAsync({
             ...activeOverview,
+            subscriptionStatus: null,
             premiumTrialActive: true,
             subscriptionProvider: null,
             manageBillingAvailable: false,
@@ -84,7 +88,7 @@ describe('Subscription renewal details', () => {
         });
         const text = host(fixture).textContent;
 
-        expect(text).toContain('PREMIUM_PAGE.OVERVIEW.RENEWAL_TRIAL');
+        expect(text).toContain('PREMIUM_PAGE.HERO.TRIAL_HINT');
         expect(text).toContain('PREMIUM_PAGE.OVERVIEW.TRIAL_ENDS_ON');
         expect(text).toContain('PREMIUM_PAGE.STATUS.TRIALING');
         expect(text).not.toContain('PREMIUM_PAGE.OVERVIEW.SUPPORT_MANAGED');
@@ -98,10 +102,10 @@ describe('Subscription renewal details', () => {
             cancelAtPeriodEnd: true,
             renewalEnabled: false,
         });
-        const badge = host(fixture).querySelector('.fd-ui-pill');
+        const badge = host(fixture).querySelector('.tag');
 
         expect(badge?.textContent).toContain('PREMIUM_PAGE.STATUS.ACCESS_ACTIVE');
-        expect(badge?.classList.contains('fd-ui-pill--success')).toBe(true);
+        expect(badge?.classList.contains('active')).toBe(true);
         expect(host(fixture).querySelector('.premium-access-page__renewal-note')?.textContent).toContain(
             'PREMIUM_PAGE.BANNERS.CANCEL_AT_PERIOD_END_MESSAGE',
         );
@@ -123,10 +127,11 @@ describe('Subscription renewal details', () => {
 
         const resumeButton = host(fixture).querySelector<HTMLButtonElement>('fd-ui-button[hidden] button');
         expect(host(fixture).textContent).toContain('PREMIUM_PAGE.OVERVIEW.SUBSCRIPTION_ENDED');
-        expect(host(fixture).querySelector('.fd-ui-pill')?.textContent).toContain('PREMIUM_PAGE.STATUS.EXPIRED');
+        expect(host(fixture).querySelector('.tag')?.textContent).toContain('PREMIUM_PAGE.STATUS.EXPIRED');
         expect(host(fixture).textContent).not.toContain('PREMIUM_PAGE.OVERVIEW.ACCESS_UNTIL');
         expect(host(fixture).querySelector('.premium-access-page__renewal-note')).toBeNull();
-        expect(host(fixture).querySelector('.fd-ui-pill--success')).toBeNull();
+        expect(host(fixture).querySelector('.tag.active')).toBeNull();
+        expect(resumeButton).toBeInstanceOf(HTMLButtonElement);
         expect(resumeButton?.textContent).toContain('PREMIUM_PAGE.OVERVIEW.RESUME_ACTION');
 
         const resume = vi.fn();

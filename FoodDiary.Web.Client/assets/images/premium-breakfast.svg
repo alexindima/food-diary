@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 145"><defs><symbol id="fd-pc-spark" viewBox="0 0 24 24"><path fill="currentColor" d="m12 0 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></symbol>
+</defs>
+  <ellipse cx="82" cy="129" rx="60" ry="8" fill="#1846af" opacity=".11"/>
+  <circle cx="80" cy="73" r="61" fill="#aac7fe"/><circle cx="80" cy="69" r="61" fill="#fff"/><circle cx="80" cy="69" r="52" fill="#e7f0ff"/>
+  <path d="M77 25q14-13 23 5 24-3 21 17 21 11 0 30L86 68Z" fill="#0ab28b"/>
+  <path d="m88 58 22-22m-9 9 13 1m-22 9-2-16" stroke="#7ae0a9" stroke-width="3" fill="none"/>
+  <path d="M37 88q10-21 30-16l29 9q7 4-10 32-35 7-49-25" fill="#84c343"/>
+  <path d="M41 87q27-18 52 4M48 99q18-12 40 4" stroke="#d9f484" stroke-width="4" fill="none"/>
+  <path d="M40 39q11-20 35-10 22 8 12 30-3 12-19 13-28 14-35-5-6-11 7-28" fill="#fffcdf" stroke="#f6db94" stroke-width="2"/>
+  <circle cx="60" cy="49" r="16" fill="#ffba29"/><path d="M51 47q2-7 9-7" stroke="#ffe292" stroke-linecap="round" stroke-width="4" fill="none"/>
+  <g fill="#fe6a4b"><circle cx="107" cy="85" r="12"/><circle cx="119" cy="67" r="10"/><circle cx="97" cy="104" r="9"/></g>
+  <path d="m105 76 3 7 5-3-3 6 4 4-7-2-5 4 2-7-5-4 6 1" fill="#07866d"/>
+  <use href="#fd-pc-spark" x="126" y="15" width="23" height="23" color="#ffb22d"/><use href="#fd-pc-spark" x="6" y="88" width="20" height="20" color="#5481ff"/>
+</svg>

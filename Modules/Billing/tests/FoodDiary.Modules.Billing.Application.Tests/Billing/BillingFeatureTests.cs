@@ -45,8 +45,12 @@ public partial class BillingFeatureTests {
         new(
             billingUserContextService,
             billingSubscriptionRepository,
-            billingPublicConfigProvider,
+            CreateCheckoutAvailability(billingPublicConfigProvider),
             dateTimeProvider);
+
+    private static BillingCheckoutAvailability CreateCheckoutAvailability(IBillingPublicConfigProvider config) =>
+        new(config, Substitute.For<IBillingWebhookEventReadRepository>(), Substitute.For<IStarsRefundRecoveryReadRepository>(),
+            Substitute.For<IBillingSettlementReadRepository>());
 
     [Fact]
     public async Task BillingWebhookContextResolver_WithoutSubscriptionOrUserId_ReturnsValidationFailure() {
@@ -464,7 +468,7 @@ public partial class BillingFeatureTests {
                     subscription.CurrentPeriodEndUtc,
                     subscription.CancelAtPeriodEnd,
                     subscription.NextBillingAttemptUtc,
-                    subscription.ExternalSubscriptionId));
+                    subscription.ExternalSubscriptionId, CheckoutChangedUtc: subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc));
         }
 
         public Task<BillingSubscription?> GetByExternalCustomerIdAsync(

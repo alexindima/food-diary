@@ -12,6 +12,12 @@ export type PremiumOverviewCopyState = {
 };
 
 export type PremiumOverviewCardViewModel = {
+    state: PremiumAccessState;
+    expiredTrial: boolean;
+    trialDaysLeft: number | null;
+    checkoutBlockReason: string | null;
+    pendingCheckoutUntilLabel: string | null;
+    canResumeCheckout: boolean;
     titleKey: string;
     accessActive: boolean;
     isFreePlan: boolean;
@@ -38,7 +44,11 @@ export type PremiumSubscriptionDates = {
     periodEnd: string | null;
     periodStart: string | null;
     nextBillingAttempt: string | null;
+    pendingCheckoutUntil?: string | null;
+    trialDaysLeft?: number | null;
 };
+
+export type PremiumAccessState = 'free' | 'trial' | 'paid' | 'manual' | 'expired' | 'paused';
 
 export type PremiumPlanCardViewModel = {
     plan: BillingPlan;

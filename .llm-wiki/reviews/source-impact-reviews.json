@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "0df54c6cad2b8a97c753fcab924ff40361fbd03c573aff75d8c14476d3eb6001",
-          "reviewReason": "Verified both generated email-code SDK requests include optional existingAccountOnly. AuthService omits it for general web sign-in and sends it on recovery and Telegram linking. The SDK ownership, generation commands, provider flow and public route map described by this page are unchanged."
+          "sha256": "e4c422fcfa2860105f91d3b400f54066c4223c9f870c4f451ea94906bdc1bf0e",
+          "reviewReason": "The user OpenAPI export and Angular billing model reflect access and checkout state. SDK generation, ownership and consumption remain unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Verified both generated email-code SDK requests include optional existingAccountOnly. AuthService omits it for general web sign-in and sends it on recovery and Telegram linking. The SDK ownership, generation commands, provider flow and public route map described by this page are unchanged.",
+      "reason": "The user OpenAPI export and Angular billing model reflect access and checkout state. SDK generation, ownership and consumption remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "c7113cf01f7eec6e882e9bd3cb4654ced490aa4d",
-      "reviewedAtUtc": "2026-12-31T10:24:16.9669555Z"
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:43.3210049Z"
     },
     {
       "pageId": "module.mail-services",
@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "dd463906ef9eb38b88833168770a9afb9accf8fb37412687c13afe890914f515",
-          "reviewReason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed."
+          "sha256": "525f838a7dba610a5e56227d2fef71bc2455ca4e21b006063230f5b17cdcb7ec",
+          "reviewReason": "Reviewed the new Premium components and checkout availability service and their consumers. The generated symbol and component counts change within existing application and presentation layers."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed.",
+      "reason": "Reviewed the new Premium components and checkout availability service and their consumers. The generated symbol and component counts change within existing application and presentation layers.",
       "baseRef": "HEAD",
-      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
-      "reviewedAtUtc": "2026-12-31T12:18:25.6126487Z"
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:51.4596236Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "c9b9ece1e1a1ea4107ee2663ab6345a3e6e7e03b463814d1218900936c1004ad",
-          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
+          "sha256": "2309b9d8f607df680f255143d7d5873a2d76d165ef6f9eba6208a33abe4343e2",
+          "reviewReason": "Reviewed the Billing overview projections, availability service, checkout and trial consumers. The refreshed contract index follows the existing query, command and HTTP boundaries."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a883c4b0b5afac016f1cd9fc10e81c7fb848b8933545bdbf010a1bf153d84174",
-          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
+          "sha256": "8800c7e73995065275e8490a222854175fd1919b00965fb7e938591d6ded78ce",
+          "reviewReason": "Reviewed the Billing overview projections, availability service, checkout and trial consumers. The refreshed contract index follows the existing query, command and HTTP boundaries."
         }
       ],
-      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
-      "reviewedAtUtc": "2026-12-31T00:38:44.7611919Z"
+      "reason": "Reviewed the Billing overview projections, availability service, checkout and trial consumers. The refreshed contract index follows the existing query, command and HTTP boundaries.",
+      "baseRef": "HEAD",
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:45.5343472Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "14536e3863d5a73ec00ac4ee6e1671cded09bb4ad1518c3d79b792182417e140",
-          "reviewReason": "The weekly analysis confirmation now has local spacing styles and the existing segmented toggle keeps its three options inline. The public Angular inputs and outputs and the indexing rules still match the documented contract."
+          "sha256": "89f16907d95d9988d15831b1d4d5f7e5e1c26dea0b9f668a3f1925fb96021ab1",
+          "reviewReason": "Reviewed the Premium overview, plans, examples and support bindings. Their updated Angular component contracts remain under the existing Premium route and feature."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The weekly analysis confirmation now has local spacing styles and the existing segmented toggle keeps its three options inline. The public Angular inputs and outputs and the indexing rules still match the documented contract.",
+      "reason": "Reviewed the Premium overview, plans, examples and support bindings. Their updated Angular component contracts remain under the existing Premium route and feature.",
       "baseRef": "HEAD",
-      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
-      "reviewedAtUtc": "2026-12-31T12:17:47.5330164Z"
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:46.1495329Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -405,15 +405,20 @@
       "pageSha256": "1a2f8d0bc9769bfa773c52687d9483e34347428eaa3c8e5b2cfc45dc342c66a4",
       "sources": [
         {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "8800c7e73995065275e8490a222854175fd1919b00965fb7e938591d6ded78ce",
+          "reviewReason": "The new billing projections, policy tests and Premium templates change file and complexity measurements. The quality index interpretation and verification commands still apply."
+        },
+        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "7075bf8500f77bd7278d7809d54350a5b925be0fffa145cf1cedde85077629d4",
-          "reviewReason": "The report confirmation stylesheet and nonbreaking title year suffix add one line each to two components. The recorded structural scores reflect the new line counts. Decision counts and the documented scoring method are unchanged."
+          "sha256": "a0b60b20e8a1d0640b7f665c3d3924ddda404f4650abd8e485d8ee7698a5b1e9",
+          "reviewReason": "The new billing projections, policy tests and Premium templates change file and complexity measurements. The quality index interpretation and verification commands still apply."
         }
       ],
-      "reason": "The report confirmation stylesheet and nonbreaking title year suffix add one line each to two components. The recorded structural scores reflect the new line counts. Decision counts and the documented scoring method are unchanged.",
+      "reason": "The new billing projections, policy tests and Premium templates change file and complexity measurements. The quality index interpretation and verification commands still apply.",
       "baseRef": "HEAD",
-      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
-      "reviewedAtUtc": "2026-12-31T12:17:48.7536005Z"
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:46.8108708Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -468,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4486cff01bacee2c098b49715d8380383075d4d4ae86a79a5f40015a0e425675",
-          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
+          "sha256": "4380183fc1b89c972b6d9d4b2fcd4f3c1bf0bed827223328be9afa6f4d8dde40",
+          "reviewReason": "The billing availability service changes the registered source set in the current API host. There is no additional worker, deployment or network dependency."
         },
         {
           "path": "docker-compose.yml",
@@ -492,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
-      "reviewedAtUtc": "2026-12-31T00:38:46.6984804Z"
+      "reason": "The billing availability service changes the registered source set in the current API host. There is no additional worker, deployment or network dependency.",
+      "baseRef": "HEAD",
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:51.9418628Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -504,8 +509,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "5547732ba492f1334d1787a1ea541c970498cdfbc0647e65aa94a37b98629115",
-          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
+          "sha256": "b2c8163f58e0a8cdca6073762a0614f8074cb9ebb006376c2e0c648bba4df2a2",
+          "reviewReason": "Reviewed the pending checkout deadline and Paddle transaction identifier in the authenticated billing overview. Existing identification and privacy review criteria apply to these provider fields."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -513,10 +518,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:22.9623847Z"
+      "reason": "Reviewed the pending checkout deadline and Paddle transaction identifier in the authenticated billing overview. Existing identification and privacy review criteria apply to these provider fields.",
+      "baseRef": "HEAD",
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:52.4597287Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -612,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "944df6783f6033ca65debde8d5677ab52b291145d4803394a0bc8d71f0dffd88",
-          "reviewReason": "Compared the updated full OpenAPI snapshot, user SDK and API governance notes. Both request schemas add optional existingAccountOnly. Authentication still uses the same routes, public responses and separate explicit linking. Rate limits reserve delivery before new mail and the compatibility workflow continues to cover these behavioral restrictions."
+          "sha256": "810b7866c176dc7c80af7d5c70b9e5de8c4f8c0eb1abd0d6aa4dfef294a381e8",
+          "reviewReason": "Reviewed the four additive billing overview fields against the user SDK and full contract snapshots. No route, request or existing property is removed."
         }
       ],
-      "reason": "Compared the updated full OpenAPI snapshot, user SDK and API governance notes. Both request schemas add optional existingAccountOnly. Authentication still uses the same routes, public responses and separate explicit linking. Rate limits reserve delivery before new mail and the compatibility workflow continues to cover these behavioral restrictions.",
+      "reason": "Reviewed the four additive billing overview fields against the user SDK and full contract snapshots. No route, request or existing property is removed.",
       "baseRef": "HEAD",
-      "gitHead": "c7113cf01f7eec6e882e9bd3cb4654ced490aa4d",
-      "reviewedAtUtc": "2026-12-31T10:24:18.8438282Z"
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:44.0747755Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -628,8 +633,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "dd463906ef9eb38b88833168770a9afb9accf8fb37412687c13afe890914f515",
-          "reviewReason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed."
+          "sha256": "525f838a7dba610a5e56227d2fef71bc2455ca4e21b006063230f5b17cdcb7ec",
+          "reviewReason": "Premium components and the Billing availability service use existing feature ownership and dependency direction. No architecture exception or new project is required."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -642,10 +647,10 @@
           "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "The weekly analysis removal component now references its own SCSS file. The architecture index retains the same component and consumer. No project boundary, dependency rule or removal candidate changed.",
+      "reason": "Premium components and the Billing availability service use existing feature ownership and dependency direction. No architecture exception or new project is required.",
       "baseRef": "HEAD",
-      "gitHead": "abc762cf5ff322be5533a332ca849b799c0495d9",
-      "reviewedAtUtc": "2026-12-31T12:18:26.4342083Z"
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:51.7301671Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1519,8 +1524,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "5547732ba492f1334d1787a1ea541c970498cdfbc0647e65aa94a37b98629115",
-          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
+          "sha256": "b2c8163f58e0a8cdca6073762a0614f8074cb9ebb006376c2e0c648bba4df2a2",
+          "reviewReason": "The checkout continuation reads the current user billing projection through the authenticated API. No new analytics, external data destination or persistence table is introduced."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1543,10 +1548,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:26.3701918Z"
+      "reason": "The checkout continuation reads the current user billing projection through the authenticated API. No new analytics, external data destination or persistence table is introduced.",
+      "baseRef": "HEAD",
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:52.8127373Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1752,8 +1757,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4486cff01bacee2c098b49715d8380383075d4d4ae86a79a5f40015a0e425675",
-          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
+          "sha256": "4380183fc1b89c972b6d9d4b2fcd4f3c1bf0bed827223328be9afa6f4d8dde40",
+          "reviewReason": "Billing overview and checkout changes run through existing API endpoints, Angular and configured providers. The same host and operational checks apply."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1766,10 +1771,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
-      "reviewedAtUtc": "2026-12-31T00:38:47.7194591Z"
+      "reason": "Billing overview and checkout changes run through existing API endpoints, Angular and configured providers. The same host and operational checks apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:52.247052Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2050,8 +2055,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "5547732ba492f1334d1787a1ea541c970498cdfbc0647e65aa94a37b98629115",
-          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
+          "sha256": "b2c8163f58e0a8cdca6073762a0614f8074cb9ebb006376c2e0c648bba4df2a2",
+          "reviewReason": "The Billing overview adds provider checkout metadata and updates generated API projections. The existing contract, privacy and frontend verification categories cover this change."
         },
         {
           "path": "AGENTS.md",
@@ -2059,10 +2064,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:25.4535382Z"
+      "reason": "The Billing overview adds provider checkout metadata and updates generated API projections. The existing contract, privacy and frontend verification categories cover this change.",
+      "baseRef": "HEAD",
+      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
+      "reviewedAtUtc": "2026-12-31T12:22:53.0202409Z"
     },
     {
       "pageId": "workflow.evals",

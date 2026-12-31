@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
@@ -13,7 +14,8 @@ describe('PremiumPlansCardComponent', () => {
         const host = fixture.nativeElement as HTMLElement;
 
         expect(component['showProviderChoices']()).toBe(true);
-        expect(host.textContent).toContain('PREMIUM_PAGE.PLANS.PAY_WITH');
+        expect(host.querySelector('fd-ui-select')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelectorAll('[data-testid="premium-checkout"] button')).toHaveLength(1);
     });
 
     it('disables checkout actions while any plan card is loading', () => {
@@ -25,22 +27,24 @@ describe('PremiumPlansCardComponent', () => {
         expect(component['checkoutDisabled']()).toBe(true);
     });
 
-    it('shows a real formatted amount, explicit currency and correct recurring period for both plans', () => {
-        const { fixture } = setupComponent([createPlanCard({ plan: 'monthly' }), createPlanCard({ plan: 'yearly' })]);
+    it('shows the currency once with the amount and the recurring period separately', () => {
+        const { fixture } = setupComponent(buildPremiumPlanCards(['paddle'], null));
         fixture.componentRef.setInput('prices', {
             monthly: { formattedTotal: '€9.49', currencyCode: 'EUR' },
-            yearly: { formattedTotal: '€79.90', currencyCode: 'EUR' },
+            yearly: { formattedTotal: '79.90', currencyCode: 'EUR' },
         });
         fixture.detectChanges();
         const prices = (fixture.nativeElement as HTMLElement).querySelectorAll('fd-premium-plan-price');
         expect(requiredItem(prices, 0).textContent).toContain('€9.49');
-        expect(requiredItem(prices, 0).textContent).toContain('EUR PREMIUM_PAGE.PLANS.PRICE_MONTHLY_PERIOD');
-        expect(requiredItem(prices, 1).textContent).toContain('€79.90');
-        expect(requiredItem(prices, 1).textContent).toContain('EUR PREMIUM_PAGE.PLANS.PRICE_YEARLY_PERIOD');
+        expect(requiredItem(prices, 0).textContent).not.toContain('EUR');
+        expect(requiredItem(prices, 0).textContent).toContain('PREMIUM_PAGE.PLANS.PRICE_MONTHLY_PERIOD');
+        expect(requiredItem(prices, 1).textContent).toContain('79.90\u00A0EUR');
+        expect(requiredItem(prices, 1).textContent).toContain('PREMIUM_PAGE.PLANS.PRICE_YEARLY_PERIOD');
+        expect((fixture.nativeElement as HTMLElement).querySelector('.price__saving')).toBeNull();
     });
 
     it('announces loading without inventing a price and offers retry when prices are unavailable', () => {
-        const { component, fixture } = setupComponent([createPlanCard()]);
+        const { component, fixture } = setupComponent(buildPremiumPlanCards(['paddle'], null));
         fixture.componentRef.setInput('pricesLoading', true);
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
@@ -68,15 +72,98 @@ describe('PremiumPlansCardComponent', () => {
         const host = fixture.nativeElement as HTMLElement;
         const checkout = vi.fn();
         component.checkout.subscribe(checkout);
-        const button = host.querySelector<HTMLButtonElement>('article button');
+        const button = requireButton(host, '[data-testid="premium-checkout"] button');
 
         expect(host.querySelector('fd-premium-plan-price strong')?.textContent).toBe(String(starsPrice));
-        expect(button?.textContent).toContain('PREMIUM_PAGE.STARS.SUBSCRIBE');
-        expect(button?.textContent).not.toContain(String(starsPrice));
-        button?.click();
+        expect(button.textContent).toContain('PREMIUM_PAGE.STARS.SUBSCRIBE');
+        expect(button.textContent).not.toContain(String(starsPrice));
+        button.click();
         expect(checkout).toHaveBeenCalledWith({ plan: 'monthly', provider: 'TelegramStars' });
     });
 });
+
+const PRICES = {
+    monthly: { formattedTotal: '$8.00', currencyCode: 'USD', totalMinor: 800 },
+    yearly: { formattedTotal: '$80.00', currencyCode: 'USD', totalMinor: 8000 },
+};
+
+describe('Premium checkout selection', () => {
+    it('keeps the first-load skeleton inert and shows a single checkout after loading', () => {
+        const { fixture } = setupComponent([]);
+        fixture.componentRef.setInput('loading', true);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('button')).toBeNull();
+        fixture.componentRef.setInput('cards', buildPremiumPlanCards(['paddle'], null));
+        fixture.componentRef.setInput('loading', false);
+        fixture.detectChanges();
+        expect(host.querySelector('fd-skeleton')).toBeNull();
+        expect(host.querySelectorAll('[data-testid="premium-checkout"] button')).toHaveLength(1);
+    });
+
+    it('compares both prices and starts checkout only for the selected plan', () => {
+        const { component, fixture } = setupComponent(buildPremiumPlanCards(['paddle'], null));
+        const checkout = vi.fn();
+        component.checkout.subscribe(checkout);
+        fixture.componentRef.setInput('prices', PRICES);
+        fixture.componentRef.setInput('renewal', true);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const yearly = requireButton(host, '[data-plan="yearly"] button');
+        const monthly = requireButton(host, '[data-plan="monthly"] button');
+        const submit = requireButton(host, '[data-testid="premium-checkout"] button');
+        expect(yearly.getAttribute('aria-pressed')).toBe('true');
+        expect(yearly.textContent).toContain('−17%');
+        expect(host.textContent).toContain('PREMIUM_PRICING.SAVINGS');
+        expect(submit.textContent).toContain('PREMIUM_PRICING.RESUME_FOR');
+        monthly.click();
+        fixture.detectChanges();
+        expect(checkout).not.toHaveBeenCalled();
+        expect(monthly.getAttribute('aria-pressed')).toBe('true');
+        expect(yearly.getAttribute('aria-pressed')).toBe('false');
+        expect(host.textContent).not.toContain('PREMIUM_PRICING.SAVINGS');
+        submit.click();
+        expect(checkout).toHaveBeenCalledExactlyOnceWith({ plan: 'monthly', provider: 'paddle' });
+    });
+
+    it('isolates Paddle pricing from other providers and never offers a yearly Stars invoice', () => {
+        const { component, fixture } = setupComponent(buildPremiumPlanCards(['Paddle', 'Stripe', 'TelegramStars'], null));
+        const stars = 200;
+        const checkout = vi.fn();
+        component.checkout.subscribe(checkout);
+        fixture.componentRef.setInput('prices', PRICES);
+        fixture.componentRef.setInput('starsPrice', stars);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('$80.00');
+        const selector = fixture.debugElement.query(By.css('fd-ui-select'));
+        selector.triggerEventHandler('optionSelected', { value: 'Stripe' });
+        fixture.detectChanges();
+        expect(host.textContent).not.toContain('$80.00');
+        expect(host.textContent).not.toContain('PREMIUM_PRICING.SAVINGS');
+        requireButton(host, '[data-plan="yearly"] button').click();
+        fixture.detectChanges();
+        selector.triggerEventHandler('optionSelected', { value: 'TelegramStars' });
+        fixture.detectChanges();
+        expect(host.querySelector('[data-plan="yearly"]')).toBeNull();
+        expect(host.textContent).toContain(String(stars));
+        requireButton(host, '[data-testid="premium-checkout"] button').click();
+        expect(checkout).toHaveBeenCalledExactlyOnceWith({ plan: 'monthly', provider: 'TelegramStars' });
+        fixture.componentRef.setInput('cards', buildPremiumPlanCards(['Paddle'], null));
+        fixture.detectChanges();
+        expect(host.querySelector('fd-ui-select')).toBeNull();
+        expect(host.textContent).toContain('$80.00');
+    });
+});
+
+function requireButton(host: HTMLElement, selector: string): HTMLButtonElement {
+    const button = host.querySelector(selector);
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error(`Missing button ${selector}`);
+    }
+    return button;
+}
 
 function setupComponent(cards: PremiumPlanCardViewModel[]): {
     component: PremiumPlansCardComponent;

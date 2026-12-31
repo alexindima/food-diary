@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3699,
-    "symbols": 1196,
+    "typescriptFiles": 3708,
+    "symbols": 1201,
     "routes": 124,
     "features": 48,
-    "specs": 1145,
+    "specs": 1146,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 746,
+      "Component": 751,
       "Directive": 25,
       "Facade": 114,
       "Other": 55,
@@ -1351,11 +1351,16 @@
         "PremiumBillingService",
         "PremiumCancelDialogComponent",
         "PremiumCancellationActionsComponent",
+        "PremiumDetailsCardComponent",
+        "PremiumManageDialogComponent",
         "PremiumOverviewCardComponent",
         "PremiumPlanPriceComponent",
         "PremiumPlanPricingFacade",
         "PremiumPlansCardComponent",
-        "PremiumSupportCardComponent"
+        "PremiumPreviewDialogComponent",
+        "PremiumPricingNoteComponent",
+        "PremiumSupportCardComponent",
+        "PremiumTrialDialogComponent"
       ],
       "routes": [
         ""
@@ -1366,6 +1371,7 @@
         "FoodDiary.Web.Client/src/app/features/premium/lib/paddle-checkout.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/lib/paddle-price-preview.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/lib/premium-plan-pricing.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.spec.ts",
@@ -7167,7 +7173,7 @@
       "role": "Component",
       "selector": "fd-premium-cancellation-actions",
       "path": "FoodDiary.Web.Client/src/app/features/premium/components/cancellation-actions/premium-cancellation-actions.ts",
-      "line": 28
+      "line": 29
     },
     {
       "name": "PremiumCancelDialogComponent",
@@ -7175,6 +7181,27 @@
       "selector": "fd-premium-cancel-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/cancel-subscription/premium-cancel-dialog.ts",
       "line": 30
+    },
+    {
+      "name": "PremiumManageDialogComponent",
+      "role": "Component",
+      "selector": "fd-premium-manage-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/manage/premium-manage-dialog.ts",
+      "line": 20
+    },
+    {
+      "name": "PremiumPreviewDialogComponent",
+      "role": "Component",
+      "selector": "fd-premium-preview-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.ts",
+      "line": 29
+    },
+    {
+      "name": "PremiumTrialDialogComponent",
+      "role": "Component",
+      "selector": "fd-premium-trial-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/trial/premium-trial-dialog.ts",
+      "line": 14
     },
     {
       "name": "PaddleCheckoutService",
@@ -7209,28 +7236,42 @@
       "role": "Component",
       "selector": "fd-premium-benefits-card",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.ts",
-      "line": 13
+      "line": 21
+    },
+    {
+      "name": "PremiumDetailsCardComponent",
+      "role": "Component",
+      "selector": "fd-premium-details-card",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.ts",
+      "line": 18
     },
     {
       "name": "PremiumOverviewCardComponent",
       "role": "Component",
       "selector": "fd-premium-overview-card",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.ts",
-      "line": 18
+      "line": 29
     },
     {
       "name": "PremiumPlanPriceComponent",
       "role": "Component",
       "selector": "fd-premium-plan-price",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.ts",
-      "line": 14
+      "line": 16
     },
     {
       "name": "PremiumPlansCardComponent",
       "role": "Component",
       "selector": "fd-premium-plans-card",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.ts",
-      "line": 18
+      "line": 31
+    },
+    {
+      "name": "PremiumPricingNoteComponent",
+      "role": "Component",
+      "selector": "fd-premium-pricing-note",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.ts",
+      "line": 15
     },
     {
       "name": "PremiumSupportCardComponent",
@@ -7244,7 +7285,7 @@
       "role": "Component",
       "selector": "fd-premium-access-page",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "line": 64
+      "line": 74
     },
     {
       "name": "FavoriteProductService",
@@ -11108,8 +11149,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5990,
-      "russianProperties": 5990,
+      "englishProperties": 6098,
+      "russianProperties": 6098,
       "countsMatch": true
     },
     {

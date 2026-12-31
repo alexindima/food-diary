@@ -26,15 +26,22 @@ public partial class BillingFeatureTests {
         var config = new FakeBillingPublicConfigProvider();
         var clock = new FixedDateTimeProvider(Now);
         GetBillingOverviewQueryHandler overview = CreateBillingOverviewHandler(users, subscriptions, config, clock);
-        var trial = new StartPremiumTrialCommandHandler(users, subscriptions, config, clock);
+        var trial = new StartPremiumTrialCommandHandler(users, subscriptions, CreateCheckoutAvailability(config), clock);
 
         BillingOverviewModel before = ResultAssert.Success(await overview.Handle(new GetBillingOverviewQuery(user.Id.Value), CancellationToken.None));
         Result<BillingOverviewModel> result = await trial.Handle(new StartPremiumTrialCommand(user.Id.Value), CancellationToken.None);
 
         Assert.Equal(eligible, before.CanStartPremiumTrial);
+        Assert.Equal("free", before.AccessState);
+        Assert.Equal(identity is "confirmed" ? null : "email_required", before.CheckoutBlockReason);
         if (eligible) {
-            Assert.True(ResultAssert.Success(result).PremiumTrialActive);
-            Assert.Equal(1, users.UpdateCount);
+            BillingOverviewModel trialOverview = ResultAssert.Success(result);
+            Assert.Multiple(
+                () => Assert.True(trialOverview.PremiumTrialActive),
+                () => Assert.Equal("trial", trialOverview.AccessState),
+                () => Assert.Equal(before.AvailableProviders, trialOverview.AvailableProviders),
+                () => Assert.Equal(before.CheckoutBlockReason, trialOverview.CheckoutBlockReason),
+                () => Assert.Equal(1, users.UpdateCount));
         } else {
             ResultAssert.Failure(result, UserErrors.EmailRequired.Code);
             Assert.Multiple(
@@ -55,7 +62,7 @@ public partial class BillingFeatureTests {
         var config = new FakeBillingPublicConfigProvider();
         var clock = new FixedDateTimeProvider(Now);
         GetBillingOverviewQueryHandler overview = CreateBillingOverviewHandler(users, subscriptions, config, clock);
-        var trial = new StartPremiumTrialCommandHandler(users, subscriptions, config, clock);
+        var trial = new StartPremiumTrialCommandHandler(users, subscriptions, CreateCheckoutAvailability(config), clock);
 
         BillingOverviewModel current = ResultAssert.Success(await overview.Handle(new GetBillingOverviewQuery(user.Id.Value), CancellationToken.None));
         Result<BillingOverviewModel> attempt = await trial.Handle(new StartPremiumTrialCommand(user.Id.Value), CancellationToken.None);

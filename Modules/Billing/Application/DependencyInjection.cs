@@ -15,6 +15,7 @@ public static class DependencyInjection {
             configuration.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         services.AddScoped<BillingAccessService>();
+        services.AddScoped<BillingCheckoutAvailability>();
         services.AddScoped<IUserSubscriptionActivation, BillingSubscriptionActivation>();
         services.AddScoped<IUserPurgeGuard, BillingUserPurgeGuard>();
         services.AddScoped<BillingCancellationRecorder>();

@@ -1,0 +1,31 @@
+<div class="fd-stack fd-gap-xxs fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
+    @if (stars()) {
+        <span>{{ 'PREMIUM_PAGE.STARS.TERMS' | translate }}</span>
+        <div class="fd-row">
+            <fd-ui-button variant="secondary" fill="text" size="sm" (click)="readTerms.emit()">
+                {{ 'PREMIUM_PAGE.STARS.TERMS_LINK' | translate }}
+            </fd-ui-button>
+        </div>
+    } @else {
+        @if (savings(); as amount) {
+            <strong class="savings fd-row fd-gap-xxs">
+                <fd-ui-icon name="check" size="sm" />
+                {{ 'PREMIUM_PRICING.SAVINGS' | translate: { amount } }}
+            </strong>
+        }
+        <span>
+            {{ termsKey() | translate }}
+            <span [hidden]="unavailable()">{{
+                (priced() ? 'PREMIUM_PRICING.PRICE_NOTE' : 'PREMIUM_PRICING.CHECK_TOTAL') | translate
+            }}</span>
+        </span>
+        @if (unavailable()) {
+            <span>{{ 'PREMIUM_PAGE.PLANS.PRICE_UNAVAILABLE' | translate }}</span>
+            <div class="fd-row">
+                <fd-ui-button variant="secondary" fill="text" size="sm" (click)="retryPrices.emit()">
+                    {{ 'PREMIUM_PAGE.PLANS.PRICE_RETRY' | translate }}
+                </fd-ui-button>
+            </div>
+        }
+    }
+</div>

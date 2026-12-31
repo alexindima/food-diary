@@ -1,83 +1,81 @@
-<fd-ui-card class="premium-access-page__card" density="profile">
-    <div class="premium-access-page__section-copy fd-grid fd-gap-card-header">
-        <h2 class="premium-access-page__title fd-ui-section-title">{{ 'PREMIUM_PAGE.PLANS.TITLE' | translate }}</h2>
-        <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm" [hidden]="singlePlan()">
-            {{ 'PREMIUM_PAGE.PLANS.SUBTITLE' | translate }}
-        </p>
-    </div>
-
-    <div class="premium-access-page__plans fd-grid fd-gap-card-content" [class.premium-access-page__plans--single]="singlePlan()">
-        @for (card of pricedCards(); track card.plan) {
-            <article
-                class="premium-access-page__plan fd-grid fd-gap-sm"
-                [class.premium-access-page__plan--featured]="card.isFeatured"
-                [class.premium-access-page__plan--single]="singlePlan()"
-            >
-                <div class="premium-access-page__plan-copy fd-grid fd-gap-card-header">
-                    @if (card.kickerKey) {
-                        <span class="premium-access-page__plan-kicker fd-ui-pill fd-ui-pill--primary fd-ui-overline">
-                            {{ card.kickerKey | translate }}
-                        </span>
-                    }
-                    <h3 class="premium-access-page__plan-title fd-ui-card-title">{{ card.titleKey | translate }}</h3>
-                    <fd-premium-plan-price
-                        [plan]="card.plan"
-                        [price]="prices()[card.plan] ?? null"
-                        [starsPrice]="card.starsPrice"
-                        [loading]="pricesLoading()"
-                        [showProvider]="showProviderChoices()"
-                    />
-                    <p class="premium-access-page__text fd-ui-body" [hidden]="singlePlan()">{{ card.descriptionKey | translate }}</p>
-                </div>
-                @if (showProviderChoices()) {
-                    <div class="premium-access-page__provider-actions fd-grid fd-gap-actions">
-                        @for (provider of card.providerOptions; track provider.provider) {
-                            <fd-ui-button
-                                variant="secondary"
-                                fill="outline"
-                                fullWidth
-                                [loading]="card.isLoading"
-                                [disabled]="checkoutDisabled()"
-                                [disabledReason]="checkoutDisabled() ? (checkoutDisabledReasonKey() | translate) : null"
-                                (click)="checkout.emit({ plan: card.plan, provider: provider.provider })"
-                            >
-                                {{ provider.actionKey | translate: { provider: provider.label } }}
-                            </fd-ui-button>
-                        }
-                    </div>
-                } @else {
-                    <fd-ui-button
-                        fullWidth
-                        [variant]="preferTrial() ? 'secondary' : 'primary'"
-                        [fill]="preferTrial() ? 'outline' : 'solid'"
-                        [loading]="card.isLoading"
-                        [disabled]="checkoutDisabled()"
-                        [disabledReason]="checkoutDisabled() ? (checkoutDisabledReasonKey() | translate) : null"
-                        (click)="checkout.emit({ plan: card.plan, provider: card.providerOptions[0]?.provider })"
-                    >
-                        {{ card.actionKey | translate }}
-                    </fd-ui-button>
-                }
-            </article>
-        }
-    </div>
-    <div class="fd-stack fd-gap-xxs" [hidden]="!hasStarsPlan()">
-        <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm">{{ 'PREMIUM_PAGE.STARS.TERMS' | translate }}</p>
-        <fd-ui-button variant="secondary" fill="text" size="sm" (click)="readTerms.emit()">
-            {{ 'PREMIUM_PAGE.STARS.TERMS_LINK' | translate }}
-        </fd-ui-button>
-    </div>
-    <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm" [hidden]="!hasPrices()">
-        {{ 'PREMIUM_PAGE.PLANS.PRICE_NOTE' | translate }}
-    </p>
-    @if (pricesUnavailable()) {
-        <div class="fd-stack fd-gap-sm">
-            <fd-ui-inline-alert severity="warning" role="alert" [message]="'PREMIUM_PAGE.PLANS.PRICE_UNAVAILABLE' | translate" />
-            <div class="fd-row">
-                <fd-ui-button variant="secondary" fill="outline" (click)="retryPrices.emit()">
-                    {{ 'PREMIUM_PAGE.PLANS.PRICE_RETRY' | translate }}
-                </fd-ui-button>
+<fd-ui-card class="premium-pricing" density="profile">
+    @if (loading()) {
+        <div class="fd-stack fd-gap-card-content" aria-hidden="true">
+            <fd-skeleton width="48%" height="var(--fd-text-section-title-size)" />
+            <div class="fd-stack fd-gap-xs">
+                <fd-skeleton variant="rect" height="var(--plan-row-height)" />
+                <fd-skeleton variant="rect" height="var(--plan-row-height)" />
+            </div>
+            <fd-skeleton width="74%" />
+            <div class="fd-stack fd-gap-xs">
+                <fd-skeleton width="92%" />
+                <fd-skeleton width="87%" />
+                <fd-skeleton width="65%" />
+                <fd-skeleton width="28%" />
             </div>
         </div>
+        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+    } @else {
+        <div class="fd-stack fd-gap-card-content">
+            <h2 class="fd-ui-section-title">{{ heading() | translate }}</h2>
+            @if (showProviderChoices()) {
+                <fd-ui-select
+                    [label]="'PREMIUM_PRICING.PROVIDER' | translate"
+                    [options]="providers()"
+                    [value]="provider() ?? null"
+                    [disabled]="checkoutDisabled()"
+                    (optionSelected)="preferredProvider.set($event.value)"
+                />
+            }
+            @if (stars()) {
+                <fd-premium-plan-price plan="monthly" [stars]="true" [starsPrice]="starsPrice()" />
+            } @else {
+                <div class="fd-stack fd-gap-xs" role="group" [attr.aria-label]="'PREMIUM_PRICING.PERIOD' | translate">
+                    @for (card of availablePlans(); track card.plan) {
+                        <fd-ui-button
+                            class="premium-pricing__option"
+                            fullWidth
+                            stretchContent
+                            fill="outline"
+                            [class.premium-pricing__option--selected]="card.plan === selectedPlan()?.plan"
+                            [attr.data-plan]="card.plan"
+                            [ariaPressed]="card.plan === selectedPlan()?.plan"
+                            [disabled]="checkoutDisabled()"
+                            [disabledReason]="checkoutDisabled() ? (checkoutDisabledReasonKey() | translate) : null"
+                            (click)="preferredPlan.set(card.plan)"
+                        >
+                            <fd-premium-plan-price
+                                [plan]="card.plan"
+                                [price]="preview()[card.plan] ?? null"
+                                [comparison]="comparison()"
+                                [selected]="card.plan === selectedPlan()?.plan"
+                                [loading]="showLoading()"
+                            />
+                        </fd-ui-button>
+                    }
+                </div>
+            }
+            <fd-premium-pricing-note
+                [stars]="stars()"
+                [plan]="selectedPlan()?.plan"
+                [savings]="savings()"
+                [unavailable]="showUnavailable()"
+                [priced]="!!amount()"
+                (readTerms)="readTerms.emit()"
+                (retryPrices)="retryPrices.emit()"
+            />
+        </div>
+        <fd-ui-button
+            data-testid="premium-checkout"
+            class="premium-pricing__checkout"
+            fullWidth
+            [fill]="preferTrial() ? 'outline' : 'solid'"
+            [loading]="processing()"
+            [disabled]="checkoutDisabled()"
+            [disabledReason]="checkoutDisabled() ? (checkoutDisabledReasonKey() | translate) : null"
+            (click)="subscribe()"
+        >
+            {{ checkoutKey() | translate: { amount: amount() } }}
+        </fd-ui-button>
     }
 </fd-ui-card>

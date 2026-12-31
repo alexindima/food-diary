@@ -189,7 +189,7 @@ public partial class BillingFeatureTests {
                 Result.Success(new UserBillingProfileModel(UserId, "synthetic@example.test", IsActive: true, IsDeleted: false, HasPaidPremium: true, PremiumTrialStartedAtUtc: null, PremiumTrialEndsAtUtc: null, IsEmailConfirmed: true)));
             IBillingPublicConfigProvider config = Substitute.For<IBillingPublicConfigProvider>();
             config.GetPublicConfig().Returns(new BillingPublicConfigModel(BillingProviderNames.Paddle, PaddleClientToken: null, [BillingProviderNames.Paddle]));
-            var overview = new GetBillingOverviewQueryHandler(Sender, subscriptions, config, time);
+            GetBillingOverviewQueryHandler overview = CreateBillingOverviewHandler(Sender, subscriptions, config, time);
             Sender.Send(Arg.Any<GetBillingOverviewQuery>(), Arg.Any<CancellationToken>())
                 .Returns(call => overview.Handle(call.Arg<GetBillingOverviewQuery>(), call.Arg<CancellationToken>()));
             Gateway.CancelSubscriptionAsync(Arg.Any<BillingCancellationRequestModel>(), Arg.Any<CancellationToken>()).Returns(Result.Success(Snapshot));

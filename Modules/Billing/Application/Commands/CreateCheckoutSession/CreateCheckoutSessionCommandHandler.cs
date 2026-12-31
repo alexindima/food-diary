@@ -7,6 +7,7 @@ using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Billing.Application.Common;
+using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Mediator;
 using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Domain.Entities;
@@ -52,20 +53,14 @@ public sealed class CreateCheckoutSessionCommandHandler(
         if (stars && user.TelegramUserId is not > 0) {
             return Result.Failure<BillingCheckoutSessionModel>(BillingErrors.TelegramNotLinked);
         }
-        if (!stars && (string.IsNullOrWhiteSpace(user.Email) || !user.IsEmailConfirmed)) {
+        if (!stars && !BillingCheckoutAvailability.HasConfirmedEmail(user)) {
             return Result.Failure<BillingCheckoutSessionModel>(UserErrors.EmailRequired);
         }
         BillingSubscription? existingSubscription = await billingSubscriptionRepository.GetByUserIdAsync(userId, cancellationToken);
         if (await HasUnsettledPaymentAsync(existingSubscription, cancellationToken)) {
             return Result.Failure<BillingCheckoutSessionModel>(BillingErrors.CheckoutAlreadyInProgress);
         }
-        if (existingSubscription is {
-            Provider: BillingProviderNames.TelegramStars, ExternalSubscriptionId: not null,
-            CancelAtPeriodEnd: false, Status: "active" or "past_due",
-        }) {
-            return Result.Failure<BillingCheckoutSessionModel>(BillingErrors.SubscriptionAlreadyActive);
-        }
-        if (user.HasPaidPremium || IsPaidPremiumActive(existingSubscription, dateTimeProvider.GetUtcNow().UtcDateTime)) {
+        if (IsCheckoutBlocked(user, existingSubscription, dateTimeProvider.GetUtcNow().UtcDateTime)) {
             return Result.Failure<BillingCheckoutSessionModel>(BillingErrors.SubscriptionAlreadyActive);
         }
 
@@ -113,7 +108,11 @@ public sealed class CreateCheckoutSessionCommandHandler(
                 return;
             }
             BillingSubscription? current = await billingSubscriptionRepository.GetByUserIdAsync(userId, token);
-            if (currentUser.Value.HasPaidPremium || IsPaidPremiumActive(current, dateTimeProvider.GetUtcNow().UtcDateTime)) {
+            if (!stars && !BillingCheckoutAvailability.HasConfirmedEmail(currentUser.Value)) {
+                result = Result.Failure<BillingCheckoutSessionModel>(UserErrors.EmailRequired);
+                return;
+            }
+            if (IsCheckoutBlocked(currentUser.Value, current, dateTimeProvider.GetUtcNow().UtcDateTime)) {
                 result = Result.Failure<BillingCheckoutSessionModel>(BillingErrors.SubscriptionAlreadyActive);
                 return;
             }
@@ -178,7 +177,7 @@ public sealed class CreateCheckoutSessionCommandHandler(
             }
             BillingSubscription? current = await billingSubscriptionRepository.GetByUserIdAsync(userId, token);
             DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
-            if (user.Value.HasPaidPremium || IsPaidPremiumActive(current, now)) {
+            if (IsCheckoutBlocked(user.Value, current, now)) {
                 result = Result.Failure<BillingCheckoutSessionModel>(BillingErrors.SubscriptionAlreadyActive);
                 return;
             }
@@ -261,18 +260,15 @@ public sealed class CreateCheckoutSessionCommandHandler(
         return $"checkout-{Convert.ToHexString(fallbackHash).ToLowerInvariant()}";
     }
 
-    private static bool IsPaidPremiumActive(BillingSubscription? subscription, DateTime nowUtc) =>
+    private static bool IsCheckoutBlocked(UserBillingProfileModel user, BillingSubscription? subscription, DateTime nowUtc) =>
+        BillingPremiumRolePolicy.HasEffectiveRole(user.HasPaidPremium, user.PremiumAccessEndsAtUtc, nowUtc) ||
+        user.ManualPremiumEndsAtUtc > nowUtc || subscription?.Status is "paused" ||
+        (subscription is not null && BillingCheckoutAvailability.AwaitingStarsRenewal(subscription.Provider,
+            subscription.ExternalSubscriptionId, subscription.CancelAtPeriodEnd, subscription.Status)) ||
         BillingPremiumAccessPolicy.GrantsPremiumAccess(subscription?.Status, subscription?.CurrentPeriodEndUtc, nowUtc, subscription?.Provider);
 
-    private static bool IsCheckoutInProgress(BillingSubscription? subscription, DateTime nowUtc) {
-        if (subscription is null ||
-            !string.Equals(subscription.Status, BillingSubscription.PendingCheckoutStatus, StringComparison.Ordinal)) {
-            return false;
-        }
-
-        DateTime lastChangedUtc = subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc;
-        return lastChangedUtc > nowUtc.Subtract(TelegramStarsInvoiceMetadata.ApprovalWindow);
-    }
+    private static bool IsCheckoutInProgress(BillingSubscription? subscription, DateTime nowUtc) =>
+        BillingCheckoutAvailability.PendingUntil(subscription?.Status, subscription?.ModifiedOnUtc ?? subscription?.CreatedOnUtc, nowUtc) is not null;
 
     private static BillingCheckoutSessionModel WithReplayLimit(BillingCheckoutSessionModel session, BillingPayment order) =>
         order.Provider is BillingProviderNames.TelegramStars

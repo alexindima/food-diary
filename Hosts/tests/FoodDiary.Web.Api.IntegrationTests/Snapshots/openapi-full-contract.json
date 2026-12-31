@@ -31549,6 +31549,12 @@
       "Name": "BillingOverviewHttpResponse",
       "Properties": [
         {
+          "Name": "accessState",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "agreementVersion",
           "Required": false,
           "Type": "string",
@@ -31578,6 +31584,12 @@
           "Required": false,
           "Type": "boolean",
           "Nullable": false
+        },
+        {
+          "Name": "checkoutBlockReason",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         },
         {
           "Name": "currentPeriodEndUtc",
@@ -31625,9 +31637,22 @@
           "Nullable": true
         },
         {
+          "Name": "paddleTransactionId",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "paddleYearlyPriceId",
           "Required": false,
           "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "pendingCheckoutUntilUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
           "Nullable": true
         },
         {

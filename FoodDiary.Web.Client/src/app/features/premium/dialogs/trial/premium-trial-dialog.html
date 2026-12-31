@@ -1,0 +1,11 @@
+<fd-ui-dialog-shell size="sm" [title]="'PREMIUM_PAGE.OVERVIEW.TRIAL_OFFER_TITLE' | translate">
+    <div class="fd-stack fd-gap-sm">
+        <strong>{{ 'PREMIUM_PAGE.OVERVIEW.TRIAL_NO_CHARGES' | translate }}</strong>
+        <span>{{ 'PREMIUM_PAGE.HERO.TRIAL_HINT' | translate }}</span>
+        <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'PREMIUM_PAGE.SUPPORT.AI_HINT' | translate }}</span>
+    </div>
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button variant="secondary" fill="text" (click)="ref.close()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
+        <fd-ui-button (click)="ref.close(true)">{{ 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION' | translate }}</fd-ui-button>
+    </div>
+</fd-ui-dialog-shell>

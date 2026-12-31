@@ -4,6 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { resolvePremiumErrorMessage } from './premium-access-error.utils';
 
 describe('resolvePremiumErrorMessage', () => {
+    it.each([
+        ['User.EmailRequired', 'ERROR_EMAIL_REQUIRED'],
+        ['Billing.CheckoutAlreadyInProgress', 'ERROR_PENDING_CHECKOUT'],
+        ['Billing.SubscriptionAlreadyActive', 'ERROR_ACTIVE_SUBSCRIPTION'],
+    ])('maps the actionable error %s without exposing provider diagnostics', (code, key) => {
+        const error = new HttpErrorResponse({ error: { error: code, message: 'provider error' } });
+        expect(resolvePremiumErrorMessage(error, 'fallback')).toBe(`PREMIUM_PAGE.${key}`);
+    });
+
     it('uses localized copy instead of an unlocalized provider message', () => {
         const error = new HttpErrorResponse({
             status: 400,

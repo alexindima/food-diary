@@ -1,0 +1,30 @@
+:host {
+    display: block;
+    min-width: 0;
+    --plan-row-height: calc(var(--fd-size-control-lg) + var(--fd-space-sm));
+}
+
+.premium-pricing {
+    height: 100%;
+}
+
+.premium-pricing__checkout,
+.premium-pricing__option {
+    --fd-button-host-width: 100%;
+}
+
+.premium-pricing__option {
+    --fd-button-outline-text-default: var(--fd-color-text);
+    --fd-button-outline-border-default: var(--fd-color-border-strong);
+    --fd-button-outline-background-hover: var(--fd-bg-status-info);
+    --fd-button-outline-background-active: var(--fd-bg-status-info);
+    --fd-button-transform-hover: none;
+    --fd-button-transform-active: none;
+}
+
+.premium-pricing__option--selected {
+    --fd-button-outline-border-default: var(--fd-color-primary);
+    --fd-button-outline-background-default: var(--fd-bg-status-info);
+    --fd-button-outline-background-hover: color-mix(in srgb, var(--fd-color-primary) 12%, var(--fd-bg-surface-raised));
+    --fd-button-shadow-default: inset 0 0 0 var(--fd-border-width) var(--fd-color-primary);
+}

@@ -1,97 +1,79 @@
 @let vm = viewModel();
-<fd-ui-card class="premium-access-page__card" density="profile" [class.premium-access-page__card--overview]="vm.accessActive">
-    <div class="premium-access-page__section-header fd-row fd-align-center fd-justify-between fd-gap-card-header fd-wrap">
-        <div class="fd-row fd-align-center fd-gap-sm">
-            <fd-ui-icon class="premium-access-page__accent" name="auto_awesome" [hidden]="vm.isFreePlan" />
-            <h2 class="premium-access-page__title fd-ui-section-title">{{ vm.titleKey | translate }}</h2>
+<fd-ui-card class="overview" density="profile">
+    <div class="hero">
+        <div class="landscape">
+            <img ngSrc="assets/images/premium-overview.svg" alt="" fill priority sizes="(max-width: 768px) 54vw, 40vw" />
         </div>
-        @if (!isLoading() && overview() && !vm.isFreePlan) {
-            <span
-                class="fd-ui-pill fd-ui-pill--compact fd-ui-action-text"
-                [class.premium-access-page__status--active]="vm.accessActive && !vm.statusNeedsAttention"
-                [class.fd-ui-pill--success]="vm.accessActive && !vm.statusNeedsAttention"
-                [class.fd-ui-pill--warning]="vm.statusNeedsAttention"
-                [class.fd-ui-pill--muted]="!vm.accessActive && !vm.statusNeedsAttention"
-            >
+        @if (isLoading()) {
+            <fd-skeleton width="28%" />
+            <fd-skeleton width="56%" height="var(--fd-text-display-sm-size)" />
+            <fd-skeleton width="45%" />
+            <fd-skeleton variant="rect" width="38%" height="var(--fd-size-control-md)" />
+        } @else {
+            <div class="tag fd-row fd-align-center fd-gap-xs" [class.active]="vm.accessActive && !vm.statusNeedsAttention">
+                <fd-ui-icon size="sm" [name]="pending() ? 'schedule' : vm.accessActive ? 'check_circle' : 'star'" />
                 {{ vm.badges.statusLabelKey | translate }}
-            </span>
+            </div>
+            <h2>{{ headline() | translate: { count: vm.trialDaysLeft } }}</h2>
+            <div class="description fd-stack fd-gap-xxs">
+                <p [hidden]="!showPeriod()">
+                    {{ vm.accessPeriodLabelKey | translate }} <strong>{{ vm.currentPeriodEndLabel }}</strong>
+                </p>
+                @if (hint(); as key) {
+                    <p [class.premium-access-page__renewal-note]="vm.copyState.showRenewalOffNotice && vm.accessActive">
+                        {{ key | translate: { until: vm.pendingCheckoutUntilLabel } }}
+                    </p>
+                }
+            </div>
+            <div class="actions fd-row fd-wrap fd-gap-sm">
+                @if (pending()) {
+                    <fd-ui-button
+                        [hidden]="!vm.canResumeCheckout || paymentPending()"
+                        [loading]="resuming()"
+                        [disabled]="checking()"
+                        [disabledReason]="checking() ? ('DISABLED_HINTS.CHECKOUT_IN_PROGRESS' | translate) : null"
+                        (click)="resumeCheckout.emit()"
+                    >
+                        {{ 'PREMIUM_PAGE.HERO.CONTINUE' | translate }}
+                    </fd-ui-button>
+                    <fd-ui-button
+                        [variant]="vm.canResumeCheckout && !paymentPending() ? 'secondary' : 'primary'"
+                        [loading]="checking()"
+                        [disabled]="resuming()"
+                        [disabledReason]="resuming() ? ('DISABLED_HINTS.CHECKOUT_IN_PROGRESS' | translate) : null"
+                        (click)="checkPayment.emit()"
+                    >
+                        {{ 'PREMIUM_PAGE.HERO.CHECK' | translate }}
+                    </fd-ui-button>
+                } @else {
+                    <fd-ui-button [hidden]="!showPlans()" [ariaControls]="plansRegionId()" (click)="resumeSubscription.emit()">{{
+                        resumeKey() | translate
+                    }}</fd-ui-button>
+                    <fd-ui-button [hidden]="!showManage()" [loading]="portalLoading()" (click)="manageBilling.emit()">
+                        {{
+                            (vm.paymentIssue ? 'PREMIUM_PAGE.OVERVIEW.FIX_PAYMENT_ACTION' : 'PREMIUM_PAGE.OVERVIEW.MANAGE_ACTION')
+                                | translate
+                        }}
+                    </fd-ui-button>
+                    <fd-ui-button
+                        [hidden]="!showTrial()"
+                        [loading]="trialLoading()"
+                        [disabled]="startTrialBlocked()"
+                        [disabledReason]="startTrialBlocked() ? ('DISABLED_HINTS.CHECKOUT_IN_PROGRESS' | translate) : null"
+                        (click)="startTrial.emit()"
+                    >
+                        {{ 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION' | translate }}
+                    </fd-ui-button>
+                    <fd-ui-button [hidden]="!help()" (click)="readSupport.emit()">{{
+                        'PREMIUM_PAGE.OVERVIEW.PAYMENT_HELP_ACTION' | translate
+                    }}</fd-ui-button>
+                    <fd-premium-cancellation-actions
+                        [overview]="overview()"
+                        [management]="true"
+                        (overviewChanged)="overviewChanged.emit($event)"
+                    />
+                }
+            </div>
         }
     </div>
-
-    @if (isLoading()) {
-        <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm">
-            {{ 'PREMIUM_PAGE.STATUS_LOADING' | translate }}
-        </p>
-    } @else if (overview()) {
-        <h3 class="premium-access-page__access-date" [hidden]="!showTrialOffer()">
-            {{ 'PREMIUM_PAGE.OVERVIEW.TRIAL_OFFER_TITLE' | translate }}
-        </h3>
-        @if (vm.currentPeriodEndLabel; as currentPeriodEnd) {
-            <div class="fd-stack fd-gap-xxs">
-                <p class="premium-access-page__meta fd-ui-body-sm">{{ vm.accessPeriodLabelKey | translate }}</p>
-                <p class="premium-access-page__access-date">{{ currentPeriodEnd }}</p>
-            </div>
-        } @else {
-            <p class="premium-access-page__text fd-ui-body" [hidden]="vm.isFreePlan || vm.subscriptionEnded || vm.paymentIssue">
-                {{ vm.copyState.stateLabelKey | translate }}
-            </p>
-        }
-
-        @if (vm.accessActive && vm.copyState.showRenewalOffNotice) {
-            <p class="premium-access-page__renewal-note fd-row fd-align-start fd-gap-xs fd-ui-body-sm">
-                <fd-ui-icon name="info_outline" size="sm" />
-                <span>{{ 'PREMIUM_PAGE.BANNERS.CANCEL_AT_PERIOD_END_MESSAGE' | translate }}</span>
-            </p>
-        }
-
-        <p
-            class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm"
-            [hidden]="vm.copyState.showRenewalOffNotice && vm.accessActive && !vm.paymentIssue"
-        >
-            {{ vm.hintKey | translate }}
-        </p>
-
-        <div class="premium-access-page__actions fd-row fd-wrap fd-gap-actions" [hidden]="!showActions()">
-            <fd-ui-button [hidden]="!showResume()" [ariaControls]="plansRegionId()" (click)="resumeSubscription.emit()">
-                {{ 'PREMIUM_PAGE.OVERVIEW.RESUME_ACTION' | translate }}
-            </fd-ui-button>
-            <fd-ui-button
-                [variant]="vm.paymentIssue ? 'primary' : 'secondary'"
-                [fill]="vm.paymentIssue ? 'solid' : 'outline'"
-                [hidden]="!vm.showManageBilling"
-                [loading]="portalLoading()"
-                (click)="manageBilling.emit()"
-            >
-                {{ manageActionKey() | translate }}
-            </fd-ui-button>
-            <fd-ui-button
-                [variant]="showResume() ? 'secondary' : 'primary'"
-                [fill]="showResume() ? 'outline' : 'solid'"
-                [hidden]="!vm.showStartTrial"
-                [loading]="trialLoading()"
-                [disabled]="startTrialBlocked()"
-                [disabledReason]="startTrialBlocked() ? ('DISABLED_HINTS.CHECKOUT_IN_PROGRESS' | translate) : null"
-                (click)="startTrial.emit()"
-            >
-                {{ 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION' | translate }}
-            </fd-ui-button>
-            <fd-ui-button variant="secondary" fill="outline" [hidden]="!showPaymentHelp()" (click)="readSupport.emit()">
-                {{ 'PREMIUM_PAGE.OVERVIEW.PAYMENT_HELP_ACTION' | translate }}
-            </fd-ui-button>
-            <fd-premium-cancellation-actions [overview]="overview()" (overviewChanged)="overviewChanged.emit($event)" />
-        </div>
-
-        <p class="premium-access-page__meta fd-ui-body-sm" [hidden]="!showTrialOffer()">
-            {{ 'PREMIUM_PAGE.OVERVIEW.TRIAL_NO_CHARGES' | translate }}
-        </p>
-
-        <dl class="premium-access-page__details" [hidden]="vm.details.length === 0">
-            @for (detail of vm.details; track detail.labelKey) {
-                <div class="premium-access-page__detail">
-                    <dt class="fd-ui-body-sm fd-ui-text-muted">{{ detail.labelKey | translate }}</dt>
-                    <dd class="fd-ui-body-sm">{{ detail.translateValue ? (detail.value | translate) : detail.value }}</dd>
-                </div>
-            }
-        </dl>
-    }
 </fd-ui-card>

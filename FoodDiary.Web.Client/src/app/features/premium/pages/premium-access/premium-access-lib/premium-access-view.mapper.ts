@@ -8,6 +8,7 @@ import type {
     PremiumSubscriptionDates,
     PremiumSubscriptionDetail,
 } from './premium-access.types';
+import { canResumeCheckout, hasEndedTrial, premiumAccessState, premiumCheckoutBlock } from './premium-access-policy';
 
 export function buildPremiumOverviewCardViewModel(
     overview: BillingOverview | null,
@@ -16,11 +17,16 @@ export function buildPremiumOverviewCardViewModel(
     dates: PremiumSubscriptionDates,
 ): PremiumOverviewCardViewModel {
     const showManageBilling = overview?.manageBillingAvailable ?? false;
-    const showStartTrial = !showManageBilling && !isPremium && (overview?.canStartPremiumTrial ?? false);
+    const showStartTrial = !isPremium && (overview?.canStartPremiumTrial ?? false);
     const accessState = buildPremiumAccessState(overview, isPremium);
 
     return {
         ...accessState,
+        expiredTrial: hasEndedTrial(overview),
+        trialDaysLeft: accessState.state === 'trial' ? (dates.trialDaysLeft ?? null) : null,
+        checkoutBlockReason: premiumCheckoutBlock(overview),
+        pendingCheckoutUntilLabel: dates.pendingCheckoutUntil ?? null,
+        canResumeCheckout: canResumeCheckout(overview),
         copyState: buildPremiumOverviewCopyState(overview, isPremium),
         badges: buildPremiumOverviewBadges(overview, isPremium),
         currentPeriodEndLabel: dates.periodEnd,
@@ -36,25 +42,34 @@ function buildPremiumAccessState(
     isPremium: boolean,
 ): Pick<
     PremiumOverviewCardViewModel,
-    'titleKey' | 'accessActive' | 'isFreePlan' | 'subscriptionEnded' | 'paymentIssue' | 'statusNeedsAttention' | 'accessPeriodLabelKey'
+    | 'titleKey'
+    | 'accessActive'
+    | 'isFreePlan'
+    | 'subscriptionEnded'
+    | 'paymentIssue'
+    | 'statusNeedsAttention'
+    | 'accessPeriodLabelKey'
+    | 'state'
 > {
     const status = overview?.subscriptionStatus ?? null;
-    const isFreePlan = !isPremium && status === null;
-    const subscriptionEnded = !isPremium && (status === 'canceled' || status === 'active');
+    const state = premiumAccessState(overview, isPremium);
+    const isFreePlan = state === 'free' && (status === null || status === 'pending_checkout');
+    const subscriptionEnded = state === 'expired';
     const paymentIssue = status === 'past_due' || status === 'unpaid';
     return {
+        state,
         titleKey: isFreePlan ? 'PREMIUM_PAGE.OVERVIEW.FREE_TITLE' : 'PREMIUM_PAGE.OVERVIEW.PREMIUM_TITLE',
         accessActive: isPremium,
         isFreePlan,
         subscriptionEnded,
         paymentIssue,
-        statusNeedsAttention: paymentIssue || status === 'incomplete',
+        statusNeedsAttention: paymentIssue || status === 'incomplete' || state === 'paused',
         accessPeriodLabelKey: getAccessPeriodLabelKey(overview, isPremium, subscriptionEnded),
     };
 }
 
 function getAccessPeriodLabelKey(overview: BillingOverview | null, isPremium: boolean, subscriptionEnded: boolean): string {
-    if (overview?.premiumTrialActive === true) {
+    if (premiumAccessState(overview, isPremium) === 'trial') {
         return 'PREMIUM_PAGE.OVERVIEW.TRIAL_ENDS_ON';
     }
     if (isPremium) {
@@ -65,22 +80,24 @@ function getAccessPeriodLabelKey(overview: BillingOverview | null, isPremium: bo
 
 export function buildPremiumOverviewBadges(overview: BillingOverview | null, isPremium: boolean): PremiumOverviewBadgesViewModel {
     const plan = overview?.plan ?? null;
-    const status = overview?.premiumTrialActive === true ? 'trialing' : (overview?.subscriptionStatus ?? null);
+    const state = premiumAccessState(overview, isPremium);
+    const status = state === 'trial' ? 'trialing' : (overview?.subscriptionStatus ?? null);
+    const ended = state === 'expired' && [null, 'pending_checkout'].includes(status);
     return {
         planLabelKey: isPremium && plan !== null ? getPremiumPlanLabelKey(plan) : null,
-        statusLabelKey: getPremiumAccessStatusLabelKey(status, isPremium),
+        statusLabelKey: ended ? 'PREMIUM_PAGE.STATUS.EXPIRED' : getPremiumAccessStatusLabelKey(status, isPremium),
     };
 }
 
 export function buildPremiumOverviewCopyState(overview: BillingOverview | null, isPremium: boolean): PremiumOverviewCopyState {
-    const isTrialActive = overview?.premiumTrialActive === true;
+    const isTrialActive = premiumAccessState(overview, isPremium) === 'trial';
     return {
         stateLabelKey: isTrialActive
             ? 'PREMIUM_PAGE.OVERVIEW.TRIAL_STATE'
             : isPremium
               ? 'PREMIUM_PAGE.OVERVIEW.PREMIUM_STATE'
               : 'PREMIUM_PAGE.OVERVIEW.FREE_STATE',
-        periodLabelKey: getPeriodLabelKey(overview),
+        periodLabelKey: getPeriodLabelKey(overview, isTrialActive),
         showRenewalOffNotice: overview?.cancelAtPeriodEnd ?? false,
     };
 }
@@ -89,14 +106,14 @@ function getAccessHintKey(overview: BillingOverview | null): string {
     if (overview?.subscriptionProvider?.toLowerCase() === 'telegramstars') {
         return 'PREMIUM_PAGE.STARS.ACCESS_HINT';
     }
-    if ((overview?.subscriptionStatus ?? null) === null || overview?.premiumTrialActive === true) {
+    if (overview === null || overview.subscriptionStatus === null || premiumAccessState(overview, overview.isPremium) === 'trial') {
         return 'PREMIUM_PAGE.OVERVIEW.ACCESS_HINT';
     }
     return 'PREMIUM_PAGE.OVERVIEW.SUPPORT_MANAGED';
 }
 
-function getPeriodLabelKey(overview: BillingOverview | null): string {
-    if (overview?.premiumTrialActive === true) {
+function getPeriodLabelKey(overview: BillingOverview | null, isTrial: boolean): string {
+    if (isTrial) {
         return 'PREMIUM_PAGE.OVERVIEW.TRIAL_ENDS_ON';
     }
     if (overview?.cancelAtPeriodEnd === true || overview?.renewalEnabled === false) {
@@ -110,7 +127,8 @@ function buildSubscriptionDetails(
     dates: PremiumSubscriptionDates,
     state: ReturnType<typeof buildPremiumAccessState>,
 ): PremiumSubscriptionDetail[] {
-    if (overview === null || state.isFreePlan) {
+    const reserved = premiumCheckoutBlock(overview) === 'checkout_pending';
+    if (overview === null || (!reserved && (state.isFreePlan || hasEndedTrial(overview)))) {
         return [];
     }
 
@@ -126,7 +144,7 @@ function buildSubscriptionDetails(
     if (provider.length > 0) {
         details.push({ labelKey: 'PREMIUM_PAGE.OVERVIEW.PROVIDER', value: getPremiumProviderLabel(provider), translateValue: false });
     }
-    return details.concat(buildScheduleDetails(overview, dates, state));
+    return reserved ? details : details.concat(buildScheduleDetails(overview, dates, state));
 }
 
 function buildScheduleDetails(
@@ -165,14 +183,14 @@ function buildPeriodDetail(dates: PremiumSubscriptionDates, subscriptionEnded: b
 }
 
 function shouldShowNextBillingAttempt(overview: BillingOverview): boolean {
-    return overview.renewalEnabled && !overview.cancelAtPeriodEnd && !overview.premiumTrialActive;
+    return overview.renewalEnabled && !overview.cancelAtPeriodEnd && premiumAccessState(overview, overview.isPremium) !== 'trial';
 }
 
 function getRenewalLabelKey(overview: BillingOverview): string {
     if (overview.cancelAtPeriodEnd) {
         return 'PREMIUM_PAGE.OVERVIEW.RENEWAL_OFF';
     }
-    if (overview.premiumTrialActive) {
+    if (premiumAccessState(overview, overview.isPremium) === 'trial') {
         return 'PREMIUM_PAGE.OVERVIEW.RENEWAL_TRIAL';
     }
     return overview.renewalEnabled ? 'PREMIUM_PAGE.OVERVIEW.RENEWAL_ON' : 'PREMIUM_PAGE.OVERVIEW.RENEWAL_NONE';
@@ -220,6 +238,7 @@ export function getPremiumPlanLabelKey(plan: BillingPlan): string {
 }
 
 const premiumStatusLabels = new Map([
+    ['paused', 'PREMIUM_PAGE.STATUS.PAUSED'],
     ['trialing', 'PREMIUM_PAGE.STATUS.TRIALING'],
     ['past_due', 'PREMIUM_PAGE.STATUS.PAYMENT_ISSUE'],
     ['unpaid', 'PREMIUM_PAGE.STATUS.PAYMENT_ISSUE'],
@@ -272,6 +291,9 @@ function getOverviewHintKey(
         checkoutAvailable,
     }: { showManageBilling: boolean; showStartTrial: boolean; checkoutAvailable: boolean },
 ): string {
+    if (state.state === 'paused') {
+        return 'PREMIUM_PAGE.OVERVIEW.PAUSED_HINT';
+    }
     if (state.paymentIssue) {
         return state.accessActive
             ? 'PREMIUM_PAGE.OVERVIEW.PAYMENT_ISSUE_WITH_ACCESS'

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 758,
-    "componentsWithoutDirectSpecs": 302,
-    "inputs": 2612,
-    "outputs": 857,
+    "components": 763,
+    "componentsWithoutDirectSpecs": 306,
+    "inputs": 2631,
+    "outputs": 865,
     "apiCalls": 386,
-    "templatesWithTranslations": 568,
-    "translationKeys": 3061,
-    "consumerEdges": 2167,
-    "consumedComponents": 541,
-    "unconsumedComponents": 216
+    "templatesWithTranslations": 572,
+    "translationKeys": 3069,
+    "consumerEdges": 2188,
+    "consumedComponents": 543,
+    "unconsumedComponents": 219
   },
   "components": [
     {
@@ -15985,11 +15985,6 @@
       "stylePaths": [],
       "inputs": [
         {
-          "name": "checkoutReturnState",
-          "type": "'success' | 'canceled' | null",
-          "required": true
-        },
-        {
           "name": "errorMessage",
           "type": "string | null",
           "required": true
@@ -16023,17 +16018,41 @@
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.scss"
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.scss"
       ],
       "inputs": [
         {
           "name": "accessActive",
           "type": "",
           "required": false
+        },
+        {
+          "name": "loading",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "canTry",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "hasPlans",
+          "type": "",
+          "required": false
         }
       ],
-      "outputs": [],
-      "specPath": null
+      "outputs": [
+        {
+          "name": "trial",
+          "type": ""
+        },
+        {
+          "name": "viewPlans",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.spec.ts"
     },
     {
       "class": "PremiumCancelDialogComponent",
@@ -16058,6 +16077,11 @@
           "name": "overview",
           "type": "BillingOverview | null",
           "required": true
+        },
+        {
+          "name": "management",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
@@ -16069,13 +16093,67 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/premium/components/cancellation-actions/premium-cancellation-actions.spec.ts"
     },
     {
+      "class": "PremiumDetailsCardComponent",
+      "selector": "fd-premium-details-card",
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.scss"
+      ],
+      "inputs": [
+        {
+          "name": "vm",
+          "type": "PremiumOverviewCardViewModel",
+          "required": true
+        },
+        {
+          "name": "account",
+          "type": "BillingOverview",
+          "required": true
+        },
+        {
+          "name": "paymentPending",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "portalLoading",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "manageBilling",
+          "type": ""
+        },
+        {
+          "name": "readSupport",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "PremiumManageDialogComponent",
+      "selector": "fd-premium-manage-dialog",
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/manage/premium-manage-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/manage/premium-manage-dialog.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "PremiumOverviewCardComponent",
       "selector": "fd-premium-overview-card",
       "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.scss"
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.scss"
       ],
       "inputs": [
         {
@@ -16085,13 +16163,28 @@
         },
         {
           "name": "portalLoading",
-          "type": "boolean",
-          "required": true
+          "type": "",
+          "required": false
         },
         {
           "name": "trialLoading",
-          "type": "boolean",
-          "required": true
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "paymentPending",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "checking",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "resuming",
+          "type": "",
+          "required": false
         },
         {
           "name": "startTrialBlocked",
@@ -16100,8 +16193,8 @@
         },
         {
           "name": "isLoading",
-          "type": "boolean",
-          "required": true
+          "type": "",
+          "required": false
         },
         {
           "name": "overview",
@@ -16139,6 +16232,14 @@
         {
           "name": "readSupport",
           "type": ""
+        },
+        {
+          "name": "resumeCheckout",
+          "type": ""
+        },
+        {
+          "name": "checkPayment",
+          "type": ""
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.spec.ts"
@@ -16150,7 +16251,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.scss"
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.scss"
       ],
       "inputs": [
         {
@@ -16164,17 +16265,27 @@
           "required": false
         },
         {
+          "name": "comparison",
+          "type": "PremiumPriceComparison | null",
+          "required": false
+        },
+        {
+          "name": "selected",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "stars",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "starsPrice",
           "type": "number | null",
           "required": false
         },
         {
           "name": "loading",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "showProvider",
           "type": "",
           "required": false
         }
@@ -16189,13 +16300,23 @@
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.scss"
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.scss"
       ],
       "inputs": [
         {
           "name": "cards",
           "type": "PremiumPlanCardViewModel[]",
           "required": true
+        },
+        {
+          "name": "loading",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "renewal",
+          "type": "",
+          "required": false
         },
         {
           "name": "prices",
@@ -16245,6 +16366,67 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.spec.ts"
     },
     {
+      "class": "PremiumPreviewDialogComponent",
+      "selector": "fd-premium-preview-dialog",
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PremiumPricingNoteComponent",
+      "selector": "fd-premium-pricing-note",
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.scss"
+      ],
+      "inputs": [
+        {
+          "name": "stars",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "unavailable",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "priced",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "plan",
+          "type": "BillingPlan",
+          "required": false
+        },
+        {
+          "name": "savings",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "retryPrices",
+          "type": ""
+        },
+        {
+          "name": "readTerms",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "PremiumSupportCardComponent",
       "selector": "fd-premium-support-card",
       "feature": "premium",
@@ -16267,6 +16449,17 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.spec.ts"
+    },
+    {
+      "class": "PremiumTrialDialogComponent",
+      "selector": "fd-premium-trial-dialog",
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/trial/premium-trial-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/trial/premium-trial-dialog.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "FavoriteProductRowComponent",
@@ -35712,13 +35905,6 @@
     },
     {
       "feature": "premium",
-      "path": "FoodDiary.Web.Client/src/app/features/premium/components/cancellation-actions/premium-cancellation-actions.html",
-      "keys": [
-        "PREMIUM_PAGE.CANCELLATION.ACTION"
-      ]
-    },
-    {
-      "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/cancel-subscription/premium-cancel-dialog.html",
       "keys": [
         "PREMIUM_PAGE.CANCELLATION.COMMENT",
@@ -35734,14 +35920,55 @@
     },
     {
       "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/manage/premium-manage-dialog.html",
+      "keys": [
+        "COMMON.CLOSE",
+        "PREMIUM_PAGE.CANCELLATION.ACTION",
+        "PREMIUM_PAGE.OVERVIEW.MANAGE_ACTION",
+        "PREMIUM_PAGE.OVERVIEW.RENEWAL"
+      ]
+    },
+    {
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
+      "keys": [
+        "COMMON.CLOSE",
+        "PREMIUM_PAGE.EXAMPLES.FEATURE",
+        "PREMIUM_PAGE.EXAMPLES.FREE",
+        "PREMIUM_PAGE.EXAMPLES.SAMPLE",
+        "PREMIUM_PAGE.EXAMPLES.TITLE",
+        "PREMIUM_PAGE.EXAMPLES.YES",
+        "PREMIUM_PAGE.SUPPORT.AI_HINT",
+        "PREMIUM_PAGE.TITLE"
+      ]
+    },
+    {
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/trial/premium-trial-dialog.html",
+      "keys": [
+        "COMMON.CANCEL",
+        "PREMIUM_PAGE.HERO.TRIAL_HINT",
+        "PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION",
+        "PREMIUM_PAGE.OVERVIEW.TRIAL_NO_CHARGES",
+        "PREMIUM_PAGE.OVERVIEW.TRIAL_OFFER_TITLE",
+        "PREMIUM_PAGE.SUPPORT.AI_HINT"
+      ]
+    },
+    {
+      "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/access-banners/premium-access-banners.html",
       "keys": [
-        "PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_MESSAGE",
-        "PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_TITLE",
-        "PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE",
-        "PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_TITLE",
         "PREMIUM_PAGE.ERROR_TITLE",
         "PREMIUM_PAGE.RETRY_ACTION"
+      ]
+    },
+    {
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.html",
+      "keys": [
+        "PREMIUM_PAGE.CANCELLATION.PAYMENTS_ACTION",
+        "PREMIUM_PAGE.DETAILS.PROFILE",
+        "PREMIUM_PAGE.DETAILS.TITLE"
       ]
     },
     {
@@ -35749,13 +35976,10 @@
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
       "keys": [
         "DISABLED_HINTS.CHECKOUT_IN_PROGRESS",
-        "PREMIUM_PAGE.BANNERS.CANCEL_AT_PERIOD_END_MESSAGE",
+        "PREMIUM_PAGE.HERO.CHECK",
+        "PREMIUM_PAGE.HERO.CONTINUE",
         "PREMIUM_PAGE.OVERVIEW.PAYMENT_HELP_ACTION",
-        "PREMIUM_PAGE.OVERVIEW.RESUME_ACTION",
-        "PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION",
-        "PREMIUM_PAGE.OVERVIEW.TRIAL_NO_CHARGES",
-        "PREMIUM_PAGE.OVERVIEW.TRIAL_OFFER_TITLE",
-        "PREMIUM_PAGE.STATUS_LOADING"
+        "PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION"
       ]
     },
     {
@@ -35763,21 +35987,28 @@
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.html",
       "keys": [
         "PREMIUM_PAGE.PLANS.PRICE_LOADING",
-        "PREMIUM_PAGE.PLANS.PRICE_PROVIDER",
-        "PREMIUM_PAGE.STARS.PRICE_INTERVAL"
+        "PREMIUM_PAGE.STARS.PRICE_INTERVAL",
+        "PREMIUM_PAGE.STARS.TITLE",
+        "PREMIUM_PRICING.EQUIVALENT"
       ]
     },
     {
       "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
       "keys": [
-        "PREMIUM_PAGE.PLANS.PRICE_NOTE",
+        "PREMIUM_PRICING.PERIOD",
+        "PREMIUM_PRICING.PROVIDER"
+      ]
+    },
+    {
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.html",
+      "keys": [
         "PREMIUM_PAGE.PLANS.PRICE_RETRY",
         "PREMIUM_PAGE.PLANS.PRICE_UNAVAILABLE",
-        "PREMIUM_PAGE.PLANS.SUBTITLE",
-        "PREMIUM_PAGE.PLANS.TITLE",
         "PREMIUM_PAGE.STARS.TERMS",
-        "PREMIUM_PAGE.STARS.TERMS_LINK"
+        "PREMIUM_PAGE.STARS.TERMS_LINK",
+        "PREMIUM_PRICING.SAVINGS"
       ]
     },
     {
@@ -35786,6 +36017,8 @@
       "keys": [
         "PREMIUM_PAGE.STARS.TERMS_DETAIL",
         "PREMIUM_PAGE.STARS.TERMS_TITLE",
+        "PREMIUM_PAGE.SUPPORT.AI",
+        "PREMIUM_PAGE.SUPPORT.AI_HINT",
         "PREMIUM_PAGE.SUPPORT.DISCLOSURE_TITLE",
         "PREMIUM_PAGE.SUPPORT.MANAGEMENT_HELP",
         "PREMIUM_PAGE.SUPPORT.PAYMENT_HELP",
@@ -35796,8 +36029,6 @@
       "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
       "keys": [
-        "PREMIUM_PAGE.PLANS.TITLE",
-        "PREMIUM_PAGE.SUBTITLE",
         "PREMIUM_PAGE.TITLE",
         "PREMIUM_PAGE.TOUR.START_TOUR"
       ]
@@ -48551,13 +48782,79 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/manage/premium-manage-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/trial/premium-trial-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "icon",
+        "loading",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
-      "occurrences": 4,
+      "occurrences": 6,
       "inputsUsed": [
         "ariaControls",
         "disabled",
         "disabledReason",
-        "fill",
         "loading",
         "variant"
       ],
@@ -48569,12 +48866,25 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
-      "occurrences": 4,
+      "occurrences": 2,
       "inputsUsed": [
+        "ariaPressed",
         "disabled",
         "disabledReason",
         "fill",
-        "loading",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
         "size",
         "variant"
       ],
@@ -51909,6 +52219,18 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "density"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -54433,6 +54755,45 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/cancel-subscription/premium-cancel-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogShellComponent",
+      "selector": "fd-ui-dialog-shell",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/manage/premium-manage-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogShellComponent",
+      "selector": "fd-ui-dialog-shell",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogShellComponent",
+      "selector": "fd-ui-dialog-shell",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/trial/premium-trial-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "size",
@@ -57097,8 +57458,8 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "premium",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
+      "occurrences": 2,
       "inputsUsed": [
         "name"
       ],
@@ -57109,7 +57470,7 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "premium",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.html",
       "occurrences": 2,
       "inputsUsed": [
         "name",
@@ -57122,8 +57483,59 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "premium",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
       "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/support-card/premium-support-card.html",
+      "occurrences": 2,
       "inputsUsed": [
         "name"
       ],
@@ -58515,19 +58927,6 @@
       "outputsHandled": [
         "primaryAction"
       ]
-    },
-    {
-      "component": "FdUiInlineAlertComponent",
-      "selector": "fd-ui-inline-alert",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
-      "consumerFeature": "premium",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "message",
-        "severity"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "FdUiInlineAlertComponent",
@@ -62172,6 +62571,24 @@
       "component": "FdUiSegmentedToggleComponent",
       "selector": "fd-ui-segmented-toggle",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-base/product-list-base.html",
       "occurrences": 1,
@@ -63078,6 +63495,23 @@
         "options"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "FdUiSelectComponent",
+      "selector": "fd-ui-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled",
+        "label",
+        "options",
+        "value"
+      ],
+      "outputsHandled": [
+        "optionSelected"
+      ]
     },
     {
       "component": "FdUiSelectComponent",
@@ -66594,7 +67028,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/notice-banner/notice-banner.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/access-banners/premium-access-banners.html",
-      "occurrences": 3,
+      "occurrences": 1,
       "inputsUsed": [
         "actionLabel",
         "message",
@@ -67396,7 +67830,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "subtitle",
         "title"
       ],
       "outputsHandled": []
@@ -67706,6 +68139,16 @@
       "component": "PageSkeletonComponent",
       "selector": "fd-page-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-base/product-list-base.html",
       "occurrences": 1,
@@ -67950,7 +68393,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "checkoutReturnState",
         "errorMessage"
       ],
       "outputsHandled": [
@@ -67963,11 +68405,17 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
-        "accessActive"
+        "accessActive",
+        "canTry",
+        "hasPlans",
+        "loading"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "trial",
+        "viewPlans"
+      ]
     },
     {
       "component": "PremiumCancellationActionsComponent",
@@ -67977,10 +68425,29 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "management",
         "overview"
       ],
       "outputsHandled": [
         "overviewChanged"
+      ]
+    },
+    {
+      "component": "PremiumDetailsCardComponent",
+      "selector": "fd-premium-details-card",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "account",
+        "paymentPending",
+        "portalLoading",
+        "vm"
+      ],
+      "outputsHandled": [
+        "manageBilling",
+        "readSupport"
       ]
     },
     {
@@ -67989,21 +68456,26 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
+        "checking",
         "isLoading",
         "overview",
+        "paymentPending",
         "plansAvailable",
         "plansRegionId",
         "portalLoading",
+        "resuming",
         "startTrialBlocked",
         "trialLoading",
         "viewModel"
       ],
       "outputsHandled": [
+        "checkPayment",
         "manageBilling",
         "overviewChanged",
         "readSupport",
+        "resumeCheckout",
         "resumeSubscription",
         "startTrial"
       ]
@@ -68014,12 +68486,14 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
+        "comparison",
         "loading",
         "plan",
         "price",
-        "showProvider",
+        "selected",
+        "stars",
         "starsPrice"
       ],
       "outputsHandled": []
@@ -68030,18 +68504,39 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.ts",
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "cards",
         "checkoutBlocked",
+        "loading",
         "preferTrial",
         "prices",
         "pricesLoading",
         "pricesUnavailable",
+        "renewal",
         "starsPrice"
       ],
       "outputsHandled": [
         "checkout",
+        "readTerms",
+        "retryPrices"
+      ]
+    },
+    {
+      "component": "PremiumPricingNoteComponent",
+      "selector": "fd-premium-pricing-note",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "plan",
+        "priced",
+        "savings",
+        "stars",
+        "unavailable"
+      ],
+      "outputsHandled": [
         "readTerms",
         "retryPrices"
       ]
@@ -70210,6 +70705,48 @@
       "consumerFeature": "nutrition-assistant",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-unavailable.html",
       "occurrences": 3,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.html",
+      "occurrences": 6,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
+      "occurrences": 9,
       "inputsUsed": [
         "height",
         "variant",

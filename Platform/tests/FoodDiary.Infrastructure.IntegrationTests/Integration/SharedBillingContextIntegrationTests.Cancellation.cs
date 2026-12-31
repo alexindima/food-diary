@@ -65,7 +65,9 @@ public sealed partial class SharedBillingContextIntegrationTests {
         IBillingPublicConfigProvider config = Substitute.For<IBillingPublicConfigProvider>();
         config.GetPublicConfig().Returns(new BillingPublicConfigModel(BillingProviderNames.Paddle, PaddleClientToken: null, [BillingProviderNames.Paddle]));
         var overviewHandler = new GetBillingOverviewQueryHandler(sender, provider.GetRequiredService<IBillingSubscriptionReadModelRepository>(),
-            config, TimeProvider.System);
+            new BillingCheckoutAvailability(config, provider.GetRequiredService<IBillingWebhookEventReadRepository>(),
+                provider.GetRequiredService<IStarsRefundRecoveryReadRepository>(), provider.GetRequiredService<IBillingSettlementReadRepository>()),
+            TimeProvider.System);
         BillingOverviewModel observed = ResultAssert.Success(await overviewHandler.Handle(new GetBillingOverviewQuery(user.Id.Value), CancellationToken.None));
         Assert.NotNull(observed.AgreementVersion);
         var command = new CancelSubscriptionCommand(user.Id.Value, observed.AgreementVersion);

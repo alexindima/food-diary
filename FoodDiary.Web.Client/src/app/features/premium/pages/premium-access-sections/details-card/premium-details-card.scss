@@ -1,0 +1,44 @@
+:host {
+    display: grid;
+    min-width: 0;
+}
+h2,
+h3,
+p,
+dl,
+dd {
+    margin: 0;
+}
+dl {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+dl:empty {
+    display: none;
+}
+.line {
+    padding-block: var(--fd-space-md);
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+}
+dd {
+    font-weight: var(--fd-font-weight-semibold);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.explanation {
+    padding: var(--fd-space-md);
+    background: var(--fd-bg-brand-tint-subtle);
+    border-radius: var(--fd-radius-md);
+}
+fd-ui-icon,
+a {
+    color: var(--fd-color-primary-700);
+}
+a {
+    align-self: center;
+    font-weight: var(--fd-font-weight-semibold);
+}

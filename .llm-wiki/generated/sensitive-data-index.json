@@ -6,11 +6,11 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2136,
+    "candidateFields": 2145,
     "credential": 203,
     "identity": 241,
     "health": 1041,
-    "financial": 213,
+    "financial": 222,
     "privateContent": 438,
     "boundaryFiles": 285,
     "potentialLoggingLeads": 8,
@@ -2203,6 +2203,20 @@
     },
     {
       "category": "financial",
+      "name": "CheckoutChangedUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingSubscriptionOverviewReadModel.cs",
+      "line": 16
+    },
+    {
+      "category": "financial",
+      "name": "PendingPaddleTransactionId",
+      "type": "string?",
+      "path": "Modules/Billing/Application.Abstractions/Models/BillingSubscriptionOverviewReadModel.cs",
+      "line": 17
+    },
+    {
+      "category": "financial",
       "name": "ExternalCustomerId",
       "type": "string",
       "path": "Modules/Billing/Application.Abstractions/Models/BillingWebhookEventModel.cs",
@@ -2403,6 +2417,34 @@
       "type": "string?",
       "path": "Modules/Billing/Application/Models/BillingOverviewModel.cs",
       "line": 23
+    },
+    {
+      "category": "financial",
+      "name": "CheckoutBlockReason",
+      "type": "string?",
+      "path": "Modules/Billing/Application/Models/BillingOverviewModel.cs",
+      "line": 28
+    },
+    {
+      "category": "financial",
+      "name": "PendingCheckoutUntilUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Application/Models/BillingOverviewModel.cs",
+      "line": 29
+    },
+    {
+      "category": "financial",
+      "name": "PaddleTransactionId",
+      "type": "string?",
+      "path": "Modules/Billing/Application/Models/BillingOverviewModel.cs",
+      "line": 30
+    },
+    {
+      "category": "financial",
+      "name": "PaddleTransactionId",
+      "type": "string?",
+      "path": "Modules/Billing/Application/Services/BillingCheckoutAvailability.cs",
+      "line": 18
     },
     {
       "category": "financial",
@@ -2879,6 +2921,27 @@
       "type": "string?",
       "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
       "line": 23
+    },
+    {
+      "category": "financial",
+      "name": "CheckoutBlockReason",
+      "type": "string?",
+      "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
+      "line": 28
+    },
+    {
+      "category": "financial",
+      "name": "PendingCheckoutUntilUtc",
+      "type": "DateTime?",
+      "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
+      "line": 29
+    },
+    {
+      "category": "financial",
+      "name": "PaddleTransactionId",
+      "type": "string?",
+      "path": "Modules/Billing/Presentation/Responses/BillingOverviewHttpResponse.cs",
+      "line": 30
     },
     {
       "category": "financial",
@@ -15507,7 +15570,7 @@
         "financial",
         "identity"
       ],
-      "fieldCount": 7
+      "fieldCount": 10
     },
     {
       "path": "Modules/Billing/Presentation/Responses/TelegramStarsUpdateHttpResponse.cs",

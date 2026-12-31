@@ -8,6 +8,7 @@ using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Results;
 using FoodDiary.Modules.Billing.Application.Common;
 using FoodDiary.Modules.Billing.Application.Models;
+using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
@@ -16,7 +17,7 @@ namespace FoodDiary.Modules.Billing.Application.Commands.StartPremiumTrial;
 public sealed class StartPremiumTrialCommandHandler(
     ISender billingUserContextService,
     IBillingSubscriptionReadModelRepository billingSubscriptionRepository,
-    IBillingPublicConfigProvider billingPublicConfigProvider,
+    BillingCheckoutAvailability checkout,
     TimeProvider dateTimeProvider)
     : IRequestHandler<StartPremiumTrialCommand, Result<BillingOverviewModel>> {
     private static readonly TimeSpan TrialDuration = TimeSpan.FromDays(7);
@@ -66,12 +67,13 @@ public sealed class StartPremiumTrialCommandHandler(
 
         UserBillingProfileModel updatedUser = startedTrialResult.Value;
 
-        BillingPublicConfigModel publicConfig = billingPublicConfigProvider.GetPublicConfig();
+        BillingCheckoutAvailability.Options availability = await checkout.ResolveAsync(updatedUser, subscription, nowUtc, cancellationToken);
+        BillingPublicConfigModel publicConfig = availability.Config;
         return Result.Success(new BillingOverviewModel(
             IsPremium: true,
             "trialing",
-            Plan: null,
-            SubscriptionProvider: null,
+            subscription?.Plan,
+            subscription?.Provider,
             updatedUser.PremiumTrialStartedAtUtc,
             updatedUser.PremiumTrialEndsAtUtc,
             NextBillingAttemptUtc: null,
@@ -85,10 +87,13 @@ public sealed class StartPremiumTrialCommandHandler(
             CanStartPremiumTrial: false,
             publicConfig.Provider,
             publicConfig.PaddleClientToken,
-            [.. publicConfig.AvailableProviders.Where(provider =>
-                provider is not BillingProviderNames.TelegramStars || updatedUser.TelegramUserId is > 0)],
+            availability.Providers,
             publicConfig.PaddleMonthlyPriceId,
             publicConfig.PaddleYearlyPriceId,
-            TelegramStarsPrice: updatedUser.TelegramUserId is > 0 ? publicConfig.TelegramStarsPrice : null));
+            TelegramStarsPrice: updatedUser.TelegramUserId is > 0 ? publicConfig.TelegramStarsPrice : null,
+            AccessState: "trial",
+            CheckoutBlockReason: availability.BlockReason,
+            PendingCheckoutUntilUtc: availability.PendingUntilUtc,
+            PaddleTransactionId: availability.PaddleTransactionId));
     }
 }

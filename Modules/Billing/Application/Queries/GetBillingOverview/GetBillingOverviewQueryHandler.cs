@@ -7,6 +7,7 @@ using FoodDiary.Modules.Billing.Application.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Billing.Application.Models;
+using FoodDiary.Modules.Billing.Application.Services;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Billing.Application.Queries.GetBillingOverview;
@@ -14,7 +15,7 @@ namespace FoodDiary.Modules.Billing.Application.Queries.GetBillingOverview;
 public sealed class GetBillingOverviewQueryHandler(
     ISender billingUserContextService,
     IBillingSubscriptionReadModelRepository billingSubscriptionRepository,
-    IBillingPublicConfigProvider billingPublicConfigProvider,
+    BillingCheckoutAvailability checkout,
     TimeProvider dateTimeProvider)
     : IRequestHandler<GetBillingOverviewQuery, Result<BillingOverviewModel>> {
     public async Task<Result<BillingOverviewModel>> Handle(GetBillingOverviewQuery request, CancellationToken cancellationToken) {
@@ -38,17 +39,25 @@ public sealed class GetBillingOverviewQueryHandler(
             .GetOverviewReadModelByUserIdAsync(userId, cancellationToken);
         DateTime nowUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
         var access = BillingPremiumAccessSnapshot.Evaluate(userProfile, subscription, nowUtc);
-        bool isTrialActive = access.IsTrialActive;
+        bool isTrialActive = access.IsTrialActive && !access.HasSubscriptionAccess &&
+            !access.HasPremiumRoleAccess && !access.IsManualPremiumActive;
         bool hasUsedTrial = userProfile.HasUsedPremiumTrial;
         bool isPremium = access.IsPremium;
         bool providerTrialExpired = IsExpiredProviderTrial(subscription, nowUtc);
         string? subscriptionStatus = ResolveSubscriptionStatus(subscription, isTrialActive, providerTrialExpired);
-        DateTime? currentPeriodStartUtc = ResolveCurrentPeriodStartUtc(subscription, userProfile, isTrialActive, providerTrialExpired);
-        DateTime? currentPeriodEndUtc = ResolveCurrentPeriodEndUtc(subscription, userProfile, isTrialActive, providerTrialExpired);
-        BillingPublicConfigModel publicConfig = billingPublicConfigProvider.GetPublicConfig();
+        DateTime? currentPeriodStartUtc = providerTrialExpired ? null : subscription?.CurrentPeriodStartUtc;
+        DateTime? currentPeriodEndUtc = providerTrialExpired ? null : subscription?.CurrentPeriodEndUtc;
+        string accessState = ResolveAccessState(subscription, userProfile, access, nowUtc);
+        if (isTrialActive) {
+            currentPeriodStartUtc = userProfile.PremiumTrialStartedAtUtc;
+            currentPeriodEndUtc = userProfile.PremiumTrialEndsAtUtc;
+        } else if (accessState is "manual") {
+            currentPeriodStartUtc = null;
+            currentPeriodEndUtc = access.HasPremiumRoleAccess ? userProfile.PremiumAccessEndsAtUtc : userProfile.ManualPremiumEndsAtUtc;
+        }
+        BillingCheckoutAvailability.Options availability = await checkout.ResolveAsync(userProfile, subscription, nowUtc, cancellationToken);
+        BillingPublicConfigModel publicConfig = availability.Config;
         bool stars = subscription?.Provider is BillingProviderNames.TelegramStars;
-        string[] providers = [.. publicConfig.AvailableProviders.Where(provider =>
-            provider is not BillingProviderNames.TelegramStars || userProfile.TelegramUserId is > 0)];
         bool renewalEnabled = subscription?.NextBillingAttemptUtc is not null &&
             !subscription.CancelAtPeriodEnd;
         bool canStartTrial = !isPremium && !hasUsedTrial && !BillingTrialPolicy.HasSubscriptionHistory(subscription) &&
@@ -73,6 +82,7 @@ public sealed class GetBillingOverviewQueryHandler(
             subscription?.CancelAtPeriodEnd ?? false,
             renewalEnabled,
             subscription is not null &&
+                (subscription.Status is not "pending_checkout" || subscription.HasPremiumPaymentHistory) &&
                 !string.Equals(subscription.Provider, BillingProviderNames.YooKassa, StringComparison.OrdinalIgnoreCase) &&
                 !stars &&
                 !string.IsNullOrWhiteSpace(subscription.ExternalCustomerId),
@@ -83,12 +93,34 @@ public sealed class GetBillingOverviewQueryHandler(
             canStartTrial,
             publicConfig.Provider,
             publicConfig.PaddleClientToken,
-            providers,
+            availability.Providers,
             publicConfig.PaddleMonthlyPriceId,
             publicConfig.PaddleYearlyPriceId,
             agreementVersion is not null,
             userProfile.TelegramUserId is > 0 ? publicConfig.TelegramStarsPrice : null,
-            agreementVersion));
+            agreementVersion,
+            accessState,
+            availability.BlockReason,
+            availability.PendingUntilUtc,
+            availability.PaddleTransactionId));
+    }
+
+    private static string ResolveAccessState(BillingSubscriptionOverviewReadModel? subscription,
+        UserBillingProfileModel profile, BillingPremiumAccessSnapshot access, DateTime nowUtc) {
+        if (access.HasSubscriptionAccess) {
+            return subscription?.Status is "trialing" ? "trial" : "paid";
+        }
+        if (access.HasPremiumRoleAccess || access.IsManualPremiumActive) {
+            return "manual";
+        }
+        if (access.IsTrialActive) {
+            return "trial";
+        }
+        if (subscription?.Status is "paused") {
+            return "paused";
+        }
+        return BillingTrialPolicy.HasSubscriptionHistory(subscription) || profile.PremiumTrialEndsAtUtc <= nowUtc
+            ? "expired" : "free";
     }
 
     private static bool IsExpiredProviderTrial(BillingSubscriptionOverviewReadModel? subscription, DateTime nowUtc) {
@@ -109,29 +141,5 @@ public sealed class GetBillingOverviewQueryHandler(
         }
 
         return subscription?.Status ?? (isTrialActive ? "trialing" : null);
-    }
-
-    private static DateTime? ResolveCurrentPeriodStartUtc(
-        BillingSubscriptionOverviewReadModel? subscription,
-        UserBillingProfileModel userProfile,
-        bool isTrialActive,
-        bool providerTrialExpired) {
-        if (providerTrialExpired) {
-            return isTrialActive ? userProfile.PremiumTrialStartedAtUtc : null;
-        }
-
-        return subscription?.CurrentPeriodStartUtc ?? (isTrialActive ? userProfile.PremiumTrialStartedAtUtc : null);
-    }
-
-    private static DateTime? ResolveCurrentPeriodEndUtc(
-        BillingSubscriptionOverviewReadModel? subscription,
-        UserBillingProfileModel userProfile,
-        bool isTrialActive,
-        bool providerTrialExpired) {
-        if (providerTrialExpired) {
-            return isTrialActive ? userProfile.PremiumTrialEndsAtUtc : null;
-        }
-
-        return subscription?.CurrentPeriodEndUtc ?? (isTrialActive ? userProfile.PremiumTrialEndsAtUtc : null);
     }
 }

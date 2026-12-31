@@ -1,0 +1,49 @@
+:host {
+    min-width: 0;
+    display: block;
+}
+
+.price {
+    min-height: var(--plan-row-height);
+    padding-block: var(--fd-space-xs);
+    letter-spacing: normal;
+}
+
+.price--stars {
+    padding-inline: var(--fd-space-sm);
+    border: var(--fd-border-default);
+    border-radius: var(--fd-radius-button);
+}
+
+.price__star {
+    color: var(--fd-color-amber-500);
+}
+
+.price__name {
+    flex-wrap: wrap;
+    text-align: start;
+}
+
+.price__sum {
+    margin-inline-start: auto;
+    max-width: 66%;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+.price__indicator {
+    flex: none;
+    width: var(--fd-size-icon-sm);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-pill);
+    border: var(--fd-border-width) solid var(--fd-color-text-muted);
+}
+
+.price__indicator--selected {
+    border-color: var(--fd-color-primary);
+    border-width: var(--fd-space-xxs);
+}
+
+.price__saving {
+    --fd-pill-color: var(--fd-color-chart-proteins);
+}

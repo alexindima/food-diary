@@ -1,0 +1,33 @@
+<fd-ui-card density="profile">
+    <h2 class="fd-ui-section-title">{{ 'PREMIUM_PAGE.DETAILS.TITLE' | translate }}</h2>
+    @if (reason(); as message) {
+        <div class="explanation fd-stack fd-gap-sm">
+            <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+                <fd-ui-icon [name]="paymentPending() ? 'schedule' : 'info_outline'" />
+                {{ `PREMIUM_PAGE.DETAILS.${message}_TITLE` | translate }}
+            </h3>
+            <p class="fd-ui-body-sm fd-ui-text-muted">{{ `PREMIUM_PAGE.DETAILS.${message}` | translate }}</p>
+        </div>
+    }
+    <dl class="premium-access-page__details">
+        @for (detail of details(); track detail.labelKey) {
+            <div class="line fd-row fd-align-center fd-justify-between fd-gap-sm">
+                <dt class="fd-ui-text-muted">{{ detail.labelKey | translate }}</dt>
+                <dd>{{ detail.translateValue ? (detail.value | translate) : detail.value }}</dd>
+            </div>
+        }
+    </dl>
+    @if (emailRequired()) {
+        <a routerLink="/profile" class="fd-row fd-gap-xxs fd-align-center"
+            >{{ 'PREMIUM_PAGE.DETAILS.PROFILE' | translate }}<fd-ui-icon name="chevron_right" size="sm"
+        /></a>
+    } @else if (portal()) {
+        <fd-ui-button variant="secondary" fullWidth icon="credit_card" [loading]="portalLoading()" (click)="manageBilling.emit()">{{
+            'PREMIUM_PAGE.CANCELLATION.PAYMENTS_ACTION' | translate
+        }}</fd-ui-button>
+    } @else {
+        <fd-ui-button variant="secondary" fullWidth icon="help_outline" (click)="readSupport.emit()">{{
+            (isStars() ? 'PREMIUM_PAGE.STARS.TERMS_LINK' : 'PREMIUM_PAGE.OVERVIEW.PAYMENT_HELP_ACTION') | translate
+        }}</fd-ui-button>
+    }
+</fd-ui-card>

@@ -83,7 +83,11 @@ public sealed class BillingHttpMappingsTests {
             PaddleClientToken: "client-token",
             AvailableProviders: ["paddle", "stripe"],
             PaddleMonthlyPriceId: "pri_month",
-            PaddleYearlyPriceId: "pri_year");
+            PaddleYearlyPriceId: "pri_year",
+            AccessState: "trial",
+            CheckoutBlockReason: "checkout_pending",
+            PendingCheckoutUntilUtc: periodEnd,
+            PaddleTransactionId: "txn_pending");
 
         BillingOverviewHttpResponse response = model.ToHttpResponse();
 
@@ -107,7 +111,11 @@ public sealed class BillingHttpMappingsTests {
             () => Assert.Equal("client-token", response.PaddleClientToken),
             () => Assert.Equal(["paddle", "stripe"], response.AvailableProviders),
             () => Assert.Equal("pri_month", response.PaddleMonthlyPriceId),
-            () => Assert.Equal("pri_year", response.PaddleYearlyPriceId));
+            () => Assert.Equal("pri_year", response.PaddleYearlyPriceId),
+            () => Assert.Equal("trial", response.AccessState),
+            () => Assert.Equal("checkout_pending", response.CheckoutBlockReason),
+            () => Assert.Equal(periodEnd, response.PendingCheckoutUntilUtc),
+            () => Assert.Equal("txn_pending", response.PaddleTransactionId));
     }
 
     [Fact]

@@ -54,7 +54,7 @@ describe('Premium checkout return stays with its owning screen', () => {
         const pending = new Subject<BillingOverview>();
         const readOverview = vi.fn<PremiumBillingService['getOverview']>().mockReturnValueOnce(pending);
         const { harness, router, openWidget, createCheckout } = await renderPremiumAsync(TRANSACTION_ROUTE, readOverview);
-        expect(premiumRoot(harness).textContent).toContain('PREMIUM_PAGE.STATUS_LOADING');
+        expect(premiumRoot(harness).querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
         expect(pending.observed).toBe(true);
 
         await harness.navigateByUrl(OTHER_ROUTE);
@@ -191,11 +191,11 @@ describe('Premium returned transaction retry', () => {
         });
         const { harness, router, createCheckout } = await renderPremiumAsync(TRANSACTION_ROUTE, readOverview);
         const root = premiumRoot(harness);
-        expect(root.textContent).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
+        expect(liveToasts()).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
         expect(router.url).toBe(TRANSACTION_ROUTE);
         expect(openWidget).toHaveBeenCalledOnce();
 
-        nativeButton(root, 'PREMIUM_PAGE.RETRY_ACTION').click();
+        retryToast('PREMIUM_PAGE.ERROR_CHECKOUT');
         await redrawAsync(harness);
         expect(readOverview).toHaveBeenCalledTimes(2);
         expect(openWidget).toHaveBeenCalledOnce();
@@ -229,20 +229,20 @@ describe('Premium unavailable returned transaction overview', () => {
         const { harness, router } = await renderPremiumAsync(TRANSACTION_ROUTE, undefined, false, overview());
         const root = premiumRoot(harness);
         const http = TestBed.inject(HttpTestingController);
-        expect(root.textContent).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
+        expect(liveToasts()).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
         expect(openWidget).toHaveBeenCalledOnce();
 
-        nativeButton(root, 'PREMIUM_PAGE.RETRY_ACTION').click();
+        retryToast('PREMIUM_PAGE.ERROR_CHECKOUT');
         http.expectOne({ method: 'GET', url: `${BILLING_URL}/overview` }).flush(null, {
             status: HttpStatusCode.ServiceUnavailable,
             statusText: 'Service Unavailable',
         });
         await redrawAsync(harness);
-        expect(root.textContent).toContain('PREMIUM_PAGE.ERROR_GENERIC');
+        expect(liveToasts()).toContain('PREMIUM_PAGE.ERROR_GENERIC');
         expect(router.url).toBe(TRANSACTION_ROUTE);
         expect(openWidget).toHaveBeenCalledOnce();
 
-        nativeButton(root, 'PREMIUM_PAGE.RETRY_ACTION').click();
+        retryToast('PREMIUM_PAGE.ERROR_GENERIC');
         http.expectOne({ method: 'GET', url: `${BILLING_URL}/overview` }).flush(overview());
         await vi.waitFor(async () => {
             await redrawAsync(harness);
@@ -282,12 +282,12 @@ describe('Premium returned transaction URL cleanup', () => {
         const { harness, router, openWidget, createCheckout } = await renderPremiumAsync(TRANSACTION_ROUTE);
         const root = premiumRoot(harness);
         expect(refusedCleanup).toBe(true);
-        expect(root.textContent).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
+        expect(liveToasts()).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
         expect(router.url).toBe(TRANSACTION_ROUTE);
         expect(window.location.search).toBe(`?_ptxn=${RETURNED_TRANSACTION}`);
         expect(openWidget).toHaveBeenCalledOnce();
 
-        nativeButton(root, 'PREMIUM_PAGE.RETRY_ACTION').click();
+        retryToast('PREMIUM_PAGE.ERROR_CHECKOUT');
         await vi.waitFor(async () => {
             await redrawAsync(harness);
             expect(window.location.search).toBe('');
@@ -311,7 +311,8 @@ describe('Premium canceled checkout return', () => {
 
         await vi.waitFor(async () => {
             await redrawAsync(harness);
-            expect(premiumRoot(harness).textContent).toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_MESSAGE');
+            expect(premiumRoot(harness).textContent).not.toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_MESSAGE');
+            expect(liveToasts()).toEqual(platform === 'browser' ? ['PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_MESSAGE'] : []);
             expect(premiumRoot(harness).querySelector(PLANS)).not.toBeNull();
             expect(router.url).toBe(expectedUrl);
         });
@@ -347,7 +348,8 @@ describe('Premium activation return ownership', () => {
         const pending = new Subject<BillingOverview>();
         const readOverview = vi.fn<PremiumBillingService['getOverview']>().mockReturnValue(of(overview())).mockReturnValueOnce(pending);
         const { harness, router, refreshSession, toast } = await renderPremiumAsync('/premium?checkout=success', readOverview);
-        expect(premiumRoot(harness).textContent).toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE');
+        expect(premiumRoot(harness).querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(toast.toasts()).toEqual([]);
         expect(pending.observed).toBe(true);
 
         await harness.navigateByUrl(OTHER_ROUTE);
@@ -370,7 +372,8 @@ describe('Premium activation return ownership', () => {
             readOverview,
         );
         const returnScreen = premiumRoot(harness);
-        expect(returnScreen.textContent).toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE');
+        expect(returnScreen.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(toast.toasts()).toEqual([]);
         expect(pending.observed).toBe(true);
 
         const responseDelivered = firstValueFrom(
@@ -459,18 +462,16 @@ describe('Premium renewal plan focus', () => {
         const readOverview = vi.fn<PremiumBillingService['getOverview']>().mockReturnValueOnce(pendingOverview);
         const { harness, createCheckout } = await renderPremiumAsync(PREMIUM_ROUTE, readOverview);
         const root = premiumRoot(harness);
-        const overviewCard = root.querySelector('fd-premium-overview-card');
-        expect(overviewCard).not.toBeNull();
-        const region = renewalPlansRegion(root);
-        expect(region.hidden).toBe(true);
-        expect(root.querySelector(PLANS)).toBeNull();
+        expect(root.querySelector('fd-page-skeleton fd-premium-overview-card')).toBeInstanceOf(HTMLElement);
+        expect(root.querySelector('fd-page-skeleton button')).toBeNull();
+        expect(root.querySelector('#premium-renewal-plans')).toBeNull();
 
         pendingOverview.next(account);
         pendingOverview.complete();
         await redrawAsync(harness);
         expect(root.querySelectorAll('fd-premium-overview-card')).toHaveLength(1);
-        expect(root.querySelector('fd-premium-overview-card')).toBe(overviewCard);
-        expect(renewalPlansRegion(root)).toBe(region);
+        expect(root.querySelector('fd-page-skeleton')).toBeNull();
+        const region = renewalPlansRegion(root);
         expect(region.hidden).toBe(false);
         expect(region.getAttribute('aria-label')).toBe('PREMIUM_PAGE.PLANS.TITLE');
         expect(region.tabIndex).toBe(-1);
@@ -488,7 +489,7 @@ describe('Premium renewal plan focus', () => {
         expect(createCheckout).not.toHaveBeenCalled();
     });
 
-    it('keeps Resume and the region hidden when no renewal choices are offered', async () => {
+    it('shows account details without Resume when no renewal choices are offered', async () => {
         const account = overview({
             subscriptionStatus: 'canceled',
             manageBillingAvailable: true,
@@ -500,9 +501,73 @@ describe('Premium renewal plan focus', () => {
         const root = premiumRoot(harness);
         expect(root.querySelectorAll('fd-premium-overview-card')).toHaveLength(1);
         expect(nativeButton(root, 'PREMIUM_PAGE.OVERVIEW.RESUME_ACTION').closest('[hidden]')).not.toBeNull();
-        expect(renewalPlansRegion(root).hidden).toBe(true);
+        expect(renewalPlansRegion(root).getAttribute('aria-label')).toBe('PREMIUM_PAGE.DETAILS.TITLE');
+        expect(renewalPlansRegion(root).querySelector('fd-premium-details-card')).toBeInstanceOf(HTMLElement);
         expect(root.querySelector(PLANS)).toBeNull();
         expect(createCheckout).not.toHaveBeenCalled();
+    });
+});
+
+describe('Premium checkout eligibility', () => {
+    it('offers profile recovery without displaying card checkout when email confirmation is missing', async () => {
+        const account = overview({
+            accessState: 'free',
+            canStartPremiumTrial: false,
+            availableProviders: [],
+            checkoutBlockReason: 'email_required',
+        });
+        const { harness } = await renderPremiumAsync(PREMIUM_ROUTE, undefined, false, account);
+        const root = premiumRoot(harness);
+        expect(root.querySelector(PLANS)).toBeNull();
+        expect(root.querySelector('fd-premium-details-card a')?.getAttribute('href')).toBe('/profile');
+        expect(root.textContent).toContain('PREMIUM_PAGE.DETAILS.EMAIL_TITLE');
+        expect(nativeButton(root, 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION').closest('[hidden]')).not.toBeNull();
+        TestBed.inject(HttpTestingController).verify();
+    });
+
+    it('resumes an unfinished transaction exactly once and verifies it without starting a second checkout', async () => {
+        const account = overview({
+            accessState: 'free',
+            subscriptionProvider: 'paddle',
+            subscriptionStatus: 'pending_checkout',
+            checkoutBlockReason: 'checkout_pending',
+            plan: 'monthly',
+            paddleTransactionId: RETURNED_TRANSACTION,
+            canStartPremiumTrial: false,
+        });
+        const { harness, openWidget, refreshSession } = await renderPremiumAsync(PREMIUM_ROUTE, undefined, false, account);
+        const http = TestBed.inject(HttpTestingController);
+        const root = premiumRoot(harness);
+        expect(root.textContent).toContain('PREMIUM_PAGE.HERO.UNFINISHED');
+        expect(root.querySelector(PLANS)).toBeNull();
+        expect(root.querySelector('fd-premium-details-card')?.textContent).toContain('PREMIUM_PAGE.DETAILS.RESERVED_TITLE');
+        const details = root.querySelector('fd-premium-details-card dl');
+        expect(details?.textContent).toContain('PREMIUM_PAGE.PLANS.MONTHLY.TITLE');
+        expect(details?.textContent).toContain('Paddle');
+        expect(details?.textContent).not.toContain('PREMIUM_PAGE.OVERVIEW.RENEWAL');
+        const resume = nativeButton(root, 'PREMIUM_PAGE.HERO.CONTINUE');
+        expect(resume.closest('[hidden]')).toBeNull();
+        expect(resume.disabled).toBe(false);
+        resume.click();
+        resume.click();
+        await redrawAsync(harness);
+        expect(openWidget.mock.calls.map(([transaction]) => transaction)).toEqual([RETURNED_TRANSACTION]);
+        expect(liveToasts()).toEqual([]);
+        nativeButton(root, 'PREMIUM_PAGE.HERO.CHECK').click();
+        const read = http.expectOne({ method: 'GET', url: `${BILLING_URL}/overview` });
+        read.flush({
+            ...account,
+            accessState: 'paid',
+            isPremium: true,
+            subscriptionStatus: 'active',
+            checkoutBlockReason: 'active',
+            paddleTransactionId: null,
+        });
+        await redrawAsync(harness);
+        expect(refreshSession).toHaveBeenCalledOnce();
+        expect(root.querySelector(PLANS)).toBeNull();
+        expect(liveToasts()).toEqual(['PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE']);
+        http.verify();
     });
 });
 
@@ -579,7 +644,7 @@ describe('Premium trial and price recovery', () => {
         expect(startTrial.closest('[hidden]')).toBeNull();
         expect(root.textContent).toContain('PREMIUM_PAGE.PLANS.PRICE_UNAVAILABLE');
 
-        startTrial.click();
+        await confirmTrialAsync(harness);
         const trial = http.expectOne({ method: 'POST', url: `${BILLING_URL}/trial` });
         harness.detectChanges();
         nativeButton(root, 'PREMIUM_PAGE.PLANS.PRICE_RETRY').click();
@@ -618,7 +683,8 @@ it('shows the configured YooKassa plans when the account cannot start a trial', 
     const { harness, openWidget, previewPrices } = await renderPremiumAsync(PREMIUM_ROUTE, undefined, false, account);
     const http = TestBed.inject(HttpTestingController);
     const root = premiumRoot(harness);
-    expect(root.textContent).toContain('PREMIUM_PAGE.OVERVIEW.CHECKOUT_HINT');
+    expect(root.textContent).toContain('PREMIUM_PAGE.HERO.DISCOVER');
+    expect(root.querySelectorAll('[data-plan]')).toHaveLength(2);
     const checkout = nativeButton(root, 'PREMIUM_PAGE.PLANS.MONTHLY.ACTION');
     expect(checkout.disabled).toBe(false);
     checkout.click();
@@ -628,7 +694,7 @@ it('shows the configured YooKassa plans when the account cannot start a trial', 
     request.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
     await redrawAsync(harness);
 
-    expect(root.textContent).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
+    expect(liveToasts()).toContain('PREMIUM_PAGE.ERROR_CHECKOUT');
     expect(checkout.disabled).toBe(false);
     expect(openWidget).not.toHaveBeenCalled();
     expect(previewPrices).not.toHaveBeenCalled();
@@ -782,7 +848,9 @@ describe('Premium purchase and trial actions', () => {
         const readOverview = vi
             .fn<PremiumBillingService['getOverview']>()
             .mockReturnValueOnce(of(starsAccount))
-            .mockReturnValueOnce(activation);
+            .mockReturnValueOnce(activation)
+            .mockReturnValueOnce(of({ ...starsAccount, accessState: 'free', checkoutBlockReason: 'payment_pending' }))
+            .mockReturnValueOnce(of({ ...starsAccount, accessState: 'free' }));
         const { harness, createCheckout, openInvoice, refreshSession, startTrial, toast } = await renderPremiumAsync(
             PREMIUM_ROUTE,
             readOverview,
@@ -802,17 +870,25 @@ describe('Premium purchase and trial actions', () => {
         expect(activation.observed).toBe(true);
         trial.click();
         expect(startTrial).not.toHaveBeenCalled();
-        expect(trial.disabled).toBe(true);
+        expect(trial.isConnected).toBe(false);
+        expect(root.querySelector(PLANS)).toBeNull();
 
         activation.error(new Error('Fixture entitlement check temporarily unavailable'));
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(paid.disabled).toBe(false);
-            expect(trial.disabled).toBe(false);
+            expect(nativeButton(root, 'PREMIUM_PAGE.HERO.CHECK').disabled).toBe(false);
         });
         expect(refreshSession).toHaveBeenCalledOnce();
-        expect(toast.toasts().map(item => item.message)).toEqual(['PREMIUM_PAGE.STARS.PENDING']);
+        expect(paid.isConnected).toBe(false);
+        expect(root.textContent).toContain('PREMIUM_PAGE.HERO.CHECKING');
+        expect(toast.toasts().map(item => item.message)).not.toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE');
         expect(root.textContent).not.toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE');
+        nativeButton(root, 'PREMIUM_PAGE.HERO.CHECK').click();
+        await redrawAsync(harness);
+        expect(nativeButton(root, subscribeAction).disabled).toBe(false);
+        expect(nativeButton(root, trialAction).disabled).toBe(false);
+        expect(createCheckout).toHaveBeenCalledOnce();
+        expect(toast.toasts()).toEqual([]);
     });
 
     it('prevents paid checkout while the trial request is pending and allows checkout after a rejected trial', async () => {
@@ -823,9 +899,7 @@ describe('Premium purchase and trial actions', () => {
         createCheckout.mockReturnValue(of(starsInvoice));
         const root = premiumRoot(harness);
         const paid = nativeButton(root, subscribeAction);
-        const trial = nativeButton(root, trialAction);
-
-        trial.click();
+        await confirmTrialAsync(harness);
         await redrawAsync(harness);
         expect(startTrial).toHaveBeenCalledOnce();
         expect(pendingTrial.observed).toBe(true);
@@ -841,7 +915,7 @@ describe('Premium purchase and trial actions', () => {
         await redrawAsync(harness);
         expect(createCheckout).toHaveBeenCalledExactlyOnceWith('monthly', 'telegramstars');
         expect(openInvoice).toHaveBeenCalledExactlyOnceWith(starsInvoice.url);
-        expect(root.textContent).toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_MESSAGE');
+        expect(liveToasts()).toContain('PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_MESSAGE');
     });
 });
 
@@ -866,13 +940,13 @@ describe('Premium billing error recovery', () => {
         portalResponse.next({ url: '' });
         portalResponse.complete();
         await redrawAsync(harness);
-        expect(root.textContent).toContain('PREMIUM_PAGE.ERROR_PORTAL');
+        expect(root.textContent).not.toContain('PREMIUM_PAGE.ERROR_PORTAL');
         expect(toast.toasts().map(item => item.message)).toEqual(['PREMIUM_PAGE.ERROR_PORTAL']);
         expect(manage.disabled).toBe(false);
         expect(document.location.href).toBe(startingUrl);
 
         try {
-            manage.click();
+            retryToast('PREMIUM_PAGE.ERROR_PORTAL');
             await redrawAsync(harness);
             expect(createPortal).toHaveBeenCalledTimes(2);
             expect(document.location.href).toBe(destination.href);
@@ -910,7 +984,7 @@ describe('Premium billing and trial ownership', () => {
         const { harness, router, startTrial, refreshSession, toast } = await renderPremiumAsync(PREMIUM_ROUTE);
         const pending = new Subject<BillingOverview>();
         startTrial.mockReturnValueOnce(pending);
-        nativeButton(premiumRoot(harness), 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION').click();
+        await confirmTrialAsync(harness);
         expect(startTrial).toHaveBeenCalledOnce();
         expect(pending.observed).toBe(true);
 
@@ -931,7 +1005,7 @@ describe('Premium billing and trial ownership', () => {
         const pendingRefresh = new Subject<boolean>();
         startTrial.mockReturnValueOnce(of(activeTrial()));
         refreshSession.mockReturnValueOnce(pendingRefresh);
-        nativeButton(premiumRoot(harness), 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION').click();
+        await confirmTrialAsync(harness);
         await redrawAsync(harness);
         expect(refreshSession).toHaveBeenCalledOnce();
         expect(pendingRefresh.observed).toBe(true);
@@ -953,7 +1027,7 @@ describe('Premium cancellation on the billing route', () => {
         refreshSession.mockReturnValueOnce(throwError(() => new DOMException('Cookie session lock unavailable', 'SecurityError')));
         const http = TestBed.inject(HttpTestingController);
         const root = premiumRoot(harness);
-        const action = nativeButton(root, `${CANCELLATION_KEY}.ACTION`);
+        const action = await cancellationActionAsync(harness);
         expect(action.closest('[hidden]')).toBeNull();
         action.click();
         action.click();
@@ -973,7 +1047,7 @@ describe('Premium cancellation on the billing route', () => {
 
         const write = http.expectOne({ method: 'POST', url: `${BILLING_URL}/cancel?expectedAgreementVersion=displayed-version` });
         expect(write.request.body).toBeNull();
-        expect(action.disabled).toBe(true);
+        expect(nativeButton(root, 'PREMIUM_PAGE.OVERVIEW.MANAGE_ACTION').disabled).toBe(true);
         expect(root.querySelector('.premium-access-page__renewal-note')).toBeNull();
         write.flush({
             cancellationId: 'local-cancellation',
@@ -999,7 +1073,8 @@ describe('Premium cancellation on the billing route', () => {
     it('closes an unconfirmed cancellation when leaving its billing route', async () => {
         const { harness, router, refreshSession, toast } = await renderPremiumCancellationAsync(cancellableSubscription());
         const http = TestBed.inject(HttpTestingController);
-        nativeButton(premiumRoot(harness), `${CANCELLATION_KEY}.ACTION`).click();
+        const action = await cancellationActionAsync(harness);
+        action.click();
         await redrawAsync(harness);
         expect(cancellationDialog().isConnected).toBe(true);
 
@@ -1017,6 +1092,11 @@ describe('Premium cancellation on the billing route', () => {
 });
 
 async function renderPremiumCancellationAsync(active: BillingOverview): Promise<PremiumFixture> {
+    prepareDialogs();
+    return renderPremiumAsync(PREMIUM_ROUTE, undefined, false, active);
+}
+
+function prepareDialogs(): void {
     stubScrollIntoView();
     vi.stubGlobal(
         'matchMedia',
@@ -1028,7 +1108,30 @@ async function renderPremiumCancellationAsync(active: BillingOverview): Promise<
         pushHistory.mockRestore();
         vi.unstubAllGlobals();
     });
-    return renderPremiumAsync(PREMIUM_ROUTE, undefined, false, active);
+}
+
+async function cancellationActionAsync(harness: RouterTestingHarness): Promise<HTMLButtonElement> {
+    nativeButton(premiumRoot(harness), 'PREMIUM_PAGE.OVERVIEW.MANAGE_ACTION').click();
+    await redrawAsync(harness);
+    const dialog = document.querySelector('fd-premium-manage-dialog');
+    if (!(dialog instanceof HTMLElement)) {
+        throw new Error('Expected the visible subscription management dialog');
+    }
+    return nativeButton(dialog, `${CANCELLATION_KEY}.ACTION`);
+}
+
+async function confirmTrialAsync(harness: RouterTestingHarness): Promise<void> {
+    prepareDialogs();
+    const label = 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION';
+    nativeButton(premiumRoot(harness), label).click();
+    await redrawAsync(harness);
+    const dialog = document.querySelector('fd-premium-trial-dialog');
+    if (!(dialog instanceof HTMLElement)) {
+        throw new Error('Expected the trial confirmation dialog');
+    }
+    expect(dialog.textContent).toContain('PREMIUM_PAGE.OVERVIEW.TRIAL_NO_CHARGES');
+    nativeButton(dialog, label).click();
+    await redrawAsync(harness);
 }
 
 function cancellableSubscription(): BillingOverview {
@@ -1110,7 +1213,7 @@ describe('Premium actions when the host is destroyed after a response', () => {
         const response = new Subject<BillingOverview>();
         startTrial.mockReturnValueOnce(response);
         previewPrices.mockClear();
-        nativeButton(premiumRoot(harness), 'PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION').click();
+        await confirmTrialAsync(harness);
         expect(startTrial).toHaveBeenCalledOnce();
         expect(response.observed).toBe(true);
 
@@ -1128,7 +1231,7 @@ describe('Premium actions when the host is destroyed after a response', () => {
         const response = new Subject<BillingOverview>();
         const readOverview = vi.fn<PremiumBillingService['getOverview']>().mockReturnValueOnce(response);
         const { harness, refreshSession, previewPrices, toast } = await renderPremiumAsync(PREMIUM_ROUTE, readOverview);
-        expect(premiumRoot(harness).textContent).toContain('PREMIUM_PAGE.STATUS_LOADING');
+        expect(premiumRoot(harness).querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
         expect(response.observed).toBe(true);
 
         response.next(overview({ isPremium: true, subscriptionStatus: 'active' }));
@@ -1239,8 +1342,27 @@ function renewalPlansRegion(root: HTMLElement): HTMLElement {
     return region;
 }
 
+function liveToasts(): string[] {
+    return TestBed.inject(FdUiToastService)
+        .toasts()
+        .filter(item => !item.leaving)
+        .map(item => item.message);
+}
+
+function retryToast(message: string): void {
+    const service = TestBed.inject(FdUiToastService);
+    const current = service.toasts().find(item => item.message === message && !item.leaving);
+    if (current === undefined) {
+        throw new Error(`Expected an actionable toast for ${message}`);
+    }
+    expect(current.action).toBe('PREMIUM_PAGE.RETRY_ACTION');
+    service.triggerAction(current.id);
+    expect(liveToasts()).not.toContain(message);
+}
+
 function nativeButton(root: HTMLElement, label: string): HTMLButtonElement {
-    const button = [...root.querySelectorAll('button')].find(candidate => candidate.textContent.trim() === label);
+    const matching = [...root.querySelectorAll('button')].filter(candidate => candidate.textContent.trim() === label);
+    const button = matching.find(candidate => candidate.closest('[hidden]') === null) ?? matching[0];
     if (button === undefined) {
         throw new Error(`Expected the Premium action ${label}`);
     }

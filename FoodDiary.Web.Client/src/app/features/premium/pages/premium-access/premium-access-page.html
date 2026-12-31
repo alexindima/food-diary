@@ -1,5 +1,5 @@
 <section fdPageContainer class="premium-access-page fd-stack">
-    <fd-page-header [title]="'PREMIUM_PAGE.TITLE' | translate" [subtitle]="'PREMIUM_PAGE.SUBTITLE' | translate">
+    <fd-page-header [title]="'PREMIUM_PAGE.TITLE' | translate">
         <fd-ui-button
             data-tour-id="premium-tour-help"
             appearance="toolbar"
@@ -11,58 +11,96 @@
             (click)="startPremiumTour()"
         />
     </fd-page-header>
-
     <fd-page-body>
-        <fd-premium-access-banners
-            [checkoutReturnState]="checkoutReturnState()"
-            [errorMessage]="errorMessage()"
-            (retry)="retryAfterErrorAsync()"
-        />
-
-        <fd-premium-overview-card
-            data-tour-id="premium-overview"
-            [viewModel]="overviewViewModel()"
-            [portalLoading]="portalLoading()"
-            [trialLoading]="trialLoading()"
-            [startTrialBlocked]="checkoutLoadingPlan() !== null"
-            [isLoading]="isLoading()"
-            [overview]="overview()"
-            [plansAvailable]="showPlans()"
-            [plansRegionId]="renewalPlans.id"
-            (overviewChanged)="applyBillingChange($event)"
-            (manageBilling)="openPortalAsync()"
-            (startTrial)="startTrialAsync()"
-            (resumeSubscription)="showRenewalPlans(renewalPlans)"
-            (readSupport)="support.expanded.set(true)"
-        />
-
-        <section
-            #renewalPlans
-            id="premium-renewal-plans"
-            class="fd-stack"
-            tabindex="-1"
-            [hidden]="!showPlans()"
-            [attr.aria-label]="'PREMIUM_PAGE.PLANS.TITLE' | translate"
-        >
-            @if (showPlans()) {
-                <fd-premium-plans-card
-                    data-tour-id="premium-plans"
-                    [cards]="planCards()"
-                    [prices]="pricing.prices()"
-                    [pricesLoading]="pricing.loading()"
-                    [pricesUnavailable]="pricing.unavailable()"
-                    [starsPrice]="overview()?.telegramStarsPrice ?? null"
-                    [checkoutBlocked]="trialLoading()"
-                    [preferTrial]="overviewViewModel().showStartTrial && overviewViewModel().isFreePlan"
-                    (retryPrices)="retryPricesAsync()"
-                    (checkout)="startCheckoutFromViewAsync($event)"
-                    (readTerms)="support.expanded.set(true)"
+        @let vm = overviewViewModel();
+        @if (initialLoading()) {
+            <fd-page-skeleton>
+                <div class="premium-layout">
+                    <fd-premium-overview-card [viewModel]="vm" [isLoading]="true" [overview]="null" />
+                    <div class="premium-columns">
+                        <fd-premium-benefits-card [loading]="true" />
+                        <fd-premium-plans-card
+                            [cards]="[]"
+                            [prices]="pricing.prices()"
+                            [pricesLoading]="true"
+                            [pricesUnavailable]="false"
+                            [starsPrice]="null"
+                            [loading]="true"
+                        />
+                    </div>
+                </div>
+            </fd-page-skeleton>
+        } @else if (overview(); as account) {
+            <div class="premium-layout" [attr.aria-busy]="isLoading()">
+                <fd-premium-overview-card
+                    data-tour-id="premium-overview"
+                    [viewModel]="vm"
+                    [portalLoading]="portalLoading()"
+                    [trialLoading]="trialLoading()"
+                    [startTrialBlocked]="checkoutBlocked()"
+                    [overview]="account"
+                    [plansAvailable]="showPlans()"
+                    [plansRegionId]="renewalPlans.id"
+                    [paymentPending]="paymentPending()"
+                    [checking]="checkingPayment()"
+                    [resuming]="checkoutLoadingPlan() !== null || openingPaddleTransaction()"
+                    (checkPayment)="checkPaymentAsync()"
+                    (resumeCheckout)="resumeCheckoutAsync()"
+                    (overviewChanged)="applyBillingChange($event)"
+                    (manageBilling)="openPortalAsync()"
+                    (startTrial)="requestTrial()"
+                    (resumeSubscription)="showRenewalPlans(renewalPlans)"
+                    (readSupport)="support.expanded.set(true)"
                 />
-            }
-        </section>
-
-        <fd-premium-benefits-card data-tour-id="premium-benefits" [accessActive]="isPremium()" />
-
+                <div
+                    class="premium-columns"
+                    [class.priority]="vm.subscriptionEnded || paymentPending() || vm.checkoutBlockReason === 'email_required'"
+                >
+                    <fd-premium-benefits-card
+                        data-tour-id="premium-benefits"
+                        [accessActive]="isPremium()"
+                        [canTry]="vm.showStartTrial && !checkoutBlocked()"
+                        [hasPlans]="showPlans()"
+                        (trial)="requestTrial()"
+                        (viewPlans)="showRenewalPlans(renewalPlans)"
+                    />
+                    <section
+                        #renewalPlans
+                        id="premium-renewal-plans"
+                        tabindex="-1"
+                        [attr.aria-label]="(showPlans() ? 'PREMIUM_PAGE.PLANS.TITLE' : 'PREMIUM_PAGE.DETAILS.TITLE') | translate"
+                    >
+                        @if (showPlans()) {
+                            <fd-premium-plans-card
+                                data-tour-id="premium-plans"
+                                [cards]="planCards()"
+                                [prices]="pricing.prices()"
+                                [pricesLoading]="pricing.loading()"
+                                [pricesUnavailable]="pricing.unavailable()"
+                                [starsPrice]="account.telegramStarsPrice ?? null"
+                                [checkoutBlocked]="checkoutBlocked()"
+                                [renewal]="vm.subscriptionEnded && !vm.expiredTrial"
+                                [preferTrial]="vm.showStartTrial && vm.isFreePlan"
+                                (retryPrices)="retryPricesAsync()"
+                                (checkout)="startCheckoutFromViewAsync($event)"
+                                (readTerms)="support.expanded.set(true)"
+                            />
+                        } @else {
+                            <fd-premium-details-card
+                                [vm]="vm"
+                                [account]="account"
+                                [paymentPending]="paymentPending()"
+                                [portalLoading]="portalLoading()"
+                                (manageBilling)="openPortalAsync()"
+                                (readSupport)="support.expanded.set(true)"
+                            />
+                        }
+                    </section>
+                </div>
+            </div>
+        } @else {
+            <fd-premium-access-banners [errorMessage]="errorMessage()" (retry)="retryAfterErrorAsync()" />
+        }
         <fd-premium-support-card #support />
     </fd-page-body>
 </section>

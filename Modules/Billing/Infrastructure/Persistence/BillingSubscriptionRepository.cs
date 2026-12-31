@@ -57,7 +57,11 @@ public sealed class BillingSubscriptionRepository(DbSet<BillingSubscription> sub
         UserId userId,
         CancellationToken cancellationToken = default) {
         await SynchronizeTransactionAsync(cancellationToken);
-        return await subscriptions
+        return await OverviewForUser(userId).FirstOrDefaultAsync(cancellationToken);
+    }
+
+    internal IQueryable<BillingSubscriptionOverviewReadModel> OverviewForUser(UserId userId) =>
+        subscriptions
             .AsNoTracking()
             .Where(subscription => subscription.UserId == userId)
             .Select(subscription => new BillingSubscriptionOverviewReadModel(
@@ -74,9 +78,19 @@ public sealed class BillingSubscriptionRepository(DbSet<BillingSubscription> sub
                 subscription.ExternalSubscriptionId,
                 payments.Any(payment => payment.UserId == userId &&
                     (payment.Status == "active" || payment.Status == "paid" || payment.Status == "completed" ||
-                        payment.Status == "succeeded" || payment.Status == "refunded"))))
-            .FirstOrDefaultAsync(cancellationToken);
-    }
+                        payment.Status == "succeeded" || payment.Status == "refunded")),
+                subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc,
+                subscription.Provider == BillingProviderNames.Paddle && subscription.Status == BillingSubscription.PendingCheckoutStatus
+                    ? payments.Where(payment => payment.UserId == userId && payment.BillingSubscriptionId == subscription.Id &&
+                            payment.Provider == subscription.Provider && payment.Kind == BillingPaymentKinds.Checkout)
+                        .OrderByDescending(payment => payment.CreatedOnUtc).ThenByDescending(payment => payment.Id)
+                        .Select(payment => payment.Status == BillingSubscription.PendingCheckoutStatus &&
+                            payment.ExternalCustomerId == subscription.ExternalCustomerId && payment.Plan == subscription.Plan &&
+                            payment.ExternalPriceId == subscription.ExternalPriceId &&
+                            payment.CreatedOnUtc >= (subscription.ModifiedOnUtc ?? subscription.CreatedOnUtc)
+                                ? payment.ExternalPaymentId : null)
+                        .FirstOrDefault()
+                    : null));
 
     public async Task<BillingSubscription?> GetByExternalCustomerIdAsync(
         string provider,

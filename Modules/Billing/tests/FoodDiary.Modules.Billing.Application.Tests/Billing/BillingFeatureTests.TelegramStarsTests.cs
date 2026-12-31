@@ -402,7 +402,7 @@ public partial class BillingFeatureTests {
                 new NoOpBillingTransactionRunner(), access, recorder, clock);
             sender.Send(Arg.Any<RecoverStarsRefundCancellationCommand>(), Arg.Any<CancellationToken>())
                 .Returns(call => recovery.Handle(call.Arg<RecoverStarsRefundCancellationCommand>(), call.Arg<CancellationToken>()));
-            var overview = new GetBillingOverviewQueryHandler(sender, subscriptions, config, clock);
+            GetBillingOverviewQueryHandler overview = CreateBillingOverviewHandler(sender, subscriptions, config, clock);
             sender.Send(Arg.Any<GetBillingOverviewQuery>(), Arg.Any<CancellationToken>())
                 .Returns(call => overview.Handle(call.Arg<GetBillingOverviewQuery>(), call.Arg<CancellationToken>()));
             _handler = new ProcessTelegramStarsUpdateCommandHandler(Payments, subscriptions, Events,

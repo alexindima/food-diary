@@ -9,11 +9,13 @@
  */
 
 export interface BillingOverviewHttpResponse {
+    accessState?: string | null;
     agreementVersion?: string | null;
     availableProviders?: Array<string>;
     canStartPremiumTrial?: boolean;
     cancelAtPeriodEnd?: boolean;
     cancellationAvailable?: boolean;
+    checkoutBlockReason?: string | null;
     currentPeriodEndUtc?: string | null;
     currentPeriodStartUtc?: string | null;
     isPremium?: boolean;
@@ -21,7 +23,9 @@ export interface BillingOverviewHttpResponse {
     nextBillingAttemptUtc?: string | null;
     paddleClientToken?: string | null;
     paddleMonthlyPriceId?: string | null;
+    paddleTransactionId?: string | null;
     paddleYearlyPriceId?: string | null;
+    pendingCheckoutUntilUtc?: string | null;
     plan?: string | null;
     premiumTrialActive?: boolean;
     premiumTrialEndUtc?: string | null;

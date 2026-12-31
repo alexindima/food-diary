@@ -1,18 +1,43 @@
-<fd-ui-card class="premium-access-page__card" density="profile">
-    <h2 class="premium-access-page__title fd-ui-section-title">
-        {{ (accessActive() ? 'PREMIUM_PAGE.BENEFITS.TITLE' : 'PREMIUM_PAGE.BENEFITS.OFFER_TITLE') | translate }}
-    </h2>
-    <ul class="premium-access-page__benefits fd-stack fd-gap-sm">
-        @for (benefit of benefits; track benefit.key) {
-            <li class="premium-access-page__benefit fd-row fd-align-start fd-gap-sm">
-                <fd-ui-icon class="premium-access-page__accent" [name]="benefit.icon" />
-                <div class="fd-stack fd-gap-xxs">
-                    <h3 class="premium-access-page__title fd-ui-card-title">{{ `${benefit.key}.TITLE` | translate }}</h3>
-                    <p class="premium-access-page__text premium-access-page__text--muted fd-ui-body-sm">
-                        {{ `${benefit.key}.DESCRIPTION` | translate }}
-                    </p>
+<fd-ui-card density="profile">
+    @if (loading()) {
+        <fd-skeleton width="48%" />
+        @for (item of benefits; track item.id) {
+            <div class="benefit fd-row fd-align-center fd-gap-md">
+                <fd-skeleton variant="rect" width="var(--fd-size-control-md)" height="var(--fd-size-control-md)" />
+                <div class="copy placeholder fd-stack fd-gap-xxs">
+                    <fd-skeleton width="60%" /><fd-skeleton /><fd-skeleton width="70%" />
                 </div>
-            </li>
+            </div>
         }
-    </ul>
+        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+    } @else {
+        <h2 class="fd-ui-section-title">
+            {{ (accessActive() ? 'PREMIUM_PAGE.BENEFITS.TITLE' : 'PREMIUM_PAGE.BENEFITS.OFFER_TITLE') | translate }}
+        </h2>
+        <div class="list">
+            @for (item of benefits; track item.id) {
+                @let key = `PREMIUM_PAGE.FEATURES.${item.id}`;
+                <fd-ui-button class="entry" variant="secondary" fill="text" fullWidth stretchContent (click)="select(item)">
+                    <span class="benefit fd-row fd-align-center fd-gap-md">
+                        <span class="tile" [class.purple]="item.id === 'MEAL'" [class.teal]="item.id === 'WEEK'">
+                            <fd-ui-icon [name]="item.icon" />
+                        </span>
+                        <span class="copy fd-stack fd-gap-xxs">
+                            <strong>{{ key + (accessActive() ? '.ACTION' : '.TITLE') | translate }}</strong>
+                            <span class="hint fd-ui-body-sm">{{ key + (accessActive() ? '.HINT' : '.DESCRIPTION') | translate }}</span>
+                        </span>
+                        <fd-ui-icon size="sm" [name]="accessActive() ? 'chevron_right' : 'info_outline'" />
+                    </span>
+                </fd-ui-button>
+            }
+        </div>
+        <fd-ui-button
+            variant="secondary"
+            fullWidth
+            [icon]="accessActive() ? 'auto_awesome' : 'list'"
+            (click)="preview(accessActive() ? benefits[0] : null)"
+        >
+            {{ (accessActive() ? 'PREMIUM_PAGE.EXAMPLES.TITLE' : 'PREMIUM_PAGE.EXAMPLES.COMPARE') | translate }}
+        </fd-ui-button>
+    }
 </fd-ui-card>

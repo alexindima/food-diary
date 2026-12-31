@@ -13,7 +13,6 @@ import { NoticeBannerComponent } from '../../../../../components/shared/notice-b
     },
 })
 export class PremiumAccessBannersComponent {
-    public readonly checkoutReturnState = input.required<'success' | 'canceled' | null>();
     public readonly errorMessage = input.required<string | null>();
 
     public readonly retry = output();

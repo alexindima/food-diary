@@ -1,0 +1,61 @@
+<fd-ui-dialog-shell size="sm" [title]="title() | translate">
+    @if (data.feature === null) {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'PREMIUM_PAGE.EXAMPLES.FEATURE' | translate }}</th>
+                    <th scope="col">{{ 'PREMIUM_PAGE.EXAMPLES.FREE' | translate }}</th>
+                    <th scope="col">{{ 'PREMIUM_PAGE.TITLE' | translate }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (item of rows; track item.id) {
+                    <tr>
+                        <th scope="row">{{ `PREMIUM_PAGE.EXAMPLES.ROWS.${item.id}` | translate }}</th>
+                        <td>
+                            <fd-ui-icon [name]="item.free ? 'check' : 'remove'" [class.muted]="!item.free" /><span
+                                class="fd-visually-hidden-focusable"
+                                >{{ (item.free ? 'PREMIUM_PAGE.EXAMPLES.YES' : 'PREMIUM_PAGE.EXAMPLES.NO') | translate }}</span
+                            >
+                        </td>
+                        <td>
+                            <fd-ui-icon name="check" /><span class="fd-visually-hidden-focusable">{{
+                                'PREMIUM_PAGE.EXAMPLES.YES' | translate
+                            }}</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="fd-ui-text-muted fd-ui-body-sm">{{ 'PREMIUM_PAGE.SUPPORT.AI_HINT' | translate }}</p>
+    } @else {
+        <div class="fd-stack fd-gap-md">
+            <fd-ui-segmented-toggle
+                [fullWidth]="true"
+                [stackOnNarrow]="false"
+                [options]="tabs"
+                [ariaLabel]="'PREMIUM_PAGE.EXAMPLES.TITLE' | translate"
+                [(selectedValue)]="active"
+            />
+            <div class="example fd-stack fd-gap-md" aria-live="polite">
+                <div class="fd-row fd-align-center fd-gap-md">
+                    @if (active() === 'MEAL') {
+                        <img ngSrc="assets/images/premium-breakfast.svg" alt="" width="104" height="94" />
+                    }
+                    <div class="fd-stack fd-gap-xxs">
+                        <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'PREMIUM_PAGE.EXAMPLES.SAMPLE' | translate }}</span>
+                        <strong>{{ `${section()}.TITLE` | translate }}</strong>
+                    </div>
+                </div>
+                <span>{{ `${section()}.DESCRIPTION` | translate }}</span>
+                <span class="suggestion">{{ `${section()}.HINT` | translate }}</span>
+            </div>
+        </div>
+    }
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button variant="secondary" fill="text" (click)="ref.close()">{{ 'COMMON.CLOSE' | translate }}</fd-ui-button>
+        @if (action(); as primary) {
+            <fd-ui-button (click)="ref.close(primary.value)">{{ primary.label | translate }}</fd-ui-button>
+        }
+    </div>
+</fd-ui-dialog-shell>

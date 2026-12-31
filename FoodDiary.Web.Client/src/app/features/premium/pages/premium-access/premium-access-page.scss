@@ -1,162 +1,44 @@
-@use 'variables' as variables;
-
 :host [hidden] {
     display: none;
 }
-
 .premium-access-page {
     gap: var(--fd-space-page-card-gap);
+    container-type: inline-size;
 }
-
-.premium-access-page__card {
-    --fd-card-content-justify: start;
-    --fd-space-card-content-gap: var(--fd-space-sm);
-}
-
-.premium-access-page__card--overview {
-    --fd-bg-card-surface: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--fd-color-emerald-500) 7%, var(--fd-color-surface)),
-        var(--fd-color-surface) 75%
-    );
-}
-
-.premium-access-page__status--active {
-    --fd-pill-color: var(--fd-color-text-strong);
-}
-
-.premium-access-page__section-copy {
-    min-width: 0;
-}
-
-.premium-access-page__title {
-    margin: 0;
-    color: var(--fd-color-text);
-}
-
-.premium-access-page__text {
-    margin: 0;
-    color: var(--fd-color-text);
-}
-
-.premium-access-page__text--muted {
-    color: var(--fd-color-text-muted);
-}
-
-.premium-access-page__accent {
-    flex-shrink: 0;
-    color: var(--fd-color-primary-600);
-}
-
-.premium-access-page__access-date {
-    margin: 0;
-    color: var(--fd-color-text);
-    font-size: var(--fd-text-display-sm-size);
-    line-height: var(--fd-text-display-sm-line-height);
-    font-weight: var(--fd-text-display-sm-weight);
-}
-
-.premium-access-page__renewal-note {
-    margin: 0;
-    padding-top: var(--fd-space-sm);
-    border-top: var(--fd-border-muted);
-    color: var(--fd-color-text-muted);
-}
-
-.premium-access-page__meta {
-    margin: 0;
-    color: var(--fd-color-text-muted);
-}
-
-.premium-access-page__details {
-    margin: 0;
-}
-
-.premium-access-page__detail {
+.premium-layout,
+.premium-columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    align-items: baseline;
-    gap: var(--fd-space-md);
-    padding-block: var(--fd-space-xs);
-
-    & + & {
-        border-top: var(--fd-border-muted);
-    }
-
-    dd {
-        margin: 0;
-        color: var(--fd-color-text);
-        font-weight: var(--fd-font-weight-medium);
-        text-align: right;
-        overflow-wrap: anywhere;
-    }
-}
-
-.premium-access-page__plans {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.premium-access-page__plans--single {
+    gap: var(--fd-layout-page-section-spacing);
     grid-template-columns: minmax(0, 1fr);
 }
-
-.premium-access-page__plan {
-    padding: var(--fd-space-card-profile-padding);
-    border-radius: var(--fd-radius-panel);
-    border: var(--fd-border-default);
-    background: var(--fd-bg-surface-elevated);
+.premium-columns {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    > section {
+        display: grid;
+        min-width: 0;
+        border-radius: var(--fd-radius-card);
+    }
 }
-
-.premium-access-page__plan--featured {
-    border-color: var(--fd-color-border-premium-featured);
-    background: var(--fd-bg-premium-plan-featured);
+@container (max-width: 45rem) {
+    .premium-columns {
+        grid-template-columns: minmax(0, 1fr);
+        &.priority > section {
+            order: -1;
+        }
+    }
 }
-
-.premium-access-page__plan--single {
-    padding: 0;
-    border: 0;
-    background: none;
+.premium-access-page__link {
+    color: var(--fd-color-primary-700);
+    font-weight: var(--fd-font-weight-semibold);
 }
-
-.premium-access-page__plan-kicker {
-    --fd-pill-border: transparent;
-}
-
-.premium-access-page__plan-title {
-    margin: 0;
-    color: var(--fd-color-text);
-}
-
-.premium-access-page__benefits {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
 .premium-access-page__disclosure {
     width: 100%;
     text-align: left;
 }
-
-.premium-access-page__link {
-    color: var(--fd-color-primary-600);
-    text-decoration: none;
-    font-weight: var(--fd-font-weight-bold);
+.premium-access-page__title,
+.premium-access-page__text {
+    margin: 0;
 }
-
-.premium-access-page__link:hover,
-.premium-access-page__link:focus {
-    text-decoration: underline;
-}
-
-.premium-access-page__link:where(:focus-visible) {
-    outline: var(--fd-outline-focus);
-    outline-offset: var(--fd-outline-offset);
-    border-radius: var(--fd-radius-xs);
-}
-
-@media #{variables.$media-desktop-sm} {
-    .premium-access-page__plans {
-        grid-template-columns: 1fr;
-    }
+.premium-access-page__text--muted {
+    color: var(--fd-color-text-muted);
 }

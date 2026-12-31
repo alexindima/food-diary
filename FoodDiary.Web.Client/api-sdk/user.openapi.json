@@ -666,6 +666,10 @@
             "BillingOverviewHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "accessState": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "agreementVersion": {
                         "nullable": true,
                         "type": "string"
@@ -684,6 +688,10 @@
                     },
                     "cancellationAvailable": {
                         "type": "boolean"
+                    },
+                    "checkoutBlockReason": {
+                        "nullable": true,
+                        "type": "string"
                     },
                     "currentPeriodEndUtc": {
                         "format": "date-time",
@@ -714,7 +722,16 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "paddleTransactionId": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "paddleYearlyPriceId": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "pendingCheckoutUntilUtc": {
+                        "format": "date-time",
                         "nullable": true,
                         "type": "string"
                     },

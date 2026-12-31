@@ -23,4 +23,8 @@ public sealed record BillingOverviewHttpResponse(
     string? PaddleYearlyPriceId = null,
     bool CancellationAvailable = false,
     int? TelegramStarsPrice = null,
-    string? AgreementVersion = null);
+    string? AgreementVersion = null,
+    string? AccessState = null,
+    string? CheckoutBlockReason = null,
+    DateTime? PendingCheckoutUntilUtc = null,
+    string? PaddleTransactionId = null);
