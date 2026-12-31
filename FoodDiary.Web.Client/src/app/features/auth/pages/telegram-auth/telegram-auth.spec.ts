@@ -22,6 +22,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { User } from '../../../../shared/models/user.data';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { AuthComponent } from '../../components/auth/auth';
+import { SignInPreferenceService } from '../../lib/sign-in-preference.service';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import type { TelegramConfiguration, TelegramIntent } from '../../models/telegram-auth.data';
 import { TelegramAuthComponent } from './telegram-auth';
@@ -53,7 +54,8 @@ const USER: User = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class ExistingAuthStubComponent {
-    public readonly initialReturnUrl = input('');
+    public readonly initialReturnUrl = input<string | null>(null);
+    public readonly inlineSignIn = input(false);
     public readonly hideTelegram = input(false);
 }
 
@@ -81,6 +83,7 @@ class TelegramAuthDoubles {
     public readonly users = { user: signal<User | null>(null), getInfo: vi.fn().mockReturnValue(of(USER)) };
     public readonly unlink = { handleCallbackAsync: vi.fn().mockResolvedValue('unhandled') };
     public readonly toast = { success: vi.fn() };
+    public readonly preference = { remember: vi.fn<SignInPreferenceService['remember']>() };
     public readonly navigation = {
         navigateToAuthAsync: vi.fn().mockResolvedValue(undefined),
         navigateToProfileAsync: vi.fn().mockResolvedValue(undefined),
@@ -124,6 +127,7 @@ function createHarness(
             { provide: AuthService, useValue: doubles.auth },
             { provide: UserFacade, useValue: doubles.users },
             { provide: NavigationService, useValue: doubles.navigation },
+            { provide: SignInPreferenceService, useValue: doubles.preference },
             { provide: TelegramWebAppService, useValue: doubles.telegram },
             { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'ru' } },
             history === 'native' ? BrowserWindowService : { provide: BrowserWindowService, useValue: doubles.browser },
@@ -280,6 +284,22 @@ describe('Mini App destinations and callbacks', () => {
         expect(doubles.navigation.navigateToHomeAsync).not.toHaveBeenCalled();
     });
 
+    it.each([true, false])('keeps the destination through the required step, verifyEmail=%s', async verifyEmail => {
+        const doubles = new TelegramAuthDoubles();
+        doubles.auth.isAuthenticated.set(true);
+        doubles.auth.requiresEmailVerification.set(verifyEmail);
+        doubles.auth.mustChangePassword.set(!verifyEmail);
+        doubles.telegram.claimAutomaticSignInAsync.mockResolvedValue(true);
+        const returnUrl = '/profile?tab=settings';
+        const harness = createHarness({ returnUrl }, doubles);
+        await settleAsync(harness);
+        if (verifyEmail) {
+            expect(doubles.navigation.navigateToEmailVerificationPendingAsync).toHaveBeenCalledExactlyOnceWith({ returnUrl });
+        } else {
+            expect(doubles.navigation.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledExactlyOnceWith(returnUrl);
+        }
+    });
+
     it.each([
         { label: 'has no requested destination', returnUrl: undefined },
         { label: 'requests an external destination', returnUrl: 'https://example.test/profile' },
@@ -291,6 +311,7 @@ describe('Mini App destinations and callbacks', () => {
         await settleAsync(harness);
         expect(doubles.facade.beginAsync).not.toHaveBeenCalled();
         expect(doubles.facade.completeAsync).not.toHaveBeenCalled();
+        expect(doubles.preference.remember).not.toHaveBeenCalled();
         expect(doubles.navigation.navigateToHomeAsync).toHaveBeenCalledOnce();
         expect(doubles.navigation.navigateToReturnUrlAsync).not.toHaveBeenCalled();
     });
@@ -313,10 +334,11 @@ describe('Telegram authentication initialization', () => {
     it('offers another sign-in method during the scheduled configuration retry', async () => {
         const doubles = new TelegramAuthDoubles();
         doubles.facade.configurationStatus.set('AUTH.TELEGRAM.RETRYING');
-        const harness = createHarness({}, doubles);
+        const returnUrl = '/profile?section=security';
+        const harness = createHarness({ returnUrl }, doubles);
         expect(harness.root.querySelector('[role="status"]')?.textContent).toContain('AUTH.TELEGRAM.RETRYING');
         await clickAsync(harness, 'AUTH.TELEGRAM.OTHER_METHODS');
-        expect(doubles.navigation.navigateToAuthAsync).toHaveBeenCalledWith('login');
+        expect(doubles.navigation.navigateToAuthAsync).toHaveBeenCalledWith('login', returnUrl);
     });
 
     it('keeps loading visible until configuration is ready after restoring the intent', async () => {
@@ -348,7 +370,7 @@ describe('Telegram authentication initialization', () => {
             await settleAsync(harness);
             expect(harness.root.textContent).toContain('AUTH.TELEGRAM.UNAVAILABLE');
             await clickAsync(harness, 'AUTH.TELEGRAM.OTHER_METHODS');
-            expect(doubles.navigation.navigateToAuthAsync).toHaveBeenCalledWith('login');
+            expect(doubles.navigation.navigateToAuthAsync).toHaveBeenCalledWith('login', undefined);
             expect(doubles.facade.beginAsync).not.toHaveBeenCalled();
         },
     );
@@ -480,7 +502,7 @@ describe('Telegram callback URL recovery', () => {
         expect(harness.root.querySelector('[role="status"]')).toBeNull();
 
         await clickAsync(harness, 'AUTH.TELEGRAM.OTHER_METHODS');
-        expect(harness.navigation.navigateToAuthAsync).toHaveBeenCalledExactlyOnceWith('login');
+        expect(harness.navigation.navigateToAuthAsync).toHaveBeenCalledExactlyOnceWith('login', undefined);
     });
 });
 
@@ -490,6 +512,7 @@ describe('Telegram action completion', () => {
         harness.fixture.componentInstance['registrationModel'].set({ timeZoneId: 'Asia/Tbilisi' });
         await clickAsync(harness, 'AUTH.TELEGRAM.SIGN_IN');
         expect(harness.facade.completeAsync).toHaveBeenCalledWith('login', 'ru', 'Asia/Tbilisi');
+        expect(harness.preference.remember).toHaveBeenCalledExactlyOnceWith('telegram');
         expect(harness.navigation.navigateToHomeAsync).toHaveBeenCalledOnce();
     });
 
@@ -502,6 +525,7 @@ describe('Telegram action completion', () => {
         });
         await clickAsync(harness, 'AUTH.TELEGRAM.SIGN_IN');
         expect(harness.root.querySelector('[role="alert"]')?.textContent).toContain('AUTH.TELEGRAM.EXPIRED');
+        expect(harness.preference.remember).not.toHaveBeenCalled();
         expect(harness.navigation.navigateToHomeAsync).not.toHaveBeenCalled();
         expect(harness.navigation.navigateToEmailVerificationPendingAsync).not.toHaveBeenCalled();
         expect(harness.navigation.navigateToRequiredPasswordChangeAsync).not.toHaveBeenCalled();
@@ -544,6 +568,7 @@ describe('Telegram action completion', () => {
         expect(button(harness, 'AUTH.TELEGRAM.LINK').disabled).toBe(false);
         await clickAsync(harness, 'AUTH.TELEGRAM.LINK');
         expect(doubles.facade.completeAsync).toHaveBeenCalledWith('link', 'ru', expect.any(String));
+        expect(doubles.preference.remember).not.toHaveBeenCalled();
         expect(doubles.navigation.navigateToHomeAsync).toHaveBeenCalledOnce();
     });
 });
@@ -592,6 +617,7 @@ describe('Telegram registration', () => {
         expect(button(harness, 'AUTH.TELEGRAM.CREATE').disabled).toBe(false);
         await clickAsync(harness, 'AUTH.TELEGRAM.CREATE');
         expect(harness.facade.completeAsync).toHaveBeenCalledWith('register', 'ru', 'Asia/Tbilisi');
+        expect(harness.preference.remember).toHaveBeenCalledExactlyOnceWith('telegram');
     });
 
     it('explains a missing timezone and blocks invalid registration requests', async () => {
@@ -677,13 +703,14 @@ it('registers with a rendered fallback timezone when the browser cannot enumerat
 });
 
 describe('Telegram existing-account choices', () => {
-    it('embeds sign-in with a Telegram return URL and allows returning to the preserved choice', async () => {
+    it('keeps sign-in inline so the pending Telegram choice remains available', async () => {
         const harness = await createIntentHarnessAsync('link');
         expect(harness.root.textContent).not.toContain('AUTH.TELEGRAM.CREATE');
         await clickAsync(harness, 'AUTH.TELEGRAM.EXISTING');
         const signIn = harness.fixture.debugElement.query(By.directive(ExistingAuthStubComponent))
             .componentInstance as ExistingAuthStubComponent;
-        expect(signIn.initialReturnUrl()).toBe('/auth/telegram');
+        expect(signIn.inlineSignIn()).toBe(true);
+        expect(signIn.initialReturnUrl()).toBeNull();
         expect(signIn.hideTelegram()).toBe(true);
         await clickAsync(harness, 'AUTH.TELEGRAM.BACK_TO_CHOICE');
         expect(harness.root.querySelector('fd-auth')).toBeNull();
@@ -692,8 +719,12 @@ describe('Telegram existing-account choices', () => {
         expect(harness.facade.completeAsync).not.toHaveBeenCalled();
     });
 
-    it('returns to linking after the embedded sign-in authenticates and loads the user', async () => {
-        const harness = await createIntentHarnessAsync('link');
+    it('returns from inline sign-in to explicit linking and only then opens the original page', async () => {
+        const doubles = new TelegramAuthDoubles();
+        doubles.facade.intent.set({ ...INTENT, nextAction: 'link' });
+        const returnUrl = '/profile?section=security';
+        const harness = createHarness({ returnUrl }, doubles);
+        await settleAsync(harness);
         await clickAsync(harness, 'AUTH.TELEGRAM.EXISTING');
         harness.users.user.set(USER);
         harness.auth.isAuthenticated.set(true);
@@ -702,6 +733,12 @@ describe('Telegram existing-account choices', () => {
         expect(harness.users.getInfo).toHaveBeenCalledOnce();
         expect(button(harness, 'AUTH.TELEGRAM.LINK').disabled).toBe(false);
         expect(harness.facade.completeAsync).not.toHaveBeenCalled();
+        expect(harness.navigation.navigateToReturnUrlAsync).not.toHaveBeenCalled();
+
+        await clickAsync(harness, 'AUTH.TELEGRAM.LINK');
+        expect(harness.facade.completeAsync).toHaveBeenCalledExactlyOnceWith('link', 'ru', expect.any(String));
+        expect(harness.navigation.navigateToReturnUrlAsync).toHaveBeenCalledExactlyOnceWith(returnUrl);
+        expect(harness.preference.remember).not.toHaveBeenCalled();
     });
 
     it('clears the intent and stale error when starting over', async () => {

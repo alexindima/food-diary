@@ -26,6 +26,7 @@ import { profileFullName } from '../../../../shared/lib/profile-name';
 import { UserFacade } from '../../../../shared/lib/user.facade';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { AuthComponent } from '../../components/auth/auth';
+import { SignInPreferenceService } from '../../lib/sign-in-preference.service';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import { telegramTimeZoneOptions } from '../../lib/telegram-time-zone-options';
 
@@ -60,9 +61,10 @@ export class TelegramAuthComponent {
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     private readonly telegram = inject(TelegramWebAppService);
+    private readonly preference = inject(SignInPreferenceService);
 
-    public readonly returnUrl = input(undefined, {
-        transform: (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value),
+    public readonly returnUrl = input(null, {
+        transform: (value: string | string[] | undefined) => telegramMiniAppReturnUrl((Array.isArray(value) ? value[0] : value) ?? null),
     });
     protected readonly ready = signal(false);
     protected readonly showExistingLogin = signal(false);
@@ -103,7 +105,7 @@ export class TelegramAuthComponent {
     }
 
     protected openOtherSignIn(): void {
-        void this.navigation.navigateToAuthAsync('login');
+        void this.navigation.navigateToAuthAsync('login', this.returnUrl() ?? undefined);
     }
 
     protected complete(action: 'login' | 'register' | 'link'): void {
@@ -212,6 +214,9 @@ export class TelegramAuthComponent {
         if (!(await this.facade.completeAsync(action, this.locale.getCurrentLanguage(), this.registrationModel().timeZoneId))) {
             return;
         }
+        if (action !== 'link') {
+            this.preference.remember('telegram');
+        }
         await this.navigateAfterAuthenticationAsync();
     }
 
@@ -220,17 +225,15 @@ export class TelegramAuthComponent {
             return;
         }
 
+        const returnUrl = this.returnUrl();
         if (this.auth.requiresEmailVerification()) {
-            await this.navigation.navigateToEmailVerificationPendingAsync();
+            await this.navigation.navigateToEmailVerificationPendingAsync({ returnUrl });
         } else if (this.auth.mustChangePassword()) {
-            await this.navigation.navigateToRequiredPasswordChangeAsync();
+            await this.navigation.navigateToRequiredPasswordChangeAsync(returnUrl);
+        } else if (returnUrl === null) {
+            await this.navigation.navigateToHomeAsync();
         } else {
-            const returnUrl = telegramMiniAppReturnUrl(this.returnUrl() ?? null);
-            if (returnUrl === null) {
-                await this.navigation.navigateToHomeAsync();
-            } else {
-                await this.navigation.navigateToReturnUrlAsync(returnUrl);
-            }
+            await this.navigation.navigateToReturnUrlAsync(returnUrl);
         }
     }
 }

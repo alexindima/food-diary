@@ -15,11 +15,11 @@ export const authGuard: CanActivateFn = async (_route, state) => {
 
     if (authService.isAuthenticated()) {
         if (authService.mustChangePassword()) {
-            await navigationService.navigateToRequiredPasswordChangeAsync();
+            await navigationService.navigateToRequiredPasswordChangeAsync(state.url);
             return false;
         }
         if (authService.requiresEmailVerification()) {
-            await navigationService.navigateToEmailVerificationPendingAsync();
+            await navigationService.navigateToEmailVerificationPendingAsync({ returnUrl: state.url });
             return false;
         }
         await localizationService.loadApplicationTranslationsAsync();

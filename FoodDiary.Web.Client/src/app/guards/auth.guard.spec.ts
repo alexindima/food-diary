@@ -98,7 +98,7 @@ describe('authGuard', () => {
 
         expect(result).toBe(false);
         expect(localizationServiceMock.loadApplicationTranslationsAsync).not.toHaveBeenCalled();
-        expect(navigationServiceMock.navigateToEmailVerificationPendingAsync).toHaveBeenCalled();
+        expect(navigationServiceMock.navigateToEmailVerificationPendingAsync).toHaveBeenCalledExactlyOnceWith({ returnUrl: '/products' });
     });
 
     it('should redirect to required password change before loading protected routes', async () => {
@@ -108,7 +108,7 @@ describe('authGuard', () => {
         const result = await TestBed.runInInjectionContext(async () => authGuard(route, state));
 
         expect(result).toBe(false);
-        expect(navigationServiceMock.navigateToRequiredPasswordChangeAsync).toHaveBeenCalled();
+        expect(navigationServiceMock.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledExactlyOnceWith('/products');
         expect(localizationServiceMock.loadApplicationTranslationsAsync).not.toHaveBeenCalled();
     });
 

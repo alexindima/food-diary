@@ -4,6 +4,7 @@ import { PRIMARY_OUTLET, Router, type UrlTree } from '@angular/router';
 
 import { localizedPublicPath } from '../config/public-site-paths';
 import type { AuthMode } from '../shared/auth/auth.data';
+import { authReturnUrl } from '../shared/auth/auth-return-url';
 import { LocalizationService } from '../shared/i18n/localization.service';
 import { formatDateInputValue } from '../shared/lib/local-date.utils';
 import { getNumberProperty, getRecordProperty, isRecord } from '../shared/lib/unknown-value.utils';
@@ -61,25 +62,31 @@ export class NavigationService {
         await this.router.navigate([this.publicLandingPath()]);
     }
 
-    public async navigateToAuthAsync(mode: AuthMode, returnUrl?: string): Promise<void> {
+    public async navigateToAuthAsync(mode: AuthMode, destination?: string): Promise<void> {
+        const returnUrl = authReturnUrl(destination);
         const queryParams = {
             auth: mode,
-            ...(returnUrl !== undefined && returnUrl.length > 0 ? { returnUrl } : {}),
+            ...(returnUrl === null ? {} : { returnUrl }),
         };
         await this.router.navigate([this.publicLandingPath()], { queryParams });
     }
 
-    public async navigateToEmailVerificationPendingAsync(options?: { autoResend?: boolean }): Promise<void> {
-        const queryParams = options?.autoResend === true ? { autoResend: 'true' } : {};
+    public async navigateToEmailVerificationPendingAsync(options?: { autoResend?: boolean; returnUrl?: string | null }): Promise<void> {
+        const returnUrl = authReturnUrl(options?.returnUrl);
+        const queryParams = {
+            ...(options?.autoResend === true ? { autoResend: 'true' } : {}),
+            ...(returnUrl === null ? {} : { returnUrl }),
+        };
         await this.router.navigate(['/verify-pending'], { queryParams });
     }
 
-    public async navigateToRequiredPasswordChangeAsync(): Promise<void> {
-        await this.router.navigate(['/change-password-required']);
+    public async navigateToRequiredPasswordChangeAsync(destination?: string | null): Promise<void> {
+        const returnUrl = authReturnUrl(destination);
+        await this.router.navigate(['/change-password-required'], { queryParams: returnUrl === null ? {} : { returnUrl } });
     }
 
     public async navigateToReturnUrlAsync(returnUrl: string | null): Promise<void> {
-        await this.router.navigateByUrl(returnUrl ?? '/dashboard');
+        await this.router.navigateByUrl(authReturnUrl(returnUrl) ?? '/dashboard');
     }
 
     public async navigateToProductListAsync(): Promise<void> {

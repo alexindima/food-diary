@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 138,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 301,
+    "componentsWithoutDirectSpecs": 302,
     "criticalSymbolsWithoutTestReferences": 69,
     "explicitDebtMarkers": 14
   },
@@ -2847,11 +2847,6 @@
           "name": "disabled",
           "type": "boolean",
           "required": true
-        },
-        {
-          "name": "password",
-          "type": "",
-          "required": false
         }
       ],
       "outputs": [
@@ -2860,6 +2855,30 @@
           "type": ""
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "AuthBannerComponent",
+      "selector": "fd-auth-banner",
+      "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.scss"
+      ],
+      "inputs": [
+        {
+          "name": "heading",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -2882,15 +2901,57 @@
       "specPath": null
     },
     {
+      "class": "AuthMethodButtonComponent",
+      "selector": "fd-auth-method-button",
+      "feature": "auth",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-method-button/auth-method-button.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-method-button/auth-method-button.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-method-button/auth-method-button.scss"
+      ],
+      "inputs": [
+        {
+          "name": "method",
+          "type": "SignInMethod",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "featured",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "AuthPasskeyLoginComponent",
       "selector": "fd-auth-passkey-login",
       "feature": "auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-provider-label.scss"
-      ],
+      "stylePaths": [],
       "inputs": [
+        {
+          "name": "featured",
+          "type": "",
+          "required": false
+        },
         {
           "name": "disabled",
           "type": "boolean",
@@ -2912,7 +2973,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-provider-label.scss",
+        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.scss",
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
       ],
       "inputs": [
@@ -2945,6 +3006,11 @@
           "name": "disabled",
           "type": "boolean",
           "required": true
+        },
+        {
+          "name": "preferred",
+          "type": "QuickSignIn | null",
+          "required": false
         }
       ],
       "outputs": [
@@ -2963,35 +3029,13 @@
         {
           "name": "facebookSelected",
           "type": ""
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "FacebookEntryButtonComponent",
-      "selector": "fd-facebook-entry-button",
-      "feature": "auth",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-provider-label.scss",
-        "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.scss"
-      ],
-      "inputs": [
-        {
-          "name": "visible",
-          "type": "boolean",
-          "required": true
         },
         {
-          "name": "disabled",
-          "type": "boolean",
-          "required": true
-        }
-      ],
-      "outputs": [
+          "name": "telegramAvailability",
+          "type": "boolean"
+        },
         {
-          "name": "selected",
+          "name": "emailSelected",
           "type": ""
         }
       ],

@@ -81,7 +81,7 @@ describe('Facebook callback navigation', () => {
     it('prioritizes password changes over verification and the original path', async () => {
         const { navigation } = render(login, { password: true, verification: true });
         await vi.waitFor(() => {
-            expect(navigation.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledOnce();
+            expect(navigation.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledExactlyOnceWith('/products');
         });
         expect(navigation.navigateToEmailVerificationPendingAsync).not.toHaveBeenCalled();
         expect(navigation.navigateToReturnUrlAsync).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe('Facebook callback navigation', () => {
     it('asks for email verification when required', async () => {
         const { navigation } = render(login, { verification: true });
         await vi.waitFor(() => {
-            expect(navigation.navigateToEmailVerificationPendingAsync).toHaveBeenCalledWith({ autoResend: true });
+            expect(navigation.navigateToEmailVerificationPendingAsync).toHaveBeenCalledWith({ autoResend: true, returnUrl: '/products' });
         });
         expect(navigation.navigateToReturnUrlAsync).not.toHaveBeenCalled();
     });

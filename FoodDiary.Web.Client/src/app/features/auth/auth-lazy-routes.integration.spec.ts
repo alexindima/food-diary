@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { EMPTY, firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
-import { describe, expect, it, type Mock, vi } from 'vitest';
+import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { stubScrollIntoView } from '../../../testing/dom-testing';
@@ -323,6 +323,17 @@ it('loads the Facebook callback and returns an anonymous user to sign-in after c
     });
 });
 
+function mockCooldownClock(): (elapsedSeconds: number) => void {
+    const startedAt = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(startedAt);
+    onTestFinished(() => {
+        clock.mockRestore();
+    });
+    return (elapsedSeconds: number): void => {
+        clock.mockReturnValue(startedAt + elapsedSeconds * MS_PER_SECOND);
+    };
+}
+
 describe('Mobile email code sign-in', () => {
     it('allows resending after one minute, then signs in from the installed app with the new code', async () => {
         stubScrollIntoView();
@@ -340,6 +351,7 @@ describe('Mobile email code sign-in', () => {
         if (!(entry instanceof HTMLButtonElement)) {
             throw new Error('Expected the email sign-in action');
         }
+        const setElapsedSeconds = mockCooldownClock();
         entry.click();
         await vi.waitFor(() => {
             expect(action(harness, 'AUTH.EMAIL_CODE.WAIT').disabled).toBe(true);
@@ -355,10 +367,10 @@ describe('Mobile email code sign-in', () => {
         code.dispatchEvent(new Event('input', { bubbles: true }));
         expect(authFlow.loginWithEmailCode).not.toHaveBeenCalled();
         const tick = requiredItem(browser.setInterval.mock.calls, 0)[0];
-        for (let elapsed = 1; elapsed < resendSeconds; elapsed++) {
-            tick();
-        }
+        setElapsedSeconds(resendSeconds - 1);
+        tick();
         expect(action(harness, 'AUTH.EMAIL_CODE.WAIT').disabled).toBe(true);
+        setElapsedSeconds(resendSeconds);
         tick();
         action(harness, 'AUTH.EMAIL_CODE.RESEND').click();
         await vi.waitFor(() => {
@@ -537,18 +549,21 @@ describe('Mobile password reset cooldown lifetime', () => {
             throw new Error('Expected a rendered recovery email field');
         }
         expect(email.value).toBe(EMAIL);
+        const setElapsedSeconds = mockCooldownClock();
         action(harness, 'AUTH.RESET.SEND').click();
 
         await vi.waitFor(() => {
             expect(root(harness).textContent).toContain('AUTH.RESET.RESEND_COOLDOWN');
         });
-        expect(action(harness, 'AUTH.RESET.SEND').disabled).toBe(true);
+        expect(action(harness, 'AUTH.RESET.REQUEST_NEW_LINK').disabled).toBe(true);
         expect(browser.setInterval).toHaveBeenCalledExactlyOnceWith(expect.any(Function), MS_PER_SECOND);
         const tick = requiredItem(browser.setInterval.mock.calls, 0)[0];
+        setElapsedSeconds(1);
         tick();
-        expect(action(harness, 'AUTH.RESET.SEND').disabled).toBe(true);
+        expect(action(harness, 'AUTH.RESET.REQUEST_NEW_LINK').disabled).toBe(true);
+        setElapsedSeconds(2);
         tick();
-        expect(action(harness, 'AUTH.RESET.SEND').disabled).toBe(false);
+        expect(action(harness, 'AUTH.RESET.REQUEST_NEW_LINK').disabled).toBe(false);
         expect(root(harness).textContent).not.toContain('AUTH.RESET.RESEND_COOLDOWN');
         expect(browser.clearInterval).toHaveBeenCalledExactlyOnceWith(timerId);
 
@@ -653,7 +668,7 @@ describe('Lazy password routes', () => {
     it('confirms a reset link using the native password form and opens the diary after success', async () => {
         const { auth } = configureAuthRoutes();
         const harness = await RouterTestingHarness.create(`/reset-password?userId=${ACCOUNT}&token=${ONE_TIME_TOKEN}`);
-        expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.RESET.TITLE');
+        expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.RESET.PASSWORD');
         enterPasswords(harness, [FIXTURE_PASSWORD, FIXTURE_PASSWORD]);
         action(harness, 'AUTH.RESET.SAVE').click();
         await expectDashboardAsync(harness);
@@ -780,7 +795,7 @@ describe('Leaving during a required password change', () => {
         submitRequiredPassword(harness);
         expect(write.observed).toBe(true);
         await harness.navigateByUrl(resetUrl);
-        expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.RESET.TITLE');
+        expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.RESET.PASSWORD');
         write.next(true);
         write.complete();
         await waitForAsyncTasksAsync();
@@ -789,7 +804,7 @@ describe('Leaving during a required password change', () => {
         expect(auth.onLogoutAsync).not.toHaveBeenCalled();
         expect(auth.completeRequiredPasswordChangeAsync).not.toHaveBeenCalled();
         expect(TestBed.inject(Router).url).toBe(resetUrl);
-        expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.RESET.TITLE');
+        expect(root(harness).querySelector('h1')?.textContent).toContain('AUTH.RESET.PASSWORD');
     });
 });
 

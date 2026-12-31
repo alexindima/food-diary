@@ -9,6 +9,7 @@ import { MobileLoginComponent } from './mobile-login';
 
 @Component({ selector: 'fd-auth', template: '' })
 class AuthStub {
+    public readonly page = input(false);
     public readonly initialMode = input.required<string>();
     public readonly initialReturnUrl = input.required<string>();
 }
@@ -28,7 +29,7 @@ describe('MobileLoginComponent', () => {
         fixture.detectChanges();
 
         const auth = fixture.debugElement.query(By.directive(AuthStub)).injector.get(AuthStub);
-        expect(host.querySelector('h1')?.textContent).toBe('Food Diary');
+        expect(auth.page()).toBe(true);
         expect(auth.initialMode()).toBe('login');
         expect(auth.initialReturnUrl()).toBe('/dashboard');
         expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'start' });

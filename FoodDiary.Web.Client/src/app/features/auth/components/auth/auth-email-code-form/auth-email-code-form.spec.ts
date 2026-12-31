@@ -1,13 +1,15 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { BrowserWindowService } from '../../../../../shared/platform/browser-window.service';
 import { AuthFlowFacade } from '../auth-lib/auth-flow.facade';
 import { AuthEmailCodeFormComponent } from './auth-email-code-form';
 
 const address = 'reader@example.test';
+const lifetimeMs = 600_000;
 
 type PendingRequest = {
     fixture: ComponentFixture<AuthEmailCodeFormComponent>;
@@ -110,5 +112,77 @@ describe('AuthEmailCodeFormComponent', () => {
         fixture.detectChanges();
         expect(request).toHaveBeenCalledOnce();
         expect(field.value).toBe('001');
+    });
+});
+
+describe('Active email challenge expiry', () => {
+    it('offers a new code for the same address on resume, dropping the previous digits and retry state', async () => {
+        const { fixture, host, response, request } = startRequest();
+        const browser = TestBed.inject(BrowserWindowService);
+        const timeout = vi.spyOn(browser, 'setTimeout');
+        response.next('success');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const originalExpiry = timeout.mock.calls.find(([, ms]) => ms === lifetimeMs)?.[0];
+        timeout.mockRestore();
+        expect(originalExpiry).toBeTypeOf('function');
+        const field = host.querySelector('#auth-email-code');
+        if (!(field instanceof HTMLInputElement)) {
+            throw new Error('Expected an active challenge');
+        }
+        field.value = '001234';
+        field.dispatchEvent(new Event('input'));
+        fixture.componentInstance.verificationFailed(true);
+        fixture.detectChanges();
+        expect(host.querySelector('[data-testid="email-code-retry"] button')).toBeInstanceOf(HTMLButtonElement);
+
+        const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + lifetimeMs);
+        document.dispatchEvent(new Event('visibilitychange'));
+        now.mockRestore();
+        fixture.detectChanges();
+        expect(fixture.componentInstance.resume()).toBe(false);
+        expect(host.querySelector('#auth-email-code')).toBeNull();
+        expect(host.querySelector('[role=alert]')?.textContent).toContain('AUTH.EMAIL_CODE.EXPIRED');
+        const email = host.querySelector('input[type=email]');
+        if (!(email instanceof HTMLInputElement) || email.form === null) {
+            throw new Error('Expected a prefilled email form');
+        }
+        expect(email.value).toBe(address);
+        expect(request).toHaveBeenCalledOnce();
+        request.mockReturnValueOnce(of('success'));
+        email.form.requestSubmit();
+        await fixture.whenStable();
+        originalExpiry?.();
+        fixture.detectChanges();
+        expect(request).toHaveBeenCalledTimes(2);
+        expect(request).toHaveBeenLastCalledWith(address);
+        expect(host.querySelector('[role=alert]')).toBeNull();
+        expect(host.querySelector('[data-testid="email-code-retry"]')).toBeNull();
+        const fresh = host.querySelector('#auth-email-code');
+        if (!(fresh instanceof HTMLInputElement)) {
+            throw new Error('Expected a fresh challenge');
+        }
+        expect(fresh.value).toBe('');
+    });
+
+    it('rejects an expired edit even before the suspended timer or visibility event runs', async () => {
+        const { fixture, host, response, request } = startRequest();
+        const verify = vi.fn();
+        fixture.componentInstance.verify.subscribe(verify);
+        response.next('success');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const field = host.querySelector('#auth-email-code');
+        if (!(field instanceof HTMLInputElement)) {
+            throw new Error('Expected a code field');
+        }
+        const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + lifetimeMs);
+        field.value = '123456';
+        field.dispatchEvent(new Event('input'));
+        now.mockRestore();
+        fixture.detectChanges();
+        expect(verify).not.toHaveBeenCalled();
+        expect(request).toHaveBeenCalledOnce();
+        expect(host.textContent).toContain('AUTH.EMAIL_CODE.EXPIRED');
     });
 });

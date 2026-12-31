@@ -16,6 +16,22 @@ const PASSWORD_ENDPOINT = `${environment.apiUrls.users}/password`;
 const PASSWORD_UPDATE = { currentPassword: 'temporary-password', newPassword: 'changed-password' };
 const PASSWORD_FORM = { ...PASSWORD_UPDATE, confirmPassword: PASSWORD_UPDATE.newPassword };
 
+describe('Required password visibility', () => {
+    it('only reveals the requested password and keeps the current password separate from the new one', async () => {
+        const { fixture, host, http } = await setupPasswordEndpointAsync();
+        const buttons = host.querySelectorAll<HTMLButtonElement>('fd-ui-input button[type="button"]');
+        const current = requiredItem(buttons, 0);
+        expect(current.getAttribute('aria-label')).toBe('AUTH.REQUIRED_PASSWORD_CHANGE.SHOW_CURRENT');
+        current.click();
+        fixture.detectChanges();
+        expect(current.getAttribute('aria-label')).toBe('AUTH.REQUIRED_PASSWORD_CHANGE.HIDE_CURRENT');
+        expect(host.querySelector<HTMLInputElement>('input[type="text"]')?.value).toBe(PASSWORD_UPDATE.currentPassword);
+        expect(host.querySelectorAll('input[type="password"][autocomplete="new-password"]')).toHaveLength(2);
+        http.expectNone(PASSWORD_ENDPOINT);
+        http.verify();
+    });
+});
+
 describe('Required password change boundaries', () => {
     it.each(['currentPassword', 'newPassword', 'confirmPassword'] as const)('blocks an oversized %s before the API', async field => {
         const values = { ...PASSWORD_FORM };
@@ -56,6 +72,8 @@ describe('Required password change boundaries', () => {
 describe('Required password change endpoint', () => {
     it('shows the rate limit from the password endpoint and completes only after a successful retry', async () => {
         const { fixture, host, http, submit, renew, navigate } = await setupPasswordEndpointAsync();
+        fixture.componentRef.setInput('returnUrl', '/recipes/add');
+        fixture.detectChanges();
 
         submit.click();
         const throttled = http.expectOne({ method: 'PATCH', url: PASSWORD_ENDPOINT });
@@ -76,7 +94,7 @@ describe('Required password change endpoint', () => {
         fixture.detectChanges();
         expect(host.querySelector('[role="alert"]')).toBeNull();
         expect(renew).toHaveBeenCalledExactlyOnceWith(PASSWORD_UPDATE.newPassword);
-        expect(navigate).toHaveBeenCalledOnce();
+        expect(navigate).toHaveBeenCalledExactlyOnceWith('/recipes/add');
         http.verify();
     });
 
@@ -163,7 +181,7 @@ async function setupPasswordEndpointAsync(passwords = PASSWORD_FORM): Promise<Pa
             provideHttpClientTesting(),
             provideTranslateTesting(),
             { provide: AuthService, useValue: { completeRequiredPasswordChangeAsync: renew, onLogoutAsync: logout } },
-            { provide: NavigationService, useValue: { navigateToHomeAsync: navigate } },
+            { provide: NavigationService, useValue: { navigateToReturnUrlAsync: navigate } },
         ],
     }).createComponent(RequiredPasswordChangeComponent);
     fixture.detectChanges();

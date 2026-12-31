@@ -5,12 +5,12 @@
     [attr.aria-busy]="isSubmitting() || isRestoring()"
     (input)="loginNativeInput.emit()"
 >
-    @if (emailCodeEnabled()) {
-        <fd-auth-address [email]="form().email().value()" [password]="true" [disabled]="isSubmitDisabled()" (edit)="changeEmail.emit()" />
+    @if (useAddress()) {
+        <fd-auth-address [email]="form().email().value()" [disabled]="isSubmitDisabled()" (edit)="changeEmail.emit()" />
     }
 
     @let loginErrors = errors();
-    <div class="auth__field" [hidden]="emailCodeEnabled()">
+    <div class="auth__field" [hidden]="useAddress()">
         <fd-ui-input
             #loginEmail
             appearance="auth"

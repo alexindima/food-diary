@@ -1,6 +1,5 @@
 :host {
     display: block;
-    flex: 0 0 auto;
     max-width: 100%;
 }
 
@@ -11,8 +10,4 @@
 
 :host([hidden]) {
     display: none;
-}
-
-fd-ui-button {
-    display: block;
 }

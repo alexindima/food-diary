@@ -42,7 +42,7 @@ let currentUserId: WritableSignal<User['id'] | null>;
 let setEmailConfirmed: ReturnType<typeof vi.fn<AuthService['setEmailConfirmed']>>;
 let resend: ReturnType<typeof vi.fn<AuthService['resendEmailVerification']>>;
 let logout: ReturnType<typeof vi.fn<AuthService['onLogoutAsync']>>;
-let goHome: ReturnType<typeof vi.fn<NavigationService['navigateToHomeAsync']>>;
+let goHome: ReturnType<typeof vi.fn<NavigationService['navigateToReturnUrlAsync']>>;
 let goAuth: ReturnType<typeof vi.fn<NavigationService['navigateToAuthAsync']>>;
 
 beforeEach(() => {
@@ -75,7 +75,7 @@ beforeEach(() => {
                     onLogoutAsync: logout,
                 },
             },
-            { provide: NavigationService, useValue: { navigateToHomeAsync: goHome, navigateToAuthAsync: goAuth } },
+            { provide: NavigationService, useValue: { navigateToReturnUrlAsync: goHome, navigateToAuthAsync: goAuth } },
             { provide: EmailVerificationRealtimeService, useValue: { connectAsync: connect, disconnectAsync: disconnect } },
             {
                 provide: EmailVerificationCooldownService,
@@ -91,8 +91,8 @@ beforeEach(() => {
 afterEach(destroyPage);
 
 describe('Email verification realtime presentation', () => {
-    it('renders live confirmation, updates account access and navigates home without requesting another profile', async () => {
-        const root = await renderPageAsync();
+    it('renders live confirmation, updates account access and resumes the requested page without another profile request', async () => {
+        const root = await renderPageAsync(undefined, '/products');
         expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY_PENDING.INITIAL');
         expect(getInfo).toHaveBeenCalledOnce();
         expect(goHome).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe('Email verification realtime presentation', () => {
 
         expect(setEmailConfirmed).toHaveBeenCalledExactlyOnceWith(true);
         expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.VERIFY_PENDING.SUCCESS');
-        expect(goHome).toHaveBeenCalledExactlyOnceWith();
+        expect(goHome).toHaveBeenCalledExactlyOnceWith('/products');
         expect(getInfo).toHaveBeenCalledOnce();
         receiveVerification();
         expect(setEmailConfirmed).toHaveBeenCalledOnce();
@@ -128,9 +128,9 @@ describe('Email verification realtime presentation', () => {
     it('redirects an unauthenticated visitor without opening a hub or loading private profile data', async () => {
         authenticated.set(false);
 
-        await renderPageAsync();
+        await renderPageAsync(undefined, '/recipes/add');
 
-        expect(goAuth).toHaveBeenCalledExactlyOnceWith('login');
+        expect(goAuth).toHaveBeenCalledExactlyOnceWith('login', '/recipes/add');
         expect(connect).not.toHaveBeenCalled();
         expect(getInfo).not.toHaveBeenCalled();
     });
@@ -642,8 +642,11 @@ describe('Email verification recovery through the rendered controls', () => {
     });
 });
 
-async function renderPageAsync(autoResend?: string): Promise<HTMLElement> {
+async function renderPageAsync(autoResend?: string, returnUrl?: string): Promise<HTMLElement> {
     fixture = TestBed.createComponent(EmailVerificationPendingComponent);
+    if (returnUrl !== undefined) {
+        fixture.componentRef.setInput('returnUrl', returnUrl);
+    }
     if (autoResend !== undefined) {
         fixture.componentRef.setInput('autoResend', autoResend);
     }

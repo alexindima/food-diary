@@ -158,7 +158,50 @@ describe('NavigationService', () => {
     });
 });
 
-function configureMealReturnRouter(): void {
+describe('Authentication return navigation', () => {
+    configureReturnRouter();
+
+    it('keeps query parameters and the fragment across both mandatory steps', async () => {
+        const returnUrl = '/meals?mealTypes=LUNCH&mealTypes=DINNER#today';
+        await RouterTestingHarness.create('/');
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+        await navigation.navigateToRequiredPasswordChangeAsync(returnUrl);
+        const passwordChange = router.parseUrl(router.url);
+        expect(passwordChange.queryParams).toEqual({ returnUrl });
+        await navigation.navigateToEmailVerificationPendingAsync({
+            autoResend: true,
+            returnUrl: passwordChange.queryParamMap.get('returnUrl'),
+        });
+        const verification = router.parseUrl(router.url);
+        expect(verification.queryParams).toEqual({ returnUrl, autoResend: 'true' });
+        await navigation.navigateToReturnUrlAsync(verification.queryParamMap.get('returnUrl'));
+        expect(router.url).toBe(returnUrl);
+    });
+
+    it.each([
+        '//example.invalid',
+        'https://example.invalid',
+        '/products/..//example.invalid',
+        '/verify-pending',
+        '/change-password-required;step=1',
+        '/%61uth/telegram',
+        '/reset-password?token=proof',
+        '/%zz',
+    ])('discards invalid, external or looping destinations across all steps: %s', async returnUrl => {
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+        await RouterTestingHarness.create('/');
+        await navigation.navigateToRequiredPasswordChangeAsync(returnUrl);
+        expect(router.url).toBe('/change-password-required');
+        await navigation.navigateToEmailVerificationPendingAsync({ returnUrl });
+        expect(router.url).toBe('/verify-pending');
+        await navigation.navigateToReturnUrlAsync(returnUrl);
+        expect(router.url).toBe('/dashboard');
+    });
+});
+
+function configureReturnRouter(): void {
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -171,7 +214,7 @@ function configureMealReturnRouter(): void {
 }
 
 describe('Meal editor return navigation', () => {
-    configureMealReturnRouter();
+    configureReturnRouter();
 
     it.each(['add', 'edit'])('retains only diary filters and pagination through %s', async action => {
         const query =
@@ -253,7 +296,7 @@ describe('Meal editor return navigation', () => {
 });
 
 describe('Dashboard and direct meal editor navigation', () => {
-    configureMealReturnRouter();
+    configureReturnRouter();
 
     it('retains the local day of a dashboard instant and drops the editor time when returning to the diary', async () => {
         await RouterTestingHarness.create('/dashboard?date=2026-01-11');

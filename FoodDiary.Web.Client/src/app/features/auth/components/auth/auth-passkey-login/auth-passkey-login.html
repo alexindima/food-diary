@@ -1,20 +1,10 @@
-<fd-ui-button
-    data-testid="passkey-login"
-    type="button"
-    size="md"
-    variant="secondary"
-    fill="outline"
-    [stretchContent]="true"
-    [fullWidth]="true"
+<fd-auth-method-button
+    method="passkey"
+    [featured]="featured()"
     [disabled]="disabled()"
-    [disabledReason]="disabled() ? ('COMMON.LOADING' | translate) : null"
-    [loading]="prompting()"
-    (click)="requestAsync(false)"
->
-    <span class="auth-provider-label"
-        ><fd-ui-icon name="key" /><span>{{ 'AUTH.PASSKEY.SIGN_IN' | translate }}</span></span
-    >
-</fd-ui-button>
+    [busy]="prompting()"
+    (selected)="requestAsync(false)"
+/>
 @if (message(); as key) {
     <p class="fd-ui-body-sm" role="status">{{ key | translate }}</p>
 }

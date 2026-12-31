@@ -4,6 +4,7 @@ import {
     Component,
     computed,
     DestroyRef,
+    DOCUMENT,
     inject,
     Injector,
     input,
@@ -28,7 +29,7 @@ import { BrowserWindowService } from '../../../../../shared/platform/browser-win
 import type { EmailCodeLogin } from '../../../models/auth.data';
 import { AuthAddressComponent } from '../auth-address/auth-address';
 import { AuthCodeInputComponent } from '../auth-code-input/auth-code-input';
-import { startSecondsCountdown } from '../auth-lib/auth-countdown.utils';
+import { refreshOnResume, startSecondsCountdown } from '../auth-lib/auth-countdown.utils';
 import { AuthFlowFacade } from '../auth-lib/auth-flow.facade';
 
 // Matches EmailLoginProof.LifetimeMinutes. The server always verifies the challenge.
@@ -59,6 +60,7 @@ export class AuthEmailCodeFormComponent {
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
     private readonly browser = inject(BrowserWindowService);
+    private readonly document = inject(DOCUMENT);
     private readonly resendSeconds = inject(AUTH_EMAIL_RESEND_COOLDOWN_SECONDS);
     public readonly active = input.required<boolean>();
     public readonly passkeysEnabled = input.required<boolean>();
@@ -75,7 +77,7 @@ export class AuthEmailCodeFormComponent {
     private readonly sendErrorKey = signal<string | null>(null);
     private readonly sendError = translatedMessage(this.translate, this.sendErrorKey);
     private readonly values = signal({ email: '', code: '' });
-    private readonly lastAddress = signal('');
+    private readonly challenge = signal<{ address: string; expiresAt: number } | null>(null);
     private expiry: number | null = null;
     private stopCountdown?: () => void;
     protected readonly error = computed(() => this.globalError() ?? this.sendError());
@@ -88,7 +90,7 @@ export class AuthEmailCodeFormComponent {
     protected readonly remaining = signal(0);
     protected readonly address = computed(() => this.values().email.trim());
     // eslint-disable-next-line local/prefer-protected-template-members -- The password step labels its code action using the pending challenge.
-    public readonly resume = computed(() => this.lastAddress() !== '' && this.address().toLowerCase() === this.lastAddress());
+    public readonly resume = computed(() => this.challenge()?.address === this.address().toLowerCase());
     private readonly submitFormAsync = async (): Promise<void> => {
         // The code step verifies edits directly. Enter must not repeat an attempt.
         if (this.busy() || this.sent()) {
@@ -101,6 +103,7 @@ export class AuthEmailCodeFormComponent {
             return;
         }
         this.clearError();
+        this.checkExpiry();
         if (this.resume()) {
             this.showCode();
         } else {
@@ -121,7 +124,11 @@ export class AuthEmailCodeFormComponent {
     );
 
     public constructor() {
+        const unsubscribe = refreshOnResume(this.document, () => {
+            this.checkExpiry();
+        });
         this.destroyRef.onDestroy(() => {
+            unsubscribe();
             this.browser.clearTimeout(this.expiry);
         });
     }
@@ -132,6 +139,7 @@ export class AuthEmailCodeFormComponent {
     }
 
     protected verifyCode(): void {
+        this.checkExpiry();
         if (!this.active() || !this.sent() || this.busy()) {
             return;
         }
@@ -144,6 +152,10 @@ export class AuthEmailCodeFormComponent {
 
     // eslint-disable-next-line local/prefer-protected-template-members -- AuthComponent reports the outcome of the code verification request.
     public verificationFailed(retryable: boolean): void {
+        this.checkExpiry();
+        if (!this.sent()) {
+            return;
+        }
         this.retryAvailable.set(retryable);
         if (!retryable) {
             this.fields.code().reset('');
@@ -192,6 +204,7 @@ export class AuthEmailCodeFormComponent {
         if (this.busy()) {
             return;
         }
+        this.checkExpiry();
         if (this.sent() && this.resume() && this.address() === address) {
             this.focusField();
             return;
@@ -218,15 +231,43 @@ export class AuthEmailCodeFormComponent {
             this.sendErrorKey.set(result === 'rateLimited' ? 'FORM_ERRORS.RATE_LIMITED' : 'FORM_ERRORS.UNKNOWN');
             return;
         }
-        this.lastAddress.set(address.toLowerCase());
+        const challenge = { address: address.toLowerCase(), expiresAt: Date.now() + CODE_LIFETIME_MS };
+        this.challenge.set(challenge);
         this.browser.clearTimeout(this.expiry);
         this.expiry = this.browser.setTimeout(() => {
-            this.lastAddress.set('');
-            this.expiry = null;
+            if (this.challenge() === challenge) {
+                this.expireChallenge();
+            }
         }, CODE_LIFETIME_MS);
         this.stopCountdown?.();
-        this.stopCountdown = startSecondsCountdown(this.remaining, this.resendSeconds, this.destroyRef, this.browser);
+        this.stopCountdown = startSecondsCountdown(this.remaining, this.resendSeconds, this.destroyRef, {
+            timer: this.browser,
+            document: this.document,
+        });
         this.showCode();
+    }
+
+    private checkExpiry(): void {
+        const current = this.challenge();
+        if (current !== null && Date.now() >= current.expiresAt) {
+            this.expireChallenge();
+        }
+    }
+
+    private expireChallenge(): void {
+        this.browser.clearTimeout(this.expiry);
+        this.expiry = null;
+        this.challenge.set(null);
+        if (!this.sent()) {
+            return;
+        }
+        this.retryAvailable.set(false);
+        this.fields.code().reset('');
+        this.sent.set(false);
+        if (this.active() && !this.busy()) {
+            this.edited.emit();
+            this.sendErrorKey.set('AUTH.EMAIL_CODE.EXPIRED');
+        }
     }
 
     private showCode(): void {

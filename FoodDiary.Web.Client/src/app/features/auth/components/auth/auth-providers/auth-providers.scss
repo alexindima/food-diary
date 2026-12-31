@@ -1,0 +1,17 @@
+:host {
+    display: flex;
+    gap: var(--fd-space-sm);
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+:host > :not(.auth__divider) {
+    flex: 1 1 40%;
+    min-width: 0;
+}
+:host > .primary-method,
+:host > .auth__divider {
+    flex-basis: 100%;
+}
+:host(:not(:has(> :not(.auth__divider, [hidden])))) {
+    display: none;
+}

@@ -1,4 +1,4 @@
-import { expect, type Locator, type Route, test } from '@playwright/test';
+import { expect, type Locator, type Page, type Route, test } from '@playwright/test';
 
 import { userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
@@ -30,11 +30,8 @@ async function returnToOtherMethodsAsync(auth: Locator, language: 'ru' | 'en'): 
     await expect(auth.getByTestId('passkey-login')).toBeVisible({ visible: await supportsPasskeysAsync(auth) });
 }
 
-test('mobile dialog keeps email first and provider buttons aligned despite a saved passkey preference', async ({ page }) => {
+async function openMobileDialogAsync(page: Page): Promise<Locator> {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.addInitScript(() => {
-        localStorage.setItem('fd.auth.lastMethod', 'passkey');
-    });
     await installClientAuthApiAsync(page, userFixture({ email: address, language: 'ru' }));
     await page.route('**/api/v1/auth/facebook/configuration', async route =>
         route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { enabled: true })),
@@ -42,45 +39,126 @@ test('mobile dialog keeps email first and provider buttons aligned despite a sav
     await page.goto('/ru?auth=login');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeFocused();
+    await expect(dialog.getByTestId('telegram-login').locator('button')).toHaveAccessibleName('Продолжить с Telegram');
+    await expect(dialog.getByTestId('facebook-login').locator('button')).toHaveAccessibleName('Продолжить через Facebook');
+    await expect(dialog.locator('fd-auth-providers iframe')).toHaveCount(0);
+    return dialog;
+}
+
+async function expectProvidersAsync(dialog: Locator, quick: boolean): Promise<void> {
+    const providers = dialog.locator('fd-auth-providers');
+    // The development build omits Google when its client ID isn't configured.
+    const google = providers.getByTestId('google-login').locator('button');
+    const hasGoogle = await google.isVisible();
+    if (hasGoogle) {
+        await expect(google).toHaveAccessibleName('Продолжить через Google');
+    }
+    const passkey = providers.getByTestId('passkey-login').locator('button');
+    const supported = await supportsPasskeysAsync(dialog);
+    await expect(passkey).toHaveCount(supported ? 1 : 0);
+    if (supported) {
+        await expect(passkey).toHaveAccessibleName('Войти с ключом доступа');
+    }
+    await expect(providers.locator('.method__text')).toHaveText([
+        ...(quick ? [/Последний способ входа\s*Войти с ключом доступа/u] : []),
+        ...(hasGoogle ? ['Google'] : []),
+        'Telegram',
+        'Facebook',
+        ...(quick ? ['Почта и код'] : supported ? ['Ключ доступа'] : []),
+    ]);
+}
+
+async function expectGridAsync(dialog: Locator, quick: boolean): Promise<void> {
     const body = dialog.locator('.fd-ui-dialog__body');
+    const fitsAsync = async (): Promise<boolean> =>
+        body.evaluate((element, featured) => {
+            const controls = Array.from(element.querySelectorAll('fd-auth-providers button'), button => button.getBoundingClientRect());
+            const primary = featured ? controls.shift() : undefined;
+            const [first, second, third, fourth] = controls;
+            if (first === undefined || second === undefined || element.scrollWidth > element.clientWidth) {
+                return false;
+            }
+            const spansRow = (rect: DOMRect): boolean => Math.abs(rect.left - first.left) <= 1 && Math.abs(rect.right - second.right) <= 1;
+            const paired = (left: DOMRect, right: DOMRect): boolean =>
+                left.top === right.top &&
+                left.right < right.left &&
+                left.height === right.height &&
+                Math.abs(left.width - right.width) <= 1;
+            if (primary !== undefined && (!spansRow(primary) || primary.bottom > first.top)) {
+                return false;
+            }
+            const secondRowFits = (): boolean => {
+                if (third === undefined) {
+                    return true;
+                }
+                return (
+                    third.top > first.bottom &&
+                    third.height === first.height &&
+                    (fourth === undefined ? spansRow(third) : paired(third, fourth))
+                );
+            };
+            return paired(first, second) && secondRowFits();
+        }, quick);
+    await expect.poll(fitsAsync).toBe(true);
+}
+
+test('mobile login keeps email above compact two-column sign-in options', async ({ page }) => {
+    const dialog = await openMobileDialogAsync(page);
     const email = dialog.locator('input#auth-login-email');
     await expect(email).toBeVisible();
     await expect(email).not.toBeFocused();
-    const supportsPasskeys = await supportsPasskeysAsync(dialog);
-    await expect(dialog.getByTestId('passkey-login')).toHaveCount(supportsPasskeys ? 1 : 0);
-    await expect(dialog.getByRole('button')).toContainText([
-        'Получить код',
-        'Войти с паролем',
-        ...(supportsPasskeys ? ['Войти с ключом доступа'] : []),
-        'Продолжить через Facebook',
-        'Продолжить с Telegram',
-    ]);
-    await expect(dialog.locator('fd-auth-providers iframe')).toHaveCount(0);
-    const fitsAsync = async (): Promise<boolean> =>
-        body.evaluate(element => {
-            const sizes = Array.from(element.querySelectorAll('fd-auth-providers button'), button => {
-                const { x, width, height } = button.getBoundingClientRect();
-                return `${x}:${width}:${height}`;
-            });
-            return element.scrollWidth <= element.clientWidth && new Set(sizes).size === 1;
-        });
+    await expect(dialog.getByRole('button')).toContainText(['Получить код', 'Войти с паролем', 'Telegram', 'Facebook']);
+    await expectProvidersAsync(dialog, false);
     const checkFocusAsync = async (): Promise<void> => {
         await expect(email).not.toBeFocused();
         await email.click();
         await expect(email).toBeFocused();
-        await expect.poll(fitsAsync).toBe(true);
+        await expectGridAsync(dialog, false);
         await expectDialogInputFocusRingAsync(dialog);
         await page.keyboard.press('Tab');
         await expect(email).not.toBeFocused();
         await expect(dialog.locator('#auth-login-email-error')).toHaveCount(0);
     };
-    await expect.poll(fitsAsync).toBe(true);
+    await expectGridAsync(dialog, false);
     await page.setViewportSize({ width: 320, height: 568 });
-    await expect.poll(fitsAsync).toBe(true);
+    await expectGridAsync(dialog, false);
     await expect(dialog).toBeFocused();
     await checkFocusAsync();
     await page.setViewportSize({ width: 390, height: 844 });
     await checkFocusAsync();
+});
+
+test('a saved passkey is featured above the other methods with direct password and email alternatives', async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('fd.auth.lastMethod', 'passkey');
+    });
+    const dialog = await openMobileDialogAsync(page);
+    const email = dialog.locator('input#auth-login-email');
+    if (!(await supportsPasskeysAsync(dialog))) {
+        await expect(email).toBeVisible();
+        await expectProvidersAsync(dialog, false);
+        return;
+    }
+    await expectProvidersAsync(dialog, true);
+    await expect(email).toBeHidden();
+    await expectGridAsync(dialog, true);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expectGridAsync(dialog, true);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expectGridAsync(dialog, true);
+    const passwordLink = dialog.getByTestId('auth-other-methods').locator('button');
+    await expect(passwordLink).toHaveAccessibleName('Войти с паролем');
+    await passwordLink.click();
+    await expect(dialog.locator('input[autocomplete="current-password"]')).toBeVisible();
+    await expect(passwordLink).toHaveAccessibleName('Другие способы входа');
+    await passwordLink.click();
+    await expectProvidersAsync(dialog, true);
+    const emailLink = dialog.getByTestId('email-login').locator('button');
+    await expect(emailLink).toHaveAccessibleName('Войти по коду из письма');
+    await emailLink.click();
+    await expect(email).toBeFocused();
+    await expectProvidersAsync(dialog, false);
+    await expectGridAsync(dialog, false);
 });
 
 async function pasteCodeAsync(code: Locator): Promise<void> {

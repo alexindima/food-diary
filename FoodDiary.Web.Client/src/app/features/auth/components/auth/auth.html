@@ -1,74 +1,88 @@
-<div #entry class="auth fd-stack fd-gap-sm" tabindex="-1" role="group" [attr.aria-label]="'AUTH.DIALOG_TITLE' | translate">
+<div #entry class="auth" tabindex="-1" role="group" [attr.aria-label]="'AUTH.DIALOG_TITLE' | translate">
     @if (allowAlternativeSignIn()) {
-        <fd-auth-email-code-form
-            [active]="showEmailForm()"
-            [passkeysEnabled]="passkeysEnabled()"
-            [globalError]="globalError()"
-            [submitting]="isLoginSubmitDisabled"
-            [linkRequired]="googleLinkRequired()"
-            (edited)="clearGlobalError()"
-            (verify)="onEmailCodeSubmit($event)"
-            (password)="openPassword($event)"
-        />
+        <fd-auth-banner [heading]="headingKey() | translate" [page]="page()" />
     }
-    @if (showPasswordReset()) {
-        <h2 class="auth__heading">{{ 'AUTH.RESET.TITLE' | translate }}</h2>
-        <fd-auth-password-reset-form
-            [form]="passwordResetForm"
-            [errors]="passwordResetFieldErrors()"
-            [globalError]="globalError()"
-            [isPasswordResetting]="isPasswordResetting()"
-            [passwordResetSent]="passwordResetSent()"
-            [passwordResetCooldownSeconds]="passwordResetCooldownSeconds()"
-            (passwordResetClose)="onPasswordResetClose()"
-        />
-    } @else if (showPassword()) {
-        <fd-auth-login-form
-            [form]="loginForm"
-            [errors]="loginFieldErrors()"
-            [globalError]="globalError()"
-            [isSubmitting]="isSubmitting()"
-            [isRestoring]="isRestoring()"
-            [showRestoreAction]="showRestoreAction()"
-            [passkeysEnabled]="passkeysEnabled()"
-            [emailCodeEnabled]="allowAlternativeSignIn()"
-            [loginSubmitLabelKey]="loginSubmitLabelKey()"
-            [isSubmitDisabled]="isLoginSubmitDisabled()"
-            [resumeCode]="resumeCode()"
-            (emailCodeOpen)="requestCode()"
-            (changeEmail)="changeEmail()"
-            (loginNativeInput)="onLoginNativeInput()"
-            (passwordResetOpen)="onPasswordResetOpen()"
-            (restoreSubmit)="onRestoreSubmit()"
-        />
-    }
-    @if (showProviders()) {
-        <fd-auth-providers
-            [googleEnabled]="googleReady()"
-            [googleBusy]="googleBusy()"
-            [passkeysEnabled]="passkeysEnabled()"
-            [hiddenTelegram]="hideTelegram()"
-            [facebookEnabled]="facebookEnabled()"
-            [disabled]="providersDisabled()"
-            (googleSelected)="startGoogle()"
-            (passkeySelected)="onPasskey($event)"
-            (facebookSelected)="startFacebook()"
-            (telegramSelected)="openTelegram()"
-        />
-    }
-    @if (showOtherMethods()) {
-        <fd-ui-button
-            data-testid="auth-other-methods"
-            class="auth__link auth__link--center"
-            variant="secondary"
-            fill="text"
-            type="button"
-            [disabled]="providersDisabled()"
-            [disabledReason]="'COMMON.LOADING' | translate"
-            (click)="otherMethods()"
-        >
-            {{ 'AUTH.EMAIL_CODE.BACK' | translate }}
-        </fd-ui-button>
-    }
-    <fd-auth-legal-links [registration]="needsRegistrationNotice()" [hidden]="inlineSignIn()" />
+    <div class="fd-stack fd-gap-sm" [class.auth__content]="!inlineSignIn()">
+        @if (allowAlternativeSignIn()) {
+            <fd-auth-email-code-form
+                [active]="showEmailForm()"
+                [passkeysEnabled]="passkeysEnabled()"
+                [globalError]="globalError()"
+                [submitting]="isLoginSubmitDisabled"
+                [linkRequired]="googleLinkRequired()"
+                (focusin)="emailChosen.set(true)"
+                (input)="emailChosen.set(true)"
+                (edited)="clearGlobalError()"
+                (verify)="onEmailCodeSubmit($event)"
+                (password)="openPassword($event)"
+            />
+        }
+        @if (showPasswordReset()) {
+            <fd-auth-password-reset-form
+                [form]="passwordResetForm"
+                [errors]="passwordResetFieldErrors()"
+                [globalError]="globalError()"
+                [isPasswordResetting]="isPasswordResetting()"
+                [passwordResetSent]="passwordResetSent()"
+                [passwordResetCooldownSeconds]="passwordResetCooldownSeconds()"
+                [emailCodeEnabled]="allowAlternativeSignIn()"
+                (passwordResetEdit)="onPasswordResetEdit()"
+                (passwordResetCode)="onPasswordResetCode($event)"
+                (passwordResetClose)="onPasswordResetClose()"
+            />
+        } @else if (showPassword()) {
+            <fd-auth-login-form
+                [form]="loginForm"
+                [errors]="loginFieldErrors()"
+                [globalError]="globalError()"
+                [isSubmitting]="isSubmitting()"
+                [isRestoring]="isRestoring()"
+                [showRestoreAction]="showRestoreAction()"
+                [passkeysEnabled]="passkeysEnabled()"
+                [emailCodeEnabled]="allowAlternativeSignIn()"
+                [loginSubmitLabelKey]="loginSubmitLabelKey()"
+                [isSubmitDisabled]="isLoginSubmitDisabled()"
+                [addressLocked]="addressLocked()"
+                [resumeCode]="resumeCode()"
+                (emailCodeOpen)="requestCode()"
+                (changeEmail)="changeEmail()"
+                (loginNativeInput)="onLoginNativeInput()"
+                (passwordResetOpen)="onPasswordResetOpen()"
+                (restoreSubmit)="onRestoreSubmit()"
+            />
+        }
+        @if (showProviders()) {
+            <fd-auth-providers
+                [preferred]="preferred()"
+                [googleEnabled]="googleReady()"
+                [googleBusy]="googleBusy()"
+                [passkeysEnabled]="passkeysEnabled()"
+                [hiddenTelegram]="hideTelegram()"
+                [facebookEnabled]="facebookEnabled()"
+                [disabled]="providersDisabled()"
+                (telegramAvailability)="telegramAvailable.set($event)"
+                (emailSelected)="chooseEmail()"
+                (googleSelected)="startGoogle()"
+                (passkeySelected)="onPasskey($event)"
+                (facebookSelected)="startFacebook()"
+                (telegramSelected)="openTelegram()"
+            />
+        }
+        <fd-ui-form-error [hidden]="!quickEntry() || !globalError()" [error]="quickEntry() ? globalError() : null" />
+        @if (showOtherMethods() || quickEntry()) {
+            <fd-ui-button
+                data-testid="auth-other-methods"
+                class="auth__link auth__link--center"
+                variant="secondary"
+                fill="text"
+                type="button"
+                [disabled]="providersDisabled()"
+                [disabledReason]="'COMMON.LOADING' | translate"
+                (click)="otherMethods()"
+            >
+                {{ (quickEntry() ? 'AUTH.ENTRY.PASSWORD' : 'AUTH.EMAIL_CODE.BACK') | translate }}
+            </fd-ui-button>
+        }
+        <fd-auth-legal-links [registration]="needsRegistrationNotice()" [hidden]="inlineSignIn()" />
+    </div>
 </div>

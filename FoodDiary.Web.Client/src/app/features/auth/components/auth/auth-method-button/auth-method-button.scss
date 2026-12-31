@@ -1,0 +1,72 @@
+:host {
+    display: block;
+    container-type: inline-size;
+    min-width: 0;
+    --fd-button-host-width: 100%;
+    --fd-button-host-min-width: 0;
+    --fd-button-min-width: 0;
+    --fd-button-padding-x: var(--fd-space-xs);
+    --fd-button-font-weight: var(--fd-font-weight-medium);
+}
+@container (width < 10rem) {
+    fd-ui-button {
+        --fd-button-font-size: var(--fd-text-caption-size);
+        --fd-button-padding-x: var(--fd-space-xxs);
+    }
+}
+.method {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: var(--fd-space-xs);
+    @container (width < 10rem) {
+        gap: var(--fd-space-xxs);
+    }
+    padding-block: var(--fd-space-xxs);
+    &__icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+    svg {
+        width: var(--fd-size-icon-md);
+        height: var(--fd-size-icon-md);
+    }
+    &__text {
+        display: grid;
+        gap: var(--fd-space-xxs);
+        overflow-wrap: anywhere;
+        line-height: var(--fd-text-body-sm-line-height);
+    }
+    &__caption {
+        font-size: var(--fd-text-caption-size);
+        font-weight: var(--fd-font-weight-regular);
+        color: var(--fd-color-text-muted);
+    }
+}
+:host(.featured) {
+    --fd-button-height: var(--fd-size-control-xl);
+    --fd-button-font-weight: var(--fd-font-weight-semibold);
+    --fd-button-padding-x: var(--fd-space-sm);
+    --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-primary-500) 6%, var(--fd-bg-surface-solid));
+    --fd-button-secondary-border-default: var(--fd-color-primary-300);
+    .method {
+        gap: var(--fd-space-sm);
+        padding-block: var(--fd-space-sm);
+    }
+    .method__icon {
+        width: var(--fd-size-control-sm);
+        aspect-ratio: 1;
+        background: var(--fd-bg-surface-solid);
+        border-radius: var(--fd-radius-md);
+        box-shadow: var(--fd-shadow-sm);
+    }
+    .method__text {
+        flex: 1;
+        text-align: start;
+    }
+    .method__arrow {
+        color: var(--fd-color-primary-600);
+    }
+}

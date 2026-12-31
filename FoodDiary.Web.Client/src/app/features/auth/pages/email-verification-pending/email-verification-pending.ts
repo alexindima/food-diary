@@ -7,6 +7,7 @@ import { merge, Subscription } from 'rxjs';
 
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
+import { authReturnUrl } from '../../../../shared/auth/auth-return-url';
 import { EmailVerificationCooldownService } from '../../../../shared/auth/email-verification-cooldown.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
@@ -39,6 +40,7 @@ export class EmailVerificationPendingComponent {
     private verificationCompleted = false;
     private cooldownIntervalId: number | null = null;
 
+    public readonly returnUrl = input(null, { transform: authReturnUrl });
     public readonly autoResend = input(false, {
         transform: (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) === 'true',
     });
@@ -55,7 +57,9 @@ export class EmailVerificationPendingComponent {
             this.invalidatePage();
         });
         if (!this.authService.isAuthenticated()) {
-            void this.navigationService.navigateToAuthAsync('login');
+            effect(() => {
+                void this.navigationService.navigateToAuthAsync('login', this.returnUrl() ?? undefined);
+            });
             return;
         }
         this.pageWork.add(
@@ -102,7 +106,7 @@ export class EmailVerificationPendingComponent {
                     this.authService.setEmailConfirmed(user.isEmailConfirmed);
                     if (user.isEmailConfirmed) {
                         this.statusMessageKey.set('AUTH.VERIFY_PENDING.SUCCESS');
-                        void this.navigationService.navigateToHomeAsync();
+                        void this.navigationService.navigateToReturnUrlAsync(this.returnUrl());
                     } else {
                         this.statusMessageKey.set('AUTH.VERIFY_PENDING.NOT_CONFIRMED');
                     }
@@ -212,7 +216,7 @@ export class EmailVerificationPendingComponent {
                     this.verificationCompleted = user.isEmailConfirmed;
                     this.authService.setEmailConfirmed(user.isEmailConfirmed);
                     if (user.isEmailConfirmed) {
-                        void this.navigationService.navigateToHomeAsync();
+                        void this.navigationService.navigateToReturnUrlAsync(this.returnUrl());
                     } else {
                         this.statusMessageKey.set('AUTH.VERIFY_PENDING.INITIAL');
                         this.tryAutoResendEmail(shouldAutoResend);
@@ -236,7 +240,7 @@ export class EmailVerificationPendingComponent {
                 this.isChecking.set(false);
                 this.authService.setEmailConfirmed(true);
                 this.statusMessageKey.set('AUTH.VERIFY_PENDING.SUCCESS');
-                void this.navigationService.navigateToHomeAsync();
+                void this.navigationService.navigateToReturnUrlAsync(this.returnUrl());
             })
             .catch(() => {
                 // Realtime verification is best effort; manual refresh and resend remain available.

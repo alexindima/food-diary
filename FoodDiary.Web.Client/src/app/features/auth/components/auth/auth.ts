@@ -22,6 +22,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
+import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
@@ -35,8 +36,10 @@ import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
+import { type QuickSignIn, SignInPreferenceService } from '../../lib/sign-in-preference.service';
 import type { EmailCodeLogin } from '../../models/auth.data';
 import type { GoogleLoginRequest } from '../../models/google-auth.data';
+import { AuthBannerComponent } from '../auth-banner/auth-banner';
 import { AuthEmailCodeFormComponent } from './auth-email-code-form/auth-email-code-form';
 import { AuthLegalLinksComponent } from './auth-legal-links/auth-legal-links';
 import type { LoginFormValues } from './auth-lib/auth.types';
@@ -54,6 +57,8 @@ import { AuthProvidersComponent } from './auth-providers/auth-providers';
     imports: [
         TranslatePipe,
         FdUiButtonComponent,
+        FdUiFormErrorComponent,
+        AuthBannerComponent,
         AuthProvidersComponent,
         AuthLegalLinksComponent,
         AuthEmailCodeFormComponent,
@@ -81,7 +86,9 @@ export class AuthComponent {
     private readonly facebook = inject(FacebookAuthorizationService);
     private readonly passkeyBrowser = inject(PasskeyBrowserService);
     private readonly browserWindow = inject(BrowserWindowService);
+    private readonly preference = inject(SignInPreferenceService);
 
+    public readonly page = input(false);
     public readonly inlineSignIn = input(false);
     public readonly signedIn = output();
     public readonly hideTelegram = input(false);
@@ -121,13 +128,46 @@ export class AuthComponent {
         () => !this.inlineSignIn() && !this.hideTelegram() && this.confirmationUserId() === null && !this.isAdminSignIn(),
     );
     protected readonly facebookEnabled = computed(() => this.allowAlternativeSignIn() && this.facebookConfigured());
+    private readonly lastMethod = signal<QuickSignIn | null>(null);
+    protected readonly telegramAvailable = signal(false);
+    protected readonly emailChosen = signal(false);
+    protected readonly preferred = computed(() => {
+        if (!this.allowAlternativeSignIn() || this.initialMode() !== 'login' || this.emailChosen() || this.googleLinkRequired()) {
+            return null;
+        }
+        const method = this.lastMethod();
+        const enabled = {
+            google: this.googleReady(),
+            facebook: this.facebookEnabled(),
+            passkey: this.passkeysEnabled(),
+            telegram: this.telegramAvailable(),
+        };
+        return method !== null && enabled[method] ? method : null;
+    });
     private readonly passwordAddress = signal<string | null>(null);
     private readonly passwordStep = computed(() => this.passwordAddress() !== null);
+    protected readonly addressLocked = computed(() => Boolean(this.passwordAddress()));
     protected readonly showPassword = computed(() => !this.allowAlternativeSignIn() || this.passwordStep());
     protected readonly resumeCode = computed(() => this.codeForm()?.resume() ?? false);
     protected readonly codeSent = computed(() => this.codeForm()?.sent() ?? false);
     protected readonly showProviders = computed(() => !this.showPasswordReset() && !this.codeSent() && !this.passwordStep());
-    protected readonly showEmailForm = computed(() => !this.showPasswordReset() && !this.showPassword());
+    protected readonly quickEntry = computed(() => this.showProviders() && this.preferred() !== null);
+    protected readonly showEmailForm = computed(() => !this.showPasswordReset() && !this.showPassword() && !this.quickEntry());
+    protected readonly headingKey = computed(() => {
+        if (this.showPasswordReset()) {
+            return this.passwordResetSent() ? 'AUTH.ENTRY.CODE_TITLE' : 'AUTH.RESET.TITLE';
+        }
+        if (this.showPassword()) {
+            return 'AUTH.ENTRY.PASSWORD_TITLE';
+        }
+        if (this.codeSent()) {
+            return 'AUTH.ENTRY.CODE_TITLE';
+        }
+        if (this.googleLinkRequired()) {
+            return 'AUTH.GOOGLE.LINK_REQUIRED_TITLE';
+        }
+        return this.quickEntry() ? 'AUTH.ENTRY.WELCOME' : 'AUTH.ENTRY.TITLE';
+    });
     protected readonly showOtherMethods = computed(
         () => this.allowAlternativeSignIn() && !this.showPasswordReset() && (this.passwordStep() || this.codeSent()),
     );
@@ -158,6 +198,7 @@ export class AuthComponent {
         afterNextRender(() => {
             this.supportsPasskeys.set(this.passkeyBrowser.isSupported());
             if (this.allowAlternativeSignIn()) {
+                this.lastMethod.set(this.preference.read());
                 this.facebook
                     .enabled()
                     .pipe(takeUntilDestroyed(this.destroyRef))
@@ -256,7 +297,7 @@ export class AuthComponent {
         this.syncLoginNativeValues();
         // Password managers can silently replace the hidden username, even before the password input event.
         const selected = this.passwordAddress();
-        if (selected !== null && (this.loginModel().email !== selected || this.loginForm.email().invalid())) {
+        if (this.addressLocked() && (this.loginModel().email !== selected || this.loginForm.email().invalid())) {
             this.changeEmail();
             return false;
         }
@@ -284,6 +325,7 @@ export class AuthComponent {
                 return;
             }
             if (result === 'success') {
+                this.rememberMethod('email');
                 await this.completeAuthenticatedNavigationAsync();
                 this.closeDialogIfAny();
                 return;
@@ -349,6 +391,21 @@ export class AuthComponent {
         this.setGlobalError('AUTH.LOGIN.RESTORE_ERROR');
     }
 
+    private rememberMethod(method: QuickSignIn | 'email'): void {
+        if (this.allowAlternativeSignIn()) {
+            this.preference.remember(method);
+        }
+    }
+
+    protected chooseEmail(): void {
+        if (this.providersDisabled()) {
+            return;
+        }
+        this.emailChosen.set(true);
+        this.clearGlobalError();
+        this.codeForm()?.editAddress();
+    }
+
     protected openPassword(email: string): void {
         if (!this.allowAlternativeSignIn() || this.providersDisabled()) {
             return;
@@ -356,7 +413,7 @@ export class AuthComponent {
         this.clearGlobalError();
         this.loginForm().reset({ email, password: '' });
         this.passwordAddress.set(email);
-        afterNextRender(() => this.loginFormComponent()?.focusPassword(), { injector: this.injector });
+        afterNextRender(() => this.loginFormComponent()?.focusCredentials(), { injector: this.injector });
     }
 
     protected changeEmail(focus: 'email' | 'methods' = 'email'): void {
@@ -367,10 +424,15 @@ export class AuthComponent {
         this.clearGlobalError();
         this.loginForm().reset({ email, password: '' });
         this.passwordAddress.set(null);
+        this.emailChosen.set(focus === 'email');
         this.codeForm()?.editAddress(email, focus);
     }
 
     protected otherMethods(): void {
+        if (this.quickEntry()) {
+            this.openPassword('');
+            return;
+        }
         if (!this.showOtherMethods() || this.providersDisabled()) {
             return;
         }
@@ -379,6 +441,7 @@ export class AuthComponent {
         } else {
             this.codeForm()?.editAddress(undefined, 'methods');
         }
+        this.emailChosen.set(false);
         this.entry().nativeElement.focus();
     }
 
@@ -387,6 +450,11 @@ export class AuthComponent {
             return;
         }
         const email = this.loginModel().email;
+        if (this.loginForm.email().invalid()) {
+            this.changeEmail();
+            return;
+        }
+        this.emailChosen.set(true);
         this.clearGlobalError();
         this.passwordAddress.set(null);
         this.loginForm().reset({ email, password: '' });
@@ -421,6 +489,7 @@ export class AuthComponent {
             }
             this.isSubmitting.set(false);
             if (result === 'success') {
+                this.rememberMethod(method);
                 void this.completeAuthenticatedNavigationAndCloseAsync();
                 return;
             }
@@ -454,6 +523,7 @@ export class AuthComponent {
             }
             this.isSubmitting.set(false);
             if (result === 'success') {
+                this.rememberMethod('google');
                 void this.completeAuthenticatedNavigationAndCloseAsync();
                 return;
             }
@@ -496,6 +566,22 @@ export class AuthComponent {
         this.clearGlobalError();
     }
 
+    protected onPasswordResetEdit(): void {
+        this.passwordResetSent.set(false);
+        this.clearGlobalError();
+    }
+
+    protected onPasswordResetCode(email: string): void {
+        if (!this.allowAlternativeSignIn() || !this.passwordResetSent() || this.isPasswordResetting()) {
+            return;
+        }
+        this.onPasswordResetClose();
+        this.emailChosen.set(true);
+        this.passwordAddress.set(null);
+        this.loginForm().reset({ email, password: '' });
+        this.codeForm()?.continueWithEmail(email);
+    }
+
     private async requestPasswordResetAsync(): Promise<void> {
         if (this.passwordResetCooldownSeconds() > 0) {
             return;
@@ -505,12 +591,13 @@ export class AuthComponent {
         this.isPasswordResetting.set(true);
 
         const viewVersion = this.passwordResetViewVersion;
+        const address = this.passwordResetModel().email;
         const result = await firstValueFrom(this.authFlowFacade.requestPasswordReset(this.passwordResetModel()));
         if (this.destroyRef.destroyed) {
             return;
         }
         this.isPasswordResetting.set(false);
-        const currentView = viewVersion === this.passwordResetViewVersion;
+        const currentView = viewVersion === this.passwordResetViewVersion && address === this.passwordResetModel().email;
         if (result === 'success') {
             if (currentView) {
                 this.passwordResetSent.set(true);
@@ -526,12 +613,10 @@ export class AuthComponent {
 
     private startPasswordResetCooldown(seconds = this.passwordResetCooldownSecondsDefault): void {
         this.stopPasswordResetCooldown?.();
-        this.stopPasswordResetCooldown = startSecondsCountdown(
-            this.passwordResetCooldownSeconds,
-            seconds,
-            this.destroyRef,
-            this.browserWindow,
-        );
+        this.stopPasswordResetCooldown = startSecondsCountdown(this.passwordResetCooldownSeconds, seconds, this.destroyRef, {
+            timer: this.browserWindow,
+            document: this.document,
+        });
     }
 
     private closeDialogIfAny(): void {
@@ -556,13 +641,13 @@ export class AuthComponent {
 
     private async navigateAfterAuthenticationAsync(): Promise<void> {
         if (this.authService.mustChangePassword()) {
-            await this.navigationService.navigateToRequiredPasswordChangeAsync();
+            await this.navigationService.navigateToRequiredPasswordChangeAsync(this.successReturnUrl());
             this.closeDialogIfAny();
             return;
         }
 
         if (this.authService.requiresEmailVerification()) {
-            await this.navigationService.navigateToEmailVerificationPendingAsync({ autoResend: true });
+            await this.navigationService.navigateToEmailVerificationPendingAsync({ autoResend: true, returnUrl: this.successReturnUrl() });
             return;
         }
 

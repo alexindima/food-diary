@@ -23,8 +23,13 @@ export const dietologistGuard: CanActivateFn = async (_route, state) => {
         return false;
     }
 
+    if (authService.mustChangePassword()) {
+        await navigationService.navigateToRequiredPasswordChangeAsync(state.url);
+        return false;
+    }
+
     if (authService.requiresEmailVerification()) {
-        await navigationService.navigateToEmailVerificationPendingAsync();
+        await navigationService.navigateToEmailVerificationPendingAsync({ returnUrl: state.url });
         return false;
     }
 

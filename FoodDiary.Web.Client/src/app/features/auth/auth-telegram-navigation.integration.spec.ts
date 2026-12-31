@@ -95,8 +95,10 @@ async function startPendingTelegramSignInAsync(): Promise<{
     pending: Subject<AuthResponse>;
     isAuthenticated: WritableSignal<boolean>;
     acceptExternalAuthentication: Mock<AuthService['acceptExternalAuthentication']>;
+    setItem: Mock<BrowserStorageService['setItem']>;
 }> {
     const pending = new Subject<AuthResponse>();
+    const setItem = vi.fn<BrowserStorageService['setItem']>();
     const complete = vi.fn<TelegramAuthService['complete']>().mockReturnValue(pending);
     const isAuthenticated = signal(false);
     const acceptExternalAuthentication = vi.fn<AuthService['acceptExternalAuthentication']>(() => {
@@ -127,7 +129,10 @@ async function startPendingTelegramSignInAsync(): Promise<{
                     complete,
                 },
             },
-            { provide: BrowserStorageService, useValue: { getJson: (): TelegramIntent => signInIntent, removeItem: vi.fn() } },
+            {
+                provide: BrowserStorageService,
+                useValue: { getJson: (): TelegramIntent => signInIntent, removeItem: vi.fn(), setItem },
+            },
             { provide: TelegramWebAppService, useValue: { claimAutomaticSignInAsync: vi.fn().mockResolvedValue(false) } },
             { provide: TelegramUnlinkFlowService, useValue: { handleCallbackAsync: vi.fn().mockResolvedValue('unhandled') } },
             { provide: TelegramBackupEmailFlowService, useValue: { handleCallbackAsync: vi.fn().mockResolvedValue(false) } },
@@ -148,11 +153,12 @@ async function startPendingTelegramSignInAsync(): Promise<{
     await vi.waitFor(() => {
         expect(complete).toHaveBeenCalledExactlyOnceWith(signInIntent.ticket, 'login', 'en', expect.any(String));
     });
-    return { router, harness, component, pending, isAuthenticated, acceptExternalAuthentication };
+    return { router, harness, component, pending, isAuthenticated, acceptExternalAuthentication, setItem };
 }
 
 it('returns to the first updated destination when a Telegram sign-in completes on the same route', async () => {
-    const { router, harness, component, pending } = await startPendingTelegramSignInAsync();
+    const { router, harness, component, pending, setItem } = await startPendingTelegramSignInAsync();
+    expect(setItem).not.toHaveBeenCalled();
     const destination = '/profile?tab=settings';
     const query = new URLSearchParams({ returnUrl: destination });
     query.append('returnUrl', PRIOR_URL);
@@ -166,6 +172,7 @@ it('returns to the first updated destination when a Telegram sign-in completes o
     harness.detectChanges();
 
     expect(router.url).toBe(destination);
+    expect(setItem).toHaveBeenCalledExactlyOnceWith('local', 'fd.auth.lastMethod', 'telegram');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Account profile');
 });
 

@@ -1,22 +1,20 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { firstValueFrom } from 'rxjs';
 
 import type { PasskeyOptions, PasskeyProof } from '../../../../../shared/auth/passkey.data';
 import { PasskeyBrowserService } from '../../../../../shared/auth/passkey-browser.service';
 import { getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
 import { AuthFlowFacade } from '../auth-lib/auth-flow.facade';
+import { AuthMethodButtonComponent } from '../auth-method-button/auth-method-button';
 
 const AUTOFILL_HANDOFF_MS = 120_000;
 
 @Component({
     selector: 'fd-auth-passkey-login',
-    imports: [FdUiIconComponent, FdUiButtonComponent, TranslatePipe],
+    imports: [AuthMethodButtonComponent, TranslatePipe],
     templateUrl: './auth-passkey-login.html',
-    styleUrl: '../auth-provider-label.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthPasskeyLoginComponent {
@@ -26,6 +24,7 @@ export class AuthPasskeyLoginComponent {
     private pending: AbortController | null = null;
     private autofill: { started: number; options: Promise<PasskeyOptions> } | null = null;
 
+    public readonly featured = input(false);
     public readonly disabled = input.required<boolean>();
     public readonly selected = output<PasskeyProof>();
     protected readonly prompting = signal(false);

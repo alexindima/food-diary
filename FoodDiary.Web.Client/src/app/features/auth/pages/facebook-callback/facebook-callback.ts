@@ -8,6 +8,7 @@ import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-authorization.service';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
+import { SignInPreferenceService } from '../../lib/sign-in-preference.service';
 
 @Component({
     selector: 'fd-facebook-callback',
@@ -17,6 +18,7 @@ import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unk
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FacebookCallbackComponent {
+    private readonly preference = inject(SignInPreferenceService);
     private readonly facebook = inject(FacebookAuthorizationService);
     private readonly auth = inject(AuthService);
     private readonly router = inject(Router);
@@ -47,14 +49,17 @@ export class FacebookCallbackComponent {
             if (this.destroyRef.destroyed) {
                 return;
             }
+            if (result.kind === 'login') {
+                this.preference.remember('facebook');
+            }
             if (result.kind === 'linked') {
                 await this.openSecurityAsync();
             } else if (result.kind !== 'login') {
                 this.errorKey.set(result.kind === 'cancelled' ? 'AUTH.FACEBOOK.CANCELLED' : 'AUTH.FACEBOOK.FAILED');
             } else if (this.auth.mustChangePassword()) {
-                await this.navigation.navigateToRequiredPasswordChangeAsync();
+                await this.navigation.navigateToRequiredPasswordChangeAsync(result.returnUrl);
             } else if (this.auth.requiresEmailVerification()) {
-                await this.navigation.navigateToEmailVerificationPendingAsync({ autoResend: true });
+                await this.navigation.navigateToEmailVerificationPendingAsync({ autoResend: true, returnUrl: result.returnUrl });
             } else {
                 await this.navigation.navigateToReturnUrlAsync(result.returnUrl);
             }

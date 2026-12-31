@@ -282,6 +282,31 @@ describe('PasswordResetComponent invalid states', () => {
     });
 });
 describe('Password reset recovery controls', () => {
+    it('reveals either password independently without changing the values or submitting', () => {
+        const { fixture, authServiceSpy } = createComponent();
+        const root = fixture.nativeElement as HTMLElement;
+        const [password, confirmation] = enterResetPasswords(fixture, 'newPassword123');
+        const [showPassword, showConfirmation] = root.querySelectorAll<HTMLButtonElement>('fd-ui-input button[type="button"]');
+        assert.isDefined(showPassword);
+        assert.isDefined(showConfirmation);
+        expect(showConfirmation.getAttribute('aria-label')).toBe('AUTH.RESET.SHOW_CONFIRMATION');
+
+        showConfirmation.click();
+        fixture.detectChanges();
+        expect(showConfirmation.getAttribute('aria-label')).toBe('AUTH.RESET.HIDE_CONFIRMATION');
+        expect(password.type).toBe('password');
+        expect(confirmation.type).toBe('text');
+
+        showConfirmation.click();
+        showPassword.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('text');
+        expect(confirmation.type).toBe('password');
+        expect(password.value).toBe('newPassword123');
+        expect(confirmation.value).toBe('newPassword123');
+        expect(authServiceSpy.confirmPasswordReset).not.toHaveBeenCalled();
+    });
+
     it('offers a new link and login after the server rejects an expired reset link', async () => {
         const { authServiceSpy, dialogServiceSpy, fixture, navigationServiceSpy } = createComponent();
         authServiceSpy.confirmPasswordReset.mockReturnValue(

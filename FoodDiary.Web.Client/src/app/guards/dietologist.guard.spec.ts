@@ -56,7 +56,22 @@ describe('dietologistGuard', () => {
 
         expect(result).toBe(false);
         expect(localizationServiceMock.loadApplicationTranslationsAsync).not.toHaveBeenCalled();
-        expect(navigationServiceMock.navigateToEmailVerificationPendingAsync).toHaveBeenCalled();
+        expect(navigationServiceMock.navigateToEmailVerificationPendingAsync).toHaveBeenCalledExactlyOnceWith({
+            returnUrl: '/dietologist',
+        });
+    });
+
+    it('requires a password change before opening the requested dietologist page', async () => {
+        const { authServiceMock, navigationServiceMock, state } = setupGuard();
+        authServiceMock.isAuthenticated.set(true);
+        authServiceMock.mustChangePassword.set(true);
+        authServiceMock.isEmailConfirmed.set(false);
+
+        const result = await TestBed.runInInjectionContext(async () => dietologistGuard(createRouteSnapshot(), state));
+
+        expect(result).toBe(false);
+        expect(navigationServiceMock.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledExactlyOnceWith('/dietologist');
+        expect(navigationServiceMock.navigateToEmailVerificationPendingAsync).not.toHaveBeenCalled();
     });
 
     it('should redirect non-dietologists home', async () => {
@@ -88,6 +103,7 @@ describe('dietologistGuard', () => {
 function setupGuard(): {
     authServiceMock: {
         isAuthenticated: ReturnType<typeof signal<boolean>>;
+        mustChangePassword: ReturnType<typeof signal<boolean>>;
         isEmailConfirmed: ReturnType<typeof signal<boolean>>;
         requiresEmailVerification: () => boolean;
         isDietologist: ReturnType<typeof signal<boolean>>;
@@ -95,6 +111,7 @@ function setupGuard(): {
     };
     navigationServiceMock: {
         navigateToAuthAsync: ReturnType<typeof vi.fn>;
+        navigateToRequiredPasswordChangeAsync: ReturnType<typeof vi.fn>;
         navigateToEmailVerificationPendingAsync: ReturnType<typeof vi.fn>;
     };
     localizationServiceMock: {
@@ -112,6 +129,7 @@ function setupGuard(): {
     const emailConfirmed = signal(true);
     const authServiceMock = {
         isAuthenticated: signal(false),
+        mustChangePassword: signal(false),
         isEmailConfirmed: emailConfirmed,
         requiresEmailVerification: (): boolean => !emailConfirmed(),
         isDietologist: signal(false),
@@ -119,6 +137,7 @@ function setupGuard(): {
     };
     const navigationServiceMock = {
         navigateToAuthAsync: vi.fn().mockResolvedValue(void 0),
+        navigateToRequiredPasswordChangeAsync: vi.fn().mockResolvedValue(void 0),
         navigateToEmailVerificationPendingAsync: vi.fn().mockResolvedValue(void 0),
     };
     const localizationServiceMock = {

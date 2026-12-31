@@ -555,14 +555,21 @@
             "PASSWORD": "Sign in with password",
             "PASSWORD_TITLE": "Enter your password",
             "CODE_TITLE": "Check your inbox",
-            "SENT": "We sent a 6-digit code to",
+            "SENT": "Enter the six digits from the email.",
             "EDIT": "Change",
-            "EXPIRES": "We’ll check the code automatically. It’s valid for 10 minutes."
+            "EXPIRES": "We’ll check the code automatically. It’s valid for 10 minutes.",
+            "GOOGLE": "Google",
+            "TELEGRAM": "Telegram",
+            "FACEBOOK": "Facebook",
+            "PASSKEY": "Passkey",
+            "EMAIL": "Email code",
+            "WELCOME": "Welcome back!",
+            "LAST_METHOD": "Last used on this device"
         },
         "EMAIL_CODE": {
             "SIGN_IN": "Sign in with an email code",
             "SIGN_UP": "Sign up with an email code",
-            "HINT": "We’ll email you a code. If you’re new here, we’ll create an account once you verify your email.",
+            "HINT": "We’ll email you a code. If you’re new, we’ll create your account when you confirm your email.",
             "SEND": "Send code",
             "ENTER": "Enter email code",
             "SENT": "Check {{email}} for your code. It’s valid for 10 minutes.",
@@ -574,7 +581,10 @@
             "UNAVAILABLE": "We couldn’t check your code. Please try again.",
             "WAIT": "Resend in {{seconds}} s",
             "RESEND": "Resend code",
-            "BACK": "Other ways to sign in"
+            "BACK": "Other ways to sign in",
+            "EXPIRED": "This code has expired. Request a new one.",
+            "HELP": "Didn’t get the email?",
+            "TIPS": "Check the address and your spam folder. If the email is missing, request another code."
         },
         "PASSKEY": {
             "SIGN_IN": "Sign in with a passkey",
@@ -737,15 +747,17 @@
             "SAVE": "Save and continue",
             "LOGOUT": "Sign out",
             "ERROR": "We couldn't change the password. Check the temporary password and try again.",
-            "SESSION_ERROR": "Password saved. Try Continue again to sign in with your new password."
+            "SESSION_ERROR": "Password saved. Try Continue again to sign in with your new password.",
+            "SHOW_CURRENT": "Show current password",
+            "HIDE_CURRENT": "Hide current password"
         },
         "RESET": {
-            "TITLE": "Reset your password",
+            "TITLE": "Account recovery",
             "SUBTITLE": "Create a new password to regain access to your account.",
             "EMAIL": "Email",
             "EMAIL_PLACEHOLDER": "user@example.com",
-            "SEND": "Send reset link",
-            "SENT": "Password reset link sent. Check your inbox.",
+            "SEND": "Get a reset link",
+            "SENT": "If this address is eligible for a password reset, you’ll receive a link. It’s valid for one hour.",
             "BACK": "Back to login",
             "PASSWORD": "New password",
             "PASSWORD_PLACEHOLDER": "Enter a new password",
@@ -755,8 +767,12 @@
             "INVALID": "The reset link is invalid or expired.",
             "ERROR_GENERIC": "We couldn't reset the password. Please try again.",
             "BACK_TO_LOGIN": "Back to login",
-            "RESEND_COOLDOWN": "You can resend in {{ seconds }}s.",
-            "REQUEST_NEW_LINK": "Request a new link"
+            "RESEND_COOLDOWN": "Request another link in {{ seconds }} s",
+            "REQUEST_NEW_LINK": "Request a new link",
+            "HINT": "Enter the email address you use for Food Diary.",
+            "SHOW_CONFIRMATION": "Show password confirmation",
+            "HIDE_CONFIRMATION": "Hide password confirmation",
+            "SIGN_IN_CODE": "Sign in with a code"
         },
         "CONFIRM": {
             "TITLE": "Confirm your sign-in",

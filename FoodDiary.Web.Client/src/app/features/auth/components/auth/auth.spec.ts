@@ -21,6 +21,7 @@ import { FacebookAuthorizationService } from '../../../../shared/auth/facebook-a
 import { PasskeyBrowserService } from '../../../../shared/auth/passkey-browser.service';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
+import { type QuickSignIn, SignInPreferenceService } from '../../lib/sign-in-preference.service';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import { AuthComponent } from './auth';
 import { type AuthEmailRequestResult, AuthFlowFacade, type AuthLoginResult, type GoogleLoginResult } from './auth-lib/auth-flow.facade';
@@ -29,6 +30,7 @@ import { AuthGoogleManager } from './auth-lib/auth-google.manager';
 const PASSWORD_CONTRACT_MAX_LENGTH = 256;
 
 type AuthComponentTestContext = {
+    remember: Mock<SignInPreferenceService['remember']>;
     authFlowFacadeSpy: {
         login: ReturnType<typeof vi.fn>;
         requestEmailLoginCode: Mock<AuthFlowFacade['requestEmailLoginCode']>;
@@ -61,6 +63,7 @@ type AuthComponentTestContext = {
 };
 
 type AuthFixtureOptions = {
+    preferred?: QuickSignIn;
     authenticated?: Signal<boolean>;
     location?: Pick<Location, 'origin' | 'assign'>;
     passkeys?: Partial<PasskeyBrowserService>;
@@ -82,12 +85,22 @@ function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
     };
 }
 
+function configureTelegram(): void {
+    TestBed.overrideProvider(TelegramAuthFacade, {
+        useValue: {
+            configuration: signal({ loginEnabled: true, registrationEnabled: true, oidcEnabled: true }),
+            loadConfigurationAsync: vi.fn().mockResolvedValue(undefined),
+        },
+    });
+}
+
 function createComponent(
     mode: 'login' | 'register' = 'login',
     inputs: Record<string, unknown> = {},
-    { authenticated = signal(false), location, passkeys, facebook, google }: AuthFixtureOptions = {},
+    { authenticated = signal(false), location, passkeys, facebook, google, preferred }: AuthFixtureOptions = {},
 ): AuthComponentTestContext {
     const authFlowFacadeSpy = createAuthFlowSpy();
+    const remember = vi.fn<SignInPreferenceService['remember']>();
     const authServiceSpy = {
         isAuthenticated: vi.fn(authenticated),
         isEmailConfirmed: vi.fn().mockReturnValue(true),
@@ -119,6 +132,7 @@ function createComponent(
         imports: [AuthComponent],
         providers: [
             provideTranslateTesting(),
+            { provide: SignInPreferenceService, useValue: { read: (): QuickSignIn | null => preferred ?? null, remember } },
             { provide: AuthService, useValue: authServiceSpy },
             { provide: AuthFlowFacade, useValue: authFlowFacadeSpy },
             { provide: FacebookAuthorizationService, useValue: facebook ?? { enabled: vi.fn().mockReturnValue(of(false)) } },
@@ -129,12 +143,7 @@ function createComponent(
             { provide: AUTH_PASSWORD_RESET_COOLDOWN_SECONDS, useValue: 2 },
         ],
     });
-    TestBed.overrideProvider(TelegramAuthFacade, {
-        useValue: {
-            configuration: signal({ loginEnabled: true, registrationEnabled: true, oidcEnabled: true }),
-            loadConfigurationAsync: vi.fn().mockResolvedValue(undefined),
-        },
-    });
+    configureTelegram();
     const locationProviders = location === undefined ? [] : [{ provide: DOCUMENT, useValue: { location } }];
     TestBed.overrideComponent(AuthComponent, {
         set: {
@@ -153,6 +162,7 @@ function createComponent(
     fixture.detectChanges();
 
     return {
+        remember,
         authFlowFacadeSpy,
         authServiceSpy,
         initializeGoogle,
@@ -177,6 +187,52 @@ function loginInput(element: HTMLElement, type: 'email' | 'password'): HTMLInput
     return input;
 }
 
+describe('Returning to Food Diary', () => {
+    it('offers the last successful method once and restores the email form on request', async () => {
+        const { fixture, remember } = createComponent('login', {}, { preferred: 'google', google: { ready: signal(true) } });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelectorAll('[data-testid="google-login"]')).toHaveLength(1);
+        expect(action(host, 'google-login').textContent).toContain('AUTH.ENTRY.LAST_METHOD');
+        expect(host.querySelector('input[type=email]')).toBeNull();
+        action(host, 'email-login').click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(loginInput(host, 'email').value).toBe('');
+        expect(host.querySelector('[data-testid="email-login"]')).toBeNull();
+        expect(remember).not.toHaveBeenCalled();
+    });
+    it('opens both credential fields when choosing a password from quick sign-in', async () => {
+        const { fixture } = createComponent('login', {}, { preferred: 'facebook', facebook: { enabled: () => of(true) } });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        action(host, 'auth-other-methods').click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(loginInput(host, 'email').closest('[hidden]')).toBeNull();
+        expect(loginInput(host, 'password').value).toBe('');
+        action(host, 'auth-other-methods').click();
+        fixture.detectChanges();
+        expect(action(host, 'facebook-login').textContent).toContain('AUTH.ENTRY.LAST_METHOD');
+    });
+    it('leaves an email in progress intact if the remembered provider becomes available late', () => {
+        const ready = signal(false);
+        const { fixture } = createComponent('login', {}, { preferred: 'google', google: { ready } });
+        const host = fixture.nativeElement as HTMLElement;
+        const email = loginInput(host, 'email');
+        enterAuthEmail(fixture, 'hello@example.test');
+        ready.set(true);
+        fixture.detectChanges();
+        expect(loginInput(host, 'email')).toBe(email);
+        expect(email.value).toBe('hello@example.test');
+    });
+    it('opens registration with an email field even when a provider is remembered', () => {
+        const { fixture } = createComponent('register', {}, { preferred: 'telegram' });
+        fixture.detectChanges();
+        expect(loginInput(fixture.nativeElement as HTMLElement, 'email').value).toBe('');
+    });
+});
+
 describe('Facebook sign-in', () => {
     it.each(['login', 'register'] as const)('starts the %s flow with the local destination', mode => {
         const start = vi.fn<FacebookAuthorizationService['start']>().mockReturnValue(of(undefined));
@@ -185,7 +241,7 @@ describe('Facebook sign-in', () => {
         fixture.detectChanges();
         const button = action(fixture.nativeElement as HTMLElement, 'facebook-login');
         expect(button.getAttribute('aria-label')).toBe('AUTH.FACEBOOK.CONTINUE');
-        expect(button.textContent).toContain('AUTH.FACEBOOK.CONTINUE');
+        expect(button.textContent).toContain('AUTH.ENTRY.FACEBOOK');
         button.click();
         expect(start).toHaveBeenCalledWith({ rememberMe: true, returnUrl: '/products' });
         expect(component['isSubmitting']()).toBe(false);
@@ -308,10 +364,10 @@ describe('Google entry button', () => {
         expect([...host.querySelectorAll('button')].map(button => button.textContent.trim())).toEqual([
             'AUTH.EMAIL_CODE.SEND',
             'AUTH.ENTRY.PASSWORD',
-            'AUTH.GOOGLE.CONTINUE',
-            expect.stringContaining('AUTH.PASSKEY.SIGN_IN'),
-            'AUTH.FACEBOOK.CONTINUE',
-            'AUTH.TELEGRAM.CONTINUE',
+            'AUTH.ENTRY.GOOGLE',
+            'AUTH.ENTRY.TELEGRAM',
+            'AUTH.ENTRY.FACEBOOK',
+            expect.stringContaining('AUTH.ENTRY.PASSKEY'),
         ]);
         const button = action(host, 'google-login');
         expect(button.getAttribute('aria-label')).toBe('AUTH.GOOGLE.CONTINUE');
@@ -774,7 +830,7 @@ describe('AuthComponent Google login', () => {
         authServiceSpy.mustChangePassword.mockReturnValue(true);
         passkeyButton(fixture.nativeElement as HTMLElement).click();
         await vi.waitFor(() => {
-            expect(navigationServiceSpy.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledOnce();
+            expect(navigationServiceSpy.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledExactlyOnceWith('/profile?section=security');
         });
         expect(authFlowFacadeSpy.linkGoogle).not.toHaveBeenCalled();
         expect(navigationServiceSpy.navigateToReturnUrlAsync).not.toHaveBeenCalled();
@@ -824,10 +880,13 @@ describe('AuthComponent rendered Google confirmation', () => {
         'completes a successful Google sign-in through the %s destination',
         async destination => {
             const inline = destination === 'inline';
-            const { fixture, authFlowFacadeSpy, authServiceSpy, initializeGoogle, navigationServiceSpy } = createComponent('login', {
-                initialReturnUrl: '/profile?tab=security',
-                inlineSignIn: inline,
-            });
+            const { remember, fixture, authFlowFacadeSpy, authServiceSpy, initializeGoogle, navigationServiceSpy } = createComponent(
+                'login',
+                {
+                    initialReturnUrl: '/profile?tab=security',
+                    inlineSignIn: inline,
+                },
+            );
             authServiceSpy.mustChangePassword.mockReturnValue(destination === 'password');
             authServiceSpy.requiresEmailVerification.mockReturnValue(destination === 'email');
             authFlowFacadeSpy.loginWithGoogle.mockReturnValueOnce(of('success'));
@@ -840,6 +899,20 @@ describe('AuthComponent rendered Google confirmation', () => {
             expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')).toBeNull();
             expect(navigationServiceSpy.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledTimes(Number(destination === 'password'));
             expect(navigationServiceSpy.navigateToEmailVerificationPendingAsync).toHaveBeenCalledTimes(Number(destination === 'email'));
+            if (destination === 'password') {
+                expect(navigationServiceSpy.navigateToRequiredPasswordChangeAsync).toHaveBeenCalledWith('/profile?tab=security');
+            }
+            if (destination === 'email') {
+                expect(navigationServiceSpy.navigateToEmailVerificationPendingAsync).toHaveBeenCalledWith({
+                    autoResend: true,
+                    returnUrl: '/profile?tab=security',
+                });
+            }
+            if (inline) {
+                expect(remember).not.toHaveBeenCalled();
+            } else {
+                expect(remember).toHaveBeenCalledExactlyOnceWith('google');
+            }
             expect(signedIn).toHaveBeenCalledTimes(Number(inline));
             expect(navigationServiceSpy.navigateToReturnUrlAsync).toHaveBeenCalledTimes(Number(destination === 'return'));
             if (destination === 'return') {
@@ -1402,6 +1475,41 @@ describe('Email code availability', () => {
             expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="email-code-entry"]')).toBeNull();
         },
     );
+});
+
+describe('AuthComponent recovery alternatives', () => {
+    it('requests a code for the confirmed reset address and clears the previous password', async () => {
+        const { authFlowFacadeSpy, component, fixture } = createPasswordComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        const email = 'second@example.test';
+        authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(of('success'));
+        component['onPasswordResetOpen']();
+        component['passwordResetModel'].set({ email });
+        fixture.detectChanges();
+        await component['requestPasswordResetAsync']();
+        fixture.detectChanges();
+        authButton(host, 'button', 'AUTH.RESET.SIGN_IN_CODE').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith(email);
+        expect(component['loginModel']()).toEqual({ email, password: '' });
+        expect(host.querySelector('fd-auth-code-input')).not.toBeNull();
+        expect(component['showPasswordReset']()).toBe(false);
+    });
+    it('keeps the resend deadline when editing the reset address', async () => {
+        const { authFlowFacadeSpy, component, fixture } = createPasswordComponent();
+        authFlowFacadeSpy.requestPasswordReset.mockReturnValueOnce(of('success'));
+        component['onPasswordResetOpen']();
+        fixture.detectChanges();
+        await component['requestPasswordResetAsync']();
+        fixture.detectChanges();
+        action(fixture.nativeElement as HTMLElement, 'auth-change-email').click();
+        fixture.detectChanges();
+        expect(component['passwordResetSent']()).toBe(false);
+        expect(component['passwordResetCooldownSeconds']()).toBeGreaterThan(0);
+        await component['requestPasswordResetAsync']();
+        expect(authFlowFacadeSpy.requestPasswordReset).toHaveBeenCalledOnce();
+    });
 });
 
 describe('AuthComponent password reset', () => {

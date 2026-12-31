@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, validate } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
@@ -12,8 +12,11 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { AUTH_PASSWORD_MAX_LENGTH, AUTH_PASSWORD_MIN_LENGTH } from '../../../../shared/auth/auth.constants';
+import { authReturnUrl } from '../../../../shared/auth/auth-return-url';
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { UserFacade } from '../../../../shared/lib/user.facade';
+import { AuthBannerComponent } from '../../components/auth-banner/auth-banner';
+import { createPasswordVisibility } from '../../lib/auth-password-visibility';
 
 type RequiredPasswordChangeFormModel = {
     currentPassword: string;
@@ -23,7 +26,7 @@ type RequiredPasswordChangeFormModel = {
 
 @Component({
     selector: 'fd-required-password-change',
-    imports: [FormField, FdUiFormDirective, TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiInputComponent],
+    imports: [AuthBannerComponent, FormField, FdUiFormDirective, TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiInputComponent],
     templateUrl: './required-password-change.html',
     styleUrl: './required-password-change.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,9 +38,13 @@ export class RequiredPasswordChangeComponent {
     private readonly navigationService = inject(NavigationService);
     private readonly translateService = inject(TranslateService);
 
+    public readonly returnUrl = input(null, { transform: authReturnUrl });
     private changedPassword: string | null = null;
     private logoutRequested = false;
     protected readonly passwordMaximumLength = AUTH_PASSWORD_MAX_LENGTH;
+    protected readonly currentVisibility = createPasswordVisibility('current');
+    protected readonly passwordVisibility = createPasswordVisibility();
+    protected readonly confirmationVisibility = createPasswordVisibility('confirmation');
     protected readonly isSubmitting = signal(false);
     private readonly errorMessageKey = signal<string | null>(null);
     protected readonly errorMessage = translatedMessage(this.translateService, this.errorMessageKey);
@@ -82,7 +89,7 @@ export class RequiredPasswordChangeComponent {
             }
             await this.authService.completeRequiredPasswordChangeAsync(password);
             if (this.isPageActive()) {
-                await this.navigationService.navigateToHomeAsync();
+                await this.navigationService.navigateToReturnUrlAsync(this.returnUrl());
             }
         } catch (error: unknown) {
             this.showSubmissionError(error, 'AUTH.REQUIRED_PASSWORD_CHANGE.SESSION_ERROR');

@@ -1,15 +1,15 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { TelegramWebAppService } from '../../../../shared/auth/telegram-web-app.service';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
+import { AuthMethodButtonComponent } from '../auth/auth-method-button/auth-method-button';
 
 @Component({
     selector: 'fd-telegram-entry-button',
-    imports: [TranslatePipe, FdUiButtonComponent],
+    imports: [TranslatePipe, AuthMethodButtonComponent],
     templateUrl: './telegram-entry-button.html',
-    styleUrls: ['./telegram-entry-button.scss', '../auth/auth-provider-label.scss'],
+    styleUrl: './telegram-entry-button.scss',
     providers: [TelegramAuthFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
@@ -21,6 +21,9 @@ export class TelegramEntryButtonComponent {
     private readonly telegram = inject(TelegramWebAppService);
 
     public readonly selected = output();
+    public readonly featured = input(false);
+    public readonly disabled = input(false);
+    public readonly availability = output<boolean>();
     protected readonly configurationStatus = this.facade.configurationStatus;
     protected readonly available = computed(
         () =>
@@ -29,6 +32,9 @@ export class TelegramEntryButtonComponent {
     );
 
     public constructor() {
+        effect(() => {
+            this.availability.emit(this.available());
+        });
         afterNextRender(() => {
             void this.facade.loadConfigurationAsync();
         });

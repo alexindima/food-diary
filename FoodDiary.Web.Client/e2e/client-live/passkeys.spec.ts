@@ -70,11 +70,16 @@ async function registerPasskeyAsync(browser: Page): Promise<void> {
     await expect(add).toBeHidden();
 }
 
-async function signOutAsync(page: Page): Promise<void> {
+async function signOutAsync(page: Page, entry: 'email' | 'passkey'): Promise<void> {
     const logout = await page.request.post('/api/v1/auth/logout', { headers: browserHeaders });
     expect(logout.status()).toBe(HTTP_NO_CONTENT);
     await page.goto('/mobile/login');
     await expect(page.getByRole('button', { name: 'Sign in with a passkey' })).toBeVisible();
+    if (entry === 'passkey') {
+        await expect(page.getByTestId('email-login')).toBeVisible();
+        await expect(page.locator('input#auth-login-email')).toBeHidden();
+        return;
+    }
     const email = page.getByLabel('Email', { exact: true });
     await expect(email).toBeVisible();
     await expect(email).not.toBeFocused();
@@ -107,7 +112,7 @@ async function signInAsync(page: Page, userId: string, standalone: boolean): Pro
         expect(replay.status()).toBe(HTTP_UNAUTHORIZED);
     }
     await expect(page).toHaveURL(/\/dashboard/u);
-    expect(await page.evaluate(() => localStorage.getItem('fd.auth.lastMethod'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('fd.auth.lastMethod'))).toBe('passkey');
     await page.reload();
     await expect(page.locator('fd-dashboard')).toBeVisible();
     const profile = await page.request.get('/api/v1/users/info');
@@ -126,11 +131,12 @@ async function revokeAndVerifyAsync(app: Page): Promise<void> {
     const removal = await removed;
     expect(removal.status()).toBe(HTTP_NO_CONTENT);
     await expect(app.getByText(PASSKEY_NAME, { exact: true })).toHaveCount(0);
-    await signOutAsync(app);
+    await signOutAsync(app, 'passkey');
     const rejected = app.waitForResponse(`**${PASSKEYS}/login/verify`);
     await app.getByRole('button', { name: 'Sign in with a passkey' }).click();
     const rejection = await rejected;
     expect(rejection.status()).toBe(HTTP_UNAUTHORIZED);
+    await app.getByTestId('email-login').locator('button').click();
     await expect(app.getByLabel('Email', { exact: true })).toBeVisible();
     await expect(app.getByLabel('Email', { exact: true })).toHaveAttribute('autocomplete', 'username webauthn');
     const anonymous = await app.request.get('/api/v1/users/info');
@@ -178,7 +184,7 @@ test('a website passkey signs in from the browser and standalone app until revok
         await prepareProfileAsync(context.request, email, owned.credentials.password);
         const device = await addAuthenticatorAsync(browser);
         await registerPasskeyAsync(browser);
-        await signOutAsync(browser);
+        await signOutAsync(browser, 'email');
         await signInAsync(browser, userId, false);
 
         // CDP authenticators are scoped to a page. Model the same synthetic key in the app.
@@ -190,7 +196,7 @@ test('a website passkey signs in from the browser and standalone app until revok
         await browser.close();
         const appDevice = await addAuthenticatorAsync(app);
         await appDevice.session.send('WebAuthn.addCredential', { authenticatorId: appDevice.authenticatorId, credential });
-        await signOutAsync(app);
+        await signOutAsync(app, 'passkey');
         await signInAsync(app, userId, true);
         await revokeAndVerifyAsync(app);
     } finally {

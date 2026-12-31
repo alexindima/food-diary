@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3693,
-    "symbols": 1195,
+    "typescriptFiles": 3698,
+    "symbols": 1197,
     "routes": 124,
     "features": 48,
-    "specs": 1141,
+    "specs": 1142,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 747,
+      "Component": 748,
       "Directive": 25,
       "Facade": 114,
       "Other": 55,
       "Pipe": 8,
-      "Service": 245
+      "Service": 246
     }
   },
   "features": [
@@ -530,6 +530,7 @@
       "symbols": [
         "AdminConfirmationComponent",
         "AuthAddressComponent",
+        "AuthBannerComponent",
         "AuthCodeInputComponent",
         "AuthComponent",
         "AuthDialogComponent",
@@ -539,6 +540,7 @@
         "AuthGoogleManager",
         "AuthLegalLinksComponent",
         "AuthLoginFormComponent",
+        "AuthMethodButtonComponent",
         "AuthPasskeyLoginComponent",
         "AuthPasswordResetFormComponent",
         "AuthProvidersComponent",
@@ -546,10 +548,10 @@
         "EmailVerificationPendingComponent",
         "EmailVerificationRealtimeService",
         "FacebookCallbackComponent",
-        "FacebookEntryButtonComponent",
         "MobileLoginComponent",
         "PasswordResetComponent",
         "RequiredPasswordChangeComponent",
+        "SignInPreferenceService",
         "TelegramAuthComponent",
         "TelegramAuthFacade",
         "TelegramAuthService",
@@ -590,6 +592,7 @@
         "FoodDiary.Web.Client/src/app/features/auth/dialogs/auth-dialog/auth-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/guards/required-password-change.guard.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/email-verification-realtime.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/lib/sign-in-preference.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-auth.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-time-zone-options.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.realtime.spec.ts",
@@ -4699,6 +4702,13 @@
       "line": 39
     },
     {
+      "name": "AuthBannerComponent",
+      "role": "Component",
+      "selector": "fd-auth-banner",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.ts",
+      "line": 9
+    },
+    {
       "name": "AuthAddressComponent",
       "role": "Component",
       "selector": "fd-auth-address",
@@ -4717,7 +4727,7 @@
       "role": "Component",
       "selector": "fd-auth-email-code-form",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
-      "line": 56
+      "line": 57
     },
     {
       "name": "AuthLegalLinksComponent",
@@ -4755,18 +4765,25 @@
       "line": 28
     },
     {
+      "name": "AuthMethodButtonComponent",
+      "role": "Component",
+      "selector": "fd-auth-method-button",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-method-button/auth-method-button.ts",
+      "line": 26
+    },
+    {
       "name": "AuthPasskeyLoginComponent",
       "role": "Component",
       "selector": "fd-auth-passkey-login",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-passkey-login/auth-passkey-login.ts",
-      "line": 22
+      "line": 20
     },
     {
       "name": "AuthPasswordResetFormComponent",
       "role": "Component",
       "selector": "fd-auth-password-reset-form",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-password-reset-form/auth-password-reset-form.ts",
-      "line": 18
+      "line": 27
     },
     {
       "name": "AuthProvidersComponent",
@@ -4780,14 +4797,7 @@
       "role": "Component",
       "selector": "fd-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "line": 68
-    },
-    {
-      "name": "FacebookEntryButtonComponent",
-      "role": "Component",
-      "selector": "fd-facebook-entry-button",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/facebook-entry-button/facebook-entry-button.ts",
-      "line": 13
+      "line": 73
     },
     {
       "name": "TelegramEntryButtonComponent",
@@ -4811,6 +4821,13 @@
       "line": 14
     },
     {
+      "name": "SignInPreferenceService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/auth/lib/sign-in-preference.service.ts",
+      "line": 10
+    },
+    {
       "name": "TelegramAuthFacade",
       "role": "Facade",
       "selector": null,
@@ -4829,7 +4846,7 @@
       "role": "Component",
       "selector": "fd-email-verification-pending",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.ts",
-      "line": 26
+      "line": 27
     },
     {
       "name": "EmailVerificationComponent",
@@ -4850,7 +4867,7 @@
       "role": "Component",
       "selector": "fd-facebook-callback",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/facebook-callback/facebook-callback.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "MobileLoginComponent",
@@ -4864,21 +4881,21 @@
       "role": "Component",
       "selector": "fd-password-reset",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/password-reset/password-reset.ts",
-      "line": 50
+      "line": 53
     },
     {
       "name": "RequiredPasswordChangeComponent",
       "role": "Component",
       "selector": "fd-required-password-change",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/required-password-change/required-password-change.ts",
-      "line": 31
+      "line": 34
     },
     {
       "name": "TelegramAuthComponent",
       "role": "Component",
       "selector": "fd-telegram-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.ts",
-      "line": 49
+      "line": 50
     },
     {
       "name": "CyclesService",
@@ -9372,7 +9389,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/navigation.service.ts",
-      "line": 51
+      "line": 52
     },
     {
       "name": "RouteLoadingService",
@@ -11109,8 +11126,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2297,
-      "russianProperties": 2297,
+      "englishProperties": 2313,
+      "russianProperties": 2313,
       "countsMatch": true
     },
     {

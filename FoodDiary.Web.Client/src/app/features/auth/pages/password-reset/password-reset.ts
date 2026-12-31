@@ -23,7 +23,9 @@ import { NavigationService } from '../../../../services/navigation.service';
 import { AUTH_PASSWORD_MAX_LENGTH, AUTH_PASSWORD_MIN_LENGTH } from '../../../../shared/auth/auth.constants';
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { getNumberProperty } from '../../../../shared/lib/unknown-value.utils';
+import { AuthBannerComponent } from '../../components/auth-banner/auth-banner';
 import { AuthDialogComponent } from '../../dialogs/auth-dialog/auth-dialog';
+import { createPasswordVisibility } from '../../lib/auth-password-visibility';
 import { ConfirmPasswordResetRequest } from '../../models/auth.data';
 
 type ResetState = 'ready' | 'invalid';
@@ -35,6 +37,7 @@ type FieldErrors = Record<ErrorField, string | null>;
 @Component({
     selector: 'fd-password-reset',
     imports: [
+        AuthBannerComponent,
         FormField,
         FdUiFormDirective,
         TranslatePipe,
@@ -60,6 +63,8 @@ export class PasswordResetComponent {
     private readonly resetCredentials = signal<ResetCredentials | null>(null);
     protected readonly state = computed<ResetState>(() => (this.resetCredentials() === null ? 'invalid' : 'ready'));
     protected readonly passwordMaximumLength = AUTH_PASSWORD_MAX_LENGTH;
+    protected readonly passwordVisibility = createPasswordVisibility();
+    protected readonly confirmationVisibility = createPasswordVisibility('confirmation');
     protected readonly isSubmitting = signal(false);
     private readonly errorMessageKey = signal<string | null>(null);
     protected readonly errorMessage = translatedMessage(this.translateService, this.errorMessageKey);

@@ -28,6 +28,8 @@ import type { LoginFieldErrors, LoginFormValues } from '../auth-lib/auth.types';
 export class AuthLoginFormComponent {
     public readonly passkeysEnabled = input(false);
     public readonly emailCodeEnabled = input(false);
+    public readonly addressLocked = input(true);
+    protected readonly useAddress = computed(() => this.emailCodeEnabled() && this.addressLocked());
     public readonly emailCodeOpen = output();
     public readonly resumeCode = input(false);
     public readonly changeEmail = output();
@@ -61,8 +63,8 @@ export class AuthLoginFormComponent {
     }
 
     // eslint-disable-next-line local/prefer-protected-template-members -- The parent transfers focus when switching from the email step.
-    public focusPassword(): void {
-        this.loginPassword().focus();
+    public focusCredentials(): void {
+        (this.useAddress() ? this.loginPassword() : this.loginEmail()).focus();
     }
 
     protected togglePasswordVisibility(): void {

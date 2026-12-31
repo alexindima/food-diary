@@ -23,7 +23,7 @@ let authServiceMock: {
 };
 let navigationServiceMock: {
     navigateToAuthAsync: ReturnType<typeof vi.fn>;
-    navigateToHomeAsync: ReturnType<typeof vi.fn>;
+    navigateToReturnUrlAsync: ReturnType<typeof vi.fn>;
 };
 let realtimeServiceMock: {
     connectAsync: ReturnType<typeof vi.fn>;
@@ -50,7 +50,7 @@ beforeEach(() => {
     };
     navigationServiceMock = {
         navigateToAuthAsync: vi.fn().mockResolvedValue(void 0),
-        navigateToHomeAsync: vi.fn().mockResolvedValue(void 0),
+        navigateToReturnUrlAsync: vi.fn().mockResolvedValue(void 0),
     };
     realtimeServiceMock = {
         connectAsync: vi.fn().mockResolvedValue(void 0),
@@ -148,7 +148,12 @@ describe('Email verification pause before profile load', () => {
 });
 
 describe('EmailVerificationPendingComponent navigation', () => {
-    it('should navigate home when email is already confirmed', () => {
+    it.each([
+        { returnUrl: undefined, expected: null },
+        { returnUrl: '/meals?view=history#today', expected: '/meals?view=history#today' },
+        { returnUrl: 'https://example.invalid', expected: null },
+        { returnUrl: ['/meals', '/products'], expected: null },
+    ])('resumes only a safe original page when email is already confirmed: $returnUrl', ({ returnUrl, expected }) => {
         userServiceMock.getInfo.mockReturnValue(
             of({
                 id: 'user-1',
@@ -158,16 +163,17 @@ describe('EmailVerificationPendingComponent navigation', () => {
             }),
         );
 
-        createComponent('true');
+        createComponent('true', false, returnUrl);
 
         expect(authServiceMock.resendEmailVerification).not.toHaveBeenCalled();
-        expect(navigationServiceMock.navigateToHomeAsync).toHaveBeenCalled();
+        expect(navigationServiceMock.navigateToReturnUrlAsync).toHaveBeenCalledExactlyOnceWith(expected);
     });
 });
 
 function createComponent(
     autoResend?: string | string[],
     justRegistered = false,
+    returnUrl?: string | string[],
 ): {
     component: EmailVerificationPendingComponent;
     fixture: ComponentFixture<EmailVerificationPendingComponent>;
@@ -189,6 +195,9 @@ function createComponent(
         TestBed.inject(EmailVerificationCooldownService).markSent('user-1');
     }
     const fixture = TestBed.createComponent(EmailVerificationPendingComponent);
+    if (returnUrl !== undefined) {
+        fixture.componentRef.setInput('returnUrl', returnUrl);
+    }
     if (autoResend !== undefined) {
         fixture.componentRef.setInput('autoResend', autoResend);
     }

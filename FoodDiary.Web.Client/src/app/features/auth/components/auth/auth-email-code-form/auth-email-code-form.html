@@ -1,6 +1,7 @@
 @if (active()) {
     <form method="post" class="auth__form fd-stack fd-gap-sm" [formRoot]="fields" [attr.aria-busy]="busy()">
         @if (sent()) {
+            <p class="auth__intro fd-ui-body-sm">{{ 'AUTH.ENTRY.SENT' | translate }}</p>
             <fd-auth-address [email]="address()" [disabled]="busy()" (edit)="editAddress()" />
             <fd-auth-code-input
                 [formField]="fields.code"
@@ -29,11 +30,9 @@
             }
         } @else {
             @if (linkRequired()) {
-                <h2 class="auth__heading">{{ 'AUTH.GOOGLE.LINK_REQUIRED_TITLE' | translate }}</h2>
-                <p class="auth__hint fd-ui-body-sm" role="status">{{ 'AUTH.GOOGLE.LINK_REQUIRED_DESCRIPTION' | translate }}</p>
+                <p class="auth__intro fd-ui-body-sm" role="status">{{ 'AUTH.GOOGLE.LINK_REQUIRED_DESCRIPTION' | translate }}</p>
             } @else {
-                <h2 class="auth__heading">{{ 'AUTH.ENTRY.TITLE' | translate }}</h2>
-                <p class="auth__hint fd-ui-body-sm">{{ 'AUTH.EMAIL_CODE.HINT' | translate }}</p>
+                <p class="auth__intro fd-ui-body-sm">{{ 'AUTH.EMAIL_CODE.HINT' | translate }}</p>
             }
             <!-- An empty override suppresses blur errors. Null restores the field's translated validation messages. -->
             <fd-ui-input
@@ -74,6 +73,10 @@
             >
                 {{ (remaining() > 0 ? 'AUTH.EMAIL_CODE.WAIT' : 'AUTH.EMAIL_CODE.RESEND') | translate: { seconds: remaining() } }}
             </fd-ui-button>
+            <details class="auth__help">
+                <summary>{{ 'AUTH.EMAIL_CODE.HELP' | translate }}</summary>
+                <p>{{ 'AUTH.EMAIL_CODE.TIPS' | translate }}</p>
+            </details>
             <div class="auth__divider fd-row fd-gap-sm">
                 <span>{{ 'AUTH.ENTRY.OR' | translate }}</span>
             </div>

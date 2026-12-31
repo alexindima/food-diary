@@ -1,0 +1,71 @@
+<fd-ui-button
+    type="button"
+    size="md"
+    variant="secondary"
+    fill="outline"
+    [attr.data-testid]="`${method()}-login`"
+    [stretchContent]="true"
+    [fullWidth]="true"
+    [loading]="busy()"
+    [disabled]="disabled()"
+    [disabledReason]="disabled() ? ('COMMON.LOADING' | translate) : null"
+    [ariaLabel]="fullLabel() | translate"
+    (click)="selected.emit()"
+>
+    <span class="method">
+        <span class="method__icon" aria-hidden="true">
+            @switch (method()) {
+                @case ('google') {
+                    <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                        <path
+                            fill="#4285f4"
+                            d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.715v2.258h2.909c1.703-1.568 2.683-3.878 2.683-6.613Z"
+                        />
+                        <path
+                            fill="#34a853"
+                            d="M9 18c2.43 0 4.468-.806 5.957-2.182l-2.91-2.258c-.805.54-1.835.86-3.047.86-2.34 0-4.321-1.582-5.03-3.71H.962v2.332A9 9 0 0 0 9 18Z"
+                        />
+                        <path
+                            fill="#fbbc05"
+                            d="M3.97 10.71A5.41 5.41 0 0 1 3.69 9c0-.593.101-1.17.28-1.71V4.958H.962A9.02 9.02 0 0 0 0 9c0 1.454.347 2.826.962 4.042Z"
+                        />
+                        <path
+                            fill="#ea4335"
+                            d="M9 3.58c1.321 0 2.507.455 3.44 1.346l2.582-2.58C13.464.89 11.427 0 9 0A9 9 0 0 0 .962 4.958L3.97 7.29C4.679 5.162 6.66 3.58 9 3.58Z"
+                        />
+                    </svg>
+                }
+                @case ('telegram') {
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="12" fill="#229ed9" />
+                        <path
+                            transform="translate(2.4 2.4) scale(.8)"
+                            fill="#fff"
+                            d="M21.44 3.6 18.3 20.04c-.24 1.16-.86 1.44-1.74.9l-4.78-3.53-2.3 2.22c-.25.26-.46.47-.95.47l.34-4.87 8.87-8.02c.39-.34-.08-.54-.6-.2L6.18 13.92l-4.72-1.48c-1.03-.32-1.05-1.03.22-1.53L20.12 3.8c.85-.31 1.59-.2 1.32-.2Z"
+                        />
+                    </svg>
+                }
+                @case ('facebook') {
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path
+                            fill="#1877f2"
+                            d="M12 0a12 12 0 0 0-1.88 23.85v-8.38H7.08V12h3.04V9.36c0-3.01 1.8-4.68 4.54-4.68 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.95.92-1.95 1.87V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 12 0Z"
+                        />
+                    </svg>
+                }
+                @default {
+                    <fd-ui-icon [name]="method() === 'email' ? 'email' : 'key'" />
+                }
+            }
+        </span>
+        @if (featured()) {
+            <span class="method__text">
+                <span class="method__caption">{{ 'AUTH.ENTRY.LAST_METHOD' | translate }}</span>
+                <span>{{ fullLabel() | translate }}</span>
+            </span>
+            <fd-ui-icon class="method__arrow" name="chevron_right" />
+        } @else {
+            <span class="method__text">{{ label() | translate }}</span>
+        }
+    </span>
+</fd-ui-button>
