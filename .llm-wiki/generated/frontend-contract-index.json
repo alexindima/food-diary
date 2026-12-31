@@ -3,7 +3,7 @@
   "summary": {
     "components": 776,
     "componentsWithoutDirectSpecs": 315,
-    "inputs": 2662,
+    "inputs": 2660,
     "outputs": 873,
     "apiCalls": 389,
     "templatesWithTranslations": 585,
@@ -23791,13 +23791,7 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/components/shared/header-actions-overflow/header-actions-overflow.scss"
       ],
-      "inputs": [
-        {
-          "name": "gap",
-          "type": "'page-header' | 'sm'",
-          "required": false
-        }
-      ],
+      "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/header-actions-overflow/header-actions-overflow.spec.ts"
     },
@@ -26038,6 +26032,7 @@
       "path": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar-mobile/sidebar-mobile.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar-mobile/sidebar-mobile.html",
       "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar-route-links/sidebar-route-links.scss",
         "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar.scss"
       ],
       "inputs": [
@@ -26116,11 +26111,6 @@
         {
           "name": "items",
           "type": "SidebarRouteItem[]",
-          "required": true
-        },
-        {
-          "name": "linkClass",
-          "type": "string",
           "required": true
         },
         {
@@ -71289,7 +71279,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "items",
-        "linkClass",
         "pendingRoute"
       ],
       "outputsHandled": [

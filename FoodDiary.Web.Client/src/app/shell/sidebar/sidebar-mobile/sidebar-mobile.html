@@ -8,12 +8,13 @@
         <div class="sidebar-mobile__nav fd-grid">
             <a
                 class="sidebar-mobile__item"
-                routerLink="/"
+                routerLink="/dashboard"
                 routerLinkActive="is-active"
+                ariaCurrentWhenActive="page"
                 [attr.aria-label]="'SIDEBAR.DASHBOARD' | translate"
-                [routerLinkActiveOptions]="{ exact: true }"
-                [class.is-pending]="pendingRoute() === '/'"
-                (click)="activateDirectRoute($event, { route: '/', exact: true })"
+                [routerLinkActiveOptions]="dashboardMatch"
+                [class.is-pending]="pendingRoute() === '/dashboard'"
+                (click)="activateDirectRoute($event, { route: '/dashboard', exact: true })"
             >
                 <fd-ui-icon name="dashboard" />
                 <span class="sidebar-mobile__label fd-ui-caption">{{ 'SIDEBAR.MOBILE_DASHBOARD' | translate }}</span>
@@ -24,6 +25,7 @@
                 class="sidebar-mobile__item"
                 aria-haspopup="dialog"
                 data-mobile-sheet="food"
+                [attr.aria-current]="isFoodCurrent() ? 'true' : null"
                 [attr.aria-label]="'SIDEBAR.FOOD' | translate"
                 [class.is-open]="isFoodOpen()"
                 [attr.aria-expanded]="isFoodOpen()"
@@ -38,6 +40,7 @@
                 class="sidebar-mobile__item"
                 aria-haspopup="dialog"
                 data-mobile-sheet="body"
+                [attr.aria-current]="isBodyCurrent() ? 'true' : null"
                 [attr.aria-label]="'SIDEBAR.BODY' | translate"
                 [class.is-open]="isBodyOpen()"
                 [attr.aria-expanded]="isBodyOpen()"
@@ -52,6 +55,7 @@
                 class="sidebar-mobile__item"
                 aria-haspopup="dialog"
                 data-mobile-sheet="reports"
+                [attr.aria-current]="isReportsCurrent() ? 'true' : null"
                 [attr.aria-label]="'SIDEBAR.REPORTS' | translate"
                 [class.is-open]="isReportsOpen()"
                 [attr.aria-expanded]="isReportsOpen()"
@@ -66,6 +70,7 @@
                 class="sidebar-mobile__item"
                 aria-haspopup="dialog"
                 data-mobile-sheet="user"
+                [attr.aria-current]="isUserCurrent() ? 'true' : null"
                 [attr.aria-label]="'SIDEBAR.USER' | translate"
                 [class.is-open]="isUserOpen()"
                 [attr.aria-expanded]="isUserOpen()"
@@ -93,7 +98,8 @@
                 <a
                     routerLink="/profile"
                     routerLinkActive="is-active"
-                    class="sidebar-mobile__sheet-link sidebar-mobile__profile-link fd-row fd-gap-xs"
+                    ariaCurrentWhenActive="page"
+                    class="sidebar-mobile__sheet-link sidebar-mobile__profile-link fd-row"
                     [class.is-pending]="pendingRoute() === '/profile'"
                     (click)="activateDirectRoute($event, { route: '/profile' })"
                 >
@@ -118,7 +124,7 @@
 
             @if (isAdmin()) {
                 <button
-                    class="sidebar-mobile__sheet-link sidebar-mobile__sheet-link--admin sidebar-mobile__sheet-action fd-row fd-gap-xs"
+                    class="sidebar-mobile__sheet-link sidebar-mobile__sheet-link--admin sidebar-mobile__sheet-action fd-row"
                     type="button"
                     (click)="mobileAction.emit('openAdminPanel')"
                 >
@@ -128,7 +134,7 @@
             }
 
             <button
-                class="sidebar-mobile__sheet-link sidebar-mobile__sheet-link--danger sidebar-mobile__sheet-logout fd-row fd-gap-xs"
+                class="sidebar-mobile__sheet-link sidebar-mobile__sheet-link--danger sidebar-mobile__sheet-logout fd-row"
                 type="button"
                 (click)="mobileAction.emit('logout')"
             >
@@ -137,7 +143,6 @@
             </button>
         } @else {
             <fd-sidebar-route-links
-                linkClass="sidebar-mobile__sheet-link fd-row fd-gap-xs"
                 [items]="activeRouteItems()"
                 [pendingRoute]="pendingRoute()"
                 (itemSelected)="routeSelected.emit($event); closeMenus.emit()"

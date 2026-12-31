@@ -8,6 +8,7 @@ import { APP_MOBILE_VIEWPORT_QUERY } from '../../config/runtime-ui.tokens';
 import { ViewportService } from './viewport.service';
 
 const MOBILE_QUERY = '(max-width: 600px)';
+const RAIL_QUERY = '(width > 768px) and (width <= 1024px)';
 
 let breakpointState$: Subject<BreakpointState>;
 let breakpointObserver: { observe: ReturnType<typeof vi.fn> };
@@ -43,11 +44,27 @@ describe('ViewportService', () => {
         expect(service.isMobile()).toBe(false);
     });
 
+    it('tracks the sidebar range independently of the mobile viewport', () => {
+        const rail = new Subject<BreakpointState>();
+        breakpointObserver.observe.mockImplementation((query: string) => (query === RAIL_QUERY ? rail : breakpointState$));
+        const service = setup('browser');
+
+        rail.next({ matches: true, breakpoints: {} });
+        expect(service.isSidebarRail()).toBe(true);
+        expect(service.isMobile()).toBe(false);
+
+        rail.next({ matches: false, breakpoints: {} });
+        breakpointState$.next({ matches: true, breakpoints: {} });
+        expect(service.isSidebarRail()).toBe(false);
+        expect(service.isMobile()).toBe(true);
+    });
+
     it('uses non-mobile initial value outside browser platform', () => {
         const matchMedia = mockMatchMedia(false);
         const service = setup('server');
 
         expect(service.isMobile()).toBe(false);
+        expect(service.isSidebarRail()).toBe(false);
         expect(matchMedia).not.toHaveBeenCalled();
     });
 });

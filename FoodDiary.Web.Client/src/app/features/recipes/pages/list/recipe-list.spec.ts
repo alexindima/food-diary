@@ -502,6 +502,15 @@ it('updates empty collection state through positive, zero and positive result to
     expect(component['isEmptyState']()).toBe(false);
 });
 
+it('names the pinned create button even when only its icon fits', () => {
+    isMobile.set(true);
+    const { fixture } = setupComponent();
+    const header = (fixture.nativeElement as HTMLElement).querySelector('.fd-page-header__actions');
+    const button = header?.querySelector('[data-tour-id="recipe-list-actions"] button');
+    expect(button?.getAttribute('aria-label')).toBe('RECIPE_LIST.ADD_RECIPE_BUTTON');
+    expect(header?.querySelector('fd-header-actions-overflow [data-tour-id="recipe-list-actions"]')).toBeNull();
+});
+
 describe('RecipeListComponent presentation state', () => {
     it('distinguishes an empty collection from an empty search result', () => {
         const { component } = setupComponent();

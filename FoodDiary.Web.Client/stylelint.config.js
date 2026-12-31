@@ -21,8 +21,11 @@ const restrictedValueRules = {
 
 // Components may use shared card spacing and a short list of geometry variables.
 // Keep these exact names scoped to the owner so other widgets cannot reuse them.
-const cardSpacing = (spacingVariables = [], checkInsets = false) => ({
-    'food-diary/design-token-values': [true, { spacingTokenPrefixes: ['--fd-space-card-'], spacingVariables, checkInsets }],
+const cardSpacing = (spacingVariables = [], checkInsets = false, extraPrefixes = []) => ({
+    'food-diary/design-token-values': [
+        true,
+        { spacingTokenPrefixes: ['--fd-space-card-', ...extraPrefixes], spacingVariables, checkInsets },
+    ],
 });
 
 export default {
@@ -129,6 +132,33 @@ export default {
         'declaration-empty-line-before': ['never'],
     },
     overrides: [
+        {
+            files: ['src/app/shell/app.scss'],
+            rules: cardSpacing(
+                [
+                    '--shell-safe-bottom',
+                    '--fd-layout-shell-mobile-nav-height',
+                    '--fd-space-surface-padding',
+                    '--fd-space-inline-alert-actions-gap',
+                    '--fd-space-inline-alert-notice-padding',
+                    '--fd-space-status-badge-padding',
+                    '--fd-space-toast-viewport-inset',
+                ],
+                true,
+            ),
+        },
+        {
+            files: ['src/app/shell/sidebar/**/*.scss', 'projects/fd-ui-kit/src/lib/sidebar/**/*.scss'],
+            rules: cardSpacing([], true, ['--fd-space-sidebar-']),
+        },
+        {
+            files: ['src/app/components/shared/page-header/**/*.scss', 'src/app/components/shared/header-actions-overflow/**/*.scss'],
+            rules: cardSpacing(
+                ['--fd-page-actions-gap', '--fd-layout-page-horizontal-padding', '--fd-space-actions-gap', '--fd-space-sidebar-shell-gap'],
+                true,
+                ['--fd-space-page-header-'],
+            ),
+        },
         {
             files: [
                 'src/app/components/shared/ai-input-bar/ai-input-bar.scss',

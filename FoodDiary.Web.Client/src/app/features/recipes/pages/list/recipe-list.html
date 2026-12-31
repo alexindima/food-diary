@@ -38,11 +38,13 @@
         }
         <fd-ui-button
             fdPageHeaderPinned
+            class="recipe-create"
             appearance="brand-action"
             variant="primary"
             fill="solid"
             icon="add"
             data-tour-id="recipe-list-actions"
+            [ariaLabel]="'RECIPE_LIST.ADD_RECIPE_BUTTON' | translate"
             (click)="onAddRecipeClickAsync()"
         >
             {{ 'RECIPE_LIST.ADD_RECIPE_BUTTON' | translate }}

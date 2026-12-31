@@ -5,12 +5,14 @@ import {
     Component,
     computed,
     type ElementRef,
+    inject,
     input,
     output,
+    type Signal,
     signal,
     viewChild,
 } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { isActive, type IsActiveMatchOptions, Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective, FdUiIconComponent, FdUiModalDirective } from 'fd-ui-kit';
 
@@ -22,6 +24,18 @@ import {
     isSidebarRouterLinkActivation,
 } from '../sidebar-lib/sidebar-view.utils';
 import { SidebarRouteLinksComponent } from '../sidebar-route-links/sidebar-route-links';
+
+const SECTION_MATCH: IsActiveMatchOptions = {
+    paths: 'subset',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+};
+
+function sectionActive(router: Router, items: readonly SidebarRouteItem[]): Signal<boolean> {
+    const routes = items.map(item => isActive(item.route, router, SECTION_MATCH));
+    return computed(() => routes.some(active => active()));
+}
 
 @Component({
     selector: 'fd-sidebar-mobile',
@@ -35,10 +49,12 @@ import { SidebarRouteLinksComponent } from '../sidebar-route-links/sidebar-route
         TranslatePipe,
     ],
     templateUrl: './sidebar-mobile.html',
-    styleUrl: '../sidebar.scss',
+    styleUrls: ['../sidebar-route-links/sidebar-route-links.scss', '../sidebar.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarMobileComponent {
+    private readonly router = inject(Router);
+
     public readonly pendingRoute = input.required<string | null>();
     public readonly unreadNotificationCount = input.required<number>();
     public readonly mobileSheet = input.required<MobileSheetId>();
@@ -53,6 +69,14 @@ export class SidebarMobileComponent {
     public readonly userToggle = output<HTMLElement>();
     public readonly mobileAction = output<SidebarActionId>();
     public readonly routeSelected = output<SidebarRouteItem>();
+
+    private readonly reportActive = sectionActive(this.router, MOBILE_REPORT_ITEMS);
+    private readonly assistantActive = isActive(ASSISTANT_ITEM.route, this.router, SECTION_MATCH);
+    protected readonly dashboardMatch: IsActiveMatchOptions = { ...SECTION_MATCH, paths: 'exact' };
+    protected readonly isFoodCurrent = sectionActive(this.router, FOOD_TRACKING_ITEMS);
+    protected readonly isBodyCurrent = sectionActive(this.router, BODY_TRACKING_ITEMS);
+    protected readonly isReportsCurrent = computed(() => this.reportActive() || (this.assistantAvailable() && this.assistantActive()));
+    protected readonly isUserCurrent = isActive('/profile', this.router, SECTION_MATCH);
 
     private readonly mobileNav = viewChild.required<ElementRef<HTMLElement>>('mobileNav');
     private lastOpenSheet: MobileSheetId = null;

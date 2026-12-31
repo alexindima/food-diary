@@ -71,16 +71,16 @@ async function restoreSidebarSessionAsync(session: AuthenticationHttpResponse): 
     http.verify();
 }
 
-async function setupSidebarAsync(
-    options: {
-        decision?: Subject<boolean>;
-        productDecision?: Subject<boolean>;
-        realDialogs?: boolean;
-        authSession?: AuthenticationHttpResponse;
-        mediaQuery?: MediaQueryList;
-        platformId?: 'browser' | 'server';
-    } = {},
-): Promise<SidebarIntegrationContext> {
+type SidebarOptions = {
+    decision?: Subject<boolean>;
+    productDecision?: Subject<boolean>;
+    realDialogs?: boolean;
+    authSession?: AuthenticationHttpResponse;
+    mediaQuery?: MediaQueryList;
+    platformId?: 'browser' | 'server';
+};
+
+async function setupSidebarAsync(options: SidebarOptions = {}): Promise<SidebarIntegrationContext> {
     const auth = {
         isAdmin: signal(false),
         isAuthenticated: signal(true),
@@ -120,6 +120,7 @@ async function setupSidebarAsync(
             { provide: PLATFORM_ID, useValue: options.platformId ?? 'browser' },
             provideRouter([
                 { path: '', component: SidebarRouteFixture },
+                { path: 'dashboard', component: SidebarRouteFixture },
                 {
                     path: 'meals',
                     component: SidebarRouteFixture,
@@ -823,7 +824,7 @@ describe('sidebar links opened outside the current tab', () => {
     });
 
     it.each([
-        { sheet: 'reports', initialUrl: '/profile', targetUrl: '/', modifiers: { metaKey: true } },
+        { sheet: 'reports', initialUrl: '/profile', targetUrl: '/dashboard', modifiers: { metaKey: true } },
         { sheet: 'user', initialUrl: '/', targetUrl: '/profile', modifiers: { ctrlKey: true } },
         { sheet: 'food', initialUrl: '/', targetUrl: '/meals', modifiers: { shiftKey: true } },
     ])(

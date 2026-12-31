@@ -62,8 +62,13 @@ test('keeps the desktop header actions visible while the menu scrolls', async ({
     await sidebar.screenshot({ path: testInfo.outputPath('sidebar-collapsed.png') });
 
     await page.setViewportSize({ width: FIRST_DESKTOP_WIDTH, height: 500 });
-    await sidebar.getByRole('button', { name: 'Меню пользователя' }).scrollIntoViewIfNeeded();
+    const profile = sidebar.getByRole('button', { name: 'Меню пользователя' });
+    await expect(profile).toBeInViewport({ ratio: 1 });
+    await expect(profile).toHaveCSS('width', '44px');
+    await expect(profile).toHaveCSS('height', '44px');
+    await sidebar.getByRole('link').last().scrollIntoViewIfNeeded();
     await expect(sidebar.getByRole('link').first()).not.toBeInViewport();
+    await expect(profile).toBeInViewport({ ratio: 1 });
     await expect(bell).toBeInViewport({ ratio: 1 });
     await expect(expand).toBeInViewport({ ratio: 1 });
 });

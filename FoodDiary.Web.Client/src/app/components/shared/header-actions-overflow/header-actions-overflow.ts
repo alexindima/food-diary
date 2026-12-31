@@ -6,7 +6,6 @@ import {
     DestroyRef,
     ElementRef,
     inject,
-    input,
     signal,
     viewChild,
 } from '@angular/core';
@@ -50,7 +49,6 @@ const ACTION_SELECTOR = 'button, a[href], [role="button"]';
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.fd-header-actions-overflow--has-overflow]': 'hasOverflow()',
-        '[class.fd-header-actions-overflow--gap-sm]': 'gap() === "sm"',
     },
 })
 export class HeaderActionsOverflowComponent {
@@ -62,8 +60,6 @@ export class HeaderActionsOverflowComponent {
     private readonly menuTrigger = viewChild<FdUiMenuTriggerDirective, FdUiMenuTriggerDirective>('overflowTrigger', {
         read: FdUiMenuTriggerDirective,
     });
-
-    public readonly gap = input<'page-header' | 'sm'>('page-header');
 
     protected readonly actions = signal<readonly HeaderOverflowAction[]>([]);
     protected readonly hasOverflow = computed(() => this.actions().length > 1);

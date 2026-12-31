@@ -52,6 +52,7 @@ import { NotificationRealtimeService } from '../shared/notifications/notificatio
 import { PushNotificationService } from '../shared/notifications/push-notification.service';
 import { PushNotificationReadSyncService } from '../shared/notifications/push-notification-read-sync.service';
 import { BrowserWindowService } from '../shared/platform/browser-window.service';
+import { ViewportService } from '../shared/platform/viewport.service';
 import { PwaInstallPromotionService } from '../shared/service-worker/pwa-install-promotion.service';
 import { ThemeService } from '../shared/theme/theme.service';
 import { parseRouteSeoData } from './app-lib/app-seo-data.utils';
@@ -97,12 +98,15 @@ export class AppComponent {
     private readonly themeService = inject(ThemeService);
     private readonly document = inject(DOCUMENT);
     private readonly browserWindow = inject(BrowserWindowService);
+    private readonly viewport = inject(ViewportService);
     private readonly viewportScroller = inject(ViewportScroller);
     private readonly outletContexts = inject(ChildrenOutletContexts);
     private readonly installPromotion = inject(PwaInstallPromotionService);
     private readonly sessionEvents = inject(SessionEventsService);
     private readonly dialogService = inject(FdUiDialogService);
 
+    private readonly tabletCollapsed = signal(true);
+    private readonly desktopCollapsed = signal(false);
     private readonly pageViewport = viewChild<ElementRef<HTMLElement>>('pageViewport');
     private readonly publicFooter = viewChild(PublicSiteFooterComponent);
     protected readonly marketingSettingsOpen = signal(false);
@@ -120,7 +124,9 @@ export class AppComponent {
     protected readonly currentPath = computed(() => this.getCurrentPath(this.currentUrl()));
     protected readonly skipToMainHref = computed(() => `${this.currentUrl().split('#', 1)[0]}#main-content`);
     protected readonly usesPublicSiteChrome = computed(() => usesPublicSiteChrome(this.currentPath(), this.isAuthenticated()));
-    protected readonly isSidebarCollapsed = signal(false);
+    protected readonly isSidebarCollapsed = computed(() =>
+        this.viewport.isSidebarRail() ? this.tabletCollapsed() : this.desktopCollapsed(),
+    );
     protected readonly usesCompactMobileNavigation = computed(() => {
         const path = this.currentPath();
         return path === '/' || path === '/dashboard';
@@ -308,6 +314,7 @@ export class AppComponent {
     }
 
     protected toggleSidebar(): void {
-        this.isSidebarCollapsed.update(isCollapsed => !isCollapsed);
+        const preference = this.viewport.isSidebarRail() ? this.tabletCollapsed : this.desktopCollapsed;
+        preference.update(collapsed => !collapsed);
     }
 }

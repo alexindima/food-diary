@@ -28,14 +28,14 @@
     min-height: var(--fd-page-header-height);
     width: 100%;
     box-sizing: border-box;
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
 }
 
 .fd-page-header__title-block {
     display: flex;
     flex-direction: column;
     flex: 1 1 220px;
-    gap: var(--fd-space-micro);
+    gap: var(--fd-space-card-tight-gap);
     min-width: 220px;
 }
 
@@ -58,6 +58,13 @@
     width: auto;
 }
 
+// Keep the actions column if a pinned control or any projected content is present.
+$empty-actions: ':where(fd-header-actions-overflow:only-child > .fd-header-actions-overflow__actions:empty)';
+
+.fd-page-header__actions:has(#{$empty-actions}) {
+    display: none;
+}
+
 :host(:where(.fd-page-header--compact-actions)) {
     .fd-page-header__actions {
         width: var(--fd-page-header-actions-width);
@@ -66,6 +73,18 @@
 
     .fd-page-header__actions fd-header-actions-overflow {
         width: auto;
+    }
+}
+
+@container fd-fluid-header (min-width: 620px) {
+    .fd-page-header {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        column-gap: var(--fd-space-sidebar-shell-gap);
+    }
+
+    .fd-page-header__title-block {
+        min-width: 0;
     }
 }
 
@@ -78,7 +97,7 @@
         column-gap: var(--fd-space-page-header-mobile-column-gap);
         row-gap: var(--fd-space-page-header-mobile-row-gap);
         box-sizing: border-box;
-        padding: var(--fd-space-xxs) var(--fd-layout-page-horizontal-padding);
+        padding: var(--fd-space-card-inline-gap) var(--fd-layout-page-horizontal-padding);
         --fd-page-header-height: var(--fd-size-control-touch);
         --fd-page-subtitle-size: var(--fd-text-caption-size);
         --fd-page-subtitle-line-height: var(--fd-text-caption-line-height);
@@ -114,8 +133,18 @@
         width: auto;
     }
 
+    .fd-page-header:has(#{$empty-actions}) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'title';
+    }
+
     :host(:where(.fd-page-header--with-back)) .fd-page-header {
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas: 'back title actions';
+
+        &:has(#{$empty-actions}) {
+            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-areas: 'back title';
+        }
     }
 }

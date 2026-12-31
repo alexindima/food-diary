@@ -16,10 +16,8 @@
     min-width: 0;
 }
 
-:host(:where(.fd-header-actions-overflow--gap-sm)) {
-    .fd-header-actions-overflow__actions {
-        gap: var(--fd-space-sm);
-    }
+:host:has(> .fd-header-actions-overflow__actions:empty) {
+    display: none;
 }
 
 .fd-header-actions-overflow__trigger,
@@ -48,7 +46,7 @@
         }
 
         .fd-header-actions-overflow__primary {
-            margin-inline-end: var(--fd-space-xs);
+            margin-inline-end: var(--fd-space-card-item-gap);
         }
     }
 }

@@ -18,7 +18,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     container-type: inline-size;
 
-    @container (max-width: 43rem) {
+    // Reserve room for both actions next to the longest heading, including Classic card insets.
+    @container (width < 47rem) {
         > fd-builder-slot {
             grid-column: 1 / -1;
         }

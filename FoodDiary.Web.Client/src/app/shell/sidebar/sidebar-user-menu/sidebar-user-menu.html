@@ -1,8 +1,8 @@
-<div class="sidebar__user-wrapper fd-stack fd-gap-xxs">
+<div class="sidebar__user-wrapper fd-stack">
     <button
         #userMenuButton
         type="button"
-        class="sidebar__user fd-grid fd-gap-xs fd-align-center"
+        class="sidebar__user fd-grid fd-align-center"
         aria-haspopup="menu"
         [attr.aria-expanded]="isOpen()"
         [attr.aria-label]="isCollapsed() ? ('SIDEBAR.USER_MENU' | translate) : null"
@@ -28,14 +28,15 @@
     @if (isOpen()) {
         <div
             #userMenu
-            class="sidebar__user-menu sidebar__user-menu--flyout fd-stack fd-gap-xxs"
+            class="sidebar__user-menu sidebar__user-menu--flyout fd-stack"
             role="menu"
             [attr.aria-label]="'SIDEBAR.USER_MENU' | translate"
         >
             <a
                 routerLink="/profile"
                 routerLinkActive="is-active"
-                class="sidebar__user-menu-link fd-row fd-gap-xs"
+                ariaCurrentWhenActive="page"
+                class="sidebar__user-menu-link fd-row"
                 role="menuitem"
                 [class.is-pending]="pendingRoute() === '/profile'"
                 (click)="activateProfileRoute($event)"
@@ -45,7 +46,7 @@
             </a>
             <button
                 type="button"
-                class="sidebar__user-menu-link sidebar__user-menu-link--danger fd-row fd-gap-xs"
+                class="sidebar__user-menu-link sidebar__user-menu-link--danger fd-row"
                 role="menuitem"
                 (click)="logout.emit()"
             >

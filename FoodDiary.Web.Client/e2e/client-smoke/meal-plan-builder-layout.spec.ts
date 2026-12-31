@@ -17,6 +17,7 @@ const height = 844;
 const touch = 44;
 const week = 7;
 const mealCount = 4;
+const pairedRows = 2;
 const nutrientCount = 4;
 const revisionLength = 64;
 const revision = 'a'.repeat(revisionLength);
@@ -164,19 +165,33 @@ async function checkPickerLayoutAsync(page: Page, kind: 'product' | 'recipe'): P
 
 async function checkEmptyLayoutAsync(page: Page, breakfast: Locator): Promise<void> {
     const summaryPanel = page.locator('fd-builder-day .summary');
-    for (const width of [narrow, small, phone, tablet, desktop]) {
+    for (const width of [narrow, small, phone, tablet, landscape, desktop]) {
         await page.setViewportSize({ width, height });
+        if (width === narrow) {
+            const header = page.locator('.fd-page-header');
+            await expect(header.locator('.fd-page-header__actions')).toBeHidden();
+            await expect(header.locator('.fd-page-header__back')).toBeVisible();
+            await expect(header).toHaveCSS('grid-template-areas', '"back title"');
+        }
         const columns = await summaryPanel.evaluate(panel => getComputedStyle(panel).gridTemplateColumns.split(' ').length);
         expect(columns, `Nutrient columns at ${width}px`).toBe(width < phone ? 2 : nutrientCount);
-        const inline = await breakfast.evaluate(slot => {
-            const heading = slot.querySelector('h3')?.getBoundingClientRect();
-            const action = slot.querySelector('button')?.getBoundingClientRect();
-            if (heading === undefined || action === undefined) {
-                throw new Error('Missing meal heading or action');
-            }
-            return heading.bottom > action.top && heading.top < action.bottom;
-        });
-        expect(inline, `Inline breakfast at ${width}px`).toBe(width !== narrow);
+        const aligned = await page.locator('fd-builder-slot').evaluateAll(slots =>
+            slots.map(slot => {
+                const heading = slot.querySelector('h3')?.getBoundingClientRect();
+                const action = slot.querySelector('button')?.getBoundingClientRect();
+                if (heading === undefined || action === undefined) {
+                    throw new Error('Missing meal heading or action');
+                }
+                return heading.bottom > action.top && heading.top < action.bottom;
+            }),
+        );
+        expect(aligned[0]).toBe(width !== narrow);
+        if (width === tablet || width === landscape) {
+            expect(aligned.every(Boolean)).toBe(true);
+            const slots = page.locator('fd-builder-slot');
+            const rows = await slots.evaluateAll(items => new Set(items.map(item => Math.round(item.getBoundingClientRect().y))).size);
+            expect(rows, `Meal rows at ${width}px`).toBe(width === tablet ? mealCount : pairedRows);
+        }
         await expectFitsAsync(breakfast);
     }
 }

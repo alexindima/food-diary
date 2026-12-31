@@ -52,6 +52,19 @@ async function checkSpacingCases(filename, allowed, rejected) {
     );
 }
 
+test('navigation and page headers accept their own semantic spacing and reject unrelated gaps', async () => {
+    await checkSpacingCases(
+        join(app, 'shell/sidebar/sidebar.scss'),
+        ['gap: var(--fd-space-sidebar-link-gap);', 'padding: var(--fd-space-sidebar-mobile-sheet-padding);'],
+        ['gap: var(--fd-space-page-header-gap);', 'inset-block-start: 4px;'],
+    );
+    await checkSpacingCases(
+        join(app, 'components/shared/page-header/page-header.scss'),
+        ['gap: var(--fd-space-page-header-gap);', 'padding-inline: var(--fd-layout-page-horizontal-padding);'],
+        ['gap: var(--fd-space-sidebar-nav-gap);', 'margin-inline-start: var(--fd-space-sm);'],
+    );
+});
+
 for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
     const filename = join(inputBar, `${file}.scss`);
     test(`${file} accepts themed spacing, resets and the shared border offset`, async () => {
@@ -96,12 +109,14 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'components/shared/dashboard-widget-header', recursive: true },
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
     { directory: 'components/shared/food-recognition-history', recursive: true, checkOffsets: true },
+    { directory: 'components/shared/header-actions-overflow', recursive: true, checkOffsets: true },
     { directory: 'components/shared/image-gallery-editor', recursive: true, checkOffsets: true },
     { directory: 'components/shared/measurement-history', recursive: true },
     { directory: 'components/shared/measurement-history-calendar', recursive: true },
     { directory: 'components/shared/measurement-history-chart', recursive: true },
     { directory: 'components/shared/measurement-history-overview', recursive: true },
     { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
+    { directory: 'components/shared/page-header', recursive: true, checkOffsets: true },
     { directory: 'features/cycle-tracking', recursive: true },
     { directory: 'features/dashboard/components/cycle-summary-card', recursive: true },
     { directory: 'features/dashboard/components/daily-advice-card', recursive: true },
@@ -155,6 +170,9 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/weekly-check-in', recursive: true, checkOffsets: true },
     { directory: 'features/weight-history', recursive: true },
     { directory: 'shared/ui/time-zone-picker', recursive: true },
+    { directory: 'shell', recursive: false, checkOffsets: true },
+    { directory: 'shell/sidebar', recursive: true, checkOffsets: true },
+    { directory: '../../projects/fd-ui-kit/src/lib/sidebar', recursive: true, checkOffsets: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },

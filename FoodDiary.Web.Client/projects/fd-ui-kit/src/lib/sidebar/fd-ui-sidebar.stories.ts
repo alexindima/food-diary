@@ -80,11 +80,11 @@ const meta: Meta<SidebarStoryArgs> = {
                     (collapsedToggle)="collapsed = !collapsed"
                     (notificationClick)="notificationBadge = 0"
                 >
-                    <div fdUiSidebarFooter [hidden]="collapsed" style="padding: var(--fd-space-xs) var(--fd-space-sm); color: var(--fd-color-text-muted);">
-                        Footer slot
+                    <div fdUiSidebarFooter style="text-align: center; color: var(--fd-color-text-muted);">
+                        {{ collapsed ? 'FD' : 'Footer slot' }}
                     </div>
                 </fd-ui-sidebar>
-                <main style="padding: var(--fd-space-xl);">
+                <main style="padding: var(--fd-space-page-card-gap);">
                     <h2 class="fd-ui-page-title">Content area</h2>
                 </main>
             </div>

@@ -1,9 +1,10 @@
 @for (item of items(); track item.id) {
     <a
         routerLinkActive="is-active"
+        ariaCurrentWhenActive="page"
+        class="sidebar-mobile__sheet-link fd-row"
         [routerLink]="item.route"
         [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-        [class]="linkClass()"
         [class.is-pending]="pendingRoute() === item.route"
         (click)="activateRoute($event, item)"
     >

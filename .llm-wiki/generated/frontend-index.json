@@ -4352,7 +4352,7 @@
       "role": "Component",
       "selector": "fd-header-actions-overflow",
       "path": "FoodDiary.Web.Client/src/app/components/shared/header-actions-overflow/header-actions-overflow.ts",
-      "line": 56
+      "line": 54
     },
     {
       "name": "HealthConsentDialogComponent",
@@ -10652,7 +10652,7 @@
       "role": "Component",
       "selector": "fd-root",
       "path": "FoodDiary.Web.Client/src/app/shell/app.ts",
-      "line": 86
+      "line": 87
     },
     {
       "name": "AdminPanelLauncherService",
@@ -10673,7 +10673,7 @@
       "role": "Component",
       "selector": "fd-sidebar-mobile",
       "path": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar-mobile/sidebar-mobile.ts",
-      "line": 41
+      "line": 55
     },
     {
       "name": "SidebarRouteLinksComponent",

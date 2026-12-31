@@ -14,6 +14,12 @@ const desktopColumns = 3;
 const narrow = 520;
 const wide = 521;
 const phone = 390;
+const smallPhone = 320;
+const labelStart = 360;
+const railEnd = 1024;
+const mobileNavHeight = 64;
+const mobileNavItems = 5;
+const sheetGutter = 8;
 const height = 960;
 
 async function openLibraryAsync(page: Page, style: 'classic' | 'modern'): Promise<void> {
@@ -39,6 +45,75 @@ async function openLibraryAsync(page: Page, style: 'classic' | 'modern'): Promis
 }
 
 for (const style of ['modern', 'classic'] as const) {
+    test.describe(`Navigation and page header ${style}`, () => {
+        test.use({ hasTouch: true, viewport: { width: phone, height } });
+
+        test('keeps a single-line title and marks the current food page in the mobile menu', async ({ page }) => {
+            await openLibraryAsync(page, style);
+            const nav = page.locator('.sidebar-mobile');
+            const food = nav.locator('[data-mobile-sheet="food"]');
+            const create = page.getByRole('button', { name: 'Создать', exact: true });
+            for (const width of [smallPhone, labelStart, phone]) {
+                await page.setViewportSize({ width, height });
+                await expect(nav).toHaveCSS('height', `${mobileNavHeight}px`);
+                await expect(food).toHaveAttribute('aria-current', 'true');
+                await expect(create).toBeVisible();
+                await expect(create.locator('.fd-ui-button__label')).toBeVisible({ visible: width >= labelStart });
+                if (width < labelStart) {
+                    await expect(create).toHaveCSS('width', `${touchHeight}px`);
+                }
+                const title = page.locator('.fd-page-title');
+                expect(
+                    await title.evaluate(
+                        element => element.clientHeight <= Math.ceil(Number.parseFloat(getComputedStyle(element).lineHeight)),
+                    ),
+                ).toBe(true);
+                const targets = nav.locator('.sidebar-mobile__item');
+                await expect(targets).toHaveCount(mobileNavItems);
+                for (const item of await targets.all()) {
+                    const box = await item.boundingBox();
+                    expect(box?.width).toBeGreaterThanOrEqual(touchHeight);
+                    expect(box?.height).toBeGreaterThanOrEqual(touchHeight);
+                }
+                await food.click();
+                const sheet = page.locator('.sidebar-mobile__sheet');
+                const selected = sheet.locator('a[aria-current="page"]');
+                await expect(selected).toHaveAttribute('href', '/recipes');
+                await expect(sheet).toHaveCSS('left', `${sheetGutter}px`);
+                await expect(sheet).toHaveCSS('right', `${sheetGutter}px`);
+                await page.keyboard.press('Escape');
+                await expect(sheet).toBeHidden();
+                await expect(food).toBeFocused();
+            }
+        });
+
+        test('fits search beside the title with the rail and keeps tablet and desktop choices independent', async ({ page }) => {
+            await openLibraryAsync(page, style);
+            const panel = page.locator('aside.fd-ui-sidebar');
+            const toggle = panel.locator('.fd-ui-sidebar__collapse-toggle button');
+            const header = page.locator('.fd-page-header');
+            for (const width of [sidebarStart, tablet, railEnd]) {
+                await page.setViewportSize({ width, height });
+                await expect(panel).toHaveCSS('width', '72px');
+                await expect(header).toHaveCSS('display', 'grid');
+                await expect(header.locator('.recipe-search')).toBeVisible();
+                expect(await header.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+            }
+            await page.setViewportSize({ width: railEnd + 1, height });
+            await expect(panel).toHaveCSS('width', '260px');
+            await toggle.click();
+            await expect(panel).toHaveCSS('width', '72px');
+            await page.setViewportSize({ width: tablet, height });
+            await toggle.click();
+            await expect(panel).toHaveCSS('width', '260px');
+            await expect(header).toHaveCSS('display', 'flex');
+            await page.setViewportSize({ width: desktop, height });
+            await expect(panel).toHaveCSS('width', '72px');
+            await page.setViewportSize({ width: tablet, height });
+            await expect(panel).toHaveCSS('width', '260px');
+        });
+    });
+
     test.describe(`My recipes layout ${style}`, () => {
         test.use({ hasTouch: true, viewport: { width: phone, height } });
 

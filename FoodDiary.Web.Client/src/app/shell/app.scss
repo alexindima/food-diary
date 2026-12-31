@@ -2,8 +2,8 @@
 
 .fd-skip-nav {
     position: absolute;
-    top: var(--fd-space-xs);
-    left: var(--fd-space-xs);
+    top: var(--fd-space-card-item-gap);
+    left: var(--fd-space-card-item-gap);
     background: var(--fd-bg-primary);
     color: var(--fd-color-white);
     padding: var(--fd-space-surface-padding);
@@ -27,7 +27,8 @@
     min-height: 100dvh;
     background: var(--fd-bg-page);
     --fd-layout-sidebar-width: var(--fd-layout-shell-sidebar-width);
-    --fd-layout-shell-current-mobile-viewport-bottom-padding: calc(var(--fd-layout-shell-mobile-nav-height) + env(safe-area-inset-bottom));
+    --shell-safe-bottom: env(safe-area-inset-bottom);
+    --fd-layout-shell-current-mobile-viewport-bottom-padding: calc(var(--fd-layout-shell-mobile-nav-height) + var(--shell-safe-bottom));
     overflow: hidden;
 
     &__sidebar {
@@ -66,7 +67,7 @@
         overflow-y: auto;
         overscroll-behavior-y: contain;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: var(--shell-safe-bottom);
         box-sizing: border-box;
         background: var(--fd-bg-page);
 
@@ -207,11 +208,11 @@ html.cdk-global-scrollblock .fd-root__sidebar {
     .fd-root__viewport {
         overflow: visible;
         min-height: auto;
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: var(--shell-safe-bottom);
     }
 
     .fd-root--no-sidebar .fd-root__viewport {
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: var(--shell-safe-bottom);
     }
 
     .fd-root:not(.fd-root--no-sidebar) {
@@ -244,7 +245,7 @@ html.cdk-global-scrollblock .fd-root__sidebar {
             position: relative;
             inset: auto;
             width: 100%;
-            height: calc(var(--fd-layout-shell-mobile-nav-height) + env(safe-area-inset-bottom));
+            height: var(--fd-layout-shell-current-mobile-viewport-bottom-padding);
         }
     }
 
@@ -264,6 +265,6 @@ html.cdk-global-scrollblock .fd-root__sidebar {
 
 @media #{variables.$media-phone} {
     .fd-root:not(.fd-root--no-sidebar) .fd-root__viewport {
-        --fd-layout-page-horizontal-padding: var(--fd-space-xs);
+        --fd-layout-page-horizontal-padding: var(--fd-space-card-item-gap);
     }
 }

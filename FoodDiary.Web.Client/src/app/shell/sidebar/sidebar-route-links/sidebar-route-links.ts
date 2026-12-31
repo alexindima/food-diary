@@ -15,7 +15,6 @@ import { isSidebarRouterLinkActivation } from '../sidebar-lib/sidebar-view.utils
 })
 export class SidebarRouteLinksComponent {
     public readonly items = input.required<SidebarRouteItem[]>();
-    public readonly linkClass = input.required<string>();
     public readonly pendingRoute = input.required<string | null>();
     public readonly itemSelected = output<SidebarRouteItem>();
 

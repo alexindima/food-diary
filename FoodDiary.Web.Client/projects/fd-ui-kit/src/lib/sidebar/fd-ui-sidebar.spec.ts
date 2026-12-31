@@ -137,17 +137,19 @@ describe('FdUiSidebarComponent', () => {
         expect(bottomSlot?.textContent).toContain('Goals');
     });
 
-    it('should render the footer after the spacer container', () => {
+    it.each([false, true])('keeps the projected footer outside the scrolling links when collapsed = %s', collapsed => {
         const fixture = setup();
+        fixture.componentInstance.collapsed.set(collapsed);
+        fixture.detectChanges();
         const nativeEl = host(fixture);
-        const scrollContainer = nativeEl.querySelector<HTMLElement>('.fd-ui-sidebar__scroll');
-        const children = Array.from(scrollContainer?.children ?? []);
-        const spacerIndex = children.findIndex(child => child.classList.contains('fd-ui-sidebar__spacer'));
-        const footerIndex = children.findIndex(child => child.classList.contains('fd-ui-sidebar__footer'));
+        const nav = nativeEl.querySelector('nav[aria-label="FoodDiary"]');
+        const footer = nativeEl.querySelector('aside > .fd-ui-sidebar__footer');
 
-        expect(spacerIndex).toBeGreaterThan(-1);
-        expect(footerIndex).toBeGreaterThan(spacerIndex);
-        expect(nativeEl.querySelector('.test-sidebar-footer')?.textContent).toContain('Footer slot');
+        expect(nav).toBeInstanceOf(HTMLElement);
+        expect(footer).toBeInstanceOf(HTMLElement);
+        expect(nav?.nextElementSibling).toBe(footer);
+        expect(nav?.querySelector('.fd-ui-sidebar__section-slot--bottom')).toBeInstanceOf(HTMLElement);
+        expect(footer?.querySelector('.test-sidebar-footer')?.textContent).toContain('Footer slot');
     });
 
     it('should render every item as an accessible icon control when collapsed', () => {

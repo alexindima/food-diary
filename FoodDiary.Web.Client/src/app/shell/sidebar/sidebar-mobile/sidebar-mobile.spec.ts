@@ -1,6 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
@@ -16,15 +16,51 @@ beforeEach(() => {
 });
 
 describe('SidebarMobileComponent', () => {
-    it('adds the assistant to reports only while its availability flag is set', () => {
+    it('matches the dashboard with query parameters and clears the selected section after navigation', async () => {
+        const fixture = createComponent(null);
+        const router = TestBed.inject(Router);
+        await router.navigateByUrl('/recipes/123?view=cook');
+        await renderSidebarAsync(fixture);
+        expect(requiredElement('.sidebar-mobile__item[aria-current]').dataset['mobileSheet']).toBe('food');
+
+        await router.navigateByUrl('/dashboard?date=2026-12-30');
+        await renderSidebarAsync(fixture);
+
+        expect(document.querySelectorAll('.sidebar-mobile__item[aria-current]')).toHaveLength(1);
+        expect(requiredElement('.sidebar-mobile__item[aria-current="page"].is-active').getAttribute('href')).toBe('/dashboard');
+    });
+
+    it.each([
+        ['food', '/recipes/123/edit?draft=1', '/recipes'],
+        ['body', '/weight-history?period=month', '/weight-history'],
+        ['reports', '/weekly-check-in/analysis', '/weekly-check-in'],
+        ['user', '/profile/settings', '/profile'],
+    ] as const)('marks the current %s group and its single matching sheet link', async (group, url, href) => {
+        const fixture = createComponent(group);
+        await TestBed.inject(Router).navigateByUrl(url);
+        await renderSidebarAsync(fixture);
+
+        expect(document.querySelectorAll('.sidebar-mobile__item[aria-current]')).toHaveLength(1);
+        expect(requiredElement('.sidebar-mobile__item[aria-current]').dataset['mobileSheet']).toBe(group);
+        expect(document.querySelectorAll('.sidebar-mobile__sheet-link.is-active')).toHaveLength(1);
+        expect(requiredElement('.sidebar-mobile__sheet-link[aria-current="page"]').getAttribute('href')).toBe(href);
+    });
+
+    it('adds the assistant to reports only while its availability flag is set', async () => {
         const fixture = createComponent('reports');
+        await TestBed.inject(Router).navigateByUrl('/nutrition-assistant/settings');
+        await renderSidebarAsync(fixture);
+        const reports = requiredElement('button[data-mobile-sheet="reports"]');
+        expect(reports.hasAttribute('aria-current')).toBe(false);
         const link = 'a[href="/nutrition-assistant"]';
         expect(document.querySelector(link)).toBeNull();
         fixture.componentRef.setInput('assistantAvailable', true);
         fixture.detectChanges();
+        expect(reports.getAttribute('aria-current')).toBe('true');
         expect(document.querySelector(link)?.textContent).toContain('NUTRITION_ASSISTANT.SHORT_TITLE');
         fixture.componentRef.setInput('assistantAvailable', false);
         fixture.detectChanges();
+        expect(reports.hasAttribute('aria-current')).toBe(false);
         expect(document.querySelector(link)).toBeNull();
     });
 
@@ -123,7 +159,7 @@ describe('SidebarMobileComponent modal navigation', () => {
         document.querySelector<HTMLAnchorElement>('.sidebar-mobile__item')?.click();
         fixture.detectChanges();
 
-        expect(requested).toHaveBeenCalledWith({ route: '/', exact: true });
+        expect(requested).toHaveBeenCalledWith({ route: '/dashboard', exact: true });
         expect(document.querySelector('[role="dialog"]')).toBeNull();
         expect(document.querySelectorAll('.sidebar-mobile')).toHaveLength(1);
     });
@@ -305,7 +341,7 @@ function createComponent(
 ): ComponentFixture<SidebarMobileComponent> {
     TestBed.configureTestingModule({
         imports: [SidebarMobileComponent],
-        providers: [provideTranslateTesting(), provideRouter([])],
+        providers: [provideTranslateTesting(), provideRouter([{ path: '**', children: [] }])],
     });
 
     const fixture = TestBed.createComponent(SidebarMobileComponent);

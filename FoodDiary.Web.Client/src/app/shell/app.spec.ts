@@ -41,6 +41,7 @@ import { PushNotificationService } from '../shared/notifications/push-notificati
 import { PushNotificationReadSyncService } from '../shared/notifications/push-notification-read-sync.service';
 import { BrowserStorageService } from '../shared/platform/browser-storage.service';
 import { BrowserWindowService } from '../shared/platform/browser-window.service';
+import { ViewportService } from '../shared/platform/viewport.service';
 import { PwaInstallPromotionService } from '../shared/service-worker/pwa-install-promotion.service';
 import { ThemeService } from '../shared/theme/theme.service';
 import { AppComponent } from './app';
@@ -572,9 +573,10 @@ describe('AppComponent sidebar behavior', () => {
     });
 
     it(
-        'toggles the transient desktop sidebar state',
+        'keeps separate transient choices for the tablet rail and desktop sidebar',
         async () => {
-            const { component } = await createComponentAsync();
+            const sidebarRail = signal(false);
+            const { component } = await createComponentAsync({ sidebarRail });
             const harness = component as unknown as { isSidebarCollapsed: Signal<boolean>; toggleSidebar: () => void };
 
             expect(harness.isSidebarCollapsed()).toBe(false);
@@ -582,7 +584,14 @@ describe('AppComponent sidebar behavior', () => {
             harness.toggleSidebar();
             expect(harness.isSidebarCollapsed()).toBe(true);
 
+            sidebarRail.set(true);
+            expect(harness.isSidebarCollapsed()).toBe(true);
             harness.toggleSidebar();
+            expect(harness.isSidebarCollapsed()).toBe(false);
+
+            sidebarRail.set(false);
+            expect(harness.isSidebarCollapsed()).toBe(true);
+            sidebarRail.set(true);
             expect(harness.isSidebarCollapsed()).toBe(false);
         },
         SHELL_TEST_TIMEOUT_MS,
@@ -834,9 +843,15 @@ function resetSessionShellFixture(): void {
     allowPrivateEditorDeparture = false;
 }
 
-async function createComponentAsync(
-    options: { isAuthenticated?: boolean; shell?: 'authenticated' | 'public'; reducedMotion?: boolean; navigationInfo?: string } = {},
-): Promise<{
+type ShellComponentOptions = {
+    isAuthenticated?: boolean;
+    shell?: 'authenticated' | 'public';
+    reducedMotion?: boolean;
+    navigationInfo?: string;
+    sidebarRail?: Signal<boolean>;
+};
+
+async function createComponentAsync(options: ShellComponentOptions = {}): Promise<{
     fixture: ComponentFixture<AppComponent>;
     rootElement: HTMLElement;
     viewportScroll: ReturnType<typeof vi.fn>;
@@ -887,6 +902,7 @@ async function createComponentAsync(
             { provide: ThemeService, useValue: themeService },
             { provide: ViewportScroller, useValue: viewportScroller },
             { provide: BrowserWindowService, useValue: createBrowserWindowStub(options.reducedMotion ?? false) },
+            { provide: ViewportService, useValue: { isMobile: signal(false), isSidebarRail: options.sidebarRail ?? signal(false) } },
             { provide: NotificationRealtimeService, useValue: {} },
             { provide: PushNotificationService, useValue: {} },
             { provide: PushNotificationReadSyncService, useValue: {} },

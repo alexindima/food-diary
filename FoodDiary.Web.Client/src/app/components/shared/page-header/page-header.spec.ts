@@ -47,7 +47,7 @@ describe('PageHeaderComponent', () => {
         expect(subtitleEl).toBeNull();
     });
 
-    it('should render back button when enabled', () => {
+    it('keeps the back button separate from the empty actions area', () => {
         fixture.componentRef.setInput('backVisible', true);
         fixture.componentRef.setInput('backAriaLabel', 'Go back');
         fixture.detectChanges();
@@ -57,6 +57,11 @@ describe('PageHeaderComponent', () => {
         const backButtonEl = el.querySelector('.fd-page-header__back button');
         expect(backEl).toBeTruthy();
         expect(backButtonEl?.getAttribute('aria-label')).toBe('Go back');
+        expect(
+            el.querySelector(
+                '.fd-page-header__actions > fd-header-actions-overflow:only-child > .fd-header-actions-overflow__actions:empty',
+            ),
+        ).toBeTruthy();
     });
 
     it('should emit back event when back button is clicked', () => {
