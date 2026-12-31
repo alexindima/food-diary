@@ -97,6 +97,8 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
     { directory: 'features/lessons', recursive: true },
+    { directory: 'features/products/components/list', recursive: true, checkOffsets: true },
+    { directory: 'features/products/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/profile/components/account-deletion-offer', recursive: true },
     { directory: 'features/profile/components/privacy-consent-row', recursive: true },
     { directory: 'features/profile/components/privacy-cycle-settings', recursive: true },
@@ -172,6 +174,8 @@ for (const { directory, recursive, checkOffsets } of [
 for (const feature of [
     'cycle-tracking',
     'fasting',
+    'products/components/list',
+    'products/pages/list',
     'recipes/components/list',
     'recipes/components/manage',
     'recipes/pages/list',
@@ -188,6 +192,41 @@ for (const feature of [
         }
     });
 }
+
+test('the product list limits page gaps to peer groups and reserves two touch targets in the catalog header', async () => {
+    const products = join(app, 'features/products');
+    const list = join(products, 'components/list');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const actions = 'padding-inline-end: calc(var(--fd-size-control-touch) + var(--fd-size-control-touch));';
+    const rejected = [
+        'padding-inline-end: calc(2 * var(--action));',
+        'padding-inline-end: var(--fd-size-control-md);',
+        'inset-block-start: var(--fd-space-sm);',
+        '--fd-card-padding-top: 12px;',
+    ];
+    for (const file of [
+        join(products, 'pages/list/product-list-page.scss'),
+        join(list, 'product-list-sections/product-list-groups/product-list-groups.scss'),
+    ]) {
+        await checkSpacingCases(file, [outer], [actions, ...rejected]);
+    }
+    await checkSpacingCases(join(list, 'product-catalog/product-catalog.scss'), [actions], [outer, ...rejected]);
+    for (const file of [
+        'product-list-base/product-list-base.scss',
+        'product-catalog/product-thumbnail.scss',
+        'product-list-filters-dialog/product-list-filters-dialog.scss',
+    ]) {
+        await checkSpacingCases(join(list, file), [], [outer, actions, ...rejected]);
+    }
+});
+
+test('the compact product list uses the same catalog for loading and loaded rows', async () => {
+    const template = await readFile(join(app, 'features/products/components/list/product-list-base/product-list-base.html'), 'utf8');
+    const classes = [...template.matchAll(/\bclass="([^"]+)"/g)].map(match => match[1].split(/\s+/));
+    assert.ok(classes.some(names => names.includes('product-list') && names.includes('fd-compact-cards')));
+    assert.match(template, /<fd-page-skeleton>\s*<fd-product-catalog\b[^>]*\[loading\]="true"/);
+    assert.match(template, /<fd-product-catalog\b[^>]*\[items\]="allProductItems\(\)"/);
+});
 
 test('the recipe library keeps the page gap on grids and reserves the favorite button width only on recipe cards', async () => {
     const recipes = join(app, 'features/recipes');

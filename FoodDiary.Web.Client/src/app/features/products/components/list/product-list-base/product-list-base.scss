@@ -12,7 +12,6 @@
     %product-list-no-results {
         color: var(--fd-color-text-muted);
         text-align: center;
-        margin-top: var(--fd-space-lg);
     }
 
     &__no-results {
@@ -26,7 +25,7 @@
 
     &__empty-state {
         @extend %product-list-no-results;
-        padding: var(--fd-space-lg);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         border: var(--fd-border-dashed);
         border-radius: var(--fd-radius-card);
         background: var(--fd-bg-list-empty);
@@ -38,10 +37,8 @@
 
     &__empty-copy {
         max-width: 420px;
-    }
-
-    &__pagination {
-        margin-top: var(--fd-space-lg);
+        text-align: center;
+        text-wrap: balance;
     }
 
     &__section-label {
@@ -64,7 +61,7 @@
         line-height: inherit;
         color: var(--fd-color-text);
         text-align: start;
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         border-radius: var(--fd-radius-lg);
         background: var(--fd-bg-surface-raised);
         border: var(--fd-border-strong);

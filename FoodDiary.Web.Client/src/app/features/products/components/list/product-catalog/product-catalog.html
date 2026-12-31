@@ -4,7 +4,7 @@
         <span class="product-catalog__unit">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
         <span class="product-catalog__nutrients">
             @for (column of columns; track column.field) {
-                <span class="fd-inline-center fd-gap-xxs">
+                <span class="fd-inline-center fd-gap-card-inline">
                     <fd-ui-icon size="sm" [name]="column.icon" [style.color]="column.color" />
                     {{ `NUTRIENTS.${column.label}` | translate }}
                 </span>
@@ -19,12 +19,12 @@
                     <div class="product-catalog__body">
                         <div class="product-catalog__identity">
                             <fd-skeleton variant="rect" width="var(--thumb)" height="var(--thumb)" />
-                            <div class="fd-stack fd-gap-xxs">
+                            <div class="fd-stack fd-gap-card-inline">
                                 <fd-skeleton width="80%" />
                                 <fd-skeleton height="var(--fd-text-body-xs-size)" width="52%" />
                             </div>
                         </div>
-                        <fd-skeleton width="70%" />
+                        <fd-skeleton class="product-catalog__calories" width="70%" />
                         <fd-skeleton width="95%" />
                     </div>
                     <fd-skeleton variant="circle" height="var(--fd-size-control-xs)" />

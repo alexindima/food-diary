@@ -288,6 +288,7 @@ export default {
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
+                'src/app/features/products/{pages,components}/list/**/*.scss',
                 'src/app/features/recipes/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/components/public-{card,gallery,ingredients,nutrition,steps}/**/*.scss',
                 'src/app/features/recipes/pages/public-catalog/{public-catalog,catalog-balance}.scss',
@@ -308,6 +309,8 @@ export default {
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
                 'src/app/features/lessons/pages/detail/lesson-detail-page.scss',
+                'src/app/features/products/pages/list/product-list-page.scss',
+                'src/app/features/products/components/list/product-list-sections/product-list-groups/product-list-groups.scss',
                 'src/app/features/recipes/pages/list/recipe-list.scss',
                 'src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.scss',
                 'src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/_recipe-results.scss',
@@ -320,6 +323,11 @@ export default {
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // Align the product table header with the favorite and add columns.
+            files: ['src/app/features/products/components/list/product-catalog/product-catalog.scss'],
+            rules: cardSpacing(['--fd-size-control-touch'], true),
         },
         {
             // Leave room for the favorite or portion button overlaid on a recipe card.

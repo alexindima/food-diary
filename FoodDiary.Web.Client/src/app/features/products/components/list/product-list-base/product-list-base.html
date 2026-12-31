@@ -71,7 +71,7 @@
         />
         @if (repeatItems().length) {
             <section class="product-list__recent">
-                <div class="fd-row fd-justify-between fd-gap-xs">
+                <div class="fd-row fd-justify-between fd-gap-card-item">
                     <h2 class="fd-ui-card-title">{{ 'PRODUCT_LIST.REPEAT' | translate }}</h2>
                     <fd-ui-button variant="primary" size="sm" fill="text" icon="history" ariaHasPopup="dialog" (click)="openHistory()">
                         {{ 'PRODUCT_LIST.HISTORY' | translate }}

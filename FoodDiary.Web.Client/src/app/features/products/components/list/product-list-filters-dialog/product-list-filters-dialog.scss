@@ -2,7 +2,7 @@
 
 .product-list-filters-dialog {
     &__visibility {
-        margin-bottom: var(--fd-space-md);
+        margin-bottom: var(--fd-space-card-group-gap);
         width: 100%;
     }
 
@@ -27,7 +27,7 @@
     }
 
     &__section {
-        margin-bottom: var(--fd-space-md);
+        margin-bottom: var(--fd-space-card-group-gap);
     }
 
     &__range {
