@@ -31,6 +31,7 @@ const meal: MealPlanMeal = {
 };
 const logged: MealPlanDiaryEntry = {
     mealId: entityId<'meal'>('entry'),
+    canRemoveFromPlan: true,
     planMealId: meal.id,
     recipeId: meal.recipeId,
     servings: 1,
@@ -151,6 +152,7 @@ describe('Meal plan product progress', () => {
                     productId: product.productId,
                     date: logged.date,
                     mealId: entityId<'meal'>('drink'),
+                    canRemoveFromPlan: true,
                     revision: 'original',
                     amount: product.amount,
                     unit: product.unit,

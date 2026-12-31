@@ -20,6 +20,7 @@ export type { MealListEmptyState } from './meal-list-history';
 export class MealListContentComponent {
     public readonly history = input(true);
     public readonly dateRange = input<FdUiDateRangeValue | null>(null);
+    public readonly currentYear = input<number>();
     public readonly timeZoneId = input<string>();
     public readonly entries = input<readonly Meal[]>([]);
     public readonly descending = input(false);

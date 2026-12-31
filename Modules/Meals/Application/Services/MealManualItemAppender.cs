@@ -1,5 +1,4 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
-using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
@@ -48,10 +47,7 @@ internal static class MealManualItemAppender {
         // Two servings of the same recipe can belong to different yields, even at the same quantity.
         (MealItem Item, string Revision)[] recipes = [.. manual
             .Where(item => item.RecipeId.HasValue && item.ProductId is null)
-            .Select(item => (Item: item, Revision: RecipeServingRevision.Create(item.RecipeId!.Value.Value, 1,
-                item.SnapshotCaloriesPerBase, item.SnapshotProteinsPerBase, item.SnapshotFatsPerBase,
-                item.SnapshotCarbsPerBase, item.SnapshotFiberPerBase, item.SnapshotAlcoholPerBase,
-                item.SnapshotUnknownNutrients, item.SnapshotRecipeGramsPerServing)))];
+            .Select(item => (Item: item, Revision: RecordedRecipeServing.Revision(item)))];
         var byRecipeRevision = recipes.GroupBy(row => (row.Item.RecipeId!.Value.Value, row.Item.Amount, row.Revision))
             .ToDictionary(group => group.Key, group => new Queue<MealItem>(group.Select(row => row.Item)));
         var byRecipe = recipes.GroupBy(row => (row.Item.RecipeId!.Value.Value, row.Item.Amount))

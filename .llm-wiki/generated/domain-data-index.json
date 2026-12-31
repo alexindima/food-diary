@@ -5680,77 +5680,77 @@
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only a linked product can be corrected from the plan.\")",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 97
+      "line": 103
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.Defined",
       "message": "DomainGuard.Defined(mealType.Value, nameof(mealType))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 172
+      "line": 178
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(item)",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 202
+      "line": 208
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(items)",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 226
+      "line": 232
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"AI session item cannot be null.\", nameof(items))).ToState()))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 231
+      "line": 237
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(level), \"Satiety level must be in range [1, 5].\")",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 379
+      "line": 385
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be a finite number.\")",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 389
+      "line": 395
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value must be non-negative.\") : value",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 392
+      "line": 398
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Value must be at most {maxLength} characters.\"))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 420
+      "line": 426
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", nameof(userId))",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 426
+      "line": 432
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException($\"{valueParamName} cannot be provided when {clearParamName} is true.\", clearParamName)",
       "path": "Modules/Meals/Domain/Entities/Meal.cs",
-      "line": 432
+      "line": 438
     },
     {
       "area": "FoodDiary",

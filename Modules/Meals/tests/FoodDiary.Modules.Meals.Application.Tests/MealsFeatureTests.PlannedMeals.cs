@@ -77,6 +77,7 @@ public partial class MealsFeatureTests {
             () => Assert.Equal(new DateTime(2026, 3, utcDay, utcHour, utcMinute, 0, DateTimeKind.Utc), saved.Date),
             () => Assert.Equal(date, saved.SourcePlanDate),
             () => Assert.Equal(planMealId, saved.SourcePlanMealId),
+            () => Assert.True(result.Value.CanRemoveFromPlan),
             () => Assert.Equal(240.75, Assert.Single(saved.Items).SnapshotRecipeGramsPerServing),
             () => Assert.Equal(200, result.Value.CaloriesPerServing),
             () => Assert.Equal(300, saved.TotalCalories));
@@ -95,6 +96,7 @@ public partial class MealsFeatureTests {
             () => Assert.Equal(10, changed.Value.FatsPerServing),
             () => Assert.Equal(5, changed.Value.CarbsPerServing),
             () => Assert.Equal(0.5, changed.Value.Servings),
+            () => Assert.True(changed.Value.CanRemoveFromPlan),
             () => Assert.NotEqual(result.Value.Revision, changed.Value.Revision, StringComparer.Ordinal));
         ResultAssert.Failure(await edit.Handle(update, CancellationToken.None));
     }
@@ -122,6 +124,7 @@ public partial class MealsFeatureTests {
         MealItem item = meal.AddRecipe(RecipeId.New(), RecipeServingQuantity.FromServings(1));
         meal.AttributeToPlan(Guid.NewGuid(), DateOnly.FromDateTime(meal.Date));
         meal.UpdateComment("Preserve this note");
+        Assert.False(PlannedMealEntry.FromMeal(meal).CanRemoveFromPlan);
         IMealRepository repository = Substitute.For<IMealRepository>();
         repository.GetByIdAsync(meal.Id, user.Id, includeItems: true, asTracking: true, CancellationToken.None).Returns(meal);
         var handler = new DeleteMealCommandHandler(repository, repository, CreateCurrentUserAccessService(user));

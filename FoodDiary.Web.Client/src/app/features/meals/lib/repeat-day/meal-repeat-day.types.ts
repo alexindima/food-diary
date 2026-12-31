@@ -2,6 +2,7 @@ import type { Meal } from '../../../../shared/models/meal.data';
 
 export type MealRepeatDayDialogData = {
     sourceDate: string;
+    filteredSource?: boolean;
     targetDate: string;
     timeZoneId: string;
     today: string;
@@ -10,7 +11,8 @@ export type MealRepeatDayDialogData = {
 export type MealRepeatDayReceipt = {
     count: number;
     undoToken: string;
-    undoUntilUtc: string;
+    /** Deadline on the monotonic browser clock, computed for this HTTP response only. */
+    undoDeadlineMs: number;
 };
 
 export type MealRepeatDayResult = { targetDate: string };

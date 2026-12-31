@@ -182,6 +182,7 @@ async function installActivePlanAsync(page: Page, language = 'en'): Promise<void
 
     const recipeEntry = {
         mealId: 'b4f9cf1b-fc5c-4c7e-b3a8-152ad875b748',
+        canRemoveFromPlan: false,
         planMealId,
         recipeId: recipe.id,
         date,
@@ -194,6 +195,7 @@ async function installActivePlanAsync(page: Page, language = 'en'): Promise<void
     };
     const productEntry = {
         mealId: 'fdeea252-07c7-4671-b682-84b258a620a7',
+        canRemoveFromPlan: true,
         planProductId,
         productId: product.id,
         date,
@@ -280,6 +282,10 @@ test('logs, edits and removes a planned product independently of a logged recipe
     await expect(progress).toContainText('1 of 2');
     await expect(addProduct).toBeEnabled();
     await expect(recipeButton).toBeEnabled();
+    await recipeButton.click();
+    const savedRecipe = page.locator('fd-plan-entry-dialog');
+    await expect(savedRecipe.getByRole('button', { name: 'Open diary' })).toBeVisible();
+    await expect(savedRecipe.getByRole('button', { name: 'Remove from diary' })).toHaveCount(0);
 });
 
 test('confirms a planned product in the Russian mobile diary dialog', async ({ page }, testInfo) => {

@@ -38,7 +38,8 @@ public static class MealsModuleRegistration {
         services.AddScoped<IMealRepository>(static provider => new MealRepository(
             provider.GetRequiredService<MealsDbContext>().Meals,
             provider.GetRequiredService<IProductSnapshotReadService>(),
-            provider.GetRequiredService<IMealSourceSnapshotQuery>(), CreateTransactionSynchronizer(provider)));
+            provider.GetRequiredService<IMealSourceSnapshotQuery>(), CreateTransactionSynchronizer(provider),
+            provider.GetService<TimeProvider>()));
         services.AddScoped<IMealRecognitionTransactionRunner, EfMealRecognitionTransactionRunner>();
         services.AddScoped(static provider => new MealRecognitionReceiptRepository(
             provider.GetRequiredService<MealsDbContext>(), CreateTransactionSynchronizer(provider)));

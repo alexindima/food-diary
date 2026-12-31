@@ -18,7 +18,7 @@ public sealed class CorsOptionsSetupTests {
         setup.Configure(options);
         CorsPolicy policy = options.GetPolicy(ApiCompositionConstants.CorsPolicyName)!;
         Assert.Equal(
-            ["Location", "Retry-After", DevelopmentRuntimeHeadersMiddleware.BuildHeader, DevelopmentRuntimeHeadersMiddleware.InstanceHeader],
+            ["Location", "Retry-After", "Date", DevelopmentRuntimeHeadersMiddleware.BuildHeader, DevelopmentRuntimeHeadersMiddleware.InstanceHeader],
             policy.ExposedHeaders);
     }
 
@@ -54,7 +54,7 @@ public sealed class CorsOptionsSetupTests {
             () => Assert.Contains("Authorization", policy.Headers, StringComparer.Ordinal),
             () => Assert.DoesNotContain("X-Correlation-Id", policy.Headers, StringComparer.OrdinalIgnoreCase),
             () => Assert.DoesNotContain("X-Api-Version", policy.Headers, StringComparer.OrdinalIgnoreCase),
-            () => Assert.Equal(["Location", "Retry-After"], policy.ExposedHeaders));
+            () => Assert.Equal(["Location", "Retry-After", "Date"], policy.ExposedHeaders));
     }
 
     [Theory]

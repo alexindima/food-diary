@@ -19,6 +19,7 @@ import { PlanProductEntryDialogComponent, type PlanProductEntryDialogData } from
 
 const recorded: MealPlanProductDiaryEntry = {
     mealId: entityId<'meal'>('entry'),
+    canRemoveFromPlan: true,
     planProductId: entityId<'meal-plan-product'>('planned'),
     productId: entityId<'product'>('milk'),
     date: calendarDate('2028-02-29'),
@@ -113,6 +114,18 @@ function openDialog(entry: MealPlanProductDiaryEntry | null = null, readonly = f
         },
     };
 }
+
+describe('PlanProductEntryDialogComponent removal', () => {
+    it('routes protected product entries to their diary day without removing them', () => {
+        const dialog = openDialog({ ...recorded, canRemoveFromPlan: false });
+        const buttons = Array.from(dialog.host.querySelectorAll('button'), button => button.textContent.trim());
+        expect(buttons).not.toContain('MEAL_PLANS.UI.REMOVE');
+        dialog.click('OPEN_DIARY');
+        expect(dialog.close).toHaveBeenCalledExactlyOnceWith({ openDiary: recorded.date });
+        expect(dialog.remove).not.toHaveBeenCalled();
+        expect(dialog.saveProduct).not.toHaveBeenCalled();
+    });
+});
 
 describe('PlanProductEntryDialogComponent', () => {
     it('logs the scheduled product at a fractional amount and ignores duplicate submissions', () => {

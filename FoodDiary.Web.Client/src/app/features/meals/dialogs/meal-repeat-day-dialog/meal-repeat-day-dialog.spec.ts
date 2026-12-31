@@ -58,7 +58,7 @@ type DayDialogFixture = {
     queryOverview: ReturnType<typeof vi.fn>;
 };
 
-async function setupAsync(fail = false, prior = [meal('already', 'Breakfast')]): Promise<DayDialogFixture> {
+async function setupAsync(fail = false, prior = [meal('already', 'Breakfast')], filteredSource = false): Promise<DayDialogFixture> {
     const today = signal(new Date('2026-12-31T00:00:00'));
     const mobile = signal(false);
     const breakfast = meal('breakfast', 'Breakfast');
@@ -82,14 +82,14 @@ async function setupAsync(fail = false, prior = [meal('already', 'Breakfast')]):
         });
     });
     const ref = { close: vi.fn(), acquireDismissalLock: (): ReturnType<typeof vi.fn> => vi.fn() };
-    const repeatDay = vi.fn(() => of({ count: 1, undoToken: 'test', undoUntilUtc: '2026-12-31T12:00:00Z' }));
+    const repeatDay = vi.fn(() => of({ count: 1, undoToken: 'test', undoDeadlineMs: 29_000 }));
     TestBed.configureTestingModule({
         imports: [MealRepeatDayDialogComponent],
         providers: [
             provideTranslateTesting(),
             { provide: CurrentLocalDayService, useValue: { today } },
             { provide: ViewportService, useValue: { isMobile: mobile } },
-            { provide: FD_UI_DIALOG_DATA, useValue: { sourceDate, targetDate, today: targetDate, timeZoneId: 'UTC' } },
+            { provide: FD_UI_DIALOG_DATA, useValue: { sourceDate, targetDate, today: targetDate, timeZoneId: 'UTC', filteredSource } },
             { provide: FdUiDialogRef, useValue: ref },
             { provide: MealService, useValue: { queryOverview, repeatDay } },
             { provide: MealRepeatDayUndoService, useValue: { offer: vi.fn() } },
@@ -190,6 +190,17 @@ describe('MealRepeatDayDialogComponent', () => {
 });
 
 describe('MealRepeatDayDialogComponent dates and loading', () => {
+    it('explains the complete day only for the original filtered date', async () => {
+        const { fixture, host } = await setupAsync(false, undefined, true);
+        expect(host.querySelector('.filter-hint')).toBeTruthy();
+        fixture.componentInstance['changeDate']('source', '2026-12-29');
+        fixture.detectChanges();
+        expect(host.querySelector('.filter-hint')).toBeNull();
+        fixture.componentInstance['changeDate']('source', sourceDate);
+        fixture.detectChanges();
+        expect(host.querySelector('.filter-hint')).toBeTruthy();
+    });
+
     it('warns about a different breakfast and locks selected portions while saving', async () => {
         const prior = { ...meal('other', 'Breakfast'), items: [], unknownNutrients: ['caloriesPerBase'] };
         const { host, checkbox, button, click, fixture, repeatDay, ref } = await setupAsync(false, [prior]);

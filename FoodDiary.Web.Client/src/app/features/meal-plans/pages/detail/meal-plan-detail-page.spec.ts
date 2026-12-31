@@ -213,6 +213,21 @@ describe('Choosing a recipe from a meal plan', () => {
 });
 
 describe('Meal plan product diary access', () => {
+    it('navigates to the protected entry date without changing the plan', () => {
+        const plan = { ...createMealPlan(), isCurated: false, isActive: true, startDate: '2099-12-31' };
+        const facade = createFacadeStub(plan);
+        const router = createRouterStub();
+        const closed = new Subject<{ openDiary: string }>();
+        const component = createComponent(facade, plan.id, router, closed);
+        TestBed.tick();
+        component['entry'](requiredItem(component['menu'].day()?.meals, 0));
+        closed.next({ openDiary: plan.startDate });
+        expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/meals'], {
+            queryParams: { dateFrom: plan.startDate, dateTo: plan.startDate },
+        });
+        expect(facade.retryPlan).not.toHaveBeenCalled();
+    });
+
     it.each(['editable', 'noRevision', 'unavailable'])('opens a scheduled product in %s mode and refreshes its diary source', state => {
         const sample = createMealPlan();
         const product = {

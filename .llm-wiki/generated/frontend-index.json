@@ -6368,7 +6368,7 @@
       "role": "Component",
       "selector": "fd-plan-entry-frame",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-entry-frame.ts",
-      "line": 30
+      "line": 32
     },
     {
       "name": "PlanProductEntryDialogComponent",
@@ -6599,14 +6599,14 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 22
+      "line": 38
     },
     {
       "name": "PlannedMealService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 57
+      "line": 59
     },
     {
       "name": "MealDetailItemPreviewComponent",
@@ -6900,7 +6900,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day-undo.service.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "MealRepeatDayFacade",
@@ -6963,7 +6963,7 @@
       "role": "Component",
       "selector": "fd-meal-list-day",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.ts",
-      "line": 26
+      "line": 27
     },
     {
       "name": "MealListHistoryDayComponent",
@@ -6977,7 +6977,7 @@
       "role": "Component",
       "selector": "fd-meal-list-history",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.ts",
-      "line": 31
+      "line": 32
     },
     {
       "name": "MealListRowsComponent",
@@ -7005,7 +7005,7 @@
       "role": "Component",
       "selector": "fd-meal-list",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "line": 106
+      "line": 105
     },
     {
       "name": "MealAddComponent",
@@ -11100,8 +11100,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5978,
-      "russianProperties": 5978,
+      "englishProperties": 5985,
+      "russianProperties": 5985,
       "countsMatch": true
     },
     {

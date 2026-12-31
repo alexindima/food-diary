@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "fc6a4e35664c7888d558d9bb33b088a36644bfbbb252dc4dac86de70487d4243",
-          "reviewReason": "Reviewed both new additive owner-scoped meal day POSTs with the generated MealsSdk and bilingual diary. Confirmed the documented feature API adapter still handles date-only parameters and idempotency headers."
+          "sha256": "da3dabc73b90a46f7004ce8cea05e13a703da7a4cdc7e944fb6aee53a4679548",
+          "reviewReason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed both new additive owner-scoped meal day POSTs with the generated MealsSdk and bilingual diary. Confirmed the documented feature API adapter still handles date-only parameters and idempotency headers.",
+      "reason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed.",
       "baseRef": "HEAD",
-      "gitHead": "bfb5cecd6dc186924f06373c41c2686439133202",
-      "reviewedAtUtc": "2026-12-30T20:49:58.6603486Z"
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:05.3838235Z"
     },
     {
       "pageId": "module.mail-services",
@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "78e4624aec448898776ca9ae817942495b578685a178239ca0733a18b1889792",
-          "reviewReason": "Checked regenerated frontend and architecture indexes. PlanRecipePicker and PrivacyAssistantLink now have direct specs, public recipe routing has a separate test, and the quality index reflects local control flow simplifications. Component contracts, dependency direction and review criteria are unchanged."
+          "sha256": "a707ab1e065426b91dfc983d5edf7ae01c364709b66067a796683055d30b356b",
+          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -232,10 +232,10 @@
           "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "Checked regenerated frontend and architecture indexes. PlanRecipePicker and PrivacyAssistantLink now have direct specs, public recipe routing has a separate test, and the quality index reflects local control flow simplifications. Component contracts, dependency direction and review criteria are unchanged.",
-      "baseRef": "7c2b04ec4d083227aa0604df38b4ddfa205fe6bb",
-      "gitHead": "7c2b04ec4d083227aa0604df38b4ddfa205fe6bb",
-      "reviewedAtUtc": "2026-12-30T21:57:59.7108610Z"
+      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:06.4810373Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "95c10aa517f47ea0a55515c8a7634bd21165014a68f25f8e5fbcf1a5fe294c5e",
-          "reviewReason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply."
+          "sha256": "ede32dc31e07a02778813caf1f05439ac73a65a55e8f6a6aae2fe85f9ebefb21",
+          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "be550e05f6814fca19185226bbe5f9efe65ee0403c86764f2a82acb692ae9b6a",
-          "reviewReason": "IMealDayRepeatStore and IMealDayUndoProtector are linked to their implementations. RepeatMealDayTests constructs both handlers and the API tests reference the commands in WriteGuarantee attributes. The documented distinction between symbol references and text mentions still applies."
+          "sha256": "972c5c0059ea5f715798eb74b01ab391298f3685331fe246c07a8fbde22ae898",
+          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
         }
       ],
-      "reason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply.",
-      "baseRef": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "gitHead": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "reviewedAtUtc": "2026-12-30T22:18:04.0958042Z"
+      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:08.0086337Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -307,14 +307,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "fc8d04660e4b485d0c240329b8663d5fd311e43c86ebe8fb5302dce826c329f1",
-          "reviewReason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review."
+          "sha256": "7d651e1a324ac035a1f95c593103a337d47cd494ae931b36ff707dcdd011717b",
+          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
         }
       ],
-      "reason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:34.4443947Z"
+      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:08.3723408Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "66d915d9e361ac76401c2b2240ee9ae541fff5b9f59499f4db29371971aa721f",
-          "reviewReason": "Checked regenerated frontend and architecture indexes. PlanRecipePicker and PrivacyAssistantLink now have direct specs, public recipe routing has a separate test, and the quality index reflects local control flow simplifications. Component contracts, dependency direction and review criteria are unchanged."
+          "sha256": "bb2cfcd245611ac7d3cbc58b68a2ee3b54722ff5d23fe2fb1a27a01d757901b3",
+          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Checked regenerated frontend and architecture indexes. PlanRecipePicker and PrivacyAssistantLink now have direct specs, public recipe routing has a separate test, and the quality index reflects local control flow simplifications. Component contracts, dependency direction and review criteria are unchanged.",
-      "baseRef": "7c2b04ec4d083227aa0604df38b4ddfa205fe6bb",
-      "gitHead": "7c2b04ec4d083227aa0604df38b4ddfa205fe6bb",
-      "reviewedAtUtc": "2026-12-30T21:58:00.6930891Z"
+      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:08.9707518Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "be550e05f6814fca19185226bbe5f9efe65ee0403c86764f2a82acb692ae9b6a",
-          "reviewReason": "The C# inventory gained 52 symbols. All seven new critical symbols including RepeatMealDayCommandHandler and UndoRepeatedMealDayCommandHandler have direct test references. The count without a direct reference remains 69. Scoring and coverage guidance are unchanged."
+          "sha256": "972c5c0059ea5f715798eb74b01ab391298f3685331fe246c07a8fbde22ae898",
+          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "5a865a4fac8fb7f026bf7e395d38e97af743cf494e5c9c84498cf6b83aac1567",
-          "reviewReason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply."
+          "sha256": "249d9768597a21516c2381a9aa7e949fd48cda0e187290d71f8081ca873d8ff6",
+          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
         }
       ],
-      "reason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply.",
-      "baseRef": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "gitHead": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "reviewedAtUtc": "2026-12-30T22:18:05.2751461Z"
+      "reason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:52:40.8629611Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "11c3d1b1a7c2164157dcc2d842c8caee3fe0fb9d67e2110a1716315ec9ee6d0a",
-          "reviewReason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply."
+          "sha256": "a058957df54d9bfa4ca6ad9015a3cd4b8477a8d87ecad75b1d6d94d029567268",
+          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply.",
-      "baseRef": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "gitHead": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "reviewedAtUtc": "2026-12-30T22:18:06.0505090Z"
+      "reason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:52:41.1798356Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -604,12 +604,17 @@
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
           "sha256": "b915c736325ab24753b85deab7925384722dafa3f07d846b8885ca0daae8b620",
           "reviewReason": "Checked the repeat-day endpoint against its optional operation key and committed receipt. Undo uses the owner-bound token with no response replay. Documenting those existing actions leaves the coordinated meal deletion revision acceptance, routes and snapshots unchanged."
+        },
+        {
+          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
+          "sha256": "f822cf33e40c480aaf224b7cc6267c5688a5ee9ded852a1acac799b8dbcce62d",
+          "reviewReason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed."
         }
       ],
-      "reason": "Checked the repeat-day endpoint against its optional operation key and committed receipt. Undo uses the owner-bound token with no response replay. Documenting those existing actions leaves the coordinated meal deletion revision acceptance, routes and snapshots unchanged.",
-      "baseRef": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "gitHead": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "reviewedAtUtc": "2026-12-30T22:18:07.6580889Z"
+      "reason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:06.0607586Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -618,8 +623,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "78e4624aec448898776ca9ae817942495b578685a178239ca0733a18b1889792",
-          "reviewReason": "Checked regenerated frontend and architecture indexes. PlanRecipePicker and PrivacyAssistantLink now have direct specs, public recipe routing has a separate test, and the quality index reflects local control flow simplifications. Component contracts, dependency direction and review criteria are unchanged."
+          "sha256": "a707ab1e065426b91dfc983d5edf7ae01c364709b66067a796683055d30b356b",
+          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -632,10 +637,10 @@
           "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         }
       ],
-      "reason": "Checked regenerated frontend and architecture indexes. PlanRecipePicker and PrivacyAssistantLink now have direct specs, public recipe routing has a separate test, and the quality index reflects local control flow simplifications. Component contracts, dependency direction and review criteria are unchanged.",
-      "baseRef": "7c2b04ec4d083227aa0604df38b4ddfa205fe6bb",
-      "gitHead": "7c2b04ec4d083227aa0604df38b4ddfa205fe6bb",
-      "reviewedAtUtc": "2026-12-30T21:58:02.5637667Z"
+      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:10.5252935Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1036,8 +1041,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "fc8d04660e4b485d0c240329b8663d5fd311e43c86ebe8fb5302dce826c329f1",
-          "reviewReason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review."
+          "sha256": "7d651e1a324ac035a1f95c593103a337d47cd494ae931b36ff707dcdd011717b",
+          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1045,10 +1050,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "MealPlanProduct and its snapshot appear under the existing invariant and mapping queries. MealPlanProductTests covers the 100000 amount limit and mismatched snapshots. PlanIndividualProducts restricts product deletion and cascades day removal, consistent with the documented migration review.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:35.2097111Z"
+      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:38:11.0003773Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1777,8 +1782,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "11c3d1b1a7c2164157dcc2d842c8caee3fe0fb9d67e2110a1716315ec9ee6d0a",
-          "reviewReason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply."
+          "sha256": "a058957df54d9bfa4ca6ad9015a3cd4b8477a8d87ecad75b1d6d94d029567268",
+          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1791,10 +1796,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Checked the new MealPlanDayReadModel consumer in shopping preview and the related test references. The quality index reflects the same aggregation moving out of the handler. Only the runtime fingerprint changed. The lookup workflow and service graph still apply.",
-      "baseRef": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "gitHead": "9f128a2806ffe496a872c9eccbec1985a5046042",
-      "reviewedAtUtc": "2026-12-30T22:18:06.9910618Z"
+      "reason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology.",
+      "baseRef": "HEAD",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-30T23:52:41.5562057Z"
     },
     {
       "pageId": "workflow-security-review",

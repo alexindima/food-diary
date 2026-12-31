@@ -22,6 +22,7 @@ const meal: MealPlanMeal = {
 const entry: MealPlanDiaryEntry = {
     date: day,
     mealId: entityId<'meal'>('diary-row'),
+    canRemoveFromPlan: true,
     planMealId: meal.id,
     recipeId: meal.recipeId,
     servings: 1.5,
@@ -36,6 +37,7 @@ const productEntry = {
     planProductId: entityId<'meal-plan-product'>('planned-milk'),
     productId: entityId<'product'>('milk'),
     mealId: entityId<'meal'>('diary-milk'),
+    canRemoveFromPlan: true,
     date: calendarDate('2028-02-29'),
     amount: 125.5,
     unit: MeasurementUnit.ML,

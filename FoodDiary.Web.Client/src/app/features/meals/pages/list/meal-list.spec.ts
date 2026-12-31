@@ -1184,12 +1184,30 @@ function registerDiaryTests(context: TestContext): void {
             }),
             expect.anything(),
         );
-        expect(context.component()['selectedInstant']().getDate()).toBe(day.getDate());
+        expect(context.component()['captureMealClock']().original.getDate()).toBe(day.getDate());
         await context.component()['goToMealAddAsync']('BREAKFAST');
         expect(context.mockNavigationService.navigateToMealAddAsync).toHaveBeenLastCalledWith(
             'BREAKFAST',
             expect.objectContaining({ day }),
         );
+    });
+
+    it('captures the current profile time for each recognition without changing the selected date', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+            profile.set({ timeZoneId: 'Asia/Kathmandu' });
+            vi.setSystemTime(new Date('2026-12-30T02:25:00Z'));
+            context.fixture().detectChanges();
+            const component = context.component();
+            component['selectDay'](new Date('2026-12-22T00:00:00'));
+            const capture = component['captureMealClock'];
+            expect(capture().original.toISOString()).toBe('2026-12-22T02:25:00.000Z');
+            vi.setSystemTime(new Date('2026-12-30T07:15:00Z'));
+            const zone = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Kathmandu' }).resolvedOptions().timeZone;
+            expect(capture()).toEqual({ zone, original: new Date('2026-12-22T07:15:00Z') });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('retries the failed third page of history instead of the last successful page', () => {

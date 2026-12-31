@@ -2,9 +2,21 @@
     <div class="head">
         <h2>{{ 'MEAL_LIST.MEALS' | translate }}</h2>
         <div class="day-actions fd-row fd-align-center fd-gap-xxs">
-            <fd-ui-button fill="text" variant="secondary" size="sm" icon="swap_vert" (click)="sortToggle.emit()">{{
-                (descending() ? 'MEAL_LIST.LATE' : 'MEAL_LIST.EARLY') | translate
-            }}</fd-ui-button>
+            @if (entries().length > 1 && !isLoading()) {
+                @let nextOrder = (descending() ? 'MEAL_LIST.SORT_EARLY' : 'MEAL_LIST.SORT_LATE') | translate;
+                <fd-ui-button
+                    class="sort"
+                    fill="text"
+                    variant="secondary"
+                    size="sm"
+                    [icon]="descending() ? 'arrow_downward' : 'arrow_upward'"
+                    [ariaLabel]="nextOrder"
+                    [fdUiHint]="nextOrder"
+                    (click)="sortToggle.emit()"
+                >
+                    <span class="sort-label">{{ (descending() ? 'MEAL_LIST.LATE' : 'MEAL_LIST.EARLY') | translate }}</span>
+                </fd-ui-button>
+            }
             <fd-ui-button size="sm" fill="text" icon="content_copy" [hidden]="!entries().length" (click)="dayRepeated.emit()">{{
                 'MEAL_LIST.REPEAT_DAY.TITLE' | translate
             }}</fd-ui-button>

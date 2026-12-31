@@ -2,7 +2,7 @@ import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, type Observable } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import type { MealHttpResponse } from '../../../shared/api/sdk/generated/model/meal-http-response';
@@ -16,6 +16,7 @@ import {
 import type { PageOf } from '../../../shared/models/page-of.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
+import { BrowserPerformanceService } from '../../../shared/platform/browser-performance.service';
 import { MealService } from './meal.service';
 
 const BASE_URL = 'http://localhost:5300/api/v1/meals';
@@ -685,23 +686,26 @@ describe('MealService missing snapshot fields', () => {
     });
 });
 
-describe('MealService repeat and overview transport', () => {
+describe('MealService day repeat receipts', () => {
+    const batch = {
+        sourceDate: '2026-03-03',
+        targetDate: '2026-03-04',
+        timeZoneId: 'Asia/Tokyo',
+        items: [{ mealId: 'lunch', expectedRevision: 'v2', servings: 1.5, allowDuplicate: false }],
+        targetMeals: [{ mealId: 'breakfast', expectedRevision: 'v3' }],
+    };
+    const receipt = { count: 1, undoToken: 'receipt', undoUntilUtc: '2026-03-04T08:00:30Z' };
     it('submits a single keyed batch and sends only the opaque receipt for undo', async () => {
-        const batch = {
-            sourceDate: '2026-03-03',
-            targetDate: '2026-03-04',
-            timeZoneId: 'Asia/Tokyo',
-            items: [{ mealId: 'lunch', expectedRevision: 'v2', servings: 1.5, allowDuplicate: false }],
-            targetMeals: [{ mealId: 'breakfast', expectedRevision: 'v3' }],
-        };
+        const start = 500;
+        vi.spyOn(TestBed.inject(BrowserPerformanceService), 'now').mockReturnValueOnce(start);
         const pending = firstValueFrom(service.repeatDay(batch, 'day-key'));
         const save = httpMock.expectOne(`${BASE_URL}/repeat-day`);
         expect(save.request.method).toBe('POST');
         expect(save.request.headers.get('Idempotency-Key')).toBe('day-key');
         expect(save.request.body).toEqual(batch);
-        const receipt = { count: 1, undoToken: 'receipt', undoUntilUtc: '2026-03-04T08:00:30Z' };
-        save.flush(receipt);
-        expect(await pending).toEqual(receipt);
+        save.flush(receipt, { headers: { Date: 'Wed, 04 Mar 2026 08:00:00 GMT' } });
+        const safeDurationMs = 29_000;
+        expect(await pending).toEqual({ count: 1, undoToken: 'receipt', undoDeadlineMs: start + safeDurationMs });
         const undo = firstValueFrom(service.undoRepeatedDay(receipt.undoToken));
         const remove = httpMock.expectOne(`${BASE_URL}/repeat-day/undo`);
         expect(remove.request.method).toBe('POST');
@@ -709,6 +713,26 @@ describe('MealService repeat and overview transport', () => {
         remove.flush({ count: 1 });
         expect(await undo).toBe(1);
     });
+    it('uses the delivery date on replay, never renewing an old undo token when its age is unknown or expired', async () => {
+        const request = service.repeatDay(batch, 'day-key');
+        const replayAsync = async (date?: string): Promise<number> => {
+            const pending = firstValueFrom(request);
+            const post = httpMock.expectOne(`${BASE_URL}/repeat-day`);
+            expect(post.request.headers.get('Idempotency-Key')).toBe('day-key');
+            post.flush(receipt, { headers: date === undefined ? {} : { Date: date } });
+            const result = await pending;
+            return result.undoDeadlineMs;
+        };
+        const start = 10_000,
+            remaining = 4_000;
+        vi.spyOn(TestBed.inject(BrowserPerformanceService), 'now').mockReturnValueOnce(start);
+        expect(await replayAsync('Wed, 04 Mar 2026 08:00:25 GMT')).toBe(start + remaining);
+        expect(await replayAsync('Wed, 04 Mar 2026 08:00:31 GMT')).toBe(0);
+        expect(await replayAsync()).toBe(0);
+    });
+});
+
+describe('MealService repeat and overview transport', () => {
     it.each(['Dinner', undefined])('repeats at the supplied instant with type %s and maps the result', async type => {
         const date = '2026-01-01T21:00:00.000Z';
         const pending = firstValueFrom(service.repeat(entityId<'meal'>('original'), utcInstant(date), type));

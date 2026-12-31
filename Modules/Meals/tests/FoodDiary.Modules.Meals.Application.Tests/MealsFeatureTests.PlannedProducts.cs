@@ -28,6 +28,31 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Meals.Application.Tests;
 
 public partial class MealsFeatureTests {
+    [Theory]
+    [InlineData("https://example.com/diary.jpg", 0, 0)]
+    [InlineData(null, 3, 0)]
+    [InlineData(null, 0, 4)]
+    public async Task PlannedProduct_OnlyOffersRemovalWhenTheDiaryHasNoExtraDetailsAsync(string? photo, int preMeal, int postMeal) {
+        var fixture = new PlannedProductFixture();
+        PlannedProductEntry entry = ResultAssert.Success(await fixture.Create.Handle(fixture.Command, CancellationToken.None));
+        Assert.True(entry.CanRemoveFromPlan);
+        Meal meal = Assert.IsType<Meal>(fixture.Saved);
+        meal.UpdateImage(photo);
+        meal.UpdateSatietyLevels(preMeal, postMeal);
+
+        var edited = PlannedProductEntry.FromMeal(meal);
+        Assert.False(edited.CanRemoveFromPlan);
+        fixture.Repository.GetByIdAsync(meal.Id, fixture.User.Id, includeItems: true, asTracking: true, CancellationToken.None).Returns(meal);
+        var delete = new DeleteMealCommandHandler(fixture.Repository, fixture.Repository, CreateCurrentUserAccessService(fixture.User));
+        var command = new DeleteMealCommand(fixture.User.Id.Value, meal.Id.Value) { ExpectedPlanEntryRevision = edited.Revision };
+        Assert.Equal(MealErrors.Changed(), (await delete.Handle(command, CancellationToken.None)).Error);
+        await fixture.Repository.DidNotReceive().DeleteAsync(Arg.Any<Meal>(), Arg.Any<CancellationToken>());
+
+        meal.UpdateImage(clearImageUrl: true);
+        meal.UpdateSatietyLevels(0, 0);
+        Assert.True(PlannedProductEntry.FromMeal(meal).CanRemoveFromPlan);
+    }
+
     [Fact]
     public async Task PlannedProduct_UsesLocalDateAndPreservesRecordedUnitsAndNutrientsOnEditAsync() {
         var fixture = new PlannedProductFixture();
@@ -144,7 +169,8 @@ public partial class MealsFeatureTests {
         fixture.Product = fixture.Product with { BaseUnit = MeasurementUnit.Pcs, BaseAmount = 1, MeasurementRevision = 4 };
         ResultAssert.Success(await handler.Handle(edit, CancellationToken.None));
         Assert.Same(original, Assert.Single(meal.Items));
-        Assert.Equal(entry with { Amount = 125, Revision = meal.GetEditRevision() }, PlannedProductEntry.FromMeal(meal));
+        Assert.Equal(4, meal.PostMealSatietyLevel);
+        Assert.Equal(entry with { Amount = 125, Revision = meal.GetEditRevision(), CanRemoveFromPlan = false }, PlannedProductEntry.FromMeal(meal));
         Assert.Equal(100, meal.TotalCalories);
 
         fixture.Product = fixture.Product with { Id = ProductId.New() };

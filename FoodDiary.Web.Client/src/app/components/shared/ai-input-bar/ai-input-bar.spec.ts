@@ -783,6 +783,36 @@ describe('AiInputBarComponent history access', () => {
     });
 });
 
+describe('AiInputBarComponent diary time', () => {
+    it('captures the diary clock once per new recognition and keeps it on retry', async () => {
+        const { component, fixture, dialogService } = await setupAiInputBarAsync('create');
+        const original = new Date('2026-12-22T10:00:00Z');
+        const clock = vi.fn(() => ({ zone: 'Europe/Moscow', original }));
+        fixture.componentRef.setInput('captureMealClock', clock);
+        fixture.detectChanges();
+        expect(clock).not.toHaveBeenCalled();
+        component['voiceText'].set('eggs');
+        await component['submitTextAsync']();
+        expect(component['textClock']()?.original).toBe(original);
+        await component['onTextReanalyzeAsync']();
+        expect(clock).toHaveBeenCalledOnce();
+        component['dismissTextResult']();
+        component['voiceText'].set('oats');
+        await component['submitTextAsync']('Voice');
+        expect(clock).toHaveBeenCalledTimes(2);
+        component['dismissTextResult']();
+        component['onPhotoPreparationStarted']('blob:local-preview');
+        const recognitionCount = 3;
+        expect(clock).toHaveBeenCalledTimes(recognitionCount);
+        expect(dialogService.open).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({
+                data: expect.objectContaining({ initialMealInstant: original, initialMealTimeZone: 'Europe/Moscow' }) as unknown,
+            }),
+        );
+    });
+});
+
 describe('AiInputBarComponent text recognition', () => {
     it('provides an accessible name for the text input', async () => {
         const { fixture } = await setupAiInputBarAsync();

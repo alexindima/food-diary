@@ -1,11 +1,12 @@
-import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, type HttpResponse, HttpStatusCode } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { replayableCreate } from 'fd-api/replayable-create';
-import { catchError, map, type Observable, of, throwError } from 'rxjs';
+import { catchError, defer, map, type Observable, of, throwError } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { favoriteMealFromSdk } from '../../../shared/api/sdk/favorite-sdk.mapper';
 import { type GetMealsRequestParams, MealsSdk } from '../../../shared/api/sdk/generated/api/meals.service';
+import type { RepeatedMealDayHttpResponse } from '../../../shared/api/sdk/generated/model/repeated-meal-day-http-response';
 import { mealFromSdk, mealRequestToSdk } from '../../../shared/api/sdk/meal-sdk.mapper';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import { sdkQueryString } from '../../../shared/api/sdk/sdk-query';
@@ -15,12 +16,28 @@ import type { Meal, MealFilters, MealManageDto, MealOverview, MealOverviewFilter
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { MealId } from '../../../shared/models/semantics/entity-id';
+import { BrowserPerformanceService } from '../../../shared/platform/browser-performance.service';
 import type { MealRepeatDayReceipt, MealRepeatDayRequest } from '../lib/repeat-day/meal-repeat-day.types';
 import { MEAL_API_DEFAULT_FAVORITE_LIMIT } from './meal-api.config';
+
+const HTTP_DATE_PRECISION_MS = 1_000;
+
+function repeatReceipt(response: HttpResponse<RepeatedMealDayHttpResponse>, start: number): MealRepeatDayReceipt {
+    if (response.body === null) {
+        throw new Error('Missing day repeat receipt');
+    }
+    const { count, undoToken, undoUntilUtc } = requireSdkFields(response.body, ['count', 'undoToken', 'undoUntilUtc']);
+    // Replays return the original expiry but a fresh HTTP Date. Using the start of this attempt
+    // accounts for time in transit. Without a server clock a replay cannot safely offer undo.
+    const server = Date.parse(response.headers.get('Date') ?? '');
+    const left = Date.parse(undoUntilUtc) - server - HTTP_DATE_PRECISION_MS;
+    return { count, undoToken, undoDeadlineMs: Number.isFinite(left) && left > 0 ? start + left : 0 };
+}
 
 @Service()
 export class MealService {
     private readonly http = inject(HttpClient);
+    private readonly clock = inject(BrowserPerformanceService);
 
     protected readonly baseUrl = environment.apiUrls.meals;
     private readonly sdk = createSdkConnection(MealsSdk, this.baseUrl, this.http);
@@ -138,13 +155,14 @@ export class MealService {
     public repeatDay(request: MealRepeatDayRequest, key: string): Observable<MealRepeatDayReceipt> {
         return replayableCreate(
             idempotencyKey =>
-                this.sdk.client.postMealsRepeatDay({
-                    version: this.sdk.version,
-                    idempotencyKey,
-                    repeatMealDayHttpRequest: request,
+                defer(() => {
+                    const start = this.clock.now();
+                    return this.sdk.client
+                        .postMealsRepeatDay({ version: this.sdk.version, idempotencyKey, repeatMealDayHttpRequest: request }, 'response')
+                        .pipe(map(response => repeatReceipt(response, start)));
                 }),
             key,
-        ).pipe(map(response => requireSdkFields(response, ['count', 'undoToken', 'undoUntilUtc'])));
+        );
     }
 
     public undoRepeatedDay(undoToken: string): Observable<number> {

@@ -19,8 +19,14 @@ using FoodDiary.Domain.Primitives;
 
 namespace FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 
-public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadService products, IMealSourceSnapshotQuery sourceSnapshots, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IMealRepository {
+public sealed class MealRepository(
+    DbSet<Meal> records,
+    IProductSnapshotReadService products,
+    IMealSourceSnapshotQuery sourceSnapshots,
+    Func<CancellationToken, Task>? synchronizeTransactionAsync = null,
+    TimeProvider? timeProvider = null) : IMealRepository {
     internal const int MaximumDiaryChildren = 10_000;
+    private readonly TimeProvider _clock = timeProvider ?? TimeProvider.System;
 
     public async Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
         UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone,
@@ -275,13 +281,25 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
         int skip = (PaginationPolicy.NormalizePage(page) - 1) * pageSize;
         int total;
+        List<DateOnly>? dates = null;
         if (groupByDayZone is not null) {
+            DateOnly today = LocalCalendar.DateAt(_clock.GetUtcNow().UtcDateTime, groupByDayZone);
             IQueryable<DateOnly> days = query.Select(LocalDate(groupByDayZone));
-            total = await days.Distinct().CountAsync(cancellationToken);
-            List<DateOnly> dates = await days.Distinct().OrderByDescending(day => day)
-                .Skip(skip).Take(pageSize).ToListAsync(cancellationToken);
-            if (dates.Count == 0) {
+            var counts = await days.Distinct().GroupBy(_ => 1)
+                .Select(group => new { Total = group.Count(), Upcoming = group.Count(day => day > today) })
+                .SingleOrDefaultAsync(cancellationToken);
+            total = counts?.Total ?? 0;
+            if (counts is null || skip >= total) {
                 return new MealDiaryPage([], total);
+            }
+            // Only a page straddling today needs to fetch dates from both sections.
+            dates = skip < counts.Upcoming
+                ? await days.Where(day => day > today).Distinct().OrderBy(day => day)
+                    .Skip(skip).Take(pageSize).ToListAsync(cancellationToken)
+                : [];
+            if (dates.Count < pageSize && counts.Upcoming < total) {
+                dates.AddRange(await days.Where(day => day <= today).Distinct().OrderByDescending(day => day)
+                    .Skip(Math.Max(0, skip - counts.Upcoming)).Take(pageSize - dates.Count).ToListAsync(cancellationToken));
             }
             query = OnDates(query, dates, groupByDayZone);
             skip = 0;
@@ -305,6 +323,11 @@ public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadServ
                 .Where(meal => meal.UserId == userId && Enumerable.Contains(ids, meal.Id)))
             .OrderByDescending(meal => meal.Date).ThenByDescending(meal => meal.CreatedOnUtc)
             .ThenByDescending(meal => meal.Id).ToListAsync(cancellationToken);
+        if (dates is { Count: > 1 } && groupByDayZone is not null) {
+            // Restore the selected day order while preserving the deterministic order within each day.
+            ILookup<DateOnly, Meal> byDay = meals.ToLookup(meal => LocalCalendar.DateAt(meal.Date, groupByDayZone));
+            meals = [.. dates.SelectMany(day => byDay[day])];
+        }
         return new MealDiaryPage(await ToMealProjectionReadModelsAsync(meals, cancellationToken), total);
     }
 

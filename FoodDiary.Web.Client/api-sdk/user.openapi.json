@@ -6504,6 +6504,9 @@
                         "nullable": true,
                         "type": "number"
                     },
+                    "canRemoveFromPlan": {
+                        "type": "boolean"
+                    },
                     "carbsPerServing": {
                         "format": "double",
                         "nullable": true,
@@ -6560,6 +6563,9 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "canRemoveFromPlan": {
+                        "type": "boolean"
                     },
                     "carbsPerBase": {
                         "format": "double",

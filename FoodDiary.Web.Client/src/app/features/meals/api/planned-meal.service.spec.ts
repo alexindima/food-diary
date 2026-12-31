@@ -14,6 +14,7 @@ import { PlannedMealService } from './planned-meal.service';
 const url = `${environment.apiUrls.meals}/planned`;
 const entry: PlannedMealEntry = {
     mealId: entityId<'meal'>('meal'),
+    canRemoveFromPlan: true,
     planMealId: entityId<'meal-plan-meal'>('plan-row'),
     recipeId: entityId<'recipe'>('recipe'),
     date: calendarDate('2028-02-29'),
@@ -28,6 +29,7 @@ const productEntry = {
     planProductId: entityId<'meal-plan-product'>('planned-milk'),
     productId: entityId<'product'>('milk'),
     mealId: entityId<'meal'>('diary-milk'),
+    canRemoveFromPlan: true,
     date: calendarDate('2028-02-29'),
     amount: 125.5,
     unit: MeasurementUnit.ML,
@@ -52,6 +54,15 @@ afterEach(() => {
 });
 
 describe('PlannedMealService recipes', () => {
+    it('only offers removal for explicit permission on recorded recipes and products', async () => {
+        const recipes = firstValueFrom(service.list(entry.date));
+        const products = firstValueFrom(service.listProducts(entry.date));
+        http.expectOne(req => req.url === url).flush([{ ...entry, canRemoveFromPlan: false }]);
+        http.expectOne(req => req.url === `${url}/products`).flush([{ ...productEntry, canRemoveFromPlan: undefined }]);
+        await expect(recipes).resolves.toEqual([{ ...entry, canRemoveFromPlan: false }]);
+        await expect(products).resolves.toEqual([{ ...productEntry, canRemoveFromPlan: false }]);
+    });
+
     it('queries an inclusive range without converting date labels into instants', async () => {
         const pending = firstValueFrom(service.list(entry.date, calendarDate('2028-03-05')));
         const request = http.expectOne(req => req.url === url && req.method === 'GET');

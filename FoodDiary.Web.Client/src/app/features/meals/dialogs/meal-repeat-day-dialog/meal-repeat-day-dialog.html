@@ -37,6 +37,12 @@
                 <fd-skeleton variant="rect" />
             </div>
         } @else if (day.rows().length > 0) {
+            @if (day.showFilterHint()) {
+                <div class="filter-hint fd-row fd-gap-xs fd-ui-body-sm">
+                    <fd-ui-icon name="info_outline" size="sm" />
+                    <span>{{ 'MEAL_LIST.REPEAT_DAY.FILTER_HINT' | translate }}</span>
+                </div>
+            }
             <fd-meal-repeat-day-choices />
             <fd-meal-repeat-day-totals [summary]="day.summary()" />
         } @else if (!day.errorKey()) {

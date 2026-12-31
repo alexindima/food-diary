@@ -16,16 +16,19 @@
                 <p>{{ 'MEAL_PLANS.UI.CONFIRM' | translate }}</p>
             } @else {
                 <ng-content />
-                @if (entry()) {
-                    <div>
+                @if (entry(); as logged) {
+                    <div class="fd-ui-body-sm">
+                        {{ logged.canRemoveFromPlan ? '' : ('MEAL_PLANS.UI.REMOVE_IN_DIARY' | translate) }}
                         <fd-ui-button
-                            variant="danger"
                             size="sm"
                             fill="text"
+                            [variant]="logged.canRemoveFromPlan ? 'danger' : 'primary'"
                             [disabled]="busy()"
                             [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                            (click)="confirming.set(true)"
-                            >{{ 'MEAL_PLANS.UI.REMOVE' | translate }}</fd-ui-button
+                            (click)="logged.canRemoveFromPlan ? confirming.set(true) : ref.close({ openDiary: logged.date })"
+                            >{{
+                                (logged.canRemoveFromPlan ? 'MEAL_PLANS.UI.REMOVE' : 'MEAL_PLANS.UI.OPEN_DIARY') | translate
+                            }}</fd-ui-button
                         >
                     </div>
                 }

@@ -1263,6 +1263,12 @@ async function expectDiaryModesAsync(page: Page): Promise<void> {
     await expect(modes.getByRole('radio', { name: 'History', exact: true })).toBeInViewport();
 }
 
+// The client clock is one minute ahead. Undo should still be available.
+const repeatDayResponse = {
+    headers: { Date: 'Thu, 07 May 2026 21:59:00 GMT', 'Access-Control-Expose-Headers': 'Date' },
+    json: { count: 1, undoToken: 'one-batch', undoUntilUtc: '2026-05-07T21:59:30Z' },
+};
+
 test.describe('diary batch repeat', () => {
     test.use({ timezoneId: 'UTC' });
     for (const viewport of [
@@ -1311,7 +1317,7 @@ test.describe('diary batch repeat', () => {
                     targetMeals: [{ mealId: fixtureUuid(`${target}Dinner`) }],
                 });
                 copied = true;
-                await route.fulfill({ json: { count: 1, undoToken: 'one-batch', undoUntilUtc: '2026-05-07T22:00:30Z' } });
+                await route.fulfill(repeatDayResponse);
             });
             await page.route('**/api/v1/meals/repeat-day/undo', async route => {
                 expect(route.request().postDataJSON()).toEqual({ undoToken: 'one-batch' });
@@ -6093,9 +6099,9 @@ for (const editor of ['recipe', 'meal'] as const) {
         );
         await page.goto(`${path}/edit`);
         if (!isRecipe) {
-            await page.getByText('Photo and comment (optional)', { exact: true }).click();
+            await page.getByText('Photo, note and fullness', { exact: true }).click();
         }
-        const field = page.getByRole('textbox', { name: isRecipe ? 'Name' : 'Comment', exact: true });
+        const field = page.getByRole('textbox', { name: isRecipe ? 'Name' : 'Note', exact: true });
         const draft = isRecipe ? 'Berry oats' : 'After training';
         await field.fill(draft);
         await page
@@ -6130,18 +6136,19 @@ test.describe('meal editing regression', () => {
             const state = await mockEditableMealAsync(page);
             await page.goto('/meals/e09f5f5f-a5d9-5af4-8045-2946ea17eb0d/edit');
             await editMealAmountAsync(page, '175.5');
-            await expect(page.getByRole('textbox', { name: 'Calories, kcal', exact: true })).toHaveValue('175.5');
-            await page.getByText('Photo and comment (optional)', { exact: true }).click();
-            await page.getByRole('textbox', { name: 'Comment', exact: true }).fill('Lunch after training');
-            const save = page.locator('fd-meal-nutrition-sidebar').getByRole('button', { name: 'Save', exact: true });
+            await expect(page.getByRole('button', { name: 'Edit manual item' })).toContainText('175.5 kcal');
+            await page.getByText('Photo, note and fullness', { exact: true }).click();
+            const note = page.getByRole('textbox', { name: 'Note', exact: true });
+            await note.fill('Lunch after training');
+            const save = page.getByRole('button', { name: 'Save', exact: true });
             await save.click();
             await expect(page.getByText('Temporary meal save failure', { exact: true })).toBeVisible();
             await expect(page).toHaveURL(/\/meals\/e09f5f5f-a5d9-5af4-8045-2946ea17eb0d\/edit$/);
-            await expect(page.getByRole('textbox', { name: 'Comment', exact: true })).toHaveValue('Lunch after training');
+            await expect(note).toHaveValue('Lunch after training');
             await save.click();
             await expect.poll(() => state.writes.length).toBe(2);
             await expect(save).toBeDisabled();
-            await expect(page.locator('fd-page-header').getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+            await expect(page.locator('fd-page-header')).toHaveAttribute('inert', '');
             state.releaseSave();
             await expect(page).toHaveURL(/\/meals$/);
             expect(state.writes).toHaveLength(2);
@@ -6153,8 +6160,7 @@ test.describe('meal editing regression', () => {
                 items: [{ productId: fixtureUuid('editable-product'), amount: 175.5, origin: 'Manual' }],
             });
             await page.goto('/meals/e09f5f5f-a5d9-5af4-8045-2946ea17eb0d/edit');
-            await page.getByText('Photo and comment (optional)', { exact: true }).click();
-            await expect(page.getByRole('textbox', { name: 'Comment', exact: true })).toHaveValue('Lunch after training');
+            await expect(note).toHaveValue('Lunch after training');
             await page.getByRole('button', { name: /Edit manual item/ }).click();
             await expect(page.getByRole('dialog').getByRole('spinbutton', { name: 'Amount' })).toHaveValue('175.5');
             await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click();

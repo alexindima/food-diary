@@ -25,7 +25,7 @@
 <fd-ui-select
     #periodPicker
     floatLabel="always"
-    [placeholder]="'MEAL_LIST.RANGE' | translate"
+    [placeholder]="rangeLabel()"
     [options]="periods()"
     [ariaLabel]="'MEAL_LIST.PERIOD' | translate"
     [value]="selectedPeriod()"

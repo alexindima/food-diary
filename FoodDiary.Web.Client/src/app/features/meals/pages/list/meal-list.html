@@ -59,8 +59,7 @@
                             data-tour-id="meal-list-create"
                             mode="create"
                             historyLabelKey="MEAL_LIST.RECENT"
-                            [initialMealInstant]="selectedInstant()"
-                            [initialMealTimeZone]="zone()"
+                            [captureMealClock]="captureMealClock"
                             [isProcessing]="isAiMealSaving()"
                             [clearToken]="aiMealClearToken()"
                             (mealCreateRequested)="onAiMealCreateRequested($event)"
@@ -92,6 +91,7 @@
             <fd-meal-list-content
                 data-tour-id="meal-list-results"
                 [dateRange]="searchModel().dateRange"
+                [currentYear]="currentYear()"
                 [history]="isHistory()"
                 [entries]="entries()"
                 [descending]="descending()"

@@ -8,6 +8,7 @@ import { SkeletonCardComponent } from '../../../../../../components/shared/skele
 import { injectCurrentLanguage } from '../../../../../../shared/i18n/inject-current-language';
 import { resolveAppLocale } from '../../../../../../shared/lib/locale.constants';
 import type { Meal } from '../../../../../../shared/models/meal.data';
+import { diaryOpenPeriod } from '../../../../lib/list/diary-calendar';
 import type { MealDateGroupView } from '../../meal-list-lib/meal-list.types';
 import { MealListHistoryDayComponent } from './meal-list-history-day';
 
@@ -32,6 +33,7 @@ export class MealListHistoryComponent {
     private readonly language = injectCurrentLanguage();
     public readonly groups = input.required<readonly MealDateGroupView[]>();
     public readonly dateRange = input<FdUiDateRangeValue | null>(null);
+    public readonly currentYear = input<number>();
     public readonly timeZoneId = input<string>();
     public readonly isLoading = input.required<boolean>();
     public readonly emptyState = input.required<MealListEmptyState | null>();
@@ -53,6 +55,7 @@ export class MealListHistoryComponent {
     public readonly mealRepeated = output<Meal>();
     public readonly mealOpened = output<Meal>();
     public readonly mealFavoriteToggle = output<Meal>();
+    protected readonly openPeriod = computed(() => diaryOpenPeriod(this.dateRange(), this.language(), this.currentYear(), 'long'));
     protected readonly period = computed(() => {
         const range = this.dateRange();
         if (range === null || range.start === null || range.end === null || !(range.start <= range.end)) {
@@ -62,7 +65,7 @@ export class MealListHistoryComponent {
         return new Intl.DateTimeFormat(resolveAppLocale(this.language()), {
             day: 'numeric',
             month: 'long',
-            year: start.getFullYear() === end.getFullYear() ? undefined : 'numeric',
+            year: start.getFullYear() === this.currentYear() && end.getFullYear() === this.currentYear() ? undefined : 'numeric',
         }).formatRange(start, end);
     });
 

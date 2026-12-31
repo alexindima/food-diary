@@ -92,6 +92,12 @@ public sealed class Meal : AggregateRoot<MealId> {
         SourcePlanDate = day;
     }
 
+    // The plan only displays a single food and its quantity. Diary-only details must be removed in the diary.
+    public bool CanRemoveFromPlan() =>
+        SourcePlanMealId.HasValue && _items.Count == 1 && _aiSessions.Count == 0 &&
+        IsNutritionAutoCalculated && Comment is null && ImageUrl is null && !ImageAssetId.HasValue &&
+        PreMealSatietyLevel == 0 && PostMealSatietyLevel == 0;
+
     public void UpdatePlannedProductQuantity(ProductUnitQuantity amount) {
         if (SourcePlanMealId is null || _items.Count != 1 || !_items[0].IsProduct) {
             throw new InvalidOperationException("Only a linked product can be corrected from the plan.");

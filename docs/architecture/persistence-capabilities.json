@@ -2035,7 +2035,7 @@
         "tracked:Meal"
       ],
       "reason": "Compose the owner context and narrow repositories; synchronize owner queries with the live IModuleTransactionCoordinator transaction, including after intermediate recognition flush.",
-      "technicalSourceSha256": "a2bfbe8f787c39f90baf81adbf8b062d7132e127c337f778d1e6a23f7593993c"
+      "technicalSourceSha256": "bf6d1b0a48c2cf6271c2c58220cbef4acda8dc9c567985b5f94e8d83f5e10485"
     },
     "FoodDiary.ReadModel.Composition/Notifications/PersonalReminderReader.cs": {
       "module": "Notifications",

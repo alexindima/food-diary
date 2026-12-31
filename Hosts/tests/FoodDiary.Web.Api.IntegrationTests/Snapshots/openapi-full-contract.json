@@ -41091,6 +41091,12 @@
           "Nullable": true
         },
         {
+          "Name": "canRemoveFromPlan",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "carbsPerServing",
           "Required": false,
           "Type": "number",
@@ -41177,6 +41183,12 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "canRemoveFromPlan",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
         },
         {
           "Name": "carbsPerBase",

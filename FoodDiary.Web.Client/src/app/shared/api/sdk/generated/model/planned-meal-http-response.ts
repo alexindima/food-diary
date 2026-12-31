@@ -10,6 +10,7 @@
 
 export interface PlannedMealHttpResponse {
     caloriesPerServing?: number | null;
+    canRemoveFromPlan?: boolean;
     carbsPerServing?: number | null;
     date?: string;
     fatsPerServing?: number | null;

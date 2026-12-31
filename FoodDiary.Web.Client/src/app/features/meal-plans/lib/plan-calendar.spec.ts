@@ -48,6 +48,7 @@ describe('Products in a personal week', () => {
         planProductId: entityId<'meal-plan-product'>('planned-milk'),
         productId: entityId<'product'>('milk'),
         mealId: entityId<'meal'>('diary-milk'),
+        canRemoveFromPlan: true,
         date: calendarDate('2028-02-29'),
         amount: 125.5,
         unit: MeasurementUnit.ML,
@@ -124,10 +125,13 @@ describe('Meal plan calendar', () => {
         expect(servingLabel(servings, 'ru-RU')).toBe('MEAL_PLANS.UI.SERVINGS_FEW');
         expect(servingLabel(2, 'en')).toBe('MEAL_PLANS.UI.SERVINGS_MANY');
     });
+});
 
+describe('Meal plan diary calendar', () => {
     it('maps the correct occurrence by date and plan row without filling missing days or modifying planned amounts', () => {
         const entry = {
             mealId: entityId<'meal'>('diary'),
+            canRemoveFromPlan: true,
             planMealId: meal.id,
             recipeId: meal.recipeId,
             date: calendarDate(leapDay),
@@ -166,6 +170,7 @@ describe('Meal plan calendar', () => {
             const days = menuDays(plan, leapDay, 'en', [
                 {
                     mealId: entityId<'meal'>('diary'),
+                    canRemoveFromPlan: true,
                     planMealId: meal.id,
                     recipeId: meal.recipeId,
                     date: calendarDate(leapDay),

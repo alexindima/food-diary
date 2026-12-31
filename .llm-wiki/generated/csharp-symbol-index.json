@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5828,
-    "symbols": 5816,
+    "sourceFiles": 5829,
+    "symbols": 5817,
     "interfaceImplementationLinks": 270,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2934,
+      "class": 2935,
       "enum": 90,
       "interface": 533,
       "record": 2084,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2617,
+      "Other": 2618,
       "Query": 363,
       "QueryHandler": 271,
       "ReadModelRepository": 33,
@@ -25297,7 +25297,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Commands/RepeatMealDay/MealComposition.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "RepeatMealDayCommand",
@@ -25731,7 +25731,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Services/MealManualItemAppender.cs",
-      "line": 16
+      "line": 15
     },
     {
       "name": "MealNutritionApplier",
@@ -25781,6 +25781,13 @@
       "role": "Other",
       "path": "Modules/Meals/Application/Services/PlannedMealTime.cs",
       "line": 5
+    },
+    {
+      "name": "RecordedRecipeServing",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Services/RecordedRecipeServing.cs",
+      "line": 6
     },
     {
       "name": "SatietyLevelValidator",

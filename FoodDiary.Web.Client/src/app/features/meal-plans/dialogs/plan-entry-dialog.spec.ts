@@ -18,6 +18,7 @@ import { PlanEntryDialogComponent, type PlanEntryDialogData } from './plan-entry
 
 const saved: MealPlanDiaryEntry = {
     mealId: entityId<'meal'>('logged'),
+    canRemoveFromPlan: true,
     planMealId: entityId<'meal-plan-meal'>('planned'),
     recipeId: entityId<'recipe'>('recipe'),
     date: calendarDate('2028-02-29'),
@@ -30,6 +31,7 @@ const saved: MealPlanDiaryEntry = {
 };
 
 type EntryHarness = {
+    host: HTMLElement;
     descriptionAsync: () => Promise<string>;
     submit: () => void;
     nutrition: () => string[];
@@ -97,6 +99,7 @@ function openDialog(entry: MealPlanDiaryEntry | null, date: string = saved.date,
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     return {
+        host,
         save,
         remove,
         close,
@@ -126,6 +129,17 @@ function openDialog(entry: MealPlanDiaryEntry | null, date: string = saved.date,
 }
 
 describe('PlanEntryDialogComponent', () => {
+    it('offers a link to the saved day instead of removing a recipe with diary-only details', () => {
+        const dialog = openDialog({ ...saved, canRemoveFromPlan: false });
+        expect(dialog.host.textContent).toContain('MEAL_PLANS.UI.REMOVE_IN_DIARY');
+        const buttons = Array.from(dialog.host.querySelectorAll('button'), button => button.textContent.trim());
+        expect(buttons).not.toContain('MEAL_PLANS.UI.REMOVE');
+        dialog.click('OPEN_DIARY');
+        expect(dialog.close).toHaveBeenCalledExactlyOnceWith({ openDiary: saved.date });
+        expect(dialog.remove).not.toHaveBeenCalled();
+        expect(dialog.save).not.toHaveBeenCalled();
+    });
+
     it('preserves calories for a legacy zero portion and omits ingredients if lookup fails', async () => {
         const dialog = openDialog(null, saved.date, 0, true);
         await expect(dialog.descriptionAsync()).resolves.toBe('');
@@ -166,7 +180,9 @@ describe('PlanEntryDialogComponent', () => {
         dialog.decrease();
         expect(dialog.nutrition()).toEqual(['600 GENERAL.UNITS.KCAL']);
     });
+});
 
+describe('PlanEntryDialogComponent conflicts', () => {
     it.each([
         { action: 'SAVE', entry: saved, code: 'Meal.Changed', message: 'ENTRY_CONFLICT', result: 'reloadDiary' },
         { action: 'ADD', entry: null, code: 'Meal.Changed', message: 'ADD_CONFLICT', result: 'reloadPlan' },

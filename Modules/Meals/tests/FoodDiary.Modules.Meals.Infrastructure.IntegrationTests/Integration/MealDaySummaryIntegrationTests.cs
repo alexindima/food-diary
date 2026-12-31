@@ -24,6 +24,53 @@ namespace FoodDiary.Modules.Meals.Infrastructure.IntegrationTests.Integration;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    private sealed class FixedClock(DateTimeOffset utcNow) : TimeProvider {
+        public override DateTimeOffset GetUtcNow() => utcNow;
+    }
+
+    [RequiresDockerFact]
+    public async Task DiaryPage_OrdersNearestFutureDaysBeforeHistory_AcrossPageBoundariesInProfileZone() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        foreach ((string zoneId, DateTimeOffset now, DateOnly today) in new (string, DateTimeOffset, DateOnly)[] {
+            ("Asia/Kathmandu", new(2026, 12, 31, 18, 15, 0, TimeSpan.Zero), new(2027, 1, 1)),
+            ("America/New_York", new(2026, 11, 1, 3, 59, 59, TimeSpan.Zero), new(2026, 10, 31)),
+        }) {
+            var user = User.Create($"diary-order-{Guid.NewGuid():N}@example.com", "hash");
+            var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+            DateTime Start(int day) => LocalCalendar.StartOfDayUtc(today.AddDays(day), zone);
+            Meal[] future = [.. Enumerable.Range(1, 12).Select(day => CreateMeal(user, Start(day), 100))];
+            Meal lateTomorrow = CreateMeal(user, Start(2).AddSeconds(-1), 200);
+            Meal current = CreateMeal(user, Start(0), 300);
+            Meal past = CreateMeal(user, Start(-1), 400);
+            Meal older = CreateMeal(user, Start(-2), 500);
+            context.AddRange(user, current, past, older, lateTomorrow);
+            context.AddRange(future);
+            await context.SaveChangesAsync();
+            context.ChangeTracker.Clear();
+
+            var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products),
+                new MealSourceSnapshotQuery(context), timeProvider: new FixedClock(now));
+            async Task<MealDiaryPage> ReadAsync(int page, TimeZoneInfo? calendar) =>
+                Assert.IsType<MealDiaryPage>(await repository.GetDiaryPageAsync(user.Id, page, 10,
+                    new MealQueryFilters(DateFrom: null, DateTo: null), search: null, calendar, CancellationToken.None));
+
+            MealDiaryPage first = await ReadAsync(1, zone);
+            MealDiaryPage second = await ReadAsync(2, zone);
+            Assert.Equal(15, first.TotalItems);
+            Assert.Equal(first.TotalItems, second.TotalItems);
+            Assert.Equal([lateTomorrow.Id.Value, .. future.Take(10).Select(meal => meal.Id.Value)],
+                first.Items.Select(meal => meal.Id));
+            Assert.Equal([future[10].Id.Value, future[11].Id.Value, current.Id.Value, past.Id.Value, older.Id.Value],
+                second.Items.Select(meal => meal.Id));
+            Assert.Empty((await ReadAsync(3, zone)).Items);
+
+            MealDiaryPage ungrouped = await ReadAsync(1, calendar: null);
+            Assert.Equal(16, ungrouped.TotalItems);
+            Assert.Equal(future[^1].Id.Value, ungrouped.Items[0].Id);
+            Assert.Empty(context.ChangeTracker.Entries());
+        }
+    }
+
     [RequiresDockerFact]
     public async Task DiaryPage_PagesWholeMatchingLocalDates_IncludingFallBackAndFixedOffset() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
@@ -45,7 +92,8 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 
-        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products),
+            new MealSourceSnapshotQuery(context), timeProvider: new FixedClock(new DateTimeOffset(end.AddDays(3))));
         async Task<MealDiaryPage> PageAsync(int page, TimeZoneInfo? calendar) =>
             Assert.IsType<MealDiaryPage>(await repository.GetDiaryPageAsync(user.Id, page, 1, new MealQueryFilters(DateFrom: null, DateTo: null), " LUNCH ", calendar, CancellationToken.None));
         MealDiaryPage day = await PageAsync(2, zone);

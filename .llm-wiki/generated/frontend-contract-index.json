@@ -14567,6 +14567,11 @@
           "required": false
         },
         {
+          "name": "currentYear",
+          "type": "number",
+          "required": false
+        },
+        {
           "name": "timeZoneId",
           "type": "string",
           "required": false
@@ -14859,6 +14864,11 @@
         {
           "name": "dateRange",
           "type": "FdUiDateRangeValue | null",
+          "required": false
+        },
+        {
+          "name": "currentYear",
+          "type": "number",
           "required": false
         },
         {
@@ -21443,13 +21453,8 @@
           "required": false
         },
         {
-          "name": "initialMealInstant",
-          "type": "Date | null",
-          "required": false
-        },
-        {
-          "name": "initialMealTimeZone",
-          "type": "string",
+          "name": "captureMealClock",
+          "type": "() => AiMealClock",
           "required": false
         },
         {
@@ -21525,13 +21530,8 @@
           "required": false
         },
         {
-          "name": "initialMealInstant",
-          "type": "Date | null",
-          "required": false
-        },
-        {
-          "name": "initialMealTimeZone",
-          "type": "string",
+          "name": "captureMealClock",
+          "type": "() => AiMealClock",
           "required": false
         },
         {
@@ -29213,7 +29213,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 29,
+      "line": 46,
       "publicMethod": "query",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29225,7 +29225,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/overview",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 41,
+      "line": 58,
       "publicMethod": "queryOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29237,7 +29237,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 72,
+      "line": 89,
       "publicMethod": "getById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29249,7 +29249,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 81,
+      "line": 98,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29261,7 +29261,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 97,
+      "line": 114,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29273,7 +29273,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 109,
+      "line": 126,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29285,7 +29285,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}/repeat",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 121,
+      "line": 138,
       "publicMethod": "repeat",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29297,7 +29297,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/repeat-day",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 141,
+      "line": 160,
       "publicMethod": "repeatDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29309,7 +29309,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/repeat-day/undo",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 151,
+      "line": 169,
       "publicMethod": "undoRepeatedDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -29321,7 +29321,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 62,
+      "line": 64,
       "publicMethod": "list",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -29333,7 +29333,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 66,
+      "line": 68,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -29345,7 +29345,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 72,
+      "line": 74,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -29357,7 +29357,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned/products",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 83,
+      "line": 85,
       "publicMethod": "listProducts",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -29369,7 +29369,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned/products",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 89,
+      "line": 91,
       "publicMethod": "createProduct",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -29381,7 +29381,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned/products/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 95,
+      "line": 97,
       "publicMethod": "updateProduct",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -29393,7 +29393,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/planned/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/planned-meal.service.ts",
-      "line": 106,
+      "line": 108,
       "publicMethod": "remove",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -34730,7 +34730,7 @@
         "GENERAL.UNITS.KCAL",
         "MEAL_PLANS.UI.CANCEL",
         "MEAL_PLANS.UI.CONFIRM",
-        "MEAL_PLANS.UI.REMOVE"
+        "MEAL_PLANS.UI.REMOVE_IN_DIARY"
       ]
     },
     {
@@ -35233,6 +35233,7 @@
         "COMMON.CANCEL",
         "COMMON.LOADING",
         "MEAL_LIST.REPEAT_DAY.EMPTY",
+        "MEAL_LIST.REPEAT_DAY.FILTER_HINT",
         "MEAL_LIST.REPEAT_DAY.FROM",
         "MEAL_LIST.REPEAT_DAY.NO_SELECTION",
         "MEAL_LIST.REPEAT_DAY.RETRY",
@@ -35351,7 +35352,6 @@
         "MEAL_LIST.DATE_FILTER_BUTTON",
         "MEAL_LIST.FILTER_MEAL_TYPES",
         "MEAL_LIST.PERIOD",
-        "MEAL_LIST.RANGE",
         "MEAL_LIST.SEARCH"
       ]
     },
@@ -40162,10 +40162,9 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.html",
       "occurrences": 1,
       "inputsUsed": [
+        "captureMealClock",
         "clearToken",
         "historyLabelKey",
-        "initialMealInstant",
-        "initialMealTimeZone",
         "isProcessing",
         "mode"
       ],
@@ -40183,10 +40182,9 @@
       "occurrences": 1,
       "inputsUsed": [
         "active",
+        "captureMealClock",
         "clearToken",
         "historyLabelKey",
-        "initialMealInstant",
-        "initialMealTimeZone",
         "inlineMeal",
         "isProcessing",
         "mealType",
@@ -48129,6 +48127,7 @@
       "occurrences": 4,
       "inputsUsed": [
         "appearance",
+        "ariaLabel",
         "fill",
         "fullWidth",
         "icon",
@@ -56812,9 +56811,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -65480,6 +65480,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "currentPageIndex",
+        "currentYear",
         "dateRange",
         "descending",
         "emptyState",
@@ -65545,6 +65546,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.html",
       "occurrences": 1,
       "inputsUsed": [
+        "currentYear",
         "dateRange",
         "emptyState",
         "favoriteLoadingIds",

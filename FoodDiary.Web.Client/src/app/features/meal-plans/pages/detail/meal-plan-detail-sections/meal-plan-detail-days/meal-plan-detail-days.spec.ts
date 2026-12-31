@@ -43,6 +43,7 @@ function productDay(): { product: MealPlanProduct; plan: MealPlan; entry: MealPl
         productId: product.productId,
         date,
         mealId: entityId<'meal'>('logged'),
+        canRemoveFromPlan: true,
         revision: 'original',
         amount: 250,
         unit: MeasurementUnit.G,
@@ -186,6 +187,7 @@ describe('MealPlanDetailDaysComponent recipes', () => {
             [
                 {
                     mealId: entityId<'meal'>('logged'),
+                    canRemoveFromPlan: true,
                     planMealId: meal.id,
                     recipeId: meal.recipeId,
                     date,

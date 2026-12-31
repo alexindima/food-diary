@@ -6267,6 +6267,7 @@
     "MEAL_LIST": {
         "REPEAT_DAY": {
             "TITLE": "Repeat day",
+            "FILTER_HINT": "All meals for this day are shown, including those hidden by your filters.",
             "YESTERDAY": "Repeat yesterday",
             "SAVED_ONE": "Added {{count}} meal",
             "SAVED_FEW": "Added {{count}} meals",
@@ -6335,6 +6336,10 @@
         "MEALS": "Meals",
         "EARLY": "Earliest first",
         "LATE": "Latest first",
+        "SORT_EARLY": "Show earliest meals first",
+        "SORT_LATE": "Show latest meals first",
+        "PERIOD_FROM": "From {{date}}",
+        "PERIOD_UNTIL": "Through {{date}}",
         "FULL_DAY": "Full day",
         "MATCHES": "{{count}} of {{total}} matched",
         "OPEN_DAY": "Open day",
@@ -9957,6 +9962,8 @@
             "WRITE_ERROR": "Could not update the diary. Refresh your plan and try again.",
             "ADD_CONFLICT": "Your plan or diary entries have changed. Check the menu before trying again.",
             "ENTRY_CONFLICT": "This entry has changed. Check your diary before trying again.",
+            "REMOVE_IN_DIARY": "This entry includes extra details. You can delete it in the diary.",
+            "OPEN_DIARY": "Open diary",
             "RECIPE_CONFLICT": "The recipe serving has changed. Check the quantity before trying again.",
             "PRODUCT_CONFLICT": "The product measurements have changed. Check the amount and unit before trying again.",
             "SHOPPING": "Shopping",

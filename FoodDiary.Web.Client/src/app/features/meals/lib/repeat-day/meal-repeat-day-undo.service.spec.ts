@@ -5,11 +5,12 @@ import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { BrowserPerformanceService } from '../../../../shared/platform/browser-performance.service';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { MealService } from '../../api/meal.service';
 import { MealRepeatDayUndoService } from './meal-repeat-day-undo.service';
 
-const receipt = { count: 2, undoToken: 'earlier', undoUntilUtc: '2026-12-04T12:00:30Z' };
+const receipt = { count: 2, undoToken: 'earlier', undoDeadlineMs: 29_000 };
 describe('MealRepeatDayUndoService', () => {
     const undoRepeatedDay = vi.fn<MealService['undoRepeatedDay']>();
     beforeEach(() => {
@@ -37,13 +38,14 @@ describe('MealRepeatDayUndoService', () => {
         const twoSavesAndOneUndo = 3;
         expect(invalidation.mealsVersion()).toBe(twoSavesAndOneUndo);
     });
-    it('dismisses a paused toast before the server expires the undo token', () => {
+    it.each(['2026-12-04T11:59:00Z', '2026-12-04T12:01:00Z'])('dismisses a paused toast on time with a skewed wall clock at %s', time => {
+        vi.setSystemTime(new Date(time));
         const dismiss = vi.fn();
         const paused = new FdUiToastRef(dismiss);
         vi.spyOn(TestBed.inject(FdUiToastService), 'success').mockReturnValueOnce(paused);
         TestBed.inject(MealRepeatDayUndoService).offer(receipt);
         const transitMs = 1000;
-        vi.advanceTimersByTime(Date.parse(receipt.undoUntilUtc) - Date.now() - transitMs - 1);
+        vi.advanceTimersByTime(receipt.undoDeadlineMs - transitMs - 1);
         expect(dismiss).not.toHaveBeenCalled();
         vi.advanceTimersByTime(1);
         expect(dismiss).toHaveBeenCalledOnce();
@@ -66,10 +68,18 @@ describe('MealRepeatDayUndoService', () => {
         expect(toasts.toasts().some(toast => toast.message.includes('UNDONE'))).toBe(false);
     });
     it('never presents an undo action for already expired responses', () => {
-        vi.setSystemTime(new Date(receipt.undoUntilUtc));
+        vi.advanceTimersByTime(receipt.undoDeadlineMs);
         TestBed.inject(MealRepeatDayUndoService).offer(receipt);
         const toasts = TestBed.inject(FdUiToastService).toasts();
         expect(toasts).toHaveLength(1);
         expect(toasts[0]?.action).toBeUndefined();
+    });
+    it('does not send a stale undo when a tab resumes before delayed timers run', () => {
+        const ref = new FdUiToastRef(vi.fn());
+        vi.spyOn(TestBed.inject(FdUiToastService), 'success').mockReturnValueOnce(ref);
+        TestBed.inject(MealRepeatDayUndoService).offer(receipt);
+        vi.spyOn(TestBed.inject(BrowserPerformanceService), 'now').mockReturnValueOnce(receipt.undoDeadlineMs);
+        ref.notifyAction();
+        expect(undoRepeatedDay).not.toHaveBeenCalled();
     });
 });

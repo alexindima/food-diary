@@ -37,6 +37,7 @@ const TOMORROW = calendarDate('2028-03-01');
 const REMAINING = 750;
 const SAVED_RECIPE: PlannedMealEntry = {
     mealId: entityId<'meal'>('logged-recipe'),
+    canRemoveFromPlan: true,
     planMealId: entityId<'meal-plan-meal'>('dinner'),
     recipeId: entityId<'recipe'>('fish'),
     date: TODAY,
@@ -49,6 +50,7 @@ const SAVED_RECIPE: PlannedMealEntry = {
 };
 const SAVED_PRODUCT: PlannedProductEntry = {
     mealId: entityId<'meal'>('logged-product'),
+    canRemoveFromPlan: true,
     planProductId: entityId<'meal-plan-product'>('milk'),
     productId: entityId<'product'>('milk'),
     date: TODAY,
@@ -375,7 +377,28 @@ describe('Diary plan actions', () => {
     });
 });
 
-describe('Diary plan confirmation', () => {
+describe('Diary plan conflicts', () => {
+    it.each(['product', 'recipe'])('refreshes the plan and diary if another device logged the %s', async kind => {
+        const view = setup();
+        const product = kind === 'product';
+        const conflict = throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { code: 'Meal.Changed' } }));
+        view.actions.create.mockReturnValue(conflict);
+        view.actions.createProduct.mockReturnValue(conflict);
+        await view.settleAsync();
+        button(view.host, '.record', product ? 0 : 1).click();
+        await view.settleAsync();
+        view.actions.list.mockReturnValue(of(product ? [] : [SAVED_RECIPE]));
+        view.actions.listProducts.mockReturnValue(of(product ? [SAVED_PRODUCT] : []));
+        button(document, '[fdUiDialogFooter]', 1).click();
+        await view.settleAsync();
+        expect(product ? view.actions.createProduct : view.actions.create).toHaveBeenCalledOnce();
+        expect(view.getActive).toHaveBeenCalledTimes(2);
+        expect(view.host.textContent).not.toContain(product ? 'Milk' : 'Salmon');
+        expect(view.host.textContent).toContain(product ? 'Salmon' : 'Milk');
+        expect(view.invalidation.mealsVersion()).toBe(1);
+        expect(view.recorded).not.toHaveBeenCalled();
+    });
+
     it('reloads a changed plan without reporting a diary mutation on measurement conflict', async () => {
         const view = setup();
         view.actions.createProduct.mockReturnValue(
@@ -398,7 +421,9 @@ describe('Diary plan confirmation', () => {
         expect(view.recorded).not.toHaveBeenCalled();
         expect(view.invalidation.mealsVersion()).toBe(0);
     });
+});
 
+describe('Diary plan confirmation', () => {
     it('waits for confirmed recipe portions and refreshes the day once after saving', async () => {
         const view = setup();
         await view.settleAsync();

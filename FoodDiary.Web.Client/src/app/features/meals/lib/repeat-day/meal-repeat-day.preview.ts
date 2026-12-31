@@ -2,13 +2,26 @@ import { isIncludedMealAiItem } from '../../../../shared/lib/meal-ai-item.utils'
 import { diaryMealPlate } from '../../../../shared/lib/meal-image.util';
 import { normalizeMealType } from '../../../../shared/lib/meal-type.util';
 import { roundNutrient } from '../../../../shared/lib/nutrition-form.utils';
-import type { Meal, MealDaySummary } from '../../../../shared/models/meal.data';
+import type { Meal, MealDaySummary, MealItem } from '../../../../shared/models/meal.data';
 import { buildMealItemPreview } from '../../components/detail/meal-detail-lib/meal-detail.mapper';
 import type { DayMealChoice, MealRepeatDayRow, MealRepeatDaySummary } from './meal-repeat-day.types';
 
 const AMOUNT_PRECISION = 1_000_000;
 export const DAY_REPEAT_LIMIT = 50;
 const typeOf = (meal: Meal): string => normalizeMealType(meal.mealType) ?? 'OTHER';
+
+function recordedItemKey({ product, recipe, id }: MealItem): string {
+    if (product !== null) {
+        return JSON.stringify(['product', product.id, product.baseUnit, product.measurementRevision ?? 0]);
+    }
+    if (recipe === null) {
+        return JSON.stringify(['missing', id]);
+    }
+    // The saved serving revision covers the original weight and nutrition. Older entries may only carry a weight.
+    const grams = recipe.snapshotTotalGrams ?? null;
+    const perServing = grams !== null && recipe.servings > 0 ? grams / recipe.servings : null;
+    return JSON.stringify(['recipe', recipe.id, recipe.servingRevision ?? null, perServing]);
+}
 
 // Matches the API comparison. The server checks again under the owner's write lock.
 function composition(meal: Meal, servings: number): string {
@@ -17,7 +30,7 @@ function composition(meal: Meal, servings: number): string {
         amounts.set(key, (amounts.get(key) ?? 0) + amount * servings);
     };
     for (const item of meal.items) {
-        add(item.product !== null ? `p/${item.product.id}` : `r/${item.recipe?.id ?? item.id}`, item.amount);
+        add(recordedItemKey(item), item.amount);
     }
     for (const session of meal.aiSessions ?? []) {
         for (const item of session.items) {

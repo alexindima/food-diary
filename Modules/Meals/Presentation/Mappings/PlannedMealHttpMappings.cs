@@ -47,12 +47,14 @@ public static class PlannedMealHttpMappings {
     extension(PlannedMealEntry entry) {
         public PlannedMealHttpResponse ToHttpResponse() =>
             new(entry.MealId, entry.PlanMealId, entry.Date, entry.RecipeId, entry.Servings, entry.Revision,
-                entry.CaloriesPerServing, entry.ProteinsPerServing, entry.FatsPerServing, entry.CarbsPerServing);
+                entry.CaloriesPerServing, entry.ProteinsPerServing, entry.FatsPerServing, entry.CarbsPerServing,
+                entry.CanRemoveFromPlan);
     }
 
     extension(PlannedProductEntry entry) {
         public PlannedProductHttpResponse ToHttpResponse() =>
             new(entry.MealId, entry.PlanProductId, entry.ProductId, entry.Date, entry.Amount, entry.Unit, entry.Revision,
-                entry.BaseAmount, entry.CaloriesPerBase, entry.ProteinsPerBase, entry.FatsPerBase, entry.CarbsPerBase);
+                entry.BaseAmount, entry.CaloriesPerBase, entry.ProteinsPerBase, entry.FatsPerBase, entry.CarbsPerBase,
+                entry.CanRemoveFromPlan);
     }
 }

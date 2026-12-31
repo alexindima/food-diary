@@ -2,9 +2,10 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { switchMap, take, takeUntil, timer } from 'rxjs';
+import { filter, switchMap, take, takeUntil, timer } from 'rxjs';
 
 import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
+import { BrowserPerformanceService } from '../../../../shared/platform/browser-performance.service';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { MealService } from '../../api/meal.service';
 import type { MealRepeatDayReceipt } from './meal-repeat-day.types';
@@ -20,12 +21,14 @@ export class MealRepeatDayUndoService {
     private readonly translate = inject(TranslateService);
     private readonly meals = inject(MealService);
     private readonly invalidation = inject(NutritionDataInvalidationService);
+    private readonly clock = inject(BrowserPerformanceService);
 
     public offer(receipt: MealRepeatDayReceipt): void {
         this.invalidation.reportMealMutation();
         const form = new Intl.PluralRules(resolveTranslateLanguage(this.translate)).select(receipt.count).toUpperCase();
         const message = this.translate.instant(`${PREFIX}SAVED_${form}`, { count: receipt.count });
-        const available = Date.parse(receipt.undoUntilUtc) - Date.now() - TRANSIT_MS;
+        const deadline = receipt.undoDeadlineMs - TRANSIT_MS;
+        const available = deadline - this.clock.now();
         if (!(available > 0)) {
             this.toast.success(message);
             return;
@@ -44,6 +47,8 @@ export class MealRepeatDayUndoService {
         ref.onAction()
             .pipe(
                 take(1),
+                // A suspended tab can receive a click before the overdue timer runs.
+                filter(() => this.clock.now() < deadline),
                 switchMap(() => this.meals.undoRepeatedDay(receipt.undoToken)),
             )
             .subscribe({

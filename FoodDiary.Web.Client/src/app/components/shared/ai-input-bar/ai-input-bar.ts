@@ -41,7 +41,7 @@ import { ImageUploadFieldComponent } from '../image-upload-field/image-upload-fi
 import { PremiumRequiredDialogComponent } from '../premium-required-dialog/premium-required-dialog';
 import { AiInputBarFacade } from './ai-input-bar.facade';
 import { buildPhotoAiInputBarResult, buildTextAiInputBarResult } from './ai-input-bar.mapper';
-import type { AiInputBarMealDetails, AiInputBarMode, AiInputBarResult, AiRecognitionSource } from './ai-input-bar.types';
+import type { AiInputBarMealDetails, AiInputBarMode, AiInputBarResult, AiMealClock, AiRecognitionSource } from './ai-input-bar.types';
 import { AiPhotoResultComponent } from './ai-photo-result/ai-photo-result';
 import type { AiPhotoEditApplied } from './ai-photo-result/ai-photo-result-lib/ai-photo-result.types';
 
@@ -108,8 +108,7 @@ export class AiInputBarComponent {
     public readonly active = input(true);
     public readonly clearToken = input(0);
     public readonly mode = input<AiInputBarMode>('emit');
-    public readonly initialMealInstant = input<Date | null>(null);
-    public readonly initialMealTimeZone = input<string>();
+    public readonly captureMealClock = input<() => AiMealClock>();
     public readonly mealType = input<string | null>(null);
     public readonly inlineMeal = input<string | null>(null);
     public readonly historyLabelKey = input<string | null>(null);
@@ -142,6 +141,7 @@ export class AiInputBarComponent {
     protected readonly isHistoryLabelCompact = signal(false);
     protected readonly speechErrorKey = signal<string | null>(null);
     protected readonly textSubmittedQuery = signal<string | null>(null);
+    protected readonly textClock = signal<AiMealClock | undefined>(undefined);
     protected readonly textIsAnalyzing = this.recognition.text.analyzing;
     protected readonly textResults = this.recognition.text.results;
     protected readonly textIsNutritionLoading = this.recognition.text.nutritionLoading;
@@ -299,6 +299,8 @@ export class AiInputBarComponent {
         this.dismissPhotoResult();
         this.dismissTextResult();
         this.lastTextSource = source;
+        // Capture once per new entry. Reanalysis must preserve the user's edited date and time.
+        this.textClock.set(this.captureMealClock()?.());
         this.textSubmittedQuery.set(text);
         this.runTextAnalysis(text);
     }
@@ -559,6 +561,7 @@ export class AiInputBarComponent {
     }
 
     private openPhotoResultDialog(): void {
+        const clock = this.captureMealClock()?.();
         const previousDialog = this.photoDialogRef();
         this.photoDialogRef.set(null);
         previousDialog?.close();
@@ -571,8 +574,8 @@ export class AiInputBarComponent {
             data: {
                 imageUrl: () => this.photoSelection()?.url ?? null,
                 submitLabelKey: () => this.submitLabelKey(),
-                initialMealInstant: this.initialMealInstant(),
-                initialMealTimeZone: this.initialMealTimeZone(),
+                initialMealInstant: clock?.original,
+                initialMealTimeZone: clock?.zone,
                 showDetails: () => this.showDetails(),
                 results: () => this.photoResults(),
                 isAnalyzing: () => this.photoIsAnalyzing(),

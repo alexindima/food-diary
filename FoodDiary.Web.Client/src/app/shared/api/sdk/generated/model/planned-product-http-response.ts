@@ -12,6 +12,7 @@ export interface PlannedProductHttpResponse {
     amount?: number;
     baseAmount?: number;
     caloriesPerBase?: number | null;
+    canRemoveFromPlan?: boolean;
     carbsPerBase?: number | null;
     date?: string;
     fatsPerBase?: number | null;

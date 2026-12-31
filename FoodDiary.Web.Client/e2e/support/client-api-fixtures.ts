@@ -103,6 +103,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/recommendations', createResponse: createRecommendations },
     { path: '/favorite-products/page', createResponse: createEmptyProductsPage },
     { path: '/products/overview', createResponse: createProductsOverview },
+    { path: '/products/recent', createResponse: () => [] },
     { path: '/products', createResponse: createProductsPage },
     { path: '/products/bd8133e3-7167-5e38-9214-f975aac717db', createResponse: createOwnedProduct },
     {

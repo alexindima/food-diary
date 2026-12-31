@@ -10,8 +10,11 @@ using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -136,6 +139,52 @@ public sealed class RepeatMealDayTests {
         target.UpdateComment("edited");
         ResultAssert.Failure(await _handler.Handle(confirmed, CancellationToken.None), "Meal.Changed");
         Assert.Single(_writes.ReceivedCalls());
+    }
+
+    [Fact]
+    public void MatchesOnlyQuantitiesFromTheSameProductMeasurement() {
+        var product = ProductId.New();
+        MealComposition recorded = ProductMeal(MeasurementUnit.G, 1);
+        Assert.True(recorded.Matches(ProductMeal(MeasurementUnit.G, 1)));
+        Assert.False(recorded.Matches(ProductMeal(MeasurementUnit.Ml, 1)));
+        Assert.False(recorded.Matches(ProductMeal(MeasurementUnit.G, 2)));
+
+        MealComposition ProductMeal(MeasurementUnit unit, int revision) {
+            var meal = Meal.Create(_owner, _source.Date, MealType.Breakfast);
+            meal.AddProduct(product, ProductUnitQuantity.FromUnits(100))
+                .ApplyProductSnapshot("Milk", imageUrl: null, unit, 100, 50, 3, 2, 5, 0, 0, measurementRevision: revision);
+            return new MealComposition(meal);
+        }
+    }
+
+    [Theory]
+    [InlineData(350d, 120d, false)]
+    [InlineData(null, 120d, false)]
+    [InlineData(200d, 170d, false)]
+    [InlineData(200d, 120d, true)]
+    public async Task ScaledRecipeRequiresConfirmationOnlyForMatchingRecordedServingAsync(
+        double? targetGrams, double targetCalories, bool duplicate) {
+        var recipe = RecipeId.New();
+        var source = Meal.Create(_owner, _source.Date, MealType.Lunch);
+        source.AddRecipe(recipe, RecipeServingQuantity.FromServings(1))
+            .ApplyRecipeSnapshot("Soup", imageUrl: null, 2, 240, 12, 6, 40, 4, 0, totalGrams: 400);
+        var target = Meal.Create(_owner, _source.Date.AddDays(1), MealType.Lunch);
+        target.AddRecipe(recipe, RecipeServingQuantity.FromServings(1.5))
+            .ApplyRecipeSnapshot("Renamed soup", imageUrl: null, 1, targetCalories, 6, 3, 20, 2, 0, totalGrams: targetGrams);
+        Lock(source, target);
+        RepeatMealDayCommand command = _command with {
+            Items = [Item(source)],
+            TargetMeals = [new RepeatMealDayVersion(target.Id.Value, target.GetEditRevision())],
+        };
+        Result<RepeatedMealDayModel> result = await _handler.Handle(command, CancellationToken.None);
+        if (duplicate) {
+            ResultAssert.Failure(result, "Meal.Changed");
+            Assert.Empty(_writes.ReceivedCalls());
+        } else {
+            ResultAssert.Success(result);
+            Meal copy = Assert.IsType<Meal>(Assert.Single(_writes.ReceivedCalls()).GetArguments()[0]);
+            Assert.Equal(200, Assert.Single(copy.Items).SnapshotRecipeGramsPerServing);
+        }
     }
 
     [Fact]

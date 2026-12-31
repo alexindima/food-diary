@@ -5,7 +5,7 @@ import { FdUiButtonComponent, FdUiInputComponent, FdUiSelectComponent } from 'fd
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { MEAL_TYPE_OPTIONS } from '../../../../shared/lib/meal-type.util';
-import { shiftDay } from '../../lib/list/diary-calendar';
+import { diaryOpenPeriod, shiftDay } from '../../lib/list/diary-calendar';
 import type { MealListStructuredFilters } from '../../lib/list/meal-list.facade';
 
 const WEEK = 7;
@@ -29,6 +29,10 @@ export class DiarySearchComponent {
     protected readonly text = linkedSignal(() => this.query().search ?? '');
     private readonly language = injectCurrentLanguage();
     private readonly presets = [WEEK, TWO_WEEKS, MONTH];
+    protected readonly rangeLabel = computed(() => {
+        const period = diaryOpenPeriod(this.query().dateRange, this.language(), this.today().getFullYear(), 'short');
+        return period === null ? this.translate.instant('MEAL_LIST.RANGE') : this.translate.instant(period.key, { date: period.label });
+    });
     protected readonly selectedPeriod = computed(() => {
         const range = this.query().dateRange;
         if (range === null) {

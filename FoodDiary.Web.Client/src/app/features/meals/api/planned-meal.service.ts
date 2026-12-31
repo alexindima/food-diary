@@ -23,6 +23,7 @@ function plannedMealFromSdk(response: PlannedMealHttpResponse): PlannedMealEntry
     const value = requireSdkFields(response, ['mealId', 'planMealId', 'recipeId', 'date', 'servings', 'revision']);
     return {
         mealId: entityId<'meal'>(value.mealId),
+        canRemoveFromPlan: value.canRemoveFromPlan === true,
         planMealId: entityId<'meal-plan-meal'>(value.planMealId),
         recipeId: entityId<'recipe'>(value.recipeId),
         date: calendarDate(value.date),
@@ -39,6 +40,7 @@ function plannedProductFromSdk(response: PlannedProductHttpResponse): PlannedPro
     const value = requireSdkFields(response, ['mealId', 'planProductId', 'productId', 'date', 'amount', 'unit', 'revision', 'baseAmount']);
     return {
         mealId: entityId<'meal'>(value.mealId),
+        canRemoveFromPlan: value.canRemoveFromPlan === true,
         planProductId: entityId<'meal-plan-product'>(value.planProductId),
         productId: entityId<'product'>(value.productId),
         date: calendarDate(value.date),

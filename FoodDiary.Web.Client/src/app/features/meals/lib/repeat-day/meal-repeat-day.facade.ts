@@ -60,6 +60,7 @@ export class MealRepeatDayFacade {
     private readonly problem = signal<string | null>(null);
 
     public readonly sourceDate = signal(this.data.sourceDate);
+    public readonly showFilterHint = computed(() => this.data.filteredSource === true && this.sourceDate() === this.data.sourceDate);
     public readonly targetDate = signal(this.data.targetDate);
     public readonly today = this.data.today;
     public readonly loading = signal(false);

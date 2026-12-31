@@ -7,6 +7,7 @@ import type { EntityId, MealId, MealPlanMealId, ProductId, RecipeId } from '../.
 
 export type PlannedMealEntry = {
     mealId: MealId;
+    canRemoveFromPlan: boolean;
     planMealId: MealPlanMealId;
     date: CalendarDate;
     recipeId: RecipeId;
@@ -24,6 +25,7 @@ export type PlannedMealInput = Pick<PlannedMealEntry, 'planMealId' | 'recipeId' 
 
 export type PlannedProductEntry = {
     mealId: MealId;
+    canRemoveFromPlan: boolean;
     planProductId: EntityId<'meal-plan-product'>;
     productId: ProductId;
     date: CalendarDate;

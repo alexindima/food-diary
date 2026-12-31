@@ -317,6 +317,10 @@ export class MealPlanDetailPageComponent {
 
     private watchEntry<C>(dialog: FdUiDialogRef<C, PlanEntryDialogResult>, planId: MealPlanId): void {
         this.watch(dialog, planId, result => {
+            if (typeof result === 'object') {
+                void this.router.navigate(['/meals'], { queryParams: { dateFrom: result.openDiary, dateTo: result.openDiary } });
+                return;
+            }
             if (result === 'reloadPlan') {
                 this.facade.retryPlan();
                 return;

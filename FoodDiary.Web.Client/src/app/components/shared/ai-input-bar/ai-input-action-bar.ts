@@ -4,7 +4,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { AuthService } from '../../../services/auth.service';
 import { AiInputBarComponent } from './ai-input-bar';
-import type { AiInputBarMode, AiInputBarResult } from './ai-input-bar.types';
+import type { AiInputBarMode, AiInputBarResult, AiMealClock } from './ai-input-bar.types';
 
 @Component({
     selector: 'fd-ai-input-action-bar',
@@ -24,8 +24,7 @@ export class AiInputActionBarComponent {
     public readonly showManualPrefix = input(false);
     public readonly historyLabelKey = input<string | null>('MEALS_PREVIEW.HISTORY_ACTION');
     public readonly mode = input<AiInputBarMode>('emit');
-    public readonly initialMealInstant = input<Date | null>(null);
-    public readonly initialMealTimeZone = input<string>();
+    public readonly captureMealClock = input<() => AiMealClock>();
     public readonly mealType = input<string | null>(null);
     public readonly inlineMeal = input<string | null>(null);
     public readonly manualPrefixLabelKey = input('MEAL_LIST.MANUAL_ADD_OR');

@@ -13,12 +13,14 @@ import { catchError, EMPTY, map, type Observable, throwError } from 'rxjs';
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
+import type { CalendarDate } from '../../../shared/models/semantics/date-value';
+import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { type MealPlanDiaryEntry, MealPlanDiaryFacade, type MealPlanProductDiaryEntry } from '../lib/meal-plan-diary.facade';
 import type { MealPlanNutritionItem } from '../lib/meal-plan-view.mapper';
 import { injectPlanAction } from './plan-action';
 
 export type PlanEntryContext = { date: string; caption: string; readonly: boolean };
-export type PlanEntryDialogResult = 'reloadDiary' | 'reloadPlan';
+export type PlanEntryDialogResult = 'reloadDiary' | 'reloadPlan' | { openDiary: CalendarDate };
 
 @Component({
     selector: 'fd-plan-entry-frame',
@@ -31,6 +33,7 @@ export class PlanEntryFrameComponent {
     protected readonly data = inject<PlanEntryContext>(FD_UI_DIALOG_DATA);
     protected readonly ref = inject<FdUiDialogRef<unknown, PlanEntryDialogResult>>(FdUiDialogRef);
     private readonly diary = inject(MealPlanDiaryFacade);
+    private readonly invalidation = inject(NutritionDataInvalidationService);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     protected readonly language = injectCurrentLanguage();
@@ -51,7 +54,7 @@ export class PlanEntryFrameComponent {
         }
         const entry = this.entry();
         const removing = entry !== null && this.confirming();
-        if (!removing && this.invalid()) {
+        if (removing ? !entry.canRemoveFromPlan : this.invalid()) {
             return;
         }
         const request: Observable<unknown> = removing ? this.diary.remove(entry) : this.saveEntry()();
@@ -87,10 +90,12 @@ export class PlanEntryFrameComponent {
         if (code === 'Product.MeasurementConflict') {
             return this.refresh('MEAL_PLANS.UI.PRODUCT_CONFLICT', 'reloadPlan');
         }
-        // A new entry can conflict with either a previous log or a changed schedule.
-        return adding
-            ? this.refresh('MEAL_PLANS.UI.ADD_CONFLICT', 'reloadPlan')
-            : this.refresh('MEAL_PLANS.UI.ENTRY_CONFLICT', 'reloadDiary');
+        if (adding) {
+            // The plan might have changed, or another device may already have logged this entry.
+            this.invalidation.reportMealMutation();
+            return this.refresh('MEAL_PLANS.UI.ADD_CONFLICT', 'reloadPlan');
+        }
+        return this.refresh('MEAL_PLANS.UI.ENTRY_CONFLICT', 'reloadDiary');
     }
 
     private refresh(message: string, result: PlanEntryDialogResult): Observable<never> {

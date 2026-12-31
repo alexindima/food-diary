@@ -9,7 +9,6 @@ import {
     type ElementRef,
     inject,
     input,
-    linkedSignal,
     signal,
     untracked,
     viewChild,
@@ -39,7 +38,7 @@ import {
 
 import { ActiveFiltersComponent } from '../../../../components/shared/active-filters/active-filters';
 import { AiInputActionBarComponent } from '../../../../components/shared/ai-input-bar/ai-input-action-bar';
-import type { AiInputBarResult } from '../../../../components/shared/ai-input-bar/ai-input-bar.types';
+import type { AiInputBarResult, AiMealClock } from '../../../../components/shared/ai-input-bar/ai-input-bar.types';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { MEAL_DIARY_QUERY_FIELDS, NavigationService, readDiaryHistory } from '../../../../services/navigation.service';
@@ -121,6 +120,7 @@ export class MealListComponent {
         () => this.calendar()?.resolvedOptions().timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
     );
     protected readonly today = injectProfileCalendarDay(this.zone);
+    protected readonly currentYear = computed(() => this.today().getFullYear());
     public readonly view = input<string | string[]>();
     public readonly search = input<string | string[]>();
     protected readonly tabs = [
@@ -154,10 +154,10 @@ export class MealListComponent {
     );
     protected readonly selectedDate = computed(() => formatDateInputValue(this.selectedDay()));
     protected readonly isToday = computed(() => this.selectedDate() === formatDateInputValue(this.today()));
-    protected readonly selectedInstant = linkedSignal({
-        source: () => ({ day: this.selectedDay(), zone: this.zone() }),
-        computation: ({ day, zone }) => profileMealInstant(day, zone),
-    });
+    protected readonly captureMealClock = (): AiMealClock => {
+        const zone = this.zone();
+        return { zone, original: profileMealInstant(this.selectedDay(), zone) };
+    };
     protected readonly datesWithMeals = this.mealListFacade.datesWithMeals;
     protected readonly summary = computed(() => this.mealListFacade.daySummaries().find(x => x.date === this.selectedDate()));
     protected readonly remainingCalories = computed(() => {
@@ -515,8 +515,13 @@ export class MealListComponent {
         const sourceDate = formatDateInputValue(source);
         const targetDate = formatDateInputValue(target);
         const profileZone = this.mealListFacade.profileZone();
+        const visibleGroup =
+            fromHistory === undefined
+                ? undefined
+                : [...this.plannedGroups(), ...this.groupedMeals()].find(group => formatDateInputValue(group.date) === sourceDate);
         const data: MealRepeatDayDialogData = {
             sourceDate,
+            filteredSource: visibleGroup?.summary !== undefined && visibleGroup.items.length < visibleGroup.summary.mealCount,
             targetDate: sourceDate === targetDate ? '' : targetDate,
             timeZoneId: profileZone !== undefined && profileZone !== null && this.calendar() !== null ? profileZone : this.zone(),
             today: formatDateInputValue(this.today()),

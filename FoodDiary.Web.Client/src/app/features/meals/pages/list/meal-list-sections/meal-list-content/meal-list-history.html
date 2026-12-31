@@ -1,5 +1,11 @@
 <div class="head history">
-    <h2>{{ period() ?? ((dateRange() ? 'MEAL_LIST.HISTORY' : 'MEAL_LIST.ALL_TIME') | translate) }}</h2>
+    <h2>
+        @if (openPeriod(); as bound) {
+            {{ bound.key | translate: { date: bound.label } }}
+        } @else {
+            {{ period() ?? ((dateRange() ? 'MEAL_LIST.HISTORY' : 'MEAL_LIST.ALL_TIME') | translate) }}
+        }
+    </h2>
     <fd-ui-button icon="add" size="sm" (click)="mealAdd.emit()">{{ 'MEAL_LIST.ADD_TODAY' | translate }}</fd-ui-button>
 </div>
 @if (isLoading()) {

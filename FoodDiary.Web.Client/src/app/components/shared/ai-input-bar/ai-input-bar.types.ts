@@ -1,8 +1,10 @@
 export type AiRecognitionSource = 'Text' | 'Voice' | 'Photo';
 export type AiInputBarMode = 'create' | 'emit';
 
+export type AiMealClock = { zone: string; original: Date };
+
 export type AiInputBarMealDetails = {
-    profileClock?: { zone: string; original: Date };
+    profileClock?: AiMealClock;
     date: string;
     time: string;
     comment?: string | null;

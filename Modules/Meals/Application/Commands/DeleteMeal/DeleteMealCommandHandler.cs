@@ -51,12 +51,7 @@ public sealed class DeleteMealCommandHandler(
             return Result.Failure(MealErrors.Changed());
         }
 
-        // Only an untouched single-item entry can be removed from the plan shortcut.
-        // Deleting anything the plan editor cannot display must go through the diary.
-        if (command.ExpectedPlanEntryRevision is not null &&
-            (meal.SourcePlanMealId is null || meal.Items.Count != 1 || meal.AiSessions.Count != 0 ||
-             !meal.IsNutritionAutoCalculated || meal.Comment is not null || meal.ImageUrl is not null ||
-             meal.ImageAssetId.HasValue || meal.PreMealSatietyLevel != 0 || meal.PostMealSatietyLevel != 0)) {
+        if (command.ExpectedPlanEntryRevision is not null && !meal.CanRemoveFromPlan()) {
             return Result.Failure(MealErrors.Changed());
         }
 

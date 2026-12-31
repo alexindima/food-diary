@@ -35,6 +35,7 @@ describe('Meal plan providers', () => {
         const entry: PlannedMealEntry = {
             ...input,
             mealId: entityId<'meal'>('first'),
+            canRemoveFromPlan: true,
             revision: 'created',
             caloriesPerServing: null,
             proteinsPerServing: null,
@@ -69,6 +70,7 @@ describe('Planned product providers', () => {
             planProductId: entityId<'meal-plan-product'>('planned-milk'),
             productId: entityId<'product'>('milk'),
             mealId: entityId<'meal'>('diary-milk'),
+            canRemoveFromPlan: true,
             date: calendarDate('2028-02-29'),
             amount: 125.5,
             unit: MeasurementUnit.ML,

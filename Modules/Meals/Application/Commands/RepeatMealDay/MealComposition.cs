@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Meals.Application.Common.Validation;
+using FoodDiary.Modules.Meals.Application.Services;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Entities;
 
@@ -6,7 +7,8 @@ namespace FoodDiary.Modules.Meals.Application.Commands.RepeatMealDay;
 
 /// <summary>Compare the actual scaled foods, independently of the order, clock, and entry metadata.</summary>
 internal sealed class MealComposition {
-    private readonly record struct Food(Guid? Product, Guid? Recipe, string? Name, string? Unit);
+    private readonly record struct Food(Guid? Product, Guid? Recipe, string? Name, string? Unit,
+        int MeasurementRevision = 0, string? ServingRevision = null);
 
     private readonly MealType _type;
     private readonly Dictionary<Food, double> _quantities = [];
@@ -15,7 +17,11 @@ internal sealed class MealComposition {
     public MealComposition(Meal meal) {
         _type = meal.MealType ?? MealType.Other;
         foreach (MealItem item in meal.Items) {
-            Add(new Food(item.ProductId?.Value, item.RecipeId?.Value, Name: null, Unit: null), item.Amount);
+            Food food = item.ProductId is { } product
+                ? new Food(product.Value, Recipe: null, Name: null, item.SnapshotUnit?.ToUpperInvariant(), item.SnapshotProductRevision)
+                : new Food(Product: null, item.RecipeId?.Value, Name: null, Unit: null,
+                    ServingRevision: item.RecipeId.HasValue && item.HasNutritionSnapshot ? RecordedRecipeServing.Revision(item) : null);
+            Add(food, item.Amount);
         }
         foreach (MealAiItem item in meal.AiSessions.SelectMany(session => session.Items)
                      .Where(item => MealContents.CountsAsFood(item.Resolution))) {

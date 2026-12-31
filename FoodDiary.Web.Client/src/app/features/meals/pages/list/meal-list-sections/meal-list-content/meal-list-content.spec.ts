@@ -26,7 +26,7 @@ describe('MealListContentComponent diary modes', () => {
         const meal = createMeal();
         const { fixture, component } = await setupComponentAsync();
         fixture.componentRef.setInput('history', false);
-        fixture.componentRef.setInput('entries', [meal]);
+        fixture.componentRef.setInput('entries', [meal, createMeal({ id: entityId<'meal'>('meal-2') })]);
         fixture.componentRef.setInput('timeZoneId', 'UTC');
         const add = vi.fn();
         const sort = vi.fn();
@@ -55,6 +55,37 @@ describe('MealListContentComponent diary modes', () => {
         expect(repeat).toHaveBeenCalledWith(meal);
         expect(open).not.toHaveBeenCalled();
         expect(host.querySelector('.stamp')?.textContent).toBe('12:00');
+    });
+
+    it('keeps repeat available without a sort button on days with at most one meal', async () => {
+        const { fixture } = await setupComponentAsync();
+        fixture.componentRef.setInput('history', false);
+        const host = fixture.nativeElement as HTMLElement;
+        for (const entries of [[], [createMeal()]]) {
+            fixture.componentRef.setInput('entries', entries);
+            fixture.detectChanges();
+            expect(host.querySelector('.sort')).toBeNull();
+            expect(host.textContent).toContain('MEAL_LIST.REPEAT_DAY.');
+        }
+    });
+});
+
+describe('MealListContentComponent history range', () => {
+    it('shows which boundary is active and includes the year for an older range', async () => {
+        const { fixture } = await setupComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const start = new Date('2025-12-22T00:00:00');
+        const end = new Date('2025-12-29T00:00:00');
+        fixture.componentRef.setInput('currentYear', start.getFullYear() + 1);
+        fixture.componentRef.setInput('dateRange', { start, end: null });
+        fixture.detectChanges();
+        expect(host.querySelector('.history h2')?.textContent).toContain('MEAL_LIST.PERIOD_FROM');
+        fixture.componentRef.setInput('dateRange', { start: null, end });
+        fixture.detectChanges();
+        expect(host.querySelector('.history h2')?.textContent).toContain('MEAL_LIST.PERIOD_UNTIL');
+        fixture.componentRef.setInput('dateRange', { start, end });
+        fixture.detectChanges();
+        expect(host.querySelector('.history h2')?.textContent).toContain('2025');
     });
 
     it('keeps the active date range, collapses a day and passes its calendar date to both actions', async () => {

@@ -7,11 +7,13 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import {
     createEmptyProductSnapshot,
+    createEmptyRecipeSnapshot,
     type Meal,
     type MealAiItem,
     mealItemFromStored,
     type MealOverview,
 } from '../../../../shared/models/meal.data';
+import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { RecipeVisibility } from '../../../../shared/models/recipe.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
@@ -22,7 +24,7 @@ import type { MealRepeatDayReceipt, MealRepeatDayRequest } from './meal-repeat-d
 import { MealRepeatDayUndoService } from './meal-repeat-day-undo.service';
 
 const dates = { sourceDate: '2026-05-01', targetDate: '2026-05-03', today: '2026-05-03', timeZoneId: 'Asia/Kathmandu' };
-const receipt = { count: 1, undoToken: 'receipt', undoUntilUtc: '2026-05-03T01:02:03Z' };
+const receipt = { count: 1, undoToken: 'receipt', undoDeadlineMs: 30_000 };
 const fullPortion = 100;
 const partOne = 60;
 const partTwo = 40;
@@ -168,6 +170,50 @@ describe('MealRepeatDayFacade', () => {
         expect(offer).toHaveBeenCalledWith(receipt);
     });
 });
+describe('Meal repeat snapshot matching', () => {
+    it('groups product rows by recorded unit and measurement before comparing scaled quantities', () => {
+        const meal = entry('milk', 'Breakfast', []);
+        const milk = (unit: MeasurementUnit, revision: number, amount: number): Meal => {
+            const product = {
+                ...createEmptyProductSnapshot(),
+                id: entityId<'product'>('milk'),
+                baseUnit: unit,
+                measurementRevision: revision,
+            };
+            const row = mealItemFromStored({ mealId: meal.id, id: entityId<'meal-item'>('line') }, amount, { product, recipe: null });
+            return { ...meal, items: [row] };
+        };
+        const match = matchTargetMeals([milk(MeasurementUnit.ML, 1, fullPortion)]);
+        const half = fullPortion / 2;
+        expect(match(milk(MeasurementUnit.G, 1, half), 2)).toBe('occupied');
+        expect(match(milk(MeasurementUnit.ML, 2, half), 2)).toBe('occupied');
+        expect(match(milk(MeasurementUnit.ML, 1, half), 2)).toBe('duplicate');
+    });
+    it('compares servings with their recorded weight and recipe revision, independent of the displayed name', () => {
+        const meal = entry('soup', 'Lunch', []);
+        const soup = (grams: number | null, revision: string | null, amount: number): Meal => {
+            const recipe = {
+                ...createEmptyRecipeSnapshot(),
+                id: entityId<'recipe'>('soup'),
+                name: amount === 1 ? 'Soup' : 'Soup (renamed)',
+                snapshotTotalGrams: grams,
+                servingRevision: revision,
+            };
+            const row = mealItemFromStored({ mealId: meal.id, id: entityId<'meal-item'>('line') }, amount, { product: null, recipe });
+            return { ...meal, items: [row] };
+        };
+        const small = 200,
+            large = 350;
+        const match = matchTargetMeals([soup(small, 'original', 2)]);
+        expect(match(soup(small, 'original', 1), 2)).toBe('duplicate');
+        expect(match(soup(small, 'different', 1), 2)).toBe('occupied');
+        const legacy = matchTargetMeals([soup(small, null, 2)]);
+        expect(legacy(soup(large, null, 1), 2)).toBe('occupied');
+        expect(legacy(soup(null, null, 1), 2)).toBe('occupied');
+        expect(legacy(soup(small, null, 1), 2)).toBe('duplicate');
+    });
+});
+
 describe('Meal repeat previews', () => {
     it('recognizes reordered recipes and removed sources while scaling portions and keeping missing calories unknown', () => {
         const meal = entry('stored', 'legacy', []);
