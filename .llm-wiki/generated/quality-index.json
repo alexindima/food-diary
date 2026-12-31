@@ -16906,11 +16906,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-actions.ts",
-      "nonBlankLines": 79,
+      "nonBlankLines": 80,
       "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 28.58
+      "structuralRiskScore": 28.6
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-plan-review.ts",
@@ -16962,11 +16962,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-chat.ts",
-      "nonBlankLines": 78,
-      "decisionPoints": 5,
+      "nonBlankLines": 77,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.06
+      "structuralRiskScore": 10.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-composer.ts",

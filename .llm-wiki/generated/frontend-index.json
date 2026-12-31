@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3696,
+    "typescriptFiles": 3697,
     "symbols": 1196,
     "routes": 124,
     "features": 48,
-    "specs": 1142,
+    "specs": 1143,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -7048,7 +7048,7 @@
       "role": "Component",
       "selector": "fd-assistant-actions",
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-actions.ts",
-      "line": 22
+      "line": 23
     },
     {
       "name": "AssistantPlanReviewComponent",

@@ -67,11 +67,10 @@ export class AssistantChatComponent {
 
     public constructor() {
         afterRenderEffect(() => {
-            this.latest();
-            this.vm.sending();
-            if (this.searching()) {
+            if (this.searching() || this.latest() === undefined) {
                 return;
             }
+            this.vm.sending();
             const log = this.log().nativeElement;
             untracked(() => {
                 log.scrollTop = log.scrollHeight;

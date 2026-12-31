@@ -99,6 +99,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/lessons', recursive: true },
     { directory: 'features/meal-plans/pages/detail', recursive: true, checkOffsets: true },
     { directory: 'features/meal-plans/pages/list', recursive: true, checkOffsets: true },
+    { directory: 'features/nutrition-assistant', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/detail', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/list', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/manage', recursive: true, checkOffsets: true },
@@ -182,6 +183,7 @@ for (const feature of [
     'fasting',
     'meal-plans/pages/detail',
     'meal-plans/pages/list',
+    'nutrition-assistant',
     'products/components/detail',
     'products/components/list',
     'products/components/manage',
@@ -204,6 +206,27 @@ for (const feature of [
         }
     });
 }
+
+test('the nutrition assistant uses compact cards and positions the reply hint with card spacing', async () => {
+    const root = join(app, 'features/nutrition-assistant');
+    const composer = join(root, 'components/assistant-composer.scss');
+    const page = join(root, 'pages/nutrition-assistant-page');
+    const allowed = ['inset-inline-end: var(--fd-space-card-item-gap);', 'inset-block-start: var(--fd-space-card-item-gap);'];
+    const rejected = [
+        'inset-inline-end: var(--fd-space-sm);',
+        'inset-block-start: 8px;',
+        'gap: var(--fd-space-page-card-gap);',
+        'padding: var(--fd-space-assistant-padding);',
+        '--fd-button-padding-x: var(--fd-space-md);',
+    ];
+    await checkSpacingCases(composer, allowed, rejected);
+    await checkSpacingCases(`${page}.scss`, allowed, rejected);
+    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    // The UI kit's custom text clearance isn't a CSS inset property.
+    const clearance = /--fd-textarea-end-inset:\s*([^;]+)/.exec(await readFile(composer, 'utf8'))?.[1];
+    assert.ok(clearance?.includes('var(--fd-size-control-touch)'));
+    assert.match(clearance, /var\(--fd-space-card-item-gap\)/);
+});
 
 test('the weekly check-in keeps the page gap between cards and uses shared spacing inside the overview and AI preview', async () => {
     const weekly = join(app, 'features/weekly-check-in');

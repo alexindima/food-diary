@@ -1,7 +1,7 @@
 @let proposal = action();
 @if (valid()) {
-    <section class="fd-ui-notice-surface fd-stack fd-gap-sm">
-        <div class="fd-row fd-wrap fd-align-center fd-gap-sm">
+    <section class="fd-ui-notice-surface fd-stack fd-gap-card-item">
+        <div class="fd-row fd-wrap fd-align-center fd-gap-card-item">
             <strong>{{ proposal.title }}</strong>
             <fd-ui-button type="button" size="sm" fill="outline" variant="secondary" [loading]="busy()" (click)="toggle()">
                 {{ (expanded() ? 'NUTRITION_ASSISTANT_ACTIONS.HIDE' : 'NUTRITION_ASSISTANT_ACTIONS.REVIEW') | translate }}

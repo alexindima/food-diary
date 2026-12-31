@@ -379,7 +379,8 @@ Project an additional action with `fdInputSuffix` to place it inside the field b
 
 #### `fd-ui-textarea`
 
-Multi-line input.
+Multi-line input. Add the `fd-ui-textarea-wrap-label` class to let a long question
+wrap inside an empty field. The floating label stays on one line.
 
 **Inputs**
 
@@ -389,6 +390,7 @@ Multi-line input.
 - `required?: boolean`
 - `readonly?: boolean`
 - `rows?: number` (default `4`)
+- `autosize?: boolean` (default `false`) grows with the text and uses `rows` as the minimum.
 - `maxLength?: number`
 - `size?: 'sm' | 'md' | 'lg'`
 - `fillColor?: string | null`

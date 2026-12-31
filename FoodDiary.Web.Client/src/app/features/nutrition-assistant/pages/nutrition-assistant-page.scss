@@ -1,8 +1,14 @@
+@use 'variables' as variables;
+
 [hidden] {
     display: none;
 }
 .assistant {
     container-type: inline-size;
+
+    @media #{variables.$media-phone} {
+        --fd-space-card-compact-gap: var(--fd-space-card-item-gap);
+    }
 }
 .surface {
     max-width: 54rem;
@@ -23,7 +29,7 @@
     color: var(--fd-color-text-strong);
     background: var(--fd-bg-category-orange);
     border-radius: var(--fd-radius-md);
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 }
 @container (max-width: 620px) {
     .label {

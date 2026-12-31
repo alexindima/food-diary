@@ -1,11 +1,12 @@
-<div class="fd-stack fd-gap-md">
+<div class="fd-stack fd-gap-page-card">
     <fd-ui-card>
-        <div class="fd-stack fd-gap-md">
+        <div class="fd-stack fd-gap-card-compact">
             <h2 class="fd-ui-card-title">{{ 'NUTRITION_ASSISTANT.MEMORY' | translate }}</h2>
             <p class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT.MEMORY_NOTE' | translate }}</p>
             @if (allowed()) {
-                <div class="fd-stack fd-gap-sm" [attr.inert]="vm.busy() ? '' : null">
+                <div class="fd-stack fd-gap-card-item" [attr.inert]="vm.busy() ? '' : null">
                     <fd-ui-textarea
+                        class="fd-ui-textarea-wrap-label"
                         [rows]="2"
                         [maximumLength]="limit"
                         [formField]="fields.text"
@@ -13,7 +14,7 @@
                         [placeholder]="'NUTRITION_ASSISTANT.FACT_EXAMPLE' | translate"
                     />
                     <span [hidden]="!full()">{{ 'NUTRITION_ASSISTANT.FULL' | translate }}</span>
-                    <div class="fd-row fd-gap-sm">
+                    <div class="fd-row fd-gap-card-item">
                         <fd-ui-button
                             size="sm"
                             [disabled]="!canSave()"
@@ -33,9 +34,9 @@
                 }}</fd-ui-button>
             }
             @for (memory of memories(); track memory.id) {
-                <div class="fact fd-stack fd-gap-xs">
+                <div class="fact fd-stack fd-gap-card-inline">
                     <span>{{ memory.text }}</span>
-                    <div class="fd-row fd-wrap fd-gap-xs fd-align-center">
+                    <div class="fd-row fd-wrap fd-gap-card-inline fd-align-center">
                         <fd-ui-button
                             variant="secondary"
                             fill="text"
@@ -59,7 +60,7 @@
         </div>
     </fd-ui-card>
     <fd-ui-card>
-        <div class="fd-stack fd-gap-sm">
+        <div class="fd-stack fd-gap-card-item">
             <h2 class="fd-ui-card-title">{{ 'NUTRITION_ASSISTANT.DATA' | translate }}</h2>
             <span class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT.EXPORT_HELP' | translate }}</span>
             <fd-ui-button size="sm" variant="secondary" fill="outline" icon="download" [loading]="vm.busy()" (click)="vm.download()">

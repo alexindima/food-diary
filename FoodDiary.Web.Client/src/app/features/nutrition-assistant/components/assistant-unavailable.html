@@ -2,9 +2,9 @@
     <fd-error-state (retry)="vm.refresh()" />
 } @else if (vm.accessDenied() || vm.state()) {
     <fd-ui-card>
-        <div class="fd-stack fd-gap-md">
+        <div class="fd-stack fd-gap-card-compact">
             <strong>{{ 'NUTRITION_ASSISTANT.DISABLED' | translate }}</strong>
-            <a routerLink="/weekly-check-in" class="fd-row fd-align-center fd-gap-xs">
+            <a routerLink="/weekly-check-in" class="fd-row fd-align-center fd-gap-card-inline">
                 {{ 'SIDEBAR.WEEKLY_CHECK_IN' | translate }} <fd-ui-icon name="chevron_right" aria-hidden="true" />
             </a>
         </div>
@@ -12,7 +12,7 @@
 } @else {
     <fd-page-skeleton>
         <fd-ui-card>
-            <div class="fd-stack fd-gap-md">
+            <div class="fd-stack fd-gap-card-compact">
                 <fd-skeleton width="45%" />
                 <fd-skeleton width="80%" />
                 <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />

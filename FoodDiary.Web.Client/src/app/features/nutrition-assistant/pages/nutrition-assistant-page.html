@@ -1,6 +1,11 @@
 <div fdPageContainer class="assistant fd-compact-cards">
     <fd-page-header [title]="'NUTRITION_ASSISTANT.SHORT_TITLE' | translate">
-        <div fdPageHeaderPinned class="fd-row fd-align-center fd-gap-xs" [hidden]="!showNav()" [attr.inert]="vm.busy() ? '' : null">
+        <div
+            fdPageHeaderPinned
+            class="fd-row fd-align-center fd-gap-card-inline"
+            [hidden]="!showNav()"
+            [attr.inert]="vm.busy() ? '' : null"
+        >
             <fd-ui-button
                 variant="secondary"
                 size="sm"
@@ -38,8 +43,8 @@
         </div>
     </fd-page-header>
     <fd-page-body>
-        <div class="surface fd-stack fd-gap-md">
-            <p class="notice fd-row fd-gap-xs fd-ui-body-sm">
+        <div class="surface fd-stack fd-gap-page-card">
+            <p class="notice fd-row fd-gap-card-inline fd-ui-body-sm">
                 <fd-ui-icon name="info_outline" aria-hidden="true" />
                 <span>{{ 'NUTRITION_ASSISTANT.SAFETY' | translate }}</span>
             </p>

@@ -1,5 +1,5 @@
 <fd-ui-card>
-    <div class="fd-stack fd-gap-sm">
+    <div class="fd-stack fd-gap-card-item">
         <strong>{{ 'NUTRITION_ASSISTANT.EXPERIMENT' | translate }}</strong>
         @if (experiment(); as active) {
             <span>{{ active.text }}</span>
@@ -8,14 +8,15 @@
                 <span>{{ active.feedback }}</span>
             }
         }
-        <div class="fd-stack fd-gap-sm" [attr.inert]="vm.busy() ? '' : null">
+        <div class="fd-stack fd-gap-card-item" [attr.inert]="vm.busy() ? '' : null">
             <fd-ui-textarea
+                class="fd-ui-textarea-wrap-label"
                 [formField]="fields.text"
                 [rows]="2"
                 [maximumLength]="limit()"
                 [label]="(experiment() ? 'NUTRITION_ASSISTANT.OUTCOME' : 'NUTRITION_ASSISTANT.PLAN') | translate"
             />
-            <div class="fd-row fd-wrap fd-gap-xs fd-align-center">
+            <div class="fd-row fd-wrap fd-gap-card-inline fd-align-center">
                 <fd-ui-button
                     size="sm"
                     [disabled]="!hasText()"

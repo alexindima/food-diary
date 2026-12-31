@@ -1,6 +1,6 @@
-<div class="fd-stack fd-gap-sm">
+<div class="fd-stack fd-gap-page-card">
     @if (vm.state()?.initiative; as initiative) {
-        <aside class="invitation fd-row fd-align-center fd-justify-between fd-gap-sm">
+        <aside class="invitation fd-row fd-align-center fd-justify-between fd-gap-card-item">
             <span>{{ initiative }}</span>
             <fd-ui-button
                 size="sm"
@@ -14,9 +14,9 @@
         </aside>
     }
     <fd-ui-card>
-        <div class="fd-stack fd-gap-sm">
-            <header class="fd-row fd-align-center fd-justify-between fd-gap-sm">
-                <div class="allowance fd-row fd-wrap fd-gap-xs fd-ui-body-sm">
+        <div class="fd-stack fd-gap-card-item">
+            <header class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
+                <div class="allowance fd-row fd-wrap fd-gap-card-inline fd-ui-body-sm">
                     <strong>{{
                         (trial() ? 'NUTRITION_ASSISTANT.TRIAL_LEFT' : 'NUTRITION_ASSISTANT.LEFT')
                             | translate: { week: vm.state()?.remaining, day: vm.state()?.dailyRemaining }
@@ -38,15 +38,15 @@
             </div>
             <div
                 #log
-                class="log fd-stack fd-gap-sm"
+                class="log fd-stack fd-gap-card-item"
                 role="log"
                 tabindex="0"
                 aria-live="polite"
                 [attr.aria-label]="'NUTRITION_ASSISTANT.CHAT' | translate"
             >
                 @for (message of visible(); track message.id) {
-                    <article class="bubble fd-stack fd-gap-xs" [class.mine]="message.role === 'user'">
-                        <header class="fd-row fd-wrap fd-align-center fd-gap-sm fd-ui-body-sm">
+                    <article class="bubble fd-stack fd-gap-card-inline" [class.mine]="message.role === 'user'">
+                        <header class="fd-row fd-wrap fd-align-center fd-gap-card-item fd-ui-body-sm">
                             <strong>{{
                                 (message.role === 'user' ? 'NUTRITION_ASSISTANT.YOU' : 'NUTRITION_ASSISTANT.SHORT_TITLE') | translate
                             }}</strong>
@@ -58,7 +58,7 @@
                         }}</small>
                     </article>
                 } @empty {
-                    <div class="welcome fd-stack fd-gap-xs">
+                    <div class="welcome fd-stack fd-gap-card-inline">
                         <fd-ui-icon name="auto_awesome" aria-hidden="true" />
                         <h2 class="fd-ui-card-title">
                             {{ (searching() ? 'NUTRITION_ASSISTANT.NO_MATCHES' : 'NUTRITION_ASSISTANT.FIRST') | translate }}

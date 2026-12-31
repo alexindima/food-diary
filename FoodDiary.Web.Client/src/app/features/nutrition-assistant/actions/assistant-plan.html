@@ -1,14 +1,14 @@
-<div class="fd-stack fd-gap-sm">
+<div class="fd-stack fd-gap-card-item">
     @if (plan.saved(); as saved) {
         <p role="status">{{ 'NUTRITION_ASSISTANT_ACTIONS.SAVED_PLAN' | translate }}</p>
         <a [routerLink]="['/meal-plans', saved.id]">{{ 'NUTRITION_ASSISTANT_ACTIONS.OPEN_PLAN' | translate }}</a>
     } @else {
         <p class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT_ACTIONS.PLAN_HINT' | translate }}</p>
-        <div class="fd-stack fd-gap-sm" [attr.inert]="plan.busy() || picking() ? '' : null">
+        <div class="fd-stack fd-gap-card-item" [attr.inert]="plan.busy() || picking() ? '' : null">
             @for (day of days(); track day.day) {
                 <strong>{{ 'NUTRITION_ASSISTANT_ACTIONS.DAY' | translate: { day: day.day } }}</strong>
                 @for (slot of day.slots; track slot.index) {
-                    <div class="fd-stack fd-gap-xs">
+                    <div class="fd-stack fd-gap-card-inline">
                         <span>{{ `NUTRITION_ASSISTANT_ACTIONS.${slot.mealType}` | translate }} · {{ slot.title }}</span>
                         <strong [hidden]="!slot.recipeName">{{ slot.recipeName }}</strong>
                         <fd-ui-button type="button" size="sm" fill="outline" variant="secondary" (click)="chooseAsync(slot.index)">

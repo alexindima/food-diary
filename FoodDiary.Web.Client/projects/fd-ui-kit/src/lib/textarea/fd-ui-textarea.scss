@@ -96,6 +96,12 @@
     font-size: var(--fd-text-label-floating-size);
 }
 
+// Anchor the first line even when the label wraps inside the empty field.
+:host(.fd-ui-textarea-wrap-label) :where(.fd-ui-textarea:not(.fd-ui-textarea--floating)) .fd-ui-textarea__label {
+    white-space: normal;
+    transform: translateY(-0.5lh);
+}
+
 .fd-ui-textarea__error {
     color: var(--fd-color-danger);
     font-size: var(--fd-text-helper-size);

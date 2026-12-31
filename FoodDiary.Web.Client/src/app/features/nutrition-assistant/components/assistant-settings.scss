@@ -23,14 +23,20 @@ p {
     color: var(--fd-color-text-muted);
 }
 .preview {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-brand-tint);
 }
 .options {
-    display: grid;
-    gap: var(--fd-space-md);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fd-space-card-section-gap);
+}
+.options > div {
+    flex: 1 1 17rem;
+}
+.options > fd-ui-select {
+    flex: 1 1 10rem;
 }
 [hidden] {
     display: none;

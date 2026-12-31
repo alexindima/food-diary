@@ -1,7 +1,7 @@
-<div class="fd-stack fd-gap-md">
+<div class="fd-stack fd-gap-page-card">
     <fd-ui-card class="intro">
-        <div class="fd-stack fd-gap-md">
-            <header class="fd-row fd-align-center fd-gap-sm">
+        <div class="fd-stack fd-gap-card-compact">
+            <header class="fd-row fd-align-center fd-gap-card-item">
                 <span class="spark"><fd-ui-icon name="auto_awesome" aria-hidden="true" /></span>
                 <h2 class="fd-ui-card-title">
                     {{ (accepted() ? 'NUTRITION_ASSISTANT.SETTINGS' : 'NUTRITION_ASSISTANT.WELCOME') | translate }}
@@ -9,9 +9,9 @@
             </header>
             <p [hidden]="accepted()">{{ 'NUTRITION_ASSISTANT.INTRO' | translate }}</p>
             @if (vm.state()?.canChat) {
-                <div class="fd-stack fd-gap-md" [attr.inert]="vm.busy() ? '' : null">
+                <div class="fd-stack fd-gap-card-compact" [attr.inert]="vm.busy() ? '' : null">
                     <p role="status" [hidden]="!vm.reviewRequired()">{{ 'NUTRITION_ASSISTANT.REVIEW_SETTINGS' | translate }}</p>
-                    <div class="fd-row fd-wrap fd-gap-xs" [hidden]="accepted() || !vm.state()?.diaryEnabled">
+                    <div class="fd-row fd-wrap fd-gap-card-inline" [hidden]="accepted() || !vm.state()?.diaryEnabled">
                         <fd-ui-button
                             size="sm"
                             [variant]="preset() === 'chat' ? 'primary' : 'secondary'"
@@ -34,7 +34,7 @@
                             >{{ 'NUTRITION_ASSISTANT.CUSTOM' | translate }}</fd-ui-button
                         >
                     </div>
-                    <section class="preview fd-stack fd-gap-xs" aria-live="polite">
+                    <section class="preview fd-stack fd-gap-card-inline" aria-live="polite">
                         <strong>{{ 'NUTRITION_ASSISTANT.PREVIEW' | translate }}</strong>
                         <span>{{ 'NUTRITION_ASSISTANT.TEXT_TRANSFER' | translate }}</span>
                         <span [hidden]="choices().diaryDays === 0">{{
@@ -44,7 +44,7 @@
                         <span [hidden]="!choices().memoryEnabled">{{ 'NUTRITION_ASSISTANT.MEMORY_TRANSFER' | translate }}</span>
                     </section>
                     <p class="note fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT.STORAGE' | translate }}</p>
-                    <div class="fd-stack fd-gap-md" [hidden]="preset() !== 'custom' || !vm.state()?.diaryEnabled">
+                    <div class="fd-stack fd-gap-card-compact" [hidden]="preset() !== 'custom' || !vm.state()?.diaryEnabled">
                         <fd-ui-select
                             [formField]="fields.diaryDays"
                             [label]="'NUTRITION_ASSISTANT.DIARY' | translate"
@@ -98,7 +98,7 @@
                         <fd-ui-checkbox [formField]="fields.accepted" [label]="'NUTRITION_ASSISTANT.ACCEPT' | translate" />
                     </div>
                 </div>
-                <div class="fd-row fd-wrap fd-gap-sm fd-align-center">
+                <div class="fd-row fd-wrap fd-gap-card-item fd-align-center">
                     <fd-ui-button
                         [disabled]="!canSave()"
                         [disabledReason]="'NUTRITION_ASSISTANT.ACCEPT' | translate"
@@ -116,11 +116,11 @@
                 </div>
             } @else {
                 <p>{{ 'NUTRITION_ASSISTANT.ACCESS' | translate }}</p>
-                <a class="fd-row fd-align-center fd-gap-xs" routerLink="/premium"
+                <a class="fd-row fd-align-center fd-gap-card-inline" routerLink="/premium"
                     >{{ 'NUTRITION_ASSISTANT.PREMIUM' | translate }}<fd-ui-icon name="chevron_right" aria-hidden="true"
                 /></a>
             }
-            <a class="fd-row fd-align-center fd-gap-xs" routerLink="/privacy-settings"
+            <a class="fd-row fd-align-center fd-gap-card-inline" routerLink="/privacy-settings"
                 >{{ 'NUTRITION_ASSISTANT.PRIVACY' | translate }}<fd-ui-icon name="chevron_right" aria-hidden="true"
             /></a>
         </div>

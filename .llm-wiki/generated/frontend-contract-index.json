@@ -15749,7 +15749,9 @@
       "feature": "nutrition-assistant",
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-actions.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-actions.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-actions.scss"
+      ],
       "inputs": [
         {
           "name": "action",
@@ -64048,6 +64050,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-composer.html",
       "occurrences": 1,
       "inputsUsed": [
+        "autosize",
         "label",
         "maximumLength",
         "persistentPlaceholder",

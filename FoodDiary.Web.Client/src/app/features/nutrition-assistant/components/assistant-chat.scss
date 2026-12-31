@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 h2,
 p {
     margin: 0;
@@ -27,17 +29,26 @@ small {
     max-height: clamp(12rem, 47dvh, 44rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-block: var(--fd-space-xs);
+    padding-block: var(--fd-space-card-inline-gap);
     scrollbar-gutter: stable;
+}
+.log:has(.welcome) {
+    max-height: none;
 }
 .bubble,
 .welcome,
 .log fd-assistant-suggestions {
     flex: 0 0 auto;
 }
+.welcome,
+.invitation {
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+}
+.invitation fd-ui-button {
+    flex: none;
+}
 .welcome {
     text-align: center;
-    padding: var(--fd-space-md);
     margin: auto;
     max-width: 35rem;
     align-items: center;
@@ -46,18 +57,21 @@ small {
     color: var(--fd-color-purple-500);
     background: var(--fd-bg-category-purple);
     border-radius: var(--fd-radius-lg);
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap);
 }
 .bubble,
 .invitation {
-    padding: var(--fd-space-sm) var(--fd-space-md);
     border-radius: var(--fd-radius-lg);
     background: var(--fd-bg-brand-tint);
 }
 .bubble {
     align-self: flex-start;
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-padding-x);
     max-width: min(92%, 42rem);
     border-end-start-radius: var(--fd-radius-xs);
+    @media #{variables.$media-phone} {
+        padding-inline: var(--fd-space-card-item-gap);
+    }
     p {
         white-space: pre-wrap;
     }
@@ -70,7 +84,6 @@ small {
 }
 @container (max-width: 450px) {
     .bubble {
-        padding: var(--fd-space-sm);
         max-width: 96%;
     }
     .log {

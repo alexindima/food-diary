@@ -6,7 +6,7 @@ p {
     color: var(--fd-color-text-muted);
 }
 .fact {
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-brand-tint);
 }

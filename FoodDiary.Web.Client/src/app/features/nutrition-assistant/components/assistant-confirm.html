@@ -1,7 +1,7 @@
 @if (open()) {
-    <div class="fd-stack fd-gap-xs">
+    <div class="fd-stack fd-gap-card-inline">
         <strong role="alert">{{ description() | translate }}</strong>
-        <div class="fd-row fd-wrap fd-gap-sm">
+        <div class="fd-row fd-wrap fd-gap-card-item">
             <fd-ui-button size="sm" variant="secondary" [loading]="vm.busy()" (click)="open.set(false)">{{
                 'NUTRITION_ASSISTANT.CANCEL' | translate
             }}</fd-ui-button>

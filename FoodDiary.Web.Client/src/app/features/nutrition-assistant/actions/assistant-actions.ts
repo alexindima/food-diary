@@ -16,6 +16,7 @@ import { AssistantShoppingComponent } from './assistant-shopping';
     selector: 'fd-assistant-actions',
     imports: [TranslatePipe, FdUiButtonComponent, AssistantPlanComponent, AssistantShoppingComponent],
     templateUrl: './assistant-actions.html',
+    styleUrl: './assistant-actions.scss',
     providers: [AssistantRecipePicker],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,5 +1,5 @@
 @if (vm.hasAllowance()) {
-    <div class="fd-stack fd-gap-sm" [attr.inert]="vm.busy() ? '' : null">
+    <div class="fd-stack fd-gap-card-item" [attr.inert]="vm.busy() ? '' : null">
         @if (vm.report() && vm.state()?.diaryEnabled) {
             <fd-ui-checkbox
                 [formField]="fields.attachReport"
@@ -11,6 +11,7 @@
         <div class="editor">
             <fd-ui-textarea
                 [rows]="2"
+                [autosize]="true"
                 [maximumLength]="limit"
                 [formField]="fields.text"
                 [label]="'NUTRITION_ASSISTANT.QUESTION' | translate"
@@ -51,6 +52,7 @@
             </div>
             <fd-ui-button
                 icon="send"
+                [ariaLabel]="'NUTRITION_ASSISTANT.SEND' | translate"
                 [loading]="vm.sending()"
                 [disabled]="!vm.canSend()"
                 [disabledReason]="(missingDiary() ? 'NUTRITION_ASSISTANT.REPORT_DIARY' : 'NUTRITION_ASSISTANT.QUESTION') | translate"
@@ -58,7 +60,7 @@
                 >{{ 'NUTRITION_ASSISTANT.SEND' | translate }}</fd-ui-button
             >
         </div>
-        <div class="details fd-row fd-wrap fd-gap-xs fd-ui-body-sm" aria-live="polite">
+        <div class="details fd-row fd-wrap fd-gap-card-inline fd-ui-body-sm" aria-live="polite">
             <span>{{ 'NUTRITION_ASSISTANT.TEXT' | translate }}</span>
             <span [hidden]="!vm.days()">{{ 'NUTRITION_ASSISTANT.DIARY_USED' | translate: { days: vm.days() } }}</span>
             <span [hidden]="!vm.state()?.settings?.includeGoals">{{ 'NUTRITION_ASSISTANT.GOALS' | translate }}</span>
@@ -68,7 +70,7 @@
         <small [hidden]="!once()">{{ 'NUTRITION_ASSISTANT.ONCE_HELP' | translate }}</small>
     </div>
 } @else {
-    <div class="fd-row fd-wrap fd-gap-sm fd-align-center">
+    <div class="fd-row fd-wrap fd-gap-card-item fd-align-center">
         <strong role="status">{{
             (vm.state()?.remaining ? 'NUTRITION_ASSISTANT.DAILY_LIMIT' : 'NUTRITION_ASSISTANT.WEEKLY_LIMIT') | translate
         }}</strong>

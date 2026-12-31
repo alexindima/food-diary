@@ -1,10 +1,10 @@
-<section class="fd-stack fd-gap-sm">
+<section class="fd-stack fd-gap-card-item">
     @if (shopping.confirmed()) {
         <p role="status">{{ 'NUTRITION_ASSISTANT_ACTIONS.ADDED' | translate: { name: shopping.previewTarget()?.name } }}</p>
         <a routerLink="/shopping-lists">{{ 'NUTRITION_ASSISTANT_ACTIONS.OPEN_SHOPPING' | translate }}</a>
     } @else {
         <p class="fd-ui-body-sm">{{ 'NUTRITION_ASSISTANT_ACTIONS.SHOP_HINT' | translate }}</p>
-        <div class="fd-stack fd-gap-sm" [attr.inert]="shopping.busy() ? '' : null">
+        <div class="fd-stack fd-gap-card-item" [attr.inert]="shopping.busy() ? '' : null">
             @for (row of rows(); track row.index) {
                 @if (fields[row.index]; as field) {
                     <fd-ui-checkbox [formField]="field.selected">{{ row.name }}</fd-ui-checkbox>

@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "bb2cfcd245611ac7d3cbc58b68a2ee3b54722ff5d23fe2fb1a27a01d757901b3",
-          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
+          "sha256": "9ab539375c04d57da60a79795546a545d73eb6f3c031e1d2916206a9b62c7562",
+          "reviewReason": "Checked the new AssistantActionsComponent stylesheet and the existing autosize input now used by AssistantComposerComponent. The index still lists component styles and bound inputs with the documented schema and query commands."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "reason": "Checked the new AssistantActionsComponent stylesheet and the existing autosize input now used by AssistantComposerComponent. The index still lists component styles and bound inputs with the documented schema and query commands.",
       "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:08.9707518Z"
+      "gitHead": "760b92694c4d46663f30438b8f914a372d05f364",
+      "reviewedAtUtc": "2026-12-31T11:09:42.0631518Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -405,20 +405,15 @@
       "pageSha256": "1a2f8d0bc9769bfa773c52687d9483e34347428eaa3c8e5b2cfc45dc342c66a4",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a883c4b0b5afac016f1cd9fc10e81c7fb848b8933545bdbf010a1bf153d84174",
-          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "b5c1afa13ed60e7537545fcf2fa28683e44cdc42e149c4d2a3eefc8503d4153e",
-          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
+          "sha256": "5eb1246042ad6ab18a43a76aab47b7db3d04ed1aab9253f20a89aed8312ac5d1",
+          "reviewReason": "Reviewed the updated line counts for assistant actions and the extra decision to skip auto-scroll for empty chats. The quality index still uses the documented scoring inputs and test-reference categories."
         }
       ],
-      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
-      "reviewedAtUtc": "2026-12-31T00:38:45.902892Z"
+      "reason": "Reviewed the updated line counts for assistant actions and the extra decision to skip auto-scroll for empty chats. The quality index still uses the documented scoring inputs and test-reference categories.",
+      "baseRef": "HEAD",
+      "gitHead": "760b92694c4d46663f30438b8f914a372d05f364",
+      "reviewedAtUtc": "2026-12-31T11:09:42.7885745Z"
     },
     {
       "pageId": "system.repository-catalog",

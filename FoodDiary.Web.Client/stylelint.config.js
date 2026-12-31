@@ -289,6 +289,7 @@ export default {
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
                 'src/app/features/meal-plans/pages/{detail,list}/**/*.scss',
+                'src/app/features/nutrition-assistant/**/*.scss',
                 'src/app/features/products/components/{detail,public-product-gallery}/**/*.scss',
                 'src/app/features/products/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/{pages,components}/{list,manage}/**/*.scss',
