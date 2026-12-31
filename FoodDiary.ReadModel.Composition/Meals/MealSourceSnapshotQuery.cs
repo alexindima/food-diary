@@ -1,7 +1,10 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Application.Abstractions.Models;
+using FoodDiary.Modules.Meals.Domain.ValueObjects;
+using FoodDiary.ReadModel.Composition.Recipes;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Infrastructure.Persistence;
@@ -45,20 +48,35 @@ public sealed class MealSourceSnapshotQuery(ICompositionReadContext context) : I
     }
 
     public async Task<IReadOnlyDictionary<RecipeId, MealRecipeSourceReadModel>> GetLegacyRecipesAsync(
-        IReadOnlyCollection<RecipeId> recipeIds,
+        UserId userId, IReadOnlyCollection<RecipeId> recipeIds, bool forDiary,
         CancellationToken cancellationToken = default) {
         if (recipeIds.Count == 0) {
             return new Dictionary<RecipeId, MealRecipeSourceReadModel>();
         }
+        // Day repeat compares the single serving that would be saved. The editor still
+        // needs the source recipe's original yield, so only normalize the diary projection.
+        if (forDiary) {
+            IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> recipes = await new RecipeNutritionReadService(context)
+                .GetAccessibleByIdsAsync(recipeIds, userId, cancellationToken);
+            return recipes.ToDictionary(pair => pair.Key, pair => {
+                RecipeNutritionSnapshot recipe = pair.Value;
+                var serving = RecipeServingSnapshot.FromTotals(recipe.Servings, recipe.TotalCalories, recipe.TotalProteins,
+                    recipe.TotalFats, recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol, recipe.UnknownNutrients, recipe.TotalGrams);
+                return new MealRecipeSourceReadModel(recipe.Name, recipe.ImageUrl, 1, serving.Calories, serving.Proteins,
+                    serving.Fats, serving.Carbs, serving.Fiber, serving.Alcohol) {
+                    TotalGrams = serving.Grams,
+                    UnknownNutrients = serving.UnknownNutrients,
+                };
+            });
+        }
         RecipeId[] ids = [.. recipeIds];
         return await context.Recipes
             .AsNoTracking()
-            .Where(recipe => ((IEnumerable<RecipeId>)ids).Contains(recipe.Id))
+            .Where(recipe => ((IEnumerable<RecipeId>)ids).Contains(recipe.Id) &&
+                (recipe.UserId == userId || recipe.Visibility == Visibility.Public))
             .Select(recipe => new {
                 recipe.Id,
                 recipe.Name,
-                OwnerUserId = recipe.UserId.Value,
-                IsPublic = recipe.Visibility == Visibility.Public,
                 recipe.ImageUrl,
                 recipe.Servings,
                 recipe.TotalCalories,
@@ -71,6 +89,6 @@ public sealed class MealSourceSnapshotQuery(ICompositionReadContext context) : I
             .ToDictionaryAsync(recipe => recipe.Id, recipe => new MealRecipeSourceReadModel(
                 recipe.Name, recipe.ImageUrl, recipe.Servings, recipe.TotalCalories,
                 recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
-                recipe.TotalFiber, recipe.TotalAlcohol) { OwnerUserId = recipe.OwnerUserId, IsPublic = recipe.IsPublic }, cancellationToken);
+                recipe.TotalFiber, recipe.TotalAlcohol), cancellationToken);
     }
 }

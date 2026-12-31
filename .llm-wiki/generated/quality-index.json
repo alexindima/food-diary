@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8615,
+    "productionFiles": 8616,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1174,
@@ -239,20 +239,20 @@
       "structuralRiskScore": 206.6
     },
     {
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
+      "nonBlankLines": 669,
+      "decisionPoints": 127,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 203.88
+    },
+    {
       "path": "Modules/Billing/Application/Commands/ProcessTelegramStarsUpdate/ProcessTelegramStarsUpdateCommandHandler.cs",
       "nonBlankLines": 337,
       "decisionPoints": 130,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 203.74
-    },
-    {
-      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "nonBlankLines": 672,
-      "decisionPoints": 126,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 202.44
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.ts",
@@ -488,11 +488,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "nonBlankLines": 781,
-      "decisionPoints": 95,
+      "nonBlankLines": 783,
+      "decisionPoints": 96,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 158.12
+      "structuralRiskScore": 159.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
@@ -5122,11 +5122,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs",
-      "nonBlankLines": 72,
-      "decisionPoints": 10,
+      "nonBlankLines": 90,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.44
+      "structuralRiskScore": 21.3
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Meals/PlannedMealReader.cs",
@@ -16834,11 +16834,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "nonBlankLines": 781,
-      "decisionPoints": 95,
+      "nonBlankLines": 783,
+      "decisionPoints": 96,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 158.12
+      "structuralRiskScore": 159.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-add/meal-add.ts",
@@ -51674,11 +51674,11 @@
     },
     {
       "path": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
-      "nonBlankLines": 14,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.3
     },
     {
       "path": "Modules/Meals/Application.Abstractions/Models/MealSummaryReadModel.cs",
@@ -52786,11 +52786,11 @@
     },
     {
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "nonBlankLines": 313,
-      "decisionPoints": 41,
+      "nonBlankLines": 294,
+      "decisionPoints": 31,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 67.76
+      "structuralRiskScore": 52.38
     },
     {
       "path": "Modules/Meals/Domain/Entities/MealRecognitionReceipt.cs",
@@ -52847,6 +52847,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.3
+    },
+    {
+      "path": "Modules/Meals/Domain/ValueObjects/RecipeServingSnapshot.cs",
+      "nonBlankLines": 35,
+      "decisionPoints": 10,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 15.7
     },
     {
       "path": "Modules/Meals/Infrastructure/MealsModuleRegistration.cs",
@@ -52930,11 +52938,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "nonBlankLines": 672,
-      "decisionPoints": 126,
+      "nonBlankLines": 669,
+      "decisionPoints": 127,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 202.44
+      "structuralRiskScore": 203.88
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/MealsDbContext.cs",

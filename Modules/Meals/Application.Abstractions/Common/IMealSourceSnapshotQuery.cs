@@ -15,6 +15,6 @@ public interface IMealSourceSnapshotQuery {
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyDictionary<RecipeId, MealRecipeSourceReadModel>> GetLegacyRecipesAsync(
-        IReadOnlyCollection<RecipeId> recipeIds,
+        UserId userId, IReadOnlyCollection<RecipeId> recipeIds, bool forDiary,
         CancellationToken cancellationToken = default);
 }

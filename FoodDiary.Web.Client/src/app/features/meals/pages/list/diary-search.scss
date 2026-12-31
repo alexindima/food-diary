@@ -1,5 +1,6 @@
 :host {
     display: grid;
+    container-type: inline-size;
     grid-template-columns: minmax(0, 1fr) minmax(10rem, 20%) minmax(10rem, 20%);
     gap: var(--fd-space-sm);
 }
@@ -10,6 +11,13 @@
 }
 fd-ui-select {
     min-width: 0;
+}
+@container (width < 336px) {
+    fd-ui-select {
+        --fd-space-control-padding-x: var(--fd-space-xs);
+        --fd-space-control-affix-padding-x: var(--fd-size-control-xxs);
+        --fd-space-control-suffix-inset-inline: 0;
+    }
 }
 @media (max-width: 820px) {
     :host {

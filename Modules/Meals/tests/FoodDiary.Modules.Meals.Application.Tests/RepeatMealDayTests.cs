@@ -197,19 +197,25 @@ public sealed class RepeatMealDayTests {
     [InlineData("changed", "Recipe.ServingConflict")]
     [InlineData("hidden", "Recipe.NotAccessible")]
     [InlineData("duplicate", "Meal.Changed")]
+    [InlineData("recorded", "Meal.Changed")]
+    [InlineData("different-weight", null)]
     public async Task LegacyRecipeIsVerifiedAtOriginalQuantityBeforeCopyingTheBatchAsync(string scenario, string? error) {
         Assert.Single(_source.Items).ApplyProductSnapshot("Milk", imageUrl: null, MeasurementUnit.G, 100, 50, 3, 1, 7, 0, 0);
         var source = Meal.Create(_owner, _source.Date.AddHours(5), MealType.Lunch);
         var recipe = new RecipeNutritionSnapshot(RecipeId.New(), "Rice", ImageUrl: null, 3, 400, 10, 0, 80,
-            scenario is "changed" ? 5 : 4, 0, ProductNutrient.None, "current");
+            scenario is "changed" ? 5 : 4, 0, ProductNutrient.None, "current") { TotalGrams = 600 };
         source.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
         source.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(50))
             .ApplyProductSnapshot("Milk", imageUrl: null, MeasurementUnit.G, 100, 50, 3, 1, 7, 0, 0);
         source.ApplyNutrition(new MealNutritionUpdate(158.33, 4.83, 0.5, 30.17, 1.33, 0, IsAutoCalculated: true));
         RepeatMealDayCommand command = _command with { Items = [Item(_source), Item(source)] };
-        if (scenario is "duplicate") {
+        if (scenario is "duplicate" or "recorded" or "different-weight") {
             var target = Meal.Create(_owner, source.Date.AddDays(1), MealType.Lunch);
-            target.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1.5));
+            MealItem targetRecipe = target.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1.5));
+            if (scenario is not "duplicate") {
+                targetRecipe.ApplyRecipeSnapshot("Rice", imageUrl: null, 3, 400, 10, 0, 80, 4, 0,
+                    totalGrams: scenario is "different-weight" ? 900 : 600);
+            }
             target.AddProduct(source.Items.Single(item => item.IsProduct).ProductId!.Value, ProductUnitQuantity.FromUnits(75))
                 .ApplyProductSnapshot("Milk", imageUrl: null, MeasurementUnit.G, 100, 50, 3, 1, 7, 0, 0);
             Lock(_source, source, target);
@@ -239,6 +245,7 @@ public sealed class RepeatMealDayTests {
         Meal copy = Assert.IsType<Meal>(_writes.ReceivedCalls().Last().GetArguments()[0]);
         Assert.Equal(237.5, copy.TotalCalories);
         Assert.Equal(2, copy.TotalFiber);
+        Assert.Equal(200, copy.Items.Single(i => i.IsRecipe).SnapshotRecipeGramsPerServing);
         Assert.True(copy.Items.Single(i => i.IsRecipe).HasNutritionSnapshot);
         Assert.False(source.Items.Single(i => i.IsRecipe).HasNutritionSnapshot);
     }

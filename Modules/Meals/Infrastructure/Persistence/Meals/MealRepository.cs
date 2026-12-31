@@ -243,8 +243,7 @@ public sealed class MealRepository(
             .ToListAsync(cancellationToken);
 
         IReadOnlyList<MealProjectionReadModel> projections = await ToMealProjectionReadModelsAsync(
-            meals,
-            cancellationToken);
+            meals, userId, forDiary: false, cancellationToken);
         return (projections, totalItems);
     }
 
@@ -328,7 +327,7 @@ public sealed class MealRepository(
             ILookup<DateOnly, Meal> byDay = meals.ToLookup(meal => LocalCalendar.DateAt(meal.Date, groupByDayZone));
             meals = [.. dates.SelectMany(day => byDay[day])];
         }
-        return new MealDiaryPage(await ToMealProjectionReadModelsAsync(meals, cancellationToken), total);
+        return new MealDiaryPage(await ToMealProjectionReadModelsAsync(meals, userId, forDiary: true, cancellationToken), total);
     }
 
     public async Task<IReadOnlyDictionary<MealId, string>> GetRevisionsAsync(
@@ -390,7 +389,8 @@ public sealed class MealRepository(
     }
 
     private async Task<MealProjectionReadModel> ProjectSingleAsync(Meal meal, CancellationToken cancellationToken) {
-        IReadOnlyList<MealProjectionReadModel> projections = await ToMealProjectionReadModelsAsync([meal], cancellationToken);
+        IReadOnlyList<MealProjectionReadModel> projections = await ToMealProjectionReadModelsAsync(
+            [meal], meal.UserId, forDiary: false, cancellationToken);
         return projections[0];
     }
 
@@ -496,7 +496,7 @@ public sealed class MealRepository(
             await synchronizeTransactionAsync(cancellationToken);
         }
         IReadOnlyList<Meal> meals = await GetByPeriodAsync(userId, dateFrom, dateTo, cancellationToken);
-        return await ToMealProjectionReadModelsAsync(meals, cancellationToken);
+        return await ToMealProjectionReadModelsAsync(meals, userId, forDiary: false, cancellationToken);
     }
 
     public async Task<IReadOnlyList<MealProjectionReadModel>> GetByPeriodMealProjectionsAsync(
@@ -520,7 +520,7 @@ public sealed class MealRepository(
             .ThenBy(meal => meal.CreatedOnUtc)
             .Take(limit)
             .ToListAsync(cancellationToken);
-        return await ToMealProjectionReadModelsAsync(meals, cancellationToken);
+        return await ToMealProjectionReadModelsAsync(meals, userId, forDiary: false, cancellationToken);
     }
 
     public async Task<IReadOnlyList<DateTime>> GetDistinctMealDatesAsync(
@@ -573,7 +573,7 @@ public sealed class MealRepository(
     }
 
     private async Task<IReadOnlyList<MealProjectionReadModel>> ToMealProjectionReadModelsAsync(
-        IReadOnlyCollection<Meal> meals,
+        IReadOnlyCollection<Meal> meals, UserId userId, bool forDiary,
         CancellationToken cancellationToken) {
         ImageAssetId[] imageAssetIds = [.. meals
             .SelectMany(static meal => meal.AiSessions)
@@ -591,7 +591,7 @@ public sealed class MealRepository(
             .Distinct()];
 
         IReadOnlyDictionary<RecipeId, MealRecipeSourceReadModel> legacyRecipesById = await sourceSnapshots.GetLegacyRecipesAsync(
-            legacyRecipeIds, cancellationToken);
+            userId, legacyRecipeIds, forDiary, cancellationToken);
 
         // Product type is not snapshotted, so even complete snapshots need current metadata.
         // One bounded lookup also supplies fallback fields for legacy rows.
@@ -652,7 +652,7 @@ public sealed class MealRepository(
         UserId userId,
         IReadOnlyDictionary<RecipeId, MealRecipeSourceReadModel> legacyRecipesById,
         IReadOnlyDictionary<ProductId, Product> legacyProductsById) {
-        MealRecipeSourceReadModel? legacyRecipe = item.RecipeId is { } recipeId
+        MealRecipeSourceReadModel? legacyRecipe = !item.HasNutritionSnapshot && item.RecipeId is { } recipeId
             && legacyRecipesById.TryGetValue(recipeId, out MealRecipeSourceReadModel? recipe)
                 ? recipe
                 : null;
@@ -660,9 +660,6 @@ public sealed class MealRepository(
             && legacyProductsById.TryGetValue(productId, out Product? product) ? product : null;
         if (legacyProduct is not null && legacyProduct.Visibility != Visibility.Public && legacyProduct.OwnerUserId != userId.Value) {
             legacyProduct = null;
-        }
-        if (legacyRecipe is { IsPublic: false } && legacyRecipe.OwnerUserId != userId.Value) {
-            legacyRecipe = null;
         }
 
         return new MealItemProjectionReadModel(
@@ -693,10 +690,10 @@ public sealed class MealRepository(
             item.SnapshotAlcoholPerBase ?? legacyRecipe?.TotalAlcohol,
             item.SourceAiItemId?.Value,
             item.Origin) {
-            RecipeTotalGrams = item.SnapshotRecipeGramsPerServing,
+            RecipeTotalGrams = item.SnapshotRecipeGramsPerServing ?? legacyRecipe?.TotalGrams,
             ProductMeasurementRevision = item.ProductId.HasValue ? item.SnapshotProductRevision : null,
             UnknownNutrients = item.HasNutritionSnapshot ? item.SnapshotUnknownNutrients
-                : legacyProduct?.UnknownNutrients ?? item.SnapshotUnknownNutrients,
+                : legacyRecipe?.UnknownNutrients ?? legacyProduct?.UnknownNutrients ?? item.SnapshotUnknownNutrients,
         };
     }
 

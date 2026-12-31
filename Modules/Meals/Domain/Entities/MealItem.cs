@@ -5,6 +5,7 @@ using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using System.Globalization;
@@ -139,33 +140,12 @@ public sealed class MealItem : Entity<MealItemId> {
         double? totalAlcohol,
         ProductNutrient unknownNutrients = ProductNutrient.None,
         double? totalGrams = null) {
-        if (servings <= 0) {
-            throw new ArgumentOutOfRangeException(nameof(servings), "Servings must be positive.");
-        }
-        double? gramsPerServing = totalGrams / servings;
-        if (gramsPerServing is { } grams && (!double.IsFinite(grams) || grams <= 0)) {
-            throw new ArgumentOutOfRangeException(nameof(totalGrams), "Serving weight must be finite and positive.");
-        }
-
-        ApplySnapshot(
-            name,
-            imageUrl,
-            "serving",
-            1,
-            (totalCalories ?? 0) / servings,
-            (totalProteins ?? 0) / servings,
-            (totalFats ?? 0) / servings,
-            (totalCarbs ?? 0) / servings,
-            (totalFiber ?? 0) / servings,
-            (totalAlcohol ?? 0) / servings);
-        SnapshotRecipeGramsPerServing = gramsPerServing;
-        SnapshotUnknownNutrients = unknownNutrients |
-            (totalCalories.HasValue ? ProductNutrient.None : ProductNutrient.Calories) |
-            (totalProteins.HasValue ? ProductNutrient.None : ProductNutrient.Proteins) |
-            (totalFats.HasValue ? ProductNutrient.None : ProductNutrient.Fats) |
-            (totalCarbs.HasValue ? ProductNutrient.None : ProductNutrient.Carbs) |
-            (totalFiber.HasValue ? ProductNutrient.None : ProductNutrient.Fiber) |
-            (totalAlcohol.HasValue ? ProductNutrient.None : ProductNutrient.Alcohol);
+        var serving = RecipeServingSnapshot.FromTotals(servings, totalCalories, totalProteins, totalFats,
+            totalCarbs, totalFiber, totalAlcohol, unknownNutrients, totalGrams);
+        ApplySnapshot(name, imageUrl, "serving", 1, serving.Calories, serving.Proteins, serving.Fats,
+            serving.Carbs, serving.Fiber, serving.Alcohol);
+        SnapshotRecipeGramsPerServing = serving.Grams;
+        SnapshotUnknownNutrients = serving.UnknownNutrients;
     }
 
     public (double? Calories, double? Proteins, double? Fats, double? Carbs) GetRecipeServingNutrition() {

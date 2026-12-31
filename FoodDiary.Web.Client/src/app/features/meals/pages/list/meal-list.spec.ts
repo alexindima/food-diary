@@ -218,6 +218,7 @@ describe('MealListComponent', () => {
 
     registerDiaryRangeTests(context);
     registerDiaryTests(context);
+    registerAiSaveNavigationTests(context);
     registerHistoryTests(context);
     registerCalendarTests(context);
     registerDiaryReturnTests(context);
@@ -1165,6 +1166,45 @@ function registerDiaryRangeTests(context: TestContext): void {
         picker['onOptionSelect'](custom);
         const openings = 3;
         expect(context.mockFdDialogService.open).toHaveBeenCalledTimes(openings);
+    });
+}
+
+function registerAiSaveNavigationTests(context: TestContext): void {
+    it.each(['history', 'another day', 'same view'])('finishes an AI meal save in %s without overriding newer navigation', view => {
+        profile.set({ timeZoneId: 'UTC' });
+        context.fixture().detectChanges();
+        const component = context.component();
+        component['selectDay'](new Date('2026-05-07T00:00:00'));
+        TestBed.tick();
+        const pending = new Subject<Meal>();
+        context.mockMealService.create.mockReturnValueOnce(pending);
+        component['onAiMealCreateRequested']({
+            source: 'Text',
+            recognizedAtUtc: '2026-05-07T10:00:00Z',
+            date: '2026-05-06',
+            time: '11:00',
+            items: [],
+        });
+        expect(component['isAiMealSaving']()).toBe(true);
+        if (view === 'history') {
+            component['switchView']('history');
+            component['changeType']('LUNCH');
+        } else if (view === 'another day') {
+            component['selectDay'](new Date('2026-05-05T00:00:00'));
+        }
+        TestBed.tick();
+        context.mockMealService.queryOverview.mockClear();
+        pending.next(createMockMeal({ date: utcInstant('2026-05-06T11:00:00Z') }));
+        pending.complete();
+        TestBed.tick();
+        expect(component['isAiMealSaving']()).toBe(false);
+        expect(context.mockMealService.queryOverview).toHaveBeenCalled();
+        if (view === 'history') {
+            expect(component['isHistory']()).toBe(true);
+            expect(component['searchModel']().mealTypes).toEqual(['LUNCH']);
+        } else {
+            expect(component['selectedDate']()).toBe(view === 'same view' ? '2026-05-06' : '2026-05-05');
+        }
     });
 }
 

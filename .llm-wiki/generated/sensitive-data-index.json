@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2135,
+    "candidateFields": 2136,
     "credential": 203,
     "identity": 241,
-    "health": 1040,
+    "health": 1041,
     "financial": 213,
     "privateContent": 438,
     "boundaryFiles": 285,
@@ -5902,7 +5902,7 @@
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
-      "line": 7
+      "line": 9
     },
     {
       "category": "health",
@@ -6231,14 +6231,14 @@
       "name": "SnapshotCaloriesPerBase",
       "type": "double?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 37
+      "line": 38
     },
     {
       "category": "health",
       "name": "Calories",
       "type": "double?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 171
+      "line": 151
     },
     {
       "category": "health",
@@ -6302,6 +6302,13 @@
       "type": "double?",
       "path": "Modules/Meals/Domain/ValueObjects/MealNutritionUpdate.cs",
       "line": 11
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "Modules/Meals/Domain/ValueObjects/RecipeServingSnapshot.cs",
+      "line": 9
     },
     {
       "category": "health",
@@ -13357,7 +13364,7 @@
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
-      "line": 5
+      "line": 7
     },
     {
       "category": "privateContent",
@@ -13560,7 +13567,7 @@
       "name": "SnapshotImageUrl",
       "type": "string?",
       "path": "Modules/Meals/Domain/Entities/MealItem.cs",
-      "line": 33
+      "line": 34
     },
     {
       "category": "privateContent",

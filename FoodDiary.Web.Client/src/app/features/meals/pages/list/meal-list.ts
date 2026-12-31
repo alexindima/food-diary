@@ -463,11 +463,13 @@ export class MealListComponent {
     }
 
     protected onAiMealCreateRequested(result: AiInputBarResult): void {
+        const origin = this.requestedOverview();
         this.aiMealCreateFacade
             .createFromAiResult(result)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(meal => {
-                if (meal !== null) {
+                // The facade refreshes the active view even when the user has moved on.
+                if (meal !== null && this.requestedOverview() === origin) {
                     this.afterSaved(new Date(meal.date));
                 }
             });

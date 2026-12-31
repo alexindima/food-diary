@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+
 namespace FoodDiary.Modules.Meals.Application.Abstractions.Models;
 
 public sealed record MealRecipeSourceReadModel(
@@ -10,6 +12,6 @@ public sealed record MealRecipeSourceReadModel(
     double? TotalCarbs,
     double? TotalFiber,
     double? TotalAlcohol) {
-    public Guid OwnerUserId { get; init; }
-    public bool IsPublic { get; init; }
+    public double? TotalGrams { get; init; }
+    public ProductNutrient UnknownNutrients { get; init; }
 }

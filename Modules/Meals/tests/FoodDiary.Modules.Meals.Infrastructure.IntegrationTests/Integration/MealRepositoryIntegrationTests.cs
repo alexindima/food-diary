@@ -52,6 +52,13 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
             Assert.Null(item.RecipeName);
             Assert.Null(item.RecipeTotalCalories);
         });
+        MealDiaryPage? diary = await repository.GetDiaryPageAsync(attacker.Id, 1, 1,
+            new MealQueryFilters(DateFrom: null, DateTo: null), search: null, TimeZoneInfo.Utc, CancellationToken.None);
+        Assert.All(Assert.Single(Assert.IsType<MealDiaryPage>(diary).Items).Items, item => {
+            Assert.Null(item.RecipeName);
+            Assert.Null(item.RecipeTotalGrams);
+            Assert.Null(item.RecipeTotalCalories);
+        });
         var display = new MealItemDisplayReadService(context);
         IReadOnlyList<MealItemDisplayReadModel> displayed = await display.GetByMealIdsAsync(attacker.Id, [meal.Id]);
         Assert.All(displayed, item => {
@@ -89,6 +96,53 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         Assert.Equal(image.Url, Assert.Single(result.AiSessions).ImageUrl);
         Assert.Empty(context.ChangeTracker.Entries());
     }
+    [RequiresDockerFact]
+    public async Task Diary_LegacyRecipeMatchesItsRecordedServingWithoutChangingEditorOrDifferentYields() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"diary-serving-{Guid.NewGuid():N}@example.com", "hash");
+        var recipe = Recipe.Create(user.Id, "Soup", 3, cookedWeightGrams: 600);
+        recipe.SetManualNutrition(360, 12, 12, 51, fiber: null, alcohol: 0);
+        var instant = new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc);
+        var legacy = Meal.Create(user.Id, instant, MealType.Lunch);
+        legacy.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(0.5));
+        var copy = Meal.Create(user.Id, instant.AddDays(1), MealType.Lunch);
+        copy.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(0.5))
+            .ApplyRecipeSnapshot("Soup", imageUrl: null, 3, 360, 12, 12, 51, totalFiber: null, 0, totalGrams: 600);
+        var other = Meal.Create(user.Id, instant.AddDays(2), MealType.Lunch);
+        other.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(0.5))
+            .ApplyRecipeSnapshot("Soup", imageUrl: null, 3, 360, 12, 12, 51, totalFiber: null, 0, totalGrams: 900);
+        context.AddRange(user, recipe, legacy, copy, other);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        MealDiaryPage diary = Assert.IsType<MealDiaryPage>(await repository.GetDiaryPageAsync(user.Id, 1, 3,
+            new MealQueryFilters(DateFrom: null, DateTo: null), search: null, TimeZoneInfo.Utc, CancellationToken.None));
+        MealProjectionReadModel original = diary.Items.Single(m => m.Id == legacy.Id.Value);
+        MealItemProjectionReadModel item = Assert.Single(original.Items);
+        MealItemProjectionReadModel recorded = Assert.Single(diary.Items.Single(m => m.Id == copy.Id.Value).Items);
+        Assert.Equal(1, item.RecipeServings);
+        Assert.Equal(0.5, item.Amount);
+        Assert.Equal(200, item.RecipeTotalGrams);
+        Assert.Equal(120, item.RecipeTotalCalories);
+        Assert.Equal(ProductNutrient.Fiber, item.UnknownNutrients);
+        Assert.Equal(Serving(recorded), Serving(item));
+        Assert.Equal(300, Assert.Single(diary.Items.Single(m => m.Id == other.Id.Value).Items).RecipeTotalGrams);
+
+        MealProjectionReadModel editor = Assert.IsType<MealProjectionReadModel>(await repository.GetByIdMealProjectionAsync(legacy.Id, user.Id));
+        Assert.Equal(editor.Revision, original.Revision);
+        MealItemProjectionReadModel detail = Assert.Single(editor.Items);
+        Assert.Equal(3, detail.RecipeServings);
+        Assert.Equal(360, detail.RecipeTotalCalories);
+        Assert.Null(detail.RecipeTotalGrams);
+        Assert.Empty(context.ChangeTracker.Entries());
+
+        static object Serving(MealItemProjectionReadModel row) => new {
+            row.RecipeId, row.RecipeServings, row.RecipeTotalGrams, row.UnknownNutrients,
+            row.RecipeTotalCalories, row.RecipeTotalProteins, row.RecipeTotalFats, row.RecipeTotalCarbs, row.RecipeTotalFiber, row.RecipeTotalAlcohol,
+        };
+    }
+
     [RequiresDockerFact]
     public async Task Projection_PreservesRecipeSnapshotOverCurrentSourceNutrition() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();

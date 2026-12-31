@@ -160,6 +160,10 @@ for (const width of widths) {
         const history = page.locator('fd-meal-list-history-day');
         const footer = history.locator('.footer');
         await expect(footer.getByRole('button', { name: 'Повторить день' })).toBeVisible();
+        const filters = page.locator('fd-diary-search .fd-ui-select__value');
+        await expect(filters).toHaveText(['За всё время', 'Все приёмы']);
+        await page.evaluate(async () => document.fonts.ready.then(() => undefined));
+        expect(await filters.evaluateAll(labels => labels.every(label => label.scrollWidth <= label.clientWidth))).toBe(true);
         await page.screenshot({ path: testInfo.outputPath('history.png'), fullPage: true });
         const positions = await footer
             .getByRole('button')
