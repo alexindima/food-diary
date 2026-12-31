@@ -1,8 +1,8 @@
 @let current = product();
-<section class="locked fd-stack fd-gap-md">
-    <div class="fd-row fd-align-center fd-gap-md">
+<section class="locked fd-stack fd-gap-card-section">
+    <div class="fd-row fd-align-center fd-gap-card-section">
         <fd-product-thumbnail [item]="thumbnail()" />
-        <div class="fd-stack fd-gap-xs">
+        <div class="fd-stack fd-gap-card-item">
             <h2>{{ current.name }}</h2>
             <span>{{
                 'PRODUCT_MANAGE.NUTRITION_MODE.BASE'
@@ -14,9 +14,9 @@
             }}</span>
         </div>
     </div>
-    <div class="locked__values fd-grid fd-gap-sm">
+    <div class="locked__values fd-grid fd-gap-card-item">
         @for (item of values(); track item.key) {
-            <div class="fd-stack fd-gap-xs">
+            <div class="fd-stack fd-gap-card-item">
                 <span>{{ `NUTRITION_EDITOR.FIELD_LABELS.${item.label}` | translate }}</span>
                 <strong
                     >{{ (item.value | localizedNumber: language() : 0 : 2) || '—'
@@ -25,7 +25,7 @@
             </div>
         }
     </div>
-    <div class="locked__actions fd-row fd-align-center fd-gap-md">
+    <div class="locked__actions fd-row fd-align-center fd-gap-card-section">
         <span>{{ 'PRODUCT_MANAGE.VISIBILITY_ONLY' | translate }}</span>
         @if (allowCopy()) {
             <fd-ui-button type="button" variant="secondary" fill="outline" icon="content_copy" (click)="copyProduct.emit()">

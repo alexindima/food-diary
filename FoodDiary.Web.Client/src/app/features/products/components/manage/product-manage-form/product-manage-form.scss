@@ -5,6 +5,7 @@
         display: none;
     }
     &__header {
+        container: product-tools / inline-size;
         margin-bottom: 0;
     }
     &__form,
@@ -18,14 +19,11 @@
         container-type: inline-size;
     }
     &__grid {
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-        align-items: stretch;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
     }
     &__secondary {
         min-width: 0;
-    }
-    fd-product-nutrition-editor {
-        flex: 1;
     }
     &__footer-actions {
         align-items: center;
@@ -39,11 +37,18 @@
     }
     &__footer-error {
         display: block;
-        margin-top: var(--fd-space-sm);
+        margin-top: var(--fd-space-card-section-gap);
     }
-    @container (max-width: 46rem) {
+
+    // The navigation rail changes the available width independently of the viewport.
+    @container (width >= 43rem) {
         &__grid {
-            grid-template-columns: minmax(0, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @container (width >= 52rem) {
+        &__grid {
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
         }
     }
     @container (max-width: 32rem) {
@@ -51,13 +56,20 @@
             display: none;
         }
         &__footer-actions {
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
             justify-content: flex-end;
         }
     }
     @media #{variables.$media-mobile} {
         &__tool-label {
             display: none;
+        }
+    }
+    @media #{variables.$media-tablet-up} {
+        @container product-tools (width < 47rem) {
+            &__tool-label {
+                display: none;
+            }
         }
     }
 }

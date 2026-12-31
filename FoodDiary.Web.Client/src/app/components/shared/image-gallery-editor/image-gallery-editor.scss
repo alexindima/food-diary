@@ -149,7 +149,7 @@
 .recognition-photos--strip {
     .recognition-photos__strip {
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
     .recognition-photos__item:first-child {
         grid-column: auto;
@@ -167,9 +167,9 @@
         color: var(--fd-color-on-primary);
         background: var(--fd-color-primary-600);
         left: auto;
-        right: var(--fd-space-xs);
-        bottom: var(--fd-space-xs);
-        padding: var(--fd-space-xxs);
+        right: var(--fd-space-card-item-gap);
+        bottom: var(--fd-space-card-item-gap);
+        padding: var(--fd-space-card-inline-gap);
         font-size: var(--fd-size-icon-sm);
     }
     .recognition-photos__empty {
@@ -183,9 +183,9 @@
     .recognition-photos__guidance:where(:not([hidden])) {
         grid-column: 2 / -1;
         align-self: center;
-        padding-inline-start: var(--fd-space-xs);
+        padding-inline-start: var(--fd-space-card-item-gap);
         display: grid;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         color: var(--fd-color-text-muted);
         font-size: var(--fd-text-body-xs-size);
         strong {
@@ -198,7 +198,7 @@
     }
     @container (max-width: 340px) {
         .recognition-photos__strip {
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
         }
     }
 }

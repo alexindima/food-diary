@@ -9,7 +9,7 @@
     />
 </ng-template>
 <ng-template #identity>
-    <div class="product-manage__identity-row fd-grid fd-gap-md">
+    <div class="product-manage__identity-row fd-grid fd-gap-card-section">
         <fd-ui-select
             [formField]="form().productType"
             [label]="'PRODUCT_MANAGE.PRODUCT_TYPE' | translate"
@@ -34,8 +34,8 @@
     density="default"
     data-tour-id="product-manage-basic"
 >
-    <div class="product-manage__fields fd-stack fd-gap-md">
-        <div class="product-manage__title fd-row fd-gap-sm">
+    <div class="product-manage__fields fd-stack fd-gap-card-section">
+        <div class="product-manage__title fd-row fd-gap-card-item">
             <fd-ui-icon name="inventory_2" />
             <h2>{{ 'PRODUCT_MANAGE.BASIC_INFO' | translate }}</h2>
             <span class="fd-ui-body-sm">{{
@@ -53,7 +53,7 @@
                 (uploadingChange)="photosUploading.emit($event)"
             />
         }
-        <div class="product-manage__identity-row product-manage__identity-row--name fd-grid fd-gap-md">
+        <div class="product-manage__identity-row product-manage__identity-row--name fd-grid fd-gap-card-section">
             <fd-ui-autocomplete
                 [formField]="form().name"
                 [label]="'PRODUCT_MANAGE.NAME' | translate"
@@ -77,12 +77,12 @@
         <div class="fd-ui-body-sm product-manage__status" role="status" [hidden]="!lookupMessage()">
             {{ lookupMessage() | translate: { maxLength: barcodeMaxLength } }}
         </div>
-        <div class="product-manage__serving fd-stack fd-gap-md">
-            <div class="product-manage__title fd-row fd-gap-sm">
+        <div class="product-manage__serving fd-stack fd-gap-card-section">
+            <div class="product-manage__title fd-row fd-gap-card-item">
                 <fd-ui-icon name="restaurant" />
                 <h2>{{ 'PRODUCT_MANAGE.DIARY_PORTION' | translate }}</h2>
             </div>
-            <div class="product-manage__identity-row product-manage__serving-row fd-grid fd-gap-md">
+            <div class="product-manage__identity-row product-manage__serving-row fd-grid fd-gap-card-section">
                 <fd-ui-input
                     type="number"
                     [localizedNumber]="true"
@@ -101,7 +101,7 @@
                     (optionSelected)="unitPicker.value.set(form().baseUnit().value()); unitSelected.emit($event.value)"
                 />
             </div>
-            <div class="fd-row fd-wrap fd-gap-xs">
+            <div class="fd-row fd-wrap fd-gap-card-item">
                 @for (preset of presets(); track preset) {
                     <fd-ui-button
                         type="button"
@@ -115,12 +115,12 @@
             </div>
         </div>
         <details class="product-manage__additional" data-tour-id="product-manage-tracking" [open]="additionalOpen()">
-            <summary class="fd-ui-body-sm fd-row fd-gap-sm">
+            <summary class="fd-ui-body-sm fd-row fd-gap-card-item">
                 <fd-ui-icon name="tune" />
                 {{ (mobile() ? 'PRODUCT_MANAGE.EXTRA_MOBILE' : 'PRODUCT_MANAGE.EXTRA') | translate }}
                 <fd-ui-icon name="expand_more" />
             </summary>
-            <div class="fd-stack fd-gap-md">
+            <div class="fd-stack fd-gap-card-section">
                 <ng-container [ngTemplateOutlet]="mobile() ? brand : null" />
                 <ng-container [ngTemplateOutlet]="mobile() ? identity : null" />
                 <fd-ui-textarea

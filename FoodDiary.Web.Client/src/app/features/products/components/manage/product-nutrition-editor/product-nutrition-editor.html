@@ -7,8 +7,8 @@
     data-tour-id="product-manage-nutrition"
 >
     @let serving = preview();
-    <div class="product-manage__nutrition fd-stack fd-gap-md">
-        <h2 class="fd-row fd-gap-xs fd-align-center">
+    <div class="product-manage__nutrition fd-stack fd-gap-card-section">
+        <h2 class="fd-row fd-gap-card-item fd-align-center">
             <fd-ui-icon name="pie_chart_outline" /> {{ 'PRODUCT_MANAGE.NUTRITION_VALUE' | translate }}
         </h2>
         <fd-nutrition-editor
@@ -36,8 +36,8 @@
                 [(selectedValue)]="nutritionMode"
             />
         </fd-nutrition-editor>
-        <section class="portion fd-stack fd-gap-sm">
-            <div class="fd-row fd-align-center fd-gap-xs">
+        <section class="portion fd-stack fd-gap-card-item">
+            <div class="fd-row fd-align-center fd-gap-card-item">
                 <strong>{{
                     (serving.amount === null ? 'PRODUCT_MANAGE.PREVIEW_EMPTY' : 'PRODUCT_MANAGE.PREVIEW_PORTION')
                         | translate
@@ -69,7 +69,7 @@
                     (click)="adjustServing(serving.more)"
                 />
             </div>
-            <div class="portion__values fd-grid fd-align-center fd-gap-md">
+            <div class="portion__values fd-grid fd-align-center fd-gap-card-group">
                 <fd-ui-pie-chart
                     [segments]="segments()"
                     [compact]="true"
@@ -82,9 +82,9 @@
                         <span [hidden]="serving.calories === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
                     </div>
                 </fd-ui-pie-chart>
-                <div class="fd-stack fd-gap-sm">
+                <div class="fd-stack fd-gap-card-section">
                     @for (macro of serving.macros; track macro.key) {
-                        <div class="fd-row fd-align-center fd-gap-xs">
+                        <div class="fd-row fd-align-center fd-gap-card-item">
                             <span class="portion__dot" [style.background-color]="`var(--fd-color-nutrition-${macro.key})`"></span>
                             <span>{{ macro.label | translate }}</span>
                             <strong

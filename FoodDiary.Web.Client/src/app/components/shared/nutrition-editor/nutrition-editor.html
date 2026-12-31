@@ -3,7 +3,7 @@
 
     @if (form(); as signalForm) {
         @if (usePlainEditor()) {
-            <div class="nutrition-editor__plain-grid fd-grid fd-gap-md" [class.nutrition-editor__plain-grid--paired]="pairedFields()">
+            <div class="nutrition-editor__plain-grid fd-grid" [class.nutrition-editor__plain-grid--paired]="pairedFields()">
                 @for (field of fields; track field.key) {
                     <fd-ui-input
                         floatLabel="always"

@@ -67,10 +67,21 @@
 
 .nutrition-editor__plain-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fd-space-card-group-gap);
+
+    &--paired {
+        gap: var(--fd-space-card-section-gap);
+        @container (width < 23rem) {
+            column-gap: var(--fd-space-card-item-gap);
+        }
+        @container (width < 17.5rem) {
+            grid-template-columns: 1fr;
+        }
+    }
 }
 
 @container (max-width: 18rem) {
-    .nutrition-editor__plain-grid {
+    .nutrition-editor__plain-grid:not(.nutrition-editor__plain-grid--paired) {
         grid-template-columns: 1fr;
     }
 }

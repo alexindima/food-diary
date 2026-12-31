@@ -1,6 +1,8 @@
+@use 'variables' as variables;
+
 .locked {
     background: var(--fd-bg-surface-raised);
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     border-radius: var(--fd-radius-lg);
     box-shadow: var(--fd-shadow-sm);
     overflow-wrap: anywhere;
@@ -22,13 +24,19 @@
         }
     }
     &__actions {
-        padding-top: var(--fd-space-md);
+        padding-top: var(--fd-space-card-section-gap);
         border-top: var(--fd-border-muted);
         color: var(--fd-color-text-muted);
         justify-content: space-between;
         flex-wrap: wrap;
         span {
             flex: 1 1 24rem;
+        }
+    }
+    @media #{variables.$media-phone} {
+        gap: var(--fd-space-card-item-gap);
+        &__actions {
+            padding-top: var(--fd-space-card-item-gap);
         }
     }
     @container (max-width: 32rem) {

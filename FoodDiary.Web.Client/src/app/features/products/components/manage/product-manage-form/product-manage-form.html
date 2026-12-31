@@ -1,4 +1,4 @@
-<div class="product-manage fd-stack" fdPageContainer [fdUiPreventUnload]="hasUnsavedChanges()">
+<div class="product-manage fd-stack fd-compact-cards" fdPageContainer [fdUiPreventUnload]="hasUnsavedChanges()">
     <fd-page-header
         class="product-manage__header"
         [attr.inert]="isSubmitting() || isDeleting() ? '' : null"
@@ -14,6 +14,7 @@
             variant="secondary"
             [hidden]="visibilityOnly()"
             [ariaLabel]="'PRODUCT_MANAGE.SCAN_BARCODE' | translate"
+            [fdUiHint]="'PRODUCT_MANAGE.SCAN_BARCODE' | translate"
             (click)="openBarcodeScanner()"
         >
             <span class="product-manage__tool-label">{{ 'PRODUCT_MANAGE.BARCODE' | translate }}</span>
@@ -28,6 +29,7 @@
             [disabled]="photosUploading()"
             [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
             [ariaLabel]="'PRODUCT_MANAGE.LABEL_ACTION' | translate"
+            [fdUiHint]="'PRODUCT_MANAGE.LABEL_ACTION' | translate"
             (click)="openAiRecognitionDialog()"
         >
             <span class="product-manage__tool-label">{{ 'PRODUCT_MANAGE.LABEL_ACTION' | translate }}</span>
@@ -61,12 +63,12 @@
         <form
             #manageForm
             method="post"
-            class="product-manage__form fd-stack fd-gap-lg"
+            class="product-manage__form fd-stack fd-gap-page-card"
             [formRoot]="productForm"
             [attr.aria-busy]="isSubmitting() || isDeleting()"
         >
             <fieldset
-                class="product-manage__fieldset fd-stack fd-gap-lg"
+                class="product-manage__fieldset fd-stack fd-gap-page-card"
                 [disabled]="isSubmitting() || isDeleting()"
                 [attr.inert]="isSubmitting() || isDeleting() ? '' : null"
                 [attr.aria-label]="manageHeaderState().titleKey | translate"
@@ -80,7 +82,7 @@
                         />
                     }
                 } @else {
-                    <div class="product-manage__grid fd-grid fd-gap-lg">
+                    <div class="product-manage__grid fd-grid fd-gap-page-card">
                         <fd-product-basic-info
                             [form]="productForm"
                             [photoOwnerId]="photoOwnerId()"
@@ -99,7 +101,7 @@
                             (nameSuggestionSelected)="onNameSuggestionSelected($event)"
                             (unitSelected)="resetMeasurementBasis($event)"
                         />
-                        <div class="product-manage__secondary fd-stack fd-gap-sm">
+                        <div class="product-manage__secondary fd-stack fd-gap-card-section">
                             @if (hasUsdaDetailError()) {
                                 <fd-error-state messageKey="PRODUCT_MANAGE.USDA_DETAIL_LOAD_ERROR" (retry)="retryUsdaDetail()" />
                             }
@@ -115,7 +117,7 @@
 
                 <div class="product-manage__actions-panel" data-tour-id="product-manage-actions">
                     @let mixedGalleryError = 'PRODUCT_MANAGE.MIXED_LEGACY_GALLERY' | translate;
-                    <div class="product-manage__footer-actions fd-row fd-gap-sm">
+                    <div class="product-manage__footer-actions fd-row fd-gap-card-section">
                         <fd-product-visibility [form]="productForm" />
                         @if (canShowDeleteButton() && !mobile()) {
                             <fd-ui-button
