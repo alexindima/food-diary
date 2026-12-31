@@ -6,8 +6,9 @@ import {
 import type { MeasurementSystemService } from '../../../../../shared/measurements/measurement-system.service';
 import type { DietologistClientGoals, DietologistPermissions } from '../../../../../shared/models/dietologist.data';
 import type { ClientValueFormatting } from '../../../lib/client-value-formatting';
-import type { DietologistDashboardSnapshot } from '../../../lib/dietologist-dashboard.data';
+import type { ClientPeriodComparison, DietologistDashboardSnapshot } from '../../../lib/dietologist-dashboard.data';
 import { buildWaistView, buildWeightView, type ClientBodyMeasurementView } from './client-dashboard.mapper';
+import { comparisonDifference } from './client-nutrition-comparison';
 
 const PERCENT = 100;
 type ClientMeasure = { label: string; current: ClientBodyMeasurementView | null; target: string | null };
@@ -48,6 +49,8 @@ type ClientNutrient = {
     target: string | null;
     progress: number | null;
     excess: number;
+    previous: string | null;
+    difference: string | null;
 };
 
 function nutrientProgress(average: number | undefined, target: number | null | undefined): Pick<ClientNutrient, 'progress' | 'excess'> {
@@ -71,9 +74,10 @@ export function clientNutrients(
     snapshot: DietologistDashboardSnapshot | null,
     goals: DietologistClientGoals | null,
     format: ClientValueFormatting,
-    { shareGoals, hasMeals }: { shareGoals: boolean; hasMeals: boolean },
+    { shareGoals, hasMeals, comparison }: { shareGoals: boolean; hasMeals: boolean; comparison?: ClientPeriodComparison | null },
 ): ClientNutrient[] {
-    const stats = hasMeals ? snapshot?.statistics : undefined;
+    const { averageProteins, averageFats, averageCarbs, averageFiber } = (hasMeals ? snapshot?.statistics : undefined) ?? {};
+    const prior: Partial<ClientPeriodComparison> = comparison ?? {};
     const { proteinGoal, fatGoal, carbGoal, fiberGoal } = snapshot?.statistics ?? {};
     const { proteinTarget, fatTarget, carbTarget, fiberTarget } = goals ?? {};
     const goal = (period: number | null | undefined, fallback: number | null | undefined): number | null | undefined => {
@@ -82,17 +86,19 @@ export function clientNutrients(
         }
         return period === undefined ? fallback : period;
     };
-    const metric = (key: TrendNutrient, average?: number, target?: number | null): ClientNutrient => ({
+    const metric = (key: TrendNutrient, average?: number, target?: number | null, previous?: number | null): ClientNutrient => ({
         label: METRIC_LABEL_KEYS[key],
         color: nutrientColor(key),
         value: average === undefined ? null : format.number(average),
         target: present(target) ? format.number(target) : null,
+        previous: present(previous) ? format.number(previous) : null,
+        difference: comparisonDifference(average, previous, format),
         ...nutrientProgress(average, target),
     });
     return [
-        metric('proteins', stats?.averageProteins, goal(proteinGoal, proteinTarget)),
-        metric('fats', stats?.averageFats, goal(fatGoal, fatTarget)),
-        metric('carbs', stats?.averageCarbs, goal(carbGoal, carbTarget)),
-        metric('fiber', stats?.averageFiber, goal(fiberGoal, fiberTarget)),
-    ].filter(item => item.value !== null || item.target !== null);
+        metric('proteins', averageProteins, goal(proteinGoal, proteinTarget), prior.averageProteins),
+        metric('fats', averageFats, goal(fatGoal, fatTarget), prior.averageFats),
+        metric('carbs', averageCarbs, goal(carbGoal, carbTarget), prior.averageCarbs),
+        metric('fiber', averageFiber, goal(fiberGoal, fiberTarget), prior.averageFiber),
+    ].filter(item => item.value !== null || item.target !== null || item.previous !== null);
 }

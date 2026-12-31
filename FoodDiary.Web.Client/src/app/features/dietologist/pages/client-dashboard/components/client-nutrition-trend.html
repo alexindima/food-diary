@@ -2,7 +2,7 @@
 <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
     <div class="fd-stack fd-gap-card-tight">
         <span class="fd-ui-caption">{{ 'DIETOLOGIST_NUTRITION.DAILY_AVERAGE' | translate }}</span>
-        <div class="fd-row fd-gap-card-inline">
+        <div class="fd-row fd-gap-card-inline" [hidden]="comparison()">
             <strong class="average">{{ average().value ?? '—' }}</strong>
             <span class="fd-ui-caption" [hidden]="!average().count">{{ unit }}</span>
         </div>
@@ -13,6 +13,9 @@
         </span>
     }
 </div>
+@if (comparison(); as comparisonView) {
+    <fd-client-nutrition-averages [data]="comparisonView" [formatter]="formatter()" />
+}
 @if (pageable()) {
     <fd-client-nutrition-week [week]="week()" (changeWeek)="active.set($event)" />
 }
@@ -24,10 +27,21 @@
     [referenceValue]="activeGoal()"
     [referenceValues]="steppedTargets()"
     [allowZeroReference]="true"
+    [comparisonValues]="comparisonValues()"
+    [showValues]="!comparison()"
     (categorySelected)="select($event)"
 />
 <div class="fd-row fd-wrap fd-justify-between fd-align-center fd-gap-card-inline">
-    <span class="fd-ui-caption">{{ 'DIETOLOGIST_NUTRITION.RECORDED' | translate: average() }}</span>
+    <span class="fd-ui-caption" [hidden]="comparison()">{{ 'DIETOLOGIST_NUTRITION.RECORDED' | translate: average() }}</span>
+    <div class="readout fd-row fd-wrap fd-gap-card-item" aria-live="polite" [hidden]="!comparison()">
+        @for (day of readout(); track day.key) {
+            <span class="fd-row fd-align-center fd-gap-xxs fd-ui-caption">
+                <i class="key" aria-hidden="true" [class.previous]="!$first"></i>
+                <span class="fd-ui-text-muted">{{ day.key | calendarDate: dayFormat() : locale() }}</span>
+                <strong>{{ day.value }}</strong>
+            </span>
+        }
+    </div>
     @if (canOpen()) {
         <fd-ui-button fill="text" size="sm" (click)="daySelected.emit(active())">
             <span class="fd-row fd-align-center fd-gap-xxs"

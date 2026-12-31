@@ -107,7 +107,8 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
                 : null,
             CycleHidden: currentCycleResult?.IsSuccess == true && currentCycleResult.Value?.HideFromDashboard == true,
             HydrationHistory: context.Sections.IncludeHydration ? readModel.Body.HydrationHistory : null,
-            RecentCompletedFasts: recentFasts));
+            RecentCompletedFasts: recentFasts,
+            Comparison: request.ForDietologist && context.Sections.ComparePrevious ? readModel.Comparison : null));
     }
 
     private static DashboardStatisticsModel BuildStatistics(

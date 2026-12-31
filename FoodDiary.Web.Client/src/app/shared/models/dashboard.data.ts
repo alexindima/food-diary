@@ -3,7 +3,7 @@ import type { DailyAdvice } from './daily-advice.data';
 import type { FastingSession } from './fasting.data';
 import type { HydrationDaily, HydrationEntry } from './hydration.data';
 import type { Meal } from './meal.data';
-import type { UtcInstant } from './semantics/date-value';
+import type { CalendarDate, UtcInstant } from './semantics/date-value';
 import type { TdeeInsight } from './tdee-insight.data';
 import type { DashboardLayoutSettings } from './user.data';
 import type { WaistEntrySummaryPoint } from './waist-entry.data';
@@ -23,6 +23,7 @@ export type DashboardSnapshot<TMeal = Meal> = {
     hydrationHistory?: DashboardHydrationHistory | null;
     advice?: DailyAdvice | null;
     recentCompletedFasts?: Array<{ startedAtUtc: UtcInstant; endedAtUtc: UtcInstant }> | null;
+    comparison?: ClientPeriodComparison | null;
     currentFastingSession?: FastingSession | null;
     weightTrend?: WeightEntrySummaryPoint[];
     waistTrend?: WaistEntrySummaryPoint[];
@@ -31,6 +32,20 @@ export type DashboardSnapshot<TMeal = Meal> = {
     tdeeInsight?: TdeeInsight | null;
     currentCycle?: CycleResponse | null;
     cycleHidden?: boolean;
+};
+
+export type ClientPeriodMetric = { average: number; count: number };
+export type ClientPeriodMetrics = Record<'weight' | 'waist' | 'hydration' | 'fasting', ClientPeriodMetric | null>;
+export type ClientPeriodComparison = {
+    previousFrom: CalendarDate;
+    previousTo: CalendarDate;
+    days: Array<{ calendarDate: CalendarDate; calories: number; hasMeals: boolean }>;
+    averageProteins: number | null;
+    averageFats: number | null;
+    averageCarbs: number | null;
+    averageFiber: number | null;
+    currentMetrics: ClientPeriodMetrics;
+    previousMetrics: ClientPeriodMetrics;
 };
 
 export type DashboardHydrationHistory = {

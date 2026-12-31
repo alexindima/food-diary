@@ -237,7 +237,8 @@ public sealed class ComposedDashboardReadServiceTests {
         return new ComposedDashboardReadService(
             resolvedStatisticsReadService,
             resolvedBodyReadService,
-            resolvedMealsReadService);
+            resolvedMealsReadService,
+            Substitute.For<IDashboardPeriodMetricsReadService>());
     }
 
     private static IDashboardStatisticsReadService CreateSuccessfulStatisticsReadService() {

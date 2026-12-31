@@ -1,7 +1,36 @@
 :host {
+    --previous-color: color-mix(in srgb, var(--fd-color-text-muted) 18%, var(--fd-bg-surface));
     display: grid;
     gap: var(--fd-space-card-inline-gap);
     min-width: 0;
+}
+
+[hidden] {
+    display: none;
+}
+
+.key {
+    display: inline-block;
+    width: var(--fd-space-sm);
+    height: var(--fd-space-sm);
+    background: var(--fd-color-primary-600);
+    flex-shrink: 0;
+    border-radius: var(--fd-radius-xs);
+
+    &.previous {
+        background: var(--previous-color);
+    }
+}
+
+@container (width < 515px) {
+    .readout {
+        display: grid;
+        gap: var(--fd-space-card-inline-gap);
+
+        > span {
+            font-size: var(--fd-text-helper-size);
+        }
+    }
 }
 
 .average {

@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent, FdUiCheckboxComponent, FdUiIconComponent } from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
@@ -10,6 +10,7 @@ import { MeasurementSystemService } from '../../../../../shared/measurements/mea
 import type { ClientSummary, DietologistClientGoals } from '../../../../../shared/models/dietologist.data';
 import { createClientValueFormatting } from '../../../lib/client-value-formatting';
 import type { DietologistDashboardSnapshot } from '../../../lib/dietologist-dashboard.data';
+import { compareNutrition } from '../client-dashboard-lib/client-nutrition-comparison';
 import { nutritionDays, WEEK_LENGTH } from '../client-dashboard-lib/client-nutrition-days';
 import { clientMeasures, clientNutrients } from '../client-dashboard-lib/client-nutrition-summary';
 import { ClientNutritionPeriodComponent } from './client-nutrition-period';
@@ -21,6 +22,7 @@ import { ClientNutritionTrendComponent } from './client-nutrition-trend';
         CalendarDatePipe,
         TranslatePipe,
         FdUiCardComponent,
+        FdUiCheckboxComponent,
         FdUiButtonComponent,
         FdUiIconComponent,
         ClientNutritionPeriodComponent,
@@ -44,15 +46,15 @@ export class ClientDashboardSummaryCardComponent {
     public readonly dateTo = input.required<string>();
     public readonly selectedDay = input('');
     public readonly loading = input(false);
+    public readonly comparePrevious = model(false);
     public readonly choosePeriod = output();
     public readonly daySelected = output<string>();
 
     private readonly format = computed(() => createClientValueFormatting(this.locale(), key => this.translate.instant(key)));
     protected readonly access = computed(() => this.client().permissions);
-    protected readonly periodVisible = computed(() => {
+    protected readonly comparable = computed(() => {
         const permissions = this.access();
         return (
-            permissions.shareMeals ||
             permissions.shareStatistics ||
             permissions.shareWeight ||
             permissions.shareWaist ||
@@ -60,6 +62,7 @@ export class ClientDashboardSummaryCardComponent {
             permissions.shareFasting
         );
     });
+    protected readonly periodVisible = computed(() => this.comparable() || this.access().shareMeals);
     private readonly sharedGoals = computed(() => (this.access().shareGoals ? this.goals() : null));
     protected readonly days = computed(() =>
         nutritionDays(
@@ -70,6 +73,12 @@ export class ClientDashboardSummaryCardComponent {
         ),
     );
     protected readonly day = computed(() => this.days().find(day => day.key === this.selectedDay())?.key ?? this.dateTo());
+    protected readonly comparison = computed(() =>
+        this.access().shareStatistics && this.comparePrevious()
+            ? compareNutrition(this.days(), this.snapshot()?.comparison ?? null, this.locale(), this.format())
+            : null,
+    );
+    protected readonly compareNutrients = computed(() => Boolean(this.comparison()?.previous.count));
     protected readonly titleKey = computed(() =>
         this.days().length === WEEK_LENGTH ? 'DIETOLOGIST_NUTRITION.WEEK' : 'DIETOLOGIST_NUTRITION.PERIOD',
     );
@@ -85,10 +94,18 @@ export class ClientDashboardSummaryCardComponent {
         clientNutrients(this.access().shareStatistics ? this.snapshot() : null, this.sharedGoals(), this.format(), {
             shareGoals: this.access().shareGoals,
             hasMeals: this.days().some(day => day.hasMeals === true),
+            comparison: this.compareNutrients() ? (this.snapshot()?.comparison ?? null) : null,
         }),
     );
     protected readonly showExcess = computed(() => this.nutrients().some(metric => metric.excess > 0));
+    protected readonly nutrientValueLabel = computed(() =>
+        this.nutrients().some(metric => metric.target !== null)
+            ? 'DIETOLOGIST_NUTRITION.COMPARE.VALUE_GOAL'
+            : 'DIETOLOGIST_NUTRITION.COMPARE.VALUE',
+    );
     protected readonly measures = computed(() =>
-        clientMeasures(this.snapshot(), this.access(), this.sharedGoals(), { system: this.system, format: this.format() }),
+        this.comparePrevious() && (this.snapshot()?.comparison ?? null) !== null
+            ? []
+            : clientMeasures(this.snapshot(), this.access(), this.sharedGoals(), { system: this.system, format: this.format() }),
     );
 }

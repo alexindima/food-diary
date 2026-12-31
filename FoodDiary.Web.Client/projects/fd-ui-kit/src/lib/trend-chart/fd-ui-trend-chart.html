@@ -64,7 +64,7 @@
                                 [style.color]="point.color"
                             ></span>
                         }
-                        <span class="trend__value">{{ column.value }}</span>
+                        <span class="trend__value" [hidden]="!showValues() && !column.missing">{{ column.value }}</span>
                     </span>
                     <span
                         #dateLabel

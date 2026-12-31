@@ -25,7 +25,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
     title: 'Components/Charts/Trend Chart',
     component: FdUiTrendChartComponent,
     tags: ['autodocs'],
-    args: { dense: false, multipleLines: false, connectReferenceGaps: false, allowZeroReference: false },
+    args: { dense: false, showValues: true, multipleLines: false, connectReferenceGaps: false, allowZeroReference: false },
     render: args => {
         const selected = signal(args.categories.length - 1);
         return {
@@ -47,6 +47,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
                     [connectReferenceGaps]="connectReferenceGaps"
                     [categories]="data()"
                     [dense]="dense"
+                    [showValues]="showValues"
                     [multipleLines]="multipleLines"
                     [comparisonValues]="comparisonValues"
                     (categorySelected)="selected.set($event)"

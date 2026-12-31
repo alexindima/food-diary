@@ -48,6 +48,7 @@ export class FdUiTrendChartComponent {
     public readonly comparisonValues = input<ReadonlyArray<number | null> | null>(null);
     public readonly multipleLines = input(false);
     public readonly dense = input(false);
+    public readonly showValues = input(true);
     public readonly categorySelected = output<number>();
 
     private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('columnButton');

@@ -11,6 +11,7 @@ import { CompletedFastHttpResponse } from './completed-fast-http-response';
 import { CycleHttpResponse } from './cycle-http-response';
 import { DailyAdviceHttpResponse } from './daily-advice-http-response';
 import { DailyCaloriesHttpResponse } from './daily-calories-http-response';
+import { DashboardComparisonHttpResponse } from './dashboard-comparison-http-response';
 import { DashboardHydrationHistoryHttpResponse } from './dashboard-hydration-history-http-response';
 import { DashboardLayoutHttpModel } from './dashboard-layout-http-model';
 import { DashboardMealsHttpResponse } from './dashboard-meals-http-response';
@@ -26,6 +27,7 @@ import { WeightEntrySummaryHttpResponse } from './weight-entry-summary-http-resp
 export interface DashboardSnapshotHttpResponse {
     advice?: DailyAdviceHttpResponse | null;
     caloriesBurned?: number;
+    comparison?: DashboardComparisonHttpResponse | null;
     currentCycle?: CycleHttpResponse | null;
     currentFastingSession?: FastingSessionHttpResponse | null;
     cycleHidden?: boolean;

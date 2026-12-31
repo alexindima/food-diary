@@ -1,4 +1,4 @@
-import type { DashboardSnapshot } from '../../models/dashboard.data';
+import type { ClientPeriodComparison, ClientPeriodMetrics, DashboardSnapshot } from '../../models/dashboard.data';
 import { calendarDate, utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';
 import type { TdeeInsight } from '../../models/tdee-insight.data';
@@ -38,6 +38,36 @@ export function tdeeInsightFromSdk(response: TdeeInsightHttpResponse): TdeeInsig
     };
 }
 
+type SdkComparison = NonNullable<DashboardSnapshotHttpResponse['comparison']>;
+function periodMetricsFromSdk(response: NonNullable<SdkComparison['currentMetrics']>): ClientPeriodMetrics {
+    const metric = (value: typeof response.weight): ClientPeriodMetrics['weight'] =>
+        sdkMaybe(value, item => requireSdkFields(item, ['average', 'count'])) ?? null;
+    return {
+        weight: metric(response.weight),
+        waist: metric(response.waist),
+        hydration: metric(response.hydration),
+        fasting: metric(response.fasting),
+    };
+}
+
+function comparisonFromSdk(response: SdkComparison): ClientPeriodComparison {
+    const value = requireSdkFields(response, ['previousFrom', 'previousTo', 'days', 'currentMetrics', 'previousMetrics']);
+    return {
+        previousFrom: calendarDate(value.previousFrom),
+        previousTo: calendarDate(value.previousTo),
+        days: value.days.map(day => {
+            const point = requireSdkFields(day, ['calendarDate', 'calories', 'hasMeals']);
+            return { ...point, calendarDate: calendarDate(point.calendarDate) };
+        }),
+        averageProteins: value.averageProteins ?? null,
+        averageFats: value.averageFats ?? null,
+        averageCarbs: value.averageCarbs ?? null,
+        averageFiber: value.averageFiber ?? null,
+        currentMetrics: periodMetricsFromSdk(value.currentMetrics),
+        previousMetrics: periodMetricsFromSdk(value.previousMetrics),
+    };
+}
+
 export function dashboardSnapshotFromSdk(response: DashboardSnapshotHttpResponse): DashboardSnapshot {
     const value = requireSdkFields(response, [
         'date',
@@ -55,6 +85,7 @@ export function dashboardSnapshotFromSdk(response: DashboardSnapshotHttpResponse
         ...value,
         statistics: requireSdkFields(value.statistics, ['totalCalories', 'averageProteins', 'averageFats', 'averageCarbs', 'averageFiber']),
         weeklyCalories: value.weeklyCalories.map(point => requireSdkFields(point, ['date', 'calories'])),
+        comparison: sdkMaybe(value.comparison, comparisonFromSdk),
         weight: {
             ...value.weight,
             latest: sdkOptional(value.weight.latest, point => requireSdkFields(point, ['date', 'weightKg'])),

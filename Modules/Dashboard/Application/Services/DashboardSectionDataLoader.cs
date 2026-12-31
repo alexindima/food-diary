@@ -100,7 +100,16 @@ internal sealed class DashboardSectionDataLoader(
             if (LocalCalendar.DateAt(dayStart, timeZone) != date || dayEndExclusive <= dayEndStart) {
                 return Result.Failure<DashboardBuildContext>(Errors.Validation.Invalid(nameof(request.Date), "Calendar day does not exist in this time zone."));
             }
+            DateTime? comparisonStart = null;
+            if (request.ForDietologist && request.Sections is { ComparePrevious: true }) {
+                DateOnly previousFrom = date.AddDays(-periodDays);
+                comparisonStart = LocalCalendar.StartOfDayUtc(previousFrom, timeZone);
+                if (LocalCalendar.DateAt(comparisonStart.Value, timeZone) != previousFrom) {
+                    return Result.Failure<DashboardBuildContext>(Errors.Validation.Invalid(nameof(request.Date), "Comparison day does not exist in this time zone."));
+                }
+            }
             calendar = new DashboardCalendarRange(normalizedDate, normalizedDateTo, trendDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), timeZone) {
+                ComparisonStartUtc = comparisonStart,
                 AnalysisDateFrom = (request.Sections ?? DashboardSnapshotSections.All).IncludeTdee &&
                     TemporalRangePolicy.TryAddDays(normalizedDate, -TdeeMeasurementSnapshot.AnalysisPeriodDays, out DateTime start)
                     ? start : null,
@@ -169,7 +178,8 @@ internal sealed class DashboardSectionDataLoader(
                 context.Sections.IncludeMeals,
                 context.Sections.IncludeWeight,
                 context.Sections.IncludeWaist,
-                context.Sections.IncludeHydration),
+                context.Sections.IncludeHydration,
+                context.Sections.IncludeFasting),
             cancellationToken,
             context.Calendar);
 

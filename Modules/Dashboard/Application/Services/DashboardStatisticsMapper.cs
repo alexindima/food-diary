@@ -44,11 +44,35 @@ internal static class DashboardStatisticsMapper {
                     goals.FatTarget,
                     goals.CarbTarget,
                     goals.FiberTarget,
-                    response.MealCount > 0 || response.TrackedDayCount > 0,
+                    HasMeals(response),
                     day);
             })
             .ToList();
     }
+
+    public static DashboardComparisonModel ToComparison(
+        DateOnly previousFrom,
+        DateOnly previousTo,
+        IReadOnlyList<DashboardStatisticsBucketReadModel> days,
+        TimeZoneInfo timeZone,
+        DashboardPeriodMetricsModel currentMetrics,
+        DashboardPeriodMetricsModel previousMetrics) {
+        // A recorded zero contributes to the denominator. Empty calendar buckets do not.
+        DashboardStatisticsBucketReadModel[] recorded = [.. days.Where(HasMeals)];
+        return new DashboardComparisonModel(
+            previousFrom,
+            previousTo,
+            [.. days.OrderBy(day => day.DateFrom).Select(day =>
+                new DashboardComparisonDayModel(LocalCalendar.DateAt(day.DateFrom, timeZone), day.TotalCalories, HasMeals(day)))],
+            recorded.Length > 0 ? recorded.Average(day => day.TotalProteins) : null,
+            recorded.Length > 0 ? recorded.Average(day => day.TotalFats) : null,
+            recorded.Length > 0 ? recorded.Average(day => day.TotalCarbs) : null,
+            recorded.Length > 0 ? recorded.Average(day => day.TotalFiber) : null,
+            currentMetrics,
+            previousMetrics);
+    }
+
+    private static bool HasMeals(DashboardStatisticsBucketReadModel day) => day.MealCount > 0 || day.TrackedDayCount > 0;
 
     private static DashboardStatisticsModel CreateEmpty() =>
         new(0, 0, 0, 0, 0, ProteinGoal: null, FatGoal: null, CarbGoal: null, FiberGoal: null);

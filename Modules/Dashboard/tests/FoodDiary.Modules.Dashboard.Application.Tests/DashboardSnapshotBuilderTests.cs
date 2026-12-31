@@ -571,7 +571,8 @@ public sealed class DashboardSnapshotBuilderTests {
             new ComposedDashboardReadService(
                 new SenderStatisticsFixture(sender),
                 body ?? CreateBodyReader(new DashboardBodyReadModel([], [], [], [], 0)),
-                meals ?? CreateMealsReader()),
+                meals ?? CreateMealsReader(),
+                Substitute.For<IDashboardPeriodMetricsReadService>()),
             NullLogger<DashboardSnapshotBuilder>.Instance);
 
     private static IDashboardBodyReadService CreateBodyReader(DashboardBodyReadModel result) {

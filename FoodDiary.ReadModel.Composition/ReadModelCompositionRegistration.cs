@@ -84,6 +84,8 @@ public static class ReadModelCompositionRegistration {
         services.AddScoped<IRecipeNutritionReadService, RecipeNutritionReadService>();
         services.AddScoped<DashboardBodyReadService>();
         services.AddScoped<IDashboardBodyReadService>(static provider => provider.GetRequiredService<DashboardBodyReadService>());
+        services.AddScoped<DashboardPeriodMetricsReadService>();
+        services.AddScoped<IDashboardPeriodMetricsReadService>(static provider => provider.GetRequiredService<DashboardPeriodMetricsReadService>());
         services.AddScoped<DashboardMealsReadService>();
         services.AddScoped<IDashboardMealsReadService>(static provider => provider.GetRequiredService<DashboardMealsReadService>());
         services.AddScoped<IFavoriteProductQuery, FavoriteProductQuery>();

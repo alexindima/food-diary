@@ -12547,6 +12547,13 @@
           ],
           "QueryParameters": [
             {
+              "Name": "ComparePrevious",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "Date",
               "Location": "query",
               "Required": false,
@@ -35602,6 +35609,97 @@
       ]
     },
     {
+      "Name": "DashboardComparisonDayHttpResponse",
+      "Properties": [
+        {
+          "Name": "calendarDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "calories",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "hasMeals",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "DashboardComparisonHttpResponse",
+      "Properties": [
+        {
+          "Name": "averageCarbs",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "averageFats",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "averageFiber",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "averageProteins",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "currentMetrics",
+          "Required": false,
+          "Reference": "#/components/schemas/DashboardPeriodMetricsHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "days",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/DashboardComparisonDayHttpResponse"
+        },
+        {
+          "Name": "previousFrom",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "previousMetrics",
+          "Required": false,
+          "Reference": "#/components/schemas/DashboardPeriodMetricsHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "previousTo",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        }
+      ]
+    },
+    {
       "Name": "DashboardHydrationHistoryHttpResponse",
       "Properties": [
         {
@@ -35670,6 +35768,54 @@
       ]
     },
     {
+      "Name": "DashboardPeriodMetricHttpResponse",
+      "Properties": [
+        {
+          "Name": "average",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "count",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "DashboardPeriodMetricsHttpResponse",
+      "Properties": [
+        {
+          "Name": "fasting",
+          "Required": false,
+          "Reference": "#/components/schemas/DashboardPeriodMetricHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "hydration",
+          "Required": false,
+          "Reference": "#/components/schemas/DashboardPeriodMetricHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "waist",
+          "Required": false,
+          "Reference": "#/components/schemas/DashboardPeriodMetricHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "weight",
+          "Required": false,
+          "Reference": "#/components/schemas/DashboardPeriodMetricHttpResponse",
+          "Nullable": false
+        }
+      ]
+    },
+    {
       "Name": "DashboardSnapshotHttpResponse",
       "Properties": [
         {
@@ -35683,6 +35829,12 @@
           "Required": false,
           "Type": "number",
           "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "comparison",
+          "Required": false,
+          "Reference": "#/components/schemas/DashboardComparisonHttpResponse",
           "Nullable": false
         },
         {

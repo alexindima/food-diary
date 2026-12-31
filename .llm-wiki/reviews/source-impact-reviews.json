@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "292ee5482779d9aaf651b6bbe88c0e4b79832fbde52c450e06da66e025b15aef",
-          "reviewReason": "Reviewed the generated user SDK with the dietologist adapter. The profile accepts a missing or null task preview and latest reply. Client task calendar dates and the recommendationId query filter are optional. The existing SDK generation and browser session rules still apply."
+          "sha256": "6fe44780038ba6a9a8495eea9aa4280e5c1723190e1b69401b144449c0499ba5",
+          "reviewReason": "Reviewed user API generation and the dashboard adapter. The new optional ComparePrevious flag requests a nullable comparison field only on the dietologist client dashboard. Existing callers keep the previous defaults."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed the generated user SDK with the dietologist adapter. The profile accepts a missing or null task preview and latest reply. Client task calendar dates and the recommendationId query filter are optional. The existing SDK generation and browser session rules still apply.",
+      "reason": "Reviewed user API generation and the dashboard adapter. The new optional ComparePrevious flag requests a nullable comparison field only on the dietologist client dashboard. Existing callers keep the previous defaults.",
       "baseRef": "HEAD",
-      "gitHead": "081aaea705616ee037f682bd1b57fde202be8113",
-      "reviewedAtUtc": "2026-12-31T20:46:10.7876150Z"
+      "gitHead": "a7ba1cc0edf24dcf03feda843a6e6a7043fe8998",
+      "reviewedAtUtc": "2026-12-31T21:27:48.4775924Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "29c4b4a9cce3e416f6ca7ca6dd8cf19f2980ff122a1c71bb8c03e19198e7d543",
-          "reviewReason": "Compared the full host snapshot with the user OpenAPI schema. The optional recommendationId query parameter, profile task preview and latest reply, and three optional client task calendar dates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged."
+          "sha256": "d256d1c8afd34f31004a85437dd25b4a09391289cf3bdcc537d475c8b0141242",
+          "reviewReason": "Compared the full host snapshot with the user OpenAPI schema. The optional ComparePrevious query parameter and nullable DashboardSnapshotHttpResponse comparison with dates, days and authorized aggregates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged."
         }
       ],
-      "reason": "Compared the full host snapshot with the user OpenAPI schema. The optional recommendationId query parameter, profile task preview and latest reply, and three optional client task calendar dates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged.",
+      "reason": "Compared the full host snapshot with the user OpenAPI schema. The optional ComparePrevious query parameter and nullable DashboardSnapshotHttpResponse comparison with dates, days and authorized aggregates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "f383371a44790648876002f15ff6b9344924d475",
-      "reviewedAtUtc": "2026-12-31T20:33:22.7540427Z"
+      "gitHead": "a7ba1cc0edf24dcf03feda843a6e6a7043fe8998",
+      "reviewedAtUtc": "2026-12-31T21:27:49.1209224Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

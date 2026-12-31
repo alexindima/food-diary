@@ -1,0 +1,34 @@
+@let unit = 'GENERAL.UNITS.KCAL' | translate;
+@let comparison = data();
+<div
+    class="averages fd-grid fd-gap-card-item"
+    aria-live="polite"
+    [class.empty]="!comparison.previous.count"
+    [class.pair]="comparison.change === null"
+>
+    @for (period of periods(); track period.previous) {
+        <div class="period" [class.previous]="period.previous">
+            <span class="caption fd-row fd-align-center fd-gap-xxs fd-ui-text-muted"><i aria-hidden="true"></i>{{ period.label }}</span>
+            <div class="amount">
+                <strong class="average">{{ period.value ?? '—' }}</strong>
+                <span class="caption" [hidden]="period.value === null">{{ unit }}</span>
+            </div>
+            <span class="caption fd-ui-text-muted">{{ 'DIETOLOGIST_NUTRITION.COMPARE.DAYS' | translate: period }}</span>
+        </div>
+    }
+    @if (comparison.change !== null) {
+        <div class="period">
+            <span class="caption fd-ui-text-muted">{{ 'DIETOLOGIST_NUTRITION.COMPARE.DIFFERENCE' | translate }}</span>
+            <div class="amount">
+                <strong class="average">{{ comparison.change }}</strong> <span class="caption">{{ unit }}</span>
+            </div>
+            <span class="caption fd-ui-text-muted">{{ comparison.percent }}</span>
+        </div>
+    }
+    @if (comparison.notice; as notice) {
+        <div class="notice fd-row fd-align-center fd-gap-card-inline fd-ui-caption fd-ui-text-muted">
+            <fd-ui-icon size="sm" [name]="comparison.previous.count ? 'info_outline' : 'calendar_today'" />
+            <span>{{ notice | translate: { period: comparison.previousLabel } }}</span>
+        </div>
+    }
+</div>

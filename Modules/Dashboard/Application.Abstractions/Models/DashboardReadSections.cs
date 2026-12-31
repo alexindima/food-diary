@@ -5,4 +5,5 @@ public sealed record DashboardReadSections(
     bool IncludeMeals,
     bool IncludeWeight,
     bool IncludeWaist,
-    bool IncludeHydration);
+    bool IncludeHydration,
+    bool IncludeFasting = false);

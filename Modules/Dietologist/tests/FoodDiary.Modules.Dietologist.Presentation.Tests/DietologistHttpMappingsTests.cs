@@ -94,6 +94,7 @@ public sealed class DietologistHttpMappingsTests {
 
         GetDietologistClientDashboardQuery query = httpQuery.ToClientDashboardQuery(userId, clientUserId, TodayUtc);
 
+        Assert.False(query.ComparePrevious);
         Assert.Multiple(
             () => Assert.Equal(userId, query.UserId),
             () => Assert.Equal(clientUserId, query.ClientUserId),
@@ -118,12 +119,14 @@ public sealed class DietologistHttpMappingsTests {
             Page: 1,
             Limit: 10,
             Locale: "en",
-            TrendDays: 7);
+            TrendDays: 7,
+            ComparePrevious: true);
 
         GetDietologistClientDashboardQuery query = httpQuery.ToClientDashboardQuery(userId, clientUserId, TodayUtc);
 
         Assert.Equal(dateFrom, query.Date);
         Assert.Equal(dateTo, query.DateTo);
+        Assert.True(query.ComparePrevious);
     }
 
     [Fact]

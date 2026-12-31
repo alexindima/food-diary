@@ -77,6 +77,35 @@ beforeEach(async () => {
     }).compileComponents();
 });
 
+describe('ClientDashboardComponent period comparison', () => {
+    it('cancels an in-flight comparison and resets the toggle for another client', async () => {
+        const harness = await RouterTestingHarness.create();
+        const component = await harness.navigateByUrl('/dietologist/clients/A', ClientDashboardComponent);
+        const pending = new Subject<ReturnType<typeof snapshot>>();
+        api.getClientDashboard.mockReturnValueOnce(pending);
+        component['comparePrevious'].set(true);
+        harness.detectChanges();
+        expect(pending.observed).toBe(true);
+        expect(api.getClientDashboard).toHaveBeenLastCalledWith('A', expect.objectContaining({ comparePrevious: true }));
+        await harness.navigateByUrl('/dietologist/clients/B', ClientDashboardComponent);
+        expect(pending.observed).toBe(false);
+        expect(component['comparePrevious']()).toBe(false);
+        expect(component['dashboard']()?.statistics.totalCalories).toBe(CLIENT_B_CALORIES);
+    });
+
+    it('recovers the ordinary overview when the comparison fails', async () => {
+        const harness = await RouterTestingHarness.create();
+        const component = await harness.navigateByUrl('/dietologist/clients/A', ClientDashboardComponent);
+        api.getClientDashboard.mockReturnValueOnce(throwError(() => new Error('comparison')));
+        component['comparePrevious'].set(true);
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+        expect(component['comparePrevious']()).toBe(false);
+        expect(component['dashboard']()?.statistics.totalCalories).toBe(CLIENT_A_CALORIES);
+        expect(toast.error).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('ClientDashboardComponent reused route identity', () => {
     it('switches A to B in the same component, cancels old details and clears dependent drafts', async () => {
         const pendingA = new Subject<DietologistRecommendation[]>();

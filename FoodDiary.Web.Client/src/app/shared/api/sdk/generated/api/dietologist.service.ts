@@ -110,6 +110,7 @@ export interface GetDietologistClientsByClientUserIdDashboardRequestParams {
     limit?: number;
     locale?: string;
     trendDays?: number;
+    comparePrevious?: boolean;
 }
 
 export interface GetDietologistClientsByClientUserIdGoalsRequestParams {
@@ -865,6 +866,7 @@ export class DietologistSdk extends BaseService {
         const limit = requestParameters?.limit;
         const locale = requestParameters?.locale;
         const trendDays = requestParameters?.trendDays;
+        const comparePrevious = requestParameters?.comparePrevious;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -881,6 +883,14 @@ export class DietologistSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Locale', <any>locale, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'TrendDays', <any>trendDays, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'ComparePrevious',
+            <any>comparePrevious,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 

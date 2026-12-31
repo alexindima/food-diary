@@ -10554,7 +10554,43 @@
         "ALREADY_REPORTED": "You have already reported this content",
         "REASON_LABEL": "Reason"
     },
+    "CLIENT_PERIODS": {
+        "TITLE": "Period averages",
+        "DATES": "{{selected}} and {{previous}}",
+        "EMPTY_DATES": "{{selected}} · No data for {{previous}}",
+        "WATER": "Daily water",
+        "FASTING": "Fasting",
+        "PREVIOUS": "Previously {{value}} · {{count}}",
+        "NO_PREVIOUS": "No previous entries",
+        "NO_CURRENT": "No entries",
+        "MINUTES": "{{count}} min",
+        "MEASUREMENTS": {
+            "ONE": "{{count}} measurement",
+            "FEW": "{{count}} measurements",
+            "MANY": "{{count}} measurements",
+            "OTHER": "{{count}} measurements"
+        },
+        "SESSIONS": {
+            "ONE": "{{count}} session",
+            "FEW": "{{count}} sessions",
+            "MANY": "{{count}} sessions",
+            "OTHER": "{{count}} sessions"
+        },
+        "LOAD_ERROR": "Could not compare periods. Try turning comparison on again."
+    },
     "DIETOLOGIST_NUTRITION": {
+        "COMPARE": {
+            "TOGGLE": "Compare with previous period",
+            "DAYS": "{{count}} of {{total}} days",
+            "DIFFERENCE": "Change",
+            "PREVIOUS": "Previous",
+            "PER_DAY": "Daily, g",
+            "VALUE_GOAL": "Actual / goal",
+            "VALUE": "Actual",
+            "PARTIAL": "Some days in the previous period have no entries. Missing days may affect the comparison.",
+            "EMPTY": "No food entries for {{period}} to compare.",
+            "CURRENT_EMPTY": "There are no food entries for the selected period, so no change was calculated."
+        },
         "WEEK": "Weekly nutrition",
         "PERIOD": "Nutrition summary",
         "PICK_PERIOD": "Select period, {{range}}",

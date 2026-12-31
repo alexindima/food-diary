@@ -144,7 +144,7 @@ const PERIOD_PRESET_DAYS = {
 } as const;
 
 type ClientTab = 'overview' | 'diary' | 'tasks' | 'recommendations';
-type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPeriod<CalendarDay> };
+type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPeriod<CalendarDay>; comparePrevious: boolean };
 
 @Component({
     selector: 'fd-client-dashboard',
@@ -231,16 +231,25 @@ export class ClientDashboardComponent {
     );
     private readonly supportingSectionFailed = signal(false);
     private readonly selectedPeriod = signal(toCalendarPeriod(recentPeriod(DEFAULT_PERIOD_DAYS)));
+    protected readonly comparePrevious = signal(false);
     private readonly dashboardRequest = computed((): DashboardRequest | undefined => {
         const client = this.client();
         return client !== null && this.shouldLoadDietologistDashboardSnapshot(client)
-            ? { clientId: client.userId, period: this.selectedPeriod() }
+            ? { clientId: client.userId, period: this.selectedPeriod(), comparePrevious: this.comparePrevious() }
             : undefined;
     });
     private readonly dashboardResource = rxResource<DietologistDashboardSnapshot | null, DashboardRequest | undefined>({
         defaultValue: null,
         params: this.dashboardRequest,
-        stream: ({ params }) => this.loadDietologistDashboardSnapshot(params),
+        stream: ({ params }) =>
+            this.loadDietologistDashboardSnapshot(params).pipe(
+                map(snapshot => {
+                    if (params.comparePrevious && (snapshot.comparison ?? null) === null) {
+                        throw new Error('Missing period comparison');
+                    }
+                    return snapshot;
+                }),
+            ),
     });
     protected readonly dashboard = linkedSignal({
         source: this.dashboardResource.snapshot,
@@ -1004,7 +1013,13 @@ export class ClientDashboardComponent {
             if (error !== undefined) {
                 untracked(() => {
                     if (!this.accessLost(error)) {
-                        this.toastService.error(this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR'));
+                        const comparing = this.comparePrevious();
+                        this.comparePrevious.set(false);
+                        this.toastService.error(
+                            this.translateService.instant(
+                                comparing ? 'CLIENT_PERIODS.LOAD_ERROR' : 'DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR',
+                            ),
+                        );
                     }
                 });
             }
@@ -1102,6 +1117,7 @@ export class ClientDashboardComponent {
         this.loadClientDetails(current);
     }
     private resetClientState(): void {
+        this.comparePrevious.set(false);
         this.explicitPeriod = false;
         this.clientRevision++;
         this.clientChanged.next();
@@ -1720,8 +1736,12 @@ export class ClientDashboardComponent {
         return [...current, ...loaded.filter(item => !currentIds.has(item.id))];
     }
 
-    private loadDietologistDashboardSnapshot({ clientId, period }: DashboardRequest, page = 1): Observable<DietologistDashboardSnapshot> {
+    private loadDietologistDashboardSnapshot(
+        { clientId, period, comparePrevious }: DashboardRequest,
+        page = 1,
+    ): Observable<DietologistDashboardSnapshot> {
         return this.dietologistFacade.getClientDashboard(clientId, {
+            ...(comparePrevious ? { comparePrevious } : {}),
             dateFrom: toLocalDate(period.dateFrom),
             dateTo: toLocalDate(period.dateTo),
             page,

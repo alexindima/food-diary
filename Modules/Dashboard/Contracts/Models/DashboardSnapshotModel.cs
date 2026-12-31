@@ -30,4 +30,5 @@ public sealed record DashboardSnapshotModel(
     CycleModel? CurrentCycle = null,
     bool CycleHidden = false,
     DashboardHydrationHistoryModel? HydrationHistory = null,
-    IReadOnlyList<CompletedFastModel>? RecentCompletedFasts = null);
+    IReadOnlyList<CompletedFastModel>? RecentCompletedFasts = null,
+    DashboardComparisonModel? Comparison = null);

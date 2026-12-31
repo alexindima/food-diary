@@ -44,6 +44,7 @@ public sealed class GetDietologistClientDashboardQueryHandler(
         }
 
         DietologistDashboardAccess access = accessResult.Value;
+        bool compare = query.ComparePrevious && (access.Statistics || access.Weight || access.Waist || access.Hydration || access.Fasting);
         Result<DashboardSnapshotModel> dashboardResult = await snapshotBuilder.BuildAsync(
             new DashboardSnapshotRequest(
                 query.ClientUserId,
@@ -64,7 +65,8 @@ public sealed class GetDietologistClientDashboardQueryHandler(
                     IncludeLayout: false,
                     IncludeExercise: false,
                     IncludeTdee: false,
-                    IncludeCycle: false),
+                    IncludeCycle: false,
+                    ComparePrevious: compare),
                 UseUserTimeZone: true, ForDietologist: true),
             cancellationToken);
         if (dashboardResult.IsFailure) {
@@ -82,7 +84,7 @@ public sealed class GetDietologistClientDashboardQueryHandler(
             dietologistResult.Value,
             query.ClientUserId,
             cancellationToken);
-        return Result.Success(DietologistDashboardProjection.Create(dashboardResult.Value, access));
+        return Result.Success(DietologistDashboardProjection.Create(dashboardResult.Value, access, compare));
     }
 
     private async Task RecordRequiredAccessAuditAsync(

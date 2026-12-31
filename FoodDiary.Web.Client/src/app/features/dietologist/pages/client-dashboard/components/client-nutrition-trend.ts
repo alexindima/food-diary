@@ -2,22 +2,34 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type FdUiBarChartCategory, FdUiButtonComponent, FdUiIconComponent, FdUiTrendChartComponent } from 'fd-ui-kit';
 
+import { CalendarDatePipe } from '../../../../../shared/i18n/calendar-date.pipe';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { calorieAverage, type ClientNutritionComparison, recordedCalories } from '../client-dashboard-lib/client-nutrition-comparison';
 import { type ClientNutritionDay, nutritionWeek, WEEK_LENGTH } from '../client-dashboard-lib/client-nutrition-days';
+import { ClientNutritionAveragesComponent } from './client-nutrition-averages';
 import { ClientNutritionWeekComponent } from './client-nutrition-week';
 
 @Component({
     selector: 'fd-client-nutrition-trend',
-    imports: [ClientNutritionWeekComponent, FdUiButtonComponent, FdUiIconComponent, FdUiTrendChartComponent, TranslatePipe],
+    imports: [
+        CalendarDatePipe,
+        ClientNutritionAveragesComponent,
+        ClientNutritionWeekComponent,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        FdUiTrendChartComponent,
+        TranslatePipe,
+    ],
     templateUrl: './client-nutrition-trend.html',
     styleUrl: './client-nutrition-trend.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientNutritionTrendComponent {
     private readonly translate = inject(TranslateService);
-    private readonly locale = injectCurrentLanguage();
+    protected readonly locale = injectCurrentLanguage();
 
     public readonly days = input.required<readonly ClientNutritionDay[]>();
+    public readonly comparison = input<ClientNutritionComparison | null>(null);
     public readonly selectedDay = input.required<string>();
     public readonly goal = input<number | null>(null);
     public readonly shareGoals = input(false);
@@ -30,14 +42,37 @@ export class ClientNutritionTrendComponent {
     });
     protected readonly week = computed(() => nutritionWeek(this.days(), this.active()));
     protected readonly pageable = computed(() => this.days().length > WEEK_LENGTH);
+    protected readonly dayFormat = computed(() => (this.comparison()?.includeYear === true ? 'd MMM y' : 'd MMM'));
     protected readonly average = computed(() => {
-        const days = this.days().filter(day => day.hasMeals === true);
-        const sum = days.reduce((total, day) => total + (day.point?.calories ?? 0), 0);
+        const average = this.comparison()?.current ?? calorieAverage(this.days());
         return {
-            value: days.length > 0 ? this.formatter().format(sum / days.length) : null,
-            count: days.length,
-            total: this.days().length,
+            ...average,
+            value: average.value !== null ? this.formatter().format(average.value) : null,
         };
+    });
+    protected readonly comparisonValues = computed(() => {
+        const comparison = this.comparison();
+        return comparison !== null && comparison.previous.count > 0
+            ? this.week().days.map(day => recordedCalories(comparison.byDay.get(day.key)))
+            : null;
+    });
+    protected readonly readout = computed(() => {
+        const comparison = this.comparison();
+        const current = this.week().days.find(day => day.key === this.active());
+        if (comparison === null || current === undefined) {
+            return [];
+        }
+        const previous = comparison.byDay.get(current.key);
+        const number = this.formatter();
+        const unit = this.translate.instant('GENERAL.UNITS.KCAL');
+        const missing = this.translate.instant('NUTRITION_TREND.NO_ENTRIES');
+        return (previous !== undefined ? [current, previous] : [current]).map(day => {
+            const calories = recordedCalories(day);
+            return {
+                key: day.key,
+                value: calories === null ? missing : `${number.format(calories)} ${unit}`,
+            };
+        });
     });
     protected readonly targets = computed(() =>
         this.week().days.map(day => {
@@ -62,14 +97,20 @@ export class ClientNutritionTrendComponent {
         const label = this.translate.instant('GENERAL.NUTRIENTS.CALORIES');
         const unit = this.translate.instant('GENERAL.UNITS.KCAL');
         const empty = this.translate.instant('NUTRITION_TREND.NO_ENTRIES');
+        const comparison = this.comparison();
+        const describe = (day: ClientNutritionDay): string => {
+            const value = recordedCalories(day);
+            const date = comparison?.includeYear === true ? `${day.label} ${day.key.split('-')[0]}` : day.label;
+            return `${date}, ${value === null ? empty : `${number.format(value)} ${unit}`}`;
+        };
         return this.week().days.map(day => {
-            const value = day.point?.calories ?? 0;
-            const description = day.hasMeals === true ? `${number.format(value)} ${unit}` : empty;
+            const value = recordedCalories(day);
+            const previous = comparison?.byDay.get(day.key);
             return {
                 label: `${day.weekday}\n${day.day}`,
-                ariaLabel: `${day.label}, ${description}`,
+                ariaLabel: previous !== undefined ? `${describe(day)}. ${describe(previous)}` : describe(day),
                 highlighted: day.key === this.active(),
-                values: day.hasMeals === true ? [{ label, value, color: 'var(--fd-color-primary-600)' }] : [],
+                values: value !== null ? [{ label, value, color: 'var(--fd-color-primary-600)' }] : [],
             };
         });
     });
@@ -78,7 +119,7 @@ export class ClientNutritionTrendComponent {
         const day = this.week().days[index];
         if (day !== undefined) {
             this.active.set(day.key);
-            if (this.canOpen()) {
+            if (this.canOpen() && this.comparison() === null) {
                 this.daySelected.emit(day.key);
             }
         }

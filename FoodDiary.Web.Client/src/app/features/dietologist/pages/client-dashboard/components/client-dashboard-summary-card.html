@@ -19,9 +19,17 @@
                 </div>
             </fd-page-skeleton>
         } @else {
+            <fd-ui-checkbox
+                [hidden]="!comparable() || !snapshot()"
+                [checked]="comparePrevious()"
+                [label]="'DIETOLOGIST_NUTRITION.COMPARE.TOGGLE' | translate"
+                [disabled]="loading()"
+                (checkedChange)="comparePrevious.set($event)"
+            />
             @if (access().shareStatistics && snapshot()) {
                 <fd-client-nutrition-trend
                     [days]="days()"
+                    [comparison]="comparison()"
                     [goal]="calorieGoal()"
                     [shareGoals]="access().shareGoals"
                     [selectedDay]="day()"
@@ -41,17 +49,31 @@
                     </fd-ui-button>
                 </div>
             }
-            <div class="nutrients fd-grid fd-gap-card-item" [hidden]="!nutrients().length">
+            @let comparing = compareNutrients();
+            <div class="nutrients fd-grid fd-gap-card-item" [class.nutrients--compare]="comparing" [hidden]="!nutrients().length">
+                <span class="fd-ui-caption" [hidden]="!comparing">{{ 'DIETOLOGIST_NUTRITION.COMPARE.PER_DAY' | translate }}</span>
+                <span class="fd-ui-caption number" [hidden]="!comparing">{{ nutrientValueLabel() | translate }}</span>
+                <span class="fd-ui-caption number" [hidden]="!comparing">{{ 'DIETOLOGIST_NUTRITION.COMPARE.PREVIOUS' | translate }}</span>
+                <span class="fd-ui-caption number" [hidden]="!comparing">{{ 'DIETOLOGIST_NUTRITION.COMPARE.DIFFERENCE' | translate }}</span>
                 @for (metric of nutrients(); track metric.label) {
-                    <span class="fd-ui-body-sm">{{ metric.label | translate }}</span>
-                    <span class="track" aria-hidden="true" [style.color]="metric.color" [class.track--inactive]="metric.progress === null">
-                        <span class="within" [style.width.%]="metric.progress"></span>
-                        <span class="excess" [style.width.%]="metric.excess" [hidden]="!metric.excess"></span>
+                    <span class="nutrient">
+                        <span class="fd-ui-body-sm">{{ metric.label | translate }}</span>
+                        <span
+                            class="track"
+                            aria-hidden="true"
+                            [style.color]="metric.color"
+                            [class.track--inactive]="metric.progress === null"
+                        >
+                            <span class="within" [style.width.%]="metric.progress"></span>
+                            <span class="excess" [style.width.%]="metric.excess" [hidden]="!metric.excess"></span>
+                        </span>
                     </span>
                     <strong class="fd-ui-caption-strong">
                         {{ metric.value ?? '—' }}<span class="fd-ui-text-muted" [hidden]="!metric.target"> / {{ metric.target }}</span>
-                        {{ 'GENERAL.UNITS.G' | translate }}
+                        <span [hidden]="comparing">&nbsp;{{ 'GENERAL.UNITS.G' | translate }}</span>
                     </strong>
+                    <span class="fd-ui-caption number" [hidden]="!comparing">{{ metric.previous ?? '—' }}</span>
+                    <strong class="fd-ui-caption-strong difference" [hidden]="!comparing">{{ metric.difference ?? '—' }}</strong>
                 }
                 <span class="over-goal fd-row fd-align-center fd-gap-card-inline fd-ui-caption" [hidden]="!showExcess()">
                     <span class="excess" aria-hidden="true"></span>

@@ -95,6 +95,7 @@
                         [hasAnyPermission]="hasAnyPermission()"
                         [hydration]="hydrationSummary()"
                         [fasting]="fastingSummary()"
+                        [(comparePrevious)]="comparePrevious"
                         (choosePeriod)="openPanel('period')"
                         (daySelected)="openDay($event)"
                         ><fd-client-latest-reply

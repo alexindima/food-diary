@@ -12,4 +12,5 @@ public sealed record GetDietologistClientDashboardQuery(
     int Page,
     int PageSize,
     string Locale,
-    int TrendDays) : IQuery<Result<DashboardSnapshotModel>>, IUserRequest;
+    int TrendDays,
+    bool ComparePrevious = false) : IQuery<Result<DashboardSnapshotModel>>, IUserRequest;

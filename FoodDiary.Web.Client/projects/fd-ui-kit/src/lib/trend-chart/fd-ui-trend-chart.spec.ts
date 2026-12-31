@@ -213,6 +213,16 @@ describe('Trend series and keyboard navigation', () => {
 });
 
 describe('Trend comparison', () => {
+    it('keeps dates and missing day markers visible when totals are shown separately', async () => {
+        const fixture = await createChartAsync();
+        fixture.componentRef.setInput('showValues', false);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelectorAll('.trend__value:not([hidden])')).toHaveLength(1);
+        expect(requiredElement(root, '.trend__column--missing .trend__value').textContent).toContain('—');
+        expect(root.querySelectorAll('.trend__date')).toHaveLength(DATA.length);
+    });
+
     it('shares the scale, draws only bars in bars mode and restores missing days in line mode', async () => {
         const fixture = await createChartAsync();
         const host = fixture.nativeElement as HTMLElement;

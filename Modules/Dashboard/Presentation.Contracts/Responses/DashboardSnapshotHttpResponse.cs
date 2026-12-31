@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FoodDiary.Modules.Hydration.Presentation.Contracts.Responses;
 using FoodDiary.Modules.Cycles.Presentation.Contracts.Responses;
 using FoodDiary.Modules.Fasting.Presentation.Contracts.Responses;
@@ -29,4 +30,5 @@ public sealed record DashboardSnapshotHttpResponse(
     CycleHttpResponse? CurrentCycle = null,
     bool CycleHidden = false,
     DashboardHydrationHistoryHttpResponse? HydrationHistory = null,
-    IReadOnlyList<CompletedFastHttpResponse>? RecentCompletedFasts = null);
+    IReadOnlyList<CompletedFastHttpResponse>? RecentCompletedFasts = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DashboardComparisonHttpResponse? Comparison = null);

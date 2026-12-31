@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit';
 
@@ -25,6 +25,7 @@ export class ClientOverviewComponent {
     public readonly hydration = input<ClientHydrationView | null>(null);
     public readonly fasting = input<ClientFastingView | null>(null);
     public readonly loading = input(false);
+    public readonly comparePrevious = model(false);
     public readonly hasNutrition = input.required<boolean>();
     public readonly hasPeriodFilterPermission = input.required<boolean>();
     public readonly hasAnyPermission = input.required<boolean>();

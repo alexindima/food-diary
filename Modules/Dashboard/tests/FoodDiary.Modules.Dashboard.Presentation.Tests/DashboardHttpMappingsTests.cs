@@ -198,9 +198,25 @@ public sealed class DashboardHttpMappingsTests {
                     "period-v2.0")));
 
         var waterEntryId = Guid.NewGuid();
-        model = model with { HydrationHistory = new DashboardHydrationHistoryModel([new DashboardHydrationEntryModel(waterEntryId, date.AddHours(12), 250)], HasMore: true) };
+        Assert.Null(model.ToHttpResponse().Comparison);
+        var previousDay = DateOnly.FromDateTime(date.AddDays(-1));
+        model = model with {
+            HydrationHistory = new DashboardHydrationHistoryModel([new DashboardHydrationEntryModel(waterEntryId, date.AddHours(12), 250)], HasMore: true),
+            Comparison = new DashboardComparisonModel(
+                previousDay, previousDay, [new DashboardComparisonDayModel(previousDay, 0, HasMeals: true)], 0, 0, 0, 0,
+                new DashboardPeriodMetricsModel(new DashboardPeriodMetricModel(80.5, 2), Waist: null, Hydration: null, Fasting: null),
+                new DashboardPeriodMetricsModel(Weight: null, Waist: null, Hydration: null, new DashboardPeriodMetricModel(835, 1))),
+        };
         DashboardSnapshotHttpResponse response = model.ToHttpResponse();
 
+        DashboardComparisonHttpResponse comparison = Assert.IsType<DashboardComparisonHttpResponse>(response.Comparison);
+        Assert.Equal(previousDay, comparison.PreviousFrom);
+        Assert.Equal(previousDay, comparison.PreviousTo);
+        Assert.Equal(new DashboardComparisonDayHttpResponse(previousDay, 0, HasMeals: true), Assert.Single(comparison.Days));
+        Assert.Equal(new DashboardPeriodMetricHttpResponse(80.5, 2), comparison.CurrentMetrics.Weight);
+        Assert.Null(comparison.CurrentMetrics.Fasting);
+        Assert.Null(comparison.PreviousMetrics.Weight);
+        Assert.Equal(new DashboardPeriodMetricHttpResponse(835, 1), comparison.PreviousMetrics.Fasting);
         Assert.Equal(model.Date, response.Date);
         Assert.Equal(model.DateTo, response.DateTo);
         Assert.Equal(2100, response.DailyGoal);

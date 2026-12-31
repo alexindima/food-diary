@@ -17,7 +17,7 @@ export type ClientNutritionDay = {
     hasMeals: boolean | null;
 };
 
-export function periodLabel(from: string, to: string, language: string): string {
+export function periodLabel(from: string, to: string, language: string, includeYear = false): string {
     const start = parseCalendarDateUtc(from);
     const end = parseCalendarDateUtc(to);
     if (start === null || end === null || start > end) {
@@ -26,7 +26,7 @@ export function periodLabel(from: string, to: string, language: string): string 
     const format = new Intl.DateTimeFormat(language, {
         day: 'numeric',
         month: 'short',
-        year: start.getUTCFullYear() === end.getUTCFullYear() ? undefined : 'numeric',
+        year: includeYear || start.getUTCFullYear() !== end.getUTCFullYear() ? 'numeric' : undefined,
         timeZone: 'UTC',
     });
     return format.formatRange(start, end);

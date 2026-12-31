@@ -45,6 +45,7 @@ const DEFAULT_CLIENT_DASHBOARD_PAGE_SIZE = 5;
 const DEFAULT_CLIENT_DASHBOARD_TREND_DAYS = 14;
 
 export type DietologistClientDashboardQuery = {
+    comparePrevious?: boolean;
     dateFrom: Date;
     dateTo?: Date;
     page?: number;
@@ -128,13 +129,16 @@ export class DietologistService {
             locale,
             trendDays = DEFAULT_CLIENT_DASHBOARD_TREND_DAYS,
         } = query;
-        const params: Record<string, string | number> = {
+        const params: Record<string, string | number | boolean> = {
             dateFrom: formatDateInputValue(dateFrom),
             dateTo: formatDateInputValue(dateTo ?? dateFrom),
             page,
             limit: pageSize,
             trendDays,
         };
+        if (query.comparePrevious === true) {
+            params['comparePrevious'] = true;
+        }
 
         if (locale !== undefined && locale.trim().length > 0) {
             params['locale'] = locale;

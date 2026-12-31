@@ -184,6 +184,37 @@ describe('DietologistService saved relationship details', () => {
     });
 });
 
+describe('DietologistService period comparison', () => {
+    it('requests a previous period only when enabled and keeps recorded zeros distinct from missing data', async () => {
+        const dateFrom = new Date(LOCAL_DATE_YEAR, MAY_MONTH_INDEX, PERIOD_START_DAY);
+        const dashboard = firstValueFrom(service.getClientDashboard(entityId<'user'>('client-1'), { dateFrom, comparePrevious: true }));
+        const request = httpMock.expectOne(req => req.url.endsWith('/client-1/dashboard') && req.params.get('comparePrevious') === 'true');
+        const previousFrom = '2026-05-16';
+        const days = [{ calendarDate: previousFrom, calories: 0, hasMeals: true }];
+        request.flush({
+            ...NO_MEALS_DASHBOARD_RESPONSE,
+            comparison: {
+                previousFrom,
+                previousTo: previousFrom,
+                days,
+                currentMetrics: { weight: { average: 71, count: 1 } },
+                previousMetrics: {},
+                averageProteins: 0,
+            },
+        });
+        const result = await dashboard;
+        expect(result.comparison).toMatchObject({
+            previousFrom,
+            previousTo: previousFrom,
+            days,
+            currentMetrics: { weight: { average: 71, count: 1 } },
+            previousMetrics: { weight: null, waist: null, hydration: null, fasting: null },
+            averageProteins: 0,
+            averageFiber: null,
+        });
+    });
+});
+
 describe('DietologistService client workspace', () => {
     it('loads client dashboard, goals and recommendations', () => {
         service

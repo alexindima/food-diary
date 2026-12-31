@@ -5,4 +5,5 @@ public sealed record DashboardReadModel(
     IReadOnlyList<DashboardStatisticsBucketReadModel> Statistics,
     IReadOnlyList<DashboardStatisticsBucketReadModel> WeeklyStatistics,
     DashboardBodyReadModel Body,
-    DashboardMealsReadModel Meals);
+    DashboardMealsReadModel Meals,
+    DashboardComparisonModel? Comparison = null);

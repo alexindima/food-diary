@@ -44,10 +44,28 @@ public static class DashboardHttpResponseMappings {
                     model.HydrationHistory.Entries.Select(static entry => new HydrationEntryHttpResponse(
                         entry.Id, entry.TimestampUtc, entry.AmountMl)).ToList(),
                     model.HydrationHistory.HasMore),
-                model.RecentCompletedFasts?.Select(static fast => new CompletedFastHttpResponse(fast.StartedAtUtc, fast.EndedAtUtc)).ToList()
+                model.RecentCompletedFasts?.Select(static fast => new CompletedFastHttpResponse(fast.StartedAtUtc, fast.EndedAtUtc)).ToList(),
+                model.Comparison is { } comparison
+                    ? new DashboardComparisonHttpResponse(
+                        comparison.PreviousFrom,
+                        comparison.PreviousTo,
+                        [.. comparison.Days.Select(static day => new DashboardComparisonDayHttpResponse(day.CalendarDate, day.Calories, day.HasMeals))],
+                        comparison.AverageProteins,
+                        comparison.AverageFats,
+                        comparison.AverageCarbs,
+                        comparison.AverageFiber,
+                        ToMetrics(comparison.CurrentMetrics),
+                        ToMetrics(comparison.PreviousMetrics))
+                    : null
             );
         }
     }
+
+    private static DashboardPeriodMetricsHttpResponse ToMetrics(DashboardPeriodMetricsModel model) =>
+        new(ToMetric(model.Weight), ToMetric(model.Waist), ToMetric(model.Hydration), ToMetric(model.Fasting));
+
+    private static DashboardPeriodMetricHttpResponse? ToMetric(DashboardPeriodMetricModel? metric) =>
+        metric is null ? null : new DashboardPeriodMetricHttpResponse(metric.Average, metric.Count);
 
     extension(DashboardStatisticsModel model) {
         private DashboardStatisticsHttpResponse ToHttpResponse() {

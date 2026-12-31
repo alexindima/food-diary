@@ -5987,7 +5987,43 @@
         "ALREADY_REPORTED": "Вы уже пожаловались на этот контент",
         "REASON_LABEL": "Причина"
     },
+    "CLIENT_PERIODS": {
+        "TITLE": "Средние показатели",
+        "DATES": "{{selected}} и {{previous}}",
+        "EMPTY_DATES": "{{selected}} · Нет данных за {{previous}}",
+        "WATER": "Вода за день",
+        "FASTING": "Голодание",
+        "PREVIOUS": "Ранее {{value}} · {{count}}",
+        "NO_PREVIOUS": "За прошлый период нет записей",
+        "NO_CURRENT": "Нет записей",
+        "MINUTES": "{{count}} мин",
+        "MEASUREMENTS": {
+            "ONE": "{{count}} замер",
+            "FEW": "{{count}} замера",
+            "MANY": "{{count}} замеров",
+            "OTHER": "{{count}} замера"
+        },
+        "SESSIONS": {
+            "ONE": "{{count}} сессия",
+            "FEW": "{{count}} сессии",
+            "MANY": "{{count}} сессий",
+            "OTHER": "{{count}} сессии"
+        },
+        "LOAD_ERROR": "Не удалось сравнить периоды. Попробуйте включить сравнение ещё раз."
+    },
     "DIETOLOGIST_NUTRITION": {
+        "COMPARE": {
+            "TOGGLE": "Сравнить с прошлым периодом",
+            "DAYS": "{{count}} из {{total}} дн.",
+            "DIFFERENCE": "Разница",
+            "PREVIOUS": "Ранее",
+            "PER_DAY": "В день, г",
+            "VALUE_GOAL": "Факт / цель",
+            "VALUE": "Факт",
+            "PARTIAL": "За прошлый период есть записи не за все дни. Пропуски могут повлиять на сравнение.",
+            "EMPTY": "За {{period}} нет записей о питании для сравнения.",
+            "CURRENT_EMPTY": "За выбранный период нет записей о питании. Разница не рассчитана."
+        },
         "WEEK": "Питание за неделю",
         "PERIOD": "Питание за период",
         "PICK_PERIOD": "Выбрать период, {{range}}",

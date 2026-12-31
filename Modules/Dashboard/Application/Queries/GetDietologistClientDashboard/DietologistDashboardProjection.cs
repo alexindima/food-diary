@@ -6,7 +6,7 @@ namespace FoodDiary.Modules.Dashboard.Application.Queries.GetDietologistClientDa
 
 internal static class DietologistDashboardProjection {
     // Only explicitly shared fields are copied from the client's own dashboard.
-    public static DashboardSnapshotModel Create(DashboardSnapshotModel dashboard, DietologistDashboardAccess access) =>
+    public static DashboardSnapshotModel Create(DashboardSnapshotModel dashboard, DietologistDashboardAccess access, bool compare) =>
         new(
             Date: dashboard.Date,
             DateTo: dashboard.DateTo,
@@ -39,7 +39,25 @@ internal static class DietologistDashboardProjection {
             WeightTrend: access.Weight ? dashboard.WeightTrend : [],
             WaistTrend: access.Waist ? dashboard.WaistTrend : [],
             HydrationHistory: access.Hydration ? dashboard.HydrationHistory : null,
-            RecentCompletedFasts: access.Fasting ? dashboard.RecentCompletedFasts : null);
+            RecentCompletedFasts: access.Fasting ? dashboard.RecentCompletedFasts : null,
+            Comparison: compare && dashboard.Comparison is { } comparison
+                ? new DashboardComparisonModel(
+                    comparison.PreviousFrom,
+                    comparison.PreviousTo,
+                    access.Statistics ? comparison.Days : [],
+                    access.Statistics ? comparison.AverageProteins : null,
+                    access.Statistics ? comparison.AverageFats : null,
+                    access.Statistics ? comparison.AverageCarbs : null,
+                    access.Statistics ? comparison.AverageFiber : null,
+                    ProjectMetrics(comparison.CurrentMetrics, access),
+                    ProjectMetrics(comparison.PreviousMetrics, access))
+                : null);
+
+    private static DashboardPeriodMetricsModel ProjectMetrics(DashboardPeriodMetricsModel metrics, DietologistDashboardAccess access) =>
+        new(access.Weight ? metrics.Weight : null,
+            access.Waist ? metrics.Waist : null,
+            access.Hydration ? metrics.Hydration : null,
+            access.Fasting ? metrics.Fasting : null);
 
     private static IReadOnlyList<DailyCaloriesModel> ProjectDays(IReadOnlyList<DailyCaloriesModel> days, bool goals) =>
         [.. days.Select(day => new DailyCaloriesModel(

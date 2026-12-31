@@ -1,0 +1,28 @@
+@if (metrics().length) {
+    <section class="periods fd-stack fd-gap-card-item">
+        <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
+            <h2 class="fd-ui-card-title">{{ 'CLIENT_PERIODS.TITLE' | translate }}</h2>
+            <span class="fd-ui-caption fd-ui-text-muted">{{
+                dateLabel() | translate: { selected: selected(), previous: previous() }
+            }}</span>
+        </div>
+        <div class="metrics fd-grid fd-gap-card-item">
+            @for (item of metrics(); track item.key) {
+                <fd-ui-card>
+                    <div class="metric fd-stack fd-gap-card-inline">
+                        <h3 class="fd-row fd-align-center fd-gap-card-inline fd-ui-body-sm">
+                            <fd-ui-icon size="sm" [name]="item.icon" />{{ item.label | translate }}
+                        </h3>
+                        <div class="values fd-row fd-wrap fd-align-center fd-gap-card-inline">
+                            <strong [hidden]="!item.value">{{ item.value }}</strong>
+                            <span class="fd-ui-caption" [hidden]="item.value">{{ 'CLIENT_PERIODS.NO_CURRENT' | translate }}</span>
+                            <span class="delta fd-ui-caption-strong" [hidden]="!item.delta">{{ item.delta }}</span>
+                        </div>
+                        <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!item.count">{{ item.count }}</span>
+                        <span class="previous fd-ui-caption fd-ui-text-muted" [hidden]="!item.previous">{{ item.previous }}</span>
+                    </div>
+                </fd-ui-card>
+            }
+        </div>
+    </section>
+}

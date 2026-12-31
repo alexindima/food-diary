@@ -678,6 +678,16 @@
       ],
       "reason": "Dashboard composes Hydration and BodyMetrics into a no-tracking body summary."
     },
+    "FoodDiary.ReadModel.Composition/Dashboard/DashboardPeriodMetricsReadService.cs": {
+      "module": "Dashboard",
+      "capabilities": [
+        "entity:FastingOccurrence",
+        "entity:HydrationEntry",
+        "entity:WaistEntry",
+        "entity:WeightEntry"
+      ],
+      "reason": "The dietologist dashboard compares permitted client measurements, daily hydration and completed fasts using bounded, no-tracking aggregates for two adjacent periods."
+    },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistDeliveryReader.cs": {
       "module": "Dietologist",
       "capabilities": [

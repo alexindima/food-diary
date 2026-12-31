@@ -571,6 +571,7 @@ public sealed class DependencyInjectionTests {
         Assert.Multiple(
             () => Assert.Equal(1, services.Count(static descriptor => descriptor.ServiceType == typeof(IDashboardStatisticsReadService))),
             () => Assert.Equal(1, services.Count(static descriptor => descriptor.ServiceType == typeof(IDashboardBodyReadService))),
+            () => Assert.Equal(1, services.Count(static descriptor => descriptor.ServiceType == typeof(IDashboardPeriodMetricsReadService))),
             () => Assert.Equal(1, services.Count(static descriptor => descriptor.ServiceType == typeof(IDashboardMealsReadService))),
             () => Assert.Equal(1, services.Count(static descriptor => descriptor.ServiceType == typeof(IDashboardReadService))));
 
@@ -587,6 +588,9 @@ public sealed class DependencyInjectionTests {
             () => Assert.Same(
                 scope.ServiceProvider.GetRequiredService<DashboardBodyReadService>(),
                 scope.ServiceProvider.GetRequiredService<IDashboardBodyReadService>()),
+            () => Assert.Same(
+                scope.ServiceProvider.GetRequiredService<DashboardPeriodMetricsReadService>(),
+                scope.ServiceProvider.GetRequiredService<IDashboardPeriodMetricsReadService>()),
             () => Assert.Same(
                 scope.ServiceProvider.GetRequiredService<DashboardMealsReadService>(),
                 scope.ServiceProvider.GetRequiredService<IDashboardMealsReadService>()));

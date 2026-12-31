@@ -214,6 +214,15 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
 
         string dashboardUrl = $"/api/v1/dietologist/clients/{clientUser.UserId}/dashboard?dateFrom=2026-07-01&dateTo=2026-07-14&page=1&pageSize=10&trendDays=14&locale=en";
         await AssertStatusCodeAsync(HttpStatusCode.OK, await dietologistUser.Client.GetAsync(dashboardUrl));
+        string compareUrl = $"{dashboardUrl}&comparePrevious=true";
+        using HttpResponseMessage comparisonResponse = await dietologistUser.Client.GetAsync(compareUrl);
+        await AssertStatusCodeAsync(HttpStatusCode.OK, comparisonResponse);
+        using var overview = JsonDocument.Parse(await comparisonResponse.Content.ReadAsStringAsync());
+        JsonElement comparison = overview.RootElement.GetProperty("comparison");
+        Assert.Equal("2026-06-17", comparison.GetProperty("previousFrom").GetString());
+        Assert.Equal("2026-06-30", comparison.GetProperty("previousTo").GetString());
+        Assert.Equal(14, comparison.GetProperty("days").GetArrayLength());
+        Assert.All(comparison.GetProperty("days").EnumerateArray(), day => Assert.False(day.GetProperty("hasMeals").GetBoolean()));
 
         var noPermissions = new DietologistPermissionsHttpRequest(
             ShareMeals: false,
@@ -232,6 +241,8 @@ public sealed class DietologistInvitationCurrentUserFlowTests(ApiWebApplicationF
 
         HttpResponseMessage revokedPermissionResponse = await dietologistUser.Client.GetAsync(dashboardUrl);
         Assert.Equal(HttpStatusCode.Forbidden, revokedPermissionResponse.StatusCode);
+        using HttpResponseMessage revokedComparison = await dietologistUser.Client.GetAsync(compareUrl);
+        Assert.Equal(HttpStatusCode.Forbidden, revokedComparison.StatusCode);
 
         HttpResponseMessage restoreResponse = await clientUser.Client.PutAsJsonAsync(
             $"/api/v1/dietologist/permissions?expectedInvitationId={relationship.InvitationId}",

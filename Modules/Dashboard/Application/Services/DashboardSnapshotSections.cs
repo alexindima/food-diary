@@ -11,7 +11,8 @@ public sealed record DashboardSnapshotSections(
     bool IncludeLayout,
     bool IncludeExercise,
     bool IncludeTdee,
-    bool IncludeCycle) {
+    bool IncludeCycle,
+    bool ComparePrevious = false) {
     public static DashboardSnapshotSections All { get; } = new(
         IncludeStatistics: true,
         IncludeMeals: true,

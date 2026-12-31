@@ -1,14 +1,25 @@
 @if (showPeriod()) {
-    <fd-ui-button fill="outline" icon="date_range" (click)="choosePeriod.emit()">{{ 'CLIENT_CARD.PERIOD' | translate }}</fd-ui-button>
+    <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
+        <fd-client-nutrition-period [dateFrom]="dateFrom()" [dateTo]="dateTo()" (choosePeriod)="choosePeriod.emit()" />
+        <fd-ui-checkbox
+            [checked]="comparePrevious()"
+            [label]="'DIETOLOGIST_NUTRITION.COMPARE.TOGGLE' | translate"
+            (checkedChange)="comparePrevious.set($event)"
+        />
+    </div>
 }
-<div class="extras">
-    @if (permissions().shareHydration) {
-        <fd-client-dashboard-hydration-card [hydration]="hydration()" />
-    }
-    @if (permissions().shareFasting) {
-        <fd-client-dashboard-fasting-card [fasting]="fasting()" [history]="history()" [timeZoneId]="timeZoneId()" [visible]="true" />
-    }
-</div>
+@if (comparison(); as periods) {
+    <fd-client-period-metrics [comparison]="periods" [permissions]="permissions()" [dateFrom]="dateFrom()" [dateTo]="dateTo()" />
+} @else {
+    <div class="extras">
+        @if (permissions().shareHydration) {
+            <fd-client-dashboard-hydration-card [hydration]="hydration()" />
+        }
+        @if (permissions().shareFasting) {
+            <fd-client-dashboard-fasting-card [fasting]="fasting()" [history]="history()" [timeZoneId]="timeZoneId()" [visible]="true" />
+        }
+    </div>
+}
 @if (!hasAnyPermission()) {
     <p class="muted">{{ 'CLIENT_CARD.NO_ACCESS' | translate }}</p>
 }

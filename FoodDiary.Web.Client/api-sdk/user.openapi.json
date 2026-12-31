@@ -2798,6 +2798,77 @@
                 },
                 "type": "object"
             },
+            "DashboardComparisonDayHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "calendarDate": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "calories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "hasMeals": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "DashboardComparisonHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "averageCarbs": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "averageFats": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "averageFiber": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "averageProteins": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "currentMetrics": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodMetricsHttpResponse"
+                            }
+                        ]
+                    },
+                    "days": {
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardComparisonDayHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "previousFrom": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "previousMetrics": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodMetricsHttpResponse"
+                            }
+                        ]
+                    },
+                    "previousTo": {
+                        "format": "date",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "DashboardHydrationHistoryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -2857,6 +2928,58 @@
                 },
                 "type": "object"
             },
+            "DashboardPeriodMetricHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "average": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "count": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "DashboardPeriodMetricsHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "fasting": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodMetricHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "hydration": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodMetricHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "waist": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodMetricHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "weight": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardPeriodMetricHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "DashboardSnapshotHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -2871,6 +2994,14 @@
                     "caloriesBurned": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "comparison": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DashboardComparisonHttpResponse"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "currentCycle": {
                         "allOf": [
@@ -28240,6 +28371,14 @@
                             "maximum": 31,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "ComparePrevious",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
                         }
                     },
                     {

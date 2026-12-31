@@ -11,7 +11,8 @@ namespace FoodDiary.Modules.Dashboard.Application.Services;
 internal sealed class ComposedDashboardReadService(
     IDashboardStatisticsReadService statisticsReadService,
     IDashboardBodyReadService bodyReadService,
-    IDashboardMealsReadService mealsReadService) : IDashboardReadService {
+    IDashboardMealsReadService mealsReadService,
+    IDashboardPeriodMetricsReadService metricsReadService) : IDashboardReadService {
     public async Task<Result<DashboardReadModel>> GetSnapshotDataAsync(
         UserId userId,
         DateTime dayStart,
@@ -67,6 +68,35 @@ internal sealed class ComposedDashboardReadService(
             return Result.Failure<DashboardReadModel>(weeklyStatistics.Error);
         }
 
+        DashboardComparisonModel? comparison = null;
+        if (calendar?.ComparisonStartUtc is { } previousStart) {
+            IReadOnlyList<DashboardStatisticsBucketReadModel> previousDays = [];
+            if (sections.IncludeStatistics) {
+                if (periodDays == 1) {
+                    // The one-day chart already includes yesterday in the client's time zone.
+                    previousDays = [.. weeklyStatistics.Value.Where(day => day.DateFrom >= previousStart && day.DateFrom < dayStart)];
+                } else {
+                    Result<IReadOnlyList<DashboardStatisticsBucketReadModel>> previous = await statisticsReadService.GetStatisticsAsync(
+                        userId, previousStart, dayStart.AddTicks(-1), 1, cancellationToken, calendar.TimeZone);
+                    if (previous.IsFailure) {
+                        return Result.Failure<DashboardReadModel>(previous.Error);
+                    }
+                    previousDays = previous.Value;
+                }
+            }
+
+            DateOnly previousFrom = LocalCalendar.DateAt(previousStart, calendar.TimeZone);
+            var currentMetrics = new DashboardPeriodMetricsModel(Weight: null, Waist: null, Hydration: null, Fasting: null);
+            DashboardPeriodMetricsModel previousMetrics = currentMetrics;
+            if (sections.IncludeWeight || sections.IncludeWaist || sections.IncludeHydration || sections.IncludeFasting) {
+                (currentMetrics, previousMetrics) = await metricsReadService.GetAsync(
+                    userId, previousFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), calendar.Date, calendar.DateTo, calendar.TimeZone,
+                    sections.IncludeWeight, sections.IncludeWaist, sections.IncludeHydration, sections.IncludeFasting, cancellationToken);
+            }
+            comparison = DashboardStatisticsMapper.ToComparison(
+                previousFrom, DateOnly.FromDateTime(calendar.Date).AddDays(-1), previousDays, calendar.TimeZone, currentMetrics, previousMetrics);
+        }
+
         Result<DashboardMealsReadModel> meals = sections.IncludeMeals
             ? await mealsReadService.GetMealsAsync(userId, page, pageSize, dayStart, dayEnd, cancellationToken)
             : Result.Success(new DashboardMealsReadModel([], page, pageSize, 0, 0));
@@ -85,6 +115,6 @@ internal sealed class ComposedDashboardReadService(
             sections.IncludeHydration,
             cancellationToken, calendar);
 
-        return Result.Success(new DashboardReadModel(statistics.Value, weeklyStatistics.Value, body, meals.Value));
+        return Result.Success(new DashboardReadModel(statistics.Value, weeklyStatistics.Value, body, meals.Value, comparison));
     }
 }
