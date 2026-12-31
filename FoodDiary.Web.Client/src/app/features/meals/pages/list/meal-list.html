@@ -50,6 +50,16 @@
                 <aside>
                     @if (!errorKey()) {
                         <fd-diary-summary [summary]="summary()" [loading]="dayLoading()" />
+                        <fd-diary-tasks
+                            [date]="selectedDate()"
+                            [today]="isToday()"
+                            [taskId]="taskId()"
+                            [entries]="entries()"
+                            [busy]="dayLoading()"
+                            [zone]="zone()"
+                            (editorOpening)="rememberEditorOrigin()"
+                            (mealOpened)="openMealDetailsAsync($event)"
+                        />
                     }
                     <fd-diary-plan [date]="selectedDate()" [remainingCalories]="remainingCalories()" />
                 </aside>

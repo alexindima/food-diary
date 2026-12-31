@@ -38,7 +38,15 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
 
     public async Task<IReadOnlyList<DietologistInvitation>> GetOpenForUpdateAsync(UserId clientUserId, CancellationToken cancellationToken) {
         await LockClientAsync(clientUserId, cancellationToken);
-        return await OpenForClient(clientUserId).AsTracking().ToListAsync(cancellationToken);
+        // A serializable meal completion can have a snapshot from before the advisory
+        // lock. A row lock forces a retry if a disconnection or consent edit won the race.
+        return await context.DietologistInvitations.FromSql($"""
+            SELECT i.*, i.xmin FROM "DietologistInvitations" AS i
+            WHERE i."ClientUserId" = {clientUserId.Value}
+              AND i."Status" IN ('Accepted', 'Pending')
+            ORDER BY i."Status" = 'Accepted' DESC
+            FOR SHARE OF i
+            """).AsTracking().ToListAsync(cancellationToken);
     }
 
     private IOrderedQueryable<DietologistInvitation> OpenForClient(UserId clientUserId) =>

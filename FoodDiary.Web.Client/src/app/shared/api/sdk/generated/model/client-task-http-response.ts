@@ -10,6 +10,7 @@
 
 export interface ClientTaskHttpResponse {
     canChangeStatus?: boolean;
+    canViewMeals?: boolean;
     clientUserId?: string;
     createdAtUtc?: string;
     details?: string | null;
@@ -19,7 +20,11 @@ export interface ClientTaskHttpResponse {
     dueAtUtc?: string | null;
     id?: string;
     isOverdue?: boolean;
+    linkedMealId?: string | null;
+    mealDate?: string | null;
+    mealType?: string | null;
     recommendationId?: string | null;
+    requiresPhoto?: boolean;
     status?: string;
     statusChangedAtUtc?: string | null;
     title?: string;

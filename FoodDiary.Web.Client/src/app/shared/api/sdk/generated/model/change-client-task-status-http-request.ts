@@ -9,5 +9,7 @@
  */
 
 export interface ChangeClientTaskStatusHttpRequest {
+    expectedStatusChangedAtUtc?: string | null;
+    mealId?: string | null;
     status?: string;
 }

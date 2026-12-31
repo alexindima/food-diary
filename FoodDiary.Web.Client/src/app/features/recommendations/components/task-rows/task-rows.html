@@ -3,12 +3,13 @@
         @if (row.task.canChangeStatus && !plan.archived()) {
             <button
                 type="button"
-                [attr.aria-pressed]="row.done"
+                [attr.aria-pressed]="row.inDiary ? null : row.done"
                 [disabled]="plan.pending().has(row.task.id)"
-                [attr.aria-label]="`${((row.done ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate)} · ${row.task.title}`"
+                [attr.aria-label]="`${((row.inDiary ? 'CLIENT_TASKS.OPEN_DIARY' : row.done ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate)} · ${row.task.title}`"
                 (click)="plan.toggle(row.task)"
             >
-                <span class="check"><fd-ui-icon name="check" size="sm" [hidden]="!row.done" /></span>
+                <span class="check" [hidden]="row.inDiary"><fd-ui-icon name="check" size="sm" [hidden]="!row.done" /></span>
+                <fd-ui-icon name="restaurant" [hidden]="!row.inDiary" />
             </button>
         } @else {
             <fd-ui-icon size="sm" [name]="row.done ? 'check_circle' : 'event'" />

@@ -41,6 +41,7 @@ sources:
 | Cycles | `Meals.Contracts` | `Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs:1` |
 | Dashboard | `Meals.Contracts` | `Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs:3` |
 | Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:3` |
+| Dietologist | `Meals.Domain.Contracts` | `Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs:7` |
 | Export | `Meals.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:2` |
 | Favorites | `Meals.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:2` |
 | Gamification | `Meals.Contracts` | `Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs:4` |

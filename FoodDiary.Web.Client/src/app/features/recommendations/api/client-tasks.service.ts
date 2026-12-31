@@ -9,10 +9,11 @@ import { clientTaskFromSdk } from '../../../shared/api/sdk/recommendation-sdk.ma
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import type { ClientTask, ClientTaskStatus } from '../../../shared/models/dietologist.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
-import type { ClientTaskId, RecommendationId } from '../../../shared/models/semantics/entity-id';
+import type { ClientTaskId, MealId, RecommendationId } from '../../../shared/models/semantics/entity-id';
 import { PLAN_PAGE_SIZE } from '../lib/recommendation-page-size';
 
 export type TaskFilter = {
+    diaryDate?: string;
     archived?: boolean;
     taskId?: ClientTaskId;
     recommendationId?: RecommendationId;
@@ -39,9 +40,13 @@ export class ClientTasksService {
         return loadPagedCollection((page, limit) => this.getPage(page, filter, limit));
     }
 
-    public changeStatus(taskId: ClientTaskId, status: Extract<ClientTaskStatus, 'Open' | 'Completed'>): Observable<ClientTask> {
+    public changeStatus(
+        taskId: ClientTaskId,
+        status: Extract<ClientTaskStatus, 'Open' | 'Completed'>,
+        link?: { mealId?: MealId; expectedStatusChangedAtUtc: UtcInstant | null },
+    ): Observable<ClientTask> {
         return this.sdk.client
-            .putClientTasksByTaskIdStatus({ version: this.sdk.version, taskId, changeClientTaskStatusHttpRequest: { status } })
+            .putClientTasksByTaskIdStatus({ version: this.sdk.version, taskId, changeClientTaskStatusHttpRequest: { status, ...link } })
             .pipe(map(clientTaskFromSdk));
     }
 }

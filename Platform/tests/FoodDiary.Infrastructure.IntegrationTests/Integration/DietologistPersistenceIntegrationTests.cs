@@ -14,6 +14,7 @@ using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.ReadModel.Composition.Dietologist;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Meals.Domain.Entities;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.BodyMetrics.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Audit.Contracts.Audit.Models;
@@ -36,6 +37,53 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private static readonly DateTime UtcNow = new(2026, 7, 25, 12, 0, 0, DateTimeKind.Utc);
     private static readonly TimeProvider FixedTime = new FixedTimeProvider();
+
+    [RequiresDockerFact]
+    public async Task DiaryTasks_KeepClientLinksPrivateAndDetachDeletedMealsAsync() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var author = User.Create("meal-author@example.com", "hash");
+        var client = User.Create("meal-client@example.com", "hash");
+        var invitation = DietologistInvitation.Create(client.Id, author.Email!, "meal-task", DateTime.UtcNow.AddDays(1),
+            new DietologistPermissions(ShareMeals: false));
+        invitation.Accept(author.Id);
+        var day = DateOnly.FromDateTime(UtcNow);
+        var meal = Meal.Create(client.Id, UtcNow, MealType.Lunch, imageUrl: "https://example.com/lunch.jpg");
+        var linked = ClientTask.Create(author.Id, client.Id, "Lunch photo", details: null, UtcNow, invitation.Id,
+            mealType: MealType.Lunch, mealDate: day, requiresPhoto: true);
+        linked.Complete(meal.Id);
+        var manual = ClientTask.Create(author.Id, client.Id, "Lunch photo", details: null, UtcNow, invitation.Id);
+        var cancelled = ClientTask.Create(author.Id, client.Id, "Dinner", details: null, UtcNow, invitation.Id,
+            mealType: MealType.Dinner, mealDate: day);
+        cancelled.Cancel();
+        context.AddRange(author, client, invitation, meal, linked, manual, cancelled);
+        await context.SaveChangesAsync();
+
+        var reader = new ClientTaskReadService(context);
+        Task<IReadOnlyList<ClientTaskReadModel>> ReadDayAsync(DateOnly date) =>
+            reader.GetByClientAsync(client.Id, 1, 10, new ClientTaskFilter(DiaryDate: date), CancellationToken.None);
+        async Task<ClientTaskReadModel> ReadAsAuthorAsync() =>
+            Assert.Single(await reader.GetByDietologistAndClientAsync(author.Id, client.Id, 1, 10), task => task.Id == linked.Id.Value);
+        ClientTaskReadModel own = Assert.Single(await ReadDayAsync(day));
+        Assert.Equal(meal.Id.Value, own.LinkedMealId);
+        Assert.True(own.RequiresPhoto);
+        Assert.False(own.CanViewMeals);
+        Assert.Empty(await ReadDayAsync(day.AddDays(1)));
+        Assert.Null((await ReadAsAuthorAsync()).LinkedMealId);
+        Assert.Null(await reader.FindAsync(author.Id, meal.Id.Value, CancellationToken.None));
+        Assert.True((await reader.FindAsync(client.Id, meal.Id.Value, CancellationToken.None))?.HasPhoto);
+        invitation.UpdatePermissions(DietologistPermissions.AllEnabled);
+        await context.SaveChangesAsync();
+        Assert.Equal(meal.Id.Value, (await ReadAsAuthorAsync()).LinkedMealId);
+
+        await context.Meals.Where(item => item.Id == meal.Id).ExecuteDeleteAsync();
+        ClientTaskReadModel detached = Assert.Single(await ReadDayAsync(day));
+        Assert.Null(detached.LinkedMealId);
+        Assert.Equal(ClientTaskStatus.Completed, detached.Status);
+        invitation.Revoke();
+        await context.SaveChangesAsync();
+        Assert.Empty(await ReadDayAsync(day));
+        Assert.Empty(await reader.GetByDietologistAndClientAsync(author.Id, client.Id, 1, 10));
+    }
 
     [RequiresDockerFact]
     public async Task AuditJournal_FiltersBeforePaginationAndUsesExclusiveEnd() {

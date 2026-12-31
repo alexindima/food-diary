@@ -158,7 +158,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
             await using IDbContextTransaction tx = await context.Database.BeginTransactionAsync();
             var invitations = new DietologistInvitationRepository(context);
             var tasks = new ClientTaskRepository(context.ClientTasks);
-            var change = new ChangeClientTaskStatusCommandHandler(tasks, invitations, access, writer, TimeProvider.System);
+            var change = new ChangeClientTaskStatusCommandHandler(tasks, invitations, access, writer, TimeProvider.System,
+                Substitute.For<IClientTaskMealReader>(), Substitute.For<IUserCalendarProfileReadService>());
             var cancel = new CancelClientTaskCommandHandler(tasks, invitations, access, writer, TimeProvider.System);
             Result<ClientTaskModel> reopened = await change.Handle(new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Open"), CancellationToken.None);
             Result<ClientTaskModel> cancelled = await cancel.Handle(new CancelClientTaskCommand(specialist.Id.Value, task.Id.Value), CancellationToken.None);

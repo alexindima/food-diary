@@ -3,3 +3,8 @@
     min-width: 0;
     border-top: var(--fd-border-default);
 }
+
+.task-link {
+    font-size: var(--fd-text-helper-size);
+    color: color-mix(in srgb, var(--fd-color-success) 55%, var(--fd-color-text));
+}

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, type ElementRef, input, linkedSignal, output, viewChild } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
@@ -29,13 +29,24 @@ export class MealGeneralInfoComponent {
     public readonly meal = input<Meal | null>(null);
     public readonly generalErrors = input.required<MealGeneralFieldErrors>();
     public readonly photoOwnerId = input<MealId | null>(null);
+    public readonly photoRequired = input(false);
+    private readonly panel = viewChild<ElementRef<HTMLDetailsElement>>('panel');
     public readonly photosUploading = output<boolean>();
     protected readonly expanded = linkedSignal({
-        source: this.meal,
-        computation: meal =>
+        source: () => ({ meal: this.meal(), photoRequired: this.photoRequired() }),
+        computation: ({ meal, photoRequired }) =>
+            photoRequired ||
             [meal?.imageUrl, meal?.comment, meal?.preMealSatietyLevel, meal?.postMealSatietyLevel].some(
                 value => value !== null && value !== undefined && value !== '',
             ),
     });
     protected readonly opened = computed(() => this.expanded() || this.generalErrors().comment !== null);
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- Public action invoked by the parent editor's task banner.
+    public revealPhoto(): void {
+        this.expanded.set(true);
+        const panel = this.panel()?.nativeElement;
+        panel?.querySelector('summary')?.focus({ preventScroll: true });
+        panel?.scrollIntoView({ block: 'center' });
+    }
 }

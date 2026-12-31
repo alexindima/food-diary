@@ -31,6 +31,133 @@ public sealed class ClientTaskHandlerTests {
     private static readonly DateTime UtcNow = new(2026, 7, 25, 12, 0, 0, DateTimeKind.Utc);
 
     [Theory]
+    [InlineData(null, true, true)]
+    [InlineData("Lunch", false, false)]
+    [InlineData("Breakfast, Lunch", true, true)]
+    [InlineData("2", true, true)]
+    [InlineData("", true, false)]
+    public void CreateClientTask_RejectsIncompleteOrAmbiguousMealRequirements(
+        string? type, bool withDate, bool photo) {
+        var command = new CreateClientTaskCommand(Guid.NewGuid(), Guid.NewGuid(), "Meal", null, null,
+            DueDate: withDate ? new DateOnly(2026, 7, 26) : null, MealType: type, RequiresPhoto: photo);
+
+        new CreateClientTaskCommandValidator().TestValidate(command)
+            .ShouldHaveValidationErrorFor(c => c.MealType);
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("foreign")]
+    [InlineData("yesterday")]
+    [InlineData("tomorrow")]
+    [InlineData("type")]
+    [InlineData("photo")]
+    [InlineData("calendar")]
+    public async Task ChangeClientTaskStatus_RejectsUnmatchedOrInaccessibleDiaryMeals(string scenario) {
+        MealTaskFixture fixture = await CreateMealTaskAsync(requiresPhoto: true);
+        Guid? selected = scenario switch {
+            "missing" => null,
+            "foreign" => Guid.NewGuid(),
+            _ => fixture.MealId,
+        };
+        if (scenario is "calendar") {
+            fixture.Calendars.GetCalendarProfileAsync(fixture.Task.ClientUserId, Arg.Any<CancellationToken>())
+                .Returns(Result.Failure<UserCalendarProfileModel>(DietologistErrors.AccessDenied));
+        }
+        DateTime date = scenario switch {
+            "yesterday" => UtcNow.AddHours(8),
+            "tomorrow" => UtcNow.AddHours(34),
+            _ => UtcNow.AddHours(10),
+        };
+        fixture.Meals.FindAsync(fixture.Task.ClientUserId, fixture.MealId, Arg.Any<CancellationToken>())
+            .Returns(new ClientTaskMealReadModel(date, scenario is "type" ? "Dinner" : "Lunch", scenario is not "photo"));
+
+        var command = new ChangeClientTaskStatusCommand(fixture.Task.ClientUserId.Value, fixture.Task.Id.Value, "Completed", selected);
+        Result<ClientTaskModel> result = await fixture.Handler.Handle(command, CancellationToken.None);
+
+        ResultAssert.Failure(result, DietologistErrors.MealDoesNotMatchTask.Code);
+        Assert.Equal(ClientTaskStatus.Open, fixture.Task.Status);
+        Assert.Null(fixture.Task.StatusChangedAtUtc);
+        await fixture.Notifications.DidNotReceiveWithAnyArgs().AddAsync(default!, default, default);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChangeClientTaskStatus_LinksLocalMealOnceAndFencesUndoByCompletionVersion(bool photo) {
+        MealTaskFixture fixture = await CreateMealTaskAsync(photo);
+        // UTC July 25, 22:00 is July 26 on the client's calendar.
+        fixture.Meals.FindAsync(fixture.Task.ClientUserId, fixture.MealId, Arg.Any<CancellationToken>())
+            .Returns(new ClientTaskMealReadModel(UtcNow.AddHours(10), "Lunch", photo));
+        var complete = new ChangeClientTaskStatusCommand(
+            fixture.Task.ClientUserId.Value, fixture.Task.Id.Value, "Completed", fixture.MealId);
+        ChangeClientTaskStatusCommand reopen = complete with { Status = "Open", MealId = null };
+
+        Result<ClientTaskModel> first = await fixture.Handler.Handle(complete, CancellationToken.None);
+        ResultAssert.Success(first);
+        Assert.Multiple(
+            () => Assert.Equal("Lunch", first.Value.MealType),
+            () => Assert.Equal(photo, first.Value.RequiresPhoto),
+            () => Assert.Equal(new DateOnly(2026, 7, 26), first.Value.MealDate),
+            () => Assert.Equal(fixture.MealId, first.Value.LinkedMealId),
+            () => Assert.False(first.Value.CanViewMeals));
+        Result<ClientTaskModel> replay = await fixture.Handler.Handle(complete, CancellationToken.None);
+        Assert.Equal(first.Value, replay.Value);
+        Result<ClientTaskModel> replace = await fixture.Handler.Handle(complete with { MealId = Guid.NewGuid() }, CancellationToken.None);
+        ResultAssert.Failure(replace, DietologistErrors.TaskStatusChanged.Code);
+        ResultAssert.Failure(await fixture.Handler.Handle(reopen, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        await fixture.Notifications.Received(1).AddAsync(
+            Arg.Any<NotificationRequest>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+
+        ChangeClientTaskStatusCommand undo = reopen with { ExpectedStatusChangedAtUtc = first.Value.StatusChangedAtUtc };
+        Result<ClientTaskModel> opened = await fixture.Handler.Handle(undo, CancellationToken.None);
+        ResultAssert.Success(opened);
+        Assert.Equal(ClientTaskStatus.Open, opened.Value.Status);
+        Assert.Null(opened.Value.LinkedMealId);
+        ResultAssert.Failure(await fixture.Handler.Handle(complete, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        Result<ClientTaskModel> second = await fixture.Handler.Handle(
+            complete with { ExpectedStatusChangedAtUtc = opened.Value.StatusChangedAtUtc }, CancellationToken.None);
+        ResultAssert.Success(second);
+        ResultAssert.Failure(await fixture.Handler.Handle(undo, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        Assert.Equal(ClientTaskStatus.Completed, fixture.Task.Status);
+        await fixture.Notifications.Received(3).AddAsync(
+            Arg.Any<NotificationRequest>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+    }
+
+    private sealed record MealTaskFixture(
+        ClientTask Task,
+        ChangeClientTaskStatusCommandHandler Handler,
+        IClientTaskMealReader Meals,
+        IUserCalendarProfileReadService Calendars,
+        INotificationWriter Notifications,
+        Guid MealId);
+
+    private static async Task<MealTaskFixture> CreateMealTaskAsync(bool requiresPhoto) {
+        var client = User.Create("client@example.com", "hash");
+        var dietologist = User.Create("author@example.com", "hash");
+        var invitation = DietologistInvitation.Create(client.Id, "author@example.com", "hash", DateTime.UtcNow.AddDays(1),
+            new DietologistPermissions(ShareMeals: false));
+        invitation.Accept(dietologist.Id);
+        IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
+        calendars.GetCalendarProfileAsync(client.Id, Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new UserCalendarProfileModel(client.Id.Value, "Europe/Moscow")));
+        IClientTaskWriteRepository repository = Substitute.For<IClientTaskWriteRepository>();
+        ClientTask? added = null;
+        repository.AddAsync(Arg.Any<ClientTask>(), Arg.Any<CancellationToken>()).Returns(call => added = call.Arg<ClientTask>());
+        var create = new CreateClientTaskCommandHandler(repository, ForTask(invitation), Substitute.For<IRecommendationReadRepository>(),
+            CreateUserContext(dietologist), Substitute.For<INotificationWriter>(), calendars, new FixedTimeProvider(UtcNow));
+        var command = new CreateClientTaskCommand(dietologist.Id.Value, client.Id.Value, "Meal", null, null,
+            DueDate: new DateOnly(2026, 7, 26), MealType: "Lunch", RequiresPhoto: requiresPhoto);
+        ResultAssert.Success(await create.Handle(command, CancellationToken.None));
+        Assert.NotNull(added);
+        IClientTaskMealReader meals = Substitute.For<IClientTaskMealReader>();
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        var change = new ChangeClientTaskStatusCommandHandler(CreateTaskRepository(added), ForTask(invitation),
+            CreateUserContext(client), notifications, new FixedTimeProvider(UtcNow), meals, calendars);
+        return new MealTaskFixture(added, change, meals, calendars, notifications, Guid.NewGuid());
+    }
+
+    [Theory]
     [InlineData("current")]
     [InlineData("reconnected")]
     [InlineData("foreign-client")]
@@ -343,7 +470,9 @@ public sealed class ClientTaskHandlerTests {
             ForTask(invitation),
             CreateUserContext(client),
             notifications,
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow),
+            Substitute.For<IClientTaskMealReader>(),
+            Substitute.For<IUserCalendarProfileReadService>());
 
         Result<ClientTaskModel> completed = await handler.Handle(
             new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Completed"),
@@ -387,7 +516,9 @@ public sealed class ClientTaskHandlerTests {
             ForTask(invitation),
             failUser ? CreateFailingUserContext() : CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow),
+            Substitute.For<IClientTaskMealReader>(),
+            Substitute.For<IUserCalendarProfileReadService>());
 
         Result<ClientTaskModel> result = await handler.Handle(
             new ChangeClientTaskStatusCommand(client.Id.Value, emptyTask ? Guid.Empty : task.Id.Value, status),
@@ -412,7 +543,9 @@ public sealed class ClientTaskHandlerTests {
             ForTask(invitation),
             CreateUserContext(client),
             notifications,
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow),
+            Substitute.For<IClientTaskMealReader>(),
+            Substitute.For<IUserCalendarProfileReadService>());
 
         Result<ClientTaskModel> result = await handler.Handle(
             new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, status),
@@ -436,20 +569,26 @@ public sealed class ClientTaskHandlerTests {
             Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow),
+            Substitute.For<IClientTaskMealReader>(),
+            Substitute.For<IUserCalendarProfileReadService>());
         var foreignHandler = new ChangeClientTaskStatusCommandHandler(
             CreateTaskRepository(foreign),
             Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow),
+            Substitute.For<IClientTaskMealReader>(),
+            Substitute.For<IUserCalendarProfileReadService>());
         var own = ClientTask.Create(UserId.New(), client.Id, "Task", null, null);
         var inaccessibleHandler = new ChangeClientTaskStatusCommandHandler(
             CreateTaskRepository(own),
             Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(client),
             Substitute.For<INotificationWriter>(),
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow),
+            Substitute.For<IClientTaskMealReader>(),
+            Substitute.For<IUserCalendarProfileReadService>());
 
         Result<ClientTaskModel> missing = await missingHandler.Handle(
             new ChangeClientTaskStatusCommand(client.Id.Value, Guid.NewGuid(), "Open"),
@@ -612,7 +751,9 @@ public sealed class ClientTaskHandlerTests {
         IDietologistInvitationCreationRepository next = ForTask(Accepted(dietologist.Id, client.Id));
         IClientTaskRepository tasks = CreateTaskRepository(task);
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
-        var reopen = new ChangeClientTaskStatusCommandHandler(tasks, next, CreateUserContext(client), notifications, TimeProvider.System);
+        var reopen = new ChangeClientTaskStatusCommandHandler(tasks, next, CreateUserContext(client), notifications, TimeProvider.System,
+            Substitute.For<IClientTaskMealReader>(),
+            Substitute.For<IUserCalendarProfileReadService>());
         var cancel = new CancelClientTaskCommandHandler(tasks, next, CreateUserContext(dietologist), notifications, TimeProvider.System);
 
         ResultAssert.Failure(await reopen.Handle(new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Open"),

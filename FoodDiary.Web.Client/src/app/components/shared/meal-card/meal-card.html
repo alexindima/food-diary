@@ -39,6 +39,7 @@
                     ><b class="carb">{{ 'QUICK_MEAL.CARB' | translate }}</b> {{ value.carbs }}</span
                 >
             </div>
+            <ng-content select="[fdMealStatus]" />
         </div>
         <div class="energy">
             <div class="calories">

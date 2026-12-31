@@ -25,6 +25,8 @@ import { ProductService } from '../features/products/api/product.service';
 import { RECENT_PRODUCTS } from '../features/products/contracts/product-lookup';
 import { RecipeService } from '../features/recipes/api/recipe.service';
 import { RECIPE_LOOKUP } from '../features/recipes/contracts/recipe-lookup';
+import { ClientTasksService } from '../features/recommendations/api/client-tasks.service';
+import { DIARY_TASKS } from '../features/recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION } from '../features/statistics/contracts/daily-nutrition';
 import { DailyNutritionService } from '../features/statistics/lib/daily-nutrition.service';
 import { UsdaService } from '../features/usda/api/usda.service';
@@ -48,6 +50,31 @@ const relationshipOwner = {
     updatePermissions: vi.fn(() => of(undefined)),
     revokeRelationship: vi.fn(() => of(undefined)),
 };
+
+describe('Diary task composition', () => {
+    it('keeps diary reads scoped and passes the exact completion revision back on undo', async () => {
+        const id = entityId<'client-task'>('task');
+        const mealId = entityId<'meal'>('meal');
+        const revision = utcInstant('2026-12-30T11:23:04.123456Z');
+        const owner = {
+            getMyTasks: vi.fn(() => of([])),
+            getPage: vi.fn(() => of([{ id }])),
+            changeStatus: vi.fn(() => of({ id, statusChangedAtUtc: revision })),
+        };
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: ClientTasksService, useValue: owner }] });
+        const tasks = TestBed.inject(DIARY_TASKS);
+        await firstValueFrom(tasks.getDay('2026-12-30'));
+        expect(owner.getMyTasks).toHaveBeenCalledExactlyOnceWith({ diaryDate: '2026-12-30', archived: false });
+        await expect(firstValueFrom(tasks.getTask(id))).resolves.toEqual({ id });
+        expect(owner.getPage).toHaveBeenCalledExactlyOnceWith(1, { taskId: id, archived: false }, 1);
+        const completed = await firstValueFrom(tasks.complete(id, mealId, null));
+        await firstValueFrom(tasks.reopen(id, completed.statusChangedAtUtc));
+        expect(owner.changeStatus.mock.calls).toEqual([
+            [id, 'Completed', { mealId, expectedStatusChangedAtUtc: null }],
+            [id, 'Open', { expectedStatusChangedAtUtc: revision }],
+        ]);
+    });
+});
 
 describe('Lazy capability composition', () => {
     beforeEach(() => {

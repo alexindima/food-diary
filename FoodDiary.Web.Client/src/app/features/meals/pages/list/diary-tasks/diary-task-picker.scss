@@ -1,0 +1,26 @@
+fd-ui-button {
+    width: 100%;
+    min-width: 0;
+}
+fd-ui-button + fd-ui-button {
+    border-top: var(--fd-border-default);
+}
+.choice {
+    display: grid;
+    gap: var(--fd-space-xxs);
+    min-width: 0;
+    text-align: start;
+    font-size: var(--fd-text-body-sm-size);
+    padding-block: var(--fd-space-xs);
+}
+.items {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--fd-font-weight-regular);
+    color: var(--fd-color-text-muted);
+}
+.missing {
+    color: var(--fd-color-primary);
+    font-size: var(--fd-text-helper-size);
+}

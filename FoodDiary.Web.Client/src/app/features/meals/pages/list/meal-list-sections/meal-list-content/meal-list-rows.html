@@ -13,6 +13,13 @@
             (action)="mealRepeated.emit(meal)"
             (open)="mealOpened.emit(meal)"
             (favoriteToggle)="mealFavoriteToggle.emit(meal)"
-        />
+        >
+            @if (row.linked) {
+                <span fdMealStatus class="task-link fd-row fd-align-center fd-gap-xxs">
+                    <fd-ui-icon name="check_circle" size="sm" />
+                    {{ 'MEAL_LIST.DIARY_TASKS.COMPLETE' | translate }}
+                </span>
+            }
+        </fd-meal-card>
     }
 </div>

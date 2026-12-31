@@ -58,6 +58,7 @@ import { calculateMacroBarState, checkCaloriesError, checkMacrosError } from '..
 import { normalizeSatietyLevel } from '../../../../shared/lib/satiety-level.utils';
 import { patchSignalFormModel } from '../../../../shared/lib/signal-form-model.utils';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
+import type { ClientTask } from '../../../../shared/models/dietologist.data';
 import { type Meal, type MealAiSessionManageDto, type MealManageDto, MealSourceType } from '../../../../shared/models/meal.data';
 import type { Product } from '../../../../shared/models/product.data';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
@@ -72,6 +73,8 @@ import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
 import { MEAL_MANAGE_COMMENT_LIMIT, MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { getDateInputValue, injectMealProfileZone, isExistingMealLocalDateTime, mealTypeForClock } from '../../lib/meal-date-input.utils';
+import { canLinkMealTask } from '../../lib/meal-task';
+import { MealTaskConfirmationService } from '../../lib/meal-task-confirmation.service';
 import { resolveQuickProductAmount } from '../../lib/quick/quick-meal.config';
 import { displayRecipeServings } from '../../lib/recipe-serving/recipe-display-amount';
 import type { MealAiSessionRemoval } from './meal-ai-sessions/meal-ai-sessions';
@@ -105,6 +108,7 @@ import {
 import { MealNutritionCompactComponent } from './meal-nutrition-sidebar/meal-nutrition-compact';
 import { MealNutritionSidebarComponent } from './meal-nutrition-sidebar/meal-nutrition-sidebar';
 import { MealSatietyCardComponent } from './meal-satiety-card/meal-satiety-card';
+import { MealTaskBannerComponent } from './meal-task-banner/meal-task-banner';
 
 const RECENT_LIMIT = 3;
 const REQUIRED_MACROS = ['manualProteins', 'manualFats', 'manualCarbs', 'manualFiber'] as const;
@@ -133,6 +137,7 @@ const GENERAL_ERROR_FIELDS = ['date', 'time', 'mealType', 'comment'] as const;
         FdPageContainerDirective,
         FdUiFormDirective,
         MealGeneralInfoComponent,
+        MealTaskBannerComponent,
         MealSatietyCardComponent,
         MealItemsSectionComponent,
         MealNutritionSidebarComponent,
@@ -170,6 +175,7 @@ export class MealManageFormComponent implements UnsavedEditor {
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly meal = input<Meal | null>(null);
+    public readonly diaryTask = input<ClientTask | null>(null);
     public readonly initialInstant = input<Date | null>(null);
     public readonly initialDate = input<CalendarDate | null>(null);
     public readonly initialMealType = input<MealTypeOption | null>(null);
@@ -830,7 +836,7 @@ export class MealManageFormComponent implements UnsavedEditor {
                 this.mealSignalForm().reset(this.mealFormModel());
             }
             // The mutation already committed. A failed transition may only retry navigation.
-            await this.returnAfterSaveAsync(meal);
+            await this.returnAfterSaveAsync(meal, response);
         } else {
             this.handleSubmitError();
         }
@@ -846,7 +852,21 @@ export class MealManageFormComponent implements UnsavedEditor {
         return original === actual ? undefined : new Date(`${actual}T00:00`);
     }
 
-    private async returnAfterSaveAsync(meal: Meal | null): Promise<void> {
+    private async returnAfterSaveAsync(meal: Meal | null, saved: Meal): Promise<void> {
+        const task = this.diaryTask();
+        if (task !== null && canLinkMealTask(task, saved, this.zone())) {
+            // The diary owns the backdrop. Never make a successful save depend on task completion.
+            const confirmation = this.injector.get(MealTaskConfirmationService);
+            this.changedDay = new Date(`${profileInputFields(new Date(saved.date), this.zone()).date}T00:00`);
+            const navigated = await this.navigationService.navigateToMealListAsync(undefined, this.changedDay).catch(() => false);
+            if (!navigated && this.isCurrentMeal(meal)) {
+                this.savedWithoutRedirect.set(true);
+            }
+            if (navigated || this.isCurrentMeal(meal)) {
+                await firstValueFrom(confirmation.confirm(task, saved, false), { defaultValue: false });
+            }
+            return;
+        }
         const navigated = await this.mealManageFacade.showSuccessToastAndRedirectAsync(meal !== null, this.changedDay).catch(() => false);
         if (!navigated && this.isCurrentMeal(meal)) {
             this.savedWithoutRedirect.set(true);

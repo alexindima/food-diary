@@ -100,6 +100,9 @@
                     (selectedValueChange)="chooseMealType($event)"
                     (optionReselected)="chooseMealType($event)"
                 />
+                @if (diaryTask(); as task) {
+                    <fd-meal-task-banner [task]="task" [model]="mealFormModel()" (requestPhoto)="extras.revealPhoto()" />
+                }
                 <div class="meal-manage__grid fd-grid">
                     <div class="meal-manage__column fd-stack">
                         <fd-meal-items-section
@@ -125,7 +128,9 @@
                         />
 
                         <fd-meal-general-info
+                            #extras
                             data-tour-id="meal-manage-satiety"
+                            [photoRequired]="diaryTask()?.requiresPhoto === true"
                             [mealForm]="mealSignalForm"
                             [meal]="meal()"
                             [generalErrors]="generalErrors"

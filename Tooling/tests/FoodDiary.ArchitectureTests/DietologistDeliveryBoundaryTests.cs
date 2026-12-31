@@ -42,7 +42,9 @@ public sealed class DietologistDeliveryBoundaryTests {
             statement.Condition.ToString() is "accessResult.IsFailure" && statement.SpanStart > check.Span.End &&
             statement.Span.End < write.SpanStart && statement.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>().Any());
         if (feature is "CreateClientTask") {
-            Assert.Equal("accessResult.Value", write.ArgumentList.Arguments[^1].Expression.ToString());
+            ArgumentSyntax invitation = Assert.Single(write.ArgumentList.Arguments,
+                argument => argument.NameColon?.Name.Identifier.ValueText is "invitationId");
+            Assert.Equal("accessResult.Value.Id", invitation.Expression.ToString());
         } else {
             Assert.Equal("task", check.ArgumentList.Arguments[3].Expression.ToString());
         }

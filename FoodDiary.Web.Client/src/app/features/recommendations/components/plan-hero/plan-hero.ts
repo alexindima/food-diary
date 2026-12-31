@@ -24,6 +24,10 @@ export class PlanHeroComponent {
     });
     private readonly description = viewChild<ElementRef<HTMLElement>>('description');
     protected readonly clipped = signal(false);
+    protected readonly inDiary = computed(() => {
+        const task = this.task();
+        return task?.status === 'Open' && Boolean(task.mealDate) && Boolean(task.mealType);
+    });
     protected readonly doctor = computed(() => {
         const item = this.task();
         return item === null ? '' : doctorName(item);

@@ -1,0 +1,39 @@
+<fd-ui-dialog-shell size="sm" [title]="titleKey | translate">
+    <div class="confirmation fd-stack fd-gap-md">
+        <div class="fd-stack fd-gap-xs">
+            <h2 class="fd-ui-section-title">{{ 'MEAL_TASK_CONFIRM.TITLE' | translate }}</h2>
+            <span class="confirmation__task">{{ task.title }}</span>
+        </div>
+        <div class="confirmation__meal fd-row fd-align-center fd-gap-sm">
+            <img alt="" width="72" height="72" [src]="image()" (error)="image.set(placeholder)" />
+            <div class="confirmation__details fd-stack fd-gap-xxs">
+                <div class="fd-row fd-align-center fd-gap-xs">
+                    <strong>{{ typeKey | translate }}</strong>
+                    <span class="fd-ui-meta-text">· {{ time }}</span>
+                </div>
+                <span class="confirmation__items fd-ui-meta-text">{{ items() }}</span>
+                <div class="fd-row fd-align-center fd-wrap fd-gap-xs">
+                    <strong>{{ (calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+                    @if (photo) {
+                        <span class="confirmation__success fd-row fd-align-center fd-gap-xxs">
+                            <fd-ui-icon name="photo_camera" size="sm" />
+                            {{ 'MEAL_TASK_CONFIRM.PHOTO' | translate }}
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="confirmation__privacy fd-row fd-gap-xs">
+            <fd-ui-icon name="lock" size="sm" />
+            <span>{{ (task.canViewMeals ? 'MEAL_TASK_CONFIRM.SHARED' : 'MEAL_TASK_CONFIRM.PRIVATE') | translate }}</span>
+        </div>
+    </div>
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button variant="secondary" fill="outline" (click)="ref.close(false)">{{
+            'MEAL_TASK_CONFIRM.LATER' | translate
+        }}</fd-ui-button>
+        <fd-ui-button appearance="brand-action" icon="check" (click)="ref.close(true)">{{
+            'MEAL_TASK_CONFIRM.COMPLETE' | translate
+        }}</fd-ui-button>
+    </div>
+</fd-ui-dialog-shell>

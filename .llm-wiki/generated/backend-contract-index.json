@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 2079,
+    "contracts": 2081,
     "ambiguousContracts": 36,
-    "consumerEdges": 21574,
-    "productionConsumerEdges": 12085,
-    "testConsumerEdges": 9489,
-    "consumedContracts": 2079,
+    "consumerEdges": 21594,
+    "productionConsumerEdges": 12101,
+    "testConsumerEdges": 9493,
+    "consumedContracts": 2081,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -4709,6 +4709,23 @@
       ],
       "definitionPaths": [
         "Modules/Dietologist/Presentation/Responses/ClientTaskHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "ClientTaskMealReadModel",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Models/ClientTaskMealReadModel.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -15299,6 +15316,23 @@
       ],
       "definitionPaths": [
         "FoodDiary.Development.Mcp/ChangeSets/IChangeSetSnapshotService.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "IClientTaskMealReader",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -55073,7 +55107,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 13
+      "referenceCount": 17
     },
     {
       "contract": "ChangeClientTaskStatusCommand",
@@ -56806,7 +56840,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/DietologistPersistenceIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 11
     },
     {
       "contract": "ClientTaskHttpResponse",
@@ -56859,6 +56893,58 @@
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistNewEndpointsCoverageTests.cs",
       "isTest": true,
       "referenceCount": 6
+    },
+    {
+      "contract": "ClientTaskMealReadModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Models/ClientTaskMealReadModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ClientTaskMealReadModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Models/ClientTaskMealReadModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ClientTaskMealReadModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Models/ClientTaskMealReadModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ClientTaskMealReadModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Models/ClientTaskMealReadModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "ClientTaskReadModel",
@@ -56975,7 +57061,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/DietologistPersistenceIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 7
     },
     {
       "contract": "ClientTaskReminderTarget",
@@ -59747,7 +59833,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 13
+      "referenceCount": 15
     },
     {
       "contract": "CreateClientTaskCommand",
@@ -91758,7 +91844,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistNewEndpointsCoverageTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "GetMyClientTasksQuery",
@@ -103467,19 +103553,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IAtomicCommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/DeclineInvitation/DeclineInvitationCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -110453,6 +110526,71 @@
       "referenceCount": 2
     },
     {
+      "contract": "IClientTaskMealReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IClientTaskMealReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IClientTaskMealReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IClientTaskMealReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
+      "isTest": true,
+      "referenceCount": 10
+    },
+    {
+      "contract": "IClientTaskMealReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Dietologist.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "IClientTaskPushEligibility",
       "roles": [
         "Other"
@@ -110892,7 +111030,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "IClientTaskWriteRepository",
@@ -156215,7 +156353,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 23
+      "referenceCount": 27
     },
     {
       "contract": "INotificationWriter",
@@ -174233,7 +174371,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 8
     },
     {
       "contract": "IRecommendationReadRepository",
@@ -188921,6 +189059,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ISerializableAtomicCommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISerializableAtomicCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ISerializableAtomicCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Application/MealPlans/Commands/AddMealPlanRecipe/AddMealPlanRecipeCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -197943,6 +198094,19 @@
         "Modules/Users/Contracts/Common/IUserCalendarProfileReadService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserCalendarProfileReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserCalendarProfileReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -198023,7 +198187,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 20
     },
     {
       "contract": "IUserCalendarProfileReadService",
@@ -198088,7 +198252,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Dietologist.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "IUserCalendarProfileReadService",
@@ -220576,6 +220740,19 @@
         "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MealId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
       "isTest": false,
       "referenceCount": 2
@@ -220592,6 +220769,45 @@
       "consumerPath": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayReadService.cs",
       "isTest": false,
       "referenceCount": 4
+    },
+    {
+      "contract": "MealId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 6
+    },
+    {
+      "contract": "MealId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "MealId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/PersistenceModel/Configurations/ClientTaskConfiguration.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "MealId",
@@ -224788,6 +225004,45 @@
         "Modules/Meals/Domain.Contracts/Enums/MealType.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommand.cs",
+      "isTest": false,
+      "referenceCount": 4
+    },
+    {
+      "contract": "MealType",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/Enums/MealType.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 5
+    },
+    {
+      "contract": "MealType",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/Enums/MealType.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
+      "isTest": false,
+      "referenceCount": 5
+    },
+    {
+      "contract": "MealType",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/Enums/MealType.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Infrastructure/Services/DiaryPdf/DiaryPdfGenerator.ReportData.cs",
       "isTest": false,
       "referenceCount": 5
@@ -225844,6 +226099,19 @@
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CommunityPlanningContextIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 4
+    },
+    {
+      "contract": "MealType",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Domain.Contracts/Enums/MealType.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/DietologistPersistenceIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "MealType",
@@ -230133,7 +230401,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "NotificationRequest",
@@ -281570,6 +281838,19 @@
         "Modules/Users/Contracts/Models/UserCalendarProfileModel.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserCalendarProfileModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserCalendarProfileModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -281650,7 +281931,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "UserCalendarProfileModel",
@@ -285850,7 +286131,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
       "isTest": false,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "UserId",
@@ -288735,6 +289016,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application.Abstractions/Common/IAttentionSignalMetricsReadService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs",
       "isTest": false,
       "referenceCount": 1
     },

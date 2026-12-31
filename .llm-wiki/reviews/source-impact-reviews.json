@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "6c0d815a143f7b2abc72862e8cd3f668792962623a8fedc712b18cbc5761ca65",
-          "reviewReason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json and the generated recommendations service and task request. The new optional filter and calendar date stay within the same SDK generation and transport boundary. The client handles markers on late replies and immediate local dates without changes to the build guide."
+          "sha256": "99ff5e0956a6699f890f0d4525417299fd168470910cf09ec1ef142f6c3ed7ba",
+          "reviewReason": "The user OpenAPI document now describes a diary day filter, optional meal requirements and a versioned task transition. The generated client and recommendation mapper retain the existing HttpClient and date handling boundary."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json and the generated recommendations service and task request. The new optional filter and calendar date stay within the same SDK generation and transport boundary. The client handles markers on late replies and immediate local dates without changes to the build guide.",
+      "reason": "The user OpenAPI document now describes a diary day filter, optional meal requirements and a versioned task transition. The generated client and recommendation mapper retain the existing HttpClient and date handling boundary.",
       "baseRef": "HEAD",
-      "gitHead": "011c7a1a836047204d5f6622ac6d36e2d452dd6d",
-      "reviewedAtUtc": "2026-12-31T16:23:21.9073608Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:27.2124733Z"
     },
     {
       "pageId": "module.mail-services",
@@ -202,14 +202,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
-          "reviewReason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix."
+          "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
+          "reviewReason": "Dietologist references the narrow Meals.Domain.Contracts project for meal identity and type. A no-tracking read model checks the entry and the client task owns the link, so meal mutations remain with Meals."
         }
       ],
-      "reason": "MealPlanning owns MealPlanProduct under MealPlanDay and keeps a restricted product reference. The Meals reader uses ProductId through Products.Domain.Contracts. The existing catalog and architecture guidance still require the owning module, explicit contracts and an enforced project matrix.",
+      "reason": "Dietologist references the narrow Meals.Domain.Contracts project for meal identity and type. A no-tracking read model checks the entry and the client task owns the link, so meal mutations remain with Meals.",
       "baseRef": "HEAD",
-      "gitHead": "89222d5d274885ef5881d06281b6259a95b8650f",
-      "reviewedAtUtc": "2026-12-30T01:12:27.6345248Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:30.6761398Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "525f838a7dba610a5e56227d2fef71bc2455ca4e21b006063230f5b17cdcb7ec",
-          "reviewReason": "Reviewed the new Premium components and checkout availability service and their consumers. The generated symbol and component counts change within existing application and presentation layers."
+          "sha256": "f94654f4f9651a210888d93727d1aed6cd39e9110b2c848385f0c057db5ea833",
+          "reviewReason": "The matrix includes three references to the meal domain contracts. The generated component inventory includes dialogs launched through the dialog service. The existing review method for dynamically loaded selectors still applies."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -228,14 +228,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
-          "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
+          "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
+          "reviewReason": "The matrix includes three references to the meal domain contracts. The generated component inventory includes dialogs launched through the dialog service. The existing review method for dynamically loaded selectors still applies."
         }
       ],
-      "reason": "Reviewed the new Premium components and checkout availability service and their consumers. The generated symbol and component counts change within existing application and presentation layers.",
+      "reason": "The matrix includes three references to the meal domain contracts. The generated component inventory includes dialogs launched through the dialog service. The existing review method for dynamically loaded selectors still applies.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:51.4596236Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:26.4357724Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "2309b9d8f607df680f255143d7d5873a2d76d165ef6f9eba6208a33abe4343e2",
-          "reviewReason": "Reviewed the Billing overview projections, availability service, checkout and trial consumers. The refreshed contract index follows the existing query, command and HTTP boundaries."
+          "sha256": "71ca817de02c6acb1daf6681eb0defd88148011a9571488ae6232909a953a927",
+          "reviewReason": "ClientTaskReadService implements the new meal lookup contract. Status and create commands use the existing handlers, and generated symbols reflect the additional input and projection fields. Contract navigation is unchanged."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "8800c7e73995065275e8490a222854175fd1919b00965fb7e938591d6ded78ce",
-          "reviewReason": "Reviewed the Billing overview projections, availability service, checkout and trial consumers. The refreshed contract index follows the existing query, command and HTTP boundaries."
+          "sha256": "64568fbe0a021987b5e64e3385cf85e99c490cd87ab43a8a6d858dd76c5ff254",
+          "reviewReason": "ClientTaskReadService implements the new meal lookup contract. Status and create commands use the existing handlers, and generated symbols reflect the additional input and projection fields. Contract navigation is unchanged."
         }
       ],
-      "reason": "Reviewed the Billing overview projections, availability service, checkout and trial consumers. The refreshed contract index follows the existing query, command and HTTP boundaries.",
+      "reason": "ClientTaskReadService implements the new meal lookup contract. Status and create commands use the existing handlers, and generated symbols reflect the additional input and projection fields. Contract navigation is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:45.5343472Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:33.5643916Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -307,14 +307,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "7d651e1a324ac035a1f95c593103a337d47cd494ae931b36ff707dcdd011717b",
-          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
+          "sha256": "c6c79d500964360145729176a666d688e9385f8cb5b7bf07a2e1f3c17686036e",
+          "reviewReason": "ClientTask validates the paired date and meal type and requires a matching link for completion. The migration adds a filtered day index and a nullable meal foreign key with deletion detachment. Domain index semantics are unchanged."
         }
       ],
-      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "reason": "ClientTask validates the paired date and meal type and requires a matching link for completion. The migration adds a filtered day index and a nullable meal foreign key with deletion detachment. Domain index semantics are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:08.3723408Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:25.8420921Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "77458650fcfe645a34c1072454313925c420a04cf22d64b9a8d4e94cee9b18ed",
-          "reviewReason": "The recognition heading now owns the label toggle, short translated title and dismiss outputs. The result still receives the same food and meal details inputs. The index continues to map the selectors, translations and their consumers using the documented commands."
+          "sha256": "613a1441436b1cb5a59511951d06ada4bc8dc48f382d32050fccd6fafdd878fe",
+          "reviewReason": "The new DIARY_TASKS token connects diary actions to the existing task API through feature action providers. The picker and confirmation are dynamic dialogs. The current frontend navigation guidance continues to apply."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The recognition heading now owns the label toggle, short translated title and dismiss outputs. The result still receives the same food and meal details inputs. The index continues to map the selectors, translations and their consumers using the documented commands.",
+      "reason": "The new DIARY_TASKS token connects diary actions to the existing task API through feature action providers. The picker and confirmation are dynamic dialogs. The current frontend navigation guidance continues to apply.",
       "baseRef": "HEAD",
-      "gitHead": "ed3f9067bdba0e470669e17425108f498ad0d98e",
-      "reviewedAtUtc": "2026-12-31T14:57:01.6208051Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:31.847881Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "8800c7e73995065275e8490a222854175fd1919b00965fb7e938591d6ded78ce",
-          "reviewReason": "The new billing projections, policy tests and Premium templates change file and complexity measurements. The quality index interpretation and verification commands still apply."
+          "sha256": "64568fbe0a021987b5e64e3385cf85e99c490cd87ab43a8a6d858dd76c5ff254",
+          "reviewReason": "The refreshed test and symbol inventory includes the task editor, diary selection and undo coverage and Dietologist handler tests. Focused Angular and module test commands remain valid."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "79f1699e59b0a16df7c9c442d56593c68f1a83b2379d0d3e5d23917c04a89735",
-          "reviewReason": "The new recognition header and the reduced preview update the component inventory and structural scores. The ranking formula, file exclusions and lookup instructions are unchanged."
+          "sha256": "1444450538734c7afac8cb218bd4c2dd773907833fc912662b8212355a0a3e44",
+          "reviewReason": "The refreshed test and symbol inventory includes the task editor, diary selection and undo coverage and Dietologist handler tests. Focused Angular and module test commands remain valid."
         }
       ],
-      "reason": "The new recognition header and the reduced preview update the component inventory and structural scores. The ranking formula, file exclusions and lookup instructions are unchanged.",
+      "reason": "The refreshed test and symbol inventory includes the task editor, diary selection and undo coverage and Dietologist handler tests. Focused Angular and module test commands remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "ed3f9067bdba0e470669e17425108f498ad0d98e",
-      "reviewedAtUtc": "2026-12-31T14:57:02.1857405Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:28.1258643Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4380183fc1b89c972b6d9d4b2fcd4f3c1bf0bed827223328be9afa6f4d8dde40",
-          "reviewReason": "The billing availability service changes the registered source set in the current API host. There is no additional worker, deployment or network dependency."
+          "sha256": "ef5473271f0529aadc3593f1ade3cd2f2c4da5690ebd7de270e879a1dba5730c",
+          "reviewReason": "Only the source fingerprint and file count changed for the new contract and model. Task confirmation is served by the same API process without new hosts or jobs."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The billing availability service changes the registered source set in the current API host. There is no additional worker, deployment or network dependency.",
+      "reason": "Only the source fingerprint and file count changed for the new contract and model. Task confirmation is served by the same API process without new hosts or jobs.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:51.9418628Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:28.7731028Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "635a1bff87ee5cd6b6d9da6682a18926f8a03bf329e3e0761f8b9e36a9d026c8",
-          "reviewReason": "Checked the Dietologist request and query contract against openapi-full-contract.json. Calendar dueDate is optional alongside the existing legacy timestamp, unreadOnly defaults to false, and no routes, required fields or result types change. Existing SDK and snapshot checks still apply."
+          "sha256": "af1f93d00c4f2205238a15ace06dce32e0dad270cae29311995517248307f35b",
+          "reviewReason": "The full OpenAPI snapshot and user SDK include DiaryDate, optional meal identity and status revision, and the meal task response. Existing manual requests and routes are preserved. The real host export and TypeScript generation completed."
         }
       ],
-      "reason": "Checked the Dietologist request and query contract against openapi-full-contract.json. Calendar dueDate is optional alongside the existing legacy timestamp, unreadOnly defaults to false, and no routes, required fields or result types change. Existing SDK and snapshot checks still apply.",
+      "reason": "The full OpenAPI snapshot and user SDK include DiaryDate, optional meal identity and status revision, and the meal task response. Existing manual requests and routes are preserved. The real host export and TypeScript generation completed.",
       "baseRef": "HEAD",
-      "gitHead": "011c7a1a836047204d5f6622ac6d36e2d452dd6d",
-      "reviewedAtUtc": "2026-12-31T16:23:22.6913063Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:30.1523951Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -633,8 +633,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "525f838a7dba610a5e56227d2fef71bc2455ca4e21b006063230f5b17cdcb7ec",
-          "reviewReason": "Premium components and the Billing availability service use existing feature ownership and dependency direction. No architecture exception or new project is required."
+          "sha256": "f94654f4f9651a210888d93727d1aed6cd39e9110b2c848385f0c057db5ea833",
+          "reviewReason": "The production project matrix permits only the narrow meal contracts for the three dietologist projects. The linked meal view and picker are opened by the dialog service. The existing health review guidance covers both cases."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -643,14 +643,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "95ee1b2bd5d54218d24c360639eca64088bd0f51c2255b3367070b16f0e43c9f",
-          "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
+          "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
+          "reviewReason": "The production project matrix permits only the narrow meal contracts for the three dietologist projects. The linked meal view and picker are opened by the dialog service. The existing health review guidance covers both cases."
         }
       ],
-      "reason": "Premium components and the Billing availability service use existing feature ownership and dependency direction. No architecture exception or new project is required.",
+      "reason": "The production project matrix permits only the narrow meal contracts for the three dietologist projects. The linked meal view and picker are opened by the dialog service. The existing health review guidance covers both cases.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:51.7301671Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:32.3125886Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1016,8 +1016,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "7d651e1a324ac035a1f95c593103a337d47cd494ae931b36ff707dcdd011717b",
-          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
+          "sha256": "c6c79d500964360145729176a666d688e9385f8cb5b7bf07a2e1f3c17686036e",
+          "reviewReason": "The new task invariants bind confirmation to a diary entry and retain completion history after entry deletion. The PostgreSQL check exercised owner isolation, revoked access and link detachment. No change to the review procedure is needed."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1025,10 +1025,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
+      "reason": "The new task invariants bind confirmation to a diary entry and retain completion history after entry deletion. The PostgreSQL check exercised owner isolation, revoked access and link detachment. No change to the review procedure is needed.",
       "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:11.0003773Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:34.1764308Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1757,8 +1757,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4380183fc1b89c972b6d9d4b2fcd4f3c1bf0bed827223328be9afa6f4d8dde40",
-          "reviewReason": "Billing overview and checkout changes run through existing API endpoints, Angular and configured providers. The same host and operational checks apply."
+          "sha256": "ef5473271f0529aadc3593f1ade3cd2f2c4da5690ebd7de270e879a1dba5730c",
+          "reviewReason": "The topology refresh changes only the file count and fingerprint. The web API and existing Angular application serve the new behavior, with no changes to the runtime review procedure."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1771,10 +1771,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Billing overview and checkout changes run through existing API endpoints, Angular and configured providers. The same host and operational checks apply.",
+      "reason": "The topology refresh changes only the file count and fingerprint. The web API and existing Angular application serve the new behavior, with no changes to the runtime review procedure.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:52.247052Z"
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:31.2580278Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2159,8 +2159,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "7dcd38cc773afcafb2f721d9de166d800939ab31ad82be2843981a00b92d282f",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "2e5d186b625eb53f2a4b2da56bc3261494783346455f645e81add769948436c1",
+          "reviewReason": "The repository catalog now lists the meal domain contract references for Dietologist. The same module discovery and source verification steps locate the implementation and tests."
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
@@ -2178,10 +2178,10 @@
           "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:28.9674693Z"
+      "reason": "The repository catalog now lists the meal domain contract references for Dietologist. The same module discovery and source verification steps locate the implementation and tests.",
+      "baseRef": "HEAD",
+      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
+      "reviewedAtUtc": "2026-12-31T17:29:29.5034442Z"
     },
     {
       "pageId": "workflow.review-diff",

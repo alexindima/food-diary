@@ -12,6 +12,8 @@ export interface CreateClientTaskHttpRequest {
     details?: string | null;
     dueAtUtc?: string | null;
     dueDate?: string | null;
+    mealType?: string | null;
     recommendationId?: string | null;
+    requiresPhoto?: boolean;
     title?: string;
 }

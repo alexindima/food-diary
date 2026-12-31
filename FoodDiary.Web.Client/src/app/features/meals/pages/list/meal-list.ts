@@ -65,6 +65,7 @@ import { MEAL_DEVELOPMENT_TOOLS } from '../../contracts/meal-development-tools';
 import { AiMealCreateFacade } from '../../lib/ai/ai-meal-create.facade';
 import { calendarDay, diaryWeekStart, isDiaryHistory, shiftDay } from '../../lib/list/diary-calendar';
 import { injectDiaryRepeatSuggestion } from '../../lib/list/diary-repeat-suggestion';
+import { DiaryTasksFacade } from '../../lib/list/diary-tasks.facade';
 import { MealListFacade, type MealListStructuredFilters } from '../../lib/list/meal-list.facade';
 import { emptyMealFilters, mealFilterChips, removeMealFilter } from '../../lib/list/meal-list-filter-chips';
 import { type MealListQuery, mealListQueryKey, readMealListQuery, writeMealListQuery } from '../../lib/list/meal-list-query';
@@ -73,6 +74,7 @@ import { mealTypeForClock } from '../../lib/meal-date-input.utils';
 import type { MealRepeatDayDialogData, MealRepeatDayResult } from '../../lib/repeat-day/meal-repeat-day.types';
 import { DiarySearchComponent } from './diary-search';
 import { DiarySummaryComponent } from './diary-summary';
+import { DiaryTasksComponent } from './diary-tasks/diary-tasks';
 import { DiaryWeekComponent } from './diary-week';
 import { MealListFiltersDialogComponent, type MealListFiltersDialogResult } from './meal-list-filters-dialog/meal-list-filters-dialog';
 import type { MealDateGroupView } from './meal-list-lib/meal-list.types';
@@ -87,6 +89,7 @@ const DAYS_BEFORE_TODAY = 6;
         FdUiSegmentedToggleComponent,
         DiaryWeekComponent,
         DiarySummaryComponent,
+        DiaryTasksComponent,
         DiarySearchComponent,
         DiaryPlanComponent,
         FdUiHintDirective,
@@ -100,11 +103,12 @@ const DAYS_BEFORE_TODAY = 6;
     ],
     templateUrl: './meal-list.html',
     styleUrl: './meal-list.scss',
-    providers: [AiMealCreateFacade, MealListFacade, MealListRouteStateFacade],
+    providers: [AiMealCreateFacade, MealListFacade, MealListRouteStateFacade, DiaryTasksFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealListComponent {
     private readonly mealListFacade = inject(MealListFacade);
+    private readonly diaryTasks = inject(DiaryTasksFacade);
     private readonly routeState = inject(MealListRouteStateFacade);
     private readonly location = inject(Location);
     private readonly navigationService = inject(NavigationService);
@@ -123,6 +127,7 @@ export class MealListComponent {
     protected readonly today = injectProfileCalendarDay(this.zone);
     protected readonly currentYear = computed(() => this.today().getFullYear());
     public readonly view = input<string | string[]>();
+    public readonly taskId = input<string | string[]>();
     public readonly search = input<string | string[]>();
     protected readonly tabs = [
         { value: 'day', labelKey: 'MEAL_LIST.DAY' },
@@ -269,6 +274,7 @@ export class MealListComponent {
     );
 
     public constructor() {
+        this.diaryTasks.bind(computed(() => (this.isHistory() ? undefined : this.selectedDate())));
         this.routeWrites
             .pipe(
                 switchMap(({ query, replaceUrl }) =>
@@ -364,7 +370,7 @@ export class MealListComponent {
         return this.container().nativeElement.closest('.fd-root__viewport')?.scrollTop ?? 0;
     }
 
-    private rememberEditorOrigin(): void {
+    protected rememberEditorOrigin(): void {
         const state = this.location.getState();
         const fromHistory = this.isHistory();
         const query = fromHistory ? { ...this.searchModel(), history: true, page: this.requestedPage } : this.historyQuery;
@@ -498,6 +504,7 @@ export class MealListComponent {
             { defaultValue: false },
         );
         if (changed) {
+            this.diaryTasks.refresh();
             const when = this.mealListFacade.repeatedAt();
             if (when !== null) {
                 this.mealListFacade.repeatedAt.set(null);

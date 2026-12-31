@@ -1,0 +1,31 @@
+<fd-ui-dialog-shell size="sm">
+    <div fdUiDialogHeader class="fd-row fd-align-center fd-justify-between fd-gap-sm">
+        <h2 class="fd-ui-section-title">{{ 'CLIENT_TASKS.MEAL' | translate }}</h2>
+        <fd-ui-button
+            appearance="plain-icon"
+            fill="text"
+            variant="secondary"
+            icon="close"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            (click)="ref.close()"
+        />
+    </div>
+    @if (result.isLoading()) {
+        <fd-skeleton width="100%" />
+    } @else if (meal(); as entry) {
+        <div class="fd-stack fd-gap-sm">
+            <div class="fd-row fd-justify-between fd-wrap fd-gap-sm">
+                <strong>{{ entry.title }} · {{ entry.date | userDateTime: 'short' : language() }}</strong>
+                <strong>{{ entry.calories }}</strong>
+            </div>
+            @if (entry.photo && !imageFailed()) {
+                <img [src]="entry.photo" [alt]="entry.title" (error)="imageFailed.set(true)" />
+            }
+            <p class="fd-ui-body-sm">{{ entry.itemSummary }}</p>
+            <span class="fd-ui-caption">{{ entry.macros }}</span>
+        </div>
+    } @else {
+        <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.UNAVAILABLE' | translate }}</p>
+        <fd-ui-button fill="ghost" [hidden]="!result.error()" (click)="result.reload()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+    }
+</fd-ui-dialog-shell>

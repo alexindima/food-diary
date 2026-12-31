@@ -209,6 +209,38 @@ describe('ClientDashboardComponent rendered recommendation actions', () => {
     });
 });
 
+describe('ClientDashboardComponent linked meals', () => {
+    it('opens only a shared completed meal belonging to the current client and the assigned local day', () => {
+        const task: ClientTask = {
+            id: entityId<'client-task'>('check-lunch'),
+            dietologistUserId: entityId<'user'>('diet-1'),
+            clientUserId: entityId<'user'>('client-1'),
+            title: 'Check lunch',
+            details: null,
+            mealType: 'Lunch',
+            mealDate: '2026-12-30',
+            linkedMealId: entityId<'meal'>('lunch'),
+            canViewMeals: true,
+            dueAtUtc: null,
+            status: 'Completed',
+            isOverdue: false,
+            createdAtUtc: utcInstant('2026-12-29T00:00:00Z'),
+            statusChangedAtUtc: utcInstant('2026-12-30T12:00:00Z'),
+        };
+        createComponent('client-1', true);
+        component['openLinkedMeal']({ ...task, canViewMeals: false });
+        component['openLinkedMeal']({ ...task, linkedMealId: null });
+        component['openLinkedMeal']({ ...task, status: 'Open' });
+        component['openLinkedMeal']({ ...task, clientUserId: entityId<'user'>('another-client') });
+        expect(dialogService.open).not.toHaveBeenCalled();
+        component['openLinkedMeal'](task);
+        expect(dialogService.open).toHaveBeenCalledExactlyOnceWith(
+            expect.anything(),
+            expect.objectContaining({ data: { clientId: 'client-1', mealId: 'lunch', day: new Date('2026-12-30T00:00:00') } }),
+        );
+    });
+});
+
 describe('ClientDashboardComponent task cancellation', () => {
     it('retries task cancellation without changing other task rows', () => {
         const task: ClientTask = {
@@ -1212,12 +1244,13 @@ describe('ClientDashboardComponent recommendation links', () => {
         dietologistService.createTask.mockReturnValueOnce(of({ id: 'linked-task' }));
         createComponent('client-1', true);
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('form fd-ui-select')?.textContent).toContain('RECOMMENDATIONS.PLAN.NO_LINK');
+        const taskForm = host.querySelector('[aria-labelledby="dietologist-client-tasks-title"] form');
+        expect(taskForm?.textContent).toContain('RECOMMENDATIONS.PLAN.NO_LINK');
         expect(component['linkOptions']().map(item => item.value)).toEqual([null, advice.id]);
         component['taskModel'].set({ title: 'Log lunch', details: '', dueDate: '' });
         component['taskLink']().value.set(advice.id);
         fixture.detectChanges();
-        expect(host.querySelector('form fd-ui-select')?.textContent).toContain(advice.text);
+        expect(taskForm?.textContent).toContain(advice.text);
         await component['submitTaskAsync']();
         expect(dietologistService.createTask).toHaveBeenCalledWith('client-1', {
             title: 'Log lunch',
@@ -1277,6 +1310,25 @@ describe('ClientDashboardComponent task deadlines', () => {
             });
         },
     );
+
+    it('requires a client day for a diary task and clears the photo requirement after saving', async () => {
+        createComponent('client-1');
+        dietologistService.createTask.mockReturnValue(of({ id: 'task-1' }));
+        component['taskModel'].set({ title: 'Lunch', details: '', dueDate: '' });
+        component['mealRequirement']().value.set({ type: 'LUNCH', photo: true });
+        await component['submitTaskAsync']();
+        expect(dietologistService.createTask).not.toHaveBeenCalled();
+        component['taskForm'].dueDate().value.set('2026-12-30');
+        await component['submitTaskAsync']();
+        expect(dietologistService.createTask).toHaveBeenCalledWith('client-1', {
+            title: 'Lunch',
+            details: null,
+            dueDate: '2026-12-30',
+            mealType: 'LUNCH',
+            requiresPhoto: true,
+        });
+        expect(component['mealRequirement']().value()).toEqual({ type: null, photo: false });
+    });
 
     it('preserves an optional absent deadline', async () => {
         createComponent('client-1');
@@ -1771,6 +1823,8 @@ describe('ClientDashboardComponent pending drafts', () => {
         createComponent('client-1');
         const draft = { title: 'Keep this task', details: 'Keep these details', dueDate: '2026-10-25' };
         component['taskModel'].set(draft);
+        component['mealRequirement'].type().value.set('LUNCH');
+        component['mealRequirement'].photo().value.set(true);
 
         const submission = component['submitTaskAsync']();
         fixture.detectChanges();
@@ -1780,7 +1834,9 @@ describe('ClientDashboardComponent pending drafts', () => {
                 '[aria-labelledby="dietologist-client-tasks-title"] input, [aria-labelledby="dietologist-client-tasks-title"] textarea',
             ),
         );
-        expect(fields).toHaveLength(Object.keys(draft).length);
+        expect(fields).toHaveLength(Object.keys(draft).length + 1);
+        expect(component['mealRequirement'].type().disabled()).toBe(true);
+        expect(component['mealRequirement'].photo().disabled()).toBe(true);
         expect(fields.every(field => field.disabled)).toBe(true);
 
         pending.error(new Error('save failed'));
@@ -1789,6 +1845,9 @@ describe('ClientDashboardComponent pending drafts', () => {
 
         expect(fields.every(field => !field.disabled)).toBe(true);
         expect(component['taskModel']()).toEqual(draft);
+        expect(component['mealRequirement'].type().disabled()).toBe(false);
+        expect(component['mealRequirement'].photo().disabled()).toBe(false);
+        expect(component['mealRequirement']().value()).toEqual({ type: 'LUNCH', photo: true });
     });
 
     it('locks the shared recommendation draft and prevents sending while its template is saving', async () => {

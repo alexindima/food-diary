@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { canLeaveEditor, type UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
 import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import { getStringProperty } from '../../../../../shared/lib/unknown-value.utils';
+import type { ClientTask } from '../../../../../shared/models/dietologist.data';
+import { calendarDate } from '../../../../../shared/models/semantics/date-value';
 import { profileInputFields } from '../../../../../shared/platform/profile-instant';
 import { MealManageFormComponent } from '../../../components/manage/meal-manage-form';
 import { singleMealDiaryDay } from '../../../lib/list/meal-list-query';
@@ -30,10 +32,14 @@ export class MealAddComponent implements UnsavedEditor {
         transform: (value: string | string[] | undefined) => firstQueryValue(value) === '1',
     });
     public readonly mealType = input(undefined, { transform: firstQueryValue });
+    public readonly diaryTask = input<ClientTask | null>(null);
     public readonly dateFrom = input(undefined, { transform: firstQueryValue });
     public readonly dateTo = input(undefined, { transform: firstQueryValue });
     public readonly mealAt = input(undefined, { transform: firstQueryValue });
-    protected readonly initialDate = computed(() => singleMealDiaryDay(this.dateFrom(), this.dateTo()));
+    protected readonly initialDate = computed(() => {
+        const day = this.diaryTask()?.mealDate;
+        return day !== undefined && day !== null ? calendarDate(day) : singleMealDiaryDay(this.dateFrom(), this.dateTo());
+    });
     protected readonly initialInstant = computed(() => {
         const value = this.mealAt();
         if (value === undefined || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/.test(value)) {
@@ -46,7 +52,9 @@ export class MealAddComponent implements UnsavedEditor {
             ? instant
             : null;
     });
-    protected readonly initialMealType = computed(() => normalizeMealType(this.navigationMealType ?? this.mealType()));
+    protected readonly initialMealType = computed(() =>
+        normalizeMealType(this.diaryTask()?.mealType ?? this.navigationMealType ?? this.mealType()),
+    );
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.
     public async canLeaveAsync(): Promise<boolean> {

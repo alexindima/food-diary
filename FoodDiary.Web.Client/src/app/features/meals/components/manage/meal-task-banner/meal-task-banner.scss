@@ -1,0 +1,38 @@
+@use 'variables' as variables;
+
+fd-ui-card {
+    --fd-bg-card-surface: var(--fd-bg-surface-brand);
+}
+
+.task {
+    &__body {
+        flex: 1;
+        min-width: 0;
+        align-items: flex-start;
+        overflow-wrap: anywhere;
+    }
+
+    &__author,
+    &__icon {
+        color: var(--fd-color-primary);
+    }
+
+    &__icon {
+        flex: none;
+        width: var(--fd-size-control-lg);
+        height: var(--fd-size-control-lg);
+        border-radius: var(--fd-radius-md);
+        background: var(--fd-bg-brand-tint);
+    }
+
+    img {
+        height: auto;
+        max-width: 20%;
+    }
+
+    @media #{variables.$media-xs} {
+        &__icon {
+            display: none;
+        }
+    }
+}

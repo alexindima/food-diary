@@ -71,6 +71,19 @@ function setup(status: string | null = 'Accepted'): {
     return { api, fixture, plan };
 }
 describe('Client plan', () => {
+    it('routes dated meal tasks to the assigned diary day and keeps reopen bound to the last completion', () => {
+        const { api, plan } = setup();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        const mealDate = '2026-12-30';
+        const item = { ...task, mealType: 'Lunch', mealDate, requiresPhoto: true };
+        plan.toggle(item);
+        expect(navigate).toHaveBeenCalledWith(['/meals'], { queryParams: { dateFrom: mealDate, dateTo: mealDate, taskId: item.id } });
+        expect(api.changeTaskStatus).not.toHaveBeenCalled();
+        const stamp = utcInstant('2026-12-30T11:23:04.123456Z');
+        plan.toggle({ ...item, status: 'Completed', statusChangedAtUtc: stamp });
+        expect(api.changeTaskStatus).toHaveBeenCalledWith(item.id, 'Open', stamp);
+    });
+
     it('does not acknowledge a list item merely because it is present', async () => {
         const { api, fixture, plan } = setup();
         fixture.detectChanges();

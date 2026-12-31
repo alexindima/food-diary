@@ -164,9 +164,18 @@ export class RecommendationsPlanFacade {
         if (this.archived() || task.canChangeStatus !== true || task.status === 'Cancelled' || this.pending().has(task.id)) {
             return;
         }
+        if (task.status === 'Open' && Boolean(task.mealDate) && Boolean(task.mealType)) {
+            void this.router.navigate(['/meals'], {
+                queryParams: { dateFrom: task.mealDate, dateTo: task.mealDate, taskId: task.id },
+            });
+            return;
+        }
         this.pending.update(ids => new Set(ids).add(task.id));
-        this.api
-            .changeTaskStatus(task.id, task.status === 'Open' ? 'Completed' : 'Open')
+        const status = task.status === 'Open' ? 'Completed' : 'Open';
+        const change = Boolean(task.mealType)
+            ? this.api.changeTaskStatus(task.id, status, task.statusChangedAtUtc)
+            : this.api.changeTaskStatus(task.id, status);
+        change
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {

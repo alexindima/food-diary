@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -26,6 +27,12 @@ internal sealed class ClientTaskConfiguration : IEntityTypeConfiguration<ClientT
                 value => value.HasValue ? new RecommendationId(value.Value) : null);
         builder.HasOne<Recommendation>().WithMany()
             .HasForeignKey(task => task.RecommendationId).OnDelete(DeleteBehavior.SetNull);
+        builder.Property(task => task.MealType).HasConversion<string>().HasMaxLength(16);
+        builder.Property(task => task.LinkedMealId)
+            .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? new MealId(value.Value) : null);
+        builder.HasIndex(task => new { task.ClientUserId, task.MealDate })
+            .HasFilter("\"MealDate\" IS NOT NULL");
         builder.Property(task => task.Title).IsRequired().HasMaxLength(200);
         builder.Property(task => task.Details).HasMaxLength(2000);
         // The status alone can repeat after a completion and reopen. A reminder must not

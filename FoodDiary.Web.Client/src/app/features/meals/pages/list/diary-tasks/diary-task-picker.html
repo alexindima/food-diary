@@ -1,0 +1,28 @@
+<fd-ui-dialog-shell size="sm" [title]="'MEAL_LIST.DIARY_TASKS.CHOOSE' | translate" [subtitle]="data.task.title">
+    @for (row of choices(); track row.meal.id) {
+        <fd-ui-button variant="secondary" fill="text" [fullWidth]="true" [stretchContent]="true" (click)="ref.close(row.meal)">
+            <span class="fd-row fd-align-center fd-gap-xs fd-justify-between">
+                <span class="choice">
+                    <span class="fd-row fd-align-center fd-gap-xs">
+                        <strong>{{ row.time }}</strong>
+                        <span
+                            >{{ row.partial ? '≥' : '' }}{{ row.meal.totalCalories | localizedNumber: language() }}
+                            {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+                        >
+                        @if (row.photo) {
+                            <fd-ui-icon
+                                name="photo_camera"
+                                size="sm"
+                                [decorative]="false"
+                                [ariaLabel]="'MEAL_LIST.DIARY_TASKS.HAS_PHOTO' | translate"
+                            />
+                        }
+                    </span>
+                    <span class="items">{{ row.items || row.meal.comment }}</span>
+                    <span class="missing" [hidden]="!row.missing">{{ 'MEAL_LIST.DIARY_TASKS.PHOTO' | translate }}</span>
+                </span>
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </span>
+        </fd-ui-button>
+    }
+</fd-ui-dialog-shell>

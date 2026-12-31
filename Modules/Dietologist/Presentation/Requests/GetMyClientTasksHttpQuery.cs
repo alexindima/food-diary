@@ -11,4 +11,5 @@ public sealed record GetMyClientTasksHttpQuery(
     DateTimeOffset? FromUtc = null,
     DateTimeOffset? ToUtc = null,
     bool UndatedOnly = false,
-    bool OpenOnly = false);
+    bool OpenOnly = false,
+    DateOnly? DiaryDate = null);

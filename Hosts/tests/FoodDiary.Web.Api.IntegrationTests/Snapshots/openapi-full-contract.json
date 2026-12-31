@@ -10922,6 +10922,13 @@
               "Type": "boolean"
             },
             {
+              "Name": "DiaryDate",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "date"
+            },
+            {
               "Name": "FromUtc",
               "Location": "query",
               "Required": false,
@@ -32849,6 +32856,20 @@
       "Name": "ChangeClientTaskStatusHttpRequest",
       "Properties": [
         {
+          "Name": "expectedStatusChangedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "mealId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": true
+        },
+        {
           "Name": "status",
           "Required": false,
           "Type": "string",
@@ -33101,6 +33122,12 @@
           "Nullable": false
         },
         {
+          "Name": "canViewMeals",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "clientUserId",
           "Required": false,
           "Type": "string",
@@ -33160,11 +33187,37 @@
           "Nullable": false
         },
         {
+          "Name": "linkedMealId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": true
+        },
+        {
+          "Name": "mealDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": true
+        },
+        {
+          "Name": "mealType",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "recommendationId",
           "Required": false,
           "Type": "string",
           "Format": "uuid",
           "Nullable": true
+        },
+        {
+          "Name": "requiresPhoto",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
         },
         {
           "Name": "status",
@@ -33480,11 +33533,23 @@
           "Nullable": true
         },
         {
+          "Name": "mealType",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "recommendationId",
           "Required": false,
           "Type": "string",
           "Format": "uuid",
           "Nullable": true
+        },
+        {
+          "Name": "requiresPhoto",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
         },
         {
           "Name": "title",

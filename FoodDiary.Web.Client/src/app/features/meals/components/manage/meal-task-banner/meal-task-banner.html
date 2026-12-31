@@ -1,0 +1,24 @@
+<fd-ui-card density="compact">
+    <div class="task fd-row fd-align-center fd-gap-sm">
+        <span class="task__icon fd-inline-center">
+            <fd-ui-icon [name]="task().requiresPhoto ? 'photo_camera' : 'restaurant'" />
+        </span>
+        <div class="task__body fd-stack fd-gap-xxs">
+            <span class="task__author fd-ui-meta-text"
+                >{{ 'MEAL_TASK_CONFIRM.TASK' | translate }}
+                @if (name()) {
+                    · {{ name() }}
+                }
+            </span>
+            <strong>{{ task().title }}</strong>
+            @if (!matches()) {
+                <span class="fd-ui-meta-text" role="status">{{ 'MEAL_TASK_CONFIRM.MISMATCH' | translate }}</span>
+            } @else if (missingPhoto()) {
+                <fd-ui-button variant="primary" fill="text" size="sm" (click)="requestPhoto.emit()">{{
+                    'MEAL_TASK_CONFIRM.ADD_PHOTO' | translate
+                }}</fd-ui-button>
+            }
+        </div>
+        <img ngSrc="assets/images/diary-task.svg" width="79" height="55" priority alt="" />
+    </div>
+</fd-ui-card>

@@ -1,6 +1,8 @@
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Domain.Entities;
@@ -14,6 +16,10 @@ public sealed class ClientTask : Entity<ClientTaskId> {
     // A legacy task with no unambiguous invitation remains visible in history only.
     public DietologistInvitationId? InvitationId { get; private set; }
     public RecommendationId? RecommendationId { get; private set; }
+    public MealType? MealType { get; private set; }
+    public DateOnly? MealDate { get; private set; }
+    public bool RequiresPhoto { get; private set; }
+    public MealId? LinkedMealId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string? Details { get; private set; }
     public DateTime? DueAtUtc { get; private set; }
@@ -31,7 +37,10 @@ public sealed class ClientTask : Entity<ClientTaskId> {
         string? details,
         DateTime? dueAtUtc,
         DietologistInvitationId? invitationId = null,
-        RecommendationId? recommendationId = null) {
+        RecommendationId? recommendationId = null,
+        MealType? mealType = null,
+        DateOnly? mealDate = null,
+        bool requiresPhoto = false) {
         if (dietologistUserId == UserId.Empty) {
             throw new ArgumentException("Dietologist id is required.", nameof(dietologistUserId));
         }
@@ -46,6 +55,11 @@ public sealed class ClientTask : Entity<ClientTaskId> {
             throw new ArgumentException("A linked recommendation requires a valid id and invitation.", nameof(recommendationId));
         }
 
+        if (mealType.HasValue != mealDate.HasValue || (requiresPhoto && !mealType.HasValue) ||
+            (mealType is { } type && (!Enum.IsDefined(type) || dueAtUtc is null || invitationId is null))) {
+            throw new ArgumentException("A meal task requires a meal type, local date, deadline and invitation.", nameof(mealType));
+        }
+
         string normalizedTitle = NormalizeRequired(title, TitleMaxLength, nameof(title));
         string? normalizedDetails = NormalizeOptional(details, DetailsMaxLength, nameof(details));
         var task = new ClientTask {
@@ -54,6 +68,9 @@ public sealed class ClientTask : Entity<ClientTaskId> {
             ClientUserId = clientUserId,
             InvitationId = invitationId,
             RecommendationId = recommendationId,
+            MealType = mealType,
+            MealDate = mealDate,
+            RequiresPhoto = requiresPhoto,
             Title = normalizedTitle,
             Details = normalizedDetails,
             DueAtUtc = NormalizeOptionalUtc(dueAtUtc, nameof(dueAtUtc)),
@@ -63,7 +80,16 @@ public sealed class ClientTask : Entity<ClientTaskId> {
         return task;
     }
 
-    public void Complete() => ChangeClientStatus(ClientTaskStatus.Completed);
+    public void Complete() => Complete(mealId: null);
+
+    public void Complete(MealId? mealId) {
+        if (mealId.HasValue != MealType.HasValue || mealId == MealId.Empty ||
+            (Status == ClientTaskStatus.Completed && mealId != LinkedMealId)) {
+            throw new InvalidOperationException("Completion must match the task's meal requirement and existing link.");
+        }
+        ChangeClientStatus(ClientTaskStatus.Completed);
+        LinkedMealId = mealId;
+    }
 
     public void Reopen() => ChangeClientStatus(ClientTaskStatus.Open);
 
@@ -106,6 +132,9 @@ public sealed class ClientTask : Entity<ClientTaskId> {
         }
 
         Status = status;
+        if (status != ClientTaskStatus.Completed) {
+            LinkedMealId = null;
+        }
         StatusChangedAtUtc = changedAt;
         SetModified(changedAt);
     }

@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +7,12 @@ namespace FoodDiary.Infrastructure.Persistence.Composition;
 
 internal static class DietologistCrossModuleRelationships {
     internal static void Configure(ModelBuilder modelBuilder) {
+        // The completion remains in history even if its supporting diary entry is removed.
+        modelBuilder.Entity<ClientTask>().HasOne<Meal>()
+            .WithMany()
+            .HasForeignKey(task => task.LinkedMealId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         modelBuilder.Entity<ClientTask>().HasOne<User>()
             .WithMany()
             .HasForeignKey(task => task.DietologistUserId)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1892,
+    "productionProjectEdges": 1895,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 139,
+    "selectorUnreferencedComponents": 142,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 311,
+    "componentsWithoutDirectSpecs": 315,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -1121,6 +1121,14 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.spec.ts"
     },
     {
+      "class": "ClientTaskMealDialogComponent",
+      "selector": "fd-client-task-meal-dialog",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.html",
+      "specPath": null
+    },
+    {
       "class": "ReportDialogComponent",
       "selector": "fd-report-dialog",
       "feature": "explore",
@@ -1441,6 +1449,14 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/recipe-plan/recipe-plan-dialog.spec.ts"
     },
     {
+      "class": "DiaryTaskPickerComponent",
+      "selector": "fd-diary-task-picker",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-task-picker.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-task-picker.html",
+      "specPath": null
+    },
+    {
       "class": "MealDetailComponent",
       "selector": "fd-meal-detail",
       "feature": "meals",
@@ -1511,6 +1527,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.spec.ts"
+    },
+    {
+      "class": "MealTaskConfirmationComponent",
+      "selector": "fd-meal-task-confirmation",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-task-confirmation/meal-task-confirmation.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-task-confirmation/meal-task-confirmation.html",
+      "specPath": null
     },
     {
       "class": "PremiumCancelDialogComponent",
@@ -4944,6 +4968,19 @@
       "specPath": null
     },
     {
+      "class": "ClientTaskMealDialogComponent",
+      "selector": "fd-client-task-meal-dialog",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "FastingActiveBasicControlsComponent",
       "selector": "fd-fasting-active-basic-controls",
       "feature": "fasting",
@@ -7502,6 +7539,19 @@
       "specPath": null
     },
     {
+      "class": "DiaryTaskPickerComponent",
+      "selector": "fd-diary-task-picker",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-task-picker.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-task-picker.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-task-picker.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DiaryWeekComponent",
       "selector": "fd-diary-week",
       "feature": "meals",
@@ -7961,6 +8011,48 @@
           "required": true
         }
       ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealTaskBannerComponent",
+      "selector": "fd-meal-task-banner",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-task-banner/meal-task-banner.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-task-banner/meal-task-banner.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-task-banner/meal-task-banner.scss"
+      ],
+      "inputs": [
+        {
+          "name": "task",
+          "type": "ClientTask",
+          "required": true
+        },
+        {
+          "name": "model",
+          "type": "MealFormValues",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "requestPhoto",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealTaskConfirmationComponent",
+      "selector": "fd-meal-task-confirmation",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-task-confirmation/meal-task-confirmation.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-task-confirmation/meal-task-confirmation.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-task-confirmation/meal-task-confirmation.scss"
+      ],
+      "inputs": [],
       "outputs": [],
       "specPath": null
     },
@@ -10519,6 +10611,10 @@
         {
           "name": "actionRequested",
           "type": ""
+        },
+        {
+          "name": "mealRequested",
+          "type": ""
         }
       ],
       "specPath": null
@@ -10550,6 +10646,10 @@
       "outputs": [
         {
           "name": "actionRequested",
+          "type": "ClientTask"
+        },
+        {
+          "name": "mealRequested",
           "type": "ClientTask"
         }
       ],

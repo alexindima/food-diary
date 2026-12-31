@@ -5,6 +5,7 @@ import { editorUnsavedChangesGuard } from '../../shared/forms/editor-unsaved-cha
 import { healthConsentGuard } from '../../shared/privacy/health-consent.guard';
 import { MealContainerComponent } from './pages/container/meal-container';
 import { mealResolver } from './resolvers/meal.resolver';
+import { mealTaskResolver } from './resolvers/meal-task.resolver';
 
 const routes: Routes = [
     {
@@ -19,6 +20,7 @@ const routes: Routes = [
             },
             {
                 path: 'add',
+                resolve: { diaryTask: mealTaskResolver },
                 canDeactivate: [editorUnsavedChangesGuard],
                 loadComponent: async () => import('./pages/manage/meal-add/meal-add').then(m => m.MealAddComponent),
             },
@@ -27,7 +29,7 @@ const routes: Routes = [
                 canActivate: [healthConsentGuard],
                 canDeactivate: [editorUnsavedChangesGuard],
                 loadComponent: async () => import('./pages/manage/meal-edit/meal-edit').then(m => m.MealEditComponent),
-                resolve: { meal: mealResolver },
+                resolve: { meal: mealResolver, diaryTask: mealTaskResolver },
             },
         ],
     },

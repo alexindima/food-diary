@@ -27,7 +27,7 @@ are reported separately; `none observed` never means proven isolation.
 | [Cycles](cycles.md) | aggregate-owner | 2 | 2 | 2 | 2 | project-reference-matrix |
 | [DailyAdvices](daily-advices.md) | aggregate-owner | 1 | 1 | 2 | 3 | project-reference-matrix |
 | [Dashboard](dashboard.md) | read-composer | 10 | 10 | 0 | 3 | project-reference-matrix |
-| [Dietologist](dietologist.md) | aggregate-owner | 3 | 3 | 1 | 3 | project-reference-matrix |
+| [Dietologist](dietologist.md) | aggregate-owner | 3 | 4 | 1 | 3 | project-reference-matrix |
 | [EmailTemplates](email-templates.md) | aggregate-owner | 0 | 1 | 4 | 3 | project-reference-matrix |
 | [Exercises](exercises.md) | aggregate-owner | 1 | 1 | 2 | 3 | project-reference-matrix |
 | [Export](export.md) | read-composer | 3 | 3 | 0 | 4 | project-reference-matrix |

@@ -22,6 +22,8 @@ import {
 import type { PremiumBillingService } from '../features/premium/api/premium-billing.service';
 import { RECENT_PRODUCTS, type RecentProducts } from '../features/products/contracts/product-lookup';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../features/recipes/contracts/recipe-lookup';
+import type { ClientTasksService } from '../features/recommendations/api/client-tasks.service';
+import { DIARY_TASKS, type DiaryTasks } from '../features/recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/contracts/daily-nutrition';
 import { USDA_PRODUCT_LINK, type UsdaProductLink } from '../features/usda/contracts/usda-product-link';
 import { FeatureAccessService } from '../shared/api/feature-access.service';
@@ -51,6 +53,20 @@ function provideFeatureActions<T, A>(provide: InjectionToken<A>, load: () => Pro
 }
 // Bind capabilities to their owning implementation only at the composition root.
 export const FEATURE_ACTION_PROVIDERS: Provider[] = [
+    provideFeatureActions(
+        DIARY_TASKS,
+        async (): Promise<Type<ClientTasksService>> => {
+            const { ClientTasksService } = await import('../features/recommendations/api/client-tasks.service');
+            return ClientTasksService;
+        },
+        (run): DiaryTasks => ({
+            getDay: diaryDate => run(service => service.getMyTasks({ diaryDate, archived: false })),
+            getTask: taskId => run(service => service.getPage(1, { taskId, archived: false }, 1)).pipe(map(tasks => tasks[0] ?? null)),
+            complete: (id, mealId, expectedStatusChangedAtUtc) =>
+                run(service => service.changeStatus(id, 'Completed', { mealId, expectedStatusChangedAtUtc })),
+            reopen: (id, expectedStatusChangedAtUtc) => run(service => service.changeStatus(id, 'Open', { expectedStatusChangedAtUtc })),
+        }),
+    ),
     {
         provide: ASSISTANT_AVAILABLE,
         useFactory: (): Signal<boolean> => inject(FeatureAccessService).enabled(ASSISTANT_FEATURE),

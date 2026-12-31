@@ -5,7 +5,7 @@ import { disabled, form, FormField, maxLength, required, validate } from '@angul
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCheckboxComponent, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
@@ -38,6 +38,7 @@ import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-la
 import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
+import { MEAL_TYPE_OPTIONS, type MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import { withoutSetItem } from '../../../../shared/lib/without-set-item';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type {
@@ -108,6 +109,7 @@ import { ClientDashboardMealsCardComponent } from './components/client-dashboard
 import { ClientDashboardMetricListComponent } from './components/client-dashboard-metric-list';
 import { ClientDashboardNoticesComponent } from './components/client-dashboard-notices';
 import { ClientDashboardSummaryCardComponent } from './components/client-dashboard-summary-card';
+import { type ClientTaskMealData, ClientTaskMealDialogComponent } from './components/client-task-meal-dialog';
 
 const TEMPLATE_NAME_MAX_LENGTH = 120;
 const CLIENT_DASHBOARD_TREND_DAYS = 14;
@@ -141,6 +143,7 @@ type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPe
         FdUiCardComponent,
         FdUiDateInputComponent,
         FdUiInputComponent,
+        FdUiCheckboxComponent,
         FdUiSelectComponent,
         FdUiTextareaComponent,
         ClientDashboardHeaderComponent,
@@ -283,6 +286,19 @@ export class ClientDashboardComponent {
         },
     );
     protected readonly taskModel = signal<TaskFormModel>({ title: '', details: '', dueDate: '' });
+    private readonly taskMeal = signal<{ type: MealTypeOption | null; photo: boolean }>({ type: null, photo: false });
+    protected readonly mealRequirement = form(this.taskMeal, path => {
+        disabled(path.type, { when: () => this.savingTask() });
+        disabled(path.photo, { when: () => this.savingTask() });
+    });
+    protected readonly forDiary = computed(() => this.taskMeal().type !== null);
+    protected readonly mealOptions = computed(() => {
+        this.translateService.currentLang();
+        return [
+            { value: null, label: this.translateService.instant('CLIENT_TASKS.FORM.MANUAL') },
+            ...MEAL_TYPE_OPTIONS.map(value => ({ value, label: this.translateService.instant(`MEAL_TYPES.${value}`) })),
+        ];
+    });
     protected readonly linkOptions = computed(() =>
         recommendationLinkOptions(this.recommendations(), this.locale(), this.translateService.instant('RECOMMENDATIONS.PLAN.NO_LINK')),
     );
@@ -326,6 +342,7 @@ export class ClientDashboardComponent {
             });
             maxLength(path.title, TASK_TITLE_MAX_LENGTH);
             maxLength(path.details, TASK_DETAILS_MAX_LENGTH);
+            required(path.dueDate, { when: () => this.forDiary() });
             disabled(path.title, { when: () => this.savingTask() });
             disabled(path.details, { when: () => this.savingTask() });
             disabled(path.dueDate, { when: () => this.savingTask() });
@@ -501,6 +518,7 @@ export class ClientDashboardComponent {
         this.openDiscussionId.set(this.recommendationId());
         this.recommendationForm().reset({ text: '', templateName: '' });
         this.taskForm().reset({ title: '', details: '', dueDate: '' });
+        this.mealRequirement().reset({ type: null, photo: false });
         this.taskLink().reset(null);
     }
 
@@ -564,6 +582,30 @@ export class ClientDashboardComponent {
 
     protected showToday(): void {
         this.showRecentDays(1);
+    }
+
+    protected openLinkedMeal(task: ClientTask): void {
+        const client = this.client();
+        const day = parseLocalDateInputValue(task.mealDate ?? '');
+        if (
+            day === null ||
+            task.linkedMealId === null ||
+            task.linkedMealId === undefined ||
+            task.canViewMeals !== true ||
+            client?.permissions.shareMeals !== true ||
+            task.clientUserId !== client.userId ||
+            task.status !== 'Completed'
+        ) {
+            return;
+        }
+        const ref = this.dialogService.open<ClientTaskMealDialogComponent, ClientTaskMealData, void>(ClientTaskMealDialogComponent, {
+            size: 'sm',
+            ariaLabel: this.translateService.instant('CLIENT_TASKS.OPEN_MEAL'),
+            data: { clientId: client.userId, mealId: task.linkedMealId, day },
+        });
+        this.clientChanged.pipe(takeUntil(ref.afterClosed()), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            ref.close();
+        });
     }
 
     protected loadMoreMeals(): void {
@@ -781,7 +823,7 @@ export class ClientDashboardComponent {
         try {
             const task = await firstValueFrom(
                 this.dietologistFacade
-                    .createTask(client.userId, clientTaskRequest(this.taskModel(), recommendationId))
+                    .createTask(client.userId, clientTaskRequest(this.taskModel(), recommendationId, this.taskMeal()))
                     .pipe(takeUntil(this.clientChanged), takeUntilDestroyed(this.destroyRef)),
                 { defaultValue: null },
             );
@@ -790,6 +832,7 @@ export class ClientDashboardComponent {
             }
             this.tasks.update(tasks => [task, ...tasks.filter(item => item.id !== task.id)]);
             this.taskForm().reset({ title: '', details: '', dueDate: '' });
+            this.mealRequirement().reset({ type: null, photo: false });
             this.taskLink().reset(null);
             this.toastService.success(this.translateService.instant('CLIENT_TASKS.CREATED'));
         } catch {

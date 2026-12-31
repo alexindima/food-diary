@@ -1,0 +1,40 @@
+.confirmation {
+    overflow-wrap: anywhere;
+
+    &__success {
+        color: color-mix(in srgb, var(--fd-color-success) 55%, var(--fd-color-text));
+    }
+
+    &__meal {
+        padding: var(--fd-space-sm);
+        border-radius: var(--fd-radius-md);
+        background: var(--fd-bg-surface-muted);
+        font-size: var(--fd-text-body-sm-size);
+
+        img {
+            flex: none;
+            object-fit: cover;
+            border-radius: var(--fd-radius-md);
+        }
+    }
+
+    &__details {
+        min-width: 0;
+    }
+
+    &__items {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    &__task,
+    &__privacy {
+        color: var(--fd-color-text-muted);
+    }
+
+    &__privacy {
+        font-size: var(--fd-text-body-sm-size);
+    }
+}

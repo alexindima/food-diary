@@ -4,9 +4,9 @@
     "domainTypes": 341,
     "entities": 121,
     "valueObjects": 147,
-    "invariants": 919,
+    "invariants": 921,
     "persistenceMappings": 117,
-    "indexes": 221,
+    "indexes": 222,
     "relationships": 51
   },
   "domainTypes": [
@@ -351,7 +351,7 @@
       "name": "ClientTask",
       "role": "entity",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 8
+      "line": 10
     },
     {
       "area": "FoodDiary",
@@ -3769,63 +3769,77 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Dietologist id is required.\", nameof(dietologistUserId))",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 36
+      "line": 45
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Client id is required.\", nameof(clientUserId))",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 40
+      "line": 49
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"An invitation id cannot be empty.\", nameof(invitationId))",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 43
+      "line": 52
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"A linked recommendation requires a valid id and invitation.\", nameof(recommendationId))",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 46
+      "line": 55
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"A meal task requires a meal type, local date, deadline and invitation.\", nameof(mealType))",
+      "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
+      "line": 60
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Completion must match the task's meal requirement and existing link.\")",
+      "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
+      "line": 88
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A cancelled task cannot be changed by the client.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 89
+      "line": 115
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Task title is required.\", paramName)",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 115
+      "line": 144
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 120
+      "line": 149
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 131
+      "line": 160
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 137
+      "line": 166
     },
     {
       "area": "FoodDiary",
@@ -9061,6 +9075,7 @@
       "indexes": [
         "task => new { task.ClientUserId, task.CreatedOnUtc })",
         "task => new { task.ClientUserId, task.DueAtUtc })",
+        "task => new { task.ClientUserId, task.MealDate })",
         "task => new { task.DietologistUserId, task.ClientUserId })",
         "task => new { task.Status, task.DueAtUtc, task.DueReminderSentAtUtc })"
       ],

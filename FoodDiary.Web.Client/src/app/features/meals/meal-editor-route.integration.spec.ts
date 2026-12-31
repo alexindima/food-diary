@@ -3,11 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router, RouterOutlet, withComponentInputBinding } from '@angular/router';
+import { NavigationEnd, provideRouter, Router, RouterOutlet, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { firstValueFrom, of, Subject, take, throwError } from 'rxjs';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { filter, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { assert, beforeEach, describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
 
 import { requiredItem } from '../../../testing/required-item';
@@ -18,6 +19,7 @@ import { RecipeLookupService } from '../../shared/api/recipe-lookup.service';
 import { UserService } from '../../shared/api/user.service';
 import { FoodDiaryTranslationLoader } from '../../shared/i18n/food-diary-translation.loader';
 import { ImageUploadFacade } from '../../shared/lib/image-upload.facade';
+import type { ClientTask } from '../../shared/models/dietologist.data';
 import { type ImageSelection, imageSelection } from '../../shared/models/image-upload.data';
 import {
     createEmptyProductSnapshot,
@@ -40,6 +42,7 @@ import {
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { PrivacyConsentFacade } from '../../shared/privacy/privacy-consent.facade';
 import { RECENT_PRODUCTS, type RecentProducts } from '../products/contracts/product-lookup';
+import { DIARY_TASKS, type DiaryTasks } from '../recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION, type DailyNutrition } from '../statistics/contracts/daily-nutrition';
 import { MealService } from './api/meal.service';
 import mealsRoutes from './meals.routes';
@@ -86,10 +89,12 @@ function setupEditorRoutes({
     consentGranted = true,
     premium = false,
     recentProducts = [],
+    tasks,
 }: {
     consentGranted?: boolean;
     premium?: boolean;
     recentProducts?: Product[];
+    tasks?: DiaryTasks;
 } = {}): MealEditorApi {
     const api: MealEditorApi = {
         getById: vi.fn<MealService['getById']>().mockReturnValue(of(savedMeal())),
@@ -100,6 +105,7 @@ function setupEditorRoutes({
     vi.stubGlobal('matchMedia', (media: string) => ({ matches: false, media }));
     TestBed.configureTestingModule({
         providers: [
+            ...(tasks === undefined ? [] : [{ provide: DIARY_TASKS, useValue: tasks }]),
             { provide: DAILY_NUTRITION, useValue: vi.fn<DailyNutrition>().mockReturnValue(of(null)) },
             { provide: RECENT_PRODUCTS, useValue: vi.fn<RecentProducts>().mockReturnValue(of(recentProducts)) },
             { provide: UserService, useValue: { user: signal({ id: 'meal-editor-user' }) } },
@@ -171,6 +177,115 @@ function savedMeal(comment = ORIGINAL_NOTE, amount = PRODUCT_AMOUNT, product?: P
         aiSessions: [],
     };
 }
+
+function dinnerTask(day: string): ClientTask {
+    return {
+        id: entityId<'client-task'>('dinner-photo'),
+        dietologistUserId: entityId<'user'>('dietitian'),
+        clientUserId: entityId<'user'>('meal-editor-user'),
+        title: 'Photo of dinner',
+        details: null,
+        dueAtUtc: null,
+        createdAtUtc: utcInstant('2026-04-15T13:00:00Z'),
+        statusChangedAtUtc: null,
+        status: 'Open',
+        isOverdue: false,
+        canChangeStatus: true,
+        canViewMeals: false,
+        mealType: 'Dinner',
+        mealDate: day,
+        requiresPhoto: true,
+    };
+}
+
+function undoTaskCompletion(): void {
+    const toast = TestBed.inject(FdUiToastService);
+    const undo = toast.toasts().find(value => value.action === 'MEAL_TASK_CONFIRM.UNDO');
+    assert.isDefined(undo);
+    toast.triggerAction(undo.id);
+}
+
+describe('Dietitian task from the meal editor', () => {
+    const day = '2026-04-16';
+    const task = dinnerTask(day);
+    const saved = { ...savedMeal(), date: utcInstant(new Date(`${day}T18:15:00`).toISOString()), imageUrl: '/dinner.png' };
+    const completedAt = utcInstant('2026-04-16T19:00:00.123456Z');
+
+    function taskApi(): DiaryTasks {
+        return {
+            getTask: vi.fn(() => of(task)),
+            getDay: vi.fn(() => of([])),
+            complete: vi.fn(() => of<ClientTask>({ ...task, linkedMealId: MEAL_ID, status: 'Completed', statusChangedAtUtc: completedAt })),
+            reopen: vi.fn(() => of(task)),
+        };
+    }
+
+    it('resolves the task, saves once, then explicitly completes and reopens only that revision', { timeout: 30000 }, async () => {
+        const tasks = taskApi();
+        const product = { ...createEmptyProductSnapshot(), id: PRODUCT_ID, name: 'Apple', preferredPortionAmount: PRODUCT_AMOUNT };
+        const api = setupEditorRoutes({ tasks, recentProducts: [product] });
+        const save = new Subject<Meal>();
+        api.create.mockReturnValueOnce(save);
+        const harness = await RouterTestingHarness.create(`${ADD_URL}?taskId=${task.id}&mealType=BREAKFAST`);
+        const editor = requireEditor(harness, 'fd-meal-add');
+        expect(tasks.getTask).toHaveBeenCalledWith(task.id);
+        expect(editor.querySelector('fd-meal-task-banner')?.textContent).toContain(task.title);
+        expect(editor.querySelector<HTMLDetailsElement>(MEAL_EXTRAS_SELECTOR)?.open).toBe(true);
+        selectMealEditorTime(editor, '18:15');
+        const recent = editor.querySelector<HTMLButtonElement>('.meal-recent button');
+        assert.isNotNull(recent);
+        recent.click();
+        harness.detectChanges();
+        nativeEditorButton(editor, 'MEAL_MANAGE.SAVE_BUTTON').click();
+        await vi.waitFor(() => {
+            expect(api.create).toHaveBeenCalledOnce();
+        });
+        expect(requiredItem(api.create.mock.calls, 0)[0]).toMatchObject({ mealType: 'DINNER', date: new Date(saved.date) });
+        expect(document.querySelector('fd-meal-task-confirmation')).toBeNull();
+        const diaryReady = firstValueFrom(TestBed.inject(Router).events.pipe(filter(event => event instanceof NavigationEnd)));
+        save.next(saved);
+        save.complete();
+        await diaryReady;
+        const dialog = await vi.waitFor(
+            () => {
+                harness.detectChanges();
+                const element = document.querySelector('fd-meal-task-confirmation');
+                assert.isNotNull(element);
+                return element;
+            },
+            { timeout: LAZY_ROUTE_TIMEOUT_MS },
+        );
+        expect(dialog.querySelector('header h2')?.textContent).toContain('MEAL_TASK_CONFIRM.SAVED');
+        expect(dialog.textContent).toContain('MEAL_TASK_CONFIRM.PRIVATE');
+        expect(dialog.textContent).toContain('Green apple');
+        expect(tasks.complete).not.toHaveBeenCalled();
+        expect(TestBed.inject(Router).url).toBe(`${MEALS_URL}?dateFrom=${day}&dateTo=${day}`);
+        nativeEditorButton(dialog, 'MEAL_TASK_CONFIRM.COMPLETE').click();
+        await vi.waitFor(() => {
+            expect(tasks.complete).toHaveBeenCalledExactlyOnceWith(task.id, MEAL_ID, null);
+        });
+        undoTaskCompletion();
+        expect(tasks.reopen).toHaveBeenCalledExactlyOnceWith(task.id, completedAt);
+        expect(api.create).toHaveBeenCalledOnce();
+        expect(api.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps a meal without the requested photo and leaves the task open', async () => {
+        const tasks = taskApi();
+        const api = setupEditorRoutes({ tasks });
+        const current = { ...saved, imageUrl: null };
+        api.getById.mockReturnValueOnce(of(current));
+        api.update.mockReturnValueOnce(of(current));
+        const harness = await RouterTestingHarness.create(`${MEAL_URL}?taskId=${task.id}`);
+        const editor = requireEditor(harness, 'fd-meal-edit');
+        expect(editor.querySelector('fd-meal-task-banner')?.textContent).toContain('MEAL_TASK_CONFIRM.ADD_PHOTO');
+        nativeEditorButton(editor, 'MEAL_MANAGE.SAVE_BUTTON').click();
+        await waitForDiaryAsync(harness);
+        expect(api.update).toHaveBeenCalledOnce();
+        expect(tasks.complete).not.toHaveBeenCalled();
+        expect(document.querySelector('fd-meal-task-confirmation')).toBeNull();
+    });
+});
 
 describe('Meal editor navigation during activation', () => {
     let api: MealEditorApi;

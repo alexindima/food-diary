@@ -4,12 +4,24 @@ using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
+using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.ReadModel.Composition.Dietologist;
 
-internal sealed class ClientTaskReadService(ICompositionReadContext context) : IClientTaskReadModelRepository {
+internal sealed class ClientTaskReadService(ICompositionReadContext context) : IClientTaskReadModelRepository, IClientTaskMealReader {
+    public Task<ClientTaskMealReadModel?> FindAsync(UserId clientId, Guid mealId, CancellationToken cancellationToken) {
+        var id = new MealId(mealId);
+        return context.Meals.AsNoTracking()
+            .Where(meal => meal.Id == id && meal.UserId == clientId)
+            .Select(meal => new ClientTaskMealReadModel(
+                meal.Date,
+                meal.MealType.HasValue ? meal.MealType.Value.ToString() : null,
+                meal.ImageAssetId != null || !string.IsNullOrWhiteSpace(meal.ImageUrl)))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public Task<IReadOnlyList<ClientTaskReadModel>> GetByClientAsync(
         UserId clientUserId, int page, int limit, CancellationToken cancellationToken = default) =>
         GetByClientAsync(clientUserId, page, limit, filter: null, cancellationToken);
@@ -42,23 +54,30 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
         if (filter?.UndatedOnly is true) {
             tasks = tasks.Where(task => task.DueAtUtc == null);
         }
+        if (filter?.DiaryDate is { } date) {
+            tasks = tasks.Where(task => task.MealDate == date && task.MealType != null);
+        }
 
         // A new invitation for the same pair never restores access to the previous relationship.
         var rows = from task in tasks
-                   join active in context.DietologistInvitations.Where(i => i.Status == DietologistInvitationStatus.Accepted)
+                   join active in context.DietologistInvitations.AsNoTracking().Where(i => i.Status == DietologistInvitationStatus.Accepted)
                        on task.InvitationId equals active.Id into matches
                    from invitation in matches.DefaultIfEmpty()
-                   join user in context.Users on task.DietologistUserId equals user.Id into authors
+                   join user in context.Users.AsNoTracking() on task.DietologistUserId equals user.Id into authors
                    from author in authors.DefaultIfEmpty()
                    select new {
                        Task = task,
                        Current = invitation != null && invitation.ClientUserId == task.ClientUserId &&
                            invitation.DietologistUserId == task.DietologistUserId,
+                       ShareMeals = invitation != null && invitation.ShareMeals,
                        FirstName = author == null ? null : author.FirstName,
                        LastName = author == null ? null : author.LastName,
                    };
         if (dietologistId is { } authorId) {
             rows = rows.Where(row => row.Current && row.Task.DietologistUserId == authorId);
+        }
+        if (filter?.DiaryDate is not null) {
+            rows = rows.Where(row => row.Current && row.Task.Status != ClientTaskStatus.Cancelled);
         }
         if (filter?.Archived is { } archived) {
             rows = archived
@@ -78,7 +97,13 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
                 row.Task.StatusChangedAtUtc,
                 row.Task.RecommendationId.HasValue ? row.Task.RecommendationId.Value.Value : null,
                 row.Current && row.Task.Status != ClientTaskStatus.Cancelled,
-                row.FirstName, row.LastName))
+                row.FirstName, row.LastName,
+                row.Task.MealType.HasValue ? row.Task.MealType.Value.ToString() : null,
+                row.Task.RequiresPhoto,
+                row.Task.MealDate,
+                row.Task.LinkedMealId.HasValue && (dietologistId == null || row.ShareMeals)
+                    ? row.Task.LinkedMealId.Value.Value : null,
+                row.Current && row.ShareMeals))
             .ToListAsync(cancellationToken);
     }
 }

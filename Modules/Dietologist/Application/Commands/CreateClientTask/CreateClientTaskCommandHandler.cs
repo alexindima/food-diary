@@ -8,6 +8,8 @@ using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
+using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -42,7 +44,11 @@ public sealed class CreateClientTaskCommandHandler(
             return Result.Failure<ClientTaskModel>(clientIdResult.Error);
         }
 
-        Result<DietologistInvitationId> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
+        if (!command.HasValidMealRequirement()) {
+            return Result.Failure<ClientTaskModel>(Errors.Validation.Invalid(
+                nameof(command.MealType), "A meal task requires a valid meal type and a local due date."));
+        }
+        Result<DietologistInvitation> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
             invitationRepository, dietologistIdResult.Value, clientIdResult.Value, existingTask: null, cancellationToken);
         if (accessResult.IsFailure) {
             return Result.Failure<ClientTaskModel>(accessResult.Error);
@@ -54,7 +60,7 @@ public sealed class CreateClientTaskCommandHandler(
                 new RecommendationId(recommendationId), asTracking: false, cancellationToken);
             if (recommendation is null || recommendation.ClientUserId != clientIdResult.Value ||
                 recommendation.DietologistUserId != dietologistIdResult.Value ||
-                recommendation.InvitationId != accessResult.Value) {
+                recommendation.InvitationId != accessResult.Value.Id) {
                 return Result.Failure<ClientTaskModel>(DietologistErrors.AccessDenied);
             }
         }
@@ -74,13 +80,16 @@ public sealed class CreateClientTaskCommandHandler(
             command.Title,
             command.Details,
             dueAtUtc,
-            accessResult.Value,
-            recommendation?.Id);
+            invitationId: accessResult.Value.Id,
+            recommendationId: recommendation?.Id,
+            mealType: command.MealType is null ? null : Enum.Parse<MealType>(command.MealType, ignoreCase: true),
+            mealDate: command.MealType is null ? null : command.DueDate,
+            requiresPhoto: command.RequiresPhoto);
         await taskRepository.AddAsync(task, cancellationToken);
         await notificationWriter.AddAsync(
             DietologistNotificationFactory.CreateNewClientTask(task.ClientUserId, task.Id.Value),
             cancellationToken: cancellationToken);
-        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime));
+        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals));
     }
 
     private async Task<Result<DateTime>> ResolveDeadlineAsync(

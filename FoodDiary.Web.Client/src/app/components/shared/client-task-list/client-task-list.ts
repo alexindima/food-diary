@@ -15,4 +15,5 @@ export class ClientTaskListComponent {
     public readonly pendingIds = input.required<ReadonlySet<string>>();
     public readonly mode = input.required<ClientTaskMode>();
     public readonly actionRequested = output<ClientTask>();
+    public readonly mealRequested = output<ClientTask>();
 }

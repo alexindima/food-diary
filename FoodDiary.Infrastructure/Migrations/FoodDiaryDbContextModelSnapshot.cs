@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261231150555_LinkDietitianAdviceAndTasks";
+        public override string LastMigrationId => "20261231165743_LinkClientTasksToDiaryMeals";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -1615,11 +1615,24 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<Guid?>("InvitationId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("LinkedMealId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("MealDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MealType")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<DateTime?>("ModifiedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("RecommendationId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("RequiresPhoto")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Status")
                         .IsConcurrencyToken()
@@ -1640,11 +1653,16 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("InvitationId");
 
+                    b.HasIndex("LinkedMealId");
+
                     b.HasIndex("RecommendationId");
 
                     b.HasIndex("ClientUserId", "CreatedOnUtc");
 
                     b.HasIndex("ClientUserId", "DueAtUtc");
+
+                    b.HasIndex("ClientUserId", "MealDate")
+                        .HasFilter("\"MealDate\" IS NOT NULL");
 
                     b.HasIndex("DietologistUserId", "ClientUserId");
 
@@ -6800,6 +6818,11 @@ namespace FoodDiary.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("InvitationId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FoodDiary.Modules.Meals.Domain.Entities.Meal", null)
+                        .WithMany()
+                        .HasForeignKey("LinkedMealId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("FoodDiary.Modules.Dietologist.Domain.Entities.Recommendation", null)
                         .WithMany()

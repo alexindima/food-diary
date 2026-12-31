@@ -695,8 +695,8 @@
         "tracked:DietologistInvitation",
         "write:DietologistInvitation"
       ],
-      "reason": "A transaction-scoped PostgreSQL advisory lock serializes invitation changes and recommendation writes per client. Bulk writes acquire the same locks in sorted order from parameterized client keys. Creation expires stale offers before replacing them in the same transaction.",
-      "technicalSourceSha256": "b9c855cee42b8b250d263d0868e46e348083897f621643317d31705a4cadd11d"
+      "reason": "A transaction-scoped PostgreSQL advisory lock serializes invitation changes and recommendation writes per client. Bulk writes acquire the same locks in sorted order from parameterized client keys. A shared row lock checks for invitation changes under a serializable diary transaction. Creation expires stale offers before replacing them in the same transaction.",
+      "technicalSourceSha256": "c8cbc579abdac7ba7b0e1523875f7453088cb609f6bb1723828ebd7fc4664aa0"
     },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs": {
       "module": "Dietologist",
@@ -1978,9 +1978,10 @@
       "capabilities": [
         "entity:ClientTask",
         "entity:DietologistInvitation",
+        "entity:Meal",
         "entity:User"
       ],
-      "reason": "Read-only paginated tasks with author names and the original invitation status in a single statement."
+      "reason": "Read-only tasks with current sharing permissions, plus an owner-scoped meal date, type and photo presence check for completion."
     },
     "FoodDiary.ReadModel.Composition/Dietologist/RecommendationReadService.cs": {
       "module": "ReadModelComposition",
@@ -2015,7 +2016,7 @@
         "tracked:RecommendationTemplate"
       ],
       "reason": "Creates the owner runtime context and supplies only Dietologist sets to repositories.",
-      "technicalSourceSha256": "e3af3179a3e0d91520a5cd35bda54e304afef7966ce670d7759daaa489b33802"
+      "technicalSourceSha256": "9cfacdcf6af0ea11658fe07b64aad51b855b6d8e47b256ac5da14aaadf3de22d"
     },
     "FoodDiary.ReadModel.Composition/Meals/PlannedMealReader.cs": {
       "module": "ReadModelComposition",

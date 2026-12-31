@@ -17,7 +17,7 @@ sources:
 - Origin: extracted-project
 - Extracted project: `Modules/Dietologist/Application/FoodDiary.Modules.Dietologist.Application.csproj`
 - Business-module dependencies: EmailTemplates, Notifications, Users
-- Abstraction-contract dependencies: EmailTemplates, Notifications, Users
+- Abstraction-contract dependencies: EmailTemplates, Meals, Notifications, Users
 - Business-module consumers: Dashboard
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
@@ -27,6 +27,7 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Dietologist | `EmailTemplates.Contracts` | `Modules/Dietologist/Application/Services/DietologistEmailSender.cs:2` |
+| Dietologist | `Meals.Domain.Contracts` | `Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs:7` |
 | Dietologist | `Notifications.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
 | Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:7` |
 | Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs:5` |
@@ -127,15 +128,15 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 37
+- Public contract files: 39
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 37
-- Interfaces: 22
-- DTO/read-model/projection types: 12
+- Public contract types: 39
+- Interfaces: 23
+- DTO/read-model/projection types: 13
 - Enums: 0
 - Exported repository-shaped contracts: 19
 - Contracts referencing domain entities: 10
@@ -151,6 +152,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `IRecommendationWriteRepository` references `Recommendation` in `Modules/Dietologist/Application.Abstractions/Common/IRecommendationWriteRepository.cs`
 - `class DietologistErrors`
 - `interface IAttentionSignalMetricsReadService`
+- `interface IClientTaskMealReader`
 - `interface IClientTaskReadModelRepository`
 - `interface IClientTaskReminderRepository`
 - `interface IClientTaskRepository`
@@ -176,10 +178,9 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `record AttentionSignalMetricsReadModel`
 - `record AttentionSignalWeightPointReadModel`
 - `record ClientTaskFilter`
+- `record ClientTaskMealReadModel`
 - `record ClientTaskReadModel`
-- `record DietologistDashboardInvitationReadModel`
-- `record DietologistInvitationMessage`
-- ... 7 more type(s)
+- ... 9 more type(s)
 
 ## Focused Tests
 

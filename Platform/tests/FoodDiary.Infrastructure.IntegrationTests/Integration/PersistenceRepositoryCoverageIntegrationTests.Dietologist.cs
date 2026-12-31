@@ -59,7 +59,7 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
         context.Entry(first).Property(x => x.CreatedOnUtc).CurrentValue = start;
         context.Entry(visible).Property(x => x.CreatedOnUtc).CurrentValue = start.AddMinutes(1);
         for (int i = 1; i <= 12; i++) {
-            var read = Recommendation.Create(provider, client, $"Read {i}", invitation.Id);
+            var read = Recommendation.Create(provider, client, FormattableString.Invariant($"Read {i}"), invitation.Id);
             read.MarkAsRead();
             context.Add(read);
             context.Entry(read).Property(x => x.CreatedOnUtc).CurrentValue = start.AddHours(i);

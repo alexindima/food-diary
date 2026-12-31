@@ -44,7 +44,7 @@ public sealed class CancelClientTaskCommandHandler(
             return Result.Failure<ClientTaskModel>(DietologistErrors.InvitationNotFound);
         }
 
-        Result<DietologistInvitationId> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
+        Result<DietologistInvitation> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
             invitationRepository, task.DietologistUserId, task.ClientUserId, task, cancellationToken);
         if (accessResult.IsFailure) {
             return Result.Failure<ClientTaskModel>(accessResult.Error);
@@ -57,6 +57,6 @@ public sealed class CancelClientTaskCommandHandler(
                 DietologistNotificationFactory.CreateClientTaskCancelled(task.ClientUserId, task.Id.Value),
                 cancellationToken: cancellationToken);
         }
-        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime));
+        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals));
     }
 }

@@ -21,6 +21,18 @@ export class ClientTaskItemComponent {
     public readonly mode = input.required<ClientTaskMode>();
     public readonly pending = input.required<boolean>();
     public readonly actionRequested = output();
+    public readonly mealRequested = output();
+    protected readonly showMeal = computed(() => {
+        const task = this.task();
+        return (
+            this.mode() === 'dietologist' &&
+            task.status === 'Completed' &&
+            task.canViewMeals === true &&
+            task.linkedMealId !== null &&
+            task.linkedMealId !== undefined &&
+            Boolean(task.mealDate)
+        );
+    });
     protected readonly locale = injectCurrentLanguage();
     protected readonly action = computed(() => {
         const status = this.task().status;

@@ -19,6 +19,8 @@ export function clientTaskFromSdk(response: ClientTaskHttpResponse): ClientTask 
         dueAtUtc: optionalUtcInstant(value.dueAtUtc ?? null),
         statusChangedAtUtc: optionalUtcInstant(value.statusChangedAtUtc ?? null),
 
+        linkedMealId:
+            value.linkedMealId === null || value.linkedMealId === undefined ? value.linkedMealId : entityId<'meal'>(value.linkedMealId),
         id: entityId<'client-task'>(value.id),
         dietologistUserId: entityId<'user'>(value.dietologistUserId),
         clientUserId: entityId<'user'>(value.clientUserId),

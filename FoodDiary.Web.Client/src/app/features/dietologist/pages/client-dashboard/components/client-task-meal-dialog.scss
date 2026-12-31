@@ -1,0 +1,10 @@
+img {
+    display: block;
+    width: 100%;
+    max-height: 42dvh;
+    object-fit: contain;
+    border-radius: var(--fd-radius-md);
+}
+p {
+    overflow-wrap: anywhere;
+}

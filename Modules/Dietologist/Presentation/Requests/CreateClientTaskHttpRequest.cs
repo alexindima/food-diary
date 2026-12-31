@@ -5,4 +5,6 @@ public sealed record CreateClientTaskHttpRequest(
     string? Details,
     DateTime? DueAtUtc,
     Guid? RecommendationId = null,
-    DateOnly? DueDate = null);
+    DateOnly? DueDate = null,
+    string? MealType = null,
+    bool RequiresPhoto = false);

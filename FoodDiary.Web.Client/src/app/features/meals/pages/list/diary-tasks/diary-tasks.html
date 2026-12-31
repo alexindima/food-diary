@@ -1,0 +1,84 @@
+@if (current(); as view) {
+    @let task = view.task;
+    @let action = view.action;
+    @let done = task.status === 'Completed';
+    <fd-ui-card density="compact">
+        <div class="heading fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon name="task_alt" />
+            <h2>{{ 'MEAL_LIST.DIARY_TASKS.TITLE' | translate }}</h2>
+            <span class="count">{{ 'MEAL_LIST.DIARY_TASKS.PROGRESS' | translate: { done: completed(), total: tasks().length } }}</span>
+        </div>
+        <div class="task" [class.done]="done">
+            <div>
+                <h3>{{ task.title }}</h3>
+                <span class="hint fd-row fd-align-center fd-gap-xxs">
+                    <fd-ui-icon size="sm" [name]="done ? 'check_circle' : 'schedule'" />
+                    {{ action.hint | translate: { count: action.choices?.length, time: action.time } }}
+                </span>
+            </div>
+            @if (done) {
+                <span class="completed"><fd-ui-icon name="check" size="lg" /></span>
+            } @else {
+                <img ngSrc="assets/images/diary-task.svg" width="86" height="60" alt="" priority />
+            }
+        </div>
+        <div class="actions fd-row fd-align-center fd-gap-xxs">
+            <fd-ui-button
+                appearance="brand-action"
+                iconSize="sm"
+                [variant]="done ? 'secondary' : 'primary'"
+                [loading]="loading()"
+                [icon]="action.icon"
+                (click)="runAsync()"
+                >{{ action.label | translate }}</fd-ui-button
+            >
+            <fd-ui-button fill="text" size="sm" [hidden]="done && !action.meal && !task.recommendationId" (click)="openAdvice(task)">
+                <span class="fd-row fd-align-center fd-gap-xxs">
+                    <fd-ui-icon size="sm" [name]="task.recommendationId ? 'message' : 'info_outline'" />
+                    {{ (task.recommendationId ? 'RECOMMENDATIONS.PLAN.DISCUSS' : 'RECOMMENDATIONS.PLAN.DETAILS') | translate }}
+                </span>
+            </fd-ui-button>
+        </div>
+        @if (view.others.length) {
+            <div class="more">
+                <fd-ui-button
+                    variant="secondary"
+                    fill="text"
+                    size="sm"
+                    [fullWidth]="true"
+                    [stretchContent]="true"
+                    [ariaExpanded]="expanded()"
+                    (click)="expanded.set(!expanded())"
+                >
+                    <span class="toggle fd-row fd-align-center fd-gap-xs">
+                        <span class="option">{{ moreLabel() | translate: { count: view.others.length } }}</span>
+                        <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+                    </span>
+                </fd-ui-button>
+                @if (expanded()) {
+                    @for (other of view.others; track other.id) {
+                        <fd-ui-button
+                            size="sm"
+                            variant="secondary"
+                            fill="text"
+                            [fullWidth]="true"
+                            [stretchContent]="true"
+                            (click)="choose(other)"
+                        >
+                            <span class="fd-row fd-align-center fd-gap-xs">
+                                <fd-ui-icon
+                                    size="sm"
+                                    [class.checked]="other.status === 'Completed'"
+                                    [name]="other.status === 'Completed' ? 'check_circle' : 'schedule'"
+                                    [decorative]="other.status !== 'Completed'"
+                                    [ariaLabel]="'RECOMMENDATIONS.PLAN.COMPLETE' | translate"
+                                />
+                                <span class="option">{{ other.title }}</span>
+                            </span>
+                        </fd-ui-button>
+                    }
+                }
+            </div>
+        }
+    </fd-ui-card>
+}

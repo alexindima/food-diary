@@ -31,7 +31,7 @@ public static class DietologistAccessPolicy {
     }
 
     [RequiresTransaction]
-    internal static async Task<Result<DietologistInvitationId>> LockTaskRelationshipAsync(
+    internal static async Task<Result<DietologistInvitation>> LockTaskRelationshipAsync(
         IDietologistInvitationCreationRepository invitations, UserId dietologistId, UserId clientId,
         ClientTask? existingTask, CancellationToken cancellationToken) {
         // Use the same owner lock as acceptance, disconnection and revocation until the task commits.
@@ -40,9 +40,9 @@ public static class DietologistAccessPolicy {
             invitation.Status == DietologistInvitationStatus.Accepted && invitation.ClientUserId == clientId &&
             invitation.DietologistUserId == dietologistId);
         if (active is null || (existingTask is not null && existingTask.InvitationId != active.Id)) {
-            return Result.Failure<DietologistInvitationId>(DietologistErrors.AccessDenied);
+            return Result.Failure<DietologistInvitation>(DietologistErrors.AccessDenied);
         }
-        return Result.Success(active.Id);
+        return Result.Success(active);
     }
 
     public static async Task<Result<DietologistPermissionsModel>> EnsureCanAccessClientAsync(

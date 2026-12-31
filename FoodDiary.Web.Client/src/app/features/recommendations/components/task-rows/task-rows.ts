@@ -29,6 +29,7 @@ export class TaskRowsComponent {
         (this.scheduled() ?? this.pages().rows()).map(task => ({
             task,
             done: task.status === 'Completed',
+            inDiary: task.status === 'Open' && Boolean(task.mealDate) && Boolean(task.mealType),
             doctor: doctorName(task),
         })),
     );

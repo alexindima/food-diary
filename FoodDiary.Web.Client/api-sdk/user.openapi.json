@@ -917,6 +917,16 @@
             "ChangeClientTaskStatusHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedStatusChangedAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "mealId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "status": {
                         "type": "string"
                     }
@@ -1095,6 +1105,9 @@
                     "canChangeStatus": {
                         "type": "boolean"
                     },
+                    "canViewMeals": {
+                        "type": "boolean"
+                    },
                     "clientUserId": {
                         "format": "uuid",
                         "type": "string"
@@ -1131,10 +1144,27 @@
                     "isOverdue": {
                         "type": "boolean"
                     },
+                    "linkedMealId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "mealDate": {
+                        "format": "date",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "mealType": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "recommendationId": {
                         "format": "uuid",
                         "nullable": true,
                         "type": "string"
+                    },
+                    "requiresPhoto": {
+                        "type": "boolean"
                     },
                     "status": {
                         "type": "string"
@@ -1379,10 +1409,17 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "mealType": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "recommendationId": {
                         "format": "uuid",
                         "nullable": true,
                         "type": "string"
+                    },
+                    "requiresPhoto": {
+                        "type": "boolean"
                     },
                     "title": {
                         "type": "string"
@@ -24367,6 +24404,14 @@
                         "schema": {
                             "default": false,
                             "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "DiaryDate",
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
                         }
                     },
                     {

@@ -8,6 +8,7 @@ import { authReturnUrl } from '../shared/auth/auth-return-url';
 import { LocalizationService } from '../shared/i18n/localization.service';
 import { formatDateInputValue } from '../shared/lib/local-date.utils';
 import { getNumberProperty, getRecordProperty, isRecord } from '../shared/lib/unknown-value.utils';
+import type { ClientTaskId } from '../shared/models/semantics/entity-id';
 
 export const MEAL_DIARY_QUERY_FIELDS: readonly string[] = [
     'page',
@@ -126,9 +127,9 @@ export class NavigationService {
 
     public async navigateToMealAddAsync(
         mealType?: string,
-        extras?: { state?: Record<string, unknown>; manual?: boolean; day?: Date; instant?: Date },
+        extras?: { state?: Record<string, unknown>; manual?: boolean; day?: Date; instant?: Date; taskId?: ClientTaskId },
     ): Promise<boolean> {
-        const { day, instant, manual, state } = extras ?? {};
+        const { day, instant, manual, state, taskId } = extras ?? {};
         const hasMealType = mealType !== undefined && mealType.length > 0;
         return this.router.navigate(['/meals/add'], {
             state: { ...(hasMealType ? { mealType } : {}), ...state, ...readDiaryHistory(this.location.getState()) },
@@ -137,13 +138,15 @@ export class NavigationService {
                 ...(instant !== undefined ? { mealAt: instant.toISOString() } : {}),
                 ...(hasMealType ? { mealType } : {}),
                 ...(manual === true ? { manual: 1 } : {}),
+                ...(taskId !== undefined ? { taskId } : {}),
             },
         });
     }
 
-    public async navigateToMealEditAsync(id: string, day?: Date): Promise<void> {
+    public async navigateToMealEditAsync(id: string, day?: Date, taskId?: ClientTaskId): Promise<void> {
+        const query = this.mealDiaryQuery(day);
         await this.router.navigate(['/meals', id, 'edit'], {
-            queryParams: this.mealDiaryQuery(day),
+            queryParams: taskId === undefined ? query : { ...query, taskId },
             state: readDiaryHistory(this.location.getState()),
         });
     }

@@ -7,4 +7,5 @@ public sealed record ClientTaskFilter(
     DateTime? FromUtc = null,
     DateTime? ToUtc = null,
     bool UndatedOnly = false,
-    bool OpenOnly = false);
+    bool OpenOnly = false,
+    DateOnly? DiaryDate = null);

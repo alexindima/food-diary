@@ -33,6 +33,7 @@ export interface GetClientTasksRequestParams {
     toUtc?: string;
     undatedOnly?: boolean;
     openOnly?: boolean;
+    diaryDate?: string;
 }
 
 export interface PutClientTasksByTaskIdStatusRequestParams {
@@ -95,6 +96,7 @@ export class ClientTasksSdk extends BaseService {
         const toUtc = requestParameters?.toUtc;
         const undatedOnly = requestParameters?.undatedOnly;
         const openOnly = requestParameters?.openOnly;
+        const diaryDate = requestParameters?.diaryDate;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -127,6 +129,8 @@ export class ClientTasksSdk extends BaseService {
         );
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'OpenOnly', <any>openOnly, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'DiaryDate', <any>diaryDate, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

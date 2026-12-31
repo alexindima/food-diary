@@ -93,13 +93,16 @@ fd-meal-list-content {
         display: contents;
     }
     fd-diary-summary {
+        order: -3;
+    }
+    fd-diary-tasks {
         order: -1;
     }
     fd-diary-plan {
         order: 0;
     }
     .create {
-        order: -1;
+        order: -2;
     }
     fd-meal-list-content {
         order: 1;

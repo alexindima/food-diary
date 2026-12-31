@@ -92,6 +92,7 @@ public static class ReadModelCompositionRegistration {
         services.AddScoped<IDietologistInvitationReadModelRepository, DietologistInvitationReadService>();
         services.AddScoped<IRecommendationReadModelRepository, RecommendationReadService>();
         services.AddScoped<IClientTaskReadModelRepository, ClientTaskReadService>();
+        services.AddScoped<IClientTaskMealReader, ClientTaskReadService>();
         services.AddScoped<IRecommendationCommentReadModelRepository, RecommendationCommentReadService>();
         services.AddScoped<IMealSourceSnapshotQuery, MealSourceSnapshotQuery>();
         services.AddScoped<IPlannedMealReader, PlannedMealReader>();

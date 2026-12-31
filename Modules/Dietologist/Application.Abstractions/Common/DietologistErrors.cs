@@ -3,6 +3,16 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
 public static class DietologistErrors {
+    public static Error MealDoesNotMatchTask => new(
+        "Dietologist.MealDoesNotMatchTask",
+        "Choose an entry matching the task's meal type, local date and photo requirement.",
+        Kind: ErrorKind.Validation);
+
+    public static Error TaskStatusChanged => new(
+        "Dietologist.TaskStatusChanged",
+        "The task status or linked meal changed. Reload before trying again.",
+        Kind: ErrorKind.Conflict);
+
     public static Error InvalidTaskDeadline => new(
         "Dietologist.InvalidTaskDeadline",
         "The deadline cannot be resolved in the client's calendar.",

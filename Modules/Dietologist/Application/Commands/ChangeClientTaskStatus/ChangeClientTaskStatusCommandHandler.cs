@@ -3,6 +3,11 @@ using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Application.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
+using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
+using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
@@ -19,7 +24,9 @@ public sealed class ChangeClientTaskStatusCommandHandler(
     IDietologistInvitationCreationRepository invitationRepository,
     ICurrentUserAccessService currentUserAccessService,
     INotificationWriter notificationWriter,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IClientTaskMealReader meals,
+    IUserCalendarProfileReadService calendars)
     : ICommandHandler<ChangeClientTaskStatusCommand, Result<ClientTaskModel>> {
     public async Task<Result<ClientTaskModel>> Handle(
         ChangeClientTaskStatusCommand command,
@@ -45,7 +52,7 @@ public sealed class ChangeClientTaskStatusCommandHandler(
             return Result.Failure<ClientTaskModel>(DietologistErrors.InvitationNotFound);
         }
 
-        Result<DietologistInvitationId> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
+        Result<DietologistInvitation> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
             invitationRepository, task.DietologistUserId, task.ClientUserId, task, cancellationToken);
         if (accessResult.IsFailure) {
             return Result.Failure<ClientTaskModel>(accessResult.Error);
@@ -70,17 +77,46 @@ public sealed class ChangeClientTaskStatusCommandHandler(
         }
 
         ClientTaskStatus requestedStatus = statusResult.Value;
+        if ((requestedStatus == ClientTaskStatus.Completed && task.MealType.HasValue) != command.MealId.HasValue ||
+            command.MealId == Guid.Empty) {
+            return Result.Failure<ClientTaskModel>(DietologistErrors.MealDoesNotMatchTask);
+        }
+        // Replaying the same transition is safe. Replacing an existing link or undoing a
+        // later completion from another tab requires a fresh status revision.
+        if (previousStatus == requestedStatus) {
+            return task.LinkedMealId?.Value == command.MealId
+                ? Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals))
+                : Result.Failure<ClientTaskModel>(DietologistErrors.TaskStatusChanged);
+        }
+        if ((task.MealType.HasValue || command.ExpectedStatusChangedAtUtc.HasValue) &&
+            task.StatusChangedAtUtc != command.ExpectedStatusChangedAtUtc?.ToUniversalTime()) {
+            return Result.Failure<ClientTaskModel>(DietologistErrors.TaskStatusChanged);
+        }
+
         if (requestedStatus == ClientTaskStatus.Completed) {
-            task.Complete();
+            if (command.MealId is { } mealId && !await MatchesMealAsync(task, mealId, cancellationToken)) {
+                return Result.Failure<ClientTaskModel>(DietologistErrors.MealDoesNotMatchTask);
+            }
+            task.Complete(command.MealId is { } id ? new MealId(id) : null);
         } else {
             task.Reopen();
         }
 
-        if (task.Status != previousStatus) {
-            await notificationWriter.AddAsync(
-                DietologistNotificationFactory.CreateClientTaskChanged(task.DietologistUserId, task.ClientUserId),
-                cancellationToken: cancellationToken);
+        await notificationWriter.AddAsync(
+            DietologistNotificationFactory.CreateClientTaskChanged(task.DietologistUserId, task.ClientUserId),
+            cancellationToken: cancellationToken);
+        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals));
+    }
+
+    private async Task<bool> MatchesMealAsync(ClientTask task, Guid mealId, CancellationToken cancellationToken) {
+        ClientTaskMealReadModel? meal = await meals.FindAsync(task.ClientUserId, mealId, cancellationToken);
+        if (meal is null || !string.Equals(meal.MealType, task.MealType?.ToString(), StringComparison.Ordinal) ||
+            (task.RequiresPhoto && !meal.HasPhoto)) {
+            return false;
         }
-        return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime));
+        Result<UserCalendarProfileModel> profile = await calendars.GetCalendarProfileAsync(task.ClientUserId, cancellationToken);
+        return profile.IsSuccess &&
+            LocalCalendar.TryResolve(profile.Value.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone) &&
+            LocalCalendar.DateAt(meal.DateUtc, zone) == task.MealDate;
     }
 }

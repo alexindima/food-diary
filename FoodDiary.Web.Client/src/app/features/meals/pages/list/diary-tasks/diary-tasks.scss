@@ -1,0 +1,114 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+    --fd-space-card-padding-x: var(--fd-space-md);
+}
+
+:host([hidden]),
+[hidden] {
+    display: none;
+}
+
+.heading {
+    color: var(--fd-color-primary);
+}
+
+h2,
+h3 {
+    margin: 0;
+    color: var(--fd-color-text);
+    overflow-wrap: anywhere;
+    line-height: var(--fd-text-body-line-height);
+}
+
+h2 {
+    flex: 1;
+    font-size: var(--fd-text-body-size);
+}
+
+.count {
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-medium);
+    white-space: nowrap;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fd-space-xs);
+    min-height: var(--fd-size-control-xxl);
+}
+
+.task img {
+    width: min(32%, 5.5rem);
+    height: auto;
+}
+
+h3 {
+    font-size: var(--fd-text-body-size);
+}
+
+.hint {
+    margin-top: var(--fd-space-xxs);
+    font-size: var(--fd-text-helper-size);
+    color: var(--fd-color-text-muted);
+}
+
+.completed {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--fd-size-control-lg);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-pill);
+    background: var(--fd-bg-success-soft);
+}
+
+.done .hint,
+.completed,
+.checked {
+    color: color-mix(in srgb, var(--fd-color-success) 55%, var(--fd-color-text));
+}
+
+.actions {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.more {
+    display: grid;
+    padding-top: var(--fd-space-xxs);
+    border-top: var(--fd-border-default);
+}
+
+.more fd-ui-button {
+    min-width: 0;
+    width: 100%;
+}
+
+.toggle {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-medium);
+}
+
+.option {
+    flex: 1;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@container (width < 270px) {
+    .task img {
+        display: none;
+    }
+}
+
+@container (width < 340px) {
+    .actions fd-ui-icon {
+        display: none;
+    }
+}

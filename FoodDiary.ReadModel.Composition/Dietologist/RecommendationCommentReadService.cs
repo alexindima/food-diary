@@ -42,7 +42,7 @@ internal sealed class RecommendationCommentReadService(ICompositionReadContext c
         IOrderedQueryable<RecommendationComment> ordered = newestFirst
             ? query.OrderByDescending(c => c.CreatedOnUtc).ThenByDescending(c => c.Id)
             : query.OrderBy(c => c.CreatedOnUtc).ThenBy(c => c.Id);
-        List<RecommendationCommentReadModel> items = await ordered
+        List<RecommendationCommentReadModel> items = await ordered.AsNoTracking()
             .Skip((normalizedPage - 1) * normalizedLimit)
             .Take(normalizedLimit)
             .Join(context.Users.AsNoTracking(), comment => comment.AuthorUserId, user => user.Id, (comment, user) => new RecommendationCommentReadModel(

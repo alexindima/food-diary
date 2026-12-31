@@ -6,7 +6,7 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 namespace FoodDiary.Modules.Dietologist.Application.Common;
 
 internal static class ClientTaskMapping {
-    public static ClientTaskModel ToModel(this ClientTask task, DateTime utcNow) =>
+    public static ClientTaskModel ToModel(this ClientTask task, DateTime utcNow, bool canViewMeals) =>
         new(
             task.Id.Value,
             task.DietologistUserId.Value,
@@ -19,7 +19,12 @@ internal static class ClientTaskMapping {
             task.CreatedOnUtc,
             task.StatusChangedAtUtc,
             task.RecommendationId?.Value,
-            task.InvitationId.HasValue && task.Status != ClientTaskStatus.Cancelled);
+            task.InvitationId.HasValue && task.Status != ClientTaskStatus.Cancelled,
+            MealType: task.MealType?.ToString(),
+            RequiresPhoto: task.RequiresPhoto,
+            MealDate: task.MealDate,
+            LinkedMealId: task.LinkedMealId?.Value,
+            CanViewMeals: canViewMeals);
 
     public static ClientTaskModel ToModel(this ClientTaskReadModel task, DateTime utcNow) =>
         new(
@@ -36,7 +41,12 @@ internal static class ClientTaskMapping {
             task.RecommendationId,
             task.CanChangeStatus,
             task.DietologistFirstName,
-            task.DietologistLastName);
+            task.DietologistLastName,
+            task.MealType,
+            task.RequiresPhoto,
+            task.MealDate,
+            task.LinkedMealId,
+            task.CanViewMeals);
 
     private static bool IsOverdue(DateTime? dueAtUtc, ClientTaskStatus status, DateTime utcNow) =>
         dueAtUtc < utcNow && status == ClientTaskStatus.Open;

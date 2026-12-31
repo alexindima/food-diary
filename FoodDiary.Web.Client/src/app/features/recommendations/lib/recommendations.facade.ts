@@ -9,6 +9,7 @@ import type {
     RecommendationComment,
 } from '../../../shared/models/dietologist.data';
 import type { PageOf } from '../../../shared/models/page-of.data';
+import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { ClientTaskId, RecommendationCommentId, RecommendationId } from '../../../shared/models/semantics/entity-id';
 import { ClientTasksService, type TaskFilter } from '../api/client-tasks.service';
 import { RecommendationsService } from '../api/recommendations.service';
@@ -58,7 +59,13 @@ export class RecommendationsFacade {
         return this.clientTasksService.getMyTasks(filter);
     }
 
-    public changeTaskStatus(taskId: ClientTaskId, status: Extract<ClientTaskStatus, 'Open' | 'Completed'>): Observable<ClientTask> {
-        return this.clientTasksService.changeStatus(taskId, status);
+    public changeTaskStatus(
+        taskId: ClientTaskId,
+        status: Extract<ClientTaskStatus, 'Open' | 'Completed'>,
+        expectedStatusChangedAtUtc?: UtcInstant | null,
+    ): Observable<ClientTask> {
+        return expectedStatusChangedAtUtc === undefined
+            ? this.clientTasksService.changeStatus(taskId, status)
+            : this.clientTasksService.changeStatus(taskId, status, { expectedStatusChangedAtUtc });
     }
 }

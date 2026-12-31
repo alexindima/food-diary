@@ -136,7 +136,12 @@ public static class DietologistHttpResponseMappings {
                     model.RecommendationId,
                     model.CanChangeStatus,
                     model.DietologistFirstName,
-                    model.DietologistLastName);
+                    model.DietologistLastName,
+                    model.MealType,
+                    model.RequiresPhoto,
+                    model.MealDate,
+                    model.LinkedMealId,
+                    model.CanViewMeals);
     }
 
     extension(RecommendationTemplateModel model) {

@@ -14,18 +14,33 @@
                 @if (!plan.archived() && item.canChangeStatus && item.status !== 'Cancelled') {
                     <fd-ui-button
                         size="sm"
-                        [icon]="item.status === 'Completed' ? 'undo' : 'check'"
+                        [icon]="inDiary() ? 'restaurant' : item.status === 'Completed' ? 'undo' : 'check'"
                         [ariaLabel]="
-                            (item.status === 'Completed' ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate
+                            (inDiary()
+                                ? 'CLIENT_TASKS.OPEN_DIARY'
+                                : item.status === 'Completed'
+                                  ? 'RECOMMENDATIONS.PLAN.REOPEN'
+                                  : 'RECOMMENDATIONS.PLAN.DONE'
+                            ) | translate
                         "
                         [loading]="plan.pending().has(item.id)"
                         (click)="plan.toggle(item)"
                     >
                         <span class="desktop">{{
-                            (item.status === 'Completed' ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate
+                            (inDiary()
+                                ? 'CLIENT_TASKS.OPEN_DIARY'
+                                : item.status === 'Completed'
+                                  ? 'RECOMMENDATIONS.PLAN.REOPEN'
+                                  : 'RECOMMENDATIONS.PLAN.DONE'
+                            ) | translate
                         }}</span>
                         <span class="mobile">{{
-                            (item.status === 'Completed' ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.SHORT_DONE') | translate
+                            (inDiary()
+                                ? 'CLIENT_TASKS.OPEN_DIARY'
+                                : item.status === 'Completed'
+                                  ? 'RECOMMENDATIONS.PLAN.REOPEN'
+                                  : 'RECOMMENDATIONS.PLAN.SHORT_DONE'
+                            ) | translate
                         }}</span>
                     </fd-ui-button>
                 } @else {

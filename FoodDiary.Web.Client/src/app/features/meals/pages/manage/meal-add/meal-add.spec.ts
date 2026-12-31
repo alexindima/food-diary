@@ -16,6 +16,7 @@ const ADD_URL = '/meals/add';
 
 @Component({ selector: 'fd-meal-manage-form', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class MealManageFormStubComponent {
+    public readonly diaryTask = input(null);
     public readonly openManualItem = input(false);
     public readonly initialMealType = input<MealTypeOption | null>(null);
     public readonly initialDate = input<CalendarDate | null>(null);

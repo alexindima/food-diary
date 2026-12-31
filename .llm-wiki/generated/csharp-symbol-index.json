@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5842,
-    "symbols": 5831,
+    "sourceFiles": 5844,
+    "symbols": 5833,
     "interfaceImplementationLinks": 270,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
       "class": 2941,
       "enum": 91,
-      "interface": 534,
-      "record": 2089,
+      "interface": 535,
+      "record": 2090,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2627,
+      "Other": 2629,
       "Query": 364,
       "QueryHandler": 271,
       "ReadModelRepository": 33,
@@ -762,7 +762,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/Composition/DietologistCrossModuleRelationships.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "ExercisesCrossModuleRelationships",
@@ -2120,7 +2120,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "DietologistInvitationReadService",
@@ -13022,6 +13022,13 @@
       "line": 6
     },
     {
+      "name": "IClientTaskMealReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application.Abstractions/Common/IClientTaskMealReader.cs",
+      "line": 6
+    },
+    {
       "name": "IClientTaskReadModelRepository",
       "kind": "interface",
       "role": "ReadModelRepository",
@@ -13194,6 +13201,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Dietologist/Application.Abstractions/Models/ClientTaskFilter.cs",
+      "line": 3
+    },
+    {
+      "name": "ClientTaskMealReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/ClientTaskMealReadModel.cs",
       "line": 3
     },
     {
@@ -13425,7 +13439,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs",
-      "line": 17
+      "line": 22
     },
     {
       "name": "ChangeClientTaskStatusCommandValidator",
@@ -13439,14 +13453,14 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommand.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "CreateClientTaskCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommandHandler.cs",
-      "line": 18
+      "line": 20
     },
     {
       "name": "CreateClientTaskCommandValidator",
@@ -14160,7 +14174,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 8
+      "line": 10
     },
     {
       "name": "DietologistInvitation",
@@ -14363,7 +14377,7 @@
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Dietologist/PersistenceModel/Configurations/ClientTaskConfiguration.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "DietologistInvitationConfiguration",

@@ -43,6 +43,8 @@ public sealed class DietologistNewEndpointsCoverageTests {
         var userId = Guid.NewGuid();
         var clientId = Guid.NewGuid();
         var taskId = Guid.NewGuid();
+        var mealId = Guid.NewGuid();
+        var date = new DateOnly(2026, 7, 26);
         var templateId = Guid.NewGuid();
         var recommendationId = Guid.NewGuid();
         var signalRequest = new SetAttentionSignalStateHttpRequest(
@@ -55,9 +57,9 @@ public sealed class DietologistNewEndpointsCoverageTests {
         CreateClientTaskCommand createTask = new CreateClientTaskHttpRequest(
             "Task",
             "Details",
-            UtcNow.AddDays(1)).ToCommand(userId, clientId);
+            null, DueDate: date, MealType: "Lunch", RequiresPhoto: true).ToCommand(userId, clientId);
         ChangeClientTaskStatusCommand changeTask =
-            new ChangeClientTaskStatusHttpRequest("Completed").ToCommand(userId, taskId);
+            new ChangeClientTaskStatusHttpRequest("Completed", mealId, UtcNow).ToCommand(userId, taskId);
         CreateRecommendationTemplateCommand createTemplate =
             new RecommendationTemplateHttpRequest("Name", "Text").ToCreateTemplateCommand(userId);
         UpdateRecommendationTemplateCommand updateTemplate =
@@ -82,6 +84,12 @@ public sealed class DietologistNewEndpointsCoverageTests {
             () => Assert.Equal("Snooze", signalCommand.Action),
             () => Assert.Equal("Task", createTask.Title),
             () => Assert.Equal(clientId, createTask.ClientUserId),
+            () => Assert.Equal(date, createTask.DueDate),
+            () => Assert.Equal("Lunch", createTask.MealType),
+            () => Assert.True(createTask.RequiresPhoto),
+            () => Assert.Equal(date, userId.ToMyClientTasksQuery(new GetMyClientTasksHttpQuery(DiaryDate: date)).Filter?.DiaryDate),
+            () => Assert.Equal(mealId, changeTask.MealId),
+            () => Assert.Equal(UtcNow, changeTask.ExpectedStatusChangedAtUtc),
             () => Assert.Equal(taskId, changeTask.TaskId),
             () => Assert.Equal(ClientTaskStatus.Completed.ToString(), changeTask.Status),
             () => Assert.Equal("Name", createTemplate.Name),

@@ -100,7 +100,7 @@ public static class DietologistHttpMappings {
         public GetMyClientTasksQuery ToMyClientTasksQuery(GetMyClientTasksHttpQuery? query = null) =>
             new(userId, query?.Page ?? 1, query?.Limit ?? 20, query is null ? null : new(
                 query.TaskId, query.RecommendationId, query.Archived, query.FromUtc?.UtcDateTime,
-                query.ToUtc?.UtcDateTime, query.UndatedOnly, query.OpenOnly));
+                query.ToUtc?.UtcDateTime, query.UndatedOnly, query.OpenOnly, query.DiaryDate));
 
         public SearchRecommendationTemplatesQuery ToSearchTemplatesQuery(
                 string? search,
@@ -151,14 +151,15 @@ public static class DietologistHttpMappings {
         public CreateClientTaskCommand ToCommand(
                 Guid userId,
                 Guid clientUserId) =>
-                new(userId, clientUserId, request.Title, request.Details, request.DueAtUtc, request.RecommendationId, request.DueDate);
+                new(userId, clientUserId, request.Title, request.Details, request.DueAtUtc, request.RecommendationId,
+                    request.DueDate, request.MealType, request.RequiresPhoto);
     }
 
     extension(ChangeClientTaskStatusHttpRequest request) {
         public ChangeClientTaskStatusCommand ToCommand(
                 Guid userId,
                 Guid taskId) =>
-                new(userId, taskId, request.Status);
+                new(userId, taskId, request.Status, request.MealId, request.ExpectedStatusChangedAtUtc);
     }
 
     extension(Guid taskId) {

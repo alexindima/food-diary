@@ -15,6 +15,7 @@ import { MealEditComponent } from './meal-edit';
     providers: [{ provide: MealManageFormComponent, useExisting: MealEditorStub }],
 })
 class MealEditorStub {
+    public readonly diaryTask = input(null);
     public readonly meal = input<Meal | null>(null);
     public readonly canLeaveAsync = vi.fn().mockResolvedValue(false);
 }

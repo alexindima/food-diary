@@ -3,6 +3,7 @@ import type {
     AttentionSignalId,
     ClientTaskId,
     DietologistInvitationId,
+    MealId,
     RecommendationCommentId,
     RecommendationId,
     RecommendationTemplateId,
@@ -113,6 +114,11 @@ export type CreateRecommendationCommentRequest = {
 export type ClientTaskStatus = 'Open' | 'Completed' | 'Cancelled';
 
 export type ClientTask = {
+    mealType?: string | null;
+    mealDate?: string | null;
+    requiresPhoto?: boolean;
+    linkedMealId?: MealId | null;
+    canViewMeals?: boolean;
     recommendationId?: RecommendationId | null;
     canChangeStatus?: boolean;
     dietologistFirstName?: string | null;
@@ -130,6 +136,8 @@ export type ClientTask = {
 };
 
 export type CreateClientTaskRequest = {
+    mealType?: string | null;
+    requiresPhoto?: boolean;
     recommendationId?: RecommendationId | null;
     title: string;
     details?: string | null;

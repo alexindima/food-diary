@@ -37,10 +37,15 @@ export type TaskFormModel = {
     dueDate: string;
 };
 
-export function clientTaskRequest(value: TaskFormModel, recommendationId: RecommendationId | null): CreateClientTaskRequest {
+export function clientTaskRequest(
+    value: TaskFormModel,
+    recommendationId: RecommendationId | null,
+    meal?: { type: string | null; photo: boolean },
+): CreateClientTaskRequest {
     const dueDate = parseLocalDateInputValue(value.dueDate);
     return {
         ...(recommendationId === null ? {} : { recommendationId }),
+        ...(meal !== undefined && meal.type !== null ? { mealType: meal.type, requiresPhoto: meal.photo } : {}),
         title: value.title.trim(),
         details: value.details.trim() === '' ? null : value.details.trim(),
         ...(dueDate === null ? { dueAtUtc: null } : { dueDate: formatDateInputValue(dueDate) }),

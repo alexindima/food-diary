@@ -1194,6 +1194,49 @@
         "CANCEL": "Cancel"
     },
     "MEAL_LIST": {
+        "DIARY_TASKS": {
+            "TITLE": "Dietitian tasks",
+            "PROGRESS": "{{done}} of {{total}}",
+            "COMPLETE": "Task completed",
+            "LINKED": "Meal linked to task",
+            "DUE": "Today by {{time}}",
+            "NEED_PHOTO": "A meal photo is required",
+            "NEED_ENTRY": "Log a meal",
+            "MULTIPLE": "Matching meals · {{count}}",
+            "EXISTING": "Meal logged at {{time}}",
+            "EXISTING_PHOTO": "Photo logged at {{time}}",
+            "NO_PHOTO": "No photo attached yet",
+            "PHOTO": "Add photo",
+            "HAS_PHOTO": "With photo",
+            "CHOOSE": "Choose entry",
+            "MORE_ONE": "{{count}} more task",
+            "MORE_FEW": "{{count}} more tasks",
+            "MORE_MANY": "{{count}} more tasks",
+            "MORE_OTHER": "{{count}} more tasks",
+            "LESS": "Show less",
+            "LOAD_ERROR": "Couldn’t load dietitian tasks.",
+            "OPEN": {
+                "BREAKFAST": "Open breakfast",
+                "LUNCH": "Open lunch",
+                "DINNER": "Open dinner",
+                "SNACK": "Open snack",
+                "OTHER": "Open meal"
+            },
+            "ADD": {
+                "BREAKFAST": "Add breakfast",
+                "LUNCH": "Add lunch",
+                "DINNER": "Add dinner",
+                "SNACK": "Add snack",
+                "OTHER": "Add meal"
+            },
+            "LINK": {
+                "BREAKFAST": "Link breakfast",
+                "LUNCH": "Link lunch",
+                "DINNER": "Link dinner",
+                "SNACK": "Link snack",
+                "OTHER": "Link meal"
+            }
+        },
         "REPEAT_DAY": {
             "TITLE": "Repeat day",
             "FILTER_HINT": "All meals for this day are shown, including those hidden by your filters.",
@@ -1546,6 +1589,25 @@
         "NO_GOAL": "No goals set for this day.",
         "DETAILS": "Meal totals and daily balance",
         "INVALID_DATE": "Enter a valid meal date and time."
+    },
+    "MEAL_TASK_CONFIRM": {
+        "TASK": "Dietitian task",
+        "ADD_PHOTO": "Add photo",
+        "MISMATCH": "The date or meal type has changed. Saving will leave the task open.",
+        "TITLE": "Mark this task as complete?",
+        "SAVED": "Meal saved",
+        "EXISTING": "Meal already in your diary",
+        "PHOTO": "1 photo",
+        "SHARED": "Your dietitian already has access to your diary and can open this meal from the task.",
+        "PRIVATE": "Your dietitian will only see the completion status. Your diary and photos will stay private.",
+        "COMPLETE": "Mark as complete",
+        "LATER": "Later",
+        "DONE": "Task completed",
+        "UNDO": "Undo",
+        "UNDONE": "Task reopened. Your meal is still in the diary.",
+        "UNAVAILABLE": "This task is unavailable. You can still save your meal.",
+        "FAILED": "Your meal is in the diary, but we couldn’t confirm completion. Check the task and try again.",
+        "UNDO_FAILED": "Couldn’t reopen the task. Check its current status in the diary."
     },
     "MEAL_MANAGE": {
         "EDIT_TITLE": "Edit meal",
@@ -6091,6 +6153,11 @@
         "ERROR": "Failed to send the recommendation. Retry is safe."
     },
     "CLIENT_TASKS": {
+        "OPEN_DIARY": "Open diary",
+        "OPEN_MEAL": "View entry",
+        "MEAL": "Diary entry",
+        "WITH_PHOTO": "With photo",
+        "UNAVAILABLE": "This entry is unavailable. The client may have changed its date, deleted it or stopped sharing their diary.",
         "TITLE": "Client tasks",
         "LOADING": "Loading tasks...",
         "EMPTY": "There are no tasks yet.",
@@ -6105,6 +6172,11 @@
         "CHANGE_ERROR": "Failed to change the task.",
         "FORM": {
             "TITLE": "Task title",
+            "COMPLETION": "How to confirm completion",
+            "MANUAL": "Mark as done manually",
+            "MEAL_DATE": "Meal date",
+            "PHOTO": "Require a photo of the meal",
+            "SHARING": "Your client will select an entry from that day. You can only see it if they share their diary with you.",
             "DETAILS": "Details (optional)",
             "DUE_DATE": "Due date (optional)",
             "CREATE": "Create task"

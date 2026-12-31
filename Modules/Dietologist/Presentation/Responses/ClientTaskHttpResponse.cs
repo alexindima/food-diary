@@ -14,4 +14,9 @@ public sealed record ClientTaskHttpResponse(
     Guid? RecommendationId = null,
     bool CanChangeStatus = false,
     string? DietologistFirstName = null,
-    string? DietologistLastName = null);
+    string? DietologistLastName = null,
+    string? MealType = null,
+    bool RequiresPhoto = false,
+    DateOnly? MealDate = null,
+    Guid? LinkedMealId = null,
+    bool CanViewMeals = false);

@@ -6,7 +6,13 @@
                 ><fd-client-task-item mode="client" [task]="task" [pending]="pending" (actionRequested)="actionRequested.emit(task)"
             /></fd-ui-card>
         } @else {
-            <fd-client-task-item mode="dietologist" [task]="task" [pending]="pending" (actionRequested)="actionRequested.emit(task)" />
+            <fd-client-task-item
+                mode="dietologist"
+                [task]="task"
+                [pending]="pending"
+                (actionRequested)="actionRequested.emit(task)"
+                (mealRequested)="mealRequested.emit(task)"
+            />
         }
     } @empty {
         <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.EMPTY' | translate }}</p>
