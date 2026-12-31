@@ -1023,6 +1023,11 @@ async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESS
             await expect(control).toHaveAccessibleName(/\S+/u);
         }
     }
+    if (route === '/meal-plans') {
+        for (const name of ['Create plan', 'Show meal plans tour', 'Diet type']) {
+            await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+        }
+    }
     if (route === '/goals') {
         await expect(page.getByRole('button', { name: 'Show goals tour', exact: true })).toBeVisible();
     }
