@@ -5,7 +5,9 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
-import { dueOn, shiftDay } from '../../lib/recommendation-view';
+import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
+import type { ClientTask } from '../../../../shared/models/dietologist.data';
+import { shiftDay, taskDay, WEEK_LENGTH } from '../../lib/recommendation-view';
 import { RecommendationsPlanFacade } from '../../lib/recommendations-plan.facade';
 import { TaskRowsComponent } from '../task-rows/task-rows';
 
@@ -21,10 +23,11 @@ const SUNDAY_OFFSET = 6;
 export class TaskWeekComponent {
     protected readonly plan = inject(RecommendationsPlanFacade);
     protected readonly locale = injectCurrentLanguage();
+    private readonly dated = computed(() => this.plan.dates().map(task => ({ task, date: taskDay(task, this.plan.zone()) })));
     protected readonly days = computed(() =>
-        Array.from({ length: 7 }, (_, index) => {
+        Array.from({ length: WEEK_LENGTH }, (_, index) => {
             const day = shiftDay(this.plan.week().start, index);
-            const tasks = this.plan.dates().filter(task => dueOn(task, day));
+            const tasks = this.tasksOn(day);
             return {
                 day,
                 selected: day.toDateString() === this.plan.day()?.toDateString(),
@@ -37,18 +40,22 @@ export class TaskWeekComponent {
     protected readonly done = computed(() => this.plan.dates().filter(task => task.status === 'Completed').length);
     protected readonly visible = computed(() => {
         const day = this.plan.day();
-        return this.plan
-            .dates()
-            .filter(task => day === null || dueOn(task, day))
-            .sort((left, right) => (left.dueAtUtc ?? '').localeCompare(right.dueAtUtc ?? ''));
+        const tasks = day === null ? [...this.plan.dates()] : this.tasksOn(day);
+        return tasks.sort((left, right) => (left.dueAtUtc ?? '').localeCompare(right.dueAtUtc ?? ''));
     });
     protected readonly todaySelected = computed(() => this.plan.day()?.toDateString() === this.plan.today().toDateString());
     protected readonly end = computed(() => shiftDay(this.plan.week().start, SUNDAY_OFFSET));
+    private tasksOn(day: Date): ClientTask[] {
+        const key = formatDateInputValue(day);
+        return this.dated()
+            .filter(item => item.date === key)
+            .map(item => item.task);
+    }
     protected toggleScope(): void {
         if (this.plan.day() === null) {
-            this.plan.selectWeek(0);
+            this.plan.selectDay(null);
         } else {
-            this.plan.day.set(null);
+            this.plan.selectWeek(0);
         }
     }
 }

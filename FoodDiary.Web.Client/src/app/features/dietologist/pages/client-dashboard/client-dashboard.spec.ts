@@ -21,7 +21,7 @@ import type {
     RecommendationTemplate,
 } from '../../../../shared/models/dietologist.data';
 import type { Meal } from '../../../../shared/models/meal.data';
-import { utcInstant } from '../../../../shared/models/semantics/date-value';
+import { calendarDate, utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { RecommendationsFacade } from '../../../recommendations/lib/recommendations.facade';
 import { DietologistFacade } from '../../lib/dietologist.facade';
@@ -210,7 +210,7 @@ describe('ClientDashboardComponent rendered recommendation actions', () => {
 });
 
 describe('ClientDashboardComponent linked meals', () => {
-    it('opens only a shared completed meal belonging to the current client and the assigned local day', () => {
+    it('opens only shared completed meals on their current client-local day, falling back to the assigned day for older responses', () => {
         const task: ClientTask = {
             id: entityId<'client-task'>('check-lunch'),
             dietologistUserId: entityId<'user'>('diet-1'),
@@ -237,6 +237,12 @@ describe('ClientDashboardComponent linked meals', () => {
         expect(dialogService.open).toHaveBeenCalledExactlyOnceWith(
             expect.anything(),
             expect.objectContaining({ data: { clientId: 'client-1', mealId: 'lunch', day: new Date('2026-12-30T00:00:00') } }),
+        );
+        const moved = { ...task, linkedMealDate: calendarDate('2026-12-31') };
+        component['openLinkedMeal'](moved);
+        expect(dialogService.open).toHaveBeenLastCalledWith(
+            expect.anything(),
+            expect.objectContaining({ data: { clientId: 'client-1', mealId: 'lunch', day: new Date('2026-12-31T00:00:00') } }),
         );
     });
 });

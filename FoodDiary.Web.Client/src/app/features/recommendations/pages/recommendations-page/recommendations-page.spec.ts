@@ -5,10 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
+import { UserService } from '../../../../shared/api/user.service';
 import type { ClientTask, DietologistRecommendation } from '../../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../../dietologist/contracts/relationship-actions';
+import { RecommendationDraftsFacade } from '../../lib/recommendation-drafts.facade';
 import { RecommendationPages } from '../../lib/recommendation-pages';
 import { adviceTitle, dueOn, isOverdue, shiftDay, weekWindow } from '../../lib/recommendation-view';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
@@ -58,6 +60,8 @@ function setup(status: string | null = 'Accepted'): {
         providers: [
             provideRouter([]),
             provideTranslateTesting(),
+            RecommendationDraftsFacade,
+            { provide: UserService, useValue: { user: vi.fn(() => null) } },
             { provide: AuthService, useValue: { getUserId: vi.fn(() => task.clientUserId) } },
             { provide: RecommendationsFacade, useValue: api },
             {

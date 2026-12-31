@@ -17,7 +17,7 @@ export class RecommendationInbox extends RecommendationPages<boolean, Dietologis
     private readonly destroy = inject(DestroyRef);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
-    private readonly confirmations = new Map<RecommendationId, symbol>();
+    private readonly confirmations = new Map<RecommendationId, { replied: boolean }>();
 
     public readonly unread = computed(() => this.rows().filter(isUnread).length);
     private readonly remaining = rxResource({
@@ -38,7 +38,7 @@ export class RecommendationInbox extends RecommendationPages<boolean, Dietologis
             return;
         }
         const id = item.id;
-        const attempt = Symbol();
+        const attempt = { replied: false };
         this.confirmations.set(id, attempt);
         this.api
             .markAsRead(id, visibleId ?? undefined)
@@ -57,7 +57,12 @@ export class RecommendationInbox extends RecommendationPages<boolean, Dietologis
                     if (this.confirmations.get(id) !== attempt || latest?.id !== id) {
                         return;
                     }
-                    this.patch(id, latest);
+                    // A delayed read confirmation must not replace a newer sent reply.
+                    if (attempt.replied) {
+                        this.refreshFirstPage();
+                    } else {
+                        this.patch(id, latest);
+                    }
                     this.remaining.reload();
                 },
                 error: () => this.toast.error(this.translate.instant('RECOMMENDATIONS.MARK_READ_ERROR')),
@@ -65,14 +70,25 @@ export class RecommendationInbox extends RecommendationPages<boolean, Dietologis
     }
 
     public replied(reply: RecommendationComment): void {
+        if (this.archived()) {
+            return;
+        }
         const id = reply.recommendationId;
+        const confirmation = this.confirmations.get(id);
+        if (confirmation !== undefined) {
+            confirmation.replied = true;
+        }
         const row = this.rows().find(item => item.id === id);
-        this.patch(id, {
-            lastCommentText: reply.text,
-            lastCommentAtUtc: reply.createdAtUtc,
-            lastCommentAuthorUserId: reply.authorUserId,
-            lastCommentId: reply.id,
-            commentCount: (row?.commentCount ?? 0) + 1,
-        });
+        if (row !== undefined && row.lastCommentId !== reply.id) {
+            this.patch(id, {
+                lastCommentText: reply.text,
+                lastCommentAtUtc: reply.createdAtUtc,
+                lastCommentAuthorUserId: reply.authorUserId,
+                lastCommentId: reply.id,
+                commentCount: (row.commentCount ?? 0) + 1,
+            });
+        }
+        // The server orders by activity, including discussions opened directly from the diary.
+        this.refreshFirstPage();
     }
 }

@@ -13,6 +13,7 @@ export class RecommendationPages<K, T extends { id: string }> {
     private request?: Subscription;
     private readonly patches = new Map<string, Partial<T>>();
     private page = 1;
+    private refreshHead = false;
     private current: K | undefined;
 
     public constructor(
@@ -33,6 +34,12 @@ export class RecommendationPages<K, T extends { id: string }> {
         this.reset(this.current);
     }
 
+    protected refreshFirstPage(): void {
+        this.request?.unsubscribe();
+        this.refreshHead = true;
+        this.next();
+    }
+
     // A details request can finish before the list request it supersedes.
     public patch(id: string, changes: Partial<T>): void {
         if (this.busy()) {
@@ -48,7 +55,8 @@ export class RecommendationPages<K, T extends { id: string }> {
         }
         this.busy.set(true);
         this.failed.set(false);
-        this.request = this.load(key, this.page)
+        const page = this.refreshHead ? 1 : this.page;
+        this.request = this.load(key, page)
             .pipe(
                 finalize(() => {
                     this.busy.set(false);
@@ -57,10 +65,7 @@ export class RecommendationPages<K, T extends { id: string }> {
             )
             .subscribe({
                 next: items => {
-                    const merged = items.map(item => ({ ...item, ...this.patches.get(item.id) }));
-                    this.rows.update(previous => [...new Map([...previous, ...merged].map(item => [item.id, item])).values()]);
-                    this.more.set(items.length === PLAN_PAGE_SIZE);
-                    this.page++;
+                    this.receive(page, items);
                 },
                 error: () => {
                     this.failed.set(true);
@@ -68,9 +73,28 @@ export class RecommendationPages<K, T extends { id: string }> {
             });
     }
 
+    private receive(page: number, items: T[]): void {
+        const merged = items.map(item => ({ ...item, ...this.patches.get(item.id) }));
+        if (this.refreshHead && items.length === PLAN_PAGE_SIZE) {
+            // A reply can move a row from beyond the loaded pages. Keep existing rows and the continuation.
+            const ids = new Set(merged.map(item => item.id));
+            this.rows.update(previous => [...merged, ...previous.filter(item => !ids.has(item.id))]);
+        } else if (this.refreshHead) {
+            this.rows.set(merged);
+        } else {
+            this.rows.update(previous => [...new Map([...previous, ...merged].map(item => [item.id, item])).values()]);
+        }
+        this.refreshHead = false;
+        if (page + 1 >= this.page || items.length < PLAN_PAGE_SIZE) {
+            this.more.set(items.length === PLAN_PAGE_SIZE);
+            this.page = page + 1;
+        }
+    }
+
     private reset(key: K | undefined): void {
         this.request?.unsubscribe();
         this.page = 1;
+        this.refreshHead = false;
         this.current = key;
         this.rows.set([]);
         this.more.set(false);

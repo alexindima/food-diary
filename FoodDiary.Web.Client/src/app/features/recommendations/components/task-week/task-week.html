@@ -13,7 +13,7 @@
                 [attr.aria-pressed]="cell.selected"
                 [attr.aria-current]="cell.current ? 'date' : null"
                 [attr.aria-label]="`${(cell.day | userDateTime: 'fullDate' : locale())} · ${('RECOMMENDATIONS.PLAN.COUNT' | translate: { count: cell.count })}`"
-                (click)="plan.day.set(cell.day)"
+                (click)="plan.selectDay(cell.day)"
             >
                 <span class="fd-ui-caption">{{ cell.day | userDateTime: 'EEE' : locale() }}</span><strong>{{
                     cell.day | userDateTime: 'd' : locale()

@@ -1,6 +1,7 @@
 :host {
     display: block;
     min-width: 0;
+    container-type: inline-size;
 }
 .row,
 .meta,
@@ -14,6 +15,21 @@
 }
 .row + .row {
     border-top: var(--fd-border-muted);
+}
+.diary fd-ui-button {
+    flex: none;
+}
+@container (width < 22rem) {
+    .diary {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--fd-space-xxs);
+    }
+
+    .diary fd-ui-button {
+        align-self: flex-start;
+        margin-inline-start: var(--fd-space-sm);
+    }
 }
 button {
     display: grid;

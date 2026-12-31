@@ -1,5 +1,5 @@
 import type { ClientTask, DietologistRecommendation, RecommendationComment } from '../../models/dietologist.data';
-import { optionalUtcInstant, utcInstant } from '../../models/semantics/date-value';
+import { optionalCalendarDate, optionalUtcInstant, utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';
 import type { ClientTaskHttpResponse } from './generated/model/client-task-http-response';
 import type { RecommendationCommentHttpResponse } from './generated/model/recommendation-comment-http-response';
@@ -21,6 +21,7 @@ export function clientTaskFromSdk(response: ClientTaskHttpResponse): ClientTask 
 
         linkedMealId:
             value.linkedMealId === null || value.linkedMealId === undefined ? value.linkedMealId : entityId<'meal'>(value.linkedMealId),
+        linkedMealDate: optionalCalendarDate(value.linkedMealDate),
         id: entityId<'client-task'>(value.id),
         dietologistUserId: entityId<'user'>(value.dietologistUserId),
         clientUserId: entityId<'user'>(value.clientUserId),

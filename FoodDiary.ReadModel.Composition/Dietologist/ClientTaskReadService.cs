@@ -5,6 +5,7 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,6 +59,12 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
             tasks = tasks.Where(task => task.MealDate == date && task.MealType != null);
         }
 
+        // A meal can move after completion. Resolve its current day without moving the assigned day.
+        var mealDates = from meal in context.Meals.AsNoTracking()
+                        join client in context.Users.AsNoTracking() on meal.UserId equals client.Id
+                        where meal.UserId == clientId
+                        select new { meal.Id, meal.Date, client.Preferences.TimeZoneId };
+
         // A new invitation for the same pair never restores access to the previous relationship.
         var rows = from task in tasks
                    join active in context.DietologistInvitations.AsNoTracking().Where(i => i.Status == DietologistInvitationStatus.Accepted)
@@ -65,11 +72,15 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
                    from invitation in matches.DefaultIfEmpty()
                    join user in context.Users.AsNoTracking() on task.DietologistUserId equals user.Id into authors
                    from author in authors.DefaultIfEmpty()
+                   join meal in mealDates on task.LinkedMealId equals meal.Id into linkedMeals
+                   from linkedMeal in linkedMeals.DefaultIfEmpty()
                    select new {
                        Task = task,
                        Current = invitation != null && invitation.ClientUserId == task.ClientUserId &&
                            invitation.DietologistUserId == task.DietologistUserId,
                        ShareMeals = invitation != null && invitation.ShareMeals,
+                       LinkedMealUtc = (DateTime?)linkedMeal.Date,
+                       linkedMeal.TimeZoneId,
                        FirstName = author == null ? null : author.FirstName,
                        LastName = author == null ? null : author.LastName,
                    };
@@ -101,9 +112,11 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
                 row.Task.MealType.HasValue ? row.Task.MealType.Value.ToString() : null,
                 row.Task.RequiresPhoto,
                 row.Task.MealDate,
-                row.Task.LinkedMealId.HasValue && (dietologistId == null || row.ShareMeals)
+                row.Task.LinkedMealId.HasValue && row.LinkedMealUtc.HasValue && (dietologistId == null || row.ShareMeals)
                     ? row.Task.LinkedMealId.Value.Value : null,
-                row.Current && row.ShareMeals))
+                row.Current && row.ShareMeals,
+                row.LinkedMealUtc.HasValue && (dietologistId == null || row.ShareMeals)
+                    ? UserCalendar.DateAt(row.LinkedMealUtc.Value, row.TimeZoneId) : null))
             .ToListAsync(cancellationToken);
     }
 }

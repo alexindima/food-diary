@@ -1,5 +1,5 @@
 import { inject, type InjectionToken, Injector, type Provider, type Signal, type Type } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { map, type Observable, Subject, tap } from 'rxjs';
 
 import { PREMIUM_TRIAL_ACTIONS, type PremiumTrialActions } from '../components/shared/premium-required-dialog/premium-trial-actions';
 import {
@@ -28,6 +28,7 @@ import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/con
 import { USDA_PRODUCT_LINK, type UsdaProductLink } from '../features/usda/contracts/usda-product-link';
 import { FeatureAccessService } from '../shared/api/feature-access.service';
 import { type PlanLookup, READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
+import type { ClientTask } from '../shared/models/dietologist.data';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { lazyFeatureAction } from './lazy-feature-action';
 
@@ -59,13 +60,22 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             const { ClientTasksService } = await import('../features/recommendations/api/client-tasks.service');
             return ClientTasksService;
         },
-        (run): DiaryTasks => ({
-            getDay: diaryDate => run(service => service.getMyTasks({ diaryDate, archived: false })),
-            getTask: taskId => run(service => service.getPage(1, { taskId, archived: false }, 1)).pipe(map(tasks => tasks[0] ?? null)),
-            complete: (id, mealId, expectedStatusChangedAtUtc) =>
-                run(service => service.changeStatus(id, 'Completed', { mealId, expectedStatusChangedAtUtc })),
-            reopen: (id, expectedStatusChangedAtUtc) => run(service => service.changeStatus(id, 'Open', { expectedStatusChangedAtUtc })),
-        }),
+        (run): DiaryTasks => {
+            // The undo toast can outlive the diary. Emit successful changes only, without replaying prior users' tasks.
+            const changed = new Subject<ClientTask>();
+            const publish = tap<ClientTask>(task => {
+                changed.next(task);
+            });
+            return {
+                changed$: changed.asObservable(),
+                getDay: diaryDate => run(service => service.getMyTasks({ diaryDate, archived: false })),
+                getTask: taskId => run(service => service.getPage(1, { taskId, archived: false }, 1)).pipe(map(tasks => tasks[0] ?? null)),
+                complete: (id, mealId, expectedStatusChangedAtUtc) =>
+                    run(service => service.changeStatus(id, 'Completed', { mealId, expectedStatusChangedAtUtc })).pipe(publish),
+                reopen: (id, expectedStatusChangedAtUtc) =>
+                    run(service => service.changeStatus(id, 'Open', { expectedStatusChangedAtUtc })).pipe(publish),
+            };
+        },
     ),
     {
         provide: ASSISTANT_AVAILABLE,

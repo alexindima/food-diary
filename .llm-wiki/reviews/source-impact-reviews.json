@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "99ff5e0956a6699f890f0d4525417299fd168470910cf09ec1ef142f6c3ed7ba",
-          "reviewReason": "The user OpenAPI document now describes a diary day filter, optional meal requirements and a versioned task transition. The generated client and recommendation mapper retain the existing HttpClient and date handling boundary."
+          "sha256": "49e7b42826748f8446a08a581e8d71c90f1ebae2bde285e70976fa0744b2445b",
+          "reviewReason": "The regenerated user SDK adds optional linkedMealDate to ClientTaskHttpResponse. The dashboard consumes this calendar date with a fallback to mealDate. The existing SDK boundary and regeneration instructions still apply."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The user OpenAPI document now describes a diary day filter, optional meal requirements and a versioned task transition. The generated client and recommendation mapper retain the existing HttpClient and date handling boundary.",
+      "reason": "The regenerated user SDK adds optional linkedMealDate to ClientTaskHttpResponse. The dashboard consumes this calendar date with a fallback to mealDate. The existing SDK boundary and regeneration instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:27.2124733Z"
+      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
+      "reviewedAtUtc": "2026-12-31T18:15:22.7197912Z"
     },
     {
       "pageId": "module.mail-services",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "71ca817de02c6acb1daf6681eb0defd88148011a9571488ae6232909a953a927",
-          "reviewReason": "ClientTaskReadService implements the new meal lookup contract. Status and create commands use the existing handlers, and generated symbols reflect the additional input and projection fields. Contract navigation is unchanged."
+          "sha256": "e04b71dfcd0aeccce17b21432a948e9edaa92834d95030bcca935f0a8a8f3f66",
+          "reviewReason": "The regenerated index records ClientTaskReadService consuming UserCalendar.DateAt to resolve the current meal day. This is an existing public contract and the index still describes the correct module discovery process."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "64568fbe0a021987b5e64e3385cf85e99c490cd87ab43a8a6d858dd76c5ff254",
-          "reviewReason": "ClientTaskReadService implements the new meal lookup contract. Status and create commands use the existing handlers, and generated symbols reflect the additional input and projection fields. Contract navigation is unchanged."
+          "sha256": "b4500399ce195a2c44e33a1e2828d5aa50a7a1b8e8bf691ba63e894206b32aea",
+          "reviewReason": "The regenerated index records ClientTaskReadService consuming UserCalendar.DateAt to resolve the current meal day. This is an existing public contract and the index still describes the correct module discovery process."
         }
       ],
-      "reason": "ClientTaskReadService implements the new meal lookup contract. Status and create commands use the existing handlers, and generated symbols reflect the additional input and projection fields. Contract navigation is unchanged.",
+      "reason": "The regenerated index records ClientTaskReadService consuming UserCalendar.DateAt to resolve the current meal day. This is an existing public contract and the index still describes the correct module discovery process.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:33.5643916Z"
+      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
+      "reviewedAtUtc": "2026-12-31T18:15:24.0814670Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "613a1441436b1cb5a59511951d06ada4bc8dc48f382d32050fccd6fafdd878fe",
-          "reviewReason": "The new DIARY_TASKS token connects diary actions to the existing task API through feature action providers. The picker and confirmation are dynamic dialogs. The current frontend navigation guidance continues to apply."
+          "sha256": "8f96c3a441051732ffa49e8383d4507ec1e2a9b16798ff46b0de697e29db29c0",
+          "reviewReason": "TaskRowsComponent reuses fd-ui-button and CLIENT_TASKS.OPEN_DIARY. The index tracks the additional binding and translation use under the existing component contract."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The new DIARY_TASKS token connects diary actions to the existing task API through feature action providers. The picker and confirmation are dynamic dialogs. The current frontend navigation guidance continues to apply.",
+      "reason": "TaskRowsComponent reuses fd-ui-button and CLIENT_TASKS.OPEN_DIARY. The index tracks the additional binding and translation use under the existing component contract.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:31.847881Z"
+      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
+      "reviewedAtUtc": "2026-12-31T18:15:24.6239830Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "64568fbe0a021987b5e64e3385cf85e99c490cd87ab43a8a6d858dd76c5ff254",
-          "reviewReason": "The refreshed test and symbol inventory includes the task editor, diary selection and undo coverage and Dietologist handler tests. Focused Angular and module test commands remain valid."
+          "sha256": "b4500399ce195a2c44e33a1e2828d5aa50a7a1b8e8bf691ba63e894206b32aea",
+          "reviewReason": "Regenerated metrics reflect task date grouping, the diary status subscription, and recommendation pagination and reply tests. These change the measured complexity and references without altering the documented ranking rules."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "1444450538734c7afac8cb218bd4c2dd773907833fc912662b8212355a0a3e44",
-          "reviewReason": "The refreshed test and symbol inventory includes the task editor, diary selection and undo coverage and Dietologist handler tests. Focused Angular and module test commands remain valid."
+          "sha256": "00a40ab2c92a304ef7baec29a0507bda31874bca96bd6d49c26a30a92fb7b67a",
+          "reviewReason": "Regenerated metrics reflect task date grouping, the diary status subscription, and recommendation pagination and reply tests. These change the measured complexity and references without altering the documented ranking rules."
         }
       ],
-      "reason": "The refreshed test and symbol inventory includes the task editor, diary selection and undo coverage and Dietologist handler tests. Focused Angular and module test commands remain valid.",
+      "reason": "Regenerated metrics reflect task date grouping, the diary status subscription, and recommendation pagination and reply tests. These change the measured complexity and references without altering the documented ranking rules.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:28.1258643Z"
+      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
+      "reviewedAtUtc": "2026-12-31T18:15:25.2955341Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "ef5473271f0529aadc3593f1ade3cd2f2c4da5690ebd7de270e879a1dba5730c",
-          "reviewReason": "Only the source fingerprint and file count changed for the new contract and model. Task confirmation is served by the same API process without new hosts or jobs."
+          "sha256": "cc67a41f78ddf2be288a348179c554dcfa4e8121046d080d48afc7ceab43e02e",
+          "reviewReason": "The ClientTaskReadService symbol offset and topology input fingerprint changed. The host, worker, provider and scheduling inventories are unchanged."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Only the source fingerprint and file count changed for the new contract and model. Task confirmation is served by the same API process without new hosts or jobs.",
+      "reason": "The ClientTaskReadService symbol offset and topology input fingerprint changed. The host, worker, provider and scheduling inventories are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:28.7731028Z"
+      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
+      "reviewedAtUtc": "2026-12-31T18:15:25.7273965Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "af1f93d00c4f2205238a15ace06dce32e0dad270cae29311995517248307f35b",
-          "reviewReason": "The full OpenAPI snapshot and user SDK include DiaryDate, optional meal identity and status revision, and the meal task response. Existing manual requests and routes are preserved. The real host export and TypeScript generation completed."
+          "sha256": "57c77b7d2ff92227b8285c3dc370d5544a011c187806d6ecd20440a22a980e73",
+          "reviewReason": "The full HTTP snapshot adds nullable date linkedMealDate to ClientTaskHttpResponse. The user SDK marks the date optional and no request field, route or status changes. The existing snapshot review guidance still applies."
         }
       ],
-      "reason": "The full OpenAPI snapshot and user SDK include DiaryDate, optional meal identity and status revision, and the meal task response. Existing manual requests and routes are preserved. The real host export and TypeScript generation completed.",
+      "reason": "The full HTTP snapshot adds nullable date linkedMealDate to ClientTaskHttpResponse. The user SDK marks the date optional and no request field, route or status changes. The existing snapshot review guidance still applies.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:30.1523951Z"
+      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
+      "reviewedAtUtc": "2026-12-31T18:15:26.2323051Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1757,8 +1757,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "ef5473271f0529aadc3593f1ade3cd2f2c4da5690ebd7de270e879a1dba5730c",
-          "reviewReason": "The topology refresh changes only the file count and fingerprint. The web API and existing Angular application serve the new behavior, with no changes to the runtime review procedure."
+          "sha256": "cc67a41f78ddf2be288a348179c554dcfa4e8121046d080d48afc7ceab43e02e",
+          "reviewReason": "The changed topology fingerprint reflects the client task query projection in the existing API. The same host serves the endpoint with no new infrastructure, worker, provider or migration."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1771,10 +1771,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The topology refresh changes only the file count and fingerprint. The web API and existing Angular application serve the new behavior, with no changes to the runtime review procedure.",
+      "reason": "The changed topology fingerprint reflects the client task query projection in the existing API. The same host serves the endpoint with no new infrastructure, worker, provider or migration.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:31.2580278Z"
+      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
+      "reviewedAtUtc": "2026-12-31T18:15:26.6858166Z"
     },
     {
       "pageId": "workflow-security-review",

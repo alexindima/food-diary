@@ -229,12 +229,19 @@ public sealed class DietologistNewEndpointsCoverageTests {
         Assert.IsType<ChangeClientTaskStatusCommand>(changeRequest);
 
         IRequest<Result<IReadOnlyList<ClientTaskModel>>>? listRequest = null;
+        ClientTaskModel moved = model with {
+            Status = ClientTaskStatus.Completed, MealType = "Lunch", MealDate = DateOnly.FromDateTime(UtcNow),
+            LinkedMealId = Guid.NewGuid(), LinkedMealDate = DateOnly.FromDateTime(UtcNow.AddDays(1)), CanViewMeals = true,
+        };
         DietologistClientTasksController listController = CreateController(
             new DietologistClientTasksController(SubstituteSender.Create(
-                Result.Success<IReadOnlyList<ClientTaskModel>>([model]),
+                Result.Success<IReadOnlyList<ClientTaskModel>>([moved]),
                 request => listRequest = request)));
         IActionResult list = await listController.GetTasksForClient(clientId, userId);
-        Assert.IsType<List<ClientTaskHttpResponse>>(Assert.IsType<OkObjectResult>(list).Value);
+        ClientTaskHttpResponse linked = Assert.Single(Assert.IsType<List<ClientTaskHttpResponse>>(Assert.IsType<OkObjectResult>(list).Value));
+        Assert.Equal(moved.MealDate, linked.MealDate);
+        Assert.Equal(moved.LinkedMealId, linked.LinkedMealId);
+        Assert.Equal(moved.LinkedMealDate, linked.LinkedMealDate);
         Assert.IsType<GetClientTasksForDietologistQuery>(listRequest);
 
         IRequest<Result<ClientTaskModel>>? createRequest = null;

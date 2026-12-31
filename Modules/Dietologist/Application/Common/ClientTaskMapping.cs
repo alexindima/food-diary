@@ -46,7 +46,8 @@ internal static class ClientTaskMapping {
             task.RequiresPhoto,
             task.MealDate,
             task.LinkedMealId,
-            task.CanViewMeals);
+            task.CanViewMeals,
+            task.LinkedMealDate);
 
     private static bool IsOverdue(DateTime? dueAtUtc, ClientTaskStatus status, DateTime utcNow) =>
         dueAtUtc < utcNow && status == ClientTaskStatus.Open;

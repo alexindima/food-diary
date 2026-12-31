@@ -586,7 +586,7 @@ export class ClientDashboardComponent {
 
     protected openLinkedMeal(task: ClientTask): void {
         const client = this.client();
-        const day = parseLocalDateInputValue(task.mealDate ?? '');
+        const day = parseLocalDateInputValue(task.linkedMealDate ?? task.mealDate);
         if (
             day === null ||
             task.linkedMealId === null ||

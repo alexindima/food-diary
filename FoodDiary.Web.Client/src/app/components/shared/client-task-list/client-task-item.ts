@@ -5,6 +5,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { UserDateTimePipe } from '../../../shared/i18n/user-date-time.pipe';
+import { parseLocalDateInputValue } from '../../../shared/lib/local-date.utils';
 import type { ClientTask } from '../../../shared/models/dietologist.data';
 
 export type ClientTaskMode = 'client' | 'dietologist';
@@ -22,6 +23,7 @@ export class ClientTaskItemComponent {
     public readonly pending = input.required<boolean>();
     public readonly actionRequested = output();
     public readonly mealRequested = output();
+    protected readonly dueDate = computed(() => parseLocalDateInputValue(this.task().mealDate) ?? this.task().dueAtUtc);
     protected readonly showMeal = computed(() => {
         const task = this.task();
         return (

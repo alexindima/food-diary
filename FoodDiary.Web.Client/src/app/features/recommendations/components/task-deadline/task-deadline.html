@@ -2,11 +2,11 @@
 @if (late()) {
     {{ 'RECOMMENDATIONS.PLAN.LATE' | translate }} ·
 }
-@if (task().dueAtUtc; as deadline) {
+@if (deadline(); as due) {
     @if (today()) {
-        {{ 'RECOMMENDATIONS.PLAN.TODAY_BY' | translate }} {{ deadline | userDateTime: 'HH:mm' : locale() }}
+        {{ 'RECOMMENDATIONS.PLAN.TODAY_BY' | translate }} {{ due.time }}
     } @else {
-        {{ deadline | userDateTime: 'd MMM y · HH:mm' : locale() }}
+        {{ due.day | userDateTime: 'd MMM y' : locale() }} · {{ due.time }}
     }
 } @else {
     {{ 'RECOMMENDATIONS.PLAN.UNDATED' | translate }}

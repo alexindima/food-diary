@@ -19,4 +19,5 @@ public sealed record ClientTaskHttpResponse(
     bool RequiresPhoto = false,
     DateOnly? MealDate = null,
     Guid? LinkedMealId = null,
-    bool CanViewMeals = false);
+    bool CanViewMeals = false,
+    DateOnly? LinkedMealDate = null);

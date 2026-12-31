@@ -33187,6 +33187,13 @@
           "Nullable": false
         },
         {
+          "Name": "linkedMealDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": true
+        },
+        {
           "Name": "linkedMealId",
           "Required": false,
           "Type": "string",

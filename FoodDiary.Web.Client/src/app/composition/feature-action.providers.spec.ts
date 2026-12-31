@@ -63,12 +63,17 @@ describe('Diary task composition', () => {
         };
         TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: ClientTasksService, useValue: owner }] });
         const tasks = TestBed.inject(DIARY_TASKS);
+        const change = vi.fn();
+        const subscription = tasks.changed$.subscribe(change);
         await firstValueFrom(tasks.getDay('2026-12-30'));
         expect(owner.getMyTasks).toHaveBeenCalledExactlyOnceWith({ diaryDate: '2026-12-30', archived: false });
         await expect(firstValueFrom(tasks.getTask(id))).resolves.toEqual({ id });
         expect(owner.getPage).toHaveBeenCalledExactlyOnceWith(1, { taskId: id, archived: false }, 1);
+        expect(change).not.toHaveBeenCalled();
         const completed = await firstValueFrom(tasks.complete(id, mealId, null));
-        await firstValueFrom(tasks.reopen(id, completed.statusChangedAtUtc));
+        const reopened = await firstValueFrom(tasks.reopen(id, completed.statusChangedAtUtc));
+        expect(change.mock.calls).toEqual([[completed], [reopened]]);
+        subscription.unsubscribe();
         expect(owner.changeStatus.mock.calls).toEqual([
             [id, 'Completed', { mealId, expectedStatusChangedAtUtc: null }],
             [id, 'Open', { expectedStatusChangedAtUtc: revision }],

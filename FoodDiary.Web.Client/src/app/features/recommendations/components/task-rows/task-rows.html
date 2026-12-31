@@ -1,18 +1,17 @@
 @for (row of rows(); track row.task.id) {
-    <div class="row" [class.done]="row.done">
-        @if (row.task.canChangeStatus && !plan.archived()) {
+    <div class="row" [class.done]="row.done" [class.diary]="row.inDiary">
+        @if (!row.inDiary && row.task.canChangeStatus && !plan.archived()) {
             <button
                 type="button"
-                [attr.aria-pressed]="row.inDiary ? null : row.done"
+                [attr.aria-pressed]="row.done"
                 [disabled]="plan.pending().has(row.task.id)"
-                [attr.aria-label]="`${((row.inDiary ? 'CLIENT_TASKS.OPEN_DIARY' : row.done ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate)} · ${row.task.title}`"
+                [attr.aria-label]="`${((row.done ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate)} · ${row.task.title}`"
                 (click)="plan.toggle(row.task)"
             >
-                <span class="check" [hidden]="row.inDiary"><fd-ui-icon name="check" size="sm" [hidden]="!row.done" /></span>
-                <fd-ui-icon name="restaurant" [hidden]="!row.inDiary" />
+                <span class="check"><fd-ui-icon name="check" size="sm" [hidden]="!row.done" /></span>
             </button>
         } @else {
-            <fd-ui-icon size="sm" [name]="row.done ? 'check_circle' : 'event'" />
+            <fd-ui-icon size="sm" [hidden]="row.inDiary" [name]="row.done ? 'check_circle' : 'event'" />
         }
         <button class="label" type="button" (click)="plan.open(null, row.task.id)">
             <strong>{{ row.task.title }}</strong>
@@ -27,12 +26,21 @@
                 <span [hidden]="!plan.archived() || !row.doctor"> · {{ row.doctor }}</span>
             </span>
         </button>
+        @if (row.inDiary) {
+            <fd-ui-button
+                size="sm"
+                icon="restaurant"
+                iconSize="sm"
+                [loading]="plan.pending().has(row.task.id)"
+                [ariaLabel]="`${('CLIENT_TASKS.OPEN_DIARY' | translate)} · ${row.task.title}`"
+                (click)="plan.toggle(row.task)"
+                >{{ 'CLIENT_TASKS.OPEN_DIARY' | translate }}</fd-ui-button
+            >
+        }
     </div>
 }
 @if (!scheduled()) {
-    @if (pages().initial()) {
-        <fd-skeleton width="70%" />
-    }
+    <fd-skeleton width="70%" [hidden]="!pages().initial()" />
     <fd-ui-button fill="ghost" [hidden]="!pages().failed() && !pages().more()" [loading]="pages().busy()" (click)="pages().next()">{{
         (pages().failed() ? 'ERRORS.RETRY' : 'RECOMMENDATIONS.PLAN.MORE') | translate
     }}</fd-ui-button>

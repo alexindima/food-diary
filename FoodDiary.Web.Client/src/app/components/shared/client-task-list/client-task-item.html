@@ -16,10 +16,10 @@
             {{ 'CLIENT_TASKS.OPEN_MEAL' | translate }}
         </fd-ui-button>
     </div>
-    @if (item.dueAtUtc) {
+    @if (dueDate(); as day) {
         <span class="fd-ui-caption">
             {{ 'CLIENT_TASKS.DUE' | translate }}
-            {{ item.dueAtUtc | userDateTime: 'mediumDate' : locale() }}
+            {{ day | userDateTime: 'mediumDate' : locale() }}
             @if (item.isOverdue) {
                 · {{ 'CLIENT_TASKS.OVERDUE' | translate }}
             }

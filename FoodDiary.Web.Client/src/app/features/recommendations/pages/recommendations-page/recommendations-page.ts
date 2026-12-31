@@ -39,7 +39,7 @@ import { RECOMMENDATIONS_TOUR } from './recommendations-tour';
     ],
     templateUrl: './recommendations-page.html',
     styleUrl: './recommendations-page.scss',
-    providers: [RecommendationsPlanFacade, RecommendationDraftsFacade],
+    providers: [RecommendationsPlanFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecommendationsPageComponent {

@@ -1,19 +1,22 @@
 import { Location } from '@angular/common';
-import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { finalize, map, timer } from 'rxjs';
+import { finalize, map, type Observable, startWith, Subject, switchMap, take, timer } from 'rxjs';
 
+import { UserService } from '../../../shared/api/user.service';
+import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import { withoutSetItem } from '../../../shared/lib/without-set-item';
 import type { ClientTask, RecommendationComment } from '../../../shared/models/dietologist.data';
 import { entityId, type RecommendationCommentId, type RecommendationId } from '../../../shared/models/semantics/entity-id';
-import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
+import { injectProfileCalendarDay, profileDayFormatter } from '../../../shared/platform/profile-calendar-day';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/relationship-actions';
+import { DIARY_TASKS } from '../contracts/diary-tasks';
 import { RecommendationInbox } from './recommendation-inbox';
 import { RecommendationPages } from './recommendation-pages';
-import { adviceTitle, shiftDay, WEEK_LENGTH, weekWindow } from './recommendation-view';
+import { adviceTitle, calendarDate, shiftDay, WEEK_LENGTH, weekWindow } from './recommendation-view';
 import { RecommendationsFacade } from './recommendations.facade';
 
 const CLOCK_INTERVAL = 30000;
@@ -27,16 +30,26 @@ export class RecommendationsPlanFacade {
     private readonly location = inject(Location);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
-    public readonly today = inject(CurrentLocalDayService).today;
+    private readonly profiles = inject(UserService);
+    public readonly zone = computed(
+        () =>
+            profileDayFormatter(this.profiles.user()?.timeZoneId)?.resolvedOptions().timeZone ??
+            new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
+    public readonly today = injectProfileCalendarDay(this.zone);
     private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
 
     public readonly now = toSignal(timer(0, CLOCK_INTERVAL).pipe(map(() => Date.now())), { initialValue: Date.now() });
     public readonly archived = computed(() => this.query().get('archive') === '1');
     public readonly taskId = computed(() => this.query().get('taskId'));
     public readonly adviceId = computed(() => (this.taskId() !== null ? null : this.query().get('recommendationId')));
-    public readonly week = linkedSignal(() => weekWindow(this.today()));
-    public readonly day = linkedSignal<Date | null>(() => this.today());
+    private readonly selectedWeek = computed(() => calendarDate(this.query().get('week')));
+    public readonly day = computed(() => (this.selectedWeek() === null ? (calendarDate(this.query().get('day')) ?? this.today()) : null));
+    public readonly week = computed(() => weekWindow(this.selectedWeek() ?? this.day() ?? this.today(), this.zone()), {
+        equal: (a, b) => a.fromUtc === b.fromUtc && a.toUtc === b.toUtc,
+    });
     public readonly pending = signal<ReadonlySet<string>>(new Set());
+    private readonly taskChanges = new Subject<void>();
     public readonly relationship = rxResource({
         params: () => (this.archived() ? undefined : true),
         stream: () => this.connection.getRelationship(),
@@ -61,15 +74,19 @@ export class RecommendationsPlanFacade {
     );
     public readonly detail = rxResource({
         params: () => this.taskId() ?? undefined,
-        stream: ({ params }) => this.api.taskPage(1, { taskId: entityId<'client-task'>(params) }).pipe(map(items => items[0] ?? null)),
+        stream: ({ params }) =>
+            this.latestTaskRead(() => this.api.taskPage(1, { taskId: entityId<'client-task'>(params) })).pipe(
+                map(items => items[0] ?? null),
+            ),
     });
     public readonly nearest = rxResource({
         params: () => (this.archived() ? undefined : true),
-        stream: () => this.api.taskPage(1, { archived: false, openOnly: true }, 1).pipe(map(items => items[0] ?? null)),
+        stream: () =>
+            this.latestTaskRead(() => this.api.taskPage(1, { archived: false, openOnly: true }, 1)).pipe(map(items => items[0] ?? null)),
     });
     public readonly scheduled = rxResource({
         params: () => (this.archived() ? undefined : this.week()),
-        stream: ({ params: { fromUtc, toUtc } }) => this.api.getMyTasks({ archived: false, fromUtc, toUtc }),
+        stream: ({ params: { fromUtc, toUtc } }) => this.latestTaskRead(() => this.api.getMyTasks({ archived: false, fromUtc, toUtc })),
     });
     public readonly dates = computed(() =>
         (this.scheduled.hasValue() ? this.scheduled.value() : []).filter(task => task.status !== 'Cancelled'),
@@ -117,10 +134,35 @@ export class RecommendationsPlanFacade {
     );
     public readonly error = computed(() => this.relationship.error() ?? this.nearest.error());
 
+    public constructor() {
+        inject(DIARY_TASKS, { optional: true })
+            ?.changed$.pipe(takeUntilDestroyed())
+            .subscribe(task => {
+                if (!this.archived()) {
+                    this.replaceTask(task);
+                }
+            });
+    }
+
+    // A status change supersedes a read started before it. Settled lists are patched in place instead.
+    private latestTaskRead<T>(load: () => Observable<T>): Observable<T> {
+        return this.taskChanges.pipe(startWith(undefined), switchMap(load), take(1));
+    }
+
+    public selectDay(day: Date | null): void {
+        this.setCalendar(day, null);
+    }
     public selectWeek(offset: number): void {
-        const next = offset === 0 ? this.today() : shiftDay(this.week().start, offset * WEEK_LENGTH);
-        this.week.set(weekWindow(next));
-        this.day.set(offset === 0 ? this.today() : null);
+        this.setCalendar(null, shiftDay(this.week().start, offset * WEEK_LENGTH));
+    }
+    private setCalendar(day: Date | null, week: Date | null): void {
+        void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { day: day === null ? null : formatDateInputValue(day), week: week === null ? null : formatDateInputValue(week) },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+            state: { recommendationsParent: this.parentUrl() },
+        });
     }
     public back(): void {
         if (this.parentUrl() !== null) {
@@ -184,12 +226,7 @@ export class RecommendationsPlanFacade {
             )
             .subscribe({
                 next: updated => {
-                    this.replaceTask({
-                        ...task,
-                        ...updated,
-                        dietologistFirstName: task.dietologistFirstName,
-                        dietologistLastName: task.dietologistLastName,
-                    });
+                    this.replaceTask(updated);
                 },
                 error: () => {
                     this.toast.error(this.translate.instant('CLIENT_TASKS.CHANGE_ERROR'));
@@ -218,15 +255,27 @@ export class RecommendationsPlanFacade {
         this.advice.replied(reply);
     }
     private replaceTask(task: ClientTask): void {
-        const swap = (item: ClientTask): ClientTask => (item.id === task.id ? task : item);
-        this.tasks.patch(task.id, task);
-        this.linked.patch(task.id, task);
-        if (this.scheduled.hasValue()) {
+        const changes = {
+            status: task.status,
+            statusChangedAtUtc: task.statusChangedAtUtc,
+            isOverdue: task.isOverdue,
+            linkedMealId: task.linkedMealId ?? null,
+            linkedMealDate: task.linkedMealDate ?? null,
+            canViewMeals: task.canViewMeals,
+        };
+        const swap = (item: ClientTask): ClientTask => (item.id === task.id ? { ...item, ...changes } : item);
+        this.tasks.patch(task.id, changes);
+        this.linked.patch(task.id, changes);
+        if (this.scheduled.hasValue() && this.scheduled.value().some(item => item.id === task.id)) {
             this.scheduled.set(this.scheduled.value().map(swap));
         }
-        if (this.detail.hasValue() && this.detail.value()?.id === task.id) {
-            this.detail.set(task);
+        const detail = this.detail.hasValue() ? this.detail.value() : null;
+        if (detail?.id === task.id) {
+            this.detail.set(swap(detail));
         }
-        this.nearest.reload();
+        if (!this.nearest.isLoading()) {
+            this.nearest.reload();
+        }
+        this.taskChanges.next();
     }
 }

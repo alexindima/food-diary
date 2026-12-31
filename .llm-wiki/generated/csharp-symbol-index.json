@@ -2120,7 +2120,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DietologistInvitationReadService",

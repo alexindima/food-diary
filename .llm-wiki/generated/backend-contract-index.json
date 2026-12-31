@@ -3,8 +3,8 @@
   "summary": {
     "contracts": 2081,
     "ambiguousContracts": 36,
-    "consumerEdges": 21594,
-    "productionConsumerEdges": 12101,
+    "consumerEdges": 21595,
+    "productionConsumerEdges": 12102,
     "testConsumerEdges": 9493,
     "consumedContracts": 2081,
     "unconsumedContracts": 0
@@ -56892,7 +56892,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistNewEndpointsCoverageTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 7
     },
     {
       "contract": "ClientTaskMealReadModel",
@@ -57061,7 +57061,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/DietologistPersistenceIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 10
     },
     {
       "contract": "ClientTaskReminderTarget",
@@ -281734,6 +281734,19 @@
         "Modules/Users/Contracts/Common/UserCalendar.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserCalendar",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserCalendar.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs",
       "isTest": false,
       "referenceCount": 1
@@ -286131,7 +286144,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
       "isTest": false,
-      "referenceCount": 8
+      "referenceCount": 10
     },
     {
       "contract": "UserId",

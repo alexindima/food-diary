@@ -20,6 +20,7 @@ export interface ClientTaskHttpResponse {
     dueAtUtc?: string | null;
     id?: string;
     isOverdue?: boolean;
+    linkedMealDate?: string | null;
     linkedMealId?: string | null;
     mealDate?: string | null;
     mealType?: string | null;

@@ -1,10 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of } from 'rxjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { filter, firstValueFrom, of } from 'rxjs';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
@@ -14,6 +14,7 @@ import type { ClientTaskHttpResponse } from '../../shared/api/sdk/generated/mode
 import type { RecommendationCommentHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-comment-http-response';
 import type { RecommendationCommentHttpResponsePagedHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-comment-http-response-paged-http-response';
 import type { RecommendationHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-http-response';
+import { UserService } from '../../shared/api/user.service';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../dietologist/contracts/relationship-actions';
 import recommendationsRoutes from './recommendations.routes';
 
@@ -42,6 +43,7 @@ async function renderRecommendationsAsync(url = RECOMMENDATIONS_PATH): Promise<R
     TestBed.configureTestingModule({
         providers: [
             { provide: AuthService, useValue: { getUserId: (): string => CLIENT_ID } },
+            { provide: UserService, useValue: { user: vi.fn(() => ({ timeZoneId: 'America/Los_Angeles' })) } },
             { provide: DIETOLOGIST_RELATIONSHIP_ACTIONS, useValue: { getRelationship: vi.fn(() => of({ status: 'Accepted' })) } },
             provideRouter([{ path: 'recommendations', children: recommendationsRoutes }], withComponentInputBinding()),
             provideTranslateTesting(),
@@ -61,6 +63,14 @@ function view(harness: RouterTestingHarness): HTMLElement {
         throw new Error('Expected the recommendations route to be rendered');
     }
     return root;
+}
+
+async function changeSelectionAsync(element: Element | null): Promise<string> {
+    assert.instanceOf(element, HTMLButtonElement);
+    const navigation = firstValueFrom(TestBed.inject(Router).events.pipe(filter(event => event instanceof NavigationEnd)));
+    element.click();
+    const completed = await navigation;
+    return completed.urlAfterRedirects;
 }
 
 function expectComments(http: HttpTestingController, recommendationId: string): TestRequest {
@@ -104,11 +114,17 @@ const list = [
     { ...author, id: FIRST_RECOMMENDATION_ID, text: FIRST_RECOMMENDATION_TEXT },
     { ...author, id: SECOND_RECOMMENDATION_ID, text: SECOND_RECOMMENDATION_TEXT, isRead: true, hasUnreadReplies: true },
 ] satisfies RecommendationHttpResponse[];
-function loadBase(http: HttpTestingController, items: RecommendationHttpResponse[] = list): void {
+function loadBase(
+    http: HttpTestingController,
+    items: RecommendationHttpResponse[] = list,
+    scheduled: ClientTaskHttpResponse[] = [],
+): TestRequest {
     http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('archived') === 'false').flush(items);
     http.expectOne(r => r.url === TASKS_URL && r.params.get('openOnly') === 'true').flush([firstTask]);
     http.expectOne(r => r.url === TASKS_URL && r.params.get('undatedOnly') === 'true').flush([secondTask]);
-    http.expectOne(r => r.url === TASKS_URL && r.params.has('fromUtc') && r.params.has('toUtc')).flush([]);
+    const week = http.expectOne(r => r.url === TASKS_URL && r.params.has('fromUtc') && r.params.has('toUtc'));
+    week.flush(scheduled);
+    return week;
 }
 function loadSelected(http: HttpTestingController, id: string): void {
     http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('recommendationId') === id).flush(
@@ -179,6 +195,39 @@ describe('Recommendations route', () => {
 });
 
 describe('Recommendation task routes', () => {
+    it('keeps a Sunday appointment and its time in the client calendar across the DST boundary', async () => {
+        const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?day=2026-03-08`);
+        const http = TestBed.inject(HttpTestingController);
+        const scheduled = { ...firstTask, mealDate: '2026-03-08', mealType: 'Lunch', dueAtUtc: '2026-03-09T06:59:59Z' };
+        const week = loadBase(http, list, [scheduled]);
+        expect(week.request.params.get('fromUtc')).toBe('2026-03-02T08:00:00.000Z');
+        expect(week.request.params.get('toUtc')).toBe('2026-03-09T07:00:00.000Z');
+        await waitForAsyncTasksAsync();
+        const root = view(harness);
+        expect(root.querySelector('.days button:last-child')?.getAttribute('aria-pressed')).toBe('true');
+        expect(root.querySelector('fd-task-week fd-task-deadline')?.textContent).toContain('23:59');
+        const url = await changeSelectionAsync(root.querySelector('.days button:first-child'));
+        expect(url).toBe(`${RECOMMENDATIONS_PATH}?day=2026-03-02`);
+        expect(view(harness).querySelector('fd-task-week fd-task-deadline')).toBeNull();
+        http.expectNone(request => request.url === TASKS_URL);
+    });
+    it('can restore the full week without selecting a day and return to today', async () => {
+        const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?week=2026-11-01`);
+        const http = TestBed.inject(HttpTestingController);
+        const week = loadBase(http);
+        expect(week.request.params.get('fromUtc')).toBe('2026-10-26T07:00:00.000Z');
+        expect(week.request.params.get('toUtc')).toBe('2026-11-02T08:00:00.000Z');
+        await waitForAsyncTasksAsync();
+        const root = view(harness);
+        expect(root.querySelector('.days [aria-pressed="true"]')).toBeNull();
+        const url = await changeSelectionAsync(root.querySelector('fd-task-week .nav fd-ui-button:last-child button'));
+        expect(url).toBe(RECOMMENDATIONS_PATH);
+        view(harness);
+        http.match(request => request.url === TASKS_URL && request.params.has('fromUtc')).forEach(read => {
+            read.flush([]);
+        });
+        expect(view(harness).querySelector('.days [aria-current="date"][aria-pressed="true"]')).toBeInstanceOf(HTMLButtonElement);
+    });
     it('opens the precise notification task even outside this week and serializes a double click', async () => {
         const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?taskId=${FIRST_TASK_ID}`);
         const http = TestBed.inject(HttpTestingController);

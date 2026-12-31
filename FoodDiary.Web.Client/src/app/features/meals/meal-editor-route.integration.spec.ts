@@ -8,7 +8,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { filter, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
+import { EMPTY, filter, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { assert, beforeEach, describe, expect, it, type Mock, type MockInstance, onTestFinished, vi } from 'vitest';
 
 import { requiredItem } from '../../../testing/required-item';
@@ -213,6 +213,7 @@ describe('Dietitian task from the meal editor', () => {
 
     function taskApi(): DiaryTasks {
         return {
+            changed$: EMPTY,
             getTask: vi.fn(() => of(task)),
             getDay: vi.fn(() => of([])),
             complete: vi.fn(() => of<ClientTask>({ ...task, linkedMealId: MEAL_ID, status: 'Completed', statusChangedAtUtc: completedAt })),

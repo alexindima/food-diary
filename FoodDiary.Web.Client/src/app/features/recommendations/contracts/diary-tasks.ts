@@ -6,6 +6,7 @@ import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { ClientTaskId, MealId } from '../../../shared/models/semantics/entity-id';
 
 export type DiaryTasks = {
+    readonly changed$: Observable<ClientTask>;
     getDay: (date: string) => Observable<ClientTask[]>;
     getTask: (id: ClientTaskId) => Observable<ClientTask | null>;
     complete: (id: ClientTaskId, mealId: MealId, changedAt: UtcInstant | null) => Observable<ClientTask>;

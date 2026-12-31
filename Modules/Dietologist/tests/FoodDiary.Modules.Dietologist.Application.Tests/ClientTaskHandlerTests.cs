@@ -668,9 +668,17 @@ public sealed class ClientTaskHandlerTests {
     public async Task GetClientTasksForDietologist_ReturnsMappedTasks() {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var clientId = UserId.New();
+        var assigned = DateOnly.FromDateTime(UtcNow);
+        var linkedMealId = Guid.NewGuid();
         IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
         tasks.GetByDietologistAndClientAsync(dietologist.Id, clientId, 1, 50, Arg.Any<CancellationToken>())
-            .Returns([CreateReadModel(dietologist.Id, clientId, ClientTaskStatus.Open, null)]);
+            .Returns([
+                CreateReadModel(dietologist.Id, clientId, ClientTaskStatus.Open, null),
+                CreateReadModel(dietologist.Id, clientId, ClientTaskStatus.Completed, UtcNow) with {
+                    MealType = "Lunch", MealDate = assigned, LinkedMealId = linkedMealId,
+                    LinkedMealDate = assigned.AddDays(1), CanViewMeals = true,
+                },
+            ]);
         var handler = new GetClientTasksForDietologistQueryHandler(
             tasks,
             CreateActiveInvitationRepository(dietologist.Id, clientId),
@@ -682,10 +690,17 @@ public sealed class ClientTaskHandlerTests {
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        ClientTaskModel task = Assert.Single(result.Value);
-        Assert.Multiple(
-            () => Assert.Equal(clientId.Value, task.ClientUserId),
-            () => Assert.False(task.IsOverdue));
+        Assert.Collection(result.Value,
+            task => {
+                Assert.Equal(clientId.Value, task.ClientUserId);
+                Assert.False(task.IsOverdue);
+                Assert.Null(task.LinkedMealDate);
+            },
+            task => {
+                Assert.Equal(assigned, task.MealDate);
+                Assert.Equal(linkedMealId, task.LinkedMealId);
+                Assert.Equal(assigned.AddDays(1), task.LinkedMealDate);
+            });
     }
 
     [Theory]

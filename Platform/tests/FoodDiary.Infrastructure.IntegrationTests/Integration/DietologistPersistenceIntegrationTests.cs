@@ -43,6 +43,7 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var author = User.Create("meal-author@example.com", "hash");
         var client = User.Create("meal-client@example.com", "hash");
+        client.SetTimeZone("Europe/Moscow");
         var invitation = DietologistInvitation.Create(client.Id, author.Email!, "meal-task", DateTime.UtcNow.AddDays(1),
             new DietologistPermissions(ShareMeals: false));
         invitation.Accept(author.Id);
@@ -65,19 +66,36 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
             Assert.Single(await reader.GetByDietologistAndClientAsync(author.Id, client.Id, 1, 10), task => task.Id == linked.Id.Value);
         ClientTaskReadModel own = Assert.Single(await ReadDayAsync(day));
         Assert.Equal(meal.Id.Value, own.LinkedMealId);
+        Assert.Equal(day, own.LinkedMealDate);
         Assert.True(own.RequiresPhoto);
         Assert.False(own.CanViewMeals);
         Assert.Empty(await ReadDayAsync(day.AddDays(1)));
-        Assert.Null((await ReadAsAuthorAsync()).LinkedMealId);
+        ClientTaskReadModel hidden = await ReadAsAuthorAsync();
+        Assert.Null(hidden.LinkedMealId);
+        Assert.Null(hidden.LinkedMealDate);
         Assert.Null(await reader.FindAsync(author.Id, meal.Id.Value, CancellationToken.None));
         Assert.True((await reader.FindAsync(client.Id, meal.Id.Value, CancellationToken.None))?.HasPhoto);
         invitation.UpdatePermissions(DietologistPermissions.AllEnabled);
+        // Still July 25 UTC, now July 26 in the client's diary.
+        meal.UpdateDate(UtcNow.AddHours(10));
         await context.SaveChangesAsync();
-        Assert.Equal(meal.Id.Value, (await ReadAsAuthorAsync()).LinkedMealId);
+        ClientTaskReadModel moved = await ReadAsAuthorAsync();
+        Assert.Equal(meal.Id.Value, moved.LinkedMealId);
+        Assert.Equal(day, moved.MealDate);
+        Assert.Equal(day.AddDays(1), moved.LinkedMealDate);
+        Assert.Equal(day.AddDays(1), Assert.Single(await ReadDayAsync(day)).LinkedMealDate);
+        Assert.Empty(await ReadDayAsync(day.AddDays(1)));
+
+        invitation.UpdatePermissions(new DietologistPermissions(ShareMeals: false));
+        await context.SaveChangesAsync();
+        ClientTaskReadModel restricted = await ReadAsAuthorAsync();
+        Assert.Null(restricted.LinkedMealId);
+        Assert.Null(restricted.LinkedMealDate);
 
         await context.Meals.Where(item => item.Id == meal.Id).ExecuteDeleteAsync();
         ClientTaskReadModel detached = Assert.Single(await ReadDayAsync(day));
         Assert.Null(detached.LinkedMealId);
+        Assert.Null(detached.LinkedMealDate);
         Assert.Equal(ClientTaskStatus.Completed, detached.Status);
         invitation.Revoke();
         await context.SaveChangesAsync();

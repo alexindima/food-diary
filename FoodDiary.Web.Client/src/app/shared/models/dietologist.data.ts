@@ -118,6 +118,7 @@ export type ClientTask = {
     mealDate?: string | null;
     requiresPhoto?: boolean;
     linkedMealId?: MealId | null;
+    linkedMealDate?: CalendarDate | null;
     canViewMeals?: boolean;
     recommendationId?: RecommendationId | null;
     canChangeStatus?: boolean;

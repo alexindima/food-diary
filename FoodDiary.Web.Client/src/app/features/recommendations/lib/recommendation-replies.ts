@@ -1,7 +1,8 @@
 import { computed, DestroyRef, inject, linkedSignal, type Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
+import { merge, Subject, takeUntil } from 'rxjs';
 
+import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import type { RecommendationComment } from '../../../shared/models/dietologist.data';
 import type { RecommendationId } from '../../../shared/models/semantics/entity-id';
 import { RecommendationsFacade } from './recommendations.facade';
@@ -17,6 +18,12 @@ const emptyReply: Reply = { text: '', sending: false, failed: false };
 export class RecommendationReplies {
     private readonly facade = inject(RecommendationsFacade);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly sessions = inject(SessionEventsService);
+    private readonly sessionChanged = merge(
+        this.sessions.sessionEnded$,
+        this.sessions.localSessionInvalidating$,
+        this.sessions.authenticated$,
+    );
     public readonly owner: Signal<string | null>;
     private readonly replies = linkedSignal({
         source: () => this.owner(),
@@ -33,6 +40,10 @@ export class RecommendationReplies {
 
     public constructor(owner: () => string | null = () => null) {
         this.owner = computed(owner);
+        // The route can be inactive during logout, even if the same account signs back in.
+        this.sessionChanged.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.replies.set(new Map());
+        });
     }
 
     public get(id: RecommendationId): Reply {
@@ -57,7 +68,7 @@ export class RecommendationReplies {
         this.set(id, pending);
         this.facade
             .createComment(id, { text: text.trim() })
-            .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntil(this.sessionChanged), takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: comment => {
                     if (this.get(id) === pending) {

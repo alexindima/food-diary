@@ -7,7 +7,7 @@
     "outputs": 873,
     "apiCalls": 389,
     "templatesWithTranslations": 585,
-    "translationKeys": 3109,
+    "translationKeys": 3110,
     "consumerEdges": 2236,
     "consumedComponents": 553,
     "unconsumedComponents": 222
@@ -38324,6 +38324,7 @@
       "feature": "recommendations",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-rows/task-rows.html",
       "keys": [
+        "CLIENT_TASKS.OPEN_DIARY",
         "RECOMMENDATIONS.PLAN.NO_ARCHIVE_TASKS"
       ]
     },
@@ -51247,10 +51248,14 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recommendations",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-rows/task-rows.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
+        "ariaLabel",
         "fill",
-        "loading"
+        "icon",
+        "iconSize",
+        "loading",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -59331,7 +59336,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "recommendations",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-rows/task-rows.html",
-      "occurrences": 4,
+      "occurrences": 3,
       "inputsUsed": [
         "name",
         "size"

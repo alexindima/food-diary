@@ -141,7 +141,8 @@ public static class DietologistHttpResponseMappings {
                     model.RequiresPhoto,
                     model.MealDate,
                     model.LinkedMealId,
-                    model.CanViewMeals);
+                    model.CanViewMeals,
+                    model.LinkedMealDate);
     }
 
     extension(RecommendationTemplateModel model) {

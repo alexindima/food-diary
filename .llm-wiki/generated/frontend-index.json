@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3750,
+    "typescriptFiles": 3752,
     "symbols": 1224,
     "routes": 124,
     "features": 48,
-    "specs": 1159,
+    "specs": 1161,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -1889,7 +1889,9 @@
         "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recommendations/components/recommendation-thread/recommendation-thread.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/diary-task-changes.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/recommendations-page.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/recommendations/recommendation-diary.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recommendations/recommendations-route.integration.spec.ts"
       ]
     },
@@ -4177,7 +4179,7 @@
       "role": "Component",
       "selector": "fd-client-task-item",
       "path": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-item.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "ClientTaskListComponent",
@@ -8944,7 +8946,7 @@
       "role": "Component",
       "selector": "fd-task-deadline",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-deadline/task-deadline.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "TaskRowsComponent",
@@ -8958,7 +8960,7 @@
       "role": "Component",
       "selector": "fd-task-week",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-week/task-week.ts",
-      "line": 21
+      "line": 23
     },
     {
       "name": "RecommendationDraftsFacade",
@@ -8993,14 +8995,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-replies.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "RecommendationsPlanFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations-plan.facade.ts",
-      "line": 21
+      "line": 24
     },
     {
       "name": "RecommendationsFacade",
@@ -11305,7 +11307,7 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/features/recommendations/recommendations.routes.ts",
-      "line": 5
+      "line": 7
     },
     {
       "path": "",
